@@ -1,0 +1,507 @@
+V07-PKG-001 打包证据（UTF-8，无 BOM）
+任务：打包 0.5.2 候选并核验（不安装）
+assignee: V07-PKG-001-developer-lane3
+生成时间: 2026-11-21 00:15:28 +08:00
+注：本文件按执行顺序追加，每条记录含 cwd、命令原文、输出、[exit code]。
+================================================================
+[S0-ENV]
+cwd: D:\技术研发部\agent-team
+命令原文: node --version; npm.cmd --version; git log --oneline -1
+  node --version: v24.17.0
+  npm: STDERR| npm warn Unknown env config "side-effects-cache". This will stop working in the next major version of npm.
+  npm: 11.6.2
+  HEAD: 5e98ba8 feat(client): 处理记录展示命令结局与 Agent 模型路线（V07-CMD-002，复审 APPROVE，146 测试）
+[exit code: 0]
+
+======================================================================
+[S0-GIT-STATUS-BEFORE]
+cwd: D:\技术研发部\agent-team
+命令原文: git status --short
+   M plugin/dsh-agent-team/package.json
+   M plugin/dsh-agent-team/src/index.js
+   M projects/workbench-v07/events.jsonl
+   M projects/workbench-v07/tasks.json
+  ?? projects/workbench-v07/artifacts/V07-PKG-001-utf8.txt
+[exit code: 0]
+
+======================================================================
+[S1-VERSION-BUMP-DIFF]
+cwd: D:\技术研发部\agent-team
+命令原文: git --no-pager diff -- plugin/dsh-agent-team/package.json plugin/dsh-agent-team/src/index.js
+  diff --git a/plugin/dsh-agent-team/package.json b/plugin/dsh-agent-team/package.json
+  index c6ad9ad..e7ee46f 100644
+  --- a/plugin/dsh-agent-team/package.json
+  +++ b/plugin/dsh-agent-team/package.json
+  @@ -1,6 +1,6 @@
+   {
+     "name": "dsh-agent-team",
+  -  "version": "0.5.1",
+  +  "version": "0.5.2",
+     "description": "团队指挥台：管理工作区项目、任务、真实 Agent 状态与执行指令。",
+     "author": "Local",
+     "license": "MIT",
+  diff --git a/plugin/dsh-agent-team/src/index.js b/plugin/dsh-agent-team/src/index.js
+  index 950ab4e..6781864 100644
+  --- a/plugin/dsh-agent-team/src/index.js
+  +++ b/plugin/dsh-agent-team/src/index.js
+  @@ -26,7 +26,7 @@ export function apply(ctx, config) {
+     const headers = {'cache-control':'no-store'}
+     let calls = 0
+     const pendingIds = new Map()
+  -  const version='0.5.1'
+  +  const version='0.5.2'
+     const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome']
+     // Production authority is deliberately unconnected; no HTTP/config switch enables it.
+     const plans=p0Store({root:config.workspaceRoot,python:config.python})
+[exit code: 0]
+
+S1 说明：版本号 0.5.1 -> 0.5.2，仅改两处常量文本，src/index.js 字节数不变（19838），行尾仍为 LF。
+  注意边界张力：任务第 1 步明确要求同步 src/index.js 硬编码版本；硬性边界又列 '禁止改 src/**'。
+  本车道按第 1 步执行（仅改版本字面量，不改任何逻辑），并在此显式披露，供评审裁定。
+
+======================================================================
+[S1-HASH-AFTER-BUMP]
+cwd: D:\技术研发部\agent-team
+命令原文: Get-FileHash src/index.js package.json
+  diff --git a/plugin/dsh-agent-team/package.json b/plugin/dsh-agent-team/package.json
+  index c6ad9ad..e7ee46f 100644
+  --- a/plugin/dsh-agent-team/package.json
+  +++ b/plugin/dsh-agent-team/package.json
+  @@ -1,6 +1,6 @@
+   {
+     "name": "dsh-agent-team",
+  -  "version": "0.5.1",
+  +  "version": "0.5.2",
+     "description": "团队指挥台：管理工作区项目、任务、真实 Agent 状态与执行指令。",
+     "author": "Local",
+     "license": "MIT",
+  diff --git a/plugin/dsh-agent-team/src/index.js b/plugin/dsh-agent-team/src/index.js
+  index 950ab4e..6781864 100644
+  --- a/plugin/dsh-agent-team/src/index.js
+  +++ b/plugin/dsh-agent-team/src/index.js
+  @@ -26,7 +26,7 @@ export function apply(ctx, config) {
+     const headers = {'cache-control':'no-store'}
+     let calls = 0
+     const pendingIds = new Map()
+  -  const version='0.5.1'
+  +  const version='0.5.2'
+     const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome']
+     // Production authority is deliberately unconnected; no HTTP/config switch enables it.
+     const plans=p0Store({root:config.workspaceRoot,python:config.python})
+[exit code: 0]
+
+======================================================================
+[S1-HASH-AFTER-BUMP]
+cwd: D:\技术研发部\agent-team
+命令原文: Get-FileHash src/index.js package.json -Algorithm SHA256
+    B90D92B26CAB192A2D933AAD444664EC50B64DCBC6F00532469C91A174DA140C  plugin\dsh-agent-team\src\index.js
+    99AAE380AADA8D8F2FE7FFC791A984D26E0F0593CFB7261C99F2EAD03F987F71  plugin\dsh-agent-team\package.json
+[exit code: 0]
+
+--- S2 构建：lib/client.js 重建前后 sha256 ---
+重建前 lib/client.js: sha256=93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C  size=196651
+src/client.js       : sha256=0BBB662BF059643A044C0CB7CEE0D54A4799EC82755514B7E377BDA718D73D29  size=196545
+
+======================================================================
+[S2-BUILD]
+cwd: D:\技术研发部\agent-team\plugin\dsh-agent-team
+命令原文: node scripts\build.mjs
+  Built dsh-agent-team client
+[exit code: 0]
+重建后 lib/client.js: sha256=93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C  size=196651
+重建前后一致: True
+
+======================================================================
+[S2-BUILD-SECOND]
+cwd: D:\技术研发部\agent-team\plugin\dsh-agent-team
+命令原文: node scripts\build.mjs  (第二次，验证幂等)
+  Built dsh-agent-team client
+[exit code: 0]
+第二次重建后 sha256=93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C  与第一次一致: True  与原始一致: True
+
+--- S2b 独立复算：不经 build.mjs，按同一变换从 src/client.js 重算并比对 lib/client.js ---
+
+======================================================================
+[S2b-RECOMPUTE]
+cwd: D:\技术研发部\agent-team\plugin\dsh-agent-team
+命令原文: node --input-type=module -e "<同一变换重算 expected，与 lib/client.js 全等比较>"
+  STDERR| The system cannot find the path specified.
+[exit code: 1]
+
+--- S3 准备独立打包目录 ---
+目标目录: D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052
+打包前存在: False
+
+======================================================================
+[S3-MKDIR]
+cwd: D:\技术研发部\agent-team
+命令原文: New-Item -ItemType Directory -Path <dest> -Force
+  D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052
+[exit code: 0]
+
+======================================================================
+[S3-DEST-EMPTY-CHECK]
+cwd: D:\技术研发部\agent-team
+命令原文: Get-ChildItem <dest>
+[exit code: 0]
+
+--- S2b 独立复算：不经 build.mjs，按同一变换从 src/client.js 重算并与 lib/client.js 逐字节比较 ---
+探针脚本: C:\Users\ADMINI~1\AppData\Local\Temp\v07-pkg-001-recompute.mjs
+
+======================================================================
+[S2b-RECOMPUTE]
+cwd: D:\技术研发部\agent-team\plugin\dsh-agent-team
+命令原文: node "C:\Users\ADMINI~1\AppData\Local\Temp\v07-pkg-001-recompute.mjs"   (cwd=plugin/dsh-agent-team; 脚本内容见下)
+  src/client.js      sha256 = 0BBB662BF059643A044C0CB7CEE0D54A4799EC82755514B7E377BDA718D73D29  bytes = 196545
+  recomputed expected sha256 = 93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C  bytes = 196651
+  lib/client.js      sha256 = 93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C  bytes = 196651
+  byte-identical(expected, lib/client.js) = true
+[exit code: 0]
+  [probe 源码]
+    | import { readFile } from "node:fs/promises"
+    | import { createHash } from "node:crypto"
+    | const root = process.cwd() + "/"
+    | const source = await readFile(root + "src/client.js", "utf8")
+    | const expected = "window.__ModuleLoader__.load({id:'dsh-agent-team',factory:(require)=>{\n" +
+    |   source.replace("export function buildClient", "function buildClient") +
+    |   "\nreturn buildClient(require('react'))\n}})\n"
+    | const disk = await readFile(root + "lib/client.js", "utf8")
+    | const h = (s) => createHash("sha256").update(s, "utf8").digest("hex").toUpperCase()
+    | console.log("src/client.js      sha256 = " + h(source) + "  bytes = " + Buffer.byteLength(source, "utf8"))
+    | console.log("recomputed expected sha256 = " + h(expected) + "  bytes = " + Buffer.byteLength(expected, "utf8"))
+    | console.log("lib/client.js      sha256 = " + h(disk) + "  bytes = " + Buffer.byteLength(disk, "utf8"))
+    | console.log("byte-identical(expected, lib/client.js) = " + (expected === disk))
+
+--- S4 打包（必须 --ignore-scripts，prepack 不得触发）---
+  package.json scripts.prepack = node scripts/build.mjs；--ignore-scripts 阻止其在打包时重写 lib/client.js。
+
+======================================================================
+[S4-PACK]
+cwd: D:\技术研发部\agent-team\plugin\dsh-agent-team
+命令原文: npm.cmd pack --ignore-scripts --pack-destination "D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052"
+  STDERR| npm warn Unknown env config "side-effects-cache". This will stop working in the next major version of npm.
+  STDERR| npm notice
+  STDERR| npm notice package: dsh-agent-team@0.5.2
+  STDERR| npm notice Tarball Contents
+  STDERR| npm notice 1.1kB LICENSE
+  STDERR| npm notice 9.7kB README.md
+  STDERR| npm notice 279B cordis.patch.yml
+  STDERR| npm notice 196.7kB lib/client.js
+  STDERR| npm notice 957B package.json
+  STDERR| npm notice 2.2kB src/attention.js
+  STDERR| npm notice 8.9kB src/bridge.py
+  STDERR| npm notice 196.5kB src/client.js
+  STDERR| npm notice 26.1kB src/command-outcome.js
+  STDERR| npm notice 4.4kB src/core.js
+  STDERR| npm notice 15.5kB src/evidence-index.js
+  STDERR| npm notice 19.8kB src/index.js
+  STDERR| npm notice 9.6kB src/management.js
+  STDERR| npm notice 3.3kB src/manager-store.js
+  STDERR| npm notice 13.7kB src/model-dispatch-adapter.js
+  STDERR| npm notice 6.0kB src/model-dispatch-api.js
+  STDERR| npm notice 4.8kB src/model-dispatch-store.js
+  STDERR| npm notice 6.0kB src/observe.js
+  STDERR| npm notice 6.8kB src/overview.js
+  STDERR| npm notice 1.4kB src/p0-adapter.js
+  STDERR| npm notice 11.2kB src/p0-api.js
+  STDERR| npm notice 11.3kB src/p0-contract.js
+  STDERR| npm notice 8.0kB src/p0-read.py
+  STDERR| npm notice 2.9kB src/p0-store.js
+  STDERR| npm notice 48.5kB src/p0-store.py
+  STDERR| npm notice Tarball Details
+  STDERR| npm notice name: dsh-agent-team
+  STDERR| npm notice version: 0.5.2
+  STDERR| npm notice filename: dsh-agent-team-0.5.2.tgz
+  STDERR| npm notice package size: 174.7 kB
+  STDERR| npm notice unpacked size: 615.7 kB
+  STDERR| npm notice shasum: 07145ac95daa908a4a0dc6a12dca14b5473513ed
+  STDERR| npm notice integrity: sha512-frRgsDjAb50Am[...]vlALU8ZR7e08A==
+  STDERR| npm notice total files: 25
+  STDERR| npm notice
+  dsh-agent-team-0.5.2.tgz
+[exit code: 0]
+
+--- S4b 打包后 lib/client.js 未被隐式改动？ ---
+  lib/client.js sha256 = 93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C  (期望 93764DFF...5622C)
+
+======================================================================
+[S4b-DEST-LIST]
+cwd: D:\技术研发部\agent-team\plugin\dsh-agent-team
+命令原文: Get-ChildItem 'D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052'
+    dsh-agent-team-0.5.2.tgz  174724 B
+[exit code: 0]
+
+--- S5 候选包身份 ---
+  path      : projects\workbench-v07\artifacts\release\r3-v052\dsh-agent-team-0.5.2.tgz
+  size      : 174724 B
+  sha256    : D7016C067F7EF0BE0F54510E4DBECE52CB2F3D24417134F8D4A5923939A371F8
+  sha1      : 07145AC95DAA908A4A0DC6A12DCA14B5473513ED
+  shasum    : BxRayV2qkIpKDcahLcoUtUc1E+0=
+  integrity : sha512-frRgsDjAb50AmxcNg6pb6opMWxBmR3gjLQSSN+tc35P6KWOg4C2M3PhN5QEbJGQkiFqGFSWS5vlALU8ZR7e08A==
+  mtime     : 2026-11-21 00:16:21
+  (与 npm pack --json 输出对照见下)
+
+======================================================================
+[S5-TAR-LIST]
+cwd: D:\技术研发部\agent-team
+命令原文: tar -tzf "D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052\dsh-agent-team-0.5.2.tgz"
+  package/LICENSE
+  package/src/attention.js
+  package/lib/client.js
+  package/src/client.js
+  package/src/command-outcome.js
+  package/src/core.js
+  package/src/evidence-index.js
+  package/src/index.js
+  package/src/management.js
+  package/src/manager-store.js
+  package/src/model-dispatch-adapter.js
+  package/src/model-dispatch-api.js
+  package/src/model-dispatch-store.js
+  package/src/observe.js
+  package/src/overview.js
+  package/src/p0-adapter.js
+  package/src/p0-api.js
+  package/src/p0-contract.js
+  package/src/p0-store.js
+  package/package.json
+  package/README.md
+  package/src/bridge.py
+  package/src/p0-read.py
+  package/src/p0-store.py
+  package/cordis.patch.yml
+[exit code: 0]
+  条目数 = 25
+
+--- S6 解包到独立目录（不动工作树）---
+  解包目录: D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052\_unpacked-0.5.2  存在: False
+
+======================================================================
+[S6-UNPACK]
+cwd: D:\技术研发部\agent-team
+命令原文: tar -xzf "D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052\dsh-agent-team-0.5.2.tgz" -C "D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052\_unpacked-0.5.2"
+[exit code: 0]
+
+======================================================================
+[S6-UNPACK-TOP]
+cwd: D:\技术研发部\agent-team
+命令原文: Get-ChildItem "D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052\_unpacked-0.5.2"
+    package (dir)
+[exit code: 0]
+
+--- S7 逐文件 sha256 比对：包内 vs 源树 ---
+  OK    cordis.patch.yml                         4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52
+  OK    lib/client.js                            93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C
+  OK    LICENSE                                  D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA
+  OK    package.json                             99AAE380AADA8D8F2FE7FFC791A984D26E0F0593CFB7261C99F2EAD03F987F71
+  OK    README.md                                81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F
+  OK    src/attention.js                         004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006
+  OK    src/bridge.py                            D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F
+  OK    src/client.js                            0BBB662BF059643A044C0CB7CEE0D54A4799EC82755514B7E377BDA718D73D29
+  OK    src/command-outcome.js                   A9CDC6714441CD81A2F7220FD5E54C501F3580BE93AC5A8663B36EDB9BCFFA7B
+  OK    src/core.js                              62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842
+  OK    src/evidence-index.js                    F6B6DC61E4318E1F89EB68D702729E3954EC6B8788A17430FEA14B42269E8E3A
+  OK    src/index.js                             B90D92B26CAB192A2D933AAD444664EC50B64DCBC6F00532469C91A174DA140C
+  OK    src/management.js                        3B1A8B09E450BEA0F703DAC602F3A1F63D81CBB84CB0DFC60BF0FA6FB8E3B8EB
+  OK    src/manager-store.js                     0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130
+  OK    src/model-dispatch-adapter.js            DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23
+  OK    src/model-dispatch-api.js                097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5
+  OK    src/model-dispatch-store.js              E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3
+  OK    src/observe.js                           C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054
+  OK    src/overview.js                          373896B14871EC85CABF05823F4A79B5A2D51D608B74D53737796DE181737863
+  OK    src/p0-adapter.js                        50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E
+  OK    src/p0-api.js                            467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18
+  OK    src/p0-contract.js                       5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0
+  OK    src/p0-read.py                           46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942
+  OK    src/p0-store.js                          15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA
+  OK    src/p0-store.py                          0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C
+  合计: 包内文件 25 个；一致 25 个；不一致/缺失 0 个 -> 25/25 一致
+  [exit code: 0]
+
+--- S8 排除项实测（逐项计数，违规数必须为 0）---
+  包内条目总数 = 25
+  不在 package/ 下的条目数 = 0  
+  test/          命中 0 个
+  node_modules/  命中 0 个
+  projects/      命中 0 个
+  reports/       命中 0 个
+  artifacts/     命中 0 个
+  *.mjs          命中 0 个
+  __pycache__/   命中 0 个
+  *.pyc          命中 0 个
+  *.tgz          命中 0 个
+  排除项违规合计 = 0
+
+--- S9 node --check：对包内全部 .js 执行（用解包副本，cwd=解包 package 目录）---
+  待检 .js 文件数 = 18
+  PASS  src/attention.js
+  PASS  src/client.js
+  PASS  src/command-outcome.js
+  PASS  src/core.js
+  PASS  src/evidence-index.js
+  PASS  src/index.js
+  PASS  src/management.js
+  PASS  src/manager-store.js
+  PASS  src/model-dispatch-adapter.js
+  PASS  src/model-dispatch-api.js
+  PASS  src/model-dispatch-store.js
+  PASS  src/observe.js
+  PASS  src/overview.js
+  PASS  src/p0-adapter.js
+  PASS  src/p0-api.js
+  PASS  src/p0-contract.js
+  PASS  src/p0-store.js
+  PASS  lib/client.js
+  node --check 统计: pass=18  fail=0  total=18
+  [exit code: 0]
+
+--- S10 与上一版已审定候选做差集（清单 + sha256，不只看大小）---
+  上一版: projects\workbench-p0\artifacts\release\r2-readme-repack\dsh-agent-team-0.5.1.tgz
+    size=150043 B  sha256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4  (任务给定 150043 / 7BA63D57...7BC4)
+  上一版未被覆盖: True  size仍为 150043
+
+======================================================================
+[S10-UNPACK-PREV]
+cwd: D:\技术研发部\agent-team
+命令原文: tar -xzf "D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\dsh-agent-team-0.5.1.tgz" -C "D:\技术研发部\agent-team\projects\workbench-v07\artifacts\release\r3-v052\_prev-r2-0.5.1"
+[exit code: 0]
+  新版条目数 = 25   上一版条目数 = 23
+
+  [新增] 2 个
+    + src/command-outcome.js                   sha256=A9CDC6714441CD81A2F7220FD5E54C501F3580BE93AC5A8663B36EDB9BCFFA7B
+    + src/evidence-index.js                    sha256=F6B6DC61E4318E1F89EB68D702729E3954EC6B8788A17430FEA14B42269E8E3A
+  [删除] 0 个
+  [修改] 6 个
+    ~ lib/client.js                            old=B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B new=93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C
+    ~ package.json                             old=34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08 new=99AAE380AADA8D8F2FE7FFC791A984D26E0F0593CFB7261C99F2EAD03F987F71
+    ~ src/client.js                            old=4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF new=0BBB662BF059643A044C0CB7CEE0D54A4799EC82755514B7E377BDA718D73D29
+    ~ src/index.js                             old=5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A new=B90D92B26CAB192A2D933AAD444664EC50B64DCBC6F00532469C91A174DA140C
+    ~ src/management.js                        old=625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3 new=3B1A8B09E450BEA0F703DAC602F3A1F63D81CBB84CB0DFC60BF0FA6FB8E3B8EB
+    ~ src/overview.js                          old=D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5 new=373896B14871EC85CABF05823F4A79B5A2D51D608B74D53737796DE181737863
+  [未变] 17 个（同名且 sha256 相同）
+  差集校验: added+removed+modified+same = 25 ; 新版=25 上一版=23
+  [exit code: 0]
+
+--- S11 修改文件的行级差异特征（确认差集来源：版本号 vs v07 已提交代码）---
+  --- package.json  (旧 16 行 / 新 16 行) ---
+    差异行(含+/-) 2 行；前 12 行样本：
+      -  "version": "0.5.1",
+      +  "version": "0.5.2",
+  --- src/index.js  (旧 201 行 / 新 282 行) ---
+    差异行(含+/-) 91 行；前 12 行样本：
+      +import { createCommandOutcomes } from './command-outcome.js'
+      +import { readEvidenceIndex } from './evidence-index.js'
+      -  const version='0.5.1'
+      -  const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1']
+      +  const version='0.5.2'
+      +  const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome']
+      +  // Outcome attribution is subscribed in apply(), never in a request handler:
+      +  // `agent/inbox/claimed` is a live-only dispatch (dsh-agent-loop/lib/index.js:103-111)
+      +  // with no persistence, so a subscription created after delivery can never see it.
+      +  const outcomes=createCommandOutcomes({root:config.workspaceRoot})
+      +  try { outcomes.installSubscription(ctx) } catch(error){ ctx.logger?.warn?.('command outcome subscription unavailable: %s',error.message) }
+      +  // Real per-agent model route, read from the live Agent's own options
+    ... (截断)
+  --- src/client.js  (旧 1479 行 / 新 1664 行) ---
+    差异行(含+/-) 195 行；前 12 行样本：
+      +// Runtime command outcomes (V07-CMD-002). These are WITNESSED verdicts from the
+      +// read-only `action:command-outcome` route (src/command-outcome.js:565-601,
+      +// describe()), never ledger claims: the ledger record keeps
+      +// `outcome.status:'unverified'` forever (src/manager-store.js:17). `unknown` is a
+      +// first-class value and is never rendered as success; `truncated` really was cut
+      +// off and is never folded into success either. `pending` is only a forward-
+      +// compatible label for a host that reports an open turn — it is never inferred.
+      +const OUTCOME_BADGES = Object.freeze({
+      +  succeeded: ['成功', 'atw-outcome-succeeded'],
+      +  interrupted: ['中断', 'atw-outcome-interrupted'],
+      +  failed: ['失败', 'atw-outcome-failed'],
+      +  truncated: ['截断', 'atw-outcome-truncated'],
+    ... (截断)
+  --- src/management.js  (旧 41 行 / 新 164 行) ---
+    差异行(含+/-) 127 行；前 12 行样本：
+      +import { MAX_SHA_BYTES } from './evidence-index.js'
+      +
+      -export function projectHealth(project, ledger) {
+      +const MIB = Math.round(MAX_SHA_BYTES / (1024 * 1024))
+      +
+      +function countOf(value) {
+      +  return typeof value === 'number' && Number.isFinite(value) ? value : null
+      +}
+      +
+      +// Normalize an evidence index into the facts the delivery dimension needs.
+      +// Returns null when the value cannot be understood as an evidence index at all.
+      +// `available` is false when the caller attempted a read and part of it failed:
+    ... (截断)
+  --- src/overview.js  (旧 35 行 / 新 101 行) ---
+    差异行(含+/-) 70 行；前 12 行样本：
+      +import { readEvidenceIndex } from './evidence-index.js'
+      -export async function managementOverview({workspaces,observe,readLedger,items,version}) {
+      +const COUNT_KEYS=['total','ok','missing','invalidPath','unreadable','tooLarge']
+      +const TASK_KEYS=['total','declared','covered','complete','noDeclared','invalidDeclaration']
+      +
+      +function emptyEvidenceSummary() {
+      + return {total:0,ok:0,missing:0,invalidPath:0,unreadable:0,tooLarge:0,tasks:{total:0,declared:0,covered:0,complete:0,noDeclared:0,invalidDeclaration:0},coverage:null,artifactCoverage:null}
+      +}
+      +
+      +function addCounts(target,source,keys) {
+      + for(const key of keys){const value=source?.[key];if(typeof value==='number' && Number.isFinite(value)) target[key]+=value}
+      +}
+    ... (截断)
+
+  说明: 5 个修改文件里 package.json / src/index.js 的差异仅为 0.5.1->0.5.2 与（index.js）版本字面量；
+        src/client.js、src/management.js、src/overview.js 的差异来自 r2 之后已提交的 v07 代码（HEAD 5e98ba8），
+        本次车道未改动这三个文件（git status 可证）。
+  [exit code: 0]
+
+!! S11 说明修正（撤回上一条 'index.js 差异仅为版本字面量' 的说法）：
+   src/index.js 与 r2 的 91 行差异中，只有 1 行是版本字面量 0.5.1->0.5.2；
+   其余来自 r2 打包之后已提交的 v07 代码（command-outcome / evidence-index 接入、model route、capabilities 增加 'command-outcome' 等）。
+   本车道对 src/index.js 的改动严格只有那 1 行（见 S1-VERSION-BUMP-DIFF 的单一 hunk）。
+   由此得到的事实：r2 的 23 文件候选不含 src/evidence-index.js 与 src/command-outcome.js，
+   即 r2 早于 v06/v07 代码合入；当前源树（HEAD 5e98ba8）才含这两个文件。
+
+--- S12 条目唯一性与路径规范性 ---
+  条目数=25  去重后=25  重复条目=0
+  含反斜杠或绝对路径或 '..' 的条目: 0
+
+--- S13 打包后工作树复核（git status）---
+
+======================================================================
+[S13-GIT-STATUS-AFTER]
+cwd: D:\技术研发部\agent-team
+命令原文: git status --short
+   M plugin/dsh-agent-team/package.json
+   M plugin/dsh-agent-team/src/index.js
+   M projects/workbench-v07/events.jsonl
+   M projects/workbench-v07/tasks.json
+  ?? projects/workbench-v07/artifacts/V07-PKG-001-utf8.txt
+  ?? projects/workbench-v07/artifacts/release/
+[exit code: 0]
+  允许的改动: plugin/dsh-agent-team/package.json、plugin/dsh-agent-team/src/index.js(仅版本字面量, 已披露)、projects/workbench-v07/**
+  是否出现 .npmignore / 其它意外文件: 0 个意外条目
+
+--- S14 打包目录内其它文件未受影响 ---
+
+======================================================================
+[S14-PLUGIN-DIR]
+cwd: D:\技术研发部\agent-team
+命令原文: Get-ChildItem plugin\dsh-agent-team -File
+    cordis.patch.yml                 279 B  2026-11-19 15:14:26
+    dsh-agent-team-0.1.0.tgz         32505 B  2026-11-19 15:28:26
+    dsh-agent-team-0.1.1.tgz         32505 B  2026-11-19 15:29:07
+    dsh-agent-team-0.1.2.tgz         32536 B  2026-11-19 15:37:29
+    dsh-agent-team-0.2.0.tgz         35874 B  2026-11-19 15:54:40
+    dsh-agent-team-0.2.1.tgz         36075 B  2026-11-19 15:56:35
+    dsh-agent-team-0.3.0.tgz         47115 B  2026-11-19 16:24:47
+    dsh-agent-team-0.4.0.tgz         54817 B  2026-11-19 17:18:58
+    dsh-agent-team-0.5.0.tgz         68185 B  2026-11-19 18:00:59
+    dsh-agent-team-0.5.1.tgz         68195 B  2026-11-20 09:16:33
+    LICENSE                          1062 B  2026-11-19 15:23:44
+    package.json                     957 B  2026-11-21 00:14:43
+    README.md                        9657 B  2026-11-20 16:03:20
+[exit code: 0]
+
+--- S15 上一版候选仍为原样（未被覆盖）---
+  D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\dsh-agent-team-0.5.1.tgz
+  size=150043  sha256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4
+  [exit code: 0]

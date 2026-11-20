@@ -1,0 +1,80 @@
+import { spawn } from 'node:child_process'
+import { realpath } from 'node:fs/promises'
+import { resolve, normalize } from 'node:path'
+
+export function fail(message, status = 400) { return Object.assign(new Error(message), { status }) }
+export function text(value, name, limit = 4000) {
+  if (typeof value !== 'string' || !value.trim() || value.length > limit) throw fail(`${name}不能为空，且不能超过 ${limit} 字符`)
+  return value.trim()
+}
+export function samePath(a, b) {
+  const clean = x => normalize(resolve(x)).replace(/[\\/]+$/, '')
+  return process.platform === 'win32' ? clean(a).toLowerCase() === clean(b).toLowerCase() : clean(a) === clean(b)
+}
+export async function resolveWorkspace(registry, id, configuredRoot) {
+  const root = await realpath(configuredRoot)
+  const workspace = registry.get(text(id, 'workspaceId', 200))
+  if (!workspace || !samePath(await realpath(workspace.path), root)) throw fail('本版仅管理已授权的当前工作区；请切换回团队项目目录。', 403)
+  return { id: workspace.id, title: workspace.title, path: root }
+}
+export async function readBody(request) {
+  const reader = request.body?.getReader()
+  if (!reader) throw fail('需要 JSON 请求正文')
+  const chunks = []; let size = 0
+  try {
+    while (true) {
+      const {done,value} = await reader.read(); if (done) break
+      size += value.length
+      if (size > 1000000) { await reader.cancel(); throw fail('请求超过大小限制', 413) }
+      chunks.push(value)
+    }
+  } finally { reader.releaseLock() }
+  let body
+  try { body = JSON.parse(Buffer.concat(chunks).toString('utf8')) } catch { throw fail('JSON 格式不正确') }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
+  return body
+}
+export function runBridge(python, bridge, workspace, payload) {
+  return new Promise((resolveResult, reject) => {
+    const child = spawn(python, ['-X','utf8', bridge, '--workspace', workspace], {shell:false, windowsHide:true, stdio:['pipe','pipe','pipe'], env:{...process.env,PYTHONUTF8:'1'}})
+    const out = []; const err = []; let size = 0; let settled = false; let timer
+    const done = (error, result) => { if (settled) return; settled = true; clearTimeout(timer); error ? reject(error) : resolveResult(result) }
+    timer = setTimeout(() => { child.kill(); done(fail('任务工具超时；请核对状态后再重试，不要重复提交。', 504)) }, 30000)
+    child.on('error', error => done(fail(`Python 启动失败：${error.message}`, 503)))
+    child.stdin.on('error', error => done(fail(`任务工具输入失败：${error.message}`, 503)))
+    child.stdout.on('data', chunk => { size += chunk.length; if (size > 12000000) { child.kill(); done(fail('工作区快照过大，请使用 CLI 检查。', 413)) } else out.push(chunk) })
+    child.stderr.on('data', chunk => { if (err.reduce((n,x)=>n+x.length,0) < 50000) err.push(chunk) })
+    child.on('close', code => {
+      try {
+        const result = JSON.parse(Buffer.concat(out).toString('utf8'))
+        if (code !== 0 || !result.ok) return done(fail(result.error || result.output || `任务工具退出 ${code}`, 400))
+        done(null, result)
+      } catch (error) { done(fail(`任务工具未返回有效结果（退出 ${code}）：${Buffer.concat(err).toString('utf8').slice(0,1000)}`, 500)) }
+    })
+    child.stdin.end(JSON.stringify(payload))
+  })
+}
+export function sessionView(session) {
+  if (!session) return { activity:'inactive', lastText:'', lastEventTime:null }
+  const events = session.snapshotEvents?.() ?? []
+  const last = events.at(-1)
+  let running = false; let lastText = ''
+  for (let i=events.length-1; i>=0; i--) {
+    const event = events[i]
+    if (event.type === 'assistant/message') {
+      const content = event.data?.content ?? event.data?.message?.content
+      const messageText = typeof content === 'string' ? content : Array.isArray(content)
+        ? content.filter(part => part.type === 'text').map(part => part.text).join('\n')
+        : ''
+      if (messageText.trim()) {
+        lastText = messageText.trimEnd().slice(-2000)
+        break
+      }
+    }
+  }
+  for (let i=events.length-1; i>=0; i--) {
+    if (events[i].type === 'turn/end') break
+    if (events[i].type === 'turn/start') { running = true; break }
+  }
+  return {activity:running ? 'running':'idle', lastText, lastEventTime:last?.at ?? last?.time ?? null}
+}

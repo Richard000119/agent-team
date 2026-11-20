@@ -1,0 +1,1482 @@
+window.__ModuleLoader__.load({id:'dsh-agent-team',factory:(require)=>{
+/* Dependency-free desktop workbench client. React is supplied by the host. */
+const API = '/api/agent-team'
+// The model dispatch contract has its own exact route. It is never reached through
+// the legacy command / agent-message / context-save surface.
+const MODEL_API = '/api/agent-team/model-dispatch'
+const MODEL_ERROR_CODES = ['CHOICE_REQUIRED', 'INVALID_ACTION', 'UNKNOWN_FIELD', 'MISSING_FIELD', 'REQUEST_ID_REQUIRED', 'CONFIRM_REQUIRED', 'OWNER_REQUIRED', 'ROUTE_NOT_ALLOWED', 'PREVIEW_NOT_FOUND', 'DISPATCH_NOT_FOUND', 'SOURCE_OR_TEMPLATE_CHANGED', 'PREVIEW_HASH_MISMATCH', 'REQUEST_ID_CONFLICT', 'PENDING_DISPATCH_EXISTS', 'DISPATCH_DISABLED', 'BACKEND_UNAVAILABLE', 'DISPATCH_UNAVAILABLE', 'MODEL_SERVICES_UNAVAILABLE', 'TASK_BINDING_UNAVAILABLE']
+const MODEL_ERROR_TEXT = {
+  CHOICE_REQUIRED: '必须显式选择一个可用模型；本期不支持继承父/主模型，也不回落默认模型。',
+  INVALID_ACTION: '不支持的动作。',
+  UNKNOWN_FIELD: '请求包含不被允许的字段。',
+  MISSING_FIELD: '请求缺少必填字段。',
+  REQUEST_ID_REQUIRED: '缺少请求标识。',
+  CONFIRM_REQUIRED: '必须明确确认后才会下发。',
+  OWNER_REQUIRED: '当前会话不是该工作区的授权所有者，服务端拒绝了该请求。',
+  ROUTE_NOT_ALLOWED: '所选模型不在允许清单与运行目录的交集内。',
+  PREVIEW_NOT_FOUND: '预览不存在或已过期。',
+  DISPATCH_NOT_FOUND: '分派记录不存在。',
+  SOURCE_OR_TEMPLATE_CHANGED: '任务来源或正文模板已变化，必须重新准备预览。',
+  PREVIEW_HASH_MISMATCH: '预览校验值不一致，必须重新准备预览。',
+  REQUEST_ID_CONFLICT: '同一请求标识已用于不同的载荷。',
+  PENDING_DISPATCH_EXISTS: '该任务已存在未完成的分派，不会再次创建。',
+  DISPATCH_DISABLED: '模型分派未启用。',
+  BACKEND_UNAVAILABLE: '宿主分派后端不可用。',
+  DISPATCH_UNAVAILABLE: '模型分派服务不可用。',
+  MODEL_SERVICES_UNAVAILABLE: '宿主模型服务不可用。',
+  TASK_BINDING_UNAVAILABLE: '任务绑定不可用，无法构造任务引用。',
+}
+const STATES = [
+  ['pending', '待分派'], ['in_progress', '执行中'], ['blocked', '阻塞'],
+  ['review', '待审核'], ['completed', '已完成'], ['cancelled', '已取消'],
+]
+const EMPTY_LIST = Object.freeze({ byId: {} })
+const PREFERENCE_KEY = 'dsh-agent-team.manager.v1'
+const preference = () => { try { return JSON.parse(globalThis.localStorage?.getItem(PREFERENCE_KEY) || '{}') || {} } catch { return {} } }
+const remember = (mode, workspaceId) => { try { globalThis.localStorage?.setItem(PREFERENCE_KEY, JSON.stringify({ mode, workspaceId })) } catch { /* storage may be unavailable */ } }
+const KINDS = [['decision', '待决策'], ['review', '待验收'], ['blocked', '阻塞'], ['data', '数据异常']]
+const openAttention = item => item && (!item.status || item.status === 'open')
+const attentionKey = item => JSON.stringify([item.workspaceId, item.source, item.id])
+function overviewAttention(data) {
+  const rows = new Map()
+  for (const project of array(data?.projects)) for (const item of array(project.attention)) {
+    const row = { ...item, workspaceId: item.workspaceId || project.id }
+    if (openAttention(row)) rows.set(attentionKey(row), row)
+  }
+  for (const item of array(data?.attention)) if (openAttention(item)) rows.set(attentionKey(item), item)
+  return [...rows.values()]
+}
+const asText = value => typeof value === 'string' ? value : value == null ? '' : JSON.stringify(value, null, 2)
+const array = value => Array.isArray(value) ? value : []
+const normalizePath = value => String(value || '').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+const timeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone } catch { return undefined } }
+const requestId = () => globalThis.crypto?.randomUUID?.() || `atw-${Date.now()}-${Math.random().toString(36).slice(2)}`
+const date = value => { if (!value) return '暂无时间'; const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString() }
+const activityLabel = value => ({ running: '运行中', idle: '空闲', inactive: '非运行（不代表完成）', unknown: '状态未知' }[value] || '状态未知')
+async function api(body, signal) {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  signal?.addEventListener('abort', abort, { once: true })
+  if (signal?.aborted) controller.abort()
+  const timer = setTimeout(abort, 30000)
+  try {
+    const response = await fetch(API, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, signal: controller.signal })
+    let data
+    try { data = await response.json() } catch { throw new Error(`服务未返回 JSON（HTTP ${response.status}）`) }
+    if (!response.ok || data?.ok === false) { const error = new Error(asText(data?.error?.message || data?.error || data?.message || `HTTP ${response.status}`)); error.detail = data?.error; error.status = response.status; throw error }
+    return data
+  } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
+}
+// Model dispatch uses the exact model-dispatch route only. A rejected request keeps
+// its own code; it is never rewritten into a success and never retried silently.
+async function modelApi(body, signal) {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  signal?.addEventListener('abort', abort, { once: true })
+  if (signal?.aborted) controller.abort()
+  const timer = setTimeout(abort, 30000)
+  try {
+    const response = await fetch(MODEL_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: controller.signal })
+    let data
+    try { data = await response.json() } catch { throw Object.assign(new Error(`服务未返回 JSON（HTTP ${response.status}）`), { code: 'DISPATCH_UNAVAILABLE', status: response.status }) }
+    if (!response.ok || data?.ok === false) {
+      const code = typeof data?.error?.code === 'string' && MODEL_ERROR_CODES.includes(data.error.code) ? data.error.code : 'DISPATCH_UNAVAILABLE'
+      const error = new Error(data?.error?.message ? `${code}：${data.error.message}` : code)
+      error.code = code
+      error.detail = data?.error
+      error.status = response.status
+      error.dispatchId = data?.error?.dispatchId || null
+      throw error
+    }
+    return data?.data
+  } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
+}
+const MANAGER_CSS = `
+.atw .atw-manager-badges{display:flex;gap:4px;flex-wrap:wrap;min-width:150px}.atw .atw-mini-badge{font-size:11px;padding:2px 5px;border-radius:4px;background:var(--atw-bg);border:1px solid var(--atw-line);white-space:nowrap}.atw .atw-manager{width:100%;max-width:none;margin:0;padding:0;display:flex;flex:1;min-width:0;min-height:0;height:100%;overflow:hidden}.atw .atw-manager-nav{width:195px;flex:0 0 195px;padding:18px 12px;background:var(--atw-card);border-right:1px solid var(--atw-line);display:flex;flex-direction:column;gap:5px}.atw .atw-manager-nav-title{padding:2px 9px 14px}.atw .atw-manager-nav button{width:100%;text-align:left;background:transparent;border-color:transparent}.atw .atw-manager-nav button[aria-current=page],.atw .atw-manager-mobile-nav button[aria-current=page]{background:color-mix(in srgb,var(--atw-accent) 10%,var(--atw-card));color:var(--atw-accent);font-weight:650}.atw .atw-manager-nav-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--atw-line);overflow-wrap:anywhere}.atw .atw-manager-content{flex:1;min-width:0;padding:22px;overflow:auto}.atw .atw-manager-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.atw .atw-manager-top h2{font-size:20px}.atw .atw-manager-top p{margin-top:3px}.atw .atw-manager .atw-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px}.atw .atw-manager .atw-stat{border-radius:6px;padding:11px 14px}.atw .atw-manager .atw-stat b{font-size:23px}.atw .atw-manager-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px;margin-bottom:18px}.atw .atw-manager-pane{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:6px;padding:14px;min-width:0}.atw .atw-manager-pane>h3{margin-bottom:10px}.atw .atw-priority{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--atw-line)}.atw .atw-priority:first-of-type{border-top:0}.atw .atw-priority p{grid-column:1/-1}.atw .atw-manager-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atw .atw-manager-count{padding:9px;border:1px solid var(--atw-line);border-radius:5px}.atw .atw-manager-count b{display:block;font-size:19px}.atw .atw-manager-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.atw .atw-manager-tools input{flex:1;min-width:170px}.atw .atw-table-wrap{overflow:auto;border:1px solid var(--atw-line);border-radius:6px;background:var(--atw-card)}.atw .atw-table{width:100%;border-collapse:collapse;text-align:left}.atw .atw-table th,.atw .atw-table td{padding:9px 10px;border-bottom:1px solid var(--atw-line);vertical-align:top}.atw .atw-table th{font-size:11px;color:var(--atw-muted);font-weight:600;white-space:nowrap}.atw .atw-table tr:last-child td{border-bottom:0}.atw .atw-link{border:0!important;padding:0!important;background:transparent!important;color:var(--atw-accent)!important;text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-clip{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-decision-layout{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(0,1.5fr);border:1px solid var(--atw-line);background:var(--atw-card);border-radius:6px;min-height:330px}.atw .atw-decision-list{border-right:1px solid var(--atw-line);overflow:auto;max-height:65vh}.atw .atw-decision-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--atw-line);border-radius:0;background:transparent;padding:12px}.atw .atw-decision-row[aria-current=true]{background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw .atw-decision-detail{padding:18px;min-width:0}.atw .atw-decision-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.atw .atw-decision-detail form{margin-top:14px}.atw .atw-manager-mobile-nav{display:none}.atw .atw-session-row{padding:12px 0;border-top:1px solid var(--atw-line)}.atw .atw-session-row:first-child{border-top:0}.atw .atw-manager .atw-tabs{overflow:auto}.atw .atw-manager .atw-tab{white-space:nowrap}
+@container (max-width:850px){.atw .atw-manager-nav{width:160px;flex-basis:160px}.atw .atw-manager-content{padding:15px}.atw .atw-manager-grid{grid-template-columns:1fr}}
+@container (max-width:650px){.atw .atw-manager{display:block;overflow:auto}.atw .atw-manager-nav{display:none}.atw .atw-manager-mobile-nav{display:flex;gap:4px;overflow:auto;padding:7px;border-bottom:1px solid var(--atw-line);background:var(--atw-card)}.atw .atw-manager-mobile-nav button{white-space:nowrap}.atw .atw-decision-layout{grid-template-columns:1fr}.atw .atw-decision-list{max-height:220px;border-right:0;border-bottom:1px solid var(--atw-line)}.atw .atw-manager .atw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.atw .atw-manager-content{padding:12px}}
+`
+const CSS = `
+.atw{--atw-text:var(--dsw-alias-label-primary,#172c3b);--atw-muted:var(--dsw-alias-label-secondary,#647681);--atw-bg:var(--dsw-alias-bg-base,#f3f6f8);--atw-card:var(--dsw-alias-bg-layer-1,#fff);--atw-line:var(--dsw-alias-border-l2,#dce5ea);--atw-accent:var(--dsw-alias-state-business-primary,#087f8c);display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;height:100%;width:100%;overflow:hidden;color:var(--atw-text);background:var(--atw-bg);font:13px/1.55 var(--dsw-font-family,system-ui,sans-serif);isolation:isolate;position:relative;container-type:inline-size}
+.atw *{box-sizing:border-box}.atw h1,.atw h2,.atw h3,.atw p{margin:0}.atw h1{font-size:19px;letter-spacing:-.4px}.atw h2{font-size:16px}.atw h3{font-size:14px}.atw button,.atw input,.atw textarea,.atw select{font:inherit;color:inherit}.atw button{cursor:pointer}.atw button:disabled{opacity:.48;cursor:not-allowed}.atw button,.atw input,.atw textarea,.atw select{border:1px solid var(--atw-line);border-radius:7px;background:var(--atw-card);padding:7px 10px}.atw textarea{resize:vertical;min-height:95px;width:100%}.atw input,.atw select{min-width:0;max-width:100%}.atw :is(button,input,textarea,select):focus-visible{outline:2px solid var(--atw-accent);outline-offset:2px}.atw button:hover:not(:disabled){border-color:var(--atw-accent)}.atw .atw-primary{background:var(--atw-accent);color:var(--dsw-alias-label-primary-foreground,#fff);border-color:transparent}.atw .atw-danger{color:var(--dsw-alias-state-error-primary,#c34141)}
+.atw .atw-header{padding:16px 22px;border-bottom:1px solid var(--atw-line);display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--atw-card)}.atw .atw-brand{display:flex;align-items:center;gap:10px}.atw .atw-mark{background:linear-gradient(135deg,#0d918b,#397bba);color:white;border-radius:10px;padding:7px 10px;font-weight:800}.atw .atw-muted{color:var(--atw-muted);font-size:12px}.atw .atw-spacer{flex:1}.atw .atw-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.atw .atw-body{display:flex;flex:1;min-height:0;overflow:hidden}.atw .atw-sidebar{width:220px;flex-shrink:0;border-right:1px solid var(--atw-line);padding:18px 12px;overflow:auto;background:var(--atw-card)}.atw .atw-sidebar-head{padding:0 8px 14px;display:flex;justify-content:space-between;align-items:center}.atw .atw-project{width:100%;text-align:left;margin-bottom:7px;padding:11px;border-color:transparent;display:block;overflow-wrap:anywhere}.atw .atw-project[aria-current=true]{background:color-mix(in srgb,var(--atw-accent) 10%,var(--atw-card));border-color:color-mix(in srgb,var(--atw-accent) 30%,var(--atw-line))}.atw .atw-project strong{display:block;margin-bottom:3px}.atw .atw-main{padding:22px;flex:1;min-width:0;overflow:auto}.atw .atw-title{display:flex;align-items:flex-start;gap:12px;margin-bottom:18px}.atw .atw-title p{margin-top:5px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:100px;overflow:auto}.atw .atw-stats{display:grid;grid-template-columns:repeat(5,minmax(90px,1fr));gap:10px;margin-bottom:20px}.atw .atw-stat{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:10px;padding:13px 16px}.atw .atw-stat b{font-size:25px;display:block;font-variant-numeric:tabular-nums}.atw .atw-stat span{font-size:12px;color:var(--atw-muted)}.atw .atw-tabs{display:flex;gap:6px;border-bottom:1px solid var(--atw-line);margin-bottom:16px;padding-bottom:8px}.atw .atw-tab{border-color:transparent;background:transparent;padding:7px 15px}.atw .atw-tab[aria-selected=true]{color:var(--atw-accent);font-weight:700;background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw .atw-filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:15px}.atw .atw-filters input{flex:1;min-width:150px}.atw .atw-board{display:grid;grid-template-columns:repeat(6,minmax(185px,1fr));gap:12px;overflow-x:auto;padding-bottom:16px;min-height:320px}.atw .atw-column{background:color-mix(in srgb,var(--atw-line) 23%,var(--atw-bg));border-radius:10px;padding:10px;min-width:0}.atw .atw-column-title{display:flex;gap:7px;align-items:center;padding:1px 2px 12px;font-weight:650}.atw .atw-dot{height:7px;width:7px;border-radius:50%;background:var(--atw-muted);display:inline-block;flex-shrink:0}.atw .atw-dot.in_progress,.atw .atw-dot.running{background:#2496ca}.atw .atw-dot.blocked{background:#dc7950}.atw .atw-dot.completed{background:#14a184}.atw .atw-dot.review{background:#8b79c3}.atw .atw-card{display:block;text-align:left;width:100%;padding:13px;margin-bottom:10px;border-radius:9px;box-shadow:0 2px 3px #00000004;overflow-wrap:anywhere}.atw .atw-card h3{margin:5px 0 10px;font-weight:600}.atw .atw-pill{display:inline-block;padding:2px 7px;border-radius:5px;font-size:11px;background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card));color:var(--atw-accent)}.atw .atw-empty{padding:32px 15px;text-align:center;color:var(--atw-muted);border:1px dashed var(--atw-line);border-radius:10px}.atw .atw-banner{padding:10px 15px;border:1px solid var(--atw-line);border-radius:8px;margin-bottom:14px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--atw-card)}.atw .atw-error{border-color:#c57865;color:var(--dsw-alias-state-error-primary,#b84b38)}.atw .atw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.atw .atw-member{border:1px solid var(--atw-line);background:var(--atw-card);border-radius:10px;padding:16px;min-width:0}.atw .atw-member p{margin:9px 0}.atw .atw-member pre{max-height:130px}.atw .atw-id{font-family:ui-monospace,monospace;font-size:11px;overflow-wrap:anywhere}.atw pre{font:12px/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;overflow:auto}.atw .atw-events{display:flex;flex-direction:column;gap:9px}.atw .atw-event{border-left:3px solid var(--atw-accent);background:var(--atw-card);border-radius:0 7px 7px 0;padding:12px 15px}.atw .atw-event summary{cursor:pointer}.atw .atw-overlay{position:absolute;inset:0;background:#0005;z-index:20;display:flex;justify-content:flex-end}.atw .atw-drawer{height:100%;width:min(560px,100%);background:var(--atw-card);border-left:1px solid var(--atw-line);box-shadow:-8px 0 40px #0002;display:flex;flex-direction:column}.atw .atw-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:17px 20px;border-bottom:1px solid var(--atw-line)}.atw .atw-drawer-body{padding:20px;overflow:auto;flex:1;min-height:0}.atw .atw-field{display:flex;flex-direction:column;gap:6px;margin-bottom:15px}.atw .atw-field span{font-weight:600;font-size:12px}.atw .atw-section{margin-bottom:21px}.atw .atw-section h3{margin-bottom:7px;color:var(--atw-muted);font-size:12px}.atw .atw-section p{white-space:pre-wrap;overflow-wrap:anywhere}.atw .atw-conversation{height:480px;min-height:250px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--atw-line);border-radius:10px;margin-top:16px}.atw .atw-toolbar-note{margin:9px 0 16px}.atw .atw-loading{padding:6px;color:var(--atw-muted)}
+.atw .atw-manager{width:100%;max-width:1300px;margin-inline:auto}.atw .atw-manager-section{margin-bottom:22px}.atw .atw-manager-section>h2{margin-bottom:9px}.atw .atw-attention-group{margin-top:12px}.atw .atw-attention-item{margin-top:7px;overflow-wrap:anywhere}.atw .atw-attention-item summary,.atw .atw-create summary{cursor:pointer}.atw .atw-attention-item pre{margin-block:10px}.atw .atw-manager .atw-create{margin-block:10px 16px}.atw .atw-manager .atw-create form{max-width:640px;margin-top:10px}.atw .atw-manager .atw-manager-project{margin:0;border-color:var(--atw-line)}.atw .atw-manager-project .atw-preview{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:7px}.atw .atw-mode[aria-pressed=true]{border-color:var(--atw-accent);color:var(--atw-accent)}
+@container (max-width:850px){.atw .atw-sidebar{width:165px}.atw .atw-main{padding:15px}.atw .atw-stats{grid-template-columns:repeat(3,1fr)}.atw .atw-header{padding:12px}.atw .atw-brand .atw-muted{display:none}}
+@container (max-width:550px){.atw .atw-body{flex-direction:column}.atw .atw-sidebar{width:100%;max-height:160px;border-right:0;border-bottom:1px solid var(--atw-line);padding:8px;display:flex;gap:6px;overflow:auto;flex-shrink:0}.atw .atw-sidebar-head{min-width:95px;padding:0}.atw .atw-project{min-width:140px;width:140px;margin:0}.atw .atw-stats{grid-template-columns:repeat(2,1fr)}.atw .atw-title{flex-wrap:wrap}}
+`
+const MODEL_CSS = `
+.atw .atw-model{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--atw-bg)}
+.atw .atw-model-scroll{flex:1;min-height:0;overflow:auto;padding:22px}
+.atw .atw-model-inner{width:100%;max-width:1100px;margin-inline:auto}
+.atw .atw-model-card{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:8px;padding:16px;margin-bottom:16px;min-width:0}
+.atw .atw-model-card>h3{margin-bottom:8px}
+.atw .atw-model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.atw .atw-model-kv{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;min-width:0}
+.atw .atw-model-kv>b{color:var(--atw-muted);font-weight:600;font-size:12px;min-width:104px}
+.atw .atw-model-kv>span{overflow-wrap:anywhere;min-width:0}
+.atw .atw-model-prompt{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:6px;padding:10px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.5}
+.atw .atw-model-state{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.atw .atw-model-state>div{border:1px solid var(--atw-line);border-radius:6px;padding:10px;min-width:0}
+.atw .atw-model-state b{display:block;font-size:12px;color:var(--atw-muted);margin-bottom:4px}
+.atw .atw-model-foot{border-top:1px solid var(--atw-line);margin-top:6px;padding-top:12px}
+.atw .atw-model-foot li{margin-bottom:4px}
+.atw .atw-model-reasons{color:var(--atw-muted);font-size:12px;margin-top:4px}
+@container (max-width:950px){.atw .atw-model-scroll{padding:16px}.atw .atw-model-state{grid-template-columns:1fr}}
+@container (max-width:680px){.atw .atw-model-scroll{padding:12px}.atw .atw-model-grid{grid-template-columns:1fr}.atw .atw-model-card{padding:12px}}
+`
+
+function buildClient(React) {
+  const h = React.createElement
+  const { useState, useEffect, useRef, useCallback } = React
+  function useStore(store) {
+    const [snapshot, setSnapshot] = useState(() => store?.getSnapshot?.() || EMPTY_LIST)
+    useEffect(() => {
+      const update = () => setSnapshot(store?.getSnapshot?.() || EMPTY_LIST)
+      update()
+      return store?.subscribe?.(update)
+    }, [store])
+    return snapshot
+  }
+  function HealthDimensions({ project }) {
+    const dimensions = array(project.health?.dimensions || project.health)
+    return h('details', null, h('summary', null, `健康维度 · ${dimensions.length || '未知'}${project.error ? ' · 数据已过期' : ''}`),
+      ...dimensions.map((dimension, index) => h('div', { key: dimension.key || index, className: 'atw-session-row' }, h('strong', null, `${dimension.label || dimension.key || '维度'} · ${{ attention: '需关注', observed: '已观察', unknown: '未知' }[dimension.status] || '未知'}`), h('p', null, asText(dimension.reason) || '未提供判断依据'), h('p', { className: 'atw-muted' }, `来源：${asText(dimension.source) || '未知'}`))),
+      !dimensions.length ? h('p', { className: 'atw-muted' }, '服务尚未提供健康维度，不计算健康分数。') : null)
+  }
+  function ExecutionDetail({ row, onClose, onProject }) {
+    if (!row) return null
+    const execution = row.execution || {}, tool = execution.latestTool
+    const phase = { tool_calling: '调用工具', working: '执行中', idle: '空闲', unknown: '未知' }[execution.phase] || '未知'
+    return h('section', { className: 'atw-manager-pane', 'aria-label': '执行详情', style: { marginBottom: 16 } },
+      h('div', { className: 'atw-row' }, h('h3', { className: 'atw-spacer' }, `执行详情 · ${row.title || row.id}`), h('button', { type: 'button', onClick: onClose }, '关闭详情')),
+      h('p', { className: 'atw-id' }, `会话：${row.id} · 父会话：${row.parentId || '未知 / 未提供'}`),
+      row.stale ? h('p', { role: 'status', className: 'atw-danger' }, '此项目数据已过期。') : null,
+      h('p', null, `执行阶段：${phase} · 来源：${asText(execution.source) || '未知'}`),
+      h('p', null, `轮次开始：${execution.turnStartedAt ? date(execution.turnStartedAt) : '未知'}`),
+      h('p', null, `当前任务：${asText(execution.task) || '未知（无任务关联）'} · Run：${asText(execution.runId) || '未知（无 Run 关联）'}`),
+      h('h3', null, '最近工具'), tool ? h('pre', null, asText({ name: tool.name, id: tool.id, time: tool.time, ...(tool.error != null ? { error: tool.error } : {}) })) : h('p', { className: 'atw-muted' }, '未提供最近工具调用。'),
+      ...array(execution.limitations).map((text, index) => h('p', { className: 'atw-muted', key: index }, asText(text))),
+      h('h3', null, '最近事件（最多 12 条）'), h('p', { className: 'atw-muted' }, `会话来源：${row.origin || '未知'} · 事件来源以服务字段为准；未提供 token、Git 或测试数据。`),
+      ...array(row.recent).slice(-12).map((event, index) => h('article', { className: 'atw-session-row', key: index }, h('p', null, `${event.type || '事件'} · ${date(event.time)} · 来源：${asText(event.source) || asText(execution.source) || '未知'}`), h('pre', null, asText(event.text ?? event)))),
+      !array(row.recent).length ? h('p', { className: 'atw-muted' }, '暂无可用的最近事件。') : null,
+      onProject ? h('button', { type: 'button', onClick: () => onProject(row.workspaceId, { sessionId: row.id }) }, '进入项目观察') : null)
+  }
+  function Manager({ active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities }) {
+    const [data, setData] = useState(null)
+    const [error, setError] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [auto, setAuto] = useState(true)
+    const [filter, setFilter] = useState('all')
+    const [managerPage, setManagerPage] = useState('overview')
+    const [managerSearch, setManagerSearch] = useState('')
+    const [decisionKind, setDecisionKind] = useState('decision')
+    const [selectedKey, setSelectedKey] = useState('')
+    const [responses, setResponses] = useState({})
+    const [managementForms, setManagementForms] = useState({})
+    const [executionSelection, setExecutionSelection] = useState(null)
+    const dispatchFlight = useRef(false)
+    const managementRequests = useRef(new Map())
+    const [form, setForm] = useState({ workspaceId: '', kind: 'decision', title: '', detail: '' })
+    const [mutationError, setMutationError] = useState('')
+    const [busy, setBusy] = useState(false)
+    const [notice, setNotice] = useState('')
+    const flight = useRef(null)
+    const mutation = useRef(false)
+    const alive = useRef(true)
+    const state = useRef({ active, enabled })
+    state.current = { active, enabled }
+    useEffect(() => { alive.current = true; return () => { alive.current = false; flight.current?.abort() } }, [])
+    const refresh = useCallback(async () => {
+      if (!state.current.active || !state.current.enabled || globalThis.document?.hidden || flight.current) return
+      const controller = new AbortController()
+      flight.current = controller; setLoading(true)
+      try {
+        const next = await api({ action: 'overview' }, controller.signal)
+        if (alive.current && !controller.signal.aborted) {
+          setData(old => ({ ...next, projects: array(next.projects).map(project => {
+            const previous = array(old?.projects).find(row => row.id === project.id)
+            return project.error && previous ? { ...project, summary: previous.summary, sessions: previous.sessions, lastText: previous.lastText, lastEventTime: previous.lastEventTime, staleAt: previous.staleAt || old.observedAt } : project
+          }) }))
+          setError('')
+        }
+      } catch (err) { if (alive.current && !controller.signal.aborted) setError(err.message || String(err)) }
+      finally {
+        if (flight.current === controller) {
+          flight.current = null
+          if (alive.current) setLoading(false)
+        }
+      }
+    }, [])
+    useEffect(() => {
+      if (!active || !enabled) return
+      const visibility = () => { if (globalThis.document?.hidden) { flight.current?.abort(); flight.current = null; setLoading(false) } else refresh() }
+      globalThis.document?.addEventListener?.('visibilitychange', visibility)
+      if (!globalThis.document?.hidden) refresh()
+      return () => {
+        globalThis.document?.removeEventListener?.('visibilitychange', visibility)
+        flight.current?.abort()
+        flight.current = null
+        setLoading(false)
+      }
+    }, [active, enabled, refresh])
+    useEffect(() => {
+      if (!active || !enabled || !auto) return
+      const timer = setInterval(refresh, 5000)
+      return () => clearInterval(timer)
+    }, [active, enabled, auto, refresh])
+    async function submit(body, success) {
+      if (mutation.current || !writable) return
+      mutation.current = true; setBusy(true); setMutationError(''); setNotice('')
+      try {
+        const result = await api({ action: 'attention', ...body })
+        if (!alive.current) return
+        // A pending poll may predate the mutation. Do not let it restore resolved items.
+        flight.current?.abort(); flight.current = null
+        success(result)
+        setNotice(body.operation === 'create' ? '事项已正式提交。' : '回复已保存，事项已解决。保存决定不会自动向 Agent 发送指令。')
+        refresh()
+      } catch (err) { if (alive.current) setMutationError(err.message || String(err)) }
+      finally { mutation.current = false; if (alive.current) setBusy(false) }
+    }
+    const attention = overviewAttention(data)
+    const formal = attention.filter(item => item.kind !== 'suggestion')
+    const workspaceCounts = new Map()
+    for (const item of formal) workspaceCounts.set(item.workspaceId, (workspaceCounts.get(item.workspaceId) || 0) + 1)
+    const count = id => workspaceCounts.get(id) || 0
+    const running = project => project.error ? 0 : project.summary?.running || 0
+    const projects = array(data?.projects).slice().sort((a, b) => count(b.id) - count(a.id) || running(b) - running(a) || String(a.title || a.id).localeCompare(String(b.title || b.id)))
+    const options = workspaces.length ? workspaces : projects
+    const title = id => id ? options.find(item => item.id === id)?.title || projects.find(item => item.id === id)?.title || id : '全局管理数据'
+    const resolved = array(data?.resolved)
+    const canEnter = id => options.some(item => item.id === id) || projects.some(item => item.id === id)
+    const pageRows = decisionKind === 'suggestion' ? attention.filter(item => item.kind === 'suggestion') : formal.filter(item => item.kind === decisionKind)
+    const currentItem = pageRows.find(item => attentionKey(item) === selectedKey) || pageRows[0]
+    const sessionsKnown = project => Array.isArray(project.sessions)
+    const sessionRows = projects.flatMap(project => array(project?.sessions).map(session => ({ ...session, stale: !!project.error, workspaceId: project.id, projectTitle: project.title || project.id })))
+    const summary = data?.summary || {}
+    const projectRunning = project => project.error || project.summary?.running == null ? null : Number(project.summary.running)
+    const health = { attention: projects.filter(project => count(project.id) > 0).length, running: projects.filter(project => projectRunning(project) > 0).length, quiet: projects.filter(project => projectRunning(project) === 0).length, unavailable: projects.filter(project => projectRunning(project) == null).length }
+    const filteredProjects = projects.filter(project => `${project.title || ''} ${project.path || ''} ${project.id}`.toLowerCase().includes(managerSearch.toLowerCase()) && (filter === 'all' || filter === 'attention' && count(project.id) > 0 || filter === 'running' && projectRunning(project) > 0))
+    const openProject = id => onProject(id)
+    const pageTitle = { overview: '管理总览', decisions: '决策中心', portfolio: '项目组合', execution: '执行观察', records: '处理记录' }
+    const priorityRank = item => /^P[0-3]$/.test(item.priority) ? Number(item.priority.slice(1)) : 4
+    const topAttention = attention.slice().sort((a, b) => priorityRank(a) - priorityRank(b) || String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))).slice(0, 5)
+    const priorityBadge = item => h('span', { className: 'atw-mini-badge', style: { fontWeight: 700, color: ['P0', 'P1'].includes(item.priority) ? 'var(--dsw-alias-state-error-primary,#c34141)' : undefined } }, /^P[0-3]$/.test(item.priority) ? item.priority : '优先级未知')
+    const commands = array(data?.commands)
+    function commandRecord(command) {
+      return h('article', { key: command.id, className: 'atw-member atw-attention-item' },
+        h('h3', null, `Command · ${{ 'provide-context': '提供上下文', 'request-rework': '要求返工' }[command.action] || command.action || '管理动作'}`),
+        h('p', { className: 'atw-muted' }, `${title(command.workspaceId)} · ${date(command.createdAt)} · ${command.id || '未知 ID'}`),
+        h('p', null, `Decision：${command.decisionId || '未知'} · Command：${{ submitted: '已提交', accepted: '已接收（不代表完成）', failed: '投递失败', unknown: '结果未知' }[command.status] || '结果未知'}`),
+        h('pre', null, asText(command.target)), h('p', { style: { whiteSpace: 'pre-wrap' } }, command.text || ''),
+        command.receipt ? h('details', null, h('summary', null, '接收回执'), h('pre', null, asText(command.receipt))) : null,
+        command.error ? h('p', { className: 'atw-danger' }, asText(command.error)) : null,
+        h('p', null, `Outcome：未核实 · ${command.outcome?.note || '尚无执行结果证据，接收回执不代表执行完成。'}`))
+    }
+    function managementForm(item) {
+      const key = attentionKey(item), project = projects.find(row => row.id === item.workspaceId)
+      if (item.source !== 'explicit' || !(project?.tracker || workspaces.find(row => row.id === item.workspaceId)?.tracker) || !capabilities?.includes('management-actions')) return null
+      const draft = managementForms[key] || { managementAction: 'provide-context', rootSessionId: '', parentSessionId: '', childSessionId: '', text: '', confirmed: false }
+      const pending = managementRequests.current.get(key)
+      const update = patch => setManagementForms(old => ({ ...old, [key]: { ...draft, ...patch, confirmed: false } }))
+      const locked = busy || !!pending
+      return h('details', { style: { marginTop: 16 } }, h('summary', null, '执行管理动作'),
+        h('p', { className: 'atw-muted' }, '只向指定的 tracker 下可继续执行的真实成员发送；目标关系与权限由后端最终校验。发送不会改变 Decision 状态，也不代表任务完成。'),
+        h('form', { onSubmit: async event => {
+          event.preventDefault()
+          if (dispatchFlight.current || busy) return
+          if (!draft.confirmed || !draft.text.trim() || !draft.rootSessionId.trim() || !draft.parentSessionId.trim() || !draft.childSessionId.trim()) { setMutationError('请填写真实 root / parent / child ID、动作说明，并确认。'); return }
+          const body = pending || { action: 'management-dispatch', workspaceId: item.workspaceId, decisionId: item.id, managementAction: draft.managementAction, rootSessionId: draft.rootSessionId.trim(), parentSessionId: draft.parentSessionId.trim(), childSessionId: draft.childSessionId.trim(), text: draft.text.trim(), requestId: requestId(), confirmed: true }
+          managementRequests.current.set(key, body)
+          dispatchFlight.current = true; setBusy(true); setMutationError(''); setNotice('')
+          try {
+            const result = await api(body)
+            if (!alive.current) return
+            const command = result.command
+            if (command) setData(old => ({ ...(old || {}), commands: [command, ...array(old?.commands).filter(row => row.id !== command.id)] }))
+            if (command && ['accepted', 'failed'].includes(command.status)) {
+              managementRequests.current.delete(key)
+              if (command.status === 'accepted') setManagementForms(old => ({ ...old, [key]: { ...draft, text: '', confirmed: false } }))
+              else setManagementForms(old => ({ ...old, [key]: { ...draft, confirmed: false } }))
+            }
+            setNotice(command?.status === 'accepted' ? '管理命令已接收；执行结果尚未核实，事项状态未改变。' : command?.status === 'failed' ? '管理命令投递失败，输入已保留。' : '管理命令结果尚未明确，保留同一请求标识供重试。')
+            flight.current?.abort(); flight.current = null; refresh()
+          } catch (err) { if (alive.current) setMutationError(`${err.message || err}。请求结果未明确，输入和 requestId 已保留；重试将使用同一请求。`) }
+          finally { dispatchFlight.current = false; if (alive.current) setBusy(false) }
+        } },
+          h('label', { className: 'atw-field' }, h('span', null, '动作类型'), h('select', { value: draft.managementAction, disabled: locked, onChange: e => update({ managementAction: e.target.value }) }, h('option', { value: 'provide-context' }, '提供上下文'), h('option', { value: 'request-rework' }, '要求返工'))),
+          h('label', { className: 'atw-field' }, h('span', null, '从当前项目会话辅助选择 child（不推断 root）'), h('select', { value: '', disabled: locked, onChange: e => { const row = array(project?.sessions).find(row => row.id === e.target.value); if (row) update({ childSessionId: row.id, parentSessionId: row.parentId || '' }) } }, h('option', { value: '' }, '选择真实会话 ID；后端校验 continuable 与权限'), ...array(project?.sessions).filter(row => row.parentId && row.mode !== 'external' && row.continuable !== false).map(row => h('option', { key: row.id, value: row.id }, `${row.title || row.id} · ${row.id}`)))),
+          ...[['rootSessionId', 'Root 真实会话 ID'], ['parentSessionId', 'Parent 真实会话 ID'], ['childSessionId', 'Child 真实成员 ID'], ['text', '管理指令内容']].map(([field, label]) => h('label', { className: 'atw-field', key: field }, h('span', null, label), h(field === 'text' ? 'textarea' : 'input', { value: draft[field], required: true, maxLength: field === 'text' ? 12000 : 240, disabled: locked, onChange: e => update({ [field]: e.target.value }) }))),
+          h('label', { className: 'atw-row' }, h('input', { type: 'checkbox', checked: draft.confirmed, disabled: busy || !!pending, onChange: e => setManagementForms(old => ({ ...old, [key]: { ...draft, confirmed: e.target.checked } })) }), '确认向以上指定真实成员执行此管理动作'),
+          pending ? h('p', { className: 'atw-muted' }, `请求 ${pending.requestId} 结果尚未明确；保持原内容重试以避免重复投递。`) : null,
+          h('button', { type: 'submit', className: 'atw-primary', disabled: busy || !draft.confirmed }, pending ? '使用同一请求重试' : '确认提交管理动作')),
+        ...commands.filter(command => command.workspaceId === item.workspaceId && command.decisionId === item.id).map(commandRecord))
+    }
+    const itemView = item => {
+      const key = attentionKey(item)
+      const explicit = item.source === 'explicit'
+      return h('article', { key, className: 'atw-attention-item' },
+        h('h3', null, priorityBadge(item), ' ', item.title || '未命名事项'), h('p', null, `介入原因：${asText(item.reason) || '未提供'}`), h('p', null, `建议动作：${asText(item.suggestedAction) || '未提供'}`), item.evidence ? h('details', null, h('summary', null, '原始证据'), h('pre', null, asText(item.evidence))) : null, h('p', { className: 'atw-muted' }, `${title(item.workspaceId)} · ${{ explicit: '正式提交', ledger: '任务账本', observation: '观察信息' }[item.source] || item.source || '未知来源'} · ${date(item.createdAt || item.updatedAt)}`),
+        h('pre', null, asText(item.detail) || '暂无详情'),
+        explicit ? h('form', { onSubmit: event => {
+          event.preventDefault()
+          const response = (responses[key] || '').trim()
+          if (!response) { setMutationError('请填写回复或处理意见。'); return }
+          submit({ workspaceId: item.workspaceId, operation: 'resolve', id: item.id, response }, result => {
+            setData(old => old ? {
+              ...old,
+              attention: array(old.attention).filter(row => attentionKey(row) !== key),
+              projects: array(old.projects).map(project => ({ ...project, attention: array(project.attention).filter(row => attentionKey({ ...row, workspaceId: row.workspaceId || project.id }) !== key) })),
+              resolved: result.item ? [result.item, ...array(old.resolved).filter(row => attentionKey(row) !== key)].slice(0, 100) : old.resolved,
+            } : old)
+            setResponses(old => ({ ...old, [key]: '' }))
+          })
+        } }, h('label', { className: 'atw-field' }, h('span', null, '回复 / 处理意见'), h('textarea', { value: responses[key] || '', required: true, maxLength: 12000, disabled: busy || !writable, onChange: e => { const value = e.target.value; setResponses(old => ({ ...old, [key]: value })) } })), h('button', { type: 'submit', className: 'atw-primary', disabled: busy || !writable }, '提交回复并解决')) : h('p', { className: 'atw-muted' }, item.source === 'ledger' ? '请在项目任务账本中处理；此处不会改变账本状态。' : '观察信息供核查，不作为正式待决策事项。'),
+        managementForm(item),
+        h('button', { type: 'button', disabled: busy || !canEnter(item.workspaceId), style: { marginTop: 8 }, onClick: () => onProject(item.workspaceId, item) }, item.source === 'ledger' ? '进入项目处理' : '查看项目'))
+    }
+    function projectTable() {
+      return h('section', { className: 'atw-manager-section' }, h('div', { className: 'atw-row' }, h('h3', null, `项目 · ${filteredProjects.length}`)),
+        h('div', { className: 'atw-manager-tools' }, h('input', { value: managerSearch, placeholder: '搜索项目、路径或 ID', 'aria-label': '搜索项目', onChange: e => setManagerSearch(e.target.value) }), h('select', { value: filter, 'aria-label': '筛选项目', onChange: e => setFilter(e.target.value) }, h('option', { value: 'all' }, '全部项目'), h('option', { value: 'attention' }, '需要关注'), h('option', { value: 'running' }, '执行中'))),
+        h('div', { className: 'atw-table-wrap' }, h('table', { className: 'atw-table' }, h('thead', null, h('tr', null, ...['项目', '关注 / 决策 / 验收 / 阻塞 / 数据', '运行会话', '最近事件', '操作'].map(label => h('th', { key: label }, label)))), h('tbody', null, ...filteredProjects.map(project => h('tr', { key: project.id },
+          h('td', null, h('button', { className: 'atw-link', title: project.title || project.id, onClick: () => openProject(project.id) }, project.title || project.id), h('span', { className: 'atw-clip atw-muted', title: project.path || project.id }, project.path || project.id), h(HealthDimensions, { project })),
+          h('td', null, h('div', { className: 'atw-manager-badges', title: `${count(project.id)} 项关注事项` }, count(project.id) ? h('span', { className: 'atw-mini-badge' }, `关注 ${count(project.id)}`) : h('span', { className: 'atw-muted' }, '无需处理'), ...KINDS.map(([kind, label]) => { const amount = formal.filter(item => item.workspaceId === project.id && item.kind === kind).length; return amount ? h('span', { className: 'atw-mini-badge', key: kind }, `${label} ${amount}`) : null })), project.error ? h('div', { className: 'atw-muted atw-clip', title: asText(project.error) }, project.staleAt ? `已过期 · ${date(project.staleAt)}` : '数据不可用') : null),
+          h('td', null, project.error || !project.summary || project.summary.running == null ? '未知' : project.summary.running), h('td', { className: 'atw-muted' }, date(project.lastEventTime)), h('td', null, h('button', { onClick: () => openProject(project.id) }, '进入项目'))))))),
+        !filteredProjects.length ? h('p', { className: 'atw-empty' }, loading ? '正在读取项目…' : projects.length ? '没有匹配的项目，请调整搜索或筛选。' : '尚无项目数据。连接工作区后可在此查看项目状态。') : null)
+    }
+    const nav = mobile => h('nav', { className: mobile ? 'atw-manager-mobile-nav' : 'atw-manager-nav', 'aria-label': mobile ? '管理导航（移动版）' : '管理工作区' }, !mobile ? h('strong', { className: 'atw-manager-nav-title' }, '管理工作区') : null, ...Object.entries(pageTitle).map(([key, label]) => h('button', { key, type: 'button', 'aria-current': managerPage === key ? 'page' : undefined, onClick: () => setManagerPage(key) }, label, key === 'decisions' && formal.length ? ` · ${formal.length}` : '')), !mobile ? h('div', { className: 'atw-manager-nav-foot atw-muted' }, h('p', null, error ? '数据已过期' : '数据更新时间'), h('p', null, date(data?.observedAt)), h('p', null, `版本 ${data?.version || data?.apiVersion || (enabled ? 'overview / attention' : '能力检测中')}`), h('p', null, '运行状态不代表任务完成')) : null)
+    return h('div', { className: 'atw-manager', 'aria-busy': loading }, h('style', null, MANAGER_CSS), nav(false), h('div', { style: { flex: 1, minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column' } }, nav(true), h('main', { className: 'atw-manager-content' },
+      h('div', { className: 'atw-manager-top' }, h('div', { className: 'atw-spacer' }, h('h2', null, pageTitle[managerPage]), h('p', { className: 'atw-muted' }, ({ overview: '聚焦需要你处理的事项，掌握跨项目进展。', decisions: '按来源核查事项，明确回复并保留处理记录。', portfolio: '搜索与筛选工作区，进入项目查看完整上下文。', execution: '跨项目观察真实会话；运行状态不代表任务完成。', records: '分别核查管理决定、命令接收状态与尚未核实的执行结果。' })[managerPage])), h('label', { className: 'atw-row atw-muted' }, h('input', { type: 'checkbox', checked: auto, onChange: e => setAuto(e.target.checked) }), '5 秒同步'), h('button', { type: 'button', disabled: loading || !enabled || !active, onClick: refresh }, loading ? '刷新中…' : '刷新')),
+      mismatch ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, '前后端版本不一致：后端未提供管理总览能力。请结束当前任务后重启 Harness，再打开管理总览。') : null,
+      catalogError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `读取服务能力失败：${catalogError}`, h('button', { type: 'button', onClick: retryCatalog }, '重新连接')) : null,
+      !enabled && !mismatch && !catalogError ? h('p', { className: 'atw-muted' }, '正在确认管理总览服务能力…') : null,
+      error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `总览刷新失败：${error}。${data ? '下列内容为上次成功数据，已过期。' : '尚无成功数据，请刷新重试。'}`) : null,
+      data ? h('p', { className: 'atw-muted atw-toolbar-note' }, `${error ? '已过期 · ' : ''}观察时间：${date(data.observedAt)} · 运行状态不代表任务完成`) : null,
+      ...array(data?.errors).map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${title(item.workspaceId)}：${asText(item.error || item)}`)),
+      mutationError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, mutationError) : null,
+      notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null,
+       managerPage === 'overview' ? h(React.Fragment, null,
+         h('section', { className: 'atw-stats', 'aria-label': '管理汇总指标' }, ...[['项目数', data ? projects.length : '—'], ['需要关注项目', data ? health.attention : '—'], ['待决策 / 验收', data ? `${formal.filter(item => item.kind === 'decision').length} / ${formal.filter(item => item.kind === 'review').length}` : '—'], ['运行会话', data ? projects.some(project => project.error || project.summary?.running == null) ? `${projects.filter(project => !project.error).reduce((n, project) => n + Number(project.summary?.running || 0), 0)} 已知` : projects.reduce((n, project) => n + Number(project.summary?.running || 0), 0) : '—']].map(([label, value]) => h('div', { className: 'atw-stat', key: label }, h('b', null, value), h('span', null, label)))),
+         h('div', { className: 'atw-manager-grid' }, h('section', { className: 'atw-manager-pane' }, h('div', { className: 'atw-row' }, h('h3', { className: 'atw-spacer' }, `重点事项 · ${formal.length}`), h('button', { onClick: () => setManagerPage('decisions') }, '查看全部')),
+           ...topAttention.map(item => h('article', { className: 'atw-priority', key: attentionKey(item) }, h('div', null, h('strong', { className: 'atw-clip', title: item.title }, priorityBadge(item), ' ', item.title || '未命名事项'), h('span', { className: 'atw-muted atw-clip', title: title(item.workspaceId) }, `${title(item.workspaceId)} · ${{ explicit: '正式提交', ledger: '任务账本', observation: '观察信息' }[item.source] || item.source || '未知来源'} · ${date(item.createdAt || item.updatedAt || item.time)}`)), h('button', { onClick: () => { setDecisionKind(item.kind); setSelectedKey(attentionKey(item)); setManagerPage('decisions') } }, item.source === 'explicit' ? '回复处理' : '查看原因'), h('p', null, `介入原因：${asText(item.reason) || '未提供'}`), h('p', null, `建议动作：${asText(item.suggestedAction) || '未提供'}`))),
+           !formal.length ? h('div', { className: 'atw-empty' }, h('h3', null, data ? '目前没有正式待处理事项' : '等待管理数据'), h('p', { className: 'atw-muted' }, data ? '可查看项目健康与执行观察；需要人工决定时，在决策中心正式提交事项。观察建议另列，不计入正式事项。' : '完成服务能力确认后，将汇总所有项目的决策、验收与阻塞事项。'), h('button', { onClick: () => setManagerPage('decisions') }, '打开决策中心')) : null),
+           h('aside', { className: 'atw-manager-pane' }, h('h3', null, '项目健康'), h('div', { className: 'atw-manager-counts' }, ...[['需关注', health.attention], ['执行中', health.running], ['静默', health.quiet], ['数据不可用', health.unavailable]].map(([label, value]) => h('div', { className: 'atw-manager-count', key: label }, h('b', null, data ? value : '—'), h('span', { className: 'atw-muted' }, label)))), h('p', { className: 'atw-muted', style: { marginTop: 12 } }, `数据覆盖：${data ? projects.filter(project => !project.error && project.summary).length : '—'} / ${data ? projects.length : '—'} 个项目可观察。健康标签可重叠；静默仅表示当前没有运行会话。`), h('p', { className: 'atw-muted', style: { marginTop: 8 } }, '消息与工具统计仅来自已载入会话的内存事件，不代表完整历史或计费。失败项目保留上次成功快照并标记过期。'))), projectTable()) : null,
+       managerPage === 'portfolio' ? projectTable() : null,
+       managerPage === 'decisions' ? h('section', { className: 'atw-manager-section' },
+         h('p', { className: 'atw-muted' }, '只有明确提交才成为正式待决策事项；账本验收、阻塞和数据异常按来源展示。保存决定不会自动向 Agent 发送指令。'),
+         h('div', { className: 'atw-tabs', 'aria-label': '事项分类' }, ...[...KINDS, ['suggestion', '建议关注']].map(([kind, label]) => h('button', { key: kind, type: 'button', className: 'atw-tab', 'aria-pressed': decisionKind === kind, onClick: () => { setDecisionKind(kind); setSelectedKey('') }, style: decisionKind === kind ? { color: 'var(--atw-accent)', borderColor: 'var(--atw-accent)' } : undefined }, `${label} · ${attention.filter(item => item.kind === kind).length}`))),
+         h('div', { className: 'atw-decision-layout' }, h('div', { className: 'atw-decision-list' }, ...pageRows.map(item => h('button', { key: attentionKey(item), className: 'atw-decision-row', 'aria-current': currentItem === item, onClick: () => setSelectedKey(attentionKey(item)) }, h('strong', { className: 'atw-clip', title: item.title }, item.title || '未命名事项'), h('span', { className: 'atw-muted atw-clip', title: title(item.workspaceId) }, title(item.workspaceId)), h('span', { className: 'atw-muted' }, `${item.source || '未知来源'} · ${date(item.createdAt || item.updatedAt)}`))), !pageRows.length ? h('p', { className: 'atw-empty' }, '此分类没有待处理事项。') : null), h('div', { className: 'atw-decision-detail' }, currentItem ? itemView(currentItem) : h('div', { className: 'atw-empty' }, h('h3', null, decisionKind === 'suggestion' ? '暂无观察建议' : '没有需要处理的事项'), h('p', { className: 'atw-muted' }, '选择其他分类查看，或在下方正式提交需要人工决定的事项。')))),
+        h('details', { className: 'atw-create' }, h('summary', null, '+ 正式提交事项'), h('form', { onSubmit: event => {
+          event.preventDefault()
+          const selected = form.workspaceId || options[0]?.id
+          if (!selected || !form.title.trim() || !form.detail.trim()) { setMutationError('请选择项目并填写标题和说明。'); return }
+          submit({ workspaceId: selected, operation: 'create', kind: form.kind, title: form.title.trim(), detail: form.detail.trim(), ...(form.priority ? { priority: form.priority } : {}) }, result => {
+            if (result.item) setData(old => ({ ...(old || {}), attention: [...array(old?.attention), result.item] }))
+            setForm(old => ({ ...old, title: '', detail: '' }))
+          })
+        } }, h('label', { className: 'atw-field' }, h('span', null, '项目'), h('select', { value: form.workspaceId || options[0]?.id || '', required: true, disabled: busy, onChange: e => setForm(old => ({ ...old, workspaceId: e.target.value })) }, !options.length ? h('option', { value: '' }, '暂无可用项目') : null, ...options.map(project => h('option', { key: project.id, value: project.id }, project.title || project.path || project.id)))),
+          h('label', { className: 'atw-field' }, h('span', null, '事项类型'), h('select', { value: form.kind, disabled: busy, onChange: e => setForm(old => ({ ...old, kind: e.target.value })) }, ...KINDS.slice(0, 3).map(([kind, label]) => h('option', { key: kind, value: kind }, label)))),
+          h('label', { className: 'atw-field' }, h('span', null, '人工管理优先级'), h('select', { value: form.priority || '', disabled: busy, onChange: e => setForm(old => ({ ...old, priority: e.target.value })) }, h('option', { value: '' }, '按服务规则确定'), ...['P0', 'P1', 'P2', 'P3'].map(priority => h('option', { key: priority, value: priority }, priority)))),
+          ...[['title', '标题', 200], ['detail', '说明', 12000]].map(([key, label, maxLength]) => h('label', { key, className: 'atw-field' }, h('span', null, label), h(key === 'detail' ? 'textarea' : 'input', { value: form[key], required: true, maxLength, disabled: busy, onChange: e => setForm(old => ({ ...old, [key]: e.target.value })) }))), h('button', { type: 'submit', className: 'atw-primary', disabled: busy || !writable || !options.length }, busy ? '提交中…' : '正式提交')))) : null,
+       managerPage === 'execution' ? h('section', { className: 'atw-manager-section' }, h('label', { className: 'atw-field' }, h('span', null, '选择会话查看执行详情'), h('select', { value: executionSelection ? JSON.stringify([executionSelection.workspaceId, executionSelection.id]) : '', disabled: !capabilities?.includes('execution-details'), onChange: e => { if (!e.target.value) { setExecutionSelection(null); return } const [workspaceId, id] = JSON.parse(e.target.value); setExecutionSelection({ workspaceId, id }) } }, h('option', { value: '' }, '选择任意已观察会话（含空闲 / 未知）'), ...sessionRows.map(row => h('option', { key: `${row.workspaceId}:${row.id}`, value: JSON.stringify([row.workspaceId, row.id]) }, `${row.projectTitle} · ${row.title || row.id} · ${activityLabel(row.activity)}`)))), capabilities?.includes('execution-details') ? h(ExecutionDetail, { row: sessionRows.find(row => row.id === executionSelection?.id && row.workspaceId === executionSelection?.workspaceId), onClose: () => setExecutionSelection(null), onProject }) : h('p', { className: 'atw-muted' }, '服务尚未提供 execution-details 能力。'), h('div', { className: 'atw-manager-grid' },
+         h('div', { className: 'atw-manager-pane' }, h('h3', null, `运行会话 · ${sessionRows.filter(row => row.activity === 'running' && !row.stale).length}${projects.some(project => !sessionsKnown(project) || project.error) ? ' 已知' : ''}`),
+           ...sessionRows.filter(row => row.activity === 'running' && !row.stale).map(row => h('article', { className: 'atw-session-row', key: `${row.workspaceId}:${row.id}` }, h('div', { className: 'atw-row' }, h('i', { className: 'atw-dot running' }), h('button', { className: 'atw-link', title: row.title || row.id, onClick: () => setExecutionSelection({ workspaceId: row.workspaceId, id: row.id }) }, row.title || row.id), h('span', { className: 'atw-pill' }, activityLabel(row.activity))), h('p', { className: 'atw-muted atw-clip', title: row.id }, `${row.projectTitle} · ${row.id}`), h('p', { className: 'atw-muted' }, `${row.loaded ? '已载入' : '未载入'} · ${date(row.lastEventTime)}`), h('p', { className: 'atw-clip', title: asText(row.lastText) }, row.lastText || '暂无内存文本事件'), row.loaded ? h('p', { className: 'atw-muted' }, `消息 ${row.metrics?.messages ?? '未知'} · 工具调用 ${row.metrics?.toolCalls ?? '未知'}`) : null, h('button', { style: { marginTop: 6 }, disabled: !capabilities?.includes('execution-details'), onClick: () => setExecutionSelection({ workspaceId: row.workspaceId, id: row.id }) }, '查看执行详情'))),
+           !sessionRows.some(row => row.activity === 'running' && !row.stale) ? h('p', { className: 'atw-empty' }, data ? '当前已覆盖数据中没有运行会话。请同时检查下方未覆盖的项目。' : '等待会话观察数据。') : null,
+           ...projects.filter(project => !sessionsKnown(project) || project.error).map(project => h('div', { className: 'atw-session-row', key: project.id }, h('strong', null, project.title || project.id), h('p', { className: 'atw-muted' }, project.error ? '项目数据不可用；保留的快照可能已过期。' : '当前服务未提供跨项目会话列表，请进入项目查看。'), h('button', { onClick: () => onProject(project.id) }, '进入项目观察')))),
+         h('div', { className: 'atw-manager-pane' }, h('h3', null, '最新活动'), h('p', { className: 'atw-muted' }, '仅展示会话最新内存文本与时间，不是完整活动历史。'),
+           ...sessionRows.filter(row => row.lastEventTime || row.lastText).sort((a, b) => new Date(b.lastEventTime || 0).getTime() - new Date(a.lastEventTime || 0).getTime()).slice(0, 12).map(row => h('article', { className: 'atw-session-row', key: `${row.workspaceId}:${row.id}` }, h('button', { className: 'atw-link', title: row.title || row.id, onClick: () => setExecutionSelection({ workspaceId: row.workspaceId, id: row.id }) }, row.title || row.id), h('p', { className: 'atw-muted' }, `${row.projectTitle} · ${date(row.lastEventTime)}${row.stale ? ' · 数据已过期' : ''}`), h('p', { className: 'atw-clip', title: asText(row.lastText) }, row.lastText || '无文本事件'))), !sessionRows.some(row => row.lastEventTime || row.lastText) ? h('p', { className: 'atw-empty' }, '尚无可展示的最新会话活动。进入项目可查看观察覆盖情况。') : null))) : null,
+       managerPage === 'records' ? h('section', { className: 'atw-manager-section' }, h('h3', null, `最近处理记录 · ${resolved.length}`),
+         h('p', { className: 'atw-muted' }, 'Decision 为人工处理意见；Command 为指定成员投递记录；Outcome 仅以真实执行证据为准，accepted 不代表完成。'),
+          ...commands.map(commandRecord),
+         ...resolved.map(item => h('article', { className: 'atw-member atw-attention-item', key: attentionKey(item) }, h('h3', null, `Decision · ${item.title || '未命名事项'}`), h('p', { className: 'atw-muted' }, `${title(item.workspaceId)} · ${date(item.resolvedAt)} · ${item.id}`), h('p', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, asText(item.response) || '暂无回复'), item.detail ? h('details', null, h('summary', null, '原始事项说明'), h('pre', null, asText(item.detail))) : null)),
+         !resolved.length ? h('div', { className: 'atw-empty' }, h('h3', null, '尚无已解决事项'), h('p', { className: 'atw-muted' }, '在决策中心提交回复并解决正式事项后，处理意见会保留在这里。此处不推测其他活动历史。')) : null) : null)))
+  }
+  const CONTEXT_FIELDS = [['goal', '项目目标'], ['stack', '技术栈'], ['architecture', '架构说明'], ['development', '开发规范'], ['execution', '执行规范'], ['plan', '当前计划'], ['knownIssues', '已知问题']]
+  function ProjectContext({ workspaceId, enabled, writable }) {
+    const [context, setContext] = useState(null)
+    const [draft, setDraft] = useState({})
+    const [decision, setDecision] = useState('')
+    const [error, setError] = useState('')
+    const [notice, setNotice] = useState('')
+    const [busy, setBusy] = useState(false)
+    const [revision, setRevision] = useState(0)
+    const pending = useRef(false)
+    const controller = useRef(null)
+    useEffect(() => {
+      if (!enabled || !workspaceId) return
+      const request = new AbortController()
+      controller.current = request
+      setBusy(true); setError('')
+      api({ action: 'context', workspaceId }, request.signal).then(result => {
+        if (request.signal.aborted) return
+        setContext(result.context || {}); setDraft(Object.fromEntries(CONTEXT_FIELDS.map(([key]) => [key, asText(result.context?.[key])])))
+      }).catch(err => { if (!request.signal.aborted) setError(err.message || String(err)) }).finally(() => { if (!request.signal.aborted) setBusy(false) })
+      return () => request.abort()
+    }, [workspaceId, enabled, revision])
+    async function save(action) {
+      if (!enabled || !writable || busy || pending.current) return
+      if (action === 'context-decision' && !decision.trim()) { setError('请填写技术决策。'); return }
+      pending.current = true; setBusy(true); setError(''); setNotice('')
+      const request = controller.current
+      try {
+        const result = await api({ action, workspaceId, ...(action === 'context-save' ? { context: Object.fromEntries(CONTEXT_FIELDS.map(([key]) => [key, draft[key] || ''])) } : { text: decision.trim() }) }, request?.signal)
+        if (request?.signal.aborted) return
+        if (result.context) setContext(result.context)
+        else if (action === 'context-save') setContext(old => ({ ...old, ...draft }))
+        else if (result.decision) setContext(old => ({ ...old, decisions: [...array(old?.decisions), result.decision] }))
+        else setRevision(old => old + 1)
+        if (action === 'context-decision') setDecision('')
+        setNotice(action === 'context-save' ? '人工项目背景已保存。' : '技术决策已追加。')
+      } catch (err) { if (!request?.signal.aborted) setError(err.message || String(err)) }
+      finally { pending.current = false; if (!request?.signal.aborted) setBusy(false) }
+    }
+    return h('section', { className: 'atw-section', 'aria-label': '项目背景' }, h('h3', null, '项目背景'),
+      h('p', { className: 'atw-muted' }, '人工维护的管理元数据，集中存放于配置 root；不写入其他工作区文件，不自动注入 Agent。'),
+      !writable ? h('p', { className: 'atw-muted' }, '此项目未启用 tracker，项目背景仅供读取，不可保存或追加决策。') : null,
+      !enabled ? h('p', { className: 'atw-muted' }, '服务尚未提供 project-context 能力，表单不可用。') : null,
+      error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error, !context ? h('button', { disabled: busy, onClick: () => setRevision(old => old + 1) }, '重新读取') : null) : null,
+      notice ? h('p', { role: 'status' }, notice) : null,
+      h('form', { onSubmit: e => { e.preventDefault(); save('context-save') } }, ...CONTEXT_FIELDS.map(([key, label]) => h('label', { className: 'atw-field', key }, h('span', null, label), h('textarea', { value: draft[key] || '', maxLength: 20000, disabled: !enabled || !writable || busy || !context, onChange: e => setDraft(old => ({ ...old, [key]: e.target.value })) }))), h('button', { type: 'submit', className: 'atw-primary', disabled: !enabled || !writable || busy || !context }, busy ? '处理中…' : '保存人工项目背景')),
+      h('h3', null, '技术决策日志'), ...array(context?.decisions).map((item, index) => h('article', { className: 'atw-event', key: item.id || index }, h('p', { className: 'atw-muted' }, `${date(item.time)} · ${item.id || ''}`), h('pre', null, asText(item.text)))),
+      h('form', { onSubmit: e => { e.preventDefault(); save('context-decision') } }, h('label', { className: 'atw-field' }, h('span', null, '追加技术决策'), h('textarea', { value: decision, required: true, maxLength: 12000, disabled: !enabled || !writable || busy || !context, onChange: e => setDecision(e.target.value) })), h('button', { type: 'submit', disabled: !enabled || !writable || busy || !context || !decision.trim() }, '追加决策日志')))
+  }
+  // P0 is an isolated preparation surface. It receives no host service or control callbacks.
+  function P0Workbench({ workspaceId, enabled, active }) {
+    const [snapshot, setSnapshot] = useState(null)
+    const [selected, setSelected] = useState('')
+    const [page, setPage] = useState('overview')
+    const [step, setStep] = useState(0)
+    const [draftId, setDraftId] = useState('')
+    const [restoreId, setRestoreId] = useState('')
+    const [envelope, setEnvelope] = useState(null)
+    const [payload, setPayload] = useState(null)
+    const [dirty, setDirty] = useState(false)
+    const [preview, setPreview] = useState(null)
+    const [error, setError] = useState(null)
+    const [notice, setNotice] = useState('')
+    const [busy, setBusy] = useState(false)
+    const [comparison, setComparison] = useState(null)
+    const [exported, setExported] = useState(null)
+    const [ack, setAck] = useState(false)
+    const [attestation, setAttestation] = useState({ label: '', statement: '' })
+    const [referenceForm, setReferenceForm] = useState({ kind: 'background', locator: '', teamKey: '', inlineContent: '', supplement: null })
+    const [referencePreview, setReferencePreview] = useState(null)
+    const pending = useRef(null), flight = useRef(false), editVersion = useRef(0), alive = useRef(true)
+    const editingScope = useRef(null)
+    const [readFailed, setReadFailed] = useState(false)
+    const readEpoch = useRef(0)
+    const missions = array(snapshot?.missions)
+    const mission = missions.find(row => (row.missionIdentity?.missionId || row.slug) === selected)
+    const identity = mission?.missionIdentity || null
+    const currentScope = { contractVersion: 1, workspaceId, workspaceKey: snapshot?.binding?.workspaceKey || null, missionIdentity: identity }
+    const scope = editingScope.current || currentScope
+    const scopeUnavailable = !!editingScope.current && (readFailed || snapshot?.stale || snapshot?.partial || array(snapshot?.errors).length > 0 || currentScope.workspaceId !== scope.workspaceId || currentScope.workspaceKey !== scope.workspaceKey || identity?.missionId !== scope.missionIdentity?.missionId || identity?.generation !== scope.missionIdentity?.generation || !mission || ['identity_conflict', 'conflict', 'missing', 'unregistered'].includes(mission.identityStatus))
+    const bound = !!scope.workspaceKey && !!identity?.missionId && !!identity?.generation && !['identity_conflict', 'conflict', 'missing', 'unregistered'].includes(mission?.identityStatus)
+    const authority = snapshot?.capabilities?.confirmCapability
+    const canConfirm = authority?.available === true
+    const authorityReason = authority?.reason || 'ACTOR_AUTHORITY_UNCONNECTED'
+    const uuid = () => { if (!globalThis.crypto?.randomUUID) throw new Error('安全UUID能力不可用；不能保存新草稿'); return globalThis.crypto.randomUUID() }
+    const clone = value => JSON.parse(JSON.stringify(value))
+    const fail = err => setError({ code: err.detail?.code || 'REQUEST_FAILED', message: err.message || String(err), fields: array(err.detail?.fields), currentRevision: err.detail?.currentRevision ?? null })
+    async function call(action, fields = {}, bootstrap = false, requestScope = scope) {
+      if (!bootstrap && scopeUnavailable && !['p0-request-get'].includes(action)) throw new Error('EDITING_SCOPE_UNAVAILABLE：来源身份已变化；保留原草稿与请求，恢复原来源后继续')
+      const result = await api({ action, ...requestScope, ...(bootstrap ? { workspaceKey: snapshot?.binding?.workspaceKey || null, missionIdentity: null } : {}), ...fields })
+      if (result.contractVersion !== 1) throw new Error('P0合同版本不匹配，输入保留')
+      return result
+    }
+    async function run(operation) {
+      if (flight.current || !active || !enabled) return
+      flight.current = true; setBusy(true); setError(null); setNotice('')
+      try { await operation() } catch (err) { if (alive.current) fail(err) }
+      finally { flight.current = false; if (alive.current) setBusy(false) }
+    }
+    async function readSnapshot() {
+      const ticket = ++readEpoch.current
+      try {
+        const result = await call('p0-read', {}, true)
+        if (!alive.current || ticket !== readEpoch.current) return
+        setSnapshot(result.data); setReadFailed(!result.data)
+        // A source refresh never owns the editing selection. Even a clean restored
+        // envelope or an unresolved request remains attached to its original scope.
+        setSelected(old => old || (editingScope.current ? '' : result.data?.missions?.[0]?.missionIdentity?.missionId || result.data?.missions?.[0]?.slug || ''))
+      } catch (err) { if (ticket === readEpoch.current) setReadFailed(true); throw err }
+    }
+    useEffect(() => { alive.current = true; if (enabled && active && workspaceId) run(readSnapshot); return () => { alive.current = false; readEpoch.current++ } }, [enabled, active, workspaceId])
+    // Only an index pointer is cached locally; authoritative drafts always come from the server.
+    const pointerKey = `dsh-agent-team.p0.pointer:${workspaceId}:${selected}`
+    useEffect(() => { try { setRestoreId(globalThis.localStorage?.getItem(pointerKey) || '') } catch { /* optional index unavailable */ } }, [pointerKey])
+    function selectMission(value) {
+      if (payload || envelope || dirty || pending.current || flight.current) return
+      setSelected(value)
+    }
+    function changed(next) { if (pending.current) return; if (!editingScope.current) editingScope.current = clone(scope); editVersion.current++; setPayload(next); setDirty(true); setPreview(null); setAck(false); setExported(null) }
+    function acceptDraft(next, replaceInput = true) {
+      if (!editingScope.current) editingScope.current = clone({ ...scope, workspaceKey: next.workspaceKey, missionIdentity: next.missionIdentity })
+      setEnvelope(next); setDraftId(next.draftId); setRestoreId(next.draftId)
+      if (replaceInput) { setPayload(clone(next.payload)); setDirty(false); setPreview(null); setAck(false) }
+      try { globalThis.localStorage?.setItem(pointerKey, next.draftId) } catch { setNotice('草稿已持久保存；本地恢复索引不可用，请保留草稿ID') }
+    }
+    function newDraft() {
+      if (!bound || payload) return
+      try {
+        const id = uuid(); setDraftId(id)
+        changed({ mission: { slug: mission.slug || mission.legacy?.metadata?.slug || '', goal: mission.legacy?.metadata?.goal || '', scope: '', exclusions: '', priority: 'P1', knowledgeVersionIds: [], teamVersionIds: [], expectedDeliverables: [], acceptance: [], constraints: [] }, background: { goal: '', authorizedSources: [], content: '', gaps: [] }, backgroundRefIds: [], teamCompatibilityRefIds: [], goalResolution: null, tasks: [], progressPolicy: { denominator: 'all_legacy_tasks', emptyPercentage: null } })
+        setPage('plan')
+      } catch (err) { fail(err) }
+    }
+    async function mutate(action, fields, apply, retry = false) {
+      const retryingUnknown = !!pending.current
+      if (retryingUnknown && (!retry || action !== pending.current.action)) throw new Error('原请求结果未知：必须先按原ID查询或重试，不能替换操作')
+      if (!pending.current && scopeUnavailable) throw new Error('EDITING_SCOPE_UNAVAILABLE：不能将编辑迁移到新身份；原输入已保留')
+      const body = pending.current || clone({ action, ...scope, draftId, requestId: uuid(), expectedRevision: envelope?.revision || 0, ...fields })
+      pending.current = body
+      const version = editVersion.current
+      try {
+        const result = await api(body)
+        if (result.contractVersion !== 1) throw new Error('P0合同版本不匹配')
+        if (!alive.current) return
+        pending.current = null
+        apply(result.data, version === editVersion.current, result)
+        setNotice(result.notice || '已保存本地计划；未执行，未投递')
+      } catch (err) {
+        // Deterministic rejection did not commit this mutation. Ambiguous failures retain the exact request.
+        if (!retryingUnknown && err.status && err.detail?.code !== 'STORAGE_RESULT_UNKNOWN' && err.status < 500) pending.current = null
+        throw err
+      }
+    }
+    const save = () => run(() => mutate('p0-draft-save', { payload }, (data, unchanged, result) => {
+      if (result.replayed && data.revision < (envelope?.revision || 0)) { setNotice('旧幂等结果未覆盖当前输入；请查询当前版本'); return }
+      acceptDraft(data, unchanged)
+    }))
+    const restore = compare => run(async () => {
+      if (pending.current) return
+      const version = editVersion.current
+      const result = await call('p0-draft-get', { draftId: restoreId })
+      if (compare || dirty || pending.current || version !== editVersion.current) { setComparison(result.data); return }
+      acceptDraft(result.data); setPage('plan')
+    })
+    const validate = () => run(async () => { const result = await call('p0-plan-validate', { draftId, expectedRevision: envelope.revision }); setPreview(result.data); setAck(false); setStep(3); setPage('plan') })
+    function button(text, fn, disabled = false, extra = {}) { return h('button', { type: 'button', disabled: busy || disabled, onClick: fn, ...extra }, text) }
+    function field(label, value, update, options = {}) {
+      return h('label', { className: 'atw-field' }, h('span', null, label), h(options.multiline ? 'textarea' : 'input', { 'aria-label': label, value: value ?? '', maxLength: 12000, disabled: busy || !!pending.current || options.disabled, onChange: e => update(e.target.value), ...options, multiline: undefined }))
+    }
+    const names = { mission: '目标与范围', slug: '既有任务组标识', goal: '目标', scope: '范围', exclusions: '排除范围', priority: '优先级', expectedDeliverables: '预期交付物', acceptance: '验收标准', constraints: '约束', background: '背景草稿', authorizedSources: '授权资料', locator: '来源位置', content: '完整内容', gaps: '资料缺口', backgroundRefIds: '本地背景引用', teamCompatibilityRefIds: '兼容团队引用', goalResolution: '目标冲突人工选择', title: '标题', description: '描述', teamRefId: '团队引用', roleKey: '角色', candidate: '候选负责者（非分配）', expectedModel: '期望模型（只记录）', requiredDeliverables: '必需交付', dependencyRowIds: '前置任务行ID', baselineBackgroundRefIds: '背景基线引用', reviewer: '独立审核分工', expectedLocation: '预期位置', type: '类型', rowId: '稳定计划行ID', knowledgeVersionIds: '正式知识版本（未接入）', teamVersionIds: '正式团队版本（未接入）' }
+    const templates = { roles: { key: '', responsibilities: [], reviewRoleKeys: [], expectedModel: null }, authorizedSources: { locator: '', scope: 'inline', sha256: null, collectedAt: null, content: '', missingReason: '待核实' }, requiredDeliverables: { rowId: '', title: '', type: '', expectedLocation: '' } }
+    // Recursively edit arrays item-by-item, never split on delimiters or trim legacy/user text.
+    function editor(value, update, path, key = '', locked = false) {
+      const label = `${names[key] || key} · ${path}`
+      if (Array.isArray(value)) return h('fieldset', { key: path, disabled: busy || !!pending.current || locked }, h('legend', null, label), ...value.map((item, i) => h('div', { key: i, className: 'p0-array-row' }, editor(item, next => update(value.map((row, n) => n === i ? next : row)), `${path}/${i}`, typeof item === 'object' ? '' : key), button(`删除 ${path}/${i}`, () => update(value.filter((_, n) => n !== i)), locked))), button(`添加 ${path}`, () => { const item = clone(templates[key] || ''); if (item && typeof item === 'object' && 'rowId' in item) item.rowId = `out-${uuid()}`; update([...value, item]) }, locked || value.length >= 200))
+      if (value && typeof value === 'object') return h('fieldset', { key: path, disabled: busy || !!pending.current || locked }, h('legend', null, label), ...Object.entries(value).map(([name, item]) => editor(item, next => update({ ...value, [name]: next }), `${path}/${name}`, name, locked || ['knowledgeVersionIds', 'teamVersionIds', 'slug'].includes(name))))
+      if (typeof value === 'boolean') return h('label', { key: path }, h('input', { type: 'checkbox', checked: value, disabled: locked || busy, onChange: e => update(e.target.checked) }), label)
+      if (value === null && ['candidate', 'expectedModel', 'goalResolution'].includes(key)) return h('div', { key: path }, h('p', null, `${label}：null`), button(`填写 ${path}`, () => update(key === 'expectedModel' ? { provider: null, model: null, note: '' } : key === 'goalResolution' ? { selected: 'metadata', metadataHash: '', bodyHash: '', actorAttestation: '' } : { kind: 'unknown', id: null, evidenceRef: null }), locked))
+      return h('div', { key: path }, field(label, value, next => update(next), { multiline: true, disabled: locked }), value === null ? h('small', null, '当前 null；输入后成为文本，留空不等于 null') : null, !locked && ['id', 'evidenceRef', 'provider', 'model', 'teamRefId', 'sha256', 'collectedAt', 'missingReason'].includes(key) ? button(`设为 null ${path}`, () => update(null)) : null)
+    }
+    const section = (title, child) => h('section', { className: 'p0-card' }, h('h3', null, title), child)
+    const json = (title, data) => h('details', null, h('summary', null, title), h('pre', null, JSON.stringify(data, null, 2)))
+    function fullPreview(value, path = '') {
+      if (value !== null && typeof value === 'object') return h('div', { className: 'p0-preview-tree', key: path }, h('strong', null, path || 'PreviewPayload'), Object.keys(value).length ? Object.entries(value).map(([key, child]) => fullPreview(child, `${path}/${key}`)) : h('p', null, Array.isArray(value) ? '[]' : '{}'))
+      return h('p', { key: path, style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, h('b', null, `${path}：`), JSON.stringify(value))
+    }
+    return h('div', { className: 'p0-workbench', 'aria-label': 'P0项目准备工作台', 'aria-busy': busy }, h('style', null, `
+      .atw .p0-workbench{display:flex;flex:1;min-height:0;min-width:0;background:#f4f7fb;color:#17263d}.atw .p0-nav{background:#101b31;color:#d7e0f3;width:215px;padding:22px 14px;flex-shrink:0}.atw .p0-nav button{display:block;width:100%;text-align:left;margin:8px 0;background:transparent;color:inherit;border-color:#34445f}.atw .p0-nav button[aria-current=page]{background:#223252;color:#fff}.atw .p0-content{padding:24px;overflow:auto;min-width:0;flex:1}.atw .p0-card{background:white;border:1px solid #e5eaf2;border-radius:14px;padding:18px;margin:14px 0;min-width:0}.atw .p0-card h3{margin-bottom:12px}.atw .p0-workbench fieldset{border:1px solid #e5eaf2;border-radius:8px;margin:10px 0;padding:12px;min-width:0}.atw .p0-workbench legend{overflow-wrap:anywhere;max-width:100%}.atw .p0-workbench pre{white-space:pre-wrap;overflow-wrap:anywhere}.atw .p0-array-row{border-bottom:1px solid #e5eaf2;padding:8px 0}.atw .p0-preview-tree{padding-left:12px;border-left:2px solid #e5eaf2;overflow-wrap:anywhere}.atw .p0-stepper{display:flex;gap:6px;overflow:auto;margin:14px 0}.atw .p0-stepper button{white-space:nowrap}.atw .p0-workbench .atw-field{display:flex;flex-direction:column;gap:4px;margin:10px 0}.atw .p0-workbench button{white-space:normal}.atw .p0-workbench button[aria-current=step]{background:#315cf5;color:white}
+      @container(max-width:950px){.atw .p0-nav{width:165px}.atw .p0-content{padding:16px}}@container(max-width:680px){.atw .p0-workbench{display:block;overflow:auto}.atw .p0-nav{width:100%;padding:10px;display:flex;gap:6px;flex-wrap:wrap}.atw .p0-nav button{width:auto;margin:0}.atw .p0-content{padding:12px}.atw .p0-card{padding:12px}}`),
+      h('nav', { className: 'p0-nav', 'aria-label': '项目准备导航' }, h('h2', null, '项目指挥台'), h('p', null, '兼容数据 · 本地计划'), ...[['overview', '项目概览'], ['background', '项目背景'], ['plan', '结构化计划']].map(([key, title]) => button(title, () => setPage(key), false, { key, 'aria-current': page === key ? 'page' : undefined }))),
+      h('main', { className: 'p0-content' }, h('h2', null, '把目标变成可验收的成果'), h('p', null, '我要完成什么 → 谁来帮我完成 → 怎样才算完成'), h('p', { id: 'p0-execute-reason' }, 'P0仅准备计划，执行未接入。未创建CLI任务组，候选人不是Assignment。'),
+        !enabled ? h('p', { role: 'status' }, '服务未提供 p0-contract-v1；只读入口不可用，请等待候选接入。') : null,
+        button('刷新来源', () => run(readSnapshot), !enabled),
+        error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, h('strong', null, `${error.code}：${error.message}`), h('p', null, `本地输入保留；未执行。服务端当前修订：${error.currentRevision ?? '未知'}。请读取当前版本比较；不会自动覆盖。`), ...error.fields.map((row, i) => h('p', { key: i }, `${row.path}：${row.code} ${row.message}`))) : null,
+        scopeUnavailable ? section('EDITING_SCOPE_UNAVAILABLE：来源身份冲突', h(React.Fragment, null, h('p', { role: 'alert' }, '当前来源缺失、过期或世代/绑定已变化。原编辑scope、输入、持久Envelope和未知请求均保留；不迁移到新身份。恢复原来源后可继续；未知请求仍按原scope查询/重试。'), json('保留的编辑scope', editingScope.current))) : null,
+        notice ? h('p', { role: 'status' }, notice) : null,
+        pending.current ? section('请求结果未知：禁止新意图覆盖', h(React.Fragment, null, h('p', null, `requestId=${pending.current.requestId}；输入及完整原请求已保留在本页内存，关闭页面前请复制。`), json('原请求', pending.current), button('查询原请求', () => run(async () => { const result = await call('p0-request-get', { requestId: pending.current.requestId }, false, { contractVersion: pending.current.contractVersion, workspaceId: pending.current.workspaceId, workspaceKey: pending.current.workspaceKey, missionIdentity: pending.current.missionIdentity }); setComparison(result.data); })), button('同ID原载荷重试', () => run(() => mutate(pending.current.action, {}, (data, unchanged) => { const next = data.draft || data; if (next.payload) acceptDraft(next, unchanged); else setComparison(data) }, true))))) : null,
+        snapshot ? section('数据来源与覆盖', h(React.Fragment, null, h('p', null, `采集时间：${snapshot.observedAt || 'unknown'} · ${snapshot.stale || error ? 'stale / 已过期' : '按来源报告'} · events仅尾部窗口，非完整历史`), json('完整来源 / 覆盖 / 错误', { source: snapshot.source, coverage: snapshot.coverage, errors: snapshot.errors }), h('label', { className: 'atw-field' }, '既有任务组', h('select', { 'aria-label': '既有任务组', value: selected, disabled: busy || dirty || !!pending.current, onChange: e => selectMission(e.target.value) }, h('option', { value: '' }, '请选择既有任务组'), ...missions.map(row => h('option', { key: row.missionIdentity?.missionId || row.slug, value: row.missionIdentity?.missionId || row.slug }, row.slug || row.legacy?.metadata?.goal || '身份未知')))), !missions.length ? h('p', null, '尚无既有任务组。P0不创建CLI组，请由Commander按原流程建立。') : null)) : null,
+        !bound ? section('先核对身份登记', h(React.Fragment, null, h('p', null, '未登记只兼容读；不能保存、冻结或确认。相同字节离线重建无法完备识别；复制/重建须重新绑定，不从角色猜会话。'), json('绑定候选（请逐项核对）', snapshot?.bindingCandidate), field('人工核对标签（未认证）', attestation.label, label => setAttestation(old => ({ ...old, label }))), field('路径与来源核对声明', attestation.statement, statement => setAttestation(old => ({ ...old, statement }))), button('明确登记当前候选', () => run(async () => { await call('p0-bind', { mode: snapshot?.binding ? 'extend' : 'register', requestId: uuid(), expectedRevision: snapshot?.binding?.revision || 0, candidateHash: snapshot.bindingCandidateHash, attestation, previousWorkspaceKey: null, targetSlug: null }, true); await readSnapshot() }), !snapshot?.bindingCandidateHash || !attestation.label || !attestation.statement))) : null,
+        page === 'overview' ? section('项目进展与下一步', h(React.Fragment, null, fullPreview(snapshot?.overview || {}), json('既有任务组原值、映射与来源（不裁剪）', mission || null), h('p', null, 'completed / 全部Task；空组无百分比。历史账本通过，版本绑定未核实；会话运行不计完成。'), h('p', null, error || snapshot?.stale || array(snapshot?.errors).length ? '下一步：核对数据' : !payload ? '下一步：整理背景 / 恢复或建立本地草稿' : dirty ? '下一步：保存草稿后预览' : '下一步：补缺项并服务端预览；已确认也未执行'), button('整理背景', () => setPage('background')), button('建立既有Mission本地草稿', newDraft, !bound || !!payload))) : null,
+        section('草稿保存与恢复', h(React.Fragment, null, h('p', null, `草稿 ${draftId || '未建立'} · revision=${envelope?.revision || 0} · planRevision=${envelope?.planRevision || 0} · ${dirty ? '本地未保存；旧确认不可用于当前输入' : '当前存储版本'} · 未执行`), button('建立本地草稿', newDraft, !bound || !!payload), button('保存草稿（不执行）', save, !payload || !bound || !!pending.current), field('恢复草稿UUID', restoreId, setRestoreId), button('读取持久草稿', () => restore(false), !bound || !restoreId), button('读取当前版本用于比较（保留输入）', () => restore(true), !bound || !restoreId), comparison ? h('div', null, json('服务端版本 / 请求结果（本地输入未覆盖）', comparison), comparison.payload ? button('明确采用服务端版本（替换本地输入）', () => { acceptDraft(comparison); setComparison(null) }, !!pending.current) : null, comparison.payload ? button('保留本地输入，以服务端revision重新保存', () => { setEnvelope(comparison); setComparison(null); setPreview(null); setAck(false); setDirty(true) }, !!pending.current) : null) : null)),
+        payload && (page === 'background' || page === 'plan' && step === 1) ? section('背景草稿 / 兼容团队职责', h(React.Fragment, null, editor(payload.background, background => changed({ ...payload, background }), '/background', 'background'), json('目标原文 / 双源hash / 冲突（只读）', { metadataGoal: mission?.legacy?.metadata?.goal, goalText: mission?.legacy?.goalText, goalComparison: mission?.goalComparison, sources: mission?.sources }), button('显式导入manual原文为背景副本', () => { const manual = mission?.legacy?.manualContext; if (!manual) { setError({ code: 'MANUAL_MISSING', message: '来源未提供manual原文', fields: [] }); return } changed({ ...payload, background: { ...payload.background, content: JSON.stringify(manual, null, 2), authorizedSources: [...payload.background.authorizedSources, { locator: 'manual-context:goal', scope: 'manual-context', sha256: snapshot?.manual?.source?.sha256 || null, collectedAt: snapshot?.observedAt || null, content: JSON.stringify(manual, null, 2), missingReason: snapshot?.manual?.source?.sha256 ? null : 'manual原文件hash未接入；副本非确认版本' }] } }) }), h('p', null, 'manual只读；导入不会双向同步。delivery=not_provided，历史资料接收=unknown。'), editor(payload.backgroundRefIds, backgroundRefIds => changed({ ...payload, backgroundRefIds }), '/backgroundRefIds', 'backgroundRefIds'), editor(payload.teamCompatibilityRefIds, teamCompatibilityRefIds => changed({ ...payload, teamCompatibilityRefIds }), '/teamCompatibilityRefIds', 'teamCompatibilityRefIds'), field('引用类别 background / team_compat', referenceForm.kind, kind => { setReferenceForm(old => ({ ...old, kind })); setReferencePreview(null) }), field('授权来源locator（服务端白名单）', referenceForm.locator, locator => { setReferenceForm(old => ({ ...old, locator })); setReferencePreview(null) }), field('团队key（背景可留空）', referenceForm.teamKey, teamKey => { setReferenceForm(old => ({ ...old, teamKey })); setReferencePreview(null) }), field('人工inline原文', referenceForm.inlineContent, inlineContent => { setReferenceForm(old => ({ ...old, inlineContent })); setReferencePreview(null) }, { multiline: true }), json('团队原配置及缺少职责说明', snapshot?.teams || mission?.teams || null), referenceForm.supplement ? editor(referenceForm.supplement, supplement => { setReferenceForm(old => ({ ...old, supplement })); setReferencePreview(null) }, '/supplement') : button('填写兼容团队职责（非TeamVersion）', () => setReferenceForm(old => ({ ...old, supplement: { teamKey: old.teamKey, configLocator: 'teams/teams.yaml', configSha256: '', rawTeam: {}, roles: [{ key: '', responsibilities: [], reviewRoleKeys: [], expectedModel: null }], collaborationRules: [], reviewerPolicy: { independentActorsRequired: true } } }))), button('服务端预览引用', () => run(async () => { const result = await call('p0-reference-preview', { draftId, kind: referenceForm.kind, selection: { locator: referenceForm.locator, teamKey: referenceForm.teamKey || null, inlineContent: referenceForm.inlineContent || null }, supplement: referenceForm.supplement }); setReferencePreview(result.data) }), !envelope || dirty), referencePreview ? json('引用完整候选与hash', referencePreview) : null, h('p', { id: 'p0-authority-reason' }, `本地资料freeze / plan-confirm权限：${canConfirm ? '服务端能力可用，仍需最终校验' : `unknown / 禁用：${authorityReason}`}`), button('确认本地资料版本（非知识发布）', () => { if (!canConfirm) return; run(() => mutate('p0-reference-freeze', { candidate: referencePreview.candidate, candidateHash: referencePreview.candidateHash, acknowledgement: 'local-reference-only' }, data => { acceptDraft(data.draft); setNotice(`已冻结本地引用 ${data.reference.localReferenceId}；须明确选入草稿再保存`); setComparison(data.reference) })) }, !canConfirm || !referencePreview || dirty, { 'aria-describedby': 'p0-authority-reason' }))) : null,
+        page === 'plan' && payload ? h(React.Fragment, null, h('nav', { className: 'p0-stepper', 'aria-label': '四步结构化计划' }, ...['①目标与范围', '②背景与团队', '③任务与验收', '④完整预览与人工确认'].map((label, i) => button(label, () => setStep(i), false, { key: i, 'aria-current': step === i ? 'step' : undefined }))),
+          step === 0 ? section('① 目标与范围', h(React.Fragment, null, editor(payload.mission, mission => changed({ ...payload, mission }), '/mission', 'mission'), editor(payload.goalResolution, goalResolution => changed({ ...payload, goalResolution }), '/goalResolution', 'goalResolution'), h('p', null, '正式知识/团队版本未接入，必须[]；slug绑定既有Mission，不支持改名。'))) : null,
+          step === 2 ? section('③ 任意任务行与依赖DAG', h(React.Fragment, null, h('p', null, '计划行不是CLI任务；依赖引用同草稿rowId。删除行不静默移除其他依赖，悬空将由服务端定位。'), ...payload.tasks.map((task, i) => h('article', { className: 'p0-card', key: task.rowId }, h('h3', null, `${i + 1}. ${task.title || '待填写任务'} · ${task.rowId}`), editor(task, next => changed({ ...payload, tasks: payload.tasks.map((row, n) => n === i ? next : row) }), `/tasks/${i}`), button(`删除任务 ${task.rowId}`, () => changed({ ...payload, tasks: payload.tasks.filter((_, n) => n !== i) }), !!pending.current))), button('添加任务', () => changed({ ...payload, tasks: [...payload.tasks, { rowId: `row-${uuid()}`, title: '', description: '', teamRefId: null, roleKey: '', candidate: { kind: 'unknown', id: null, evidenceRef: null }, expectedModel: null, acceptance: [], requiredDeliverables: [], dependencyRowIds: [], baselineBackgroundRefIds: [], reviewer: { teamRefId: null, roleKey: '', candidate: { kind: 'unknown', id: null, evidenceRef: null } } }] }), payload.tasks.length >= 200 || !!pending.current), section('模型能力接缝', h(React.Fragment, null, h('p', null, 'expectedModel只记录期望；actualModel=unknown（未接入生效回读）。模型目录/选择由独立能力接缝核实，本页不调宿主session/model API。'), json('服务端实际报告的模型能力', snapshot?.capabilities?.models || { catalog: 'unknown', selection: 'unknown', actual: 'unknown' }), h('select', { disabled: true, 'aria-label': '宿主模型选择（正式接缝待接入）', 'aria-describedby': 'p0-model-reason' }, h('option', null, 'unknown · 正式模型接缝未接入')), h('p', { id: 'p0-model-reason' }, '宿主模型选择正式接口尚未路由；可在任务expectedModel记录期望，不表示真实选择或生效。'))))) : null,
+          step === 3 ? section('④ 同一服务端完整预览', h(React.Fragment, null, button('服务端完整预览 / DAG校验', validate, dirty || !envelope || !!pending.current), h('p', null, '任何本地编辑立即撤UI确认；先保存→服务端预览，不另拼摘要。'), preview ? h(React.Fragment, null, h('p', null, `payloadHash=${preview.payloadHash} · planRevision=${preview.planRevision} · valid=${preview.valid}`), ...array(preview.validationErrors).map((row, i) => h('p', { key: i, role: 'alert' }, `${row.path}：${row.code} ${row.message} ${JSON.stringify(row.cyclePath || '')}`)), fullPreview(preview.previewPayload), json('同一规范JSON（完整）', preview.canonicalJson), h('label', null, h('input', { type: 'checkbox', checked: ack, disabled: dirty, onChange: e => setAck(e.target.checked) }), '已逐字段核对：只确认本地计划，不执行、不投递')) : null, h('p', { id: 'p0-confirm-reason' }, !canConfirm ? `确认禁用：${authorityReason}，服务端authority未知` : '确认仍由服务端重新核验身份/来源/hash/权限。'), button('确认此本地计划版本（未执行）', () => { if (!canConfirm || dirty || !preview?.valid || !ack) return; run(() => mutate('p0-plan-confirm', { planRevision: preview.planRevision, payloadHash: preview.payloadHash, acknowledgement: 'local-plan-only-not-executed' }, data => acceptDraft(data.draft))) }, !canConfirm || dirty || !preview?.valid || !ack || !!pending.current, { 'aria-describedby': 'p0-confirm-reason' }), button('检查并执行（永久禁用）', () => {}, true, { 'aria-describedby': 'p0-execute-reason' }), envelope?.effectiveConfirmation && !dirty ? h(React.Fragment, null, json('有效本地确认；未执行', envelope.effectiveConfirmation), button('撤销本地确认（未执行）', () => run(() => mutate('p0-plan-cancel', { confirmationId: envelope.effectiveConfirmation.id, reason: '用户明确撤销本地确认' }, data => acceptDraft(data.draft))))) : null, button('服务端导出当前持久版本', () => run(async () => { const result = await call('p0-export', { draftId, expectedRevision: envelope.revision }); setExported(result.data) }), !envelope || dirty || !!pending.current), exported ? h('div', null, h('p', null, `SHA256 ${exported.sha256}`), h('a', { download: exported.filename, href: `data:application/json;charset=utf-8,${encodeURIComponent(exported.content)}` }, '下载服务端完整导出'), h('pre', null, exported.content)) : null, json('确认历史 / 来源 / 保存校验', { confirmationHistory: envelope?.confirmationHistory, source: envelope?.source, observedAt: envelope?.observedAt, coverage: envelope?.coverage, stale: envelope?.stale, errors: envelope?.errors, validationErrors: envelope?.validationErrors }))) : null,
+          button('上一步', () => setStep(Math.max(0, step - 1)), step === 0), button('下一步', () => setStep(Math.min(3, step + 1)), step === 3), button('取消向导（保留本页输入，不写接口）', () => setPage('overview'))) : null))
+  }
+  // MODEL-003: an isolated top-level model dispatch surface. It owns its own exact
+  // route client, never touches the P0 pages, and never calls host control services.
+  // Contract: explicit-only. `inherit` and any silent fallback are not implemented.
+
+  // Workbench-scoped operation state. A pending request or an unresolved dispatch
+  // handle is stored OUTSIDE React so it survives a view switch, a workspace/root
+  // switch and the component remount that the workbench key change causes.
+  // Partitioned by a trusted subject key: workspace + root session + task id.
+  const MODEL_OPERATION_STORE = new Map()
+  const MODEL_OPERATION_STORAGE_PREFIX = 'dsh-agent-team.model-dispatch.op.'
+  // Only identifiers and operation metadata are persisted. Frozen prompt text and
+  // any business payload are never written to localStorage.
+  const MODEL_PERSISTED_KEYS = ['action', 'requestId', 'previewId', 'previewHash', 'dispatchId', 'taskId', 'workspaceId', 'rootSessionId', 'createdAt', 'body']
+
+  function modelSubjectKey({ workspaceId, rootSessionId, taskId }) {
+    return [workspaceId || '', rootSessionId || '', taskId || ''].join('|')
+  }
+  function readStoredOperation(subjectKey) {
+    try {
+      const raw = globalThis.localStorage?.getItem(MODEL_OPERATION_STORAGE_PREFIX + subjectKey)
+      if (!raw) return null
+      const parsed = JSON.parse(raw)
+      if (!parsed || typeof parsed !== 'object') return null
+      const kept = {}
+      for (const key of MODEL_PERSISTED_KEYS) if (key in parsed) kept[key] = parsed[key]
+      // The retry body is persisted because a same-id byte-identical retry needs it.
+      // It contains ids and the explicit choice only — never prompt text.
+      kept.subjectKey = subjectKey
+      return kept
+    } catch { return null }
+  }
+  function writeStoredOperation(subjectKey, operation) {
+    try {
+      if (!operation) { globalThis.localStorage?.removeItem(MODEL_OPERATION_STORAGE_PREFIX + subjectKey); return }
+      const kept = {}
+      for (const key of MODEL_PERSISTED_KEYS) if (key in operation) kept[key] = operation[key]
+      globalThis.localStorage?.setItem(MODEL_OPERATION_STORAGE_PREFIX + subjectKey, JSON.stringify(kept))
+    } catch { /* storage unavailable: the in-memory store still holds the handle */ }
+  }
+  function dropStoredOperation(subjectKey) {
+    try { globalThis.localStorage?.removeItem(MODEL_OPERATION_STORAGE_PREFIX + subjectKey) } catch { /* ignore */ }
+  }
+  function storeOperation(subjectKey, operation) {
+    if (operation) MODEL_OPERATION_STORE.set(subjectKey, operation)
+    else MODEL_OPERATION_STORE.delete(subjectKey)
+    writeStoredOperation(subjectKey, operation)
+  }
+  function loadOperation(subjectKey) {
+    const live = MODEL_OPERATION_STORE.get(subjectKey)
+    if (live) return live
+    const stored = readStoredOperation(subjectKey)
+    if (stored) MODEL_OPERATION_STORE.set(subjectKey, stored)
+    return stored
+  }
+
+  function ModelDispatch({ workspaceId, rootSessionId, enabled, active, roots }) {
+    const [snapshot, setSnapshot] = useState(null)
+    const [readFailed, setReadFailed] = useState(false)
+    const [catalog, setCatalog] = useState(null)
+    const [catalogError, setCatalogError] = useState(null)
+    const [selection, setSelection] = useState(null)
+    const [effort, setEffort] = useState('')
+    const [source, setSource] = useState(null)
+    const [sourceError, setSourceError] = useState(null)
+    const [preview, setPreview] = useState(null)
+    const [previewStale, setPreviewStale] = useState(false)
+    const [ack, setAck] = useState(false)
+    const [dispatch, setDispatch] = useState(null)
+    const [pending, setPending] = useState(null)
+    const [operation, setOperation] = useState(null)
+    const [busy, setBusy] = useState(false)
+    const [notice, setNotice] = useState('')
+    const alive = useRef(true)
+    const pendingRef = useRef(null)
+    // The taskRef that was sent with the prepare request. It is the client's own
+    // record of what the preview was frozen for.
+    const preparedTaskRefRef = useRef(null)
+    // Marks a stale flag that came from the SERVER (SOURCE_OR_TEMPLATE_CHANGED).
+    // Only a successful prepare clears such a flag; the binding check never does.
+    const staleFromServer = useRef(false)
+    // A request generation number rejects late responses from an older request.
+    const generation = useRef(0)
+    // Synchronous in-flight guards prevent double submits before React re-renders.
+    const inflight = useRef({})
+    pendingRef.current = pending
+    const clone = value => JSON.parse(JSON.stringify(value))
+    const uuid = () => { if (!globalThis.crypto?.randomUUID) throw new Error('安全UUID能力不可用；不能准备预览'); return globalThis.crypto.randomUUID() }
+    // The binding and the identities are DERIVED from a server snapshot with one
+    // single rule set, so the page and the refresh path can never disagree about
+    // which task is being dispatched. The snapshot is a parameter: the refresh
+    // path passes the snapshot it just read, without waiting for a re-render.
+    const deriveFrom = (snap, wantedTaskId) => {
+      const rows = array(snap?.missions)
+      const wanted = rows.find(row => row.slug === missionSlug)
+      const group = wanted || rows.find(row => row.identityStatus === 'registered') || rows[0] || null
+      const groupIdentity = group?.missionIdentity || null
+      const groupBound = !!snap?.binding?.workspaceKey && !!groupIdentity?.missionId && !!groupIdentity?.generation && group?.identityStatus === 'registered'
+      const groupTasks = array(group?.taskIdentities).filter(row => row.identityStatus === 'registered' && row.entityId)
+      const picked = groupTasks.find(row => row.rawTaskId === wantedTaskId) || groupTasks[0] || null
+      const ref = groupBound && picked && picked.entityId && picked.generation
+        ? { workspaceId, workspaceKey: snap.binding.workspaceKey, missionId: groupIdentity.missionId, missionGeneration: groupIdentity.generation, taskEntityId: picked.entityId, taskGeneration: picked.generation, taskId: picked.rawTaskId }
+        : null
+      return { group, groupIdentity, groupBound, groupTasks, picked, ref }
+    }
+    const missions = array(snapshot?.missions)
+    const [missionSlug, setMissionSlug] = useState('')
+    // Every mission is selectable. An unregistered mission never blocks the
+    // others: the default is a registered one whenever the server offers any.
+    const mission = missions.find(row => row.slug === missionSlug)
+      || missions.find(row => row.identityStatus === 'registered')
+      || missions[0]
+      || null
+    const identity = mission?.missionIdentity || null
+    const taskIdentities = array(mission?.taskIdentities)
+    const bound = !!snapshot?.binding?.workspaceKey && !!identity?.missionId && !!identity?.generation && mission?.identityStatus === 'registered'
+    const registeredTasks = taskIdentities.filter(row => row.identityStatus === 'registered' && row.entityId)
+    const [taskId, setTaskId] = useState('')
+    const task = registeredTasks.find(row => row.rawTaskId === taskId) || registeredTasks[0] || null
+    const taskRef = bound && task && task.entityId && task.generation
+      ? { workspaceId, workspaceKey: snapshot.binding.workspaceKey, missionId: identity.missionId, missionGeneration: identity.generation, taskEntityId: task.entityId, taskGeneration: task.generation, taskId: task.rawTaskId }
+      : null
+    const bindingReason = !snapshot ? '尚未读取绑定来源。' : !snapshot.binding?.workspaceKey ? 'TASK_BINDING_UNAVAILABLE：当前工作区没有已登记绑定。' : !identity?.missionId ? 'TASK_BINDING_UNAVAILABLE：既有任务组没有登记身份。' : mission?.identityStatus !== 'registered' ? `TASK_BINDING_UNAVAILABLE：任务组身份状态为 ${mission?.identityStatus || '未知'}。` : !registeredTasks.length ? 'TASK_BINDING_UNAVAILABLE：该任务组没有已登记的任务身份。' : ''
+    const routes = array(catalog?.allowedRoutes)
+    const route = selection ? routes.find(row => row.provider === selection.provider && row.model === selection.model) : null
+    const efforts = array(route?.reasoning?.efforts)
+    const selectedRoute = selection ? { provider: selection.provider, model: selection.model, ...(effort ? { reasoningEffort: effort } : {}) } : null
+    const hasSelection = !!(selectedRoute?.provider && selectedRoute?.model)
+    const catalogReady = catalog?.status === 'ready'
+    // The subject key partitions every pending request and unresolved dispatch handle.
+    const subjectKey = modelSubjectKey({ workspaceId, rootSessionId, taskId: task?.rawTaskId || taskId })
+    // An unresolved operation blocks every identity-changing action. It is never
+    // dropped silently; the operator must retry or query it first.
+    const blockedByOperation = !!operation
+    // A stale preview blocks CONFIRM, never PREPARE. When the server reports
+    // SOURCE_OR_TEMPLATE_CHANGED, or the bound task/root changed, the operator
+    // must be able to re-prepare in place: the page tells the user to prepare
+    // again, so the prepare action has to stay reachable. Re-preparing issues a
+    // FRESH request id (see prepare()), so it is a new prepare intent and never
+    // a replay of the rejected one. The confirm gate keeps the stale check.
+    const canPrepare = !!(enabled && active && workspaceId && rootSessionId && taskRef && source?.taskVersionToken && hasSelection && !blockedByOperation)
+    useEffect(() => { alive.current = true; return () => { alive.current = false } }, [])
+    // A source refresh never discards the operator's own selection or pending request.
+    useEffect(() => {
+      if (!enabled || !active || !workspaceId) return
+      let cancelled = false
+      setReadFailed(false)
+      api({ action: 'p0-read', contractVersion: 1, workspaceId, workspaceKey: null, missionIdentity: null }).then(result => {
+        if (cancelled || !alive.current) return
+        setSnapshot(result.data); setReadFailed(!result.data)
+      }).catch(() => { if (!cancelled && alive.current) setReadFailed(true) })
+      return () => { cancelled = true }
+    }, [enabled, active, workspaceId])
+    // Re-attach the operation handle for this subject when the view mounts or the
+    // subject changes. This is the recovery entry point: a handle left by a
+    // previous visit is restored instead of being silently discarded.
+    useEffect(() => {
+      if (!enabled || !active) return
+      const stored = loadOperation(subjectKey)
+      if (!stored) { setOperation(null); setPending(null); return }
+      setOperation(stored)
+      // The stored identity is never an authorization. The subject key must match
+      // exactly, otherwise the record belongs to another subject and is ignored.
+      const sameSubject = stored.workspaceId === workspaceId
+        && stored.rootSessionId === rootSessionId
+        && (stored.taskId ?? '') === (task?.rawTaskId || taskId || '')
+      if (!sameSubject) { setOperation(null); setPending(null); return }
+      // Only the exact original body may be retried. If the body is gone (for
+      // example a partial reload), the handle can be queried but never rebuilt:
+      // re-creating a request would not be the original intent.
+      if (stored.body) setPending({ action: stored.action, requestId: stored.requestId, body: stored.body })
+      else setPending(null)
+      if (stored.dispatchId) setDispatch({ dispatchId: stored.dispatchId, status: 'unknown', restored: true })
+      setNotice(stored.body
+        ? '存在未决请求：必须先同 ID 重试或查询分派状态，不会静默丢弃。'
+        : '存在未决请求，但原载荷已不可得：只能查询分派状态，不能重建请求冒充原意图。')
+    }, [subjectKey, enabled, active, workspaceId, rootSessionId, task?.rawTaskId, taskId])
+    // A preview is bound to the taskRef and root session it was frozen for. Any
+    // change of identity invalidates it; an old preview can never be confirmed.
+    // The binding the client sent is authoritative for the client side. The
+    // server echo is an additional signal: when the server sends a different
+    // taskRef the preview is stale. When the server sends no taskRef at all the
+    // echo carries no information and the client's own binding is used.
+    useEffect(() => {
+      if (!preview) return
+      const boundTaskRef = preview.targetBinding?.taskRef || null
+      const boundRoot = preview.targetBinding?.rootSessionId || null
+      const sentTaskRef = preparedTaskRefRef.current
+      const echoKeys = boundTaskRef && typeof boundTaskRef === 'object' ? Object.keys(boundTaskRef) : []
+      const echoIsEmpty = !boundTaskRef || echoKeys.length === 0
+      // The current identity must still match what the preview was frozen for.
+      const currentMatchesSent = !!sentTaskRef && !!taskRef
+        && Object.keys(sentTaskRef).every(key => sentTaskRef[key] === taskRef[key])
+        && Object.keys(taskRef).every(key => taskRef[key] === sentTaskRef[key])
+      // When the server echoes a taskRef it must be the very same one.
+      const echoMatches = echoIsEmpty
+        ? true
+        : (!!sentTaskRef
+          && Object.keys(sentTaskRef).every(key => sentTaskRef[key] === boundTaskRef[key])
+          && echoKeys.every(key => boundTaskRef[key] === sentTaskRef[key]))
+      const sameRoot = !boundRoot || boundRoot === rootSessionId
+      if (!currentMatchesSent || !echoMatches || !sameRoot) {
+        setPreviewStale(true); setAck(false)
+        setNotice('绑定已变化（任务或根会话），请重新 prepare；旧预览已失效。')
+      } else if (previewStale && !staleFromServer.current) {
+        // The preview on screen is bound to the CURRENT identity again — this is
+        // a freshly re-prepared preview, not the rejected one. The stale flag is
+        // cleared here as well, so a re-prepare really does restore the page.
+        // A server-driven stale flag (SOURCE_OR_TEMPLATE_CHANGED) is NOT cleared
+        // here: only a successful prepare may clear that one.
+        setPreviewStale(false); setAck(false)
+        // The binding notice described a state that no longer holds, so it is
+        // cleared with the flag it explained (reviewer U14).
+        setNotice('')
+      }
+    }, [preview, taskRef, rootSessionId])
+    const fail = (err, scope) => {
+      // A transport failure carries no server code; it is reported as an unknown
+      // result, never rewritten into a success and never auto-retried.
+      const code = typeof err?.code === 'string' && MODEL_ERROR_CODES.includes(err.code) ? err.code : 'DISPATCH_UNAVAILABLE'
+      const payload = { code, message: MODEL_ERROR_TEXT[code] || '请求被拒绝，详情以服务端为准。', scope, dispatchId: err?.dispatchId || null, unknown: !err?.status }
+      if (scope === 'catalog') setCatalogError(payload)
+      else if (scope === 'source') setSourceError(payload)
+      else setNotice('')
+      return payload
+    }
+    async function loadCatalog() {
+      if (!enabled || !active || !workspaceId || !rootSessionId) return
+      setBusy(true); setCatalogError(null)
+      try {
+        const data = await modelApi({ action: 'catalog', workspaceId, rootSessionId })
+        if (!alive.current) return
+        setCatalog(data); setNotice('')
+      } catch (err) { if (alive.current) fail(err, 'catalog') }
+      finally { if (alive.current) setBusy(false) }
+    }
+    async function loadSource() {
+      if (!taskRef) { setSourceError({ code: 'TASK_BINDING_UNAVAILABLE', message: MODEL_ERROR_TEXT.TASK_BINDING_UNAVAILABLE, scope: 'source', dispatchId: null }); return }
+      setBusy(true); setSourceError(null)
+      try {
+        // The binding and the identities are re-read from the server first, so a
+        // preview can never be confirmed against a taskRef the server no longer
+        // holds. The source read then freezes the version token for that exact
+        // taskRef.
+        const fresh = await api({ action: 'p0-read', contractVersion: 1, workspaceId, workspaceKey: null, missionIdentity: null })
+        if (!alive.current) return
+        if (fresh?.data) setSnapshot(fresh.data)
+        const data = await modelApi({ action: 'task-source', workspaceId, rootSessionId, taskRef })
+        if (!alive.current) return
+        setSource(data); setNotice('')
+      } catch (err) { if (alive.current) fail(err, 'source') }
+      finally { if (alive.current) setBusy(false) }
+    }
+    // Reads the CURRENT source for the CURRENT subject and returns it as LOCAL
+    // values. It never depends on a re-render: the caller builds its request
+    // from the returned snapshot, not from the `source` state, which may still
+    // hold the token that was just rejected by the server.
+    //
+    // The server compares expectedTaskVersionToken against its own current token
+    // (src/model-dispatch-api.js:28). After SOURCE_OR_TEMPLATE_CHANGED that
+    // token HAS changed, so a re-prepare built from the stale state token is
+    // guaranteed to be rejected again. The only correct re-prepare therefore
+    // re-reads the source first.
+    async function readFreshSource() {
+      // Step 1 — read the binding and the identities from the server.
+      const fresh = await api({ action: 'p0-read', contractVersion: 1, workspaceId, workspaceKey: null, missionIdentity: null })
+      const snap = fresh?.data || null
+      if (!snap) throw Object.assign(new Error('TASK_BINDING_UNAVAILABLE：无法读取绑定与身份来源'), { code: 'TASK_BINDING_UNAVAILABLE', status: 409 })
+      // Step 2 — derive the taskRef from THAT snapshot with the same rule set
+      // the page uses, so the refresh can never dispatch to a different task
+      // than the one the operator sees.
+      const derived = deriveFrom(snap, task?.rawTaskId || taskId)
+      if (!derived.ref) throw Object.assign(new Error('TASK_BINDING_UNAVAILABLE：刷新后该任务身份已不存在或未登记，请重新选择任务。'), { code: 'TASK_BINDING_UNAVAILABLE', status: 409 })
+      // Step 3 — the identity must still be the one this page is working on.
+      // A changed identity is never silently adopted: the operator is asked to
+      // re-select instead, so a refresh can never dispatch to another task.
+      const sameSubject = taskRef
+        && Object.keys(taskRef).every(key => taskRef[key] === derived.ref[key])
+        && Object.keys(derived.ref).every(key => derived.ref[key] === taskRef[key])
+      if (!sameSubject) throw Object.assign(new Error('TASK_BINDING_UNAVAILABLE：刷新后任务身份已改变，请重新选择任务后再准备。'), { code: 'TASK_BINDING_UNAVAILABLE', status: 409 })
+      // Step 4 — read the source for exactly that taskRef; the returned token is
+      // the one the server currently holds.
+      const data = await modelApi({ action: 'task-source', workspaceId, rootSessionId, taskRef: derived.ref })
+      if (!data?.taskVersionToken) throw Object.assign(new Error('TASK_BINDING_UNAVAILABLE：刷新未取得任务来源版本标识。'), { code: 'TASK_BINDING_UNAVAILABLE', status: 409 })
+      return { snapshot: snap, taskRef: derived.ref, taskVersionToken: data.taskVersionToken, source: data }
+    }
+    // An unknown prepare keeps the exact original request. The retry re-sends the
+    // identical body under the identical request id; nothing is regenerated.
+    async function prepare(retry = false) {
+      if (inflight.current.prepare) return
+      if (!retry && pendingRef.current) return
+      if (!retry && !canPrepare) return
+      // A retry re-sends the exact original body, byte for byte, under the exact
+      // original request id. The stored record wraps that body; only the body is
+      // ever put on the wire.
+      let body = retry && pendingRef.current?.body
+        ? clone(pendingRef.current.body)
+        : { action: 'prepare', workspaceId, rootSessionId, taskRef, expectedTaskVersionToken: source.taskVersionToken, choice: { mode: 'explicit', selection: selectedRoute }, requestId: uuid() }
+      // A stale preview means the server's source has changed (or the bound task
+      // changed). The server rejects a prepare whose expectedTaskVersionToken is
+      // not its current token, so a re-prepare MUST re-read the source first and
+      // then send ONE new-intent prepare built from the freshly read values.
+      // The refreshed values are LOCAL: the body never reads the `source` state
+      // after a setState, which would still hold the rejected token.
+      if (!retry && previewStale) {
+        const myGeneration = ++generation.current
+        inflight.current.prepare = true
+        setBusy(true); setNotice(''); setSourceError(null)
+        let fresh = null
+        try {
+          fresh = await readFreshSource()
+        } catch (err) {
+          // The read failed: NO prepare is sent. The operator is told why.
+          if (alive.current && myGeneration === generation.current) {
+            const info = fail(err, 'source')
+            setNotice(`${info.code}：${info.message} 未发送准备请求。`)
+          }
+          inflight.current.prepare = false
+          if (alive.current) setBusy(false)
+          return
+        }
+        if (!alive.current || myGeneration !== generation.current) { inflight.current.prepare = false; return }
+        // The page now shows the refreshed source, and the body carries the token
+        // the server just reported — with a FRESH request id (a new intent, never
+        // a replay of the rejected request).
+        setSnapshot(fresh.snapshot); setSource(fresh.source)
+        body = { action: 'prepare', workspaceId, rootSessionId, taskRef: fresh.taskRef, expectedTaskVersionToken: fresh.taskVersionToken, choice: { mode: 'explicit', selection: selectedRoute }, requestId: uuid() }
+        generation.current = myGeneration
+      }
+      const myGeneration = ++generation.current
+      inflight.current.prepare = true
+      setBusy(true); setNotice('')
+      try {
+        const data = await modelApi(body)
+        if (!alive.current || myGeneration !== generation.current) return
+        setPending(null); setOperation(null); storeOperation(subjectKey, null)
+        preparedTaskRefRef.current = clone(body.taskRef)
+        staleFromServer.current = false
+        setPreview({ ...data, requestId: body.requestId }); setPreviewStale(false); setAck(false); setDispatch(null)
+        setNotice('已冻结预览；尚未创建任何成员。')
+      } catch (err) {
+        if (!alive.current || myGeneration !== generation.current) return
+        const info = fail(err, 'prepare')
+        if (err?.code === 'SOURCE_OR_TEMPLATE_CHANGED') { staleFromServer.current = true; setPreviewStale(true); setPreview(null); setAck(false) }
+        // A deterministic rejection committed nothing. A transport failure may have,
+        // so the exact original body is retained for a same-id retry and for
+        // recovery after a view / workspace / root switch.
+        if (err?.status && err.status < 500) { setPending(null); setOperation(null); storeOperation(subjectKey, null) }
+        else {
+          setPending({ action: 'prepare', requestId: body.requestId, body })
+          const record = { action: 'prepare', requestId: body.requestId, body, taskId: task?.rawTaskId || taskId, workspaceId, rootSessionId, createdAt: Date.now() }
+          setOperation(record); storeOperation(subjectKey, record)
+        }
+        setNotice(err?.status ? `${info.code}：${info.message}` : `请求结果未知：${info.message} 原请求标识 ${body.requestId} 与原载荷已保留。`)
+      } finally { inflight.current.prepare = false; if (alive.current) setBusy(false) }
+    }
+    async function confirm(retry = false) {
+      // A synchronous guard stops a double click from producing a second create
+      // request, independently of the React render cycle.
+      if (inflight.current.confirm) return
+      if (!retry && pendingRef.current) return
+      if (!retry && !(preview && ack && !previewStale)) return
+      // Each step uses its own request id. The prepare id is never sent to confirm:
+      // the store is idempotent on (requestId, fingerprint), so reusing the
+      // prepare id would be a guaranteed REQUEST_ID_CONFLICT. A retried confirm
+      // reuses THIS confirm's id and byte-identical body.
+      const body = retry && pendingRef.current?.body
+        ? clone(pendingRef.current.body)
+        : { action: 'confirm', previewId: preview.previewId, previewHash: preview.previewHash, requestId: uuid(), confirmed: true }
+      const myGeneration = ++generation.current
+      inflight.current.confirm = true
+      setBusy(true); setNotice('')
+      try {
+        const data = await modelApi(body)
+        if (!alive.current || myGeneration !== generation.current) return
+        setPending(null); setOperation(null); storeOperation(subjectKey, null)
+        setDispatch(data)
+        const handle = { action: 'confirm', requestId: body.requestId, dispatchId: data?.dispatchId || null, previewId: body.previewId, taskId: task?.rawTaskId || taskId, workspaceId, rootSessionId, createdAt: Date.now() }
+        if (data?.status === 'accepted') {
+          // Accepted: the dispatch handle is still kept so it stays queryable.
+          setOperation(handle); storeOperation(subjectKey, handle)
+          setNotice('已接收，尚无本次请求模型证据。')
+        } else {
+          setPending({ action: 'confirm', requestId: body.requestId, body })
+          setOperation({ ...handle, body }); storeOperation(subjectKey, { ...handle, body })
+          setNotice('请求结果未知，保留原分派句柄供查询。')
+        }
+      } catch (err) {
+        if (!alive.current || myGeneration !== generation.current) return
+        const info = fail(err, 'confirm')
+        if (err?.code === 'SOURCE_OR_TEMPLATE_CHANGED') { staleFromServer.current = true; setPreviewStale(true); setAck(false) }
+        if (err?.code === 'PENDING_DISPATCH_EXISTS') { setDispatch({ dispatchId: err.dispatchId, status: 'unknown', existing: true }) }
+        if (err?.status && err.status < 500) { setPending(null); setOperation(null); storeOperation(subjectKey, null) }
+        else {
+          setPending({ action: 'confirm', requestId: body.requestId, body })
+          const record = { action: 'confirm', requestId: body.requestId, body, previewId: body.previewId, dispatchId: err?.dispatchId || null, taskId: task?.rawTaskId || taskId, workspaceId, rootSessionId, createdAt: Date.now() }
+          setOperation(record); storeOperation(subjectKey, record)
+        }
+        setNotice(err?.status ? `${info.code}：${info.message}` : `请求结果未知：${info.message} 原请求标识 ${body.requestId} 与原载荷已保留，不会再次创建。`)
+      } finally { inflight.current.confirm = false; if (alive.current) setBusy(false) }
+    }
+    async function queryStatus() {
+      if (inflight.current.status) return
+      if (!dispatch?.dispatchId) return
+      const myGeneration = ++generation.current
+      inflight.current.status = true
+      setBusy(true); setNotice('')
+      try {
+        const data = await modelApi({ action: 'status', dispatchId: dispatch.dispatchId })
+        if (!alive.current || myGeneration !== generation.current) return
+        setDispatch(old => ({ ...old, ...data }))
+        setNotice(data?.status === 'accepted' ? '已接收，尚无本次请求模型证据。' : '请求结果未知。')
+      } catch (err) {
+        if (!alive.current || myGeneration !== generation.current) return
+        const info = fail(err, 'status')
+        setNotice(`${info.code}：${info.message}`)
+      } finally { inflight.current.status = false; if (alive.current) setBusy(false) }
+    }
+    function pickRoute(provider, model) {
+      // An unresolved operation blocks identity changes. It is never dropped
+      // silently; the operator must retry or query it first.
+      if (blockedByOperation) { setNotice('存在未决请求，必须先同 ID 重试或查询分派状态；不能静默更换模型。'); return }
+      const next = { provider, model }
+      setSelection(next)
+      // Changing the route clears any previously chosen effort.
+      setEffort('')
+      setPreview(null); setPreviewStale(false); setAck(false); setPending(null)
+      preparedTaskRefRef.current = null
+      staleFromServer.current = false
+      setDispatch(null)
+    }
+    const providerIds = [...new Set(routes.map(row => row.provider))]
+    const kv = (label, value) => h('div', { className: 'atw-model-kv' }, h('b', null, label), h('span', null, value == null || value === '' ? '未提供' : String(value)))
+    const card = (title, child) => h('section', { className: 'atw-model-card' }, h('h3', null, title), child)
+    const hostModelText = dispatch?.hostRequestModel == null ? '尚无本次请求模型证据（hostRequestModel=null）' : `宿主请求模型：${dispatch.hostRequestModel}`
+    const supplierText = dispatch?.supplierExecution === 'unknown' || !dispatch ? '供应商实际执行：未知' : `供应商实际执行：${dispatch.supplierExecution}`
+    const selectedText = dispatch?.expected?.provider
+      ? `${dispatch.expected.provider} / ${dispatch.expected.model}${dispatch.expected.reasoningEffort ? ` / effort=${dispatch.expected.reasoningEffort}` : ''}`
+      : preview?.selectionResolved?.provider
+        ? `${preview.selectionResolved.provider} / ${preview.selectionResolved.model}${preview.selectionResolved.reasoningEffort ? ` / effort=${preview.selectionResolved.reasoningEffort}` : ''}`
+        : hasSelection ? `${selectedRoute.provider} / ${selectedRoute.model}${selectedRoute.reasoningEffort ? ` / effort=${selectedRoute.reasoningEffort}` : ''}` : '尚未选择模型'
+    const dispatchState = !dispatch ? (pending?.action === 'confirm' ? 'unknown' : null) : dispatch.status === 'accepted' ? 'accepted' : dispatch.status === 'unknown' ? 'unknown' : 'failed'
+    const stateLabel = { accepted: '已接收（accepted）', unknown: '结果未知（unknown）', failed: '失败（failed）' }
+    return h('div', { className: 'atw-model', 'aria-label': '模型分派', 'aria-busy': busy },
+      h('style', null, MODEL_CSS),
+      h('div', { className: 'atw-model-scroll' }, h('div', { className: 'atw-model-inner' },
+        h('h2', null, '模型分派'),
+        h('p', { className: 'atw-muted' }, '为单个已绑定 CLI 任务显式选择一个模型并真实创建一个成员。'),
+        h('div', { className: 'atw-row', style: { marginBottom: 12 } },
+          h('button', { type: 'button', className: 'atw-primary', disabled: busy || !enabled || !active || !workspaceId || !rootSessionId, onClick: loadCatalog }, '读取模型目录'),
+          h('button', { type: 'button', disabled: busy || !enabled || !active || !taskRef, onClick: loadSource }, '读取任务来源'),
+          h('button', { type: 'button', disabled: busy || !canPrepare, onClick: () => prepare(false), 'aria-describedby': 'atw-model-prepare-reason' }, previewStale ? '刷新来源并重新准备' : '准备冻结预览'),
+          h('span', { id: 'atw-model-prepare-reason', className: 'atw-model-reasons' }, !enabled ? '模型分派能力未启用。' : !rootSessionId ? '未选定根会话。' : !taskRef ? bindingReason : !source?.taskVersionToken ? '尚未读取任务来源。' : !hasSelection ? '尚未选择模型。' : previewStale ? '预览已过期，必须重新准备；点击「刷新来源并重新准备」将先只读刷新任务来源与版本标识，再以新的请求标识发送一次新的准备请求（不会重放被拒绝的那次）。' : '将读取服务端正文并冻结预览，不创建成员。')),
+        !enabled ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, '请先选择工作区。模型分派必须绑定到当前工作区的真实根会话。') : null,
+        readFailed ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, 'TASK_BINDING_UNAVAILABLE：无法读取绑定与身份来源，模型分派已安全禁用；不会凭猜测构造任务引用。') : null,
+        catalogError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `${catalogError.code}：${catalogError.message}`, catalogError.code === 'DISPATCH_DISABLED' ? h('p', { className: 'atw-muted' }, '模型分派未启用；候选不可用，且不会自动启用。') : null) : null,
+        operation ? h('div', { role: 'alert', className: 'atw-banner atw-error' },
+          `存在未决请求（${operation.action}），必须先同 ID 重试或查询分派状态；不会静默丢弃，也不允许更换模型/任务/根会话/工作区。`,
+          h('div', { className: 'atw-model-kv' },
+            kv('动作', operation.action),
+            kv('requestId', operation.requestId),
+            kv('dispatchId', operation.dispatchId || '未产生'),
+            kv('previewId', operation.previewId || '未产生')),
+          h('div', { className: 'atw-row' },
+            operation.body ? h('button', { type: 'button', disabled: busy, onClick: () => operation.action === 'confirm' ? confirm(true) : prepare(true) }, '同 ID 原载荷重试') : null,
+            operation.dispatchId ? h('button', { type: 'button', disabled: busy, onClick: queryStatus }, '查询分派状态') : null,
+            h('button', { type: 'button', disabled: busy, onClick: () => { setOperation(null); setPending(null); setDispatch(null); storeOperation(subjectKey, null); setNotice('已显式放弃未决请求（未创建任何成员，也未查询到结果）。') } }, '显式放弃未决请求'))) : null,
+        notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null,
+        card('① 绑定与父会话', h(React.Fragment, null,
+          h('div', { className: 'atw-model-grid' },
+            kv('工作区', workspaceId || '未选择'),
+            kv('rootSessionId', rootSessionId || '未选定'),
+            kv('绑定状态', snapshot?.binding ? '已登记' : '未登记'),
+            kv('任务组身份', identity?.missionId ? `${identity.missionId} · generation=${identity.generation}` : '未登记'),
+            kv('任务组身份状态', mission?.identityStatus || '未登记'),
+            kv('任务身份', task ? `${task.rawTaskId} · entityId=${task.entityId} · generation=${task.generation} · ${task.identityStatus}` : '未登记')),
+          h('p', { className: 'atw-muted' }, '任务引用完全来自服务端读取的绑定与身份，前端不编造路径、slug 或会话。'),
+          !bound || !task ? h('p', { role: 'alert', className: 'atw-model-reasons' }, bindingReason) : null,
+          missions.length > 1 ? h('label', { className: 'atw-field' }, h('span', null, '选择任务组'), h('select', { 'aria-label': '选择任务组', value: mission?.slug || '', disabled: busy || blockedByOperation, onChange: e => { setMissionSlug(e.target.value); setTaskId(''); setSource(null); setPreview(null); setPreviewStale(false); setAck(false); preparedTaskRefRef.current = null; staleFromServer.current = false } }, ...missions.map(row => h('option', { key: row.slug, value: row.slug }, `${row.slug} · ${row.identityStatus}`)))) : null,
+          missions.length === 1 ? h('p', { className: 'atw-muted' }, `当前仅使用任务组：${mission?.slug || '未登记'}；其余任务组未使用。`) : null,
+          roots?.length ? h('p', { className: 'atw-muted' }, `可选根会话：${roots.map(row => row.id).join('、')}；当前使用 ${rootSessionId || '未选定'}。如需更换根会话，请先在 Agent 页选择根会话后重新进入本页。`) : null,
+          registeredTasks.length > 1 ? h('label', { className: 'atw-field' }, h('span', null, '选择已登记任务'), h('select', { 'aria-label': '选择已登记任务', value: task?.rawTaskId || '', disabled: busy || blockedByOperation, onChange: e => { setTaskId(e.target.value); setSource(null); setPreview(null); setPreviewStale(false); setAck(false); preparedTaskRefRef.current = null; staleFromServer.current = false } }, ...registeredTasks.map(row => h('option', { key: row.rawTaskId, value: row.rawTaskId }, `${row.rawTaskId} · ${row.identityStatus}`)))) : null,
+          taskRef ? h('details', null, h('summary', null, '任务引用原文（只读）'), h('pre', { className: 'atw-model-prompt' }, JSON.stringify(taskRef, null, 2))) : null)),
+        card('② 模型选择（仅 explicit）', h(React.Fragment, null,
+          h('p', { className: 'atw-muted' }, '继承父/主模型：本期不可用（explicit-only，服务端 400 CHOICE_REQUIRED）。本页不发送 inherit，不回落父会话模型，也不静默换模。'),
+          catalogError ? h('p', { className: 'atw-model-reasons' }, `目录不可用（${catalogError.code}），无可选模型。`) : null,
+          catalogReady && !routes.length ? h('p', { role: 'alert', className: 'atw-model-reasons' }, '允许清单与运行目录的交集为空，没有可选模型；请勿手填模型 ID。') : null,
+          h('div', null, ...providerIds.map(provider => h('div', { key: provider, style: { marginBottom: 10 } },
+            h('h4', null, provider),
+            h('div', { className: 'atw-row' }, ...routes.filter(row => row.provider === provider).map(row => h('button', {
+              key: `${row.provider}/${row.model}`,
+              type: 'button',
+              'aria-label': `选择模型 ${row.provider}/${row.model}`,
+              'aria-pressed': selection?.provider === row.provider && selection?.model === row.model,
+              disabled: busy || blockedByOperation,
+              onClick: () => pickRoute(row.provider, row.model),
+            }, `${row.model}${selection?.provider === row.provider && selection?.model === row.model ? ' ✓' : ''}`)))))),
+          efforts.length ? h('label', { className: 'atw-field' }, h('span', null, '推理强度（reasoningEffort）'), h('select', { 'aria-label': '推理强度', value: effort, disabled: busy || !route || blockedByOperation, onChange: e => setEffort(e.target.value) }, h('option', { value: '' }, '不指定'), ...efforts.map(item => h('option', { key: item.id, value: item.id }, item.name || item.id)))) : null,
+          !efforts.length ? h('p', { className: 'atw-model-reasons' }, '该路由未提供 reasoningEffort；不携带该字段。') : null,
+          catalog?.price ? h('p', { className: 'atw-model-reasons' }, `价格：${catalog.price === 'unknown' ? '未知' : catalog.price}（不按模型 ID 推断成本或质量）`) : null,
+          h('p', { className: 'atw-model-reasons' }, `目录状态：${catalog?.status || '未读取'} · 供应商执行：${catalog?.supplierExecution || 'unknown'}`))),
+        card('③ 准备与冻结预览', h(React.Fragment, null,
+          source ? h('div', { className: 'atw-model-grid' }, kv('taskVersionToken', source.taskVersionToken), kv('templateVersion', source.templateVersion)) : null,
+          sourceError ? h('div', { role: 'alert', className: 'atw-model-reasons' }, `${sourceError.code}：${sourceError.message}`) : null,
+          previewStale ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, '预览已过期（SOURCE_OR_TEMPLATE_CHANGED）：必须重新准备预览后才能确认；请在上方点击「刷新来源并重新准备」，该操作会先只读刷新来源与版本标识再发送一次新的准备请求，确认按钮在重新准备成功前保持禁用。') : null,
+          pending ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `请求结果未知：${pending.action} 的请求标识 ${pending.requestId} 已保留；原载荷逐字节保留，可同 ID 重试，不会换模型或重建。`) : null,
+          pending ? h('button', { type: 'button', disabled: busy, onClick: () => (pending.action === 'confirm' ? confirm(true) : prepare(true)) }, '同 ID 原载荷重试') : null,
+          preview ? h(React.Fragment, null,
+            h('div', { className: 'atw-model-grid' },
+              kv('previewId', preview.previewId), kv('previewHash', preview.previewHash), kv('revision', preview.revision),
+              kv('taskVersionToken', preview.taskVersionToken), kv('templateVersion', preview.templateVersion), kv('templateHash', preview.templateHash),
+              kv('promptHash', preview.promptHash), kv('catalogHash', preview.catalogHash), kv('expiresAt', preview.expiresAt),
+              kv('selectionSource', preview.selectionSource), kv('选择已解析', preview.selectionResolved ? `${preview.selectionResolved.provider} / ${preview.selectionResolved.model}${preview.selectionResolved.reasoningEffort ? ` / effort=${preview.selectionResolved.reasoningEffort}` : ''}` : '未提供')),
+            h('h4', null, '完整冻结正文（逐字可读）'),
+            h('details', { open: true }, h('summary', null, '展开完整投递正文'), h('pre', { className: 'atw-model-prompt' }, preview.promptText)),
+            h('h4', null, '来源证据'),
+            h('div', { className: 'atw-model-grid' }, kv('bindingRevision', preview.sourceEvidence?.bindingRevision), kv('schema', preview.sourceEvidence?.schema)),
+            ...Object.entries(preview.sourceEvidence?.sources || {}).map(([name, hash]) => kv(name, hash)),
+            preview.targetBinding ? h('details', null, h('summary', null, '目标绑定（只读）'), h('pre', { className: 'atw-model-prompt' }, JSON.stringify(preview.targetBinding, null, 2))) : null) : null,
+          !preview && !pending ? h('p', { className: 'atw-muted' }, '尚未准备预览。正文由服务端按固定模板构造并冻结；前端不接受客户端正文或正文哈希。') : null)),
+        card('④ 确认', h(React.Fragment, null,
+          h('p', null, '确认将真实创建一个成员并下发此冻结正文。'),
+          h('label', { className: 'atw-row' }, h('input', { type: 'checkbox', checked: ack, disabled: busy || !preview || previewStale || !!pending, onChange: e => setAck(e.target.checked) }), '我已逐字核对冻结正文，确认真实创建一个成员并下发'),
+          h('button', { type: 'button', className: 'atw-primary', disabled: busy || !preview || previewStale || !ack || !!pending, onClick: () => confirm(false) }, '确认创建并下发'),
+          pending && pending.action === 'confirm' ? h('button', { type: 'button', disabled: busy, onClick: () => confirm(true) }, '同 ID 原载荷重试') : null,
+          h('p', { className: 'atw-model-reasons' }, '确认仅对当前 previewId/previewHash 与本次 confirm 自己的新 requestId 生效（不复用 prepare 的 requestId）；服务端会重新核验来源、模板、目录与权限，变化时返回 409。'))),
+        card('⑤ 结果', h(React.Fragment, null,
+          h('div', { className: 'atw-model-state' },
+            h('div', null, h('b', null, '所选模型（explicit）'), h('span', null, selectedText)),
+            h('div', null, h('b', null, '宿主请求模型'), h('span', null, hostModelText)),
+            h('div', null, h('b', null, '供应商执行'), h('span', null, supplierText))),
+          h('p', { style: { marginTop: 10 } }, `分派状态：${dispatchState ? stateLabel[dispatchState] : '尚未发起分派'}`),
+          dispatch?.dispatchId ? kv('dispatchId', dispatch.dispatchId) : null,
+          dispatch?.childId ? kv('childId', dispatch.childId) : null,
+          dispatch?.verificationStatus ? kv('verificationStatus', dispatch.verificationStatus) : null,
+          dispatch?.dispatchId ? h('button', { type: 'button', disabled: busy, onClick: queryStatus }, '查询分派状态') : null,
+          h('p', { className: 'atw-model-reasons' }, 'accepted 只表示已接收创建与投递，不代表已推理、更不代表供应商内部使用了该模型。unknown 状态只允许用同一 dispatchId 查询，不会再次创建。'))),
+        h('section', { className: 'atw-model-card atw-model-foot' },
+          h('h3', null, '四个能力门（分别展示，不互相推导）'),
+          h('ul', null,
+            h('li', null, '① 候选实现独审：本页为候选前端实现，尚未获得独立审核结论。'),
+            h('li', null, '② 真实运行创建接收：尚未验收；真实 owner、真实目录、真实 child 请求均未验证。'),
+            h('li', null, '③ 本次请求模型证据：尚无（hostRequestModel=null，verificationStatus=unavailable）。'),
+            h('li', null, '④ 供应商实际执行证明：未知（supplierExecution=unknown）。')),
+          h('p', { className: 'atw-muted' }, '本页不继承父/主模型，不静默换模；价格与可用性未知。候选实现独审 ≠ 真实运行创建 ≠ 本次请求模型证据 ≠ 供应商证明。')))))
+  }
+  function Panel({ ctx, service, entry, active, conversation }) {
+    const sessions = useStore(ctx.sessions?.list)
+    const hostWorkspaces = useStore(ctx.workspaces?.list)
+    const [workspaces, setWorkspaces] = useState([])
+    const [workspaceId, setWorkspaceId] = useState(() => preference().workspaceId || '')
+    const [mode, setMode] = useState(() => ['project', 'p0', 'model'].includes(preference().mode) ? preference().mode : 'manager')
+    const [capabilities, setCapabilities] = useState(null)
+    const [catalogError, setCatalogError] = useState('')
+    const [projectAuto, setProjectAuto] = useState(true)
+    const [projects, setProjects] = useState([])
+    const [snapshotErrors, setSnapshotErrors] = useState([])
+    const [slug, setSlug] = useState('')
+    const [tab, setTab] = useState('observe')
+    const [observeData, setObserveData] = useState(null)
+    const [observeError, setObserveError] = useState('')
+    const [expandedSession, setExpandedSession] = useState('')
+    const [search, setSearch] = useState('')
+    const [team, setTeam] = useState('')
+    const [rootId, setRootId] = useState('')
+    const [agentData, setAgentData] = useState(null)
+    const [agentError, setAgentError] = useState('')
+    const [error, setError] = useState('')
+    const [notice, setNotice] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [busy, setBusy] = useState(false)
+    const [lastRefresh, setLastRefresh] = useState(null)
+    const [drawer, setDrawer] = useState(null)
+    const [ledgerTarget, setLedgerTarget] = useState(null)
+    const [form, setForm] = useState({})
+    const [formError, setFormError] = useState('')
+    const [artifact, setArtifact] = useState(null)
+    const [showConversation, setShowConversation] = useState(false)
+    const [catalogVersion, setCatalogVersion] = useState(0)
+    const flight = useRef(null)
+    const mutation = useRef(false)
+    const generation = useRef(0)
+    const mounted = useRef(true)
+    const current = useRef({ workspaceId, rootId, active, mode })
+    current.current = { workspaceId, rootId, active, mode }
+    useEffect(() => { remember(mode, workspaceId) }, [mode, workspaceId])
+    const workspace = workspaces.find(item => item.id === workspaceId)
+    const project = projects.find(item => item.slug === slug)
+    const tasks = array(project?.tasks)
+    const roots = Object.values(sessions.byId || {}).filter(row => !row.parentId && normalizePath(row.cwd) === normalizePath(workspace?.path) && workspace?.path)
+    const owned = id => !!id && !!entry?.id && service?.state?.sessionBindings?.[id] === entry.id
+    const currentSession = mode === 'project' ? service?.currentSession?.() : null
+    const ownCurrent = roots.find(row => row.id === currentSession && owned(row.id))
+    const allEvents = array(project?.events).slice().reverse()
+    useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; flight.current?.controller.abort() } }, [])
+    useEffect(() => {
+      if (active === false) return
+      const controller = new AbortController()
+      setCatalogError('')
+      api(null, controller.signal).then(data => {
+        if (controller.signal.aborted || !mounted.current) return
+        setCapabilities(array(data.capabilities))
+        setCatalogError('')
+        const items = array(data.workspaces)
+        setWorkspaces(items)
+        let currentWorkspace
+        try { currentWorkspace = service?.defaultWorkspace?.() } catch { /* fallback to server default */ }
+        const selected = items.find(item => item.id === currentWorkspace?.workspaceId || normalizePath(item.path) === normalizePath(currentWorkspace?.path))
+        setWorkspaceId(old => items.some(item => item.id === old) ? old : selected?.id || data.defaultWorkspaceId || items[0]?.id || '')
+      }).catch(err => { if (!controller.signal.aborted) setCatalogError(err.message || String(err)) })
+      return () => controller.abort()
+    }, [active, catalogVersion, service])
+    // Choose a root only from the current cwd. Never adopt/rebind native sessions.
+    useEffect(() => {
+      setRootId(old => roots.some(row => row.id === old) ? old : ownCurrent?.id || roots[0]?.id || '')
+    }, [workspaceId, workspace?.path, sessions, currentSession])
+    const refresh = useCallback(async () => {
+      const state = current.current
+      if (!state.workspaceId || state.active === false || state.mode !== 'project' || globalThis.document?.hidden || flight.current) return
+      const controller = new AbortController()
+      const ticket = generation.current
+      let settle
+      const record = { controller, workspaceId: state.workspaceId, rootId: state.rootId, done: new Promise(resolve => { settle = resolve }) }
+      flight.current = record
+      setLoading(true)
+      const valid = () => mounted.current && !controller.signal.aborted && ticket === generation.current && current.current.mode === 'project' && current.current.active !== false && current.current.workspaceId === state.workspaceId && current.current.rootId === state.rootId
+      try {
+        await Promise.all([
+          api({ workspaceId: state.workspaceId, action: 'snapshot' }, controller.signal).then(data => {
+            if (!valid()) return
+            const next = array(data.projects)
+            setProjects(next); setSnapshotErrors(array(data.errors)); setError('')
+            setSlug(old => next.some(item => item.slug === old) ? old : next[0]?.slug || '')
+            setLastRefresh(new Date().toISOString())
+          }).catch(err => { if (valid()) setError(err.message) }),
+          api({ workspaceId: state.workspaceId, action: 'observe' }, controller.signal).then(data => {
+            if (valid()) { setObserveData(data); setObserveError(''); setLastRefresh(data.observedAt || new Date().toISOString()) }
+          }).catch(err => { if (valid()) setObserveError(err.message) }),
+          state.rootId ? api({ workspaceId: state.workspaceId, action: 'agents', rootSessionId: state.rootId }, controller.signal).then(data => {
+            if (valid()) { setAgentData(data); setAgentError('') }
+          }).catch(err => { if (valid()) { setAgentError(err.message); setAgentData(null) } }) : Promise.resolve(),
+        ])
+      } finally {
+        if (flight.current === record) flight.current = null
+        settle()
+        if (mounted.current && ticket === generation.current) setLoading(false)
+      }
+    }, [])
+    useEffect(() => {
+      generation.current++
+      const previous = flight.current
+      previous?.controller.abort()
+      // An aborted fetch still owns the single-flight slot until it settles.
+      const start = async () => {
+        if (previous) await previous.done
+        if (!cancelled) refresh()
+      }
+      let cancelled = false
+      setLoading(false); setAgentData(null); setAgentError('')
+      if (active !== false && mode === 'project') start()
+      return () => { cancelled = true; generation.current++; flight.current?.controller.abort() }
+    }, [workspaceId, rootId, active, mode, refresh])
+    useEffect(() => {
+      if (active === false || mode !== 'project' || !projectAuto) return
+      const interval = setInterval(refresh, 5000)
+      return () => clearInterval(interval)
+    }, [active, mode, projectAuto, refresh])
+    function switchWorkspace(id) {
+      generation.current++
+      current.current = { ...current.current, workspaceId: id, rootId: '' }
+      flight.current?.controller.abort()
+      setWorkspaceId(id); setRootId(''); setProjects([]); setSnapshotErrors([]); setSlug(''); setAgentData(null); setObserveData(null); setObserveError(''); setExpandedSession(''); setDrawer(null); setError(''); setNotice(''); setSearch(''); setTeam(''); setLastRefresh(null); setShowConversation(false)
+    }
+    useEffect(() => {
+      if (!ledgerTarget || ledgerTarget.workspaceId !== workspaceId || mode !== 'project') return
+      const group = projects.find(item => item.slug === ledgerTarget.slug)
+      if (!group) return
+      setSlug(group.slug); setTab('tasks')
+      if (array(group.tasks).some(task => task.id === ledgerTarget.taskId)) setDrawer({ type: 'task', taskId: ledgerTarget.taskId })
+      setLedgerTarget(null)
+    }, [ledgerTarget, projects, workspaceId, mode])
+    function enterProject(id, item) {
+      switchWorkspace(id)
+      if (item?.sessionId) setExpandedSession(item.sessionId)
+      setMode('project')
+      setTab(item?.source === 'ledger' ? 'tasks' : 'observe')
+      setLedgerTarget(item?.source === 'ledger' && item.slug ? { ...item, workspaceId: id } : null)
+    }
+    function open(type, details = {}) { setForm({}); setFormError(''); setArtifact(null); setDrawer({ type, ...details }) }
+    async function run(operation, success) {
+      if (mutation.current) return
+      mutation.current = true; setBusy(true); setFormError(''); setNotice('')
+      const selectedWorkspace = workspaceId
+      try {
+        const result = await operation()
+        if (mounted.current && current.current.workspaceId === selectedWorkspace) {
+          success?.(result); setNotice('操作成功。指令入队不代表任务已完成。'); refresh()
+        }
+      } catch (err) {
+        if (mounted.current && current.current.workspaceId === selectedWorkspace) setFormError(err.message || String(err))
+      } finally { mutation.current = false; if (mounted.current) setBusy(false) }
+    }
+    function command(argv) {
+      if (!workspace?.tracker) return Promise.reject(new Error('此项目未启用任务账本，仅支持只读观察。'))
+      return api({ workspaceId, action: 'command', argv })
+    }
+    function submitProject(event) {
+      event.preventDefault()
+      const goal = (form.goal || '').trim(), newSlug = (form.slug || '').trim()
+      if (!goal || !/^[a-z0-9][a-z0-9-]*$/.test(newSlug)) { setFormError('请填写目标及小写英文/数字/连字符组成的项目标识。'); return }
+      run(() => command(['create-project', goal, '--slug', newSlug]), () => { setDrawer(null); setSlug(newSlug) })
+    }
+    function submitTask(event) {
+      event.preventDefault()
+      if (!project) return
+      if (['id', 'title', 'team', 'role', 'acceptance'].some(key => !(form[key] || '').trim())) { setFormError('请填写任务编号、标题、团队、角色和验收标准。'); return }
+      const argv = ['add-task', project.slug, form.id.trim(), form.title.trim(), '--team', form.team.trim(), '--role', form.role.trim(), '--acceptance', form.acceptance.trim()]
+      if (form.depends?.trim()) argv.push('--depends-on', form.depends.split(',').map(x => x.trim()).filter(Boolean).join(','))
+      run(() => command(argv), () => setDrawer(null))
+    }
+    function instruction(task) {
+      return `你是此项目的 Commander。请先读取 README.md、AGENTS.md、protocols/agent-rules.md、teams/teams.yaml，遵循真实 DSH 会话编排与独立审核规则。\n工作区：${workspace?.path}\n项目：${project?.slug}\n目标：${project?.metadata?.goal || project?.goal}\n${task ? `本次仅协调任务 ${task.id}：${task.title}\n团队：${task.team}；角色：${task.role}\n验收：${array(task.acceptance_criteria).join('；')}\n依赖：${array(task.depends_on).join(', ') || '无'}` : '请检查现有任务、依赖与会话状态，分派可执行任务并协调团队，不要重复启动仍在工作的成员。'}\n请先检查项目账本和既有会话，成员要使用真实 subagent 创建并记录 session ID；遵循当前深度限制，不能虚构层级/完成状态。产物及审核证据写入项目。只有所有任务审核通过才 finish-project。危险或不可逆操作先询问。`
+    }
+    function writable() {
+      if (workspace?.tracker) return true
+      setFormError('此项目未启用任务账本，仅支持只读观察。')
+      return false
+    }
+    async function createCommander() {
+      if (!writable()) return
+      if (!workspace?.path || !service?.ensureSession) { setFormError('宿主未提供创建工作台会话能力。'); return }
+      run(() => service.ensureSession({ folder: workspace.path }), id => { setRootId(typeof id === 'string' ? id : id?.sessionId || ''); setDrawer(null); setTab('agents') })
+    }
+    function restoreCommander() {
+      if (!writable()) return
+      if (!owned(rootId) || !workspace?.path || !service?.ensureSession) return
+      run(() => service.ensureSession({ folder: workspace.path, sessionId: rootId }), () => { setShowConversation(true); setFormError('') })
+    }
+    function prepareSend(task) {
+      open('dispatch', { taskId: task?.id })
+      setForm({ text: instruction(task), target: rootId || ownCurrent?.id || '' })
+    }
+    function sendCommander(event) {
+      event.preventDefault()
+      if (!writable()) return
+      const target = form.target
+      if (!roots.some(row => row.id === target)) { setFormError('请选择当前工作区内有效的根会话。'); return }
+      if (!form.text?.trim()) { setFormError('执行指令不能为空。'); return }
+      if (!form.confirm) { setFormError('请勾选确认后发送；发送后会真实执行。'); return }
+      run(async () => {
+        if (!ctx.remote?.session?.prompt) throw new Error('宿主远程 prompt 服务不可用。')
+        const result = await ctx.remote.session.prompt({ sessionId: target, mode: 'queue', content: [{ type: 'text', text: form.text.trim() }], requestId: requestId(), clientTimeZone: timeZone() })
+        if (!result?.ok) throw new Error(asText(result?.error || '发送未确认，请检查会话后重试，避免重复执行。'))
+        return result.value
+      }, () => { setRootId(target); setDrawer(null) })
+    }
+    function memberAction(event) {
+      event.preventDefault()
+      if (!writable()) return
+      if (!form.confirm) { setFormError('请勾选确认此成员操作。'); return }
+      if (drawer.type === 'message' && !form.text?.trim()) { setFormError('消息不能为空。'); return }
+      const member = drawer.member
+      run(() => api({ workspaceId, action: drawer.type === 'message' ? 'agent-message' : 'agent-interrupt', rootSessionId: rootId, parentSessionId: member.parentId || rootId, childSessionId: member.id, ...(drawer.type === 'message' ? { text: form.text.trim(), delivery: 'queue', requestId: requestId(), clientTimeZone: timeZone() } : {}) }), () => setDrawer(null))
+    }
+    function viewArtifact(path) {
+      if (!writable()) return
+      open('artifact', { path, slug: project.slug })
+      run(() => api({ workspaceId, action: 'artifact', slug: project.slug, path }), data => setArtifact(data))
+    }
+    const button = (label, onClick, disabled = false, className = '', extra = {}) => h('button', { type: 'button', onClick, disabled: busy || disabled, className, ...extra }, label)
+    const empty = text => h('div', { className: 'atw-empty' }, text)
+    const section = (title, content) => h('section', { className: 'atw-section' }, h('h3', null, title), content)
+    const field = (name, label, options = {}) => h('label', { className: 'atw-field', key: name }, h('span', null, label), h(options.multiline ? 'textarea' : 'input', { value: form[name] || '', required: options.required, placeholder: options.placeholder, maxLength: options.maxLength || 20000, onChange: e => setForm(old => ({ ...old, [name]: e.target.value })), disabled: busy }))
+    const confirmation = label => h('label', { className: 'atw-row atw-toolbar-note' }, h('input', { type: 'checkbox', checked: !!form.confirm, disabled: busy, onChange: e => setForm(old => ({ ...old, confirm: e.target.checked })) }), label)
+    const submit = label => h('button', { type: 'submit', className: 'atw-primary', disabled: busy }, busy ? '处理中…' : label)
+    function renderObserve() {
+      const summary = observeData?.summary
+      const cards = [['会话总数', 'sessions'], ['已载入', 'loaded'], ['运行中', 'running'], ['空闲', 'idle'], ['非运行', 'inactive'], ['消息', 'messages'], ['工具调用', 'toolCalls'], ['工具结果', 'toolResults']]
+      return h(React.Fragment, null,
+        h('p', { className: 'atw-muted atw-toolbar-note' }, '只读观察当前项目的所有会话，不主动恢复会话。消息与工具统计仅来自已载入会话的内存事件，不代表完整历史或 token 计费；非运行不代表任务完成。'),
+        observeError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `观察失败：${observeError}${observeData ? '。下列内容为上次成功数据，已过期。' : ''}`) : null,
+        !observeData ? empty(observeError ? '当前没有有效观察数据，请刷新重试。' : loading ? '正在观察会话…' : '等待项目观察数据。') : h(React.Fragment, null,
+          h('section', { className: 'atw-stats', 'aria-label': '项目会话统计' }, ...cards.map(([label, key]) => h('div', { className: 'atw-stat', key }, h('b', null, summary?.[key] ?? 0), h('span', null, label)))),
+          h('p', { className: 'atw-muted atw-toolbar-note' }, `观察时间：${date(observeData.observedAt)}`),
+          ...array(observeData.errors).map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.id || '会话'}：${asText(item.error || item)}`)),
+          !array(observeData.sessions).length ? empty('此项目暂无会话。') : h('div', { className: 'atw-grid' }, ...array(observeData.sessions).map(row => h('article', { className: 'atw-member', key: row.id },
+            h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${row.activity}` }), h('h3', null, row.title || row.id), h('span', { className: 'atw-pill' }, activityLabel(row.activity))),
+            h('div', { className: 'atw-id atw-muted' }, row.id),
+            h('p', { className: 'atw-muted' }, `${row.loaded ? '已载入' : '未载入 · 不扫描事件'} · 来源：${row.origin || '未知'}`),
+            row.parentId ? h('p', { className: 'atw-id atw-muted' }, `父会话：${row.parentId}`) : null,
+            h('p', { className: 'atw-muted' }, `最新事件：${date(row.lastEventTime)}`),
+            h('pre', null, row.lastText || (row.loaded ? '暂无文本事件' : '未载入会话，暂无内存事件文本')),
+            row.loaded ? h('p', { className: 'atw-muted' }, `消息 ${row.metrics?.messages ?? 0} · 工具调用 ${row.metrics?.toolCalls ?? 0} · 工具结果 ${row.metrics?.toolResults ?? 0}`) : null,
+            capabilities?.includes('execution-details') ? button(expandedSession === row.id ? '收起执行详情' : '查看执行详情', () => setExpandedSession(old => old === row.id ? '' : row.id)) : null,
+            expandedSession === row.id && capabilities?.includes('execution-details') ? h(ExecutionDetail, { row, onClose: () => setExpandedSession('') }) : null,
+            row.loaded ? button(expandedSession === row.id ? '收起最近事件' : '展开最近事件（最多 12 条）', () => setExpandedSession(old => old === row.id ? '' : row.id), false, '', { 'aria-expanded': expandedSession === row.id }) : null,
+            expandedSession === row.id && row.loaded ? h('div', { className: 'atw-events', style: { marginTop: 10 } }, ...array(row.recent).slice(-12).map((event, index) => h('article', { className: 'atw-event', key: index }, h('div', { className: 'atw-row' }, h('strong', null, event.type || '事件'), h('time', { className: 'atw-muted' }, date(event.time))), h('pre', null, asText(event.text)))), !array(row.recent).length ? h('p', { className: 'atw-muted' }, '暂无内存事件。') : null) : null)))))
+    }
+    function renderBoard() {
+      const selectedTasks = tasks.filter(task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.summary}`.toLowerCase().includes(search.toLowerCase()))
+      return h(React.Fragment, null,
+        h('div', { className: 'atw-filters' }, h('input', { 'aria-label': '搜索任务', placeholder: '搜索编号、标题、角色、摘要…', value: search, onChange: e => setSearch(e.target.value) }), h('select', { 'aria-label': '团队筛选', value: team, onChange: e => setTeam(e.target.value) }, h('option', { value: '' }, '全部团队'), ...[...new Set(tasks.map(task => task.team))].sort().map(value => h('option', { key: value, value }, value))), button('+ 新增任务', () => open('task-form'), !project || !workspace?.tracker, 'atw-primary')),
+        !tasks.length ? empty('还没有任务。新增任务后，由你明确发送执行指令给 Commander。') : null,
+        h('div', { className: 'atw-board' }, ...STATES.map(([status, label]) => {
+          const rows = selectedTasks.filter(task => task.status === status)
+          return h('section', { key: status, className: 'atw-column', 'aria-label': label }, h('div', { className: 'atw-column-title' }, h('i', { className: `atw-dot ${status}` }), label, h('span', { className: 'atw-muted' }, rows.length)), ...rows.map(task => h('button', { key: task.id, className: 'atw-card', type: 'button', onClick: () => open('task', { taskId: task.id }) }, h('span', { className: 'atw-id atw-muted' }, task.id), h('h3', null, task.title), h('div', { className: 'atw-row' }, h('span', { className: 'atw-pill' }, task.team), h('span', { className: 'atw-muted' }, task.role)), array(task.depends_on).length ? h('p', { className: 'atw-muted', style: { marginTop: 8 } }, `依赖 ${task.depends_on.join(', ')}`) : null)), !rows.length ? h('p', { className: 'atw-muted', style: { textAlign: 'center', padding: 14 } }, '暂无任务') : null)
+        })))
+    }
+    function renderAgents() {
+      const members = array(agentData?.agents)
+      return h(React.Fragment, null,
+        h('div', { className: 'atw-row' }, h('strong', null, 'Commander 根会话'), h('select', { value: rootId, 'aria-label': '选择 Commander 根会话', disabled: busy, onChange: e => { current.current.rootId = e.target.value; setRootId(e.target.value) }, style: { flex: 1, minWidth: 180 } }, h('option', { value: '' }, '选择此工作区的根会话'), ...roots.map(row => h('option', { key: row.id, value: row.id }, `${row.displayTitle || row.title || row.id} · ${owned(row.id) ? '本工作台' : '现有会话（不改变归属）'}`))), button('创建本工作台 Commander', () => open('commander'), !workspace?.tracker)),
+        h('p', { className: 'atw-muted atw-toolbar-note' }, '仅显示 cwd 匹配当前工作区的根会话。既有会话保持原生 owner；创建不会自动执行项目。inactive 仅表示当前不运行，不等于任务完成。'),
+        !workspace?.tracker ? h('p', { className: 'atw-banner atw-muted' }, '此项目未启用任务账本，Agent 页仅供观察；创建、恢复、发消息及中断均不可用。') : null,
+        rootId ? h('div', { className: 'atw-banner' }, h('div', { className: 'atw-row' }, h('strong', null, agentData?.root?.title || 'Commander'), h('span', { className: 'atw-pill' }, activityLabel(agentData?.root?.activity))), h('div', { className: 'atw-id' }, rootId), h('div', { className: 'atw-row', style: { marginTop: 10 } }, button('发送任务分组执行指令', () => prepareSend(), !project || !workspace?.tracker, 'atw-primary'), ownCurrent?.id === rootId && conversation ? button(showConversation ? '收起当前会话' : '显示当前会话', () => setShowConversation(old => !old)) : owned(rootId) ? button('恢复本工作台会话', restoreCommander, !workspace?.tracker) : null)) : empty('尚无 Commander。你仍可以查看项目和任务；按需创建会话，或选择现有根会话。'),
+        agentError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, agentError) : null,
+        ...array(agentData?.diagnostics).map((item, index) => h('div', { className: 'atw-banner atw-muted', key: index }, asText(item))),
+        h('div', { className: 'atw-grid' }, ...members.map(member => h('article', { className: 'atw-member', key: member.id }, h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${member.activity}` }), h('h3', null, member.label || member.id)), h('p', null, activityLabel(member.activity)), h('div', { className: 'atw-id atw-muted' }, member.id), h('div', { className: 'atw-muted' }, `模式：${member.mode || '未知'} · ${date(member.lastEventTime)}`), h('pre', null, member.lastText || '暂无文本事件'), h('div', { className: 'atw-row' }, button('发消息…', () => open('message', { member }), !workspace?.tracker), button('中断…', () => open('interrupt', { member }), !workspace?.tracker, 'atw-danger'))))),
+        rootId && !members.length && !agentError ? empty(loading ? '正在读取真实成员状态…' : '未发现成员。这里不会把任务角色虚构为 Agent。') : null,
+        showConversation && ownCurrent?.id === rootId && conversation ? h('div', { className: 'atw-conversation' }, conversation) : null)
+    }
+    function renderEvents() {
+      return !allEvents.length ? empty('当前项目还没有事件。') : h('div', { className: 'atw-events' }, ...allEvents.map((event, index) => h('article', { className: 'atw-event', key: `${event.at || event.time || ''}-${index}` }, h('div', { className: 'atw-row' }, h('strong', null, event.type || event.event || '事件'), h('span', { className: 'atw-pill' }, event.task_id || event.task || '项目'), h('span', { className: 'atw-spacer' }), h('time', { className: 'atw-muted' }, date(event.at || event.time || event.timestamp))), h('details', null, h('summary', { className: 'atw-muted' }, '事件详情'), h('pre', null, asText(event))))))
+    }
+    function renderDrawer() {
+      if (!drawer) return null
+      let title = '', content
+      if (drawer.type === 'project') {
+        title = '创建任务分组'
+        content = h('form', { onSubmit: submitProject }, field('slug', '任务分组标识', { required: true, placeholder: '例如 dashboard-v2', maxLength: 100 }), field('goal', '任务分组目标', { required: true, multiline: true, placeholder: '说明目标、交付物和约束…' }), h('p', { className: 'atw-muted atw-toolbar-note' }, '创建只维护任务分组账本，不自动创建会话或执行任务。'), submit('创建任务分组'))
+      } else if (drawer.type === 'task-form') {
+        title = '新增任务'
+        content = h('form', { onSubmit: submitTask }, field('id', '任务编号', { required: true, placeholder: 'ENG-001' }), field('title', '标题', { required: true }), field('team', '团队', { required: true, placeholder: 'engineering' }), field('role', '角色', { required: true, placeholder: 'worker' }), field('acceptance', '验收标准（用 | 分隔）', { required: true, multiline: true, placeholder: '实现接口 | 测试通过 | 提交证据' }), field('depends', '依赖编号（逗号分隔，依赖须已存在）', { placeholder: 'PLAN-001,ENG-001' }), submit('保存任务'))
+      } else if (drawer.type === 'task') {
+        const task = tasks.find(item => item.id === drawer.taskId)
+        title = task ? `${task.id} · 任务详情` : '任务已不可用'
+        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('说明', h('p', null, task.description || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('审核与历史', h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))), section('文本产物', array(task.artifacts).length ? h('div', { className: 'atw-row' }, ...task.artifacts.map(path => button(path, () => viewArtifact(path), false, '', { key: path }))) : h('p', null, '暂无产物')), button('将此任务发送给 Commander…', () => prepareSend(task), !workspace?.tracker, 'atw-primary')) : empty('任务已从当前快照移除，请刷新。')
+      } else if (drawer.type === 'artifact') {
+        title = '文本产物'
+        content = h(React.Fragment, null, h('div', { className: 'atw-id atw-muted' }, `${drawer.slug}/${drawer.path}`), artifact ? h('pre', null, artifact.content) : h('p', { className: 'atw-loading' }, busy ? '正在读取…' : '内容未载入；仅支持项目内 UTF-8 文本产物。'))
+      } else if (drawer.type === 'commander') {
+        title = '创建本工作台 Commander'
+        content = h(React.Fragment, null, h('p', null, '将在所选工作区创建一个全新、归属本工作台的会话，不采用或重新绑定已有原生会话。创建后不会自动发送任务。'), h('pre', null, workspace?.path), button('确认创建会话（不执行）', createCommander, false, 'atw-primary'))
+      } else if (drawer.type === 'dispatch') {
+        title = '发送执行指令给 Commander'
+        content = h('form', { onSubmit: sendCommander }, h('label', { className: 'atw-field' }, h('span', null, '目标根会话'), h('select', { value: form.target || '', disabled: busy, onChange: e => setForm(old => ({ ...old, target: e.target.value, confirm: false })) }, h('option', { value: '' }, '请选择 Commander'), ...roots.map(row => h('option', { key: row.id, value: row.id }, `${row.displayTitle || row.id} · ${owned(row.id) ? '本工作台' : '现有会话（不改变归属）'}`)))), !roots.length ? h('p', { className: 'atw-muted atw-toolbar-note' }, '请先在 Agent 页创建 Commander。创建后再点击发送。') : null, field('text', '执行指令（可编辑）', { multiline: true, required: true }), confirmation(owned(form.target) ? '确认向本工作台 Commander 下发上述执行指令。' : '确认向此现有会话发送指令；它可能有其他任务，且其归属保持不变。'), submit('发送执行指令'))
+      } else {
+        const interrupt = drawer.type === 'interrupt'
+        title = interrupt ? '确认中断成员' : '给成员发送消息'
+        content = h('form', { onSubmit: memberAction }, h('h3', null, drawer.member.label || drawer.member.id), h('p', { className: 'atw-id atw-muted atw-toolbar-note' }, `${drawer.member.parentId || rootId} → ${drawer.member.id}`), interrupt ? h('p', null, '将请求停止该成员当前工作。中断不会自动更新任务账本、撤回产物或标记任务完成。') : field('text', '消息内容（入队投递）', { multiline: true, required: true }), confirmation(interrupt ? '我确认中断此成员。' : '我确认向此真实成员发送上述消息。'), submit(interrupt ? '确认中断' : '确认发送消息'))
+      }
+      return h('div', { className: 'atw-overlay', onClick: e => { if (e.target === e.currentTarget && !busy) setDrawer(null) } }, h('aside', { className: 'atw-drawer', role: 'dialog', 'aria-modal': true, 'aria-label': title, onKeyDown: e => { if (e.key === 'Escape' && !busy) setDrawer(null) } }, h('div', { className: 'atw-drawer-head' }, h('h2', null, title), button('关闭', () => setDrawer(null), busy, '', { 'aria-label': '关闭详情或表单' })), h('div', { className: 'atw-drawer-body' }, formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, content)))
+    }
+    const stats = [['任务总数', tasks.length], ['执行中', tasks.filter(t => t.status === 'in_progress').length], ['待审核', tasks.filter(t => t.status === 'review').length], ['阻塞', tasks.filter(t => t.status === 'blocked').length], ['已完成', `${tasks.filter(t => t.status === 'completed').length}/${tasks.length}`]]
+    return h('div', { className: 'atw', 'aria-label': '团队指挥台' }, h('style', null, CSS),
+      h('header', { className: 'atw-header' },
+        h('div', { className: 'atw-brand' }, h('span', { className: 'atw-mark', 'aria-hidden': true }, 'AT'), h('div', null, h('h1', null, '团队指挥台'), h('p', { className: 'atw-muted' }, '项目观察 × 任务分组账本 × 真实 Agent 协作'))),
+        h('span', { className: 'atw-spacer' }),
+        h('nav', { className: 'atw-row', 'aria-label': '工作台视图' }, button('管理总览', () => setMode('manager'), false, 'atw-mode', { 'aria-pressed': mode === 'manager' }), button('当前项目', () => setMode('project'), false, 'atw-mode', { 'aria-pressed': mode === 'project' }), button('P0项目准备', () => setMode('p0'), false, 'atw-mode', { 'aria-pressed': mode === 'p0' }), button('模型分派', () => setMode('model'), false, 'atw-mode', { 'aria-pressed': mode === 'model' })),
+        h('select', { 'aria-label': '切换项目工作区', value: workspaces.some(item => item.id === workspaceId) ? workspaceId : '', disabled: busy || !workspaces.length, onChange: e => enterProject(e.target.value), style: { maxWidth: 300 } }, !workspaces.length ? h('option', { value: '' }, '暂无可用工作区') : null, ...workspaces.map(item => h('option', { key: item.id, value: item.id }, item.title || item.path || item.id))),
+        mode === 'project' ? h(React.Fragment, null, h('label', { className: 'atw-row' }, h('input', { type: 'checkbox', checked: projectAuto, onChange: e => setProjectAuto(e.target.checked) }), '自动刷新'), button(loading ? '刷新中…' : '刷新', () => { if (workspaceId && workspaces.length) refresh(); else setCatalogVersion(x => x + 1) }, loading), h('span', { className: 'atw-muted' }, lastRefresh ? `更新 ${new Date(lastRefresh).toLocaleTimeString()}` : projectAuto ? '每 5 秒同步' : '自动刷新已暂停')) : null),
+      h('div', { className: 'atw-body', hidden: mode !== 'manager', style: mode !== 'manager' ? { display: 'none' } : undefined }, h(Manager, { active: active !== false && mode === 'manager', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities, workspaces, onProject: enterProject })),
+      h('div', { className: 'atw-body', hidden: mode !== 'p0', style: mode !== 'p0' ? { display: 'none' } : undefined }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && mode === 'p0' })),
+      h('div', { className: 'atw-body', hidden: mode !== 'model', style: mode !== 'model' ? { display: 'none' } : undefined }, h(ModelDispatch, { workspaceId, rootSessionId: rootId, roots, enabled: !!workspaceId, active: active !== false && mode === 'model' })),
+      mode === 'project' ? h(React.Fragment, null, h('div', { className: 'atw-body' }, h('nav', { className: 'atw-sidebar', 'aria-label': '项目导航' }, h('div', { className: 'atw-sidebar-head' }, h('strong', null, '任务分组'), button('+ 新建', () => open('project'), !workspace?.tracker)), ...projects.map(item => h('button', { type: 'button', key: item.slug, className: 'atw-project', disabled: busy, 'aria-current': item.slug === slug, onClick: () => { setSlug(item.slug); setDrawer(null); setTeam(''); setSearch('') } }, h('strong', null, item.slug), h('span', { className: 'atw-muted' }, `${array(item.tasks).length} 个任务 · ${item.metadata?.status === 'completed' ? '已完成' : item.metadata?.status || 'active'}`))), !projects.length ? h('p', { className: 'atw-muted', style: { padding: 8 } }, workspace?.tracker ? loading ? '读取任务分组中…' : '暂无任务分组' : '此工作区未启用任务账本；可在项目概览中只读观察会话。') : null),
+      h('main', { className: 'atw-main', 'aria-busy': loading || busy }, !drawer && formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null, notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null, ...snapshotErrors.map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.slug || '任务分组'}：${asText(item.error || item)}`)),
+      h('div', { className: 'atw-title' }, h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', null, workspace?.title || workspace?.path || '选择项目工作区'), h('p', { className: 'atw-muted' }, workspace?.path || '观察该工作区会话；账本按任务分组管理。')), workspace?.tracker && project ? button('下发任务分组…', () => { setTab('agents'); prepareSend() }, false, 'atw-primary') : null),
+      !['observe', 'context'].includes(tab) && project ? h('section', { className: 'atw-stats', 'aria-label': '任务分组统计' }, ...stats.map(([label, value]) => h('div', { className: 'atw-stat', key: label }, h('b', null, value), h('span', null, label)))) : null,
+      h('div', { className: 'atw-tabs', role: 'tablist', 'aria-label': '内容视图' }, ...[[ 'observe', '项目概览' ], ['context', '项目背景'], ['tasks', '任务看板'], ['agents', 'Agent 团队'], ['events', `最近事件 · ${allEvents.length}`]].map(([key, label]) => h('button', { type: 'button', role: 'tab', id: `atw-tab-${key}`, 'aria-controls': `atw-panel-${key}`, 'aria-selected': tab === key, tabIndex: tab === key ? 0 : -1, key, className: 'atw-tab', onClick: () => setTab(key), onKeyDown: e => { const keys = ['observe', 'context', 'tasks', 'agents', 'events']; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = keys[(keys.indexOf(key) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]; setTab(next); e.currentTarget.parentElement.querySelector(`#atw-tab-${next}`)?.focus() } } }, label))),
+      h('div', { role: 'tabpanel', id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard()),
+      h('p', { className: 'atw-muted', style: { marginTop: 18 } }, `${workspace?.path || array(hostWorkspaces.items).length + ' 个宿主工作区'} · 任务完成以账本及审核证据为准；此面板不是后台调度器。`))), renderDrawer()) : null)
+  }
+  return {
+    inject: ['desktopWorkbenches', 'sessions', 'workspaces', 'remote', 'remote.session'],
+    apply(ctx) {
+      ctx.effect(() => ctx.desktopWorkbenches.register({ title: '团队指挥台', panelTitle: '团队指挥台', description: '统一管理团队项目、任务看板、真实 Agent 成员与审核产物，显式下发指令并追踪协作进展。', repository: 'https://github.com/local-dev/dsh-agent-team', customFrame: true, headerLayout: 'compact' }, props => h(Panel, { ...props, ctx })))
+    },
+  }
+}
+
+return buildClient(require('react'))
+}})

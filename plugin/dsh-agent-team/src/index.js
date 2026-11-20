@@ -26,7 +26,7 @@ export function apply(ctx, config) {
   const headers = {'cache-control':'no-store'}
   let calls = 0
   const pendingIds = new Map()
-  const version='0.5.1'
+  const version='0.5.2'
   const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome']
   // Production authority is deliberately unconnected; no HTTP/config switch enables it.
   const plans=p0Store({root:config.workspaceRoot,python:config.python})
