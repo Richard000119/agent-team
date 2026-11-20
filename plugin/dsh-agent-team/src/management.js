@@ -39,7 +39,8 @@ function evidenceFacts(evidence) {
   const unavailable = Array.isArray(evidence.unavailable)
     ? evidence.unavailable
       .filter(row => row && typeof row === 'object')
-      .map(row => typeof row.slug === 'string' && row.slug ? row.slug : '未知项目')
+      .map(row => (typeof row.slug === 'string' && row.slug ? row.slug : null))
+      .filter(Boolean)
     : []
   const facts = {
     available: evidence.ok !== false,
@@ -52,10 +53,11 @@ function evidenceFacts(evidence) {
     declared: countOf(tasks.declared) ?? 0,
     taskTotal: countOf(tasks.total) ?? 0,
     invalidDeclaration: countOf(tasks.invalidDeclaration) ?? 0,
+    // The caller could not even enumerate projects: a ledger problem, not a slug read failure.
+    ledgerIncomplete: evidence.ledgerIncomplete === true,
     unavailable,
   }
   facts.defects = facts.missing + facts.invalidPath + facts.unreadable
-  facts.verified = facts.ok + facts.tooLarge
   return facts
 }
 
@@ -64,9 +66,10 @@ function evidenceCountsText(facts) {
 }
 
 function unavailableText(facts) {
-  if (!facts.unavailable.length) return ''
-  const names = facts.unavailable.join('、')
-  return `；${facts.unavailable.length} 个项目证据不可得（${names}）`
+  const parts = []
+  if (facts.ledgerIncomplete) parts.push('账本不完整（缺少 projects 数组）')
+  if (facts.unavailable.length) parts.push(`${facts.unavailable.length} 个项目证据不可得（${facts.unavailable.join('、')}）`)
+  return parts.length ? `；${parts.join('；')}` : ''
 }
 
 // Delivery health.
@@ -106,9 +109,14 @@ function deliveryDimension(reviews, rejected, evidence) {
     }
   }
   if (!facts.available) {
+    const why = facts.ledgerIncomplete
+      ? '账本不完整（缺少 projects 数组）'
+      : facts.unavailable.length
+        ? `${facts.unavailable.length} 个项目读取失败（${facts.unavailable.join('、')}）`
+        : '索引不完整'
     return {
       status: 'unknown',
-      reason: `产物证据不可得（evidence-index）：${facts.unavailable.length ? `${facts.unavailable.length} 个项目读取失败（${facts.unavailable.join('、')}）` : '索引不完整'}，不用 0 覆盖缺失部分；${counts}；${shape}；${reviewReason}`,
+      reason: `产物证据不可得（evidence-index）：${why}，不用 0 覆盖缺失部分；${counts}；${shape}；${reviewReason}`,
       source: 'evidence-index:partial',
     }
   }

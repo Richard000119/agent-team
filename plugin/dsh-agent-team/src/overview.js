@@ -28,6 +28,7 @@ async function collectEvidence({workspace,ledger,readEvidence}) {
  const groups=Array.isArray(ledger?.projects)?ledger.projects:null
  if(!groups){
   result.ok=false
+  result.ledgerIncomplete=true
   result.unavailable.push({slug:null,error:'账本不完整：缺少 projects 数组'})
   finalizeEvidenceSummary(result.summary)
   return result
@@ -83,9 +84,10 @@ export async function managementOverview({workspaces,observe,readLedger,items,ve
   }
   // Evidence is only collected for tracker workspaces; a non-tracker workspace
   // keeps evidence `undefined` so projectHealth stays on the v0.5 code path and
-  // performs no extra IO. When the ledger itself is incomplete there are no
-  // slugs to read, so collectEvidence reports `ok:false` with no IO instead of
-  // fabricating zero coverage.
+  // performs no extra IO. A ledger without a projects array has no slugs to read,
+  // so collectEvidence reports `ok:false` without IO instead of fabricating zero
+  // coverage; ledger errors never block readable slugs and never add IO by
+  // themselves (they are reported, not retried).
   let evidence
   if(workspace.tracker)evidence=await collectEvidence({workspace,ledger,readEvidence})
   const latest=observed?.sessions?.filter(row=>row.lastText).sort((a,b)=>(Number(b.lastEventTime)||0)-(Number(a.lastEventTime)||0))[0]

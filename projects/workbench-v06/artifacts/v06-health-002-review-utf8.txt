@@ -1,0 +1,309 @@
+V06-HEALTH-002 narrow review probe
+now=2026-11-20T11:09:08.022Z node=v24.17.0
+workspace=D:\技术研发部\agent-team
+baseline=ad5be47 HEAD=ad5be47
+probe=D:\技术研发部\agent-team\projects\workbench-v06\artifacts\v06-health-002-review-probe.mjs
+
+==================== S1 SCOPE / FILE SET / NO BUILD / NO TEST CHANGE ====================
+M	plugin/dsh-agent-team/src/management.js
+M	plugin/dsh-agent-team/src/overview.js
+PASS  plugin tracked diff is exactly management.js + overview.js
+M	projects/workbench-v06/artifacts/V06-HEALTH-001-implementation.md
+M	projects/workbench-v06/artifacts/V06-HEALTH-001-tests-utf8.txt
+PASS  artifact diff is exactly the two HEALTH-001 artifacts
+PASS  zero diff: src/index.js
+PASS  zero diff: src/client.js
+PASS  zero diff: src/evidence-index.js
+PASS  zero diff: lib
+PASS  zero diff: package.json
+PASS  zero diff: scripts/build.mjs
+PASS  zero diff: cordis.patch.yml
+PASS  zero diff: test
+{
+  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\management.js": {
+    "mtime": "2026-11-20T11:01:42.862Z",
+    "size": 9586
+  },
+  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\overview.js": {
+    "mtime": "2026-11-20T11:03:47.403Z",
+    "size": 6825
+  },
+  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\health-evidence.test.js": {
+    "mtime": "2026-11-20T10:45:53.140Z",
+    "size": 13335
+  },
+  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\lib\\client.js": {
+    "mtime": "2026-11-20T07:40:04.998Z",
+    "size": 182440
+  },
+  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\package.json": {
+    "mtime": "2026-11-20T07:58:22.801Z",
+    "size": 957
+  },
+  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\scripts\\build.mjs": {
+    "mtime": "2026-11-19T07:14:40.515Z",
+    "size": 601
+  },
+  "D:\\技术研发部\\agent-team\\projects\\workbench-v06\\artifacts\\V06-HEALTH-001-tests-utf8.txt": {
+    "mtime": "2026-11-20T11:04:29.046Z",
+    "size": 13761
+  },
+  "D:\\技术研发部\\agent-team\\projects\\workbench-v06\\artifacts\\V06-HEALTH-001-implementation.md": {
+    "mtime": "2026-11-20T11:06:14.201Z",
+    "size": 19476
+  }
+}
+  testStart=2026-11-20T11:03:53.459Z management=2026-11-20T11:01:42.862Z overview=2026-11-20T11:03:47.403Z
+PASS  both src files predate the test run (tests were run after the source change)
+PASS  lib/client.js still matches the pre-task build (no build)
+PASS  test file still has 11 cases and was not rewritten (mtime 18:45:53)
+
+==================== S2 336-CALL COMPATIBILITY vs ad5be47 (2-arg / undefined / null) ====================
+PASS  336-call full-object equality vs ad5be47 (336 comparisons)
+comparisons=336 mismatches=0
+(node:689484) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/Users/ADMINI%7E1/AppData/Local/Temp/v06-health2-review-w0LsO0/evidence-index.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\ADMINI~1\package.json.
+(Use `DSH Desktop --trace-warnings ...` to show where the warning was created)
+PASS  real ledger: 2-arg and null still byte-identical to ad5be47
+
+==================== S3 EVIDENCE-BEARING STATUS/SOURCE INVARIANCE vs ad5be47 ====================
+evidence comparisons=36 reasonDiffs=6
+{"case":"ledger-incomplete/no-review","old":"产物证据不可得（evidence-index）：1 个项目读取失败（未知项目），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","new":"产物证据不可得（evidence-index）：账本不完整（缺少 projects 数组），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","allowed":true}
+{"case":"ledger-incomplete/approved","old":"产物证据不可得（evidence-index）：1 个项目读取失败（未知项目），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，0 条退回；不推断测试结果","new":"产物证据不可得（evidence-index）：账本不完整（缺少 projects 数组），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，0 条退回；不推断测试结果","allowed":true}
+{"case":"ledger-incomplete/rejected","old":"产物证据不可得（evidence-index）：1 个项目读取失败（未知项目），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，1 条退回；不推断测试结果","new":"产物证据不可得（evidence-index）：账本不完整（缺少 projects 数组），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，1 条退回；不推断测试结果","allowed":true}
+{"case":"legacy-null-slug-no-flag/no-review","old":"产物证据不可得（evidence-index）：1 个项目读取失败（未知项目），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","new":"产物证据不可得（evidence-index）：索引不完整，不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","allowed":true}
+{"case":"legacy-null-slug-no-flag/approved","old":"产物证据不可得（evidence-index）：1 个项目读取失败（未知项目），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，0 条退回；不推断测试结果","new":"产物证据不可得（evidence-index）：索引不完整，不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，0 条退回；不推断测试结果","allowed":true}
+{"case":"legacy-null-slug-no-flag/rejected","old":"产物证据不可得（evidence-index）：1 个项目读取失败（未知项目），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，1 条退回；不推断测试结果","new":"产物证据不可得（evidence-index）：索引不完整，不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；账本中 1 条带审核人和时间的审核记录，1 条退回；不推断测试结果","allowed":true}
+PASS  all evidence cases keep status/source identical to ad5be47
+PASS  first four dimensions identical for every evidence case
+PASS  reason changes are confined to the two unavailable wording cases
+PASS  no new reason contains 未知项目
+ledger-incomplete old: {"key":"delivery","label":"交付健康","status":"unknown","reason":"产物证据不可得（evidence-index）：1 个项目读取失败（未知项目），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","source":"evidence-index:partial"}
+ledger-incomplete new: {"key":"delivery","label":"交付健康","status":"unknown","reason":"产物证据不可得（evidence-index）：账本不完整（缺少 projects 数组），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","source":"evidence-index:partial"}
+PASS  ledger-incomplete reason now names 缺少 projects 数组 (old said 未知项目)
+unavailable-real-slug new: {"key":"delivery","label":"交付健康","status":"unknown","reason":"产物证据不可得（evidence-index）：1 个项目读取失败（bad），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","source":"evidence-index:partial"}
+PASS  real slug failure still names the concrete slug
+partial-defect new: {"key":"delivery","label":"交付健康","status":"attention","reason":"产物证据异常（evidence-index）：1 个缺失、0 个路径越界、0 个不可读；声明产物 2 个：ok 1、missing 1、invalid-path 0、unreadable 0、too-large 0；1 个任务中 1 个声明了产物；1 个项目证据不可得（bad）；暂无带审核人和时间的交付审核记录","source":"evidence-index:partial"}
+PASS  partial defect + unavailable keeps attention and both counts
+PASS  matrix statuses are unchanged (spot table)
+
+==================== S4 OVERVIEW REASON / IO AFTER THE FIX ====================
+broken-ledger: {"evidenceCalls":0,"errors":[],"delivery":{"key":"delivery","label":"交付健康","status":"unknown","reason":"产物证据不可得（evidence-index）：账本不完整（缺少 projects 数组），不用 0 覆盖缺失部分；声明产物 0 个：ok 0、missing 0、invalid-path 0、unreadable 0、too-large 0；0 个任务中 0 个声明了产物；暂无带审核人和时间的交付审核记录","source":"evidence-index:partial"}}
+PASS  ledger read failure -> 账本不完整 reason, zero evidence IO, errors unchanged
+single-failure: {"calls":2,"errors":[],"delivery":{"key":"delivery","label":"交付健康","status":"unknown","reason":"产物证据不可得（evidence-index）：1 个项目读取失败（bad），不用 0 覆盖缺失部分；声明产物 1 个：ok 1、missing 0、invalid-path 0、unreadable 0、too-large 0；1 个任务中 1 个声明了产物；暂无带审核人和时间的交付审核记录","source":"evidence-index:partial"}}
+PASS  single slug failure -> concrete slug, other slug still counted
+partial-ledger calls: 1
+PASS  partial ledger (errors + projects) reads only the readable slug, 1 call
+PASS  non-tracker still zero evidence IO
+
+==================== S5 facts.verified REMOVED / NO 未知项目 IN SOURCE ====================
+PASS  src has no facts.verified or .verified field read
+PASS  src has no 未知项目 placeholder
+PASS  facts.verified assignment is gone (grep)
+
+==================== S6 ARTIFACT TIMESTAMPS <= MTIME (no 19:02 residue) ====================
+tests-artifact: {"mtime":"2026-11-20T11:04:29.046Z","size":13761,"times":["2026-11-20T19:03:53.459+08:00","2026-11-20T19:04:29.036+08:00"],"has1902":false}
+impl-artifact: {"mtime":"2026-11-20T11:06:14.201Z","size":19476,"times":["2026-11-20T19:05:53.330+08:00","2026-11-20T19:03:53.459+08:00","2026-11-20T19:04:29.036+08:00"],"has1902":false}
+PASS  tests-utf8: every internal timestamp <= mtime, no 19:02
+PASS  implementation.md: every internal timestamp <= mtime, no 19:02
+PASS  tests artifact contains the 4 command exit codes and 11/115 results
+
+==================== S7 REAL LEDGER SMOKE: THREE SNAPSHOTS ====================
+now-index.summary: {"total":10,"ok":10,"missing":0,"invalidPath":0,"unreadable":0,"tooLarge":0,"tasks":{"total":5,"declared":5,"covered":5,"complete":5,"noDeclared":0,"invalidDeclaration":0},"coverage":1,"artifactCoverage":1}
+now-delivery: {"key":"delivery","label":"交付健康","status":"observed","reason":"产物证据已核验（evidence-index）：声明产物 10 个：ok 10、missing 0、invalid-path 0、unreadable 0、too-large 0；5 个任务中 5 个声明了产物；账本中 4 条带审核人和时间的审核记录，0 条退回；不推断测试结果","source":"evidence-index"}
+now-task-statuses: [{"id":"V06-RUN-001","status":"completed","artifacts":2,"review":true},{"id":"V06-CAP-001","status":"completed","artifacts":2,"review":true},{"id":"V06-EVID-001","status":"completed","artifacts":2,"review":true},{"id":"V06-HEALTH-001","status":"completed","artifacts":2,"review":true},{"id":"V06-HEALTH-002","status":"review","artifacts":2,"review":null}]
+PASS  current submitted ledger: 5 declared tasks, 10/10 artifacts, observed
+19:01:30-row: {"summary":{"total":8,"ok":8,"missing":0,"invalidPath":0,"unreadable":0,"tooLarge":0,"tasks":{"total":5,"declared":4,"covered":4,"complete":4,"noDeclared":1,"invalidDeclaration":0},"coverage":1,"artifactCoverage":1},"reviews":4,"delivery":{"key":"delivery","label":"交付健康","status":"observed","reason":"产物证据已核验（evidence-index）：声明产物 8 个：ok 8、missing 0、invalid-path 0、unreadable 0、too-large 0；5 个任务中 4 个声明了产物；账本中 4 条带审核人和时间的审核记录，0 条退回；不推断测试结果","source":"evidence-index"}}
+PASS  author row "current measured 19:01:30": 5 tasks / 8 artifacts / 4 declared / 4 reviews / observed
+review-time-row: {"summary":{"total":8,"ok":8,"missing":0,"invalidPath":0,"unreadable":0,"tooLarge":0,"tasks":{"total":4,"declared":4,"covered":4,"complete":4,"noDeclared":0,"invalidDeclaration":0},"coverage":1,"artifactCoverage":1},"reviews":3,"delivery":{"key":"delivery","label":"交付健康","status":"observed","reason":"产物证据已核验（evidence-index）：声明产物 8 个：ok 8、missing 0、invalid-path 0、unreadable 0、too-large 0；4 个任务中 4 个声明了产物；账本中 3 条带审核人和时间的审核记录，0 条退回；不推断测试结果","source":"evidence-index"}}
+PASS  author row "review-time snapshot": 4 tasks / 8 / 8 / 4 declared / 3 reviews / observed
+pre-submission-row: {"summary":{"total":6,"ok":6,"missing":0,"invalidPath":0,"unreadable":0,"tooLarge":0,"tasks":{"total":4,"declared":3,"covered":3,"complete":3,"noDeclared":1,"invalidDeclaration":0},"coverage":1,"artifactCoverage":1},"reviews":1,"delivery":{"key":"delivery","label":"交付健康","status":"observed","reason":"产物证据已核验（evidence-index）：声明产物 6 个：ok 6、missing 0、invalid-path 0、unreadable 0、too-large 0；4 个任务中 3 个声明了产物；账本中 1 条带审核人和时间的审核记录，0 条退回；不推断测试结果","source":"evidence-index"}}
+PASS  author row "pre-submission": 4 tasks / 6 / 6 / 3 declared / 1 review / observed
+
+==================== S8 READ-ONLY / ARTIFACT STABILITY ====================
+artifact hashes before: {"tests":"8a944934ffba2dec4cf908db3e78cc1a1b85c916b26f34858f5f1578d23d231b","impl":"8522fa3ae2e342534c345ffae6bab6bedb10d205c12f3bb26168cf46ea51daad"}
+artifact hashes after : {"tests":"8a944934ffba2dec4cf908db3e78cc1a1b85c916b26f34858f5f1578d23d231b","impl":"8522fa3ae2e342534c345ffae6bab6bedb10d205c12f3bb26168cf46ea51daad"}
+PASS  probe changed no protected file
+PASS  git status unchanged by the probe
+PASS  artifacts did not change during the probe run
+tests sha256=8a944934ffba2dec4cf908db3e78cc1a1b85c916b26f34858f5f1578d23d231b impl sha256=8522fa3ae2e342534c345ffae6bab6bedb10d205c12f3bb26168cf46ea51daad
+
+==================== RESULT ====================
+pass=40 fail=0
+
+==================== INDEPENDENT TEST RERUN 1: node --test test\\health-evidence.test.js ====================
+# at 2026-11-20T19:09:59.0867052+08:00  cwd=D:\技术研发部\agent-team\plugin\dsh-agent-team
+# TEAM_TEST_PYTHON=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe
+✔ v0.5 回归锁：evidence 缺席（undefined/null）时 delivery 与旧实现完全一致 (2.1167ms)
+✔ 全部产物 ok 且有声明 → observed，reason 回溯 evidence-index 与计数 (14.3317ms)
+✔ 一个缺失 + 一个 ok → attention，reason 写明 missing 计数 (7.8945ms)
+✔ 全部任务未声明产物 → unknown；未声明不等同缺失 (4.3687ms)
+✔ 产物声明格式无效（artifacts 非数组）不计缺失，reason 明确披露 (3.6133ms)
+✔ too-large 按 ok-but-unverified 计入 observed，并在 reason 披露未做哈希校验 (4.9718ms)
+✔ unreadable → attention，且不被当成 missing (0.1875ms)
+✔ 越界（invalid-path）→ attention (3.6864ms)
+✔ overview 为 tracker 项目按 slug 读取证据并接入 delivery (5.121ms)
+✔ 证据不可得（项目不存在 / 账本不完整）→ overview 不失败，delivery 明确为不可得且不伪造 0 (3.5019ms)
+✔ 非 tracker 工作区不读证据索引（无额外 IO）；部分项目失败仍报具体缺陷 (3.8371ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 369.1679
+--- exit code: 0 ---
+
+==================== INDEPENDENT TEST RERUN 2: node --test test\\*.test.js ====================
+# at 2026-11-20T19:09:59.1022135+08:00  cwd=D:\技术研发部\agent-team\plugin\dsh-agent-team
+# TEAM_TEST_PYTHON=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe
+✔ delivered client registers a workbench and renders its initial empty state (10.1221ms)
+✔ management console provides five working navigation pages without hidden polling (11.8246ms)
+✔ only registered configured workspace is authorized (7.4315ms)
+✔ body validation bounds and rejects malformed or nonobject requests (38.0893ms)
+✔ activity uses session evidence and distinguishes idle from inactive (0.589ms)
+✔ 正常产物：size、sha256、mtime 与手动实算一致，且不修改产物 (32.0964ms)
+✔ 缺失声明标 missing，且不影响同任务其他产物 (5.8048ms)
+✔ 绝对路径、父级越界与符号链接逃逸判 invalid-path (6.7345ms)
+✔ 超过 8 MiB 标 too-large 且 sha256=null，边界值仍计算 (24.6499ms)
+✔ artifacts 为空数组标 no-declared-artifacts，不计入缺失 (3.8441ms)
+✔ readEvidenceIndex 读取项目账本，并拒绝越界 slug 与未知项目 (7.4618ms)
+✔ POST evidence 路由：tracker 工作区返回证据，非 tracker 明确拒绝 (43.6655ms)
+✔ v0.5 回归锁：evidence 缺席（undefined/null）时 delivery 与旧实现完全一致 (2.197ms)
+✔ 全部产物 ok 且有声明 → observed，reason 回溯 evidence-index 与计数 (45.5684ms)
+✔ 一个缺失 + 一个 ok → attention，reason 写明 missing 计数 (8.4956ms)
+✔ 全部任务未声明产物 → unknown；未声明不等同缺失 (5.6319ms)
+✔ 产物声明格式无效（artifacts 非数组）不计缺失，reason 明确披露 (5.135ms)
+✔ too-large 按 ok-but-unverified 计入 observed，并在 reason 披露未做哈希校验 (6.7877ms)
+✔ unreadable → attention，且不被当成 missing (0.2275ms)
+✔ 越界（invalid-path）→ attention (5.1978ms)
+✔ overview 为 tracker 项目按 slug 读取证据并接入 delivery (7.6564ms)
+✔ 证据不可得（项目不存在 / 账本不完整）→ overview 不失败，delivery 明确为不可得且不伪造 0 (4.3031ms)
+✔ 非 tracker 工作区不读证据索引（无额外 IO）；部分项目失败仍报具体缺陷 (7.4168ms)
+✔ installed host registers route and snapshots real workspace through bridge (234.0215ms)
+✔ all registered workspace projects are observable but tracker writes stay scoped (5.1262ms)
+✔ management overview is available without selecting a workspace (286.0365ms)
+✔ host only controls catalogued child and deduplicates requests (4.8108ms)
+✔ management dispatch confirms scope and persists idempotent receipt independently of outcome (113.8071ms)
+✔ priority is rule based, manual legal overrides survive, no automatic P0 (1.3206ms)
+✔ health preserves unknown dimensions and derives only visible ledger/observation facts (0.4841ms)
+✔ execution uses own actual calls, correlates results and never guesses phases from prose (0.6857ms)
+✔ parallel calls remain calling until every actual call completes; own turns reset pending state (0.1424ms)
+✔ overview decorates every attention and resolved item, limits recent, exposes health and execution (1.395ms)
+✔ existing observation cache invalidates on seq/status without host mutation (0.4639ms)
+✔ explicit decisions persist, resolve once, and remain scoped to workspace (56.5487ms)
+✔ overview keeps explicit decisions separate from tool suggestions and isolates failed projects (1.7015ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (12.9576ms)
+✔ management context and commands remain independent, scoped and durable (52.2833ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (16.3454ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (3.2582ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (2.459ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (4.6607ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (3.5101ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (4.9388ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (4.5623ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (2.6569ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (3.454ms)
+✔ 10 the two 409 codes are handled conservatively (5.6613ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (2.3074ms)
+✔ 12 control calls are zero and only the two allowed routes are used (2.361ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (1.2408ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (3.0104ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (1.4863ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (1.087ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (3.0226ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (2.2454ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (2.7904ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (1.8813ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (3.5556ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (4.0973ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (2.3049ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (2.4745ms)
+✔ R1-F a double click on confirm produces exactly one request (2.5609ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (1.1365ms)
+✔ R3-A after a prepare 409 one click refreshes the source and re-prepares successfully (2.8247ms)
+✔ R3-B after a confirm 409 one click refreshes the source and re-prepares successfully (3.9197ms)
+✔ R3-C after a binding change one click refreshes the source and re-prepares successfully (3.0239ms)
+✔ R3-D the re-prepare uses a fresh request id and never replays the rejected one (2.7464ms)
+✔ R3-E a failed source read sends no prepare at all (5.1386ms)
+✔ R3-F a refresh whose subject vanished sends no prepare and asks for a re-selection (2.0336ms)
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (31.7599ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (40.8974ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (17.5246ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (36.8962ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (1048.6603ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (3038.2572ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (58.3786ms)
+✔ durable unique reservation and request fingerprint survive reopening (71.3591ms)
+✔ independent processes reserve one child; killed reserved process never recreates (1944.9266ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (2192.7316ms)
+✔ P1 different previews across processes share persistent identity occupancy (755.6939ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (33.6667ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (4.4423ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (3664.4198ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (3567.3066ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.5837ms)
+✔ source sampler waits for actual CLI project lock before reading (1476.1536ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (3.871ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (51.7678ms)
+✔ observation counts own visible messages and tools, preserves recent activity (2.07ms)
+✔ unchanged loaded sessions reuse observation while running status invalidates cache (0.4899ms)
+✔ workspace observation never loads cold sessions and excludes unrelated ids (0.3959ms)
+✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (3054.7464ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (4402.3815ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (10505.2761ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (449.0959ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (2269.6683ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (60.9964ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (6.3594ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (6.0471ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (40.0219ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (4.9096ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (4.9704ms)
+✔ delivered bundle is exactly generated from workspace source (1.181ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (657.0752ms)
+✔ complete four-task fixture validates; every field participates in preview hash (44.8497ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"de3f3697f8561bba5d44787cd6778f90bcead56081b51f2782738801b8378d4b","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (2499.6473ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (5286.8848ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (2131.748ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (3331.3393ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (2199.2955ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (4337.2514ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (1313.2878ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (2806.1537ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (9464.2366ms)
+ℹ tests 115
+ℹ suites 0
+ℹ pass 115
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34785.7148
+--- exit code: 0 ---
+
+==================== INDEPENDENT node --check ====================
+node --check src\\management.js -> exit 0
+node --check src\\overview.js -> exit 0
+
+==================== REVIEW-SIDE CROSS-CHECKS ====================
+# at 2026-11-20T19:11:38.3445562+08:00
+## git diff --numstat ad5be47 -- management.js overview.js
+14	6	plugin/dsh-agent-team/src/management.js
+5	3	plugin/dsh-agent-team/src/overview.js
+## git diff --name-status ad5be47 -- plugin/dsh-agent-team/test
+(empty above = no test change)
+## git grep facts.verified / .verified (exit 1 = none)
+facts.verified exit=1 output=
+.verified exit=1 output=
+未知项目 matches: plugin/dsh-agent-team/test/evidence-index.test.js:186:test('readEvidenceIndex 读取项目账本，并拒绝越界 slug 与未知项目', async (t) => {
+## artifact hashes after review
+V06-HEALTH-001-tests-utf8.txt mtime=2026-11-20T19:04:29.0462603+08:00 size=13761 sha256=8a944934ffba2dec4cf908db3e78cc1a1b85c916b26f34858f5f1578d23d231b
+V06-HEALTH-001-implementation.md mtime=2026-11-20T19:06:14.2007989+08:00 size=19476 sha256=8522fa3ae2e342534c345ffae6bab6bedb10d205c12f3bb26168cf46ea51daad
+## ledger
+HEALTH-002 updated_at=2026-11-20T19:05:12+08:00 status=review tasks.updated_at=2026-11-20T19:05:12+08:00
+## test name diff (author artifact vs independent rerun)
+authFull=115 mineFull=115 diff=0
