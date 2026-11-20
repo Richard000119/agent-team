@@ -1,0 +1,2423 @@
+{
+  "probe": "v06-evid-001-review-probe",
+  "startedAt": "2026-11-20T10:30:06.200Z",
+  "node": "v24.17.0",
+  "platform": "win32",
+  "workspaceRoot": "D:\\技术研发部\\agent-team",
+  "pluginDir": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+  "instrumentation": {
+    "hooksRegistered": true,
+    "readFileCalls": 27,
+    "writeCalls": 0,
+    "live": true,
+    "readFileCallsBefore": 0
+  },
+  "checks": [
+    {
+      "name": "path:absolute-outside-file",
+      "pass": true,
+      "detail": {
+        "label": "absolute-outside-file",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:absolute-outside-file:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:drive-relative-C:foo",
+      "pass": true,
+      "detail": {
+        "label": "drive-relative-C:foo",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:drive-relative-C:foo:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:absolute-backslash",
+      "pass": true,
+      "detail": {
+        "label": "absolute-backslash",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:absolute-backslash:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:absolute-forward-slash-drive",
+      "pass": true,
+      "detail": {
+        "label": "absolute-forward-slash-drive",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:absolute-forward-slash-drive:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:unc",
+      "pass": true,
+      "detail": {
+        "label": "unc",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:unc:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:device-path",
+      "pass": true,
+      "detail": {
+        "label": "device-path",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:device-path:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:rooted-posix",
+      "pass": true,
+      "detail": {
+        "label": "rooted-posix",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:rooted-posix:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:drive-relative-subpath",
+      "pass": true,
+      "detail": {
+        "label": "drive-relative-subpath",
+        "status": "invalid-path",
+        "reason": "absolute-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "absolute-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:drive-relative-subpath:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:parent-backslash",
+      "pass": true,
+      "detail": {
+        "label": "parent-backslash",
+        "status": "invalid-path",
+        "reason": "parent-traversal",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "parent-traversal",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:parent-backslash:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:parent-slash",
+      "pass": true,
+      "detail": {
+        "label": "parent-slash",
+        "status": "invalid-path",
+        "reason": "parent-traversal",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "parent-traversal",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:parent-slash:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:parent-midpath",
+      "pass": true,
+      "detail": {
+        "label": "parent-midpath",
+        "status": "invalid-path",
+        "reason": "parent-traversal",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "parent-traversal",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:parent-midpath:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:parent-trailing",
+      "pass": true,
+      "detail": {
+        "label": "parent-trailing",
+        "status": "invalid-path",
+        "reason": "parent-traversal",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "parent-traversal",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:parent-trailing:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:empty-string",
+      "pass": true,
+      "detail": {
+        "label": "empty-string",
+        "status": "invalid-path",
+        "reason": "empty-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "empty-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:empty-string:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:whitespace",
+      "pass": true,
+      "detail": {
+        "label": "whitespace",
+        "status": "invalid-path",
+        "reason": "empty-path",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "empty-path",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:whitespace:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:non-string-number",
+      "pass": true,
+      "detail": {
+        "label": "non-string-number",
+        "status": "invalid-path",
+        "reason": "not-a-string",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "not-a-string",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:non-string-number:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:non-string-null",
+      "pass": true,
+      "detail": {
+        "label": "non-string-null",
+        "status": "invalid-path",
+        "reason": "not-a-string",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "not-a-string",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:non-string-null:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:nul-byte",
+      "pass": true,
+      "detail": {
+        "label": "nul-byte",
+        "status": "invalid-path",
+        "reason": "nul-byte",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "nul-byte",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:nul-byte:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:directory",
+      "pass": true,
+      "detail": {
+        "label": "directory",
+        "status": "invalid-path",
+        "reason": "not-a-regular-file",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "not-a-regular-file",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:directory:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:directory-trailing-slash",
+      "pass": true,
+      "detail": {
+        "label": "directory-trailing-slash",
+        "status": "invalid-path",
+        "reason": "not-a-regular-file",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "not-a-regular-file",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:directory-trailing-slash:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:dot-directory",
+      "pass": true,
+      "detail": {
+        "label": "dot-directory",
+        "status": "invalid-path",
+        "reason": "not-a-regular-file",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "not-a-regular-file",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:dot-directory:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:symlink-escape",
+      "pass": true,
+      "detail": {
+        "label": "symlink-escape",
+        "status": "invalid-path",
+        "reason": "symlink-escape",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "symlink-escape",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:symlink-escape:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:dangling-symlink-escape",
+      "pass": true,
+      "detail": {
+        "label": "dangling-symlink-escape",
+        "status": "invalid-path",
+        "reason": "symlink-escape",
+        "code": null,
+        "expectedStatus": "invalid-path",
+        "expectedReason": "symlink-escape",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:dangling-symlink-escape:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:symlink-inside-allowed",
+      "pass": true,
+      "detail": {
+        "label": "symlink-inside-allowed",
+        "status": "ok",
+        "reason": null,
+        "code": null,
+        "expectedStatus": "ok",
+        "expectedReason": null
+      }
+    },
+    {
+      "name": "path:oversize",
+      "pass": true,
+      "detail": {
+        "label": "oversize",
+        "status": "too-large",
+        "reason": "size-over-limit",
+        "code": null,
+        "expectedStatus": "too-large",
+        "expectedReason": "size-over-limit",
+        "hashNull": true,
+        "sizeNull": false
+      }
+    },
+    {
+      "name": "path:oversize:hash-null-size-honest",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": 8388609
+      }
+    },
+    {
+      "name": "path:exact-8MiB",
+      "pass": true,
+      "detail": {
+        "label": "exact-8MiB",
+        "status": "ok",
+        "reason": null,
+        "code": null,
+        "expectedStatus": "ok",
+        "expectedReason": null
+      }
+    },
+    {
+      "name": "path:normal",
+      "pass": true,
+      "detail": {
+        "label": "normal",
+        "status": "ok",
+        "reason": null,
+        "code": null,
+        "expectedStatus": "ok",
+        "expectedReason": null
+      }
+    },
+    {
+      "name": "path:duplicate",
+      "pass": true,
+      "detail": {
+        "label": "duplicate",
+        "status": "ok",
+        "reason": null,
+        "code": null,
+        "expectedStatus": "ok",
+        "expectedReason": null
+      }
+    },
+    {
+      "name": "path:windows-case-drift",
+      "pass": true,
+      "detail": {
+        "label": "windows-case-drift",
+        "status": "ok",
+        "reason": null,
+        "code": null,
+        "expectedStatus": "ok",
+        "expectedReason": null
+      }
+    },
+    {
+      "name": "path:missing",
+      "pass": true,
+      "detail": {
+        "label": "missing",
+        "status": "missing",
+        "reason": "not-found",
+        "code": null,
+        "expectedStatus": "missing",
+        "expectedReason": "not-found",
+        "hashNull": true,
+        "sizeNull": true
+      }
+    },
+    {
+      "name": "path:missing:no-content",
+      "pass": true,
+      "detail": {
+        "sha256": null,
+        "size": null
+      }
+    },
+    {
+      "name": "path:dot-segment",
+      "pass": true,
+      "detail": {
+        "label": "dot-segment",
+        "status": "ok",
+        "reason": null,
+        "code": null,
+        "expectedStatus": "ok",
+        "expectedReason": null
+      }
+    },
+    {
+      "name": "path:double-slash",
+      "pass": true,
+      "detail": {
+        "label": "double-slash",
+        "status": "ok",
+        "reason": null,
+        "code": null,
+        "expectedStatus": "ok",
+        "expectedReason": null
+      }
+    },
+    {
+      "name": "hash:alpha",
+      "pass": true,
+      "detail": {
+        "got": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8",
+        "want": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+      }
+    },
+    {
+      "name": "hash:alpha-size",
+      "pass": true,
+      "detail": {
+        "got": 19,
+        "want": 19
+      }
+    },
+    {
+      "name": "hash:edge-8MiB",
+      "pass": true,
+      "detail": {
+        "got": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74",
+        "want": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74"
+      }
+    },
+    {
+      "name": "too-large:size-honest",
+      "pass": true,
+      "detail": {
+        "size": 8388609,
+        "sha256": null
+      }
+    },
+    {
+      "name": "too-large:mtime-present",
+      "pass": true,
+      "detail": {
+        "mtime": "2026-11-20T10:30:06.209Z"
+      }
+    },
+    {
+      "name": "duplicate:two-entries",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "windows-case-drift:hash",
+      "pass": true,
+      "detail": {
+        "status": "ok"
+      }
+    },
+    {
+      "name": "symlink-inside:hash",
+      "pass": true,
+      "detail": {
+        "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+      }
+    },
+    {
+      "name": "no-read:outside-or-oversized",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "no-read:dangling-link",
+      "pass": true,
+      "detail": {
+        "attempts": 0
+      }
+    },
+    {
+      "name": "read:normal-artifact-content-read",
+      "pass": true,
+      "detail": {
+        "alphaReal": "c:/users/administrator/appdata/local/temp/v06-evid-review-tncskw/ws/projects/demo/artifacts/alpha.md"
+      }
+    },
+    {
+      "name": "no-read:no-entry-returns-secret-hash",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "read-only:no-write-calls",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "read-only:mtime-and-bytes-unchanged",
+      "pass": true,
+      "detail": {
+        "before": {
+          "alpha": {
+            "size": 19,
+            "mtimeMs": 1795170606207.7087,
+            "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+          },
+          "beta": {
+            "size": 5,
+            "mtimeMs": 1795170606207.7087,
+            "sha256": "103597c5abb6113da596c18e9d1da69364eafe00a2bfaa8b12e53c44bd6b0429"
+          },
+          "big": {
+            "size": 8388609,
+            "mtimeMs": 1795170606208.7134,
+            "sha256": "4459f957d031a8b782dfee09d2c7070a4b5e6c33130a8f20ac35393fd97fc57a"
+          },
+          "edge": {
+            "size": 8388608,
+            "mtimeMs": 1795170606209.7117,
+            "sha256": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74"
+          }
+        },
+        "after": {
+          "alpha": {
+            "size": 19,
+            "mtimeMs": 1795170606207.7087,
+            "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+          },
+          "beta": {
+            "size": 5,
+            "mtimeMs": 1795170606207.7087,
+            "sha256": "103597c5abb6113da596c18e9d1da69364eafe00a2bfaa8b12e53c44bd6b0429"
+          },
+          "big": {
+            "size": 8388609,
+            "mtimeMs": 1795170606208.7134,
+            "sha256": "4459f957d031a8b782dfee09d2c7070a4b5e6c33130a8f20ac35393fd97fc57a"
+          },
+          "edge": {
+            "size": 8388608,
+            "mtimeMs": 1795170606209.7117,
+            "sha256": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74"
+          }
+        }
+      }
+    },
+    {
+      "name": "read-only:summary-total",
+      "pass": true,
+      "detail": {
+        "total": 31,
+        "entries": 31
+      }
+    },
+    {
+      "name": "readEvidenceIndex:ok",
+      "pass": true,
+      "detail": {
+        "slug": "demo",
+        "observedAt": "2026-04-05T06:07:08.000Z"
+      }
+    },
+    {
+      "name": "readEvidenceIndex:hash",
+      "pass": true,
+      "detail": {
+        "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+      }
+    },
+    {
+      "name": "readEvidenceIndex:missing",
+      "pass": true,
+      "detail": {
+        "status": "missing"
+      }
+    },
+    {
+      "name": "edge:duplicate-and-case-and-empty-and-dir",
+      "pass": true,
+      "detail": {
+        "statuses": [
+          "ok",
+          "ok",
+          "ok",
+          "invalid-path",
+          "invalid-path",
+          "invalid-path"
+        ]
+      }
+    },
+    {
+      "name": "edge:non-array-declaration",
+      "pass": true,
+      "detail": {
+        "task": {
+          "id": "T-BAD",
+          "title": "",
+          "assignee": null,
+          "ledgerStatus": null,
+          "declared": 0,
+          "evidenceStatus": "invalid-declaration",
+          "reason": "artifacts-must-be-an-array",
+          "counts": {
+            "ok": 0,
+            "missing": 0,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": []
+        }
+      }
+    },
+    {
+      "name": "edge:empty-declarations",
+      "pass": true,
+      "detail": {
+        "task": {
+          "id": "T-NONE",
+          "title": "",
+          "assignee": null,
+          "ledgerStatus": null,
+          "declared": 0,
+          "evidenceStatus": "no-declared-artifacts",
+          "reason": "no-artifacts-declared",
+          "counts": {
+            "ok": 0,
+            "missing": 0,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": []
+        }
+      }
+    },
+    {
+      "name": "edge:summary-shape",
+      "pass": true,
+      "detail": {
+        "total": 6,
+        "ok": 3,
+        "missing": 0,
+        "invalidPath": 3,
+        "unreadable": 0,
+        "tooLarge": 0,
+        "tasks": {
+          "total": 3,
+          "declared": 1,
+          "covered": 1,
+          "complete": 0,
+          "noDeclared": 1,
+          "invalidDeclaration": 1
+        },
+        "coverage": 1,
+        "artifactCoverage": 0.5
+      }
+    },
+    {
+      "name": "slug:parent-traversal",
+      "pass": true,
+      "detail": {
+        "name": "slug:parent-traversal",
+        "status": 400,
+        "code": "EVIDENCE_SLUG_INVALID",
+        "message": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48",
+        "expectedStatus": 400,
+        "expectedCode": "EVIDENCE_SLUG_INVALID"
+      }
+    },
+    {
+      "name": "slug:trailing-slash",
+      "pass": true,
+      "detail": {
+        "name": "slug:trailing-slash",
+        "status": 400,
+        "code": "EVIDENCE_SLUG_INVALID",
+        "message": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48",
+        "expectedStatus": 400,
+        "expectedCode": "EVIDENCE_SLUG_INVALID"
+      }
+    },
+    {
+      "name": "slug:unknown-project",
+      "pass": true,
+      "detail": {
+        "name": "slug:unknown-project",
+        "status": 404,
+        "code": "EVIDENCE_PROJECT_NOT_FOUND",
+        "message": "项目不存在：nope",
+        "expectedStatus": 404,
+        "expectedCode": "EVIDENCE_PROJECT_NOT_FOUND"
+      }
+    },
+    {
+      "name": "workspace:relative",
+      "pass": true,
+      "detail": {
+        "name": "workspace:relative",
+        "status": 500,
+        "code": "EVIDENCE_WORKSPACE_INVALID",
+        "message": "工作区路径必须是绝对路径",
+        "expectedStatus": 500,
+        "expectedCode": "EVIDENCE_WORKSPACE_INVALID"
+      }
+    },
+    {
+      "name": "ledger:missing",
+      "pass": true,
+      "detail": {
+        "name": "ledger:missing",
+        "status": 404,
+        "code": "EVIDENCE_LEDGER_MISSING",
+        "message": "项目缺少 tasks.json",
+        "expectedStatus": 404,
+        "expectedCode": "EVIDENCE_LEDGER_MISSING"
+      }
+    },
+    {
+      "name": "ledger:bad-json",
+      "pass": true,
+      "detail": {
+        "name": "ledger:bad-json",
+        "status": 500,
+        "code": "EVIDENCE_LEDGER_INVALID",
+        "message": "任务账本不是有效 JSON",
+        "expectedStatus": 500,
+        "expectedCode": "EVIDENCE_LEDGER_INVALID"
+      }
+    },
+    {
+      "name": "ledger:non-tasks",
+      "pass": true,
+      "detail": {
+        "name": "ledger:non-tasks",
+        "status": 500,
+        "code": "EVIDENCE_LEDGER_INVALID",
+        "message": "任务账本格式错误：需要 tasks 数组",
+        "expectedStatus": 500,
+        "expectedCode": "EVIDENCE_LEDGER_INVALID"
+      }
+    },
+    {
+      "name": "project:symlink-outside",
+      "pass": true,
+      "detail": {
+        "name": "project:symlink-outside",
+        "status": 403,
+        "code": "EVIDENCE_PROJECT_OUTSIDE_WORKSPACE",
+        "message": "项目目录不在工作区 projects 目录内",
+        "expectedStatus": 403,
+        "expectedCode": "EVIDENCE_PROJECT_OUTSIDE_WORKSPACE"
+      }
+    },
+    {
+      "name": "ledger:symlink-outside",
+      "pass": true,
+      "detail": {
+        "name": "ledger:symlink-outside",
+        "status": 403,
+        "code": "EVIDENCE_LEDGER_OUTSIDE_PROJECT",
+        "message": "任务账本解析到项目目录之外",
+        "expectedStatus": 403,
+        "expectedCode": "EVIDENCE_LEDGER_OUTSIDE_PROJECT"
+      }
+    },
+    {
+      "name": "route:handler-registered",
+      "pass": true,
+      "detail": {
+        "type": "function"
+      }
+    },
+    {
+      "name": "route:demo-hash",
+      "pass": true,
+      "detail": {
+        "got": "dcda7999161d92bd66db4a5c1f4b1ac90e245126b8c268d8a23e83bffe9e1ac8",
+        "want": "dcda7999161d92bd66db4a5c1f4b1ac90e245126b8c268d8a23e83bffe9e1ac8"
+      }
+    },
+    {
+      "name": "route:demo-missing",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "route:demo-summary",
+      "pass": true,
+      "detail": {
+        "total": 2,
+        "ok": 1,
+        "missing": 1,
+        "invalidPath": 0,
+        "unreadable": 0,
+        "tooLarge": 0,
+        "tasks": {
+          "total": 2,
+          "declared": 1,
+          "covered": 1,
+          "complete": 0,
+          "noDeclared": 1,
+          "invalidDeclaration": 0
+        },
+        "coverage": 1,
+        "artifactCoverage": 0.5
+      }
+    },
+    {
+      "name": "route:demo-no-declared",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "route:workspace-echo",
+      "pass": true,
+      "detail": {
+        "workspaceId": "ws-tracker"
+      }
+    },
+    {
+      "name": "route:tracker-demo-200",
+      "pass": true,
+      "detail": {
+        "name": "tracker-demo-200",
+        "status": 200,
+        "expectedStatus": 200,
+        "ok": true,
+        "error": null,
+        "slug": "demo",
+        "workspaceId": "ws-tracker",
+        "summary": {
+          "total": 2,
+          "ok": 1,
+          "missing": 1,
+          "invalidPath": 0,
+          "unreadable": 0,
+          "tooLarge": 0,
+          "tasks": {
+            "total": 2,
+            "declared": 1,
+            "covered": 1,
+            "complete": 0,
+            "noDeclared": 1,
+            "invalidDeclaration": 0
+          },
+          "coverage": 1,
+          "artifactCoverage": 0.5
+        },
+        "taskStatuses": [
+          {
+            "id": "T-ROUTE",
+            "evidenceStatus": "partial",
+            "counts": {
+              "ok": 1,
+              "missing": 1,
+              "invalidPath": 0,
+              "unreadable": 0,
+              "tooLarge": 0
+            }
+          },
+          {
+            "id": "T-EMPTY",
+            "evidenceStatus": "no-declared-artifacts",
+            "counts": {
+              "ok": 0,
+              "missing": 0,
+              "invalidPath": 0,
+              "unreadable": 0,
+              "tooLarge": 0
+            }
+          }
+        ],
+        "firstArtifact": {
+          "path": "artifacts/route.md",
+          "status": "ok",
+          "reason": null,
+          "code": null,
+          "size": 15,
+          "mtime": "2026-11-20T10:30:06.307Z",
+          "sha256": "dcda7999161d92bd66db4a5c1f4b1ac90e245126b8c268d8a23e83bffe9e1ac8"
+        }
+      }
+    },
+    {
+      "name": "route:empty-project",
+      "pass": true,
+      "detail": {
+        "total": 0,
+        "ok": 0,
+        "missing": 0,
+        "invalidPath": 0,
+        "unreadable": 0,
+        "tooLarge": 0,
+        "tasks": {
+          "total": 0,
+          "declared": 0,
+          "covered": 0,
+          "complete": 0,
+          "noDeclared": 0,
+          "invalidDeclaration": 0
+        },
+        "coverage": null,
+        "artifactCoverage": null
+      }
+    },
+    {
+      "name": "route:project-empty-tasks-200",
+      "pass": true,
+      "detail": {
+        "name": "project-empty-tasks-200",
+        "status": 200,
+        "expectedStatus": 200,
+        "ok": true,
+        "error": null
+      }
+    },
+    {
+      "name": "route:slug-parent-traversal-400",
+      "pass": true,
+      "detail": {
+        "name": "slug-parent-traversal-400",
+        "status": 400,
+        "expectedStatus": 400,
+        "ok": false,
+        "error": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48"
+      }
+    },
+    {
+      "name": "route:slug-trailing-slash-400",
+      "pass": true,
+      "detail": {
+        "name": "slug-trailing-slash-400",
+        "status": 400,
+        "expectedStatus": 400,
+        "ok": false,
+        "error": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48"
+      }
+    },
+    {
+      "name": "route:slug-too-long-pattern-400",
+      "pass": true,
+      "detail": {
+        "name": "slug-too-long-pattern-400",
+        "status": 400,
+        "expectedStatus": 400,
+        "ok": false,
+        "error": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48"
+      }
+    },
+    {
+      "name": "route:slug-over-text-limit-400",
+      "pass": true,
+      "detail": {
+        "name": "slug-over-text-limit-400",
+        "status": 400,
+        "expectedStatus": 400,
+        "ok": false,
+        "error": "slug不能为空，且不能超过 200 字符"
+      }
+    },
+    {
+      "name": "route:slug-missing-400",
+      "pass": true,
+      "detail": {
+        "name": "slug-missing-400",
+        "status": 400,
+        "expectedStatus": 400,
+        "ok": false,
+        "error": "slug不能为空，且不能超过 200 字符"
+      }
+    },
+    {
+      "name": "route:slug-non-string-400",
+      "pass": true,
+      "detail": {
+        "name": "slug-non-string-400",
+        "status": 400,
+        "expectedStatus": 400,
+        "ok": false,
+        "error": "slug不能为空，且不能超过 200 字符"
+      }
+    },
+    {
+      "name": "route:workspace-missing-400",
+      "pass": true,
+      "detail": {
+        "name": "workspace-missing-400",
+        "status": 400,
+        "expectedStatus": 400,
+        "ok": false,
+        "error": "workspaceId不能为空，且不能超过 200 字符"
+      }
+    },
+    {
+      "name": "route:workspace-unknown-403",
+      "pass": true,
+      "detail": {
+        "name": "workspace-unknown-403",
+        "status": 403,
+        "expectedStatus": 403,
+        "ok": false,
+        "error": "未知工作区"
+      }
+    },
+    {
+      "name": "route:non-tracker-message",
+      "pass": true,
+      "detail": {
+        "error": "产物证据索引仅支持团队工作区"
+      }
+    },
+    {
+      "name": "route:workspace-non-tracker-403",
+      "pass": true,
+      "detail": {
+        "name": "workspace-non-tracker-403",
+        "status": 403,
+        "expectedStatus": 403,
+        "ok": false,
+        "error": "产物证据索引仅支持团队工作区"
+      }
+    },
+    {
+      "name": "route:project-not-found-404",
+      "pass": true,
+      "detail": {
+        "name": "project-not-found-404",
+        "status": 404,
+        "expectedStatus": 404,
+        "ok": false,
+        "error": "项目不存在：nope"
+      }
+    },
+    {
+      "name": "route:ledger-missing-404",
+      "pass": true,
+      "detail": {
+        "name": "ledger-missing-404",
+        "status": 404,
+        "expectedStatus": 404,
+        "ok": false,
+        "error": "项目缺少 tasks.json"
+      }
+    },
+    {
+      "name": "route:ledger-bad-json-500",
+      "pass": true,
+      "detail": {
+        "name": "ledger-bad-json-500",
+        "status": 500,
+        "expectedStatus": 500,
+        "ok": false,
+        "error": "任务账本不是有效 JSON"
+      }
+    },
+    {
+      "name": "route:ledger-non-tasks-500",
+      "pass": true,
+      "detail": {
+        "name": "ledger-non-tasks-500",
+        "status": 500,
+        "expectedStatus": 500,
+        "ok": false,
+        "error": "任务账本格式错误：需要 tasks 数组"
+      }
+    },
+    {
+      "name": "route:project-symlink-outside-403",
+      "pass": true,
+      "detail": {
+        "name": "project-symlink-outside-403",
+        "status": 403,
+        "expectedStatus": 403,
+        "ok": false,
+        "error": "项目目录不在工作区 projects 目录内"
+      }
+    },
+    {
+      "name": "route:ledger-symlink-outside-403",
+      "pass": true,
+      "detail": {
+        "name": "ledger-symlink-outside-403",
+        "status": 403,
+        "expectedStatus": 403,
+        "ok": false,
+        "error": "任务账本解析到项目目录之外"
+      }
+    },
+    {
+      "name": "route:workspace-tree-unchanged",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "route:outside-tree-unchanged",
+      "pass": true,
+      "detail": {}
+    },
+    {
+      "name": "route:get-still-works",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "ok": true,
+        "version": "0.5.1",
+        "capabilities": [
+          "observe",
+          "overview",
+          "attention",
+          "management-actions",
+          "project-context",
+          "execution-details",
+          "p0-contract-v1"
+        ],
+        "workspaceCount": 2
+      }
+    },
+    {
+      "name": "real:ok",
+      "pass": true,
+      "detail": {
+        "tasks": 3
+      }
+    },
+    {
+      "name": "real:all-declared-ok",
+      "pass": true,
+      "detail": [
+        {
+          "path": "artifacts/V06-RUN-001-host-run-capability.md",
+          "status": "ok"
+        },
+        {
+          "path": "artifacts/V06-RUN-001-evidence.json",
+          "status": "ok"
+        },
+        {
+          "path": "artifacts/V06-CAP-001-agent-fields.md",
+          "status": "ok"
+        },
+        {
+          "path": "artifacts/V06-CAP-001-evidence.json",
+          "status": "ok"
+        },
+        {
+          "path": "artifacts/V06-EVID-001-implementation.md",
+          "status": "ok"
+        },
+        {
+          "path": "artifacts/V06-EVID-001-tests-utf8.txt",
+          "status": "ok"
+        }
+      ]
+    },
+    {
+      "name": "instrumentation:live",
+      "pass": true,
+      "detail": {
+        "readFileCalls": 27,
+        "before": 0
+      }
+    },
+    {
+      "name": "instrumentation:zero-writes",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "sections": {
+    "pathSafety": {
+      "symlinkState": {
+        "fileLinks": true,
+        "dirLinks": true,
+        "errors": [],
+        "ledgerLink": true
+      },
+      "cases": [
+        {
+          "label": "absolute-outside-file",
+          "declaration": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\outside\\secret.txt"
+        },
+        {
+          "label": "drive-relative-C:foo",
+          "declaration": "C:foo"
+        },
+        {
+          "label": "absolute-backslash",
+          "declaration": "C:\\Windows\\win.ini"
+        },
+        {
+          "label": "absolute-forward-slash-drive",
+          "declaration": "C:/Windows/win.ini"
+        },
+        {
+          "label": "unc",
+          "declaration": "\\\\server\\share\\x"
+        },
+        {
+          "label": "device-path",
+          "declaration": "\\\\?\\C:\\Windows\\win.ini"
+        },
+        {
+          "label": "rooted-posix",
+          "declaration": "/etc/passwd"
+        },
+        {
+          "label": "drive-relative-subpath",
+          "declaration": "C:artifacts/alpha.md"
+        },
+        {
+          "label": "parent-backslash",
+          "declaration": "..\\..\\x"
+        },
+        {
+          "label": "parent-slash",
+          "declaration": "../outside/secret.txt"
+        },
+        {
+          "label": "parent-midpath",
+          "declaration": "artifacts/../../outside/secret.txt"
+        },
+        {
+          "label": "parent-trailing",
+          "declaration": "artifacts/.."
+        },
+        {
+          "label": "empty-string",
+          "declaration": ""
+        },
+        {
+          "label": "whitespace",
+          "declaration": "   "
+        },
+        {
+          "label": "non-string-number",
+          "declaration": "42"
+        },
+        {
+          "label": "non-string-null",
+          "declaration": "null"
+        },
+        {
+          "label": "nul-byte",
+          "declaration": "a\u0000b"
+        },
+        {
+          "label": "directory",
+          "declaration": "artifacts"
+        },
+        {
+          "label": "directory-trailing-slash",
+          "declaration": "artifacts/"
+        },
+        {
+          "label": "dot-directory",
+          "declaration": "."
+        },
+        {
+          "label": "symlink-escape",
+          "declaration": "artifacts/outside-link.txt"
+        },
+        {
+          "label": "dangling-symlink-escape",
+          "declaration": "artifacts/dangling-out.txt"
+        },
+        {
+          "label": "symlink-inside-allowed",
+          "declaration": "artifacts/inside-link.md"
+        },
+        {
+          "label": "oversize",
+          "declaration": "artifacts/big.bin"
+        },
+        {
+          "label": "exact-8MiB",
+          "declaration": "artifacts/edge.bin"
+        },
+        {
+          "label": "normal",
+          "declaration": "artifacts/alpha.md"
+        },
+        {
+          "label": "duplicate",
+          "declaration": "artifacts/alpha.md"
+        },
+        {
+          "label": "windows-case-drift",
+          "declaration": "ARTIFACTS/ALPHA.MD"
+        },
+        {
+          "label": "missing",
+          "declaration": "artifacts/missing.txt"
+        },
+        {
+          "label": "dot-segment",
+          "declaration": "artifacts/./alpha.md"
+        },
+        {
+          "label": "double-slash",
+          "declaration": "artifacts//alpha.md"
+        }
+      ],
+      "skipped": [],
+      "entryCount": 31,
+      "observedAt": "2026-03-04T05:06:07.000Z",
+      "returned": {
+        "absolute-outside-file": {
+          "path": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\outside\\secret.txt",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "drive-relative-C:foo": {
+          "path": "C:foo",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "absolute-backslash": {
+          "path": "C:\\Windows\\win.ini",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "absolute-forward-slash-drive": {
+          "path": "C:/Windows/win.ini",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "unc": {
+          "path": "\\\\server\\share\\x",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "device-path": {
+          "path": "\\\\?\\C:\\Windows\\win.ini",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "rooted-posix": {
+          "path": "/etc/passwd",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "drive-relative-subpath": {
+          "path": "C:artifacts/alpha.md",
+          "status": "invalid-path",
+          "reason": "absolute-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "parent-backslash": {
+          "path": "..\\..\\x",
+          "status": "invalid-path",
+          "reason": "parent-traversal",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "parent-slash": {
+          "path": "../outside/secret.txt",
+          "status": "invalid-path",
+          "reason": "parent-traversal",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "parent-midpath": {
+          "path": "artifacts/../../outside/secret.txt",
+          "status": "invalid-path",
+          "reason": "parent-traversal",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "parent-trailing": {
+          "path": "artifacts/..",
+          "status": "invalid-path",
+          "reason": "parent-traversal",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "empty-string": {
+          "path": "",
+          "status": "invalid-path",
+          "reason": "empty-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "whitespace": {
+          "path": "   ",
+          "status": "invalid-path",
+          "reason": "empty-path",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "non-string-number": {
+          "path": null,
+          "status": "invalid-path",
+          "reason": "not-a-string",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "non-string-null": {
+          "path": null,
+          "status": "invalid-path",
+          "reason": "not-a-string",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "nul-byte": {
+          "path": "a\u0000b",
+          "status": "invalid-path",
+          "reason": "nul-byte",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "directory": {
+          "path": "artifacts",
+          "status": "invalid-path",
+          "reason": "not-a-regular-file",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "directory-trailing-slash": {
+          "path": "artifacts/",
+          "status": "invalid-path",
+          "reason": "not-a-regular-file",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "dot-directory": {
+          "path": ".",
+          "status": "invalid-path",
+          "reason": "not-a-regular-file",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "symlink-escape": {
+          "path": "artifacts/outside-link.txt",
+          "status": "invalid-path",
+          "reason": "symlink-escape",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "dangling-symlink-escape": {
+          "path": "artifacts/dangling-out.txt",
+          "status": "invalid-path",
+          "reason": "symlink-escape",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "symlink-inside-allowed": {
+          "path": "artifacts/inside-link.md",
+          "status": "ok",
+          "reason": null,
+          "size": 19,
+          "mtime": "2026-11-20T10:30:06.208Z",
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        },
+        "oversize": {
+          "path": "artifacts/big.bin",
+          "status": "too-large",
+          "reason": "size-over-limit",
+          "size": 8388609,
+          "mtime": "2026-11-20T10:30:06.209Z",
+          "sha256": null
+        },
+        "exact-8MiB": {
+          "path": "artifacts/edge.bin",
+          "status": "ok",
+          "reason": null,
+          "size": 8388608,
+          "mtime": "2026-11-20T10:30:06.210Z",
+          "sha256": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74"
+        },
+        "normal": {
+          "path": "artifacts/alpha.md",
+          "status": "ok",
+          "reason": null,
+          "size": 19,
+          "mtime": "2026-11-20T10:30:06.208Z",
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        },
+        "duplicate": {
+          "path": "artifacts/alpha.md",
+          "status": "ok",
+          "reason": null,
+          "size": 19,
+          "mtime": "2026-11-20T10:30:06.208Z",
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        },
+        "windows-case-drift": {
+          "path": "ARTIFACTS/ALPHA.MD",
+          "status": "ok",
+          "reason": null,
+          "size": 19,
+          "mtime": "2026-11-20T10:30:06.208Z",
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        },
+        "missing": {
+          "path": "artifacts/missing.txt",
+          "status": "missing",
+          "reason": "not-found",
+          "size": null,
+          "mtime": null,
+          "sha256": null
+        },
+        "dot-segment": {
+          "path": "artifacts/./alpha.md",
+          "status": "ok",
+          "reason": null,
+          "size": 19,
+          "mtime": "2026-11-20T10:30:06.208Z",
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        },
+        "double-slash": {
+          "path": "artifacts//alpha.md",
+          "status": "ok",
+          "reason": null,
+          "size": 19,
+          "mtime": "2026-11-20T10:30:06.208Z",
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        }
+      },
+      "readFileLog": {
+        "count": 7,
+        "forbiddenHits": [],
+        "danglingReadAttempts": 0,
+        "sample": [
+          "C:\\Users\\Administrator\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\ws\\projects\\demo\\artifacts\\alpha.md",
+          "C:\\Users\\Administrator\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\ws\\projects\\demo\\artifacts\\edge.bin",
+          "C:\\Users\\Administrator\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\ws\\projects\\demo\\artifacts\\alpha.md",
+          "C:\\Users\\Administrator\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\ws\\projects\\demo\\artifacts\\alpha.md",
+          "C:\\Users\\Administrator\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\ws\\projects\\demo\\artifacts\\alpha.md",
+          "C:\\Users\\Administrator\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\ws\\projects\\demo\\artifacts\\alpha.md",
+          "C:\\Users\\Administrator\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW\\ws\\projects\\demo\\artifacts\\alpha.md"
+        ]
+      }
+    },
+    "readOnly": {
+      "beforeStats": {
+        "alpha": {
+          "size": 19,
+          "mtimeMs": 1795170606207.7087,
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        },
+        "beta": {
+          "size": 5,
+          "mtimeMs": 1795170606207.7087,
+          "sha256": "103597c5abb6113da596c18e9d1da69364eafe00a2bfaa8b12e53c44bd6b0429"
+        },
+        "big": {
+          "size": 8388609,
+          "mtimeMs": 1795170606208.7134,
+          "sha256": "4459f957d031a8b782dfee09d2c7070a4b5e6c33130a8f20ac35393fd97fc57a"
+        },
+        "edge": {
+          "size": 8388608,
+          "mtimeMs": 1795170606209.7117,
+          "sha256": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74"
+        }
+      },
+      "afterStats": {
+        "alpha": {
+          "size": 19,
+          "mtimeMs": 1795170606207.7087,
+          "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+        },
+        "beta": {
+          "size": 5,
+          "mtimeMs": 1795170606207.7087,
+          "sha256": "103597c5abb6113da596c18e9d1da69364eafe00a2bfaa8b12e53c44bd6b0429"
+        },
+        "big": {
+          "size": 8388609,
+          "mtimeMs": 1795170606208.7134,
+          "sha256": "4459f957d031a8b782dfee09d2c7070a4b5e6c33130a8f20ac35393fd97fc57a"
+        },
+        "edge": {
+          "size": 8388608,
+          "mtimeMs": 1795170606209.7117,
+          "sha256": "2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74"
+        }
+      },
+      "writeCalls": []
+    },
+    "edgeCases": {
+      "tasks": [
+        {
+          "id": "T-EDGE",
+          "evidenceStatus": "partial",
+          "reason": null,
+          "declared": 6,
+          "counts": {
+            "ok": 3,
+            "missing": 0,
+            "invalidPath": 3,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": [
+            {
+              "path": "artifacts/alpha.md",
+              "status": "ok",
+              "reason": null,
+              "size": 19,
+              "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+            },
+            {
+              "path": "artifacts/alpha.md",
+              "status": "ok",
+              "reason": null,
+              "size": 19,
+              "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+            },
+            {
+              "path": "ARTIFACTS/ALPHA.MD",
+              "status": "ok",
+              "reason": null,
+              "size": 19,
+              "sha256": "9b8e7a0bfa703bc2acd04407256be161f7254385e872248a5ea72d52d95788d8"
+            },
+            {
+              "path": "",
+              "status": "invalid-path",
+              "reason": "empty-path",
+              "size": null,
+              "sha256": null
+            },
+            {
+              "path": null,
+              "status": "invalid-path",
+              "reason": "not-a-string",
+              "size": null,
+              "sha256": null
+            },
+            {
+              "path": "artifacts",
+              "status": "invalid-path",
+              "reason": "not-a-regular-file",
+              "size": null,
+              "sha256": null
+            }
+          ]
+        },
+        {
+          "id": "T-NONE",
+          "evidenceStatus": "no-declared-artifacts",
+          "reason": "no-artifacts-declared",
+          "declared": 0,
+          "counts": {
+            "ok": 0,
+            "missing": 0,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": []
+        },
+        {
+          "id": "T-BAD",
+          "evidenceStatus": "invalid-declaration",
+          "reason": "artifacts-must-be-an-array",
+          "declared": 0,
+          "counts": {
+            "ok": 0,
+            "missing": 0,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": []
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "ok": 3,
+        "missing": 0,
+        "invalidPath": 3,
+        "unreadable": 0,
+        "tooLarge": 0,
+        "tasks": {
+          "total": 3,
+          "declared": 1,
+          "covered": 1,
+          "complete": 0,
+          "noDeclared": 1,
+          "invalidDeclaration": 1
+        },
+        "coverage": 1,
+        "artifactCoverage": 0.5
+      }
+    },
+    "readEvidenceIndexRejections": [
+      {
+        "name": "slug:parent-traversal",
+        "status": 400,
+        "code": "EVIDENCE_SLUG_INVALID",
+        "message": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48",
+        "expectedStatus": 400,
+        "expectedCode": "EVIDENCE_SLUG_INVALID"
+      },
+      {
+        "name": "slug:trailing-slash",
+        "status": 400,
+        "code": "EVIDENCE_SLUG_INVALID",
+        "message": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48",
+        "expectedStatus": 400,
+        "expectedCode": "EVIDENCE_SLUG_INVALID"
+      },
+      {
+        "name": "slug:unknown-project",
+        "status": 404,
+        "code": "EVIDENCE_PROJECT_NOT_FOUND",
+        "message": "项目不存在：nope",
+        "expectedStatus": 404,
+        "expectedCode": "EVIDENCE_PROJECT_NOT_FOUND"
+      },
+      {
+        "name": "workspace:relative",
+        "status": 500,
+        "code": "EVIDENCE_WORKSPACE_INVALID",
+        "message": "工作区路径必须是绝对路径",
+        "expectedStatus": 500,
+        "expectedCode": "EVIDENCE_WORKSPACE_INVALID"
+      },
+      {
+        "name": "ledger:missing",
+        "status": 404,
+        "code": "EVIDENCE_LEDGER_MISSING",
+        "message": "项目缺少 tasks.json",
+        "expectedStatus": 404,
+        "expectedCode": "EVIDENCE_LEDGER_MISSING"
+      },
+      {
+        "name": "ledger:bad-json",
+        "status": 500,
+        "code": "EVIDENCE_LEDGER_INVALID",
+        "message": "任务账本不是有效 JSON",
+        "expectedStatus": 500,
+        "expectedCode": "EVIDENCE_LEDGER_INVALID"
+      },
+      {
+        "name": "ledger:non-tasks",
+        "status": 500,
+        "code": "EVIDENCE_LEDGER_INVALID",
+        "message": "任务账本格式错误：需要 tasks 数组",
+        "expectedStatus": 500,
+        "expectedCode": "EVIDENCE_LEDGER_INVALID"
+      },
+      {
+        "name": "project:symlink-outside",
+        "status": 403,
+        "code": "EVIDENCE_PROJECT_OUTSIDE_WORKSPACE",
+        "message": "项目目录不在工作区 projects 目录内",
+        "expectedStatus": 403,
+        "expectedCode": "EVIDENCE_PROJECT_OUTSIDE_WORKSPACE"
+      },
+      {
+        "name": "ledger:symlink-outside",
+        "status": 403,
+        "code": "EVIDENCE_LEDGER_OUTSIDE_PROJECT",
+        "message": "任务账本解析到项目目录之外",
+        "expectedStatus": 403,
+        "expectedCode": "EVIDENCE_LEDGER_OUTSIDE_PROJECT"
+      }
+    ],
+    "route": {
+      "cases": [
+        {
+          "name": "tracker-demo-200",
+          "status": 200,
+          "expectedStatus": 200,
+          "ok": true,
+          "error": null,
+          "slug": "demo",
+          "workspaceId": "ws-tracker",
+          "summary": {
+            "total": 2,
+            "ok": 1,
+            "missing": 1,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0,
+            "tasks": {
+              "total": 2,
+              "declared": 1,
+              "covered": 1,
+              "complete": 0,
+              "noDeclared": 1,
+              "invalidDeclaration": 0
+            },
+            "coverage": 1,
+            "artifactCoverage": 0.5
+          },
+          "taskStatuses": [
+            {
+              "id": "T-ROUTE",
+              "evidenceStatus": "partial",
+              "counts": {
+                "ok": 1,
+                "missing": 1,
+                "invalidPath": 0,
+                "unreadable": 0,
+                "tooLarge": 0
+              }
+            },
+            {
+              "id": "T-EMPTY",
+              "evidenceStatus": "no-declared-artifacts",
+              "counts": {
+                "ok": 0,
+                "missing": 0,
+                "invalidPath": 0,
+                "unreadable": 0,
+                "tooLarge": 0
+              }
+            }
+          ],
+          "firstArtifact": {
+            "path": "artifacts/route.md",
+            "status": "ok",
+            "reason": null,
+            "code": null,
+            "size": 15,
+            "mtime": "2026-11-20T10:30:06.307Z",
+            "sha256": "dcda7999161d92bd66db4a5c1f4b1ac90e245126b8c268d8a23e83bffe9e1ac8"
+          }
+        },
+        {
+          "name": "project-empty-tasks-200",
+          "status": 200,
+          "expectedStatus": 200,
+          "ok": true,
+          "error": null
+        },
+        {
+          "name": "slug-parent-traversal-400",
+          "status": 400,
+          "expectedStatus": 400,
+          "ok": false,
+          "error": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48"
+        },
+        {
+          "name": "slug-trailing-slash-400",
+          "status": 400,
+          "expectedStatus": 400,
+          "ok": false,
+          "error": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48"
+        },
+        {
+          "name": "slug-too-long-pattern-400",
+          "status": 400,
+          "expectedStatus": 400,
+          "ok": false,
+          "error": "slug 仅允许字母、数字、下划线和连字符，长度不超过 48"
+        },
+        {
+          "name": "slug-over-text-limit-400",
+          "status": 400,
+          "expectedStatus": 400,
+          "ok": false,
+          "error": "slug不能为空，且不能超过 200 字符"
+        },
+        {
+          "name": "slug-missing-400",
+          "status": 400,
+          "expectedStatus": 400,
+          "ok": false,
+          "error": "slug不能为空，且不能超过 200 字符"
+        },
+        {
+          "name": "slug-non-string-400",
+          "status": 400,
+          "expectedStatus": 400,
+          "ok": false,
+          "error": "slug不能为空，且不能超过 200 字符"
+        },
+        {
+          "name": "workspace-missing-400",
+          "status": 400,
+          "expectedStatus": 400,
+          "ok": false,
+          "error": "workspaceId不能为空，且不能超过 200 字符"
+        },
+        {
+          "name": "workspace-unknown-403",
+          "status": 403,
+          "expectedStatus": 403,
+          "ok": false,
+          "error": "未知工作区"
+        },
+        {
+          "name": "workspace-non-tracker-403",
+          "status": 403,
+          "expectedStatus": 403,
+          "ok": false,
+          "error": "产物证据索引仅支持团队工作区"
+        },
+        {
+          "name": "project-not-found-404",
+          "status": 404,
+          "expectedStatus": 404,
+          "ok": false,
+          "error": "项目不存在：nope"
+        },
+        {
+          "name": "ledger-missing-404",
+          "status": 404,
+          "expectedStatus": 404,
+          "ok": false,
+          "error": "项目缺少 tasks.json"
+        },
+        {
+          "name": "ledger-bad-json-500",
+          "status": 500,
+          "expectedStatus": 500,
+          "ok": false,
+          "error": "任务账本不是有效 JSON"
+        },
+        {
+          "name": "ledger-non-tasks-500",
+          "status": 500,
+          "expectedStatus": 500,
+          "ok": false,
+          "error": "任务账本格式错误：需要 tasks 数组"
+        },
+        {
+          "name": "project-symlink-outside-403",
+          "status": 403,
+          "expectedStatus": 403,
+          "ok": false,
+          "error": "项目目录不在工作区 projects 目录内"
+        },
+        {
+          "name": "ledger-symlink-outside-403",
+          "status": 403,
+          "expectedStatus": 403,
+          "ok": false,
+          "error": "任务账本解析到项目目录之外"
+        }
+      ],
+      "workspaceUnchanged": true,
+      "outsideUnchanged": true,
+      "snapshotFiles": 15,
+      "get": {
+        "status": 200,
+        "ok": true,
+        "version": "0.5.1",
+        "capabilities": [
+          "observe",
+          "overview",
+          "attention",
+          "management-actions",
+          "project-context",
+          "execution-details",
+          "p0-contract-v1"
+        ],
+        "workspaceCount": 2
+      }
+    },
+    "realProject": {
+      "ok": true,
+      "slug": "workbench-v06",
+      "observedAt": "2026-11-20T10:30:06.390Z",
+      "tasks": [
+        {
+          "id": "V06-RUN-001",
+          "ledgerStatus": "review",
+          "declared": 2,
+          "evidenceStatus": "ok",
+          "reason": null,
+          "counts": {
+            "ok": 2,
+            "missing": 0,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": [
+            {
+              "path": "artifacts/V06-RUN-001-host-run-capability.md",
+              "status": "ok",
+              "reason": null,
+              "size": 19435,
+              "mtime": "2026-11-20T10:29:10.232Z",
+              "sha256": "9ce14a5851a3ba1153b150842ef46a6cc142e3600c5466eaed8435efcee96172"
+            },
+            {
+              "path": "artifacts/V06-RUN-001-evidence.json",
+              "status": "ok",
+              "reason": null,
+              "size": 27477,
+              "mtime": "2026-11-20T10:28:56.179Z",
+              "sha256": "5f8d21314766571ae24a935990a076f39e73896f6bb33ac4c26e478f84802ea5"
+            }
+          ]
+        },
+        {
+          "id": "V06-CAP-001",
+          "ledgerStatus": "review",
+          "declared": 2,
+          "evidenceStatus": "ok",
+          "reason": null,
+          "counts": {
+            "ok": 2,
+            "missing": 0,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": [
+            {
+              "path": "artifacts/V06-CAP-001-agent-fields.md",
+              "status": "ok",
+              "reason": null,
+              "size": 26989,
+              "mtime": "2026-11-20T10:25:08.853Z",
+              "sha256": "fb77fec95506df261d8628200986f265a828b8e585df35c0fc77cac2c3b9034e"
+            },
+            {
+              "path": "artifacts/V06-CAP-001-evidence.json",
+              "status": "ok",
+              "reason": null,
+              "size": 27535,
+              "mtime": "2026-11-20T10:25:17.541Z",
+              "sha256": "ac2ae11e41a199c90998b59f2c1f7a4014a2c7129dfa2eea9d0c4e090bd4f93a"
+            }
+          ]
+        },
+        {
+          "id": "V06-EVID-001",
+          "ledgerStatus": "review",
+          "declared": 2,
+          "evidenceStatus": "ok",
+          "reason": null,
+          "counts": {
+            "ok": 2,
+            "missing": 0,
+            "invalidPath": 0,
+            "unreadable": 0,
+            "tooLarge": 0
+          },
+          "artifacts": [
+            {
+              "path": "artifacts/V06-EVID-001-implementation.md",
+              "status": "ok",
+              "reason": null,
+              "size": 13390,
+              "mtime": "2026-11-20T10:24:44.242Z",
+              "sha256": "663f4a9ea840ba82d72531f383ae547bf725c976a7b4027fe999aca067c878af"
+            },
+            {
+              "path": "artifacts/V06-EVID-001-tests-utf8.txt",
+              "status": "ok",
+              "reason": null,
+              "size": 12096,
+              "mtime": "2026-11-20T10:23:47.599Z",
+              "sha256": "7a16f0002bb81d6b6e101b3e24e7de614f7ac214f435a9a57ae33f82fd66ebf7"
+            }
+          ]
+        }
+      ],
+      "summary": {
+        "total": 6,
+        "ok": 6,
+        "missing": 0,
+        "invalidPath": 0,
+        "unreadable": 0,
+        "tooLarge": 0,
+        "tasks": {
+          "total": 3,
+          "declared": 3,
+          "covered": 3,
+          "complete": 3,
+          "noDeclared": 0,
+          "invalidDeclaration": 0
+        },
+        "coverage": 1,
+        "artifactCoverage": 1
+      },
+      "localRecompute": {
+        "V06-EVID-001-implementation.md": {
+          "size": 13390,
+          "sha256Probe": "663f4a9ea840ba82d72531f383ae547bf725c976a7b4027fe999aca067c878af"
+        },
+        "V06-EVID-001-tests-utf8.txt": {
+          "size": 12096,
+          "sha256Probe": "7a16f0002bb81d6b6e101b3e24e7de614f7ac214f435a9a57ae33f82fd66ebf7"
+        }
+      }
+    }
+  },
+  "failures": [],
+  "tempBase": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v06-evid-review-tNCsKW",
+  "finishedAt": "2026-11-20T10:30:06.393Z",
+  "result": "PASS"
+}
+
+===== SECTION B: independent reviewer reruns (read-only) =====
+# review_run_at: 2026-11-20T18:33:38.5200593+08:00 (China Standard Time)
+# reviewer label: V06-EVID-001-reviewer-lane3r (lane 3, independent)
+# baseline commit: f2114db
+# host: Microsoft Windows NT 10.0.22631.0 / node v24.17.0
+
+----- B1) node --check -----
+# command: cd plugin\dsh-agent-team; node --check src\evidence-index.js; node --check src\index.js
+evidence-index.js check exit=0
+index.js check exit=0
+
+----- B2) targeted test file (full output) -----
+# command: cd plugin\dsh-agent-team; $env:TEAM_TEST_PYTHON=<bundled python>; node --test test\evidence-index.test.js
+鉁?姝ｅ父浜х墿锛歴ize銆乻ha256銆乵time 涓庢墜鍔ㄥ疄绠椾竴鑷达紝涓斾笉淇敼浜х墿 (15.8164ms)
+鉁?缂哄け澹版槑鏍?missing锛屼笖涓嶅奖鍝嶅悓浠诲姟鍏朵粬浜х墿 (6.4891ms)
+鉁?缁濆璺緞銆佺埗绾ц秺鐣屼笌绗﹀彿閾炬帴閫冮€稿垽 invalid-path (6.6486ms)
+鉁?瓒呰繃 8 MiB 鏍?too-large 涓?sha256=null锛岃竟鐣屽€间粛璁＄畻 (23.3372ms)
+鉁?artifacts 涓虹┖鏁扮粍鏍?no-declared-artifacts锛屼笉璁″叆缂哄け (3.8467ms)
+鉁?readEvidenceIndex 璇诲彇椤圭洰璐︽湰锛屽苟鎷掔粷瓒婄晫 slug 涓庢湭鐭ラ」鐩?(9.4216ms)
+鉁?POST evidence 璺敱锛歵racker 宸ヤ綔鍖鸿繑鍥炶瘉鎹紝闈?tracker 鏄庣‘鎷掔粷 (41.5543ms)
+鈩?tests 7
+鈩?suites 0
+鈩?pass 7
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 506.1704
+targeted EXIT_CODE=0 (7 tests / 7 pass / 0 fail / 0 skip)
+
+----- B3) full suite (evidence tests + summary) -----
+# command: cd plugin\dsh-agent-team; $env:TEAM_TEST_PYTHON=<bundled python>; node --test test\*.test.js
+鉁?activity uses session evidence and distinguishes idle from inactive (0.4067ms)
+鉁?readEvidenceIndex 璇诲彇椤圭洰璐︽湰锛屽苟鎷掔粷瓒婄晫 slug 涓庢湭鐭ラ」鐩?(11.6271ms)
+鉁?POST evidence 璺敱锛歵racker 宸ヤ綔鍖鸿繑鍥炶瘉鎹紝闈?tracker 鏄庣‘鎷掔粷 (50.9348ms)
+鉁?7 accepted shows child id, no host request evidence, unknown supplier and never verified (5.8775ms)
+鈩?tests 104
+鈩?suites 0
+鈩?pass 104
+鈩?fail 0
+鈩?cancelled 0
+鈩?skipped 0
+鈩?todo 0
+鈩?duration_ms 36257.3021
+full-suite EXIT_CODE=0 (104 tests / 104 pass / 0 fail / 0 skip)
+
+----- B4) host.test.js with TEAM_TEST_PYTHON unset (baseline note check) -----
+# command: cd plugin\dsh-agent-team; Remove-Item Env:TEAM_TEST_PYTHON; node --test test\host.test.js
+host.test.js EXIT_CODE=1
+
+----- B5) cross-implementation hash check (PowerShell Get-FileHash, CNG) -----
+# command: Get-FileHash -Algorithm SHA256 <6 declared artifacts>
+663f4a9ea840ba82d72531f383ae547bf725c976a7b4027fe999aca067c878af  V06-EVID-001-implementation.md
+7a16f0002bb81d6b6e101b3e24e7de614f7ac214f435a9a57ae33f82fd66ebf7  V06-EVID-001-tests-utf8.txt
+9ce14a5851a3ba1153b150842ef46a6cc142e3600c5466eaed8435efcee96172  V06-RUN-001-host-run-capability.md
+5f8d21314766571ae24a935990a076f39e73896f6bb33ac4c26e478f84802ea5  V06-RUN-001-evidence.json
+fb77fec95506df261d8628200986f265a828b8e585df35c0fc77cac2c3b9034e  V06-CAP-001-agent-fields.md
+ac2ae11e41a199c90998b59f2c1f7a4014a2c7129dfa2eea9d0c4e090bd4f93a  V06-CAP-001-evidence.json
+
+----- B6) independent 8 MiB boundary hash (Python hashlib) -----
+# command: <bundled python> -X utf8 -c "import hashlib; print(hashlib.sha256(b'\x00'*(8*1024*1024)).hexdigest())"
+2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74
+# probe reported edge.bin sha256 = 2daeb1f36095b44b318410b3f4e8b5d989dcc7bb023d1426c492dab0a3053e74 (matches)
+
+----- B7) supplementary: ELOOP symlink loop -----
+{"path":"artifacts/loopA.txt","status":"invalid-path","reason":"symlink-loop","code":null,"size":null,"mtime":null,"sha256":null}
+
+----- B8) supplementary: hard link and inner directory junction -----
+{"hardlink":{"path":"artifacts/hl.txt","status":"ok","reason":null,"code":null,"size":23,"mtime":"2026-11-20T10:33:40.918Z","sha256":"889184f34944fa4e28b5c0148110b8733219e776e6b10c19f80efbf9050d1087"},"secretSha":"889184f34944fa4e28b5c0148110b8733219e776e6b10c19f80efbf9050d1087","junction":{"path":"artifacts/outdir/leak.txt","status":"invalid-path","reason":"symlink-escape","code":null,"size":null,"mtime":null,"sha256":null}}
+
+----- B9) supplementary: sibling project symlink alias -----
+{"alias":{"ok":true,"slug":"aliasin","firstTaskId":"SIBLING"}}
+
+===== END SECTION B =====

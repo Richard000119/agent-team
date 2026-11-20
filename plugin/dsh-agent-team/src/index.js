@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto'
 import { attentionStore } from './attention.js'
 import { managementOverview } from './overview.js'
 import { observeWorkspace } from './observe.js'
+import { readEvidenceIndex } from './evidence-index.js'
 import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
 import { realpath } from 'node:fs/promises'
@@ -181,6 +182,19 @@ export function apply(ctx, config) {
         if (body.action === 'observe') return Response.json(await observeWorkspace(ctx,selected),{headers})
         const isTracker = samePath(registered.path,await realpath(config.workspaceRoot))
         if (body.action === 'snapshot' && !isTracker) return Response.json({ok:true,projects:[],errors:[],tracker:false},{headers})
+        if (body.action === 'evidence') {
+          // Read-only artifact evidence: only the tracker workspace may expose it, and
+          // the slug must resolve inside <workspace>/projects. Never writes or rebuilds.
+          if (!isTracker) throw fail('产物证据索引仅支持团队工作区', 403)
+          const evidenceWorkspace = await resolveWorkspace(ctx.workspaceRegistry, body.workspaceId, config.workspaceRoot)
+          try {
+            const result = await readEvidenceIndex({ workspacePath: evidenceWorkspace.path, slug: text(body.slug, 'slug', 200) })
+            return Response.json({ ...result, workspaceId: evidenceWorkspace.id }, { headers })
+          } catch (error) {
+            if (typeof error?.status === 'number') throw fail(error.message, error.status)
+            throw error
+          }
+        }
         if (body.action === 'agents') return Response.json(await getAgents(text(body.rootSessionId,'rootSessionId',200),selected),{headers})
         const workspace = await resolveWorkspace(ctx.workspaceRegistry,body.workspaceId,config.workspaceRoot)
         if (body.action === 'agent-message' || body.action === 'agent-interrupt') return Response.json(await control(body,workspace),{headers})
