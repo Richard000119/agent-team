@@ -1,0 +1,83 @@
+{
+  "archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+  "archiveBytes": 369424689,
+  "readAt": "2026-11-20T18:41:27+0800",
+  "files": [
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/LICENSE",
+      "bytes": 1065,
+      "sha256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/README.i18n.yaml",
+      "bytes": 1762,
+      "sha256": "b802d22bf484dbcfdc261d4abf5a709eada6f2fcfb513e1df53dd267f326c53a"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/README.zh.md",
+      "bytes": 4385,
+      "sha256": "86ef303af93217b90e7ca08b216716a3939cee013f47f4a56063943f62083867"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/lib/index.js",
+      "bytes": 3687,
+      "sha256": "ce0cd4d8983532c920cab7713dc51874f6d710c2c46c4a095167bfa980becdb0"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+      "bytes": 663240,
+      "sha256": "ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/config.js",
+      "bytes": 5359,
+      "sha256": "dcda10b36438639d67c8cdc69ea1fb43180a257c39a9fd73ad03779082fdbd1b"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/host.js",
+      "bytes": 818,
+      "sha256": "fd0fa5d7d320b8a33698a662d6d5ed98a9dc7d34f9c37c3a5e1112fb601b7254"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/index.js",
+      "bytes": 3463,
+      "sha256": "83f78fb90500ff0cb339493c9d3b8de8a68a5c2481f8e1d556462c198e37a616"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/present.js",
+      "bytes": 579,
+      "sha256": "b8ce8f666d3ef6fe1a61909b85e01a178aaf26cbeeb21590ce5dbd8709596096"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/providers.js",
+      "bytes": 4665,
+      "sha256": "24269ddf75dbf6fdbbe2fb4b4a8ee6bf27af649be6ad0a1399a420aa383cbdb8"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/locale/en.json",
+      "bytes": 47,
+      "sha256": "f052988d4f5e8ea8f41121e0a4d7aff39b4659a11d06db9f8cd2a59f64f1fe8f"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/locale/host/en.json",
+      "bytes": 52,
+      "sha256": "c11a883dc4a7b016770412145956bfcc05851bf6dad33c7a4783b1bedf8d6e7b"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/locale/host/zh.json",
+      "bytes": 59,
+      "sha256": "0f6da00f5fc524c67fb913ce4f936d6e77c91b237e542beb92e4c51b5a358069"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/locale/zh.json",
+      "bytes": 153,
+      "sha256": "dc09ee25918cff12d5d603e90c3d76737bf6fcbd190a49609293386293596bc8"
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tool-cordis/package.json",
+      "bytes": 1738,
+      "sha256": "4f137d09ee7ffd4356d9a14b72443f5d2f342d029d0a424d30c601be96e82018"
+    }
+  ],
+  "count": 15
+}

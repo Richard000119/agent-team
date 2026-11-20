@@ -1,0 +1,56 @@
+﻿# source: projects\workbench-v06\artifacts\V06-RUN-001-host-extracts\node_modules\@deepseek-ai\dsh-api-session-controller\lib\typert.host.js
+# declaration: SessionEventMap
+export interface SessionEventMap {
+    'turn/start': { turn: number; };
+    'turn/end': { turn: number; reason: TurnEndReason; };
+    'step/start': { turn: number; step: number; };
+    'step/end': { turn: number; step: number; };
+    'user/message': UserMessage;
+    'developer/message': { turn: number; step: number; message: DeveloperMessage; headerSeq?: SessionSeq; };
+    'system/message': { turn: number; step: number; message: SystemMessage; };
+    'assistant/message': { turn: number; step: number; message: AssistantMessage; stream: AssistantStreamRecord[]; usage?: TokenUsage; interrupted?: true; };
+    'assistant/attempt': { turn: number; step: number; stream: AssistantStreamRecord[]; };
+    'tool/call': { turn: number; step: number; callId: ToolCallId; name: string; arguments: string; };
+    'tool/result': { turn: number; step: number; message: ToolResultMessage; error?: { name: string; code: string; reason?: string; }; meta?: JsonValue; };
+    'request/header': { header: EpochHeader; reason: RequestHeaderReason; startsSeries?: true; };
+    'request/context': RequestContext;
+    'session/end-seed': { inherited?: true; };
+    'agent/inbox/spliced': { target: InboxTarget; start: number; removedCount?: number; inserted: UserMessage[]; outcome?: 'canceled'; };
+    'working-directory/change': { cwd: string; };
+    'sandbox/mode': { mode: SandboxMode; source?: 'delegation'; };
+    'approval/asked': { id: ApprovalRequestId; toolName: string; callId?: ToolCallId; reason?: string; };
+    'approval/decided': { id: ApprovalRequestId; outcome: ApprovalOutcome; };
+    'approval/policy': { policy: ApprovalPolicy; source?: 'delegation'; };
+    'tool/ptc-dispatch-start': PtcDispatchStartEventData;
+    'tool/ptc-dispatch': PtcDispatchEventData;
+    'agent-preset/selected': { agentPreset: string; };
+    'job/registered': JobRegisteredData;
+    'job/settled': JobSettledData;
+    'command/run': { commandId: CommandId; name: string; args?: string; source: CommandSource; };
+    'command/done': { commandId: CommandId; kind: 'success' | 'error'; text?: string; sourceEventSeq?: import('@deepseek-ai/dsh-session/types').SessionSeq; };
+    'image/offload': { targets: ImageOffloadTarget[]; };
+    'session/title': SessionTitleEventData;
+    'todo/write': { todos: TodoItem[]; };
+    'model/selection': ModelSelection;
+    'permission/preset': { preset: string; };
+    'subagent/descriptor': SubagentDescriptorData;
+    'subagent/catalog': SubagentCatalogEvent;
+    'compaction/start': { compactionId: CompactionId; sourceCommandId?: CommandId; turn: number | null; };
+    'compaction/summary': { compactionId: CompactionId; sourceCommandId?: CommandId; summary: ContentBlock[]; shadowedRange: { start: SessionSeq; end: SessionSeq; }; shadowedSeqs: SessionSeq[]; shadowedTokenCount: number; provider: string; model: string; maxTokens?: number; usage?: TokenUsage; } & ({ rawOutput: ContentBlock[]; llmStreamCall: true; } | { rawOutput?: ContentBlock[]; llmStreamCall?: never; });
+    'compaction/end': { compactionId: CompactionId; sourceCommandId?: CommandId; turn: number | null; error?: string; };
+    'compaction/prune': { shadowedRange: { start: SessionSeq; end: SessionSeq; }; shadowedSeqs: SessionSeq[]; shadowedTokenCount: number; };
+    'feedback/record': FeedbackRecord;
+    'llm/retry': LlmRetryEventData;
+    'llm/retry-started': LlmRetryStartedEventData;
+    'team/member': { version: 2; teamId: TeamId; member: TeamMemberSnapshot; };
+    'team/task': { version: 2; teamId: TeamId; task: TeamTaskSnapshot; };
+    'team/message/queued': { version: 2; teamId: TeamId; message: TeamMessageSnapshot; };
+    'team/message/delivered': { version: 2; teamId: TeamId; messageId: TeamMessageId; targetId: SessionId; };
+    'goal/change': GoalChangeMeta;
+    'feedback/message-put': MessageFeedbackPut;
+    'feedback/message-delete': MessageFeedbackDelete;
+    'plan/mode': { active: boolean; };
+    'schedule/change': ScheduleChange;
+    'subagent/model-selection-policy': { allowedModels: AllowedModelRoute[]; };
+    'workspace/changes': { turn: number; };
+}

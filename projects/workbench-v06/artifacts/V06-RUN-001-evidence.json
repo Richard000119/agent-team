@@ -1,0 +1,647 @@
+{
+  "task": "V06-RUN-001",
+  "title": "宿主 Run 标识与命令完成事件可得性调研",
+  "assignee": "V06-RUN-001-architect-lane1",
+  "team": "engineering",
+  "role": "architect",
+  "readOnly": true,
+  "rev": 2,
+  "generatedAt": "2026-11-20T18:26:00+08:00",
+  "revisedAt": "2026-11-20T18:44:00+08:00",
+  "reviewReport": "projects/workbench-v06/reports/v06-run-001-review.md",
+  "reviewOutcome": "REJECT(rev.1) -> minimal revision: blocking A (subagent/end natural settlement) + blocking B (turnId scope/catalog) + 4 non-blocking",
+  "workspace": "D:\\技术研发部\\agent-team",
+  "host": {
+    "archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+    "archiveBytes": 369424689,
+    "archiveMtime": "2026-10-20T19:15:50+08:00",
+    "packagesVersion": "0.2.1-rc.2",
+    "packagesChecked": [
+      "dsh-subagent",
+      "dsh-session",
+      "dsh-agent-loop",
+      "dsh-api-session-controller",
+      "dsh-commands",
+      "dsh-scope"
+    ]
+  },
+  "extracts": {
+    "directory": "projects/workbench-v06/artifacts/V06-RUN-001-host-extracts",
+    "manifest": "projects/workbench-v06/artifacts/V06-RUN-001-host-extracts/_extract-manifest.json",
+    "fileCount": 241,
+    "packages": [
+      "dsh-agent",
+      "dsh-agent-loop",
+      "dsh-session",
+      "dsh-session-projection",
+      "dsh-session-turn-outline",
+      "dsh-subagent",
+      "dsh-api-session-controller",
+      "dsh-client-connection",
+      "dsh-tools",
+      "dsh-experimental-agent-team",
+      "dsh-tool-subagent-control",
+      "dsh-scope",
+      "dsh-session-persistence",
+      "dsh-session-query",
+      "dsh-session-persistence-jsonl",
+      "dsh-commands",
+      "dsh-native-command"
+    ],
+    "byteIdenticalSource": true,
+    "readAt": "2026-11-20T18:24:36+08:00"
+  },
+  "extractsRev2": {
+    "directory": "projects/workbench-v06/artifacts/V06-RUN-001-host-extracts-rev2",
+    "manifest": "projects/workbench-v06/artifacts/V06-RUN-001-host-extracts-rev2/_extract-manifest.json",
+    "fileCount": 15,
+    "packages": ["dsh-tool-cordis"],
+    "reason": "blocking B: full-archive turnId hits live here; kept separate so the reviewer-verified 241-file manifest stays intact",
+    "readAt": "2026-11-20T18:41:27+08:00"
+  },
+  "commands": [
+    {
+      "id": "cmd-01",
+      "at": "2026-11-20T18:16:05+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "& \"$env:LOCALAPPDATA\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe\" -X utf8 agent_team.py start-task workbench-v06 V06-RUN-001 --assignee V06-RUN-001-architect-lane1",
+      "exitCode": 0,
+      "outputExcerpt": "已启动 V06-RUN-001"
+    },
+    {
+      "id": "cmd-02",
+      "at": "2026-11-20T18:17:25+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 projects\\workbench-v06\\artifacts\\V06-RUN-001-tools\\asar_read.py list 'node_modules/@deepseek-ai/[^/]+/package\\.json$'",
+      "exitCode": 0,
+      "outputExcerpt": "# archive=...app.asar files_matched=313 at=2026-11-20T18:17:25+0800 ; first rows: cordis, dsh, dsh-agent, dsh-agent-loop, ... dsh-subagent ..."
+    },
+    {
+      "id": "cmd-03",
+      "at": "2026-11-20T18:17:37+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 projects\\workbench-v06\\artifacts\\V06-RUN-001-tools\\asar_read.py extract projects\\workbench-v06\\artifacts\\V06-RUN-001-host-extracts node_modules/@deepseek-ai/dsh-agent node_modules/@deepseek-ai/dsh-agent-loop node_modules/@deepseek-ai/dsh-session node_modules/@deepseek-ai/dsh-session-projection node_modules/@deepseek-ai/dsh-session-turn-outline node_modules/@deepseek-ai/dsh-subagent node_modules/@deepseek-ai/dsh-api-session-controller node_modules/@deepseek-ai/dsh-client-connection node_modules/@deepseek-ai/dsh-tools node_modules/@deepseek-ai/dsh-experimental-agent-team node_modules/@deepseek-ai/dsh-tool-subagent-control",
+      "exitCode": 0,
+      "outputExcerpt": "# extracted=193 -> projects\\workbench-v06\\artifacts\\V06-RUN-001-host-extracts at=2026-11-20T18:17:37+0800"
+    },
+    {
+      "id": "cmd-04",
+      "at": "2026-11-20T18:17:58+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\asar_read.py extract ... node_modules/@deepseek-ai/dsh-scope",
+      "exitCode": 0,
+      "outputExcerpt": "# extracted=5 -> ... at=2026-11-20T18:17:58+0800"
+    },
+    {
+      "id": "cmd-05",
+      "at": "2026-11-20T18:21:21+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\asar_read.py extract ... node_modules/@deepseek-ai/dsh-session-persistence node_modules/@deepseek-ai/dsh-session-query",
+      "exitCode": 0,
+      "outputExcerpt": "# extracted=10 -> ... at=2026-11-20T18:21:21+0800"
+    },
+    {
+      "id": "cmd-06",
+      "at": "2026-11-20T18:22:33+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\asar_read.py extract ... node_modules/@deepseek-ai/dsh-commands node_modules/@deepseek-ai/dsh-native-command",
+      "exitCode": 0,
+      "outputExcerpt": "# extracted=25 -> ... at=2026-11-20T18:22:33+0800"
+    },
+    {
+      "id": "cmd-07",
+      "at": "2026-11-20T18:24:36+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\asar_read.py extract <all 17 prefixes> (single manifest run)",
+      "exitCode": 0,
+      "outputExcerpt": "# extracted=241 -> projects\\workbench-v06\\artifacts\\V06-RUN-001-host-extracts at=2026-11-20T18:24:36+0800 ; manifest_count=241 readAt=2026-11-20T18:24:36+0800"
+    },
+    {
+      "id": "cmd-08",
+      "at": "range 2026-11-20T18:19:00+08:00..18:25:00+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "node projects\\workbench-v06\\artifacts\\V06-RUN-001-tools\\inspect_session.js \"%DSH_HOME%\\sessions\\--D-...agent-team--\\<session>\\session.v4.jsonl.zstd\" <typeFilter> <n>",
+      "exitCode": 0,
+      "outputExcerpt": "own session b3d5bd32: events=452 v4Frames=277 counts{turn/start:1, step/start:55, tool/call:73, subagent/descriptor:1, ...}; parent session-1e000b49: events=628 counts{turn/start:5, turn/end:5, user/message:10, tool/call:94, subagent/catalog:3}; turn/end samples: seq317 {\"turn\":1,\"reason\":{\"kind\":\"completed\"}}, seq425 {\"turn\":2,...}"
+    },
+    {
+      "id": "cmd-09",
+      "at": "2026-11-20T18:20:00+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 -c \"hashlib.sha256(pathlib.Path('...dsh-subagent/lib/types/manager.js').read_bytes()).hexdigest()\"",
+      "exitCode": 0,
+      "outputExcerpt": "3f7dd4199579b2555acf59482d84dc567cf69ad32271435996fd370a2d1ecdba (matches projects/workbench-p0/artifacts/model-evidence/source-manifest.json:78-81)"
+    },
+    {
+      "id": "cmd-10",
+      "at": "2026-11-20T18:22:00+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "Invoke-WebRequest -Uri 'http://127.0.0.1:43129/api/agent-team' -Method GET -TimeoutSec 10 -UseBasicParsing",
+      "exitCode": 1,
+      "outputExcerpt": "ERR 远程服务器返回错误: (401) 未经授权。 (owner route enforced; no plugin data returned; retry not attempted)"
+    },
+    {
+      "id": "cmd-11",
+      "at": "2026-11-20T18:22:00+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "Select-String -Path 'plugin\\dsh-agent-team\\src\\*.js' -Pattern 'ctx\\.on\\(|ctx\\.once\\(|\\.subscribe\\('",
+      "exitCode": 1,
+      "outputExcerpt": "(no matches: no event subscription anywhere in plugin src)"
+    },
+    {
+      "id": "cmd-12",
+      "at": "2026-11-20T18:24:49+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 projects\\workbench-v06\\artifacts\\V06-RUN-001-tools\\verify_evidence.py",
+      "exitCode": 0,
+      "outputExcerpt": "# citations=29 failures=0 ; manifest cross-check: every citation file is present in manifest = True"
+    },
+    {
+      "id": "cmd-13",
+      "at": "2026-11-20T18:25:00+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "append node session samples + plugin excerpts to projects\\workbench-v06\\artifacts\\V06-RUN-001-utf8.txt (Out-File -Encoding utf8)",
+      "exitCode": 0,
+      "outputExcerpt": "size=66803 bytes; sections [1] verify_evidence, [2] session logs, [3] plugin-side, [4] archive/identity"
+    },
+    {
+      "id": "cmd-14",
+      "at": "2026-11-20T18:41:22+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\asar_read.py list 'dsh-tool-cordis'",
+      "exitCode": 0,
+      "outputExcerpt": "files_matched=15 (LICENSE, README, lib/index.js, lib/types/api-catalog.js 663240 bytes, ...)"
+    },
+    {
+      "id": "cmd-15",
+      "at": "2026-11-20T18:41:27+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\asar_read.py extract projects\\workbench-v06\\artifacts\\V06-RUN-001-host-extracts-rev2 node_modules/@deepseek-ai/dsh-tool-cordis",
+      "exitCode": 0,
+      "outputExcerpt": "# extracted=15 -> projects\\workbench-v06\\artifacts\\V06-RUN-001-host-extracts-rev2 at=2026-11-20T18:41:27+0800 (separate manifest; 241-file manifest untouched)"
+    },
+    {
+      "id": "cmd-16",
+      "at": "2026-11-20T18:41:56+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\scan_archive.py '\\b(turnId|TurnId|executionId|ExecutionId)\\b'",
+      "exitCode": 0,
+      "outputExcerpt": "# regex=... scanned=17175 skipped_large=2 ; # files_with_hits=2 lines_with_hits=7 ; hits: dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js:3718,3730,4183 (devtools) ; dsh-tool-cordis/lib/types/api-catalog.js:6508 PromptSubmitInput.turnId?, :8292 TurnCompleteInput.turnId, :8312 TurnStartInput.turnId, :8316 TurnStartResult.turnId"
+    },
+    {
+      "id": "cmd-17",
+      "at": "2026-11-20T18:42:11+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\scan_archive.py 'ModRegister|ModsApi|prompt\\.submit|turn\\.complete'",
+      "exitCode": 0,
+      "outputExcerpt": "# files_with_hits=5 lines_with_hits=12 ; ModDefinition/ModEvents/ModHook/ModRegister/ModsApi only in dsh-tool-cordis/lib/types/api-catalog.js (6148,6188,6192,6199,6200,6203,6204); remaining 4 files are OpenAI SDK 'agent.session.turn.completed' (unrelated)"
+    },
+    {
+      "id": "cmd-18",
+      "at": "2026-11-20T18:43:00+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\verify_evidence.py (rev.2, 38 citations incl. settlement path + rev2 catalog)",
+      "exitCode": 0,
+      "outputExcerpt": "# citations=38 (base=35 rev2=3) failures=0 ; # manifest cross-check: every base citation file is present in manifest = True ; rev2 manifest count=15"
+    },
+    {
+      "id": "cmd-19",
+      "at": "2026-11-20T18:46:00+08:00",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "cmd": "python -X utf8 ...\\scan_archive.py '\\b(runId|RunId)\\b'",
+      "exitCode": 0,
+      "outputExcerpt": "# scanned=17175 skipped_large=2 ; # files_with_hits=17 lines_with_hits=94 ; files: dsh-subagent x2, dsh-tool-workflow x3, dsh-tool-ralph, dsh-tool-cordis, dsh-hooks-claude-code, dsh-session-format-v0-to-v1, worker.cjs, dsh-client-ui-workflow-run, openai x5"
+    }
+  ],
+  "sessionLogs": [
+    {
+      "path": "%DSH_HOME%\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-1e000b49-f0d5-478c-8f5c-a80f1eab4dd1\\session.v4.jsonl.zstd",
+      "role": "parent/Commander session (live run, read-only)",
+      "bytesCompressed": 581358,
+      "bytesPlain": 1555291,
+      "events": 628,
+      "keyCounts": {
+        "turn/start": 5,
+        "turn/end": 5,
+        "user/message": 10,
+        "tool/call": 94,
+        "tool/result": 94,
+        "subagent/catalog": 3,
+        "agent/inbox/spliced": 10
+      },
+      "samples": {
+        "turn/end": [
+          {"type": "turn/end", "seq": 317, "time": 1795168018211, "data": {"turn": 1, "reason": {"kind": "completed"}}},
+          {"type": "turn/end", "seq": 425, "time": 1795168182318, "data": {"turn": 2, "reason": {"kind": "completed"}}}
+        ],
+        "agent/inbox/spliced": {"type": "agent/inbox/spliced", "seq": 5, "data": {"target": "next-turn", "start": 0, "inserted": [{"id": "abaa56f8-cf46-4946-8c20-c240cd53a4fa", "source": {"kind": "user", "rpcId": "6f56ac32-4a8a-4368-8949-ae20faa44caa", "clientTimeZone": "Asia/Shanghai"}, "role": "user"}]}},
+        "tool/call": {"type": "tool/call", "seq": 22, "data": {"turn": 1, "step": 1, "callId": "call_00_It4cXR3i9BAE0OjUE5gH6283", "name": "bash"}},
+        "subagent/catalog": {"type": "subagent/catalog", "seq": 610, "data": {"version": 0, "childId": "b3d5bd32-b495-4977-9425-63dc5bf414ee", "childCreatedAt": 1795169750776, "mode": "continuable", "label": "V06-RUN-001 宿主 Run 绑定调研"}}
+      }
+    },
+    {
+      "path": "%DSH_HOME%\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\b3d5bd32-b495-4977-9425-63dc5bf414ee\\session.v4.jsonl.zstd",
+      "role": "this lane's child session",
+      "bytesCompressed": 344642,
+      "bytesPlain": 1240863,
+      "events": 452,
+      "keyCounts": {"turn/start": 1, "step/start": 55, "tool/call": 73, "subagent/descriptor": 1, "user/message": 4},
+      "samples": {
+        "subagent/descriptor": {"type": "subagent/descriptor", "seq": 0, "data": {"version": 3, "mode": "continuable", "provider": "spawn", "label": "V06-RUN-001 宿主 Run 绑定调研", "agentProvider": "deepseek-official", "agentModel": "deepseek-flash", "agentReasoningEffort": "high"}}
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "A1",
+      "verdict": "available",
+      "title": "回合标识 turn（per session 自增整数）",
+      "facts": ["turn/start {turn}", "turn/end {turn, reason}"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js", "lines": "945", "kind": "runtime-sample+code"},
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js", "lines": "1029-1032", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-session/lib/types/known-event-types.js", "lines": "78-79", "kind": "code"}
+      ],
+      "runtimeSample": "parent session seq 317/425: {\"turn\":1|2,\"reason\":{\"kind\":\"completed\"}}",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A2",
+      "verdict": "available",
+      "title": "回合结束原因 TurnEndReason（含失败区分）",
+      "facts": ["completed / aborted{reason} / blocked / error{error} / max-tokens / interrupted / forked"],
+      "evidence": [
+        {"file": "V06-RUN-001-host-extracts/_notes/TurnEndReasonMap.declaration.txt", "lines": "3-11", "kind": "contract"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js", "lines": "79-105", "kind": "code: stopReason mapping"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A3",
+      "verdict": "available",
+      "title": "命令投递凭证 messageId（prompt 返回值）",
+      "facts": ["ctx.subagents.prompt(request, signal) -> {messageId}"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js", "lines": "296-336 (return 329-331)", "kind": "code"},
+        {"file": "plugin/dsh-agent-team/src/index.js", "lines": "93-99 (ctx.subagents.prompt at :94)", "kind": "plugin call site"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00",
+      "rev2Fix": "非阻断项 §4.2: line 93 -> 93-99, prompt at :94"
+    },
+    {
+      "id": "A4",
+      "verdict": "available",
+      "title": "投递落箱事实（持久 session 事件）",
+      "facts": [
+        "agent/inbox/spliced {target,start,inserted:[UserMessage]}",
+        "inserted[].id = messageId (submitAdmitted returns message.id)",
+        "inserted[].source.rpcId = requestId only on the follow-up prompt() path",
+        "spawn initial prompt source={kind:'user'} has no rpcId"
+      ],
+      "evidence": [
+        {"file": "V06-RUN-001-host-extracts/_notes/SessionEventMap.declaration.txt", "lines": "18", "kind": "contract"},
+        {"file": "node_modules/@deepseek-ai/dsh-session/lib/types/index.js", "lines": "708-722", "kind": "dispatch code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/index.js", "lines": "2218-2233", "kind": "code: source -> message -> return message.id"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js", "lines": "310-315", "kind": "code: source.rpcId = requestId"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/index.js", "lines": "1458-1467", "kind": "code: spawn initial prompt has no rpcId"}
+      ],
+      "runtimeSample": "parent seq 5 inserted[0].source.rpcId=6f56ac32-... id=abaa56f8-... BUT this is a CLIENT user message (has clientTimeZone), not a subagent prompt delivery; it evidences shape/persistence only",
+      "readAt": "2026-11-20T18:24:49+08:00",
+      "rev2Fix": "非阻断项 §4.1: sample relabelled client message; rpcId=requestId marked as follow-up static code path"
+    },
+    {
+      "id": "A5",
+      "verdict": "available",
+      "title": "命令被某回合领取（agent/inbox/claimed）",
+      "facts": ["agent/inbox/claimed {message, turn}"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js", "lines": "103-110", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/README.zh.md", "lines": "71", "kind": "doc"}
+      ],
+      "runtimeSample": null,
+      "note": "该事件是 live agent 事件，不写 session 日志，故本机日志无样本；未点火。",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A6",
+      "verdict": "available",
+      "title": "session/event 全量事件订阅（作用域允许无 tag 监听者全收）",
+      "facts": ["ctx.on('session/event', (session, event) => ...)"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-session/lib/types/index.js", "lines": "308-310, 708-722, 1012-1025", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-scope/lib/index.js", "lines": "315-338", "kind": "code: scope admission"},
+        {"file": "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js", "lines": "1719", "kind": "host precedent"},
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js", "lines": "976-978", "kind": "host precedent"}
+      ],
+      "note": "静态可证；运行时投递未点火（C1）。",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A7",
+      "verdict": "available",
+      "title": "agent/status 与 agent/error 事件",
+      "facts": ["agent/status {agent,status:running|idle}", "agent/error {agent,turn,step,error}"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js", "lines": "790-799, 876-885", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-agent/lib/types/dispatch.js", "lines": "31-74", "kind": "code: payload injects agent"},
+        {"file": "node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js", "lines": "3360-3368", "kind": "host precedent"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A8",
+      "verdict": "available",
+      "title": "运行期生命周期事件 subagent/start|end（含 runId、stopReason）",
+      "facts": ["subagent/start {runId,provider,id,local}", "subagent/end {runId,provider,id,local,stopReason,lastAssistantMessage?}"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js", "lines": "21-38, 47-61", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/typert.host.js", "lines": "1046-1131", "kind": "contract"}
+      ],
+      "note": "事件可得；runId 不持久（B5）；settle 在显式 dispose 与自然结算两条路径都会触发，属 epoch 级、不能逐条归因（B7）。",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A9",
+      "verdict": "available",
+      "title": "作用域准入规则（无 tag 监听者全收，带 tag 仅收本 scope 及祖先）",
+      "facts": ["scopeTarget: tag===undefined -> true", "tagged listener admitted only for key or ancestor"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-scope/lib/index.js", "lines": "315-338", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-agent/lib/types/dispatch.js", "lines": "49", "kind": "carrier use"},
+        {"file": "node_modules/@deepseek-ai/dsh-session/lib/types/index.js", "lines": "1014", "kind": "carrier use"}
+      ],
+      "note": "这是插件（根级、无 scope tag）能收到全量事件的依据；运行时投递未点火（C1）。",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A10",
+      "verdict": "available",
+      "title": "冷会话事件读取（sessionPersistence.open + read）",
+      "facts": ["sessionPersistence.open(id,'read') -> handle.read(offset,length) -> {eventState, events}"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js", "lines": "2482-2518, 56-93", "kind": "code"},
+        {"file": "plugin/dsh-agent-team/src/index.js", "lines": "18", "kind": "plugin inject"},
+        {"file": "plugin/dsh-agent-team/src/index.js", "lines": "61", "kind": "plugin uses stat only"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A11",
+      "verdict": "available",
+      "title": "轮询投影 turnBoundary / turnOutline / subagentTiming / subagent identity",
+      "facts": ["turnBoundary {lastTurn}", "turnOutline [{turn,seq,prompt,response}]", "subagentTiming {settledMs,active,lastTurnCompleted}"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-session-turn-outline/lib/types/projection.js", "lines": "75-134", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/projection.js", "lines": "38-88, 142-156", "kind": "code"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A12",
+      "verdict": "available",
+      "title": "工具调用标识 callId + turn/step",
+      "facts": ["tool/call {turn,step,callId,name,arguments}", "tool/result {turn,step,message,error?}"],
+      "evidence": [
+        {"file": "V06-RUN-001-host-extracts/_notes/SessionEventMap.declaration.txt", "lines": "13-14", "kind": "contract"}
+      ],
+      "runtimeSample": "parent seq 22 callId=call_00_It4cXR3i9BAE0OjUE5gH6283 name=bash",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "A13",
+      "verdict": "available",
+      "title": "成员稳定标识 sessionId（= childId = agent.id）",
+      "facts": ["subagent/catalog {childId,childCreatedAt,mode,label}", "session id durable across restart"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/list-children.js", "lines": "122-157", "kind": "code"}
+      ],
+      "runtimeSample": "parent seq 610 subagent/catalog childId=b3d5bd32-b495-4977-9425-63dc5bf414ee",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "B1",
+      "verdict": "unavailable",
+      "title": "prompt() 返回 Run/回合标识",
+      "facts": ["return {messageId} only"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js", "lines": "329-331", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/index.js", "lines": "3212", "kind": "bundled duplicate"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "B2",
+      "verdict": "unavailable",
+      "title": "listDescendants/listChildren 行含 runId/完成状态/最后回合",
+      "facts": ["row = {kind,id,parentId,depth,mode,label,activity,hasChildren}", "activity = session live ? running : inactive"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/list-children.js", "lines": "99-158 (146-151)", "kind": "code"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "B3",
+      "verdict": "unavailable",
+      "title": "Agent.status 含当前 turn / run",
+      "facts": ["get status() -> 'idle' | 'running'", "host list_agents exposes running|inactive only"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js", "lines": "790-792", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-tool-subagent-control/lib/types/list-agents.js", "lines": "17-20, 31-37", "kind": "code"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "B4",
+      "verdict": "unavailable",
+      "title": "抽取的 144 个宿主 .js 中的 turnId / executionId 字段或实现（范围限定）",
+      "facts": [
+        "scoped search over the 144 extracted host .js files: turnId/TurnId/executionId/ExecutionId = 0 hits",
+        "runId/RunId = 9 hits, all in dsh-subagent (within the extracted set)",
+        "full-archive runId/RunId = 17 files / 94 lines: dsh-subagent x2, dsh-tool-workflow x3, dsh-tool-ralph, dsh-tool-cordis, dsh-hooks-claude-code, dsh-session-format-v0-to-v1, dsh-session-persistence-jsonl/worker.cjs, dsh-client-ui-workflow-run, plus 5 unrelated OpenAI SDK files",
+        "full-archive search (17,175 text files) has 2 files with hits; see C8 for the dsh-tool-cordis declaration (unknown, no implementation file)"
+      ],
+      "evidence": [
+        {"file": "V06-RUN-001-utf8.txt", "lines": "[6] scoped search; [9] full-archive scan", "kind": "search result"},
+        {"file": "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/worker.cjs", "lines": "7563-7564", "kind": "workflow runId schema"}
+      ],
+      "readAt": "2026-11-20T18:41:56+08:00",
+      "rev2Fix": "阻断 B: absolute 'full-repo zero hits' replaced by scoped fact + C8 for the catalog"
+    },
+    {
+      "id": "B5",
+      "verdict": "unavailable",
+      "title": "持久化的 SubagentRunId",
+      "facts": ["descriptor has no runId", "catalog has no runId", "runId only in live lifecycle event"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js", "lines": "48", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/descriptor.js", "lines": "whole file (no runId)", "kind": "code"}
+      ],
+      "runtimeSample": "own session seq 0 subagent/descriptor has no runId; parent seq 609/610 subagent/catalog has no runId",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "B6",
+      "verdict": "unavailable",
+      "title": "command/done 覆盖管理命令投递",
+      "facts": ["command/run -> handler -> command/done {commandId,kind}", "no turn wraps them", "covers slash commands only"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-commands/lib/index.js", "lines": "302-345", "kind": "code+doc"},
+        {"file": "V06-RUN-001-host-extracts/_notes/SessionEventMap.declaration.txt", "lines": "29-30", "kind": "contract"}
+      ],
+      "runtimeSample": "session-a69e4ca1 seq723 command/run {commandId:cmd-98891c6d-1,name:compact,args:'',source:{kind:user}}; seq724 command/done {commandId:cmd-98891c6d-1,kind:error,text:'Compaction is unavailable...'}; 1 pair across 59 agent-team session logs",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "B7",
+      "verdict": "unavailable",
+      "title": "用 subagent/end 逐条归因到具体命令（rev.2 修正）",
+      "facts": [
+        "subagent/end is an epoch-level completion edge: it fires on explicit dispose (:1704) AND on natural settlement watchLocalSettlement (:1920-1976 -> close :1943 -> finishDisposal -> settle :2042), followed by resident.delete (:2034)",
+        "continuable children that finish a turn with an empty inbox are settled and released, not kept resident (README.zh.md:117-121,209)",
+        "one epoch may span several deliveries/turns, so subagent/end cannot attribute a completion to one command; per-command attribution requires claimed.turn + turn/end",
+        "notifySettlement (:2047-2062) is the parent-session notification face of the same epoch settlement"
+      ],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/index.js", "lines": "1698-1705, 1920-1976, 2034-2045, 2047-2062", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/README.zh.md", "lines": "117-121", "kind": "doc"}
+      ],
+      "readAt": "2026-11-20T18:41:27+08:00",
+      "rev2Fix": "阻断 A: 'settle only on dispose' corrected to epoch-level completion incl. natural settlement"
+    },
+    {
+      "id": "B8",
+      "verdict": "unavailable",
+      "title": "事件重放/补发（插件重载、进程重启）",
+      "facts": ["events are live dispatch on append", "no replay API; rebuild from session log only"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-session/lib/types/index.js", "lines": "708-722", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js", "lines": "21-38", "kind": "code"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "B9",
+      "verdict": "unavailable",
+      "title": "从宿主 API 直接取「命令→回合→结果」绑定",
+      "facts": ["host exposes only discrete facts (messageId, claimed.turn, turn/end)", "no combined API in subagent service definition"],
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/typert.host.js", "lines": "1046-1131", "kind": "contract: no such method"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C1",
+      "verdict": "unknown",
+      "title": "插件订阅事件的实际投递（未点火）",
+      "why": "只读任务，禁止改插件/重启 DSH；代码路径与作用域规则支持，但需另一车道改代码后实测。",
+      "evidence": [
+        {"file": "plugin/dsh-agent-team/src", "lines": "grep ctx.on|ctx.once|.subscribe => no matches", "kind": "search"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C2",
+      "verdict": "unknown",
+      "title": "HMR/重载期间的事件丢失窗口",
+      "why": "事件不回放（B8），宿主未提供 offset 订阅；窗口大小未实测。",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C3",
+      "verdict": "unknown",
+      "title": "subagent/end.stopReason 在 teardown/外部 provider 路径的准确性",
+      "why": "代码显示由 turn/end 与 agent/error 折叠；teardown 场景未实测。",
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js", "lines": "79-105", "kind": "code"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/activation.js", "lines": "54-88", "kind": "code"}
+      ],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C4",
+      "verdict": "needs-host",
+      "title": "跨重启可引用的 Run 标识",
+      "why": "需宿主把 runId 持久化（descriptor 或 session 事件），或 prompt 返回 run/turn。",
+      "evidence": [{"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js", "lines": "48", "kind": "code"}],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C5",
+      "verdict": "needs-host",
+      "title": "宿主级管理命令完成事件（不经插件关联）",
+      "why": "宿主无「管理命令」实体；现只能由插件关联 messageId/turn/turn-end。",
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C6",
+      "verdict": "unknown",
+      "title": "session-query / projection cache 在所有部署均加载",
+      "why": "本机已加载（listChildren 依赖它），其他部署未验证；插件需运行时探测。",
+      "evidence": [{"file": "node_modules/@deepseek-ai/dsh-subagent/lib/types/list-children.js", "lines": "67-82", "kind": "code"}],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C7",
+      "verdict": "needs-host",
+      "title": "snapshotEvents 的替代路径对插件开放",
+      "why": "宿主标注 deprecated；推荐 session/event 或 sessionQuery.observeSession，但后者未在插件 inject 清单。",
+      "evidence": [{"file": "node_modules/@deepseek-ai/dsh-session/lib/types/index.js", "lines": "566-567, 581-583", "kind": "code"}],
+      "readAt": "2026-11-20T18:24:49+08:00"
+    },
+    {
+      "id": "C8",
+      "verdict": "unknown",
+      "title": "turnId 的宿主声明是否对插件可用（rev.2 新增，阻断 B）",
+      "why": "全归档仅在 dsh-tool-cordis/lib/types/api-catalog.js 命中 PromptSubmitInput.turnId? / TurnStartInput{turnId} / TurnStartResult{turnId} / TurnCompleteInput{turnId,answer,durationMs,isAborted,reason,agentId?,usage?}，属于 ModEvents（session.start/session.end/prompt.submit/turn.start/turn.complete/tool.call/command.run/ui.render）这套 mod 触发器类型目录。全归档同 token 扫描 ModRegister|ModsApi|prompt.submit|turn.complete 仅命中该 catalog（其余 4 文件为 OpenAI SDK 无关命中）→ 只有声明、无实现文件，无法确认对应哪个宿主服务、是否对 dsh-agent-team 这类 Cordis 插件开放。不能据此说宿主已有可用 turnId，也不能再写「全仓无 turnId」。",
+      "evidence": [
+        {"file": "rev2/node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js", "lines": "6186-6204 (ModEvents), 6506-6509 (PromptSubmitInput), 8290-8317 (TurnComplete/TurnStart)", "kind": "contract declaration"},
+        {"file": "V06-RUN-001-utf8.txt", "lines": "[9] full-archive scan", "kind": "search result"}
+      ],
+      "impact": "does not change the per-command completion conclusion (claimed.turn + turn/end); only removes the absolute 'no turnId anywhere' wording",
+      "readAt": "2026-11-20T18:41:56+08:00"
+    },
+    {
+      "id": "C9",
+      "verdict": "unknown",
+      "title": "accepted 但从未 claimed、也无该回合 turn/end 的完成判定（rev.2 新增）",
+      "why": "prompt() 可能返回 messageId 后，消息因 activation 先结算/被中断而从未被 claim：没有 agent/inbox/claimed、也没有对应 turn/end。可观测替代面只有 agent/inbox/discarded {message} 与插件侧超时，均只能证明「未执行/被丢弃」，不能证明执行成功或失败；插件必须停在 unknown 并记录原因。",
+      "evidence": [
+        {"file": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js", "lines": "197-207", "kind": "code: discarded notification"},
+        {"file": "node_modules/@deepseek-ai/dsh-subagent/README.zh.md", "lines": "121", "kind": "doc: failure / unclaimed settlement semantics"}
+      ],
+      "readAt": "2026-11-20T18:41:27+08:00"
+    }
+  ],
+  "pluginSideFindings": {
+    "subscription": "none",
+    "polls": [
+      "index.js:68 ctx.subagents.listDescendants per request",
+      "core.js:59 session.snapshotEvents() full scan",
+      "observe.js:65 ctx.sessions.get(id) / sessionPersistence.stat",
+      "observe.js:68 agentService.get(id)?.status",
+      "observe.js:77 sessionProjections.cachedSnapshot"
+    ],
+    "declaresRunIdNull": "observe.js:11 execution.runId=null + limitations '没有任务/Run 绑定'",
+    "installedVersion": "0.5.1 (profile package.json -> file:.../dsh-agent-team-0.5.1.tgz)"
+  },
+  "rev2Mapping": [
+    {"reviewItem": "blocking A (subagent/end only on dispose)", "fix": "B7 + body bullet 5 + A8 note + section 5 epochOutcome", "state": "fixed"},
+    {"reviewItem": "blocking B (full-repo no turnId)", "fix": "B4 scoped to 144 extracted .js; C8 added for dsh-tool-cordis catalog (unknown/needs-host)", "state": "fixed"},
+    {"reviewItem": "non-blocking A4 (seq5 is a client message)", "fix": "A4 relabelled; rpcId=requestId marked follow-up static path; spawn initial prompt no rpcId", "state": "fixed"},
+    {"reviewItem": "non-blocking A3 line number", "fix": "93 -> 93-99 (prompt at :94)", "state": "fixed"},
+    {"reviewItem": "non-blocking section 5 turn source", "fix": "claimed.turn is the only reliable source; no rpcId matching claim", "state": "fixed"},
+    {"reviewItem": "non-blocking accepted-but-unclaimed", "fix": "C9 added (must stay unknown)", "state": "fixed"},
+    {"reviewItem": "non-blocking notifySettlement", "fix": "mentioned in B7 and body bullet 5", "state": "fixed"},
+    {"reviewItem": "non-blocking runId scope", "fix": "B4 notes 17 files full-archive runId; only workflow runId is a separate concept", "state": "fixed"},
+    {"reviewItem": "note append-only session logs", "fix": "header time note added", "state": "fixed"}
+  ],
+  "limitations": [
+    "All host facts are read-only; no event subscription was ignited at runtime.",
+    "app.asar was opened read-only; no extraction target outside project artifacts.",
+    "Plugin source under plugin/dsh-agent-team/src was read but not modified (owned by another lane).",
+    "projects/workbench-live-readonly was not touched.",
+    "GET /api/agent-team returned 401 (owner route) and was not retried.",
+    "Session-log counts are append-only samples (18:19-18:25); they grow with later activity.",
+    "turnId declarations in the tool-cordis catalog have no implementation file in this build; availability is unknown (C8)."
+  ]
+}

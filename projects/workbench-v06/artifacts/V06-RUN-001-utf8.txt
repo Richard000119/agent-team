@@ -1,0 +1,2815 @@
+﻿V06-RUN-001 raw evidence log (UTF-8)
+task=V06-RUN-001 assignee=V06-RUN-001-architect-lane1
+generatedAt=2026-11-20T18:24:49+08:00
+cwd=D:\技术研发部\agent-team
+
+=== [1] verify_evidence.py (python -X utf8) ===
+cmd: & $py -X utf8 projects\workbench-v06\artifacts\V06-RUN-001-tools\verify_evidence.py
+# V06-RUN-001 raw evidence verification
+# generatedAt: 2026-11-20T18:24:49+0800
+# cwd: D:\技术研发部\agent-team
+# host archive: C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar
+# host archive bytes=369424689 mtime=2026-10-20T19:15:50+0800
+# extract manifest: D:\技术研发部\agent-team\projects\workbench-v06\artifacts\V06-RUN-001-host-extracts\_extract-manifest.json
+# extract manifest count=241 readAt=2026-11-20T18:24:36+0800 archiveBytes=369424689
+
+=== subagent lifecycle emitter
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js lines 21-38
+--- sha256=82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043 bytes=5144
+   21| export function createLifecycleEmitter(ctx, carrier) {
+   22|     return (name, info, parent) => {
+   23|         const dispatchArgs = parent === undefined
+   24|             ? [name, info]
+   25|             : [carrier(parent), name, info];
+   26|         for (const callback of ctx.events.dispatch('emit', dispatchArgs)) {
+   27|             try {
+   28|                 const returned = callback(info);
+   29|                 void Promise.resolve(returned).catch((error) => {
+   30|                     ctx.logger.warn(`subagent: ${name} listener rejected: ${renderThrown(error)}`);
+   31|                 });
+   32|             }
+   33|             catch (error) {
+   34|                 ctx.logger.warn(`subagent: ${name} listener threw: ${renderThrown(error)}`);
+   35|             }
+   36|         }
+   37|     };
+   38| }
+
+=== subagent run identity + start/end payload
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js lines 44-62
+--- sha256=82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043 bytes=5144
+   44|  * @param parent - the exact live direct parent keying scoped dispatch.
+   45|  * @returns the observer whose edges this epoch publishes.
+   46|  */
+   47| export function createActivationObserver(emit, provider, childId, parent) {
+   48|     const identity = { runId: SubagentRunId(randomUUID()), provider, id: childId, local: false };
+   49|     return {
+   50|         start: (child) => {
+   51|             identity.local = child !== undefined;
+   52|             emit('subagent/start', identity, parent);
+   53|         },
+   54|         settle: ({ stopReason, output }) => {
+   55|             emit('subagent/end', {
+   56|                 ...identity,
+   57|                 stopReason,
+   58|                 ...output.length === 0 ? {} : { lastAssistantMessage: output },
+   59|             }, parent);
+   60|         },
+   61|     };
+   62| }
+
+=== subagent service prompt() returns messageId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js lines 290-336
+--- sha256=e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5 bytes=27298
+  290|          * @returns the accepted message's inbox identity.
+  291|          * @throws {RemoteError} `gateway/bad-request`, `subagent/attachment-invalid`,
+  292|          *   `subagent/invalid-time-zone`, `subagent/parent-unavailable`,
+  293|          *   `subagent/not-resumable`, `subagent/unauthorized`,
+  294|          *   `subagent/delivery-unavailable`, `gateway/cancelled`, or `gateway/internal`.
+  295|          */
+  296|         async prompt(request, signal) {
+  297|             const { parentSessionId, childSessionId, clientTimeZone, delivery } = request;
+  298|             validateControlRequest('subagent.prompt', request);
+  299|             const canonicalTimeZone = clientTimeZone === undefined
+  300|                 ? undefined
+  301|                 : canonicalClientTimeZone(clientTimeZone);
+  302|             if (clientTimeZone !== undefined && canonicalTimeZone === undefined) {
+  303|                 throw new RemoteError('subagent/invalid-time-zone', 'clientTimeZone must be UTC or a valid IANA Area/Location name', { value: clientTimeZone });
+  304|             }
+  305|             const parent = this.ctx.get('agents')?.get(parentSessionId);
+  306|             if (parent === undefined) {
+  307|                 throw new RemoteError('subagent/parent-unavailable', `parent session "${parentSessionId}" is not live`, { parentSessionId });
+  308|             }
+  309|             const principal = principalOf(this.ctx.invocation);
+  310|             const source = {
+  311|                 kind: 'user',
+  312|                 rpcId: request.requestId,
+  313|                 ...(canonicalTimeZone === undefined ? {} : { clientTimeZone: canonicalTimeZone }),
+  314|                 ...(principal === undefined ? {} : { principal }),
+  315|             };
+  316|             try {
+  317|                 // Admission precedes delivery: image parts become durable references
+  318|                 // here, so the child inbox only ever accepts Host-persisted attachments.
+  319|                 let content;
+  320|                 if (request.content.every((part) => part.type === 'text')) {
+  321|                     content = request.content.map(part => ({ type: 'text', text: part.text }));
+  322|                 }
+  323|                 else {
+  324|                     const attachments = this.ctx.get('attachments');
+  325|                     if (attachments === undefined)
+  326|                         throw new Error('subagent image prompt requires an attachment store');
+  327|                     content = await attachments.admitPromptContent(request.content);
+  328|                 }
+  329|                 return {
+  330|                     messageId: await this[deliverSubagentPrompt](parent, childSessionId, content, source, signal, delivery),
+  331|                 };
+  332|             }
+  333|             catch (error) {
+  334|                 return rejectPrompt(error, childSessionId, signal);
+  335|             }
+  336|         }
+
+=== subagent generation events contract
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/typert.host.js lines 1046-1131
+--- sha256=58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45 bytes=83439
+ 1046|     "events": [
+ 1047|       {
+ 1048|         "description": "A published child settled. Scope-filtered dispatch uses the same delegating parent carrier as `subagent/start`, so the lifecycle pair reaches the same scoped audience.",
+ 1049|         "summary": "A published child settled.",
+ 1050|         "tags": [
+ 1051|           {
+ 1052|             "name": "param",
+ 1053|             "argument": "info",
+ 1054|             "comment": "- the run identity and terminal outcome.",
+ 1055|             "text": "@param info - the run identity and terminal outcome.\n     *"
+ 1056|           },
+ 1057|           {
+ 1058|             "name": "mode",
+ 1059|             "comment": "emit",
+ 1060|             "text": "@mode emit"
+ 1061|           }
+ 1062|         ],
+ 1063|         "jsDoc": "/**\n * A published child settled. Scope-filtered dispatch uses the same delegating\n * parent carrier as `subagent/start`, so the lifecycle pair reaches the\n * same scoped audience.\n * @param info - the run identity and terminal outcome.\n * @mode emit\n */",
+ 1064|         "name": "subagent/end",
+ 1065|         "mode": "emit",
+ 1066|         "signature": "'subagent/end'(this: Scoped<SubagentRuntime>, info: SubagentRunEndInfo): void"
+ 1067|       },
+ 1068|       {
+ 1069|         "description": "A provider became resolvable in the registry.",
+ 1070|         "summary": "A provider became resolvable in the registry.",
+ 1071|         "tags": [
+ 1072|           {
+ 1073|             "name": "param",
+ 1074|             "argument": "provider",
+ 1075|             "comment": "- the registered provider.",
+ 1076|             "text": "@param provider - the registered provider.\n     *"
+ 1077|           },
+ 1078|           {
+ 1079|             "name": "mode",
+ 1080|             "comment": "emit",
+ 1081|             "text": "@mode emit"
+ 1082|           }
+ 1083|         ],
+ 1084|         "jsDoc": "/**\n * A provider became resolvable in the registry.\n * @param provider - the registered provider.\n * @mode emit\n */",
+ 1085|         "name": "subagent/provider-added",
+ 1086|         "mode": "emit",
+ 1087|         "signature": "'subagent/provider-added'(provider: SubagentProvider): void"
+ 1088|       },
+ 1089|       {
+ 1090|         "description": "A provider left the registry. Accepted runs remain holder-owned.",
+ 1091|         "summary": "A provider left the registry.",
+ 1092|         "tags": [
+ 1093|           {
+ 1094|             "name": "param",
+ 1095|             "argument": "name",
+ 1096|             "comment": "- the provider name that no longer resolves.",
+ 1097|             "text": "@param name - the provider name that no longer resolves.\n     *"
+ 1098|           },
+ 1099|           {
+ 1100|             "name": "mode",
+ 1101|             "comment": "emit",
+ 1102|             "text": "@mode emit"
+ 1103|           }
+ 1104|         ],
+ 1105|         "jsDoc": "/**\n * A provider left the registry. Accepted runs remain holder-owned.\n * @param name - the provider name that no longer resolves.\n * @mode emit\n */",
+ 1106|         "name": "subagent/provider-removed",
+ 1107|         "mode": "emit",
+ 1108|         "signature": "'subagent/provider-removed'(name: string): void"
+ 1109|       },
+ 1110|       {
+ 1111|         "description": "A provider established a published child. For in-process providers, `ctx.agents.get(info.id)` resolves during this notification. Scope-filtered dispatch keys the carrier by the delegating parent, so a parent-scoped listener observes only its own delegations. Paired with `subagent/end`.",
+ 1112|         "summary": "A provider established a published child.",
+ 1113|         "tags": [
+ 1114|           {
+ 1115|             "name": "param",
+ 1116|             "argument": "info",
+ 1117|             "comment": "- the provider and published child identity.",
+ 1118|             "text": "@param info - the provider and published child identity.\n     *"
+ 1119|           },
+ 1120|           {
+ 1121|             "name": "mode",
+ 1122|             "comment": "emit",
+ 1123|             "text": "@mode emit"
+ 1124|           }
+ 1125|         ],
+ 1126|         "jsDoc": "/**\n * A provider established a published child. For in-process providers,\n * `ctx.agents.get(info.id)` resolves during this notification.\n * Scope-filtered dispatch keys the carrier by the delegating parent, so a\n * parent-scoped listener observes only its own delegations. Paired with\n * `subagent/end`.\n * @param info - the provider and published child identity.\n * @mode emit\n */",
+ 1127|         "name": "subagent/start",
+ 1128|         "mode": "emit",
+ 1129|         "signature": "'subagent/start'(this: Scoped<SubagentRuntime>, info: SubagentRunInfo): void"
+ 1130|       }
+ 1131|     ],
+
+=== activation observer wiring (per-materialize runId)
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1834-1866
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 1834| 		const observer = this.host.observeActivation(provider, childId, parent);
+ 1835| 		const activation = {
+ 1836| 			pool,
+ 1837| 			releaseSlot,
+ 1838| 			childId,
+ 1839| 			...resource,
+ 1840| 			parent,
+ 1841| 			delivery: inputs.delivery ?? "parent",
+ 1842| 			result: Promise.withResolvers(),
+ 1843| 			closing: void 0,
+ 1844| 			ancestry: new WeakSet(resource.kind === "external" ? parentLineage : [resource.handle.agent, ...parentLineage]),
+ 1845| 			ownedChildren: /* @__PURE__ */ new Set(),
+ 1846| 			observer,
+ 1847| 			announced: false
+ 1848| 		};
+ 1849| 		activation.result.promise.catch(() => void 0);
+ 1850| 		this.resident.set(childId, activation);
+ 1851| 		try {
+ 1852| 			this.assertAdmitting(parent);
+ 1853| 			inputs.signal.throwIfAborted();
+ 1854| 			if (this.ctx.agents.get(parent.id) !== parent) throw new SubagentError("subagent parent is no longer live", "UNAUTHORIZED");
+ 1855| 			this.acquireOwnership(parent, childId);
+ 1856| 			const wakeSettlement = () => {
+ 1857| 				this.wake(activation);
+ 1858| 			};
+ 1859| 			if (activation.kind === "local") {
+ 1860| 				observeLocalFailure(activation, wakeSettlement);
+ 1861| 				activation.handle.agent.ctx.on("agent/inbox/inserted", wakeSettlement);
+ 1862| 				activation.handle.agent.ctx.on("agent/inbox/claimed", wakeSettlement);
+ 1863| 				activation.handle.agent.ctx.on("agent/inbox/discarded", wakeSettlement);
+ 1864| 			}
+ 1865| 			observer.start(activationAgent(activation));
+ 1866| 		} catch (error) {
+
+=== activation settle -> subagent/end
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 2034-2045
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 2034| 		this.resident.delete(childId);
+ 2035| 		activation.releaseSlot();
+ 2036| 		const terminal = failure === void 0 ? result : {
+ 2037| 			output: [],
+ 2038| 			stopReason: "error"
+ 2039| 		};
+ 2040| 		this.notifySettlement(activation, result);
+ 2041| 		this.releaseOwnership(childId);
+ 2042| 		activation.observer.settle(terminal);
+ 2043| 		if (resultFailure === void 0) activation.result.resolve(result);
+ 2044| 		else activation.result.reject(resultFailure.error);
+ 2045| 		if (failure !== void 0) throw failure;
+
+=== startLocal initial prompt source has no rpcId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1458-1467
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 1458| 				const child = requireLocalActivation(activation).handle.agent;
+ 1459| 				const childHeader = child.session.header;
+ 1460| 				return await this.submitMaterialized(activation, spec.delivery !== "caller" && isAdjacentAgentSendMessageTool(this.ctx.get("tools")?.get("send_message", child)) ? withContinuableReturnGuidance(parent.id, request.prompt) : request.prompt, {
+ 1461| 					source: { kind: "user" },
+ 1462| 					signal: spec.signal,
+ 1463| 					delivery: "queue"
+ 1464| 				}, parent, () => {
+ 1465| 					establishCatalogChild(parent.session, childHeader, descriptor);
+ 1466| 				});
+ 1467| 			});
+
+=== prompt source rpcId = requestId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js lines 296-315
+--- sha256=e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5 bytes=27298
+  296|         async prompt(request, signal) {
+  297|             const { parentSessionId, childSessionId, clientTimeZone, delivery } = request;
+  298|             validateControlRequest('subagent.prompt', request);
+  299|             const canonicalTimeZone = clientTimeZone === undefined
+  300|                 ? undefined
+  301|                 : canonicalClientTimeZone(clientTimeZone);
+  302|             if (clientTimeZone !== undefined && canonicalTimeZone === undefined) {
+  303|                 throw new RemoteError('subagent/invalid-time-zone', 'clientTimeZone must be UTC or a valid IANA Area/Location name', { value: clientTimeZone });
+  304|             }
+  305|             const parent = this.ctx.get('agents')?.get(parentSessionId);
+  306|             if (parent === undefined) {
+  307|                 throw new RemoteError('subagent/parent-unavailable', `parent session "${parentSessionId}" is not live`, { parentSessionId });
+  308|             }
+  309|             const principal = principalOf(this.ctx.invocation);
+  310|             const source = {
+  311|                 kind: 'user',
+  312|                 rpcId: request.requestId,
+  313|                 ...(canonicalTimeZone === undefined ? {} : { clientTimeZone: canonicalTimeZone }),
+  314|                 ...(principal === undefined ? {} : { principal }),
+  315|             };
+
+=== listDescendants rows
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/list-children.js lines 99-158
+--- sha256=df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6 bytes=7274
+   99| export async function listDescendants(ctx, rootSessionId, signal) {
+  100|     const sessions = ctx.get('sessions');
+  101|     if (sessions === undefined) {
+  102|         throw new SubagentError('listing subagents requires the session store (load @deepseek-ai/dsh-session)', 'SUBAGENT_CONTROL_SESSION_STORE_UNAVAILABLE');
+  103|     }
+  104|     const readChildren = async (id) => {
+  105|         assertListingNotCancelled(signal);
+  106|         let children;
+  107|         try {
+  108|             children = await listChildren(ctx, id, signal);
+  109|         }
+  110|         catch (error) {
+  111|             assertListingNotCancelled(signal);
+  112|             throw error;
+  113|         }
+  114|         assertListingNotCancelled(signal);
+  115|         return children;
+  116|     };
+  117|     const stack = (await readChildren(rootSessionId))
+  118|         .map(entry => ({ entry, parentId: rootSessionId, depth: 1 }))
+  119|         .reverse();
+  120|     const visited = new Set([rootSessionId]);
+  121|     const result = [];
+  122|     for (let position = stack.pop(); position !== undefined; position = stack.pop()) {
+  123|         const { entry, parentId, depth } = position;
+  124|         if (visited.has(entry.id))
+  125|             continue;
+  126|         visited.add(entry.id);
+  127|         let children;
+  128|         try {
+  129|             children = entry.mode === 'external' ? [] : await readChildren(entry.id);
+  130|         }
+  131|         catch (error) {
+  132|             if (error instanceof SubagentError)
+  133|                 throw error;
+  134|             const code = error instanceof Error && 'code' in error ? error.code : undefined;
+  135|             result.push({
+  136|                 kind: 'diagnostic', id: entry.id, parentId, depth,
+  137|                 reason: code === 'SESSION_QUERY_CORRUPT_SESSION' || code === 'SESSION_QUERY_SOURCE_CONFLICT'
+  138|                     ? 'corrupt' : 'unavailable',
+  139|             });
+  140|             continue;
+  141|         }
+  142|         if (entry.mode === 'unknown') {
+  143|             result.push({ kind: 'diagnostic', id: entry.id, parentId, depth, reason: 'unsupported' });
+  144|         }
+  145|         else {
+  146|             const { createdAt: _createdAt, ...identity } = entry;
+  147|             result.push({
+  148|                 ...identity, kind: 'child', parentId, depth,
+  149|                 activity: sessions.get(entry.id) === undefined ? 'inactive' : 'running',
+  150|                 hasChildren: children.length > 0,
+  151|             });
+  152|         }
+  153|         // Catalog event order defines siblings; the stack visits the first one next.
+  154|         for (const child of [...children].reverse()) {
+  155|             stack.push({ entry: child, parentId: entry.id, depth: depth + 1 });
+  156|         }
+  157|     }
+  158|     return result;
+
+=== subagentTiming / identity projections
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/projection.js lines 38-88
+--- sha256=c981a83a3b957c8934b988d01e4cf878460dc887cccd0393d34bcd73aec0d289 bytes=6613
+   38| export const subagentTimingProjectionDefinition = {
+   39|     key: 'subagentTiming',
+   40|     stateSchema: timingStateSchema,
+   41|     init: () => ({ descriptorSeen: false, settledMs: 0 }),
+   42|     apply: (state, event) => {
+   43|         if (event.type === 'turn/start') {
+   44|             const { lastTurnCompleted: _closed, ...openState } = state;
+   45|             return state.descriptorSeen
+   46|                 ? { ...openState, active: { since: event.time, through: event.time } }
+   47|                 : { ...openState, pendingTurnStart: event.time };
+   48|         }
+   49|         if (event.type === 'subagent/descriptor') {
+   50|             const activeSince = state.active?.since ?? state.pendingTurnStart;
+   51|             return {
+   52|                 descriptorSeen: true,
+   53|                 settledMs: 0,
+   54|                 ...(activeSince === undefined
+   55|                     ? {}
+   56|                     : { active: { since: activeSince, through: event.time } }),
+   57|             };
+   58|         }
+   59|         if (event.type === 'turn/end') {
+   60|             if (!state.descriptorSeen) {
+   61|                 if (state.pendingTurnStart === undefined)
+   62|                     return state;
+   63|                 const { pendingTurnStart: _closed, ...next } = state;
+   64|                 return next;
+   65|             }
+   66|             if (state.active === undefined)
+   67|                 return state;
+   68|             const { active, ...rest } = state;
+   69|             return {
+   70|                 ...rest,
+   71|                 settledMs: state.settledMs + Math.max(0, event.time - active.since),
+   72|                 lastTurnCompleted: event.data.reason.kind === 'completed',
+   73|             };
+   74|         }
+   75|         if (state.active === undefined)
+   76|             return state;
+   77|         return { ...state, active: { ...state.active, through: event.time } };
+   78|     },
+   79|     wire: {
+   80|         viewSchema: projectionSchema,
+   81|         view: state => ({
+   82|             settledMs: state.settledMs,
+   83|             ...(state.active === undefined ? {} : { active: state.active }),
+   84|             ...(state.lastTurnCompleted === undefined ? {} : { lastTurnCompleted: state.lastTurnCompleted }),
+   85|         }),
+   86|     },
+   87|     stateVersion: 3,
+   88| };
+
+=== scope carrier admission rule
+--- file: node_modules/@deepseek-ai/dsh-scope/lib/index.js lines 315-338
+--- sha256=2829df71d76e08941457d4dd173eac60783e55354921137c8b75e8b5c0d2ecca bytes=12151
+  315| /**
+  316| * Build an opaque receiver that preserves the base filter, admits untagged
+  317| * listeners globally, and admits tagged listeners for a matching key or any
+  318| * of its ancestors ({@link bindScopeParent}): a listener owned by an enclosing
+  319| * scope receives every descendant scope's events, which is what lets one
+  320| * standing composition observe each of the agents composed under it. A tag
+  321| * BELOW the dispatch key stays excluded — events flow up the chain, never
+  322| * down.
+  323| * @param base - subject or service whose existing Cordis filter is preserved.
+  324| * @param key - routed scope identity, or `undefined` for an unscoped subject.
+  325| * @returns a carrier whose subject remains available only through event arguments.
+  326| */
+  327| function scopeTarget(base, key) {
+  328| 	const baseFilter = base[Context.filter];
+  329| 	const carrier = { [Context.filter](ctx) {
+  330| 		if (baseFilter !== void 0 && !baseFilter.call(base, ctx)) return false;
+  331| 		const tag = scopeOf(ctx);
+  332| 		if (tag === void 0) return true;
+  333| 		for (let cursor = key; cursor !== void 0; cursor = scopeParents.get(cursor)) if (cursor === tag) return true;
+  334| 		return false;
+  335| 	} };
+  336| 	carrierKeys.set(carrier, key);
+  337| 	return carrier;
+  338| }
+
+=== session/event dispatch + carrier
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 702-731
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+  702|     /**
+  703|      * Accept one frozen candidate at the next sequence number, enter it into the
+  704|      * log, and notify `session/event` observers with per-listener containment.
+  705|      * @param event - the candidate built at the current log length.
+  706|      * @param entry - the attachment read before the candidate was built.
+  707|      */
+  708|     commit(event, entry) {
+  709|         this.surfaceManager.validateNext(event);
+  710|         if (entry !== undefined)
+  711|             entry.appending = true;
+  712|         try {
+  713|             let callbacks;
+  714|             const callbackArgs = [this, event];
+  715|             if (entry !== undefined) {
+  716|                 callbacks = collectSessionCallbacks(entry.emitCtx, [entry.carrier, 'session/event', ...callbackArgs]);
+  717|             }
+  718|             this.log.push(event);
+  719|             this.eventsSnapshot = undefined;
+  720|             if (callbacks !== undefined && entry !== undefined) {
+  721|                 invokeContainedSessionObservers(entry.emitCtx, 'session/event', entry.id, callbackArgs, callbacks);
+  722|             }
+  723|         }
+  724|         finally {
+  725|             if (entry !== undefined) {
+  726|                 entry.appending = false;
+  727|                 if (entry.detachRequested && !entry.announcing)
+  728|                     entry.detach();
+  729|             }
+  730|         }
+  731|     }
+
+=== session enter() carrier
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 1012-1025
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+ 1012|     enter(session) {
+ 1013|         const id = session.id;
+ 1014|         const carrier = scopeTarget(session, scopeOf(this.ctx));
+ 1015|         // This is the authoritative collision boundary after arbitrary unpublished
+ 1016|         // preparation. Only one exact same-id transaction can publish.
+ 1017|         if (this.store.has(id))
+ 1018|             throw new Error(`session "${id}" already exists`);
+ 1019|         if (attachments.has(session))
+ 1020|             throw new Error(`session "${id}" is already attached to a store`);
+ 1021|         const entry = {
+ 1022|             id,
+ 1023|             session,
+ 1024|             carrier,
+ 1025|             emitCtx: this.ctx,
+
+=== session snapshotEvents deprecated
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 561-600
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+  561|     }
+  562|     /**
+  563|      * Materialize an immutable snapshot of a half-open event sequence range.
+  564|      * A full current snapshot is reused until the next append; every previously
+  565|      * returned snapshot remains stable after later appends.
+  566|      * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
+  567|      * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
+  568|      * @param fromSeq - non-negative inclusive sequence number; defaults to the log start.
+  569|      * @param toSeqExclusive - non-negative exclusive sequence number; defaults to the current end.
+  570|      * @returns a frozen array of the selected deeply frozen events.
+  571|      */
+  572|     snapshotEvents(fromSeq = SessionLogOffset(0), toSeqExclusive = this.seq) {
+  573|         if (fromSeq === 0 && toSeqExclusive === this.log.length) {
+  574|             this.eventsSnapshot ??= Object.freeze([...this.log]);
+  575|             return this.eventsSnapshot;
+  576|         }
+  577|         return Object.freeze(this.log.slice(fromSeq, toSeqExclusive));
+  578|     }
+  579|     /**
+  580|      * Return this Session's events after its fork-inherited prefix.
+  581|      * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
+  582|      * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
+  583|      * @returns a fresh array containing child-owned events in log order.
+  584|      */
+  585|     ownEvents() {
+  586|         // oxlint-disable-next-line typescript/no-deprecated -- Deprecated reader delegates to the deprecated range read.
+  587|         return this.snapshotEvents(this.inheritedEventCount);
+  588|     }
+  589|     /**
+  590|      * Whether one existing event position is outside the fork-inherited prefix.
+  591|      * @param seq - event position in this Session.
+  592|      * @returns true when the event belongs to this Session rather than its parent.
+  593|      */
+  594|     isOwnSeq(seq) {
+  595|         return seq >= this.inheritedEventCount && seq < this.seq;
+  596|     }
+  597|     /** The next event's sequence number — always the log length (the `seq = log.length` contiguity contract). */
+  598|     get seq() {
+  599|         return SessionLogOffset(this.log.length);
+  600|     }
+
+=== known session event vocabulary
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/known-event-types.js lines 21-84
+--- sha256=f2adf39f26ecf7cc84bceaef1dcf8210395a13aa02e16828df1038a27a404edd bytes=2923
+   21| export const KNOWN_SESSION_EVENT_TYPES = new Set([
+   22|     'agent-preset/selected',
+   23|     'agent/inbox/spliced',
+   24|     'approval/asked',
+   25|     'approval/decided',
+   26|     'approval/policy',
+   27|     'assistant/attempt',
+   28|     'assistant/message',
+   29|     'command/done',
+   30|     'command/run',
+   31|     'compaction/end',
+   32|     'compaction/prune',
+   33|     'compaction/start',
+   34|     'compaction/summary',
+   35|     'deliverables/presented',
+   36|     'developer/message',
+   37|     'feedback/message-delete',
+   38|     'feedback/message-put',
+   39|     'feedback/record',
+   40|     'goal/change',
+   41|     'hook/invoked',
+   42|     'hook/result',
+   43|     'image/offload',
+   44|     'job/registered',
+   45|     'job/settled',
+   46|     'llm/retry',
+   47|     'llm/retry-started',
+   48|     'model/selection',
+   49|     'permission/preset',
+   50|     'plan/mode',
+   51|     'request/context',
+   52|     'request/header',
+   53|     'sandbox/mode',
+   54|     'schedule/change',
+   55|     'session-log-deepseek/delivery-accepted',
+   56|     'session/end-seed',
+   57|     'session/title',
+   58|     'session/title-llm-request',
+   59|     'step/end',
+   60|     'step/start',
+   61|     'subagent/catalog',
+   62|     'subagent/descriptor',
+   63|     'subagent/model-selection-policy',
+   64|     'system/message',
+   65|     'team/member',
+   66|     'team/message/delivered',
+   67|     'team/message/queued',
+   68|     'team/task',
+   69|     'todo/write',
+   70|     'tool-workflow/agent-end',
+   71|     'tool-workflow/agent-start',
+   72|     'tool-workflow/run-end',
+   73|     'tool-workflow/run-start',
+   74|     'tool/call',
+   75|     'tool/ptc-dispatch',
+   76|     'tool/ptc-dispatch-start',
+   77|     'tool/result',
+   78|     'turn/end',
+   79|     'turn/start',
+   80|     'user/message',
+   81|     'web/deepseek-search-llm-request',
+   82|     'working-directory/change',
+   83|     'workspace/changes',
+   84| ]);
+
+=== agent event payload injects agent
+--- file: node_modules/@deepseek-ai/dsh-agent/lib/types/dispatch.js lines 31-60
+--- sha256=f29567a8eb2f04aaf34523e597d52e46f0fb5bed273db4bf7fa25bc38e2877da bytes=4736
+   31| export function agentEvents(ctx, agent, carrier = agentCarrier(agent)) {
+   32|     // The ordinary dispatch methods forward through Cordis' variadic mixins. The
+   33|     // fused (carrier, name, payload, ...rest) tuple is provably a valid argument
+   34|     // list for the matching thisArg overload, but TypeScript cannot relate the
+   35|     // generic Tail<K> spread back to that overload's conditional parameter
+   36|     // tuple — hence one contained, shape-preserving cast per method.
+   37|     const fused = (payload) => 
+   38|     // The dispatcher owns the subject injection; callers pass PayloadRest, so
+   39|     // the fused record is exactly the declared payload. The spread comes
+   40|     // first, so a structurally acceptable payload that happens to carry an
+   41|     // `agent` field can never override the injected subject.
+   42|     ({ ...payload, agent });
+   43|     return {
+   44|         emit(name, payload) {
+   45|             // Cordis emit invokes callbacks through Array.map: one synchronous throw
+   46|             // starves later listeners, and returned promises are discarded. Agent
+   47|             // notifications are non-vetoing, so resolve the same filtered callback
+   48|             // set ourselves and contain both failure modes independently.
+   49|             const args = [carrier, name, fused(payload)];
+   50|             const callbacks = ctx.events.dispatch('emit', args);
+   51|             for (const callback of callbacks) {
+   52|                 try {
+   53|                     const returned = callback(...args);
+   54|                     void Promise.resolve(returned).catch((error) => {
+   55|                         ctx.logger.warn(`agent event "${name}" listener rejected: ${String(error)}`);
+   56|                     });
+   57|                 }
+   58|                 catch (error) {
+   59|                     ctx.logger.warn(`agent event "${name}" listener threw: ${String(error)}`);
+   60|                 }
+
+=== inbox claimed carries turn
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 97-111
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+   97| 	/**
+   98| 	* Remove and return the complete batch proposed for one step.
+   99| 	* @param target - whether this boundary also consumes one queued turn.
+  100| 	* @param turn - turn that will own the claimed batch.
+  101| 	* @returns next-step input followed by the queued turn, when requested.
+  102| 	*/
+  103| 	claim(target, turn) {
+  104| 		const claimed = this.mutate("next-step", 0, this.nextStep.length, [], false);
+  105| 		if (target === "next-turn") claimed.push(...this.mutate("next-turn", 0, 1, [], false));
+  106| 		for (const message of claimed) this.dispatch.emit("agent/inbox/claimed", {
+  107| 			message,
+  108| 			turn
+  109| 		});
+  110| 		return claimed;
+  111| 	}
+
+=== agent status only idle/running
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 790-799
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+  790| 	get status() {
+  791| 		return this.phase.kind === "idle" || this.phase.kind === "maintenance" ? "idle" : "running";
+  792| 	}
+  793| 	/** Commit a phase and publish its externally visible status transition. */
+  794| 	setPhase(next) {
+  795| 		const previousStatus = this.status;
+  796| 		this.phase = next;
+  797| 		const status = this.status;
+  798| 		if (status !== previousStatus) this.dispatch.emit("agent/status", { status });
+  799| 	}
+
+=== agent/error payload
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 876-885
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+  876| 	/** Report one failure at its live boundary, then preserve it for driver containment. */
+  877| 	throwError(error) {
+  878| 		const turn = this.phase.kind === "running" ? this.phase.turn : this.phase.lastTurn;
+  879| 		const step = this.phase.kind === "running" ? this.phase.step : 0;
+  880| 		this.dispatch.emit("agent/error", {
+  881| 			turn,
+  882| 			step,
+  883| 			error
+  884| 		});
+  885| 		throw error;
+
+=== turn/start + turn/end append
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 937-948
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+  937| 	/** Open one turn before claiming its first proposed step. */
+  938| 	async turn() {
+  939| 		if (this.phase.kind !== "running") this.throwError(/* @__PURE__ */ new Error(`agent "${this.id}": turn without driver reservation`));
+  940| 		const phase = this.phase;
+  941| 		const { signal } = phase.abort;
+  942| 		signal.throwIfAborted();
+  943| 		const turn = phase.turn + 1;
+  944| 		try {
+  945| 			this.session.append("turn/start", { turn });
+  946| 		} catch (error) {
+  947| 			this.throwError(error);
+  948| 		}
+
+=== turn/end reason
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 1027-1036
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+ 1027| 		} finally {
+ 1028| 			try {
+ 1029| 				this.session.append("turn/end", {
+ 1030| 					turn,
+ 1031| 					reason: turnEnds
+ 1032| 				});
+ 1033| 			} catch (error) {
+ 1034| 				this.throwError(error);
+ 1035| 			}
+ 1036| 		}
+
+=== host subscribes session/event
+--- file: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js lines 1717-1725
+--- sha256=88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31 bytes=148875
+ 1717| 		};
+ 1718| 		this.closeFollowers.add(close);
+ 1719| 		const disposeEvent = this.ctx.on("session/event", (session, event) => {
+ 1720| 			if (session.id !== target) return;
+ 1721| 			buffered.pushBack({
+ 1722| 				type: "event",
+ 1723| 				event
+ 1724| 			});
+ 1725| 			notify();
+
+=== host subscribes agent events
+--- file: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js lines 3358-3370
+--- sha256=88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31 bytes=148875
+ 3358| 				if (ctx.sessions.get(agent.id) === agent.session) ctx.emit("api-session/added", this.listState.summaryFor(agent.session));
+ 3359| 			};
+ 3360| 			ctx.on("agent/created", publishAgentAvailability);
+ 3361| 			ctx.on("agent/disposed", publishAgentAvailability);
+ 3362| 			ctx.on("agent/status", ({ agent, status }) => {
+ 3363| 				ctx.emit("api-session/status", agent.id, status === "running");
+ 3364| 			});
+ 3365| 			ctx.on("agent/error", ({ agent, error }) => {
+ 3366| 				ctx.emit("api-session/error", agent.id, errorChain(error));
+ 3367| 			});
+ 3368| 			ctx.on("session/event", (session, event) => {
+ 3369| 				if (event.type === "request/header") {
+ 3370| 					const agent = ctx.agents.get(session.id);
+
+=== slash-command lifecycle append
+--- file: node_modules/@deepseek-ai/dsh-commands/lib/index.js lines 300-345
+--- sha256=88909a0915e4e3b2148c72a912987c3e29ba025b5dea589a0f4543040dc34750 bytes=20129
+  300| 		* Parse and execute a known command without sending it to the model.
+  301| 		*
+  302| 		* A resolved command's lifecycle is logged: `command/run` is appended
+  303| 		* before the handler is invoked and `command/done` after settlement (a
+  304| 		* thrown or aborted handler settles as `kind: 'error'`). Both are direct
+  305| 		* log-only appends — no turn wraps them, and persistence drains them at
+  306| 		* ordinary checkpoints. Admission misses (syntax or unknown name) log
+  307| 		* nothing — they never entered a handler. A `command/run` append failure
+  308| 		* fails the execution loud; a `command/done` append failure on the
+  309| 		* handler-failure path is contained so the handler's own error stays the
+  310| 		* reported failure.
+  311| 		*
+  312| 		* Attachment admission is enforced here, not in the composer: attachments sent to a
+  313| 		* command that does not declare `input.attachments`, an absent attachment store,
+  314| 		* and an exceeded image limit each settle as an error result before
+  315| 		* the handler runs. Validation rejection starts no attachment writes;
+  316| 		* a storage failure can leave only unreachable content-addressed objects
+  317| 		* for deferred collection.
+  318| 		*
+  319| 		* @param agent - exact receiving agent.
+  320| 		* @param line - complete slash-command line.
+  321| 		* @param submittedAttachments - encoded images and staged file receipts accompanying the line,
+  322| 		*   in submission order; empty for a plain invocation.
+  323| 		* @param signal - cancellation signal owned by the UI request.
+  324| 		* @returns the settled execution (result + lifecycle pairing id), or
+  325| 		*   `undefined` when syntax or name does not resolve.
+  326| 		*/
+  327| 		async execute(agent, line, submittedAttachments, signal) {
+  328| 			const parsed = parseCommand(line);
+  329| 			if (parsed === void 0) return void 0;
+  330| 			const command = this.view(agent).get(parsed.name);
+  331| 			if (command === void 0) return void 0;
+  332| 			if (signal.aborted) throw abortError(signal);
+  333| 			const commandId = this.mintCommandId();
+  334| 			this.appendLifecycle(agent.session, "command/run", {
+  335| 				commandId,
+  336| 				name: parsed.name,
+  337| 				...command.definition.recordInput === false ? {} : { args: parsed.rawInput },
+  338| 				source: { kind: "user" }
+  339| 			});
+  340| 			const settle = (result) => {
+  341| 				this.appendLifecycle(agent.session, "command/done", {
+  342| 					commandId,
+  343| 					kind: result.kind,
+  344| 					...result.text === void 0 ? {} : { text: result.text },
+  345| 					...result.kind === "success" && result.sourceEventSeq !== void 0 ? { sourceEventSeq: result.sourceEventSeq } : {}
+
+=== persistence open(read) + handle.read
+--- file: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js lines 2482-2518
+--- sha256=1dbb206464734a4d91b0bb22f4565439f701c07e7750d97cc1da3dfd60a0cc0a bytes=148459
+ 2482| 	* Open an existing stored session for `read` or single-writer `write`.
+ 2483| 	* @param id - the stored session to open.
+ 2484| 	* @param access - `read` (no ownership) or `write` (atomic in-process claim).
+ 2485| 	* @param options - optional cancellation.
+ 2486| 	* @returns the open handle.
+ 2487| 	*/
+ 2488| 	async open(id, access, options) {
+ 2489| 		options?.signal?.throwIfAborted();
+ 2490| 		await this.ensureRootEncoding();
+ 2491| 		options?.signal?.throwIfAborted();
+ 2492| 		const pending = this.tracker.pendingOf(id);
+ 2493| 		if (access === "read") {
+ 2494| 			if (pending !== void 0) return this.tracker.adopt(new JsonlSessionHandle(this, id, pending.header, "read", {
+ 2495| 				cursor: 0,
+ 2496| 				materialized: false,
+ 2497| 				inheritedEventCount: pending.inheritedEventCount
+ 2498| 			}));
+ 2499| 			let stored;
+ 2500| 			try {
+ 2501| 				stored = await this.requireStoredLog(id, options?.signal);
+ 2502| 			} catch (error) {
+ 2503| 				if (!(error instanceof JsonlGenerationSourceChangedError)) throw error;
+ 2504| 				stored = await this.requireStoredLog(id, options?.signal);
+ 2505| 			}
+ 2506| 			let state;
+ 2507| 			if (stored.status === "prepared") state = {
+ 2508| 				cursor: 0,
+ 2509| 				materialized: true,
+ 2510| 				inheritedEventCount: stored.inheritedEventCount,
+ 2511| 				primed: stored
+ 2512| 			};
+ 2513| 			else state = {
+ 2514| 				cursor: 0,
+ 2515| 				materialized: true,
+ 2516| 				inheritedEventCount: stored.inheritedEventCount
+ 2517| 			};
+ 2518| 			return this.tracker.adopt(new JsonlSessionHandle(this, id, stored.meta, "read", state));
+
+=== persistence handle read contract
+--- file: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js lines 56-93
+--- sha256=1dbb206464734a4d91b0bb22f4565439f701c07e7750d97cc1da3dfd60a0cc0a bytes=148459
+   56| 	/**
+   57| 	* Read a slice of the valid contiguous logical log; see the seam contract.
+   58| 	* @param offset - first logical seq to include (default 0).
+   59| 	* @param length - maximum events returned (default: the rest).
+   60| 	* @param options - optional cancellation.
+   61| 	* @returns a slice carrying the aliasing state established by its producer.
+   62| 	*/
+   63| 	async read(offset = 0, length = Number.MAX_SAFE_INTEGER, options) {
+   64| 		this.assertOpen("read");
+   65| 		if (!Number.isSafeInteger(offset) || offset < 0) throw new TypeError(`read offset must be a non-negative safe integer, got ${String(offset)}`);
+   66| 		if (!Number.isSafeInteger(length) || length < 0) throw new TypeError(`read length must be a non-negative safe integer, got ${String(length)}`);
+   67| 		options?.signal?.throwIfAborted();
+   68| 		let result;
+   69| 		const primed = this.state.primed;
+   70| 		if (primed !== void 0) if (this.access === "write") result = this.readPrimed(primed, offset, length);
+   71| 		else {
+   72| 			const currentPath = await this.storage.resolveCurrentLog(this.id, options?.signal);
+   73| 			if (currentPath === void 0) result = this.readPrimed(primed, offset, length);
+   74| 			else {
+   75| 				this.state.primed = void 0;
+   76| 				result = await this.readCurrent(currentPath, offset, length, options?.signal);
+   77| 			}
+   78| 		}
+   79| 		else if (this.access === "write" && !this.state.materialized) result = {
+   80| 			eventState: "detached",
+   81| 			events: []
+   82| 		};
+   83| 		else {
+   84| 			const currentPath = await this.storage.resolveCurrentLog(this.id, options?.signal);
+   85| 			if (currentPath !== void 0) result = await this.readCurrent(currentPath, offset, length, options?.signal);
+   86| 			else if (this.storage.hasPendingSession(this.id)) result = {
+   87| 				eventState: "detached",
+   88| 				events: []
+   89| 			};
+   90| 			else throw new SessionPersistenceNotFoundError(this.id);
+   91| 		}
+   92| 		return result;
+   93| 	}
+
+=== turnOutline projection
+--- file: node_modules/@deepseek-ai/dsh-session-turn-outline/lib/types/projection.js lines 75-134
+--- sha256=10b4ae74b22cf70b1f78a87fa2428f9d25983dc0e135439c310766b48ef4c2a3 bytes=6168
+   75| export const turnOutlineProjectionDefinition = {
+   76|     key: 'turnOutline',
+   77|     stateVersion: 2,
+   78|     stateSchema: turnOutlineStateSchema,
+   79|     init: () => EMPTY_OUTLINE,
+   80|     apply: (state, event) => {
+   81|         // Every uninteresting event returns the same reference (Object.is gates
+   82|         // the drive), and draft-only changes keep `turns` identity (the raw-view
+   83|         // identity gate then keeps the change feed quiet).
+   84|         switch (event.type) {
+   85|             case 'turn/start': {
+   86|                 const last = state.turns.at(-1);
+   87|                 // Order guard: a boundary that does not advance the turn number keeps
+   88|                 // the outline sorted, and a retried turn's previews land on the
+   89|                 // standing entry.
+   90|                 if (last !== undefined && event.data.turn <= last.turn)
+   91|                     return state;
+   92|                 return {
+   93|                     turns: [...state.turns, { turn: event.data.turn, seq: event.seq, prompt: '', response: '' }],
+   94|                     draft: '',
+   95|                 };
+   96|             }
+   97|             case 'user/message': {
+   98|                 // Only the newest turn can still be waiting for its opening human
+   99|                 // prompt; later human messages in the same turn (steering) keep the
+  100|                 // first preview.
+  101|                 if (event.data.source.kind !== 'user')
+  102|                     return state;
+  103|                 const last = state.turns.at(-1);
+  104|                 if (last === undefined || last.prompt !== '')
+  105|                     return state;
+  106|                 const prompt = preview(event.data.content, PROMPT_PREVIEW_LIMIT);
+  107|                 if (prompt === '')
+  108|                     return state;
+  109|                 return { turns: [...state.turns.slice(0, -1), { ...last, prompt }], draft: state.draft };
+  110|             }
+  111|             case 'assistant/message': {
+  112|                 // Newest text-bearing message wins; the buffer commits at turn/end.
+  113|                 const draft = preview(event.data.message.content, RESPONSE_PREVIEW_LIMIT);
+  114|                 if (draft === '' || draft === state.draft)
+  115|                     return state;
+  116|                 return { turns: state.turns, draft };
+  117|             }
+  118|             case 'turn/end': {
+  119|                 if (state.draft === '')
+  120|                     return state;
+  121|                 const last = state.turns.at(-1);
+  122|                 if (last === undefined || last.response === state.draft)
+  123|                     return { turns: state.turns, draft: '' };
+  124|                 return { turns: [...state.turns.slice(0, -1), { ...last, response: state.draft }], draft: '' };
+  125|             }
+  126|             default:
+  127|                 return state;
+  128|         }
+  129|     },
+  130|     wire: {
+  131|         viewSchema: turnOutlineEntriesSchema,
+  132|         view: state => state.turns,
+  133|     },
+  134| };
+
+=== host list_agents exposure
+--- file: node_modules/@deepseek-ai/dsh-tool-subagent-control/lib/types/list-agents.js lines 17-37
+--- sha256=0cfb5e0e36fdd48d8fbe9f720d15760eb025d42c6e538b07808a13e7e655677f bytes=6742
+   17| /** Report turn activity without exposing whether the child is loaded. */
+   18| function statusOf(agents, id) {
+   19|     return agents.get(id)?.status === 'running' ? 'running' : 'inactive';
+   20| }
+   21| /** Project one service row into the model-facing entry, or omit a one-shot child. */
+   22| function project(agents, entry, position) {
+   23|     const at = position === undefined ? {} : { parent: position.parentId, depth: position.depth };
+   24|     if ('kind' in entry && entry.kind === 'diagnostic') {
+   25|         return { kind: 'diagnostic', id: entry.id, reason: entry.reason, ...at };
+   26|     }
+   27|     // One-shot children cannot be continued by send_message, so the model
+   28|     // never selects them; discovery still traversed them for descendants.
+   29|     if (entry.mode !== 'continuable')
+   30|         return undefined;
+   31|     return {
+   32|         kind: 'child',
+   33|         id: entry.id,
+   34|         label: entry.label,
+   35|         status: statusOf(agents, entry.id),
+   36|         ...at,
+   37|     };
+
+=== third-party host-style subscriptions
+--- file: node_modules/@deepseek-ai/dsh-experimental-agent-team/lib/index.js lines 1464-1471
+--- sha256=b2d337d10c841773e4e69836475f5c21dce8cd87beb70d73413a7868e9403322 bytes=62436
+ 1464| 		this.roster = new TeamRoster(ctx, this.journal, this.lifecycle, this.config.maxMembers);
+ 1465| 		this.tasks = new TeamTaskBoard(this.journal, this.config.maxTasks);
+ 1466| 		ctx.on("agent/created", ({ agent }) => {
+ 1467| 			this.scheduleRecovery(agent);
+ 1468| 		});
+ 1469| 		ctx.on("agent/status", ({ agent }) => {
+ 1470| 			const membership = this.roster.tryMembership(agent);
+ 1471| 			if (membership !== void 0) this.activity.notify(membership.id);
+
+# citations=29 failures=0
+# manifest cross-check: every citation file is present in manifest = True
+
+=== [2] session log inspection (node, read-only, zstd frames decoded in memory) ===
+note: DSH_HOME=C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness ; DSH_SESSION_ID=b3d5bd32-b495-4977-9425-63dc5bf414ee
+--- parent session-1e000b49-f0d5-478c-8f5c-a80f1eab4dd1 ---
+{
+  "file": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-1e000b49-f0d5-478c-8f5c-a80f1eab4dd1\\session.v4.jsonl.zstd",
+  "bytesCompressed": 581358,
+  "bytesPlain": 1555291,
+  "v4Frames": 367,
+  "events": 628,
+  "counts": {
+    "agent/inbox/spliced": 10,
+    "approval/policy": 1,
+    "assistant/message": 62,
+    "job/registered": 66,
+    "job/settled": 66,
+    "model/selection": 1,
+    "permission/preset": 1,
+    "request/context": 1,
+    "request/header": 1,
+    "sandbox/mode": 1,
+    "session": 1,
+    "session-log-deepseek/delivery-accepted": 67,
+    "session/title": 6,
+    "session/title-llm-request": 5,
+    "step/end": 62,
+    "step/start": 62,
+    "subagent/catalog": 3,
+    "subagent/model-selection-policy": 1,
+    "system/message": 1,
+    "tool/call": 94,
+    "tool/result": 94,
+    "turn/end": 5,
+    "turn/start": 5,
+    "user/message": 10,
+    "workspace/changes": 2
+  },
+  "samples": {
+    "turn/end": [
+      {
+        "type": "turn/end",
+        "seq": 317,
+        "time": 1795168018211,
+        "data": {
+          "turn": 1,
+          "reason": {
+            "kind": "completed"
+          }
+        }
+      },
+      {
+        "type": "turn/end",
+        "seq": 425,
+        "time": 1795168182318,
+        "data": {
+          "turn": 2,
+          "reason": {
+            "kind": "completed"
+          }
+        }
+      }
+    ]
+  }
+}
+--- own child session b3d5bd32-b495-4977-9425-63dc5bf414ee ---
+{
+  "file": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\b3d5bd32-b495-4977-9425-63dc5bf414ee\\session.v4.jsonl.zstd",
+  "bytesCompressed": 630286,
+  "bytesPlain": 2281483,
+  "v4Frames": 501,
+  "events": 806,
+  "counts": {
+    "agent/inbox/spliced": 2,
+    "approval/policy": 1,
+    "assistant/message": 102,
+    "job/registered": 57,
+    "job/settled": 56,
+    "permission/preset": 1,
+    "request/context": 1,
+    "request/header": 1,
+    "sandbox/mode": 1,
+    "session": 1,
+    "session-log-deepseek/delivery-accepted": 102,
+    "session/title": 1,
+    "step/end": 101,
+    "step/start": 102,
+    "subagent/descriptor": 1,
+    "subagent/model-selection-policy": 1,
+    "system/message": 1,
+    "tool/call": 135,
+    "tool/result": 134,
+    "turn/start": 1,
+    "user/message": 4
+  },
+  "samples": {
+    "subagent/descriptor": [
+      {
+        "type": "subagent/descriptor",
+        "seq": 0,
+        "time": 1795169750780,
+        "data": {
+          "version": 3,
+          "mode": "continuable",
+          "provider": "spawn",
+          "label": "V06-RUN-001 宿主 Run 绑定调研",
+          "agentProvider": "deepseek-official",
+          "agentModel": "deepseek-flash",
+          "agentReasoningEffort": "high"
+        }
+      }
+    ]
+  }
+}
+--- parent agent/inbox/spliced ---
+{
+  "file": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-1e000b49-f0d5-478c-8f5c-a80f1eab4dd1\\session.v4.jsonl.zstd",
+  "bytesCompressed": 581358,
+  "bytesPlain": 1555291,
+  "v4Frames": 367,
+  "events": 628,
+  "counts": {
+    "agent/inbox/spliced": 10,
+    "approval/policy": 1,
+    "assistant/message": 62,
+    "job/registered": 66,
+    "job/settled": 66,
+    "model/selection": 1,
+    "permission/preset": 1,
+    "request/context": 1,
+    "request/header": 1,
+    "sandbox/mode": 1,
+    "session": 1,
+    "session-log-deepseek/delivery-accepted": 67,
+    "session/title": 6,
+    "session/title-llm-request": 5,
+    "step/end": 62,
+    "step/start": 62,
+    "subagent/catalog": 3,
+    "subagent/model-selection-policy": 1,
+    "system/message": 1,
+    "tool/call": 94,
+    "tool/result": 94,
+    "turn/end": 5,
+    "turn/start": 5,
+    "user/message": 10,
+    "workspace/changes": 2
+  },
+  "samples": {
+    "agent/inbox/spliced": [
+      {
+        "type": "agent/inbox/spliced",
+        "seq": 5,
+        "time": 1795167691987,
+        "data": {
+          "target": "next-turn",
+          "start": 0,
+          "inserted": [
+            {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "根据工作台的进度，现阶段还需要处理什么内容？"
+                }
+              ],
+              "source": {
+                "kind": "user",
+                "rpcId": "6f56ac32-4a8a-4368-8949-ae20faa44caa",
+                "clientTimeZone": "Asia/Shanghai"
+              },
+              "role": "user",
+              "id": "abaa56f8-cf46-4946-8c20-c240cd53a4fa"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
+--- parent user/message (source.rpcId) ---
+{
+  "file": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-1e000b49-f0d5-478c-8f5c-a80f1eab4dd1\\session.v4.jsonl.zstd",
+  "bytesCompressed": 581358,
+  "bytesPlain": 1555291,
+  "v4Frames": 367,
+  "events": 628,
+  "counts": {
+    "agent/inbox/spliced": 10,
+    "approval/policy": 1,
+    "assistant/message": 62,
+    "job/registered": 66,
+    "job/settled": 66,
+    "model/selection": 1,
+    "permission/preset": 1,
+    "request/context": 1,
+    "request/header": 1,
+    "sandbox/mode": 1,
+    "session": 1,
+    "session-log-deepseek/delivery-accepted": 67,
+    "session/title": 6,
+    "session/title-llm-request": 5,
+    "step/end": 62,
+    "step/start": 62,
+    "subagent/catalog": 3,
+    "subagent/model-selection-policy": 1,
+    "system/message": 1,
+    "tool/call": 94,
+    "tool/result": 94,
+    "turn/end": 5,
+    "turn/start": 5,
+    "user/message": 10,
+    "workspace/changes": 2
+  },
+  "samples": {
+    "user/message": [
+      {
+        "type": "user/message",
+        "seq": 10,
+        "time": 1795167692235,
+        "data": {
+          "content": [
+            {
+              "type": "text",
+              "text": "根据工作台的进度，现阶段还需要处理什么内容？"
+            }
+          ],
+          "source": {
+            "kind": "user",
+            "rpcId": "6f56ac32-4a8a-4368-8949-ae20faa44caa",
+            "clientTimeZone": "Asia/Shanghai"
+          },
+          "role": "user",
+          "id": "abaa56f8-cf46-4946-8c20-c240cd53a4fa"
+        },
+        "surfaceOp": "append"
+      }
+    ]
+  }
+}
+--- parent tool/call (callId) ---
+{
+  "file": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-1e000b49-f0d5-478c-8f5c-a80f1eab4dd1\\session.v4.jsonl.zstd",
+  "bytesCompressed": 581358,
+  "bytesPlain": 1555291,
+  "v4Frames": 367,
+  "events": 628,
+  "counts": {
+    "agent/inbox/spliced": 10,
+    "approval/policy": 1,
+    "assistant/message": 62,
+    "job/registered": 66,
+    "job/settled": 66,
+    "model/selection": 1,
+    "permission/preset": 1,
+    "request/context": 1,
+    "request/header": 1,
+    "sandbox/mode": 1,
+    "session": 1,
+    "session-log-deepseek/delivery-accepted": 67,
+    "session/title": 6,
+    "session/title-llm-request": 5,
+    "step/end": 62,
+    "step/start": 62,
+    "subagent/catalog": 3,
+    "subagent/model-selection-policy": 1,
+    "system/message": 1,
+    "tool/call": 94,
+    "tool/result": 94,
+    "turn/end": 5,
+    "turn/start": 5,
+    "user/message": 10,
+    "workspace/changes": 2
+  },
+  "samples": {
+    "tool/call": [
+      {
+        "type": "tool/call",
+        "seq": 22,
+        "time": 1795167693800,
+        "data": {
+          "turn": 1,
+          "step": 1,
+          "callId": "call_00_It4cXR3i9BAE0OjUE5gH6283",
+          "name": "bash",
+          "arguments": "{\"command\": \"ls -la\", \"description\": \"List workspace files\"}"
+        }
+      }
+    ]
+  }
+}
+
+=== [3] plugin-side current behaviour (read-only) ===
+--- grep: ctx.on/once/subscribe in plugin\dsh-agent-team\src ---
+(no matches: no event subscription anywhere in plugin src)
+--- plugin src\index.js 66-99 (agents/dispatch/control) ---
+  66|   }
+  67|   async function getAgents(rootSessionId, workspace) {
+  68|     const {session,header} = await authorizeRoot(rootSessionId,workspace)
+  69|     const rows = await ctx.subagents.listDescendants(rootSessionId)
+  70|     const agents = []; const diagnostics = []
+  71|     for (const row of rows) {
+  72|       if (row.kind !== 'child') { diagnostics.push(row); continue }
+  73|       const live = ctx.sessions.get(row.id)
+  74|       const view = sessionView(live)
+  75|       agents.push({...row,...view,activity:live ? view.activity : row.activity === 'running' ? 'running':'inactive'})
+  76|     }
+  77|     return {ok:true, agents, diagnostics, root:{id:rootSessionId,title:header.title ?? 'Commander',...sessionView(session)}}
+  78|   }
+  79|   async function control(body, workspace) {
+  80|     const parentSessionId = text(body.parentSessionId,'parentSessionId',200)
+  81|     const childSessionId = text(body.childSessionId,'childSessionId',200)
+  82|     const rootSessionId = body.rootSessionId || parentSessionId
+  83|     const topology = await getAgents(rootSessionId,workspace)
+  84|     const child = topology.agents.find(row=>row.id===childSessionId && row.parentId===parentSessionId)
+  85|     if (!child || child.mode !== 'continuable') throw fail('浠呭彲鎺у埗褰撳墠 Commander 涓嬪彲缁х画鎵ц鐨勭湡瀹炴垚鍛?,403)
+  86|     if (body.action === 'agent-interrupt') {
+  87|       ctx.subagents.interruptByParent(childSessionId,parentSessionId,'continuable')
+  88|       return {ok:true,accepted:true,notice:'宸叉彁浜や腑鏂姹傦紝涓嶄唬琛ㄤ换鍔″凡瀹屾垚'}
+  89|     }
+  90|     const message = text(body.text,'娑堟伅',30000)
+  91|     const requestId = text(body.requestId,'requestId',200)
+  92|     const key = `${parentSessionId}/${childSessionId}/${requestId}`
+  93|     if (pendingIds.has(key)) return pendingIds.get(key)
+  94|     const promise = ctx.subagents.prompt({parentSessionId,childSessionId,requestId, mode:'continuable',delivery:body.delivery==='steer'?'steer':'queue',content:[{type:'text',text:message}],clientTimeZone:body.clientTimeZone},new AbortController().signal).then(value=>({ok:true,accepted:true,...value}))
+  95|     pendingIds.set(key,promise)
+  96|     // Keep a bounded idempotency window; rejection is surfaced and may be retried.
+  97|     promise.catch(()=>pendingIds.delete(key))
+  98|     if (pendingIds.size>500) pendingIds.delete(pendingIds.keys().next().value)
+  99|     return promise
+--- plugin src\core.js 57-80 (sessionView polling snapshotEvents) ---
+  57| export function sessionView(session) {
+  58|   if (!session) return { activity:'inactive', lastText:'', lastEventTime:null }
+  59|   const events = session.snapshotEvents?.() ?? []
+  60|   const last = events.at(-1)
+  61|   let running = false; let lastText = ''
+  62|   for (let i=events.length-1; i>=0; i--) {
+  63|     const event = events[i]
+  64|     if (event.type === 'assistant/message') {
+  65|       const content = event.data?.content ?? event.data?.message?.content
+  66|       const messageText = typeof content === 'string' ? content : Array.isArray(content)
+  67|         ? content.filter(part => part.type === 'text').map(part => part.text).join('\n')
+  68|         : ''
+  69|       if (messageText.trim()) {
+  70|         lastText = messageText.trimEnd().slice(-2000)
+  71|         break
+  72|       }
+  73|     }
+  74|   }
+  75|   for (let i=events.length-1; i>=0; i--) {
+  76|     if (events[i].type === 'turn/end') break
+  77|     if (events[i].type === 'turn/start') { running = true; break }
+  78|   }
+  79|   return {activity:running ? 'running':'idle', lastText, lastEventTime:last?.at ?? last?.time ?? null}
+  80| }
+--- plugin src\observe.js 10-15 (runId declared null) ---
+  10| export function summarizeSession(session, status, snapshot = session?.snapshotEvents?.() ?? []) {
+  11|   const execution={phase:'unknown',source:'unknown',latestTool:null,turnStartedAt:null,task:null,runId:null,limitations:['鍙瀵熷凡杞藉叆浼氳瘽鐨勮嚜韬簨浠讹紝涓嶅姞杞藉喎浼氳瘽','娌℃湁浠诲姟/Run 缁戝畾锛屼笉浠庢枃鏈帹鏂鍒掋€佹祴璇曟垨瀹℃牳闃舵']}
+  12|   if (!session) return { ...sessionView(null), loaded:false, metrics:{messages:0,toolCalls:0,toolResults:0}, recent:[],execution }
+  13|   const ownKnown=typeof session.isOwnSeq==='function' || !(session.header?.parentSession || session.header?.origin==='subagent')
+  14|   const events=typeof session.isOwnSeq==='function' ? snapshot.filter(event=>session.isOwnSeq(event.seq)) : ownKnown ? snapshot : []
+  15|   if(!ownKnown)execution.limitations.push('瀹夸富鏈彁渚涜嚜韬簨浠惰繃婊わ紝瀛愪細璇濅簨浠朵笉鍙‘璁?)
+--- plugin src\observe.js 58-79 (poll + cached projection) ---
+  58| export async function observeWorkspace(ctx, workspace) {
+  59|   const entity=ctx.workspaceRegistry.get(workspace.id)
+  60|   const ids=[...new Set(entity?.sessionIds ?? [])]
+  61|   const sessions=[]; const errors=[]
+  62|   const agentService=ctx.get?.('agents')
+  63|   for(const id of ids) {
+  64|     try {
+  65|       const live=ctx.sessions.get(id)
+  66|       const header=live?.header ?? (await ctx.sessionPersistence.stat(id))?.header
+  67|       if(!header) continue
+  68|       const status=agentService?.get(id)?.status
+  69|       const cached=live && observations.get(live)
+  70|       let view
+  71|       if (cached && Number.isInteger(live.seq) && cached.seq===live.seq && cached.status===status) view=cached.view
+  72|       else {
+  73|         view=summarizeSession(live,status)
+  74|         if (live) observations.set(live,{seq:live.seq,status,view})
+  75|       }
+  76|       let projection
+  77|       try { projection=live ? ctx.get?.('sessionProjections')?.cachedSnapshot(live) : ctx.get?.('sessionProjectionCache')?.cachedSnapshot(header) } catch { /* title cache is optional */ }
+  78|       sessions.push({id,title:projection?.values?.title || header.title || id,parentId:header.parentSession ?? null,origin:header.origin ?? 'main',...view})
+  79|     } catch(error) {errors.push({id,error:error.message})}
+
+=== [4] archive read + installed plugin identity ===
+cmd: & $py -X utf8 projects\workbench-v06\artifacts\V06-RUN-001-tools\asar_read.py list 'node_modules/@deepseek-ai/[^/]+/package\.json$'
+exit=0 # archive=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar files_matched=313 at=2026-11-20T18:25:14+0800
+total listed lines=313
+cmd: asar_read.py extract <17 package prefixes> (see V06-RUN-001-evidence.json)
+manifest count=241 readAt=2026-11-20T18:24:36+0800 archiveBytes=369424689
+host package versions:
+  dsh-subagent=0.2.1-rc.2
+  dsh-session=0.2.1-rc.2
+  dsh-agent-loop=0.2.1-rc.2
+  dsh-api-session-controller=0.2.1-rc.2
+  dsh-commands=0.2.1-rc.2
+  dsh-scope=0.2.1-rc.2
+installed plugin dependency in active profile:
+"dsh-agent-team": "file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+"dsh-agent-team",
+profile=C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web
+GET http://127.0.0.1:43129/api/agent-team -> 401 Unauthorized (owner route enforced; no data returned)
+
+=== [5] command/run|command/done runtime sample (scan all agent-team sessions) ===
+cmd: node projects\workbench-v06\artifacts\V06-RUN-001-tools\scan_sessions.js <agent-team sessions dir>
+{
+  "root": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--",
+  "files": 59,
+  "events": 39123,
+  "sessionsWithTurnEnd": 52,
+  "sessionsWithCommandRun": 1,
+  "sessionsWithCommandDone": 1,
+  "hits": [
+    "session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9: command/run x1",
+    "session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9: command/done x1"
+  ]
+}
+--- sample command/run ---
+    "command/run": 1,
+    "command/run": [
+        "type": "command/run",
+        "seq": 723,
+          "commandId": "cmd-98891c6d-1",
+          "name": "compact",
+          "args": "",
+          "source": {
+--- sample command/done ---
+    "command/done": 1,
+    "request/context": 2,
+    "command/done": [
+        "type": "command/done",
+        "seq": 724,
+          "commandId": "cmd-98891c6d-1",
+          "kind": "error",
+          "text": "Compaction is unavailable because this process has an active compaction, or the agent is not idle."
+
+=== [6] full-text search: run/turn/execution identifier types in host extracts ===
+cmd: python -X utf8 - (scan all *.js under artifacts\V06-RUN-001-host-extracts for regex turnId|TurnId|executionId|ExecutionId|runId|RunId)
+files_scanned=144 hits=0
+
+cmd: same scan for runId|RunId (run identifier occurrences)
+files_scanned=144 hits=9
+dsh-subagent\lib\index.js:136: * Brand a string as a {@link SubagentRunId}.
+dsh-subagent\lib\index.js:140: function SubagentRunId(id) {
+dsh-subagent\lib\index.js:189: runId: SubagentRunId(randomUUID()),
+dsh-subagent\lib\index.js:3332: export { AssistantOutputFold, NO_START_CAPABILITIES, STRUCTURED_OUTPUT_TOOL, SUBAGENT_DESCRIPTOR_VERSION, SubagentDepthError, SubagentError, SubagentRunId, Suba
+dsh-subagent\lib\types\index.js:52: export { SubagentRunId } from "./types.js";
+dsh-subagent\lib\types\lifecycle.js:11: import { SubagentRunId } from "./types.js";
+dsh-subagent\lib\types\lifecycle.js:48: const identity = { runId: SubagentRunId(randomUUID()), provider, id: childId, local: false };
+dsh-subagent\lib\types\types.js:12: * Brand a string as a {@link SubagentRunId}.
+dsh-subagent\lib\types\types.js:16: export function SubagentRunId(id) {
+
+=== [7] produced artifacts inventory (sha256) ===
+cmd: Get-FileHash artifacts\V06-RUN-001-*.md|json|txt -Algorithm SHA256
+projects\workbench-v06\artifacts\V06-RUN-001-host-run-capability.md  bytes=19435  sha256=9ce14a5851a3ba1153b150842ef46a6cc142e3600c5466eaed8435efcee96172
+projects\workbench-v06\artifacts\V06-RUN-001-evidence.json  bytes=27477  sha256=5f8d21314766571ae24a935990a076f39e73896f6bb33ac4c26e478f84802ea5
+projects\workbench-v06\artifacts\V06-RUN-001-utf8.txt  bytes=69209  sha256=ad82ab6738c68c25ca61ca93812ee08b160352701655cbbc405be59ec7cf3db0
+extract manifest:
+sha256=ae7cadd494f6573c8ff5156d8bd6c7c08fecd27c2bcda065d2c50d1012b25b29
+end of log
+
+=== [8] FINAL artifact hashes after all edits (supersedes [7] for .md/.json) ===
+projects\workbench-v06\artifacts\V06-RUN-001-host-run-capability.md  bytes=19435  sha256=9ce14a5851a3ba1153b150842ef46a6cc142e3600c5466eaed8435efcee96172  mtime=2026-11-20T18:29:10+08:00
+projects\workbench-v06\artifacts\V06-RUN-001-evidence.json  bytes=27477  sha256=5f8d21314766571ae24a935990a076f39e73896f6bb33ac4c26e478f84802ea5  mtime=2026-11-20T18:28:56+08:00
+note: this .txt is append-only evidence; its own hash is not listed (self-reference).
+.txt mtime=2026-11-20T18:29:16+08:00
+end of log
+
+================================================================
+=== [9] rev.2 evidence (blocking A: natural settlement; blocking B: full-archive turnId) ===
+at=2026-11-20T18:44:48+08:00
+--- 9.1 verify_evidence.py rev.2 (citations=38) ---
+# V06-RUN-001 raw evidence verification (rev.2)
+# generatedAt: 2026-11-20T18:44:48+0800
+# cwd: D:\技术研发部\agent-team
+# host archive: C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar
+# host archive bytes=369424689 mtime=2026-10-20T19:15:50+0800
+# extract manifest: D:\技术研发部\agent-team\projects\workbench-v06\artifacts\V06-RUN-001-host-extracts\_extract-manifest.json
+# extract manifest count=241 readAt=2026-11-20T18:24:36+0800 archiveBytes=369424689
+# rev2 supplement manifest: D:\技术研发部\agent-team\projects\workbench-v06\artifacts\V06-RUN-001-host-extracts-rev2\_extract-manifest.json count=15 readAt=2026-11-20T18:41:27+0800
+=== subagent lifecycle emitter
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js lines 21-38
+--- sha256=82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043 bytes=5144
+=== subagent run identity + start/end payload
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js lines 44-62
+--- sha256=82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043 bytes=5144
+=== subagent service prompt() returns messageId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js lines 290-336
+--- sha256=e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5 bytes=27298
+=== subagent generation events contract
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/typert.host.js lines 1046-1131
+--- sha256=58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45 bytes=83439
+=== activation observer wiring (per-materialize runId)
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1834-1866
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+=== activation settle -> subagent/end
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 2034-2045
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+=== natural settlement: watchLocalSettlement
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1920-1976
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+=== explicit dispose path
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1698-1705
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+=== startLocal initial prompt source has no rpcId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1458-1467
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+=== submitAdmitted: source -> message -> id
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 2218-2233
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+=== settlement notice to parent
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 2047-2062
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+=== activation settlement doc
+--- file: node_modules/@deepseek-ai/dsh-subagent/README.zh.md lines 117-121
+--- sha256=ed01b834e71e676e204f32dba8c4360981004c4c57c2c30035608fccf47ac3de bytes=21223
+=== prompt source rpcId = requestId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js lines 296-315
+--- sha256=e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5 bytes=27298
+=== listDescendants rows
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/list-children.js lines 99-158
+--- sha256=df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6 bytes=7274
+=== subagentTiming / identity projections
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/projection.js lines 38-88
+--- sha256=c981a83a3b957c8934b988d01e4cf878460dc887cccd0393d34bcd73aec0d289 bytes=6613
+=== scope carrier admission rule
+--- file: node_modules/@deepseek-ai/dsh-scope/lib/index.js lines 315-338
+--- sha256=2829df71d76e08941457d4dd173eac60783e55354921137c8b75e8b5c0d2ecca bytes=12151
+=== session/event dispatch + carrier
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 702-731
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+=== session enter() carrier
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 1012-1025
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+=== session snapshotEvents deprecated
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 561-600
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+=== known session event vocabulary
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/known-event-types.js lines 21-84
+--- sha256=f2adf39f26ecf7cc84bceaef1dcf8210395a13aa02e16828df1038a27a404edd bytes=2923
+=== agent event payload injects agent
+--- file: node_modules/@deepseek-ai/dsh-agent/lib/types/dispatch.js lines 31-60
+--- sha256=f29567a8eb2f04aaf34523e597d52e46f0fb5bed273db4bf7fa25bc38e2877da bytes=4736
+=== inbox claimed carries turn
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 97-111
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+=== inbox discarded notification
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 197-207
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+=== agent status only idle/running
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 790-799
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+=== agent/error payload
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 876-885
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+=== turn/start + turn/end append
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 937-948
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+=== turn/end reason
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 1027-1036
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+=== host subscribes session/event
+--- file: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js lines 1717-1725
+--- sha256=88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31 bytes=148875
+=== host subscribes agent events
+--- file: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js lines 3358-3370
+--- sha256=88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31 bytes=148875
+=== slash-command lifecycle append
+--- file: node_modules/@deepseek-ai/dsh-commands/lib/index.js lines 300-345
+--- sha256=88909a0915e4e3b2148c72a912987c3e29ba025b5dea589a0f4543040dc34750 bytes=20129
+=== persistence open(read) + handle.read
+--- file: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js lines 2482-2518
+--- sha256=1dbb206464734a4d91b0bb22f4565439f701c07e7750d97cc1da3dfd60a0cc0a bytes=148459
+=== persistence handle read contract
+--- file: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js lines 56-93
+--- sha256=1dbb206464734a4d91b0bb22f4565439f701c07e7750d97cc1da3dfd60a0cc0a bytes=148459
+=== turnOutline projection
+--- file: node_modules/@deepseek-ai/dsh-session-turn-outline/lib/types/projection.js lines 75-134
+--- sha256=10b4ae74b22cf70b1f78a87fa2428f9d25983dc0e135439c310766b48ef4c2a3 bytes=6168
+=== host list_agents exposure
+--- file: node_modules/@deepseek-ai/dsh-tool-subagent-control/lib/types/list-agents.js lines 17-37
+--- sha256=0cfb5e0e36fdd48d8fbe9f720d15760eb025d42c6e538b07808a13e7e655677f bytes=6742
+=== third-party host-style subscriptions
+--- file: node_modules/@deepseek-ai/dsh-experimental-agent-team/lib/index.js lines 1464-1471
+--- sha256=b2d337d10c841773e4e69836475f5c21dce8cd87beb70d73413a7868e9403322 bytes=62436
+=== rev2: ModEvents declaration (turn events)
+--- file: rev2/node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js lines 6186-6204
+--- sha256=ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0 bytes=663240
+=== rev2: PromptSubmitInput.turnId?
+--- file: rev2/node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js lines 6506-6509
+--- sha256=ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0 bytes=663240
+=== rev2: TurnCompleteInput / TurnStartInput turnId
+--- file: rev2/node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js lines 8290-8317
+--- sha256=ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0 bytes=663240
+# citations=38 (base=35 rev2=3) failures=0
+# manifest cross-check: every base citation file is present in manifest = True
+--- 9.2 full-archive scan: turnId|executionId ---
+# archive=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar at=2026-11-20T18:44:53+0800
+# regex=\b(turnId|TurnId|executionId|ExecutionId)\b ext=.js,.cjs,.mjs,.ts,.json,.yml,.yaml scanned=17175 skipped_large=2
+# files_with_hits=2 lines_with_hits=7
+node_modules/@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js:3718: a ? (Object.assign(a.styles, o), a.groupId = n.groupId, a.turnId = n.turnId) : i.push({
+node_modules/@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js:3730: for (let r of this.#n.values()) for (let i of r) i.groupId === e && i.backendNodeId && (t === void 0 || i.turnId === t) && n.add(i.backendNodeId);
+node_modules/@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js:4183: turnId: this.#r,
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6508: declaration: 'export interface PromptSubmitInput {\n    text: string;\n    context?: readonly string[];\n    turnId?: string;\n    wait: boolean;\n    origin: PromptOrigin;\n}',
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:8292: declaration: 'export interface TurnCompleteInput {\n    turnId: string;\n    answer: string;\n    durationMs: number;\n    isAborted: boolean;\n    reason: \'answer\' | \'aborted\' | \'error\';\n    agentId?: string;\n    usage?: TurnUsage;
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:8312: declaration: 'export interface TurnStartInput {\n    text: string;\n    turnId: string;\n    agentId?: string;\n}',
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:8316: declaration: 'export interface TurnStartResult {\n    turnId: string;\n}',
+--- 9.3 full-archive scan: ModRegister|ModsApi|prompt.submit|turn.complete ---
+# archive=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar at=2026-11-20T18:44:54+0800
+# regex=ModRegister|ModsApi|prompt\.submit|turn\.complete ext=.js,.cjs,.mjs,.ts,.json,.yml,.yaml scanned=17175 skipped_large=2
+# files_with_hits=5 lines_with_hits=12
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6148: declaration: 'export interface ModDefinition {\n    readonly name: string;\n    readonly version?: string;\n    readonly root?: string;\n    readonly options?: PluginOptions;\n    readonly register: ModRegister;\n}',
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6188: declaration: 'export interface ModEvents {\n    \'session.start\': {\n        input: SessionStartInput;\n        result: SessionStartResult;\n    };\n    \'session.end\': {\n        input: SessionEndInput;\n        result: SessionEndResult;
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6192: declaration: 'export type ModHook<E, R> = ($: ModsApi, e: E, next: HookNext<E, R>) => R | Promise<R>;',
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6199: name: 'ModRegister',
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6200: declaration: 'export type ModRegister = (on: ModOn, options: PluginOptions) => unknown;',
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6203: name: 'ModsApi',
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js:6204: declaration: 'export interface ModsApi {\n    readonly plugin: {\n        readonly name: string;\n        readonly root: string;\n    };\n    readonly ui: {\n        log(text: string, options?: UiLogOptions): void;\n        toast(text: stri
+node_modules/openai/lib/agents/turn-state.js:33: if ((event.type === 'agent.session.turn.completed' ||
+node_modules/openai/lib/agents/turn-state.mjs:30: if ((event.type === 'agent.session.turn.completed' ||
+node_modules/openai/src/lib/agents/turn-state.ts:32: (event.type === 'agent.session.turn.completed' ||
+node_modules/openai/src/resources/beta/agents/agents.ts:1756: * The type of the object. Always `agent.session.turn.completed`.
+node_modules/openai/src/resources/beta/agents/agents.ts:1758: type: 'agent.session.turn.completed';
+--- 9.4 verify_evidence.py FULL raw output (rev.2, 38 citations) ---
+cmd: & $py -X utf8 projects\workbench-v06\artifacts\V06-RUN-001-tools\verify_evidence.py
+# V06-RUN-001 raw evidence verification (rev.2)
+# generatedAt: 2026-11-20T18:45:00+0800
+# cwd: D:\技术研发部\agent-team
+# host archive: C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar
+# host archive bytes=369424689 mtime=2026-10-20T19:15:50+0800
+# extract manifest: D:\技术研发部\agent-team\projects\workbench-v06\artifacts\V06-RUN-001-host-extracts\_extract-manifest.json
+# extract manifest count=241 readAt=2026-11-20T18:24:36+0800 archiveBytes=369424689
+# rev2 supplement manifest: D:\技术研发部\agent-team\projects\workbench-v06\artifacts\V06-RUN-001-host-extracts-rev2\_extract-manifest.json count=15 readAt=2026-11-20T18:41:27+0800
+
+=== subagent lifecycle emitter
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js lines 21-38
+--- sha256=82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043 bytes=5144
+   21| export function createLifecycleEmitter(ctx, carrier) {
+   22|     return (name, info, parent) => {
+   23|         const dispatchArgs = parent === undefined
+   24|             ? [name, info]
+   25|             : [carrier(parent), name, info];
+   26|         for (const callback of ctx.events.dispatch('emit', dispatchArgs)) {
+   27|             try {
+   28|                 const returned = callback(info);
+   29|                 void Promise.resolve(returned).catch((error) => {
+   30|                     ctx.logger.warn(`subagent: ${name} listener rejected: ${renderThrown(error)}`);
+   31|                 });
+   32|             }
+   33|             catch (error) {
+   34|                 ctx.logger.warn(`subagent: ${name} listener threw: ${renderThrown(error)}`);
+   35|             }
+   36|         }
+   37|     };
+   38| }
+
+=== subagent run identity + start/end payload
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js lines 44-62
+--- sha256=82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043 bytes=5144
+   44|  * @param parent - the exact live direct parent keying scoped dispatch.
+   45|  * @returns the observer whose edges this epoch publishes.
+   46|  */
+   47| export function createActivationObserver(emit, provider, childId, parent) {
+   48|     const identity = { runId: SubagentRunId(randomUUID()), provider, id: childId, local: false };
+   49|     return {
+   50|         start: (child) => {
+   51|             identity.local = child !== undefined;
+   52|             emit('subagent/start', identity, parent);
+   53|         },
+   54|         settle: ({ stopReason, output }) => {
+   55|             emit('subagent/end', {
+   56|                 ...identity,
+   57|                 stopReason,
+   58|                 ...output.length === 0 ? {} : { lastAssistantMessage: output },
+   59|             }, parent);
+   60|         },
+   61|     };
+   62| }
+
+=== subagent service prompt() returns messageId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js lines 290-336
+--- sha256=e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5 bytes=27298
+  290|          * @returns the accepted message's inbox identity.
+  291|          * @throws {RemoteError} `gateway/bad-request`, `subagent/attachment-invalid`,
+  292|          *   `subagent/invalid-time-zone`, `subagent/parent-unavailable`,
+  293|          *   `subagent/not-resumable`, `subagent/unauthorized`,
+  294|          *   `subagent/delivery-unavailable`, `gateway/cancelled`, or `gateway/internal`.
+  295|          */
+  296|         async prompt(request, signal) {
+  297|             const { parentSessionId, childSessionId, clientTimeZone, delivery } = request;
+  298|             validateControlRequest('subagent.prompt', request);
+  299|             const canonicalTimeZone = clientTimeZone === undefined
+  300|                 ? undefined
+  301|                 : canonicalClientTimeZone(clientTimeZone);
+  302|             if (clientTimeZone !== undefined && canonicalTimeZone === undefined) {
+  303|                 throw new RemoteError('subagent/invalid-time-zone', 'clientTimeZone must be UTC or a valid IANA Area/Location name', { value: clientTimeZone });
+  304|             }
+  305|             const parent = this.ctx.get('agents')?.get(parentSessionId);
+  306|             if (parent === undefined) {
+  307|                 throw new RemoteError('subagent/parent-unavailable', `parent session "${parentSessionId}" is not live`, { parentSessionId });
+  308|             }
+  309|             const principal = principalOf(this.ctx.invocation);
+  310|             const source = {
+  311|                 kind: 'user',
+  312|                 rpcId: request.requestId,
+  313|                 ...(canonicalTimeZone === undefined ? {} : { clientTimeZone: canonicalTimeZone }),
+  314|                 ...(principal === undefined ? {} : { principal }),
+  315|             };
+  316|             try {
+  317|                 // Admission precedes delivery: image parts become durable references
+  318|                 // here, so the child inbox only ever accepts Host-persisted attachments.
+  319|                 let content;
+  320|                 if (request.content.every((part) => part.type === 'text')) {
+  321|                     content = request.content.map(part => ({ type: 'text', text: part.text }));
+  322|                 }
+  323|                 else {
+  324|                     const attachments = this.ctx.get('attachments');
+  325|                     if (attachments === undefined)
+  326|                         throw new Error('subagent image prompt requires an attachment store');
+  327|                     content = await attachments.admitPromptContent(request.content);
+  328|                 }
+  329|                 return {
+  330|                     messageId: await this[deliverSubagentPrompt](parent, childSessionId, content, source, signal, delivery),
+  331|                 };
+  332|             }
+  333|             catch (error) {
+  334|                 return rejectPrompt(error, childSessionId, signal);
+  335|             }
+  336|         }
+
+=== subagent generation events contract
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/typert.host.js lines 1046-1131
+--- sha256=58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45 bytes=83439
+ 1046|     "events": [
+ 1047|       {
+ 1048|         "description": "A published child settled. Scope-filtered dispatch uses the same delegating parent carrier as `subagent/start`, so the lifecycle pair reaches the same scoped audience.",
+ 1049|         "summary": "A published child settled.",
+ 1050|         "tags": [
+ 1051|           {
+ 1052|             "name": "param",
+ 1053|             "argument": "info",
+ 1054|             "comment": "- the run identity and terminal outcome.",
+ 1055|             "text": "@param info - the run identity and terminal outcome.\n     *"
+ 1056|           },
+ 1057|           {
+ 1058|             "name": "mode",
+ 1059|             "comment": "emit",
+ 1060|             "text": "@mode emit"
+ 1061|           }
+ 1062|         ],
+ 1063|         "jsDoc": "/**\n * A published child settled. Scope-filtered dispatch uses the same delegating\n * parent carrier as `subagent/start`, so the lifecycle pair reaches the\n * same scoped audience.\n * @param info - the run identity and terminal outcome.\n * @mode emit\n */",
+ 1064|         "name": "subagent/end",
+ 1065|         "mode": "emit",
+ 1066|         "signature": "'subagent/end'(this: Scoped<SubagentRuntime>, info: SubagentRunEndInfo): void"
+ 1067|       },
+ 1068|       {
+ 1069|         "description": "A provider became resolvable in the registry.",
+ 1070|         "summary": "A provider became resolvable in the registry.",
+ 1071|         "tags": [
+ 1072|           {
+ 1073|             "name": "param",
+ 1074|             "argument": "provider",
+ 1075|             "comment": "- the registered provider.",
+ 1076|             "text": "@param provider - the registered provider.\n     *"
+ 1077|           },
+ 1078|           {
+ 1079|             "name": "mode",
+ 1080|             "comment": "emit",
+ 1081|             "text": "@mode emit"
+ 1082|           }
+ 1083|         ],
+ 1084|         "jsDoc": "/**\n * A provider became resolvable in the registry.\n * @param provider - the registered provider.\n * @mode emit\n */",
+ 1085|         "name": "subagent/provider-added",
+ 1086|         "mode": "emit",
+ 1087|         "signature": "'subagent/provider-added'(provider: SubagentProvider): void"
+ 1088|       },
+ 1089|       {
+ 1090|         "description": "A provider left the registry. Accepted runs remain holder-owned.",
+ 1091|         "summary": "A provider left the registry.",
+ 1092|         "tags": [
+ 1093|           {
+ 1094|             "name": "param",
+ 1095|             "argument": "name",
+ 1096|             "comment": "- the provider name that no longer resolves.",
+ 1097|             "text": "@param name - the provider name that no longer resolves.\n     *"
+ 1098|           },
+ 1099|           {
+ 1100|             "name": "mode",
+ 1101|             "comment": "emit",
+ 1102|             "text": "@mode emit"
+ 1103|           }
+ 1104|         ],
+ 1105|         "jsDoc": "/**\n * A provider left the registry. Accepted runs remain holder-owned.\n * @param name - the provider name that no longer resolves.\n * @mode emit\n */",
+ 1106|         "name": "subagent/provider-removed",
+ 1107|         "mode": "emit",
+ 1108|         "signature": "'subagent/provider-removed'(name: string): void"
+ 1109|       },
+ 1110|       {
+ 1111|         "description": "A provider established a published child. For in-process providers, `ctx.agents.get(info.id)` resolves during this notification. Scope-filtered dispatch keys the carrier by the delegating parent, so a parent-scoped listener observes only its own delegations. Paired with `subagent/end`.",
+ 1112|         "summary": "A provider established a published child.",
+ 1113|         "tags": [
+ 1114|           {
+ 1115|             "name": "param",
+ 1116|             "argument": "info",
+ 1117|             "comment": "- the provider and published child identity.",
+ 1118|             "text": "@param info - the provider and published child identity.\n     *"
+ 1119|           },
+ 1120|           {
+ 1121|             "name": "mode",
+ 1122|             "comment": "emit",
+ 1123|             "text": "@mode emit"
+ 1124|           }
+ 1125|         ],
+ 1126|         "jsDoc": "/**\n * A provider established a published child. For in-process providers,\n * `ctx.agents.get(info.id)` resolves during this notification.\n * Scope-filtered dispatch keys the carrier by the delegating parent, so a\n * parent-scoped listener observes only its own delegations. Paired with\n * `subagent/end`.\n * @param info - the provider and published child identity.\n * @mode emit\n */",
+ 1127|         "name": "subagent/start",
+ 1128|         "mode": "emit",
+ 1129|         "signature": "'subagent/start'(this: Scoped<SubagentRuntime>, info: SubagentRunInfo): void"
+ 1130|       }
+ 1131|     ],
+
+=== activation observer wiring (per-materialize runId)
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1834-1866
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 1834| 		const observer = this.host.observeActivation(provider, childId, parent);
+ 1835| 		const activation = {
+ 1836| 			pool,
+ 1837| 			releaseSlot,
+ 1838| 			childId,
+ 1839| 			...resource,
+ 1840| 			parent,
+ 1841| 			delivery: inputs.delivery ?? "parent",
+ 1842| 			result: Promise.withResolvers(),
+ 1843| 			closing: void 0,
+ 1844| 			ancestry: new WeakSet(resource.kind === "external" ? parentLineage : [resource.handle.agent, ...parentLineage]),
+ 1845| 			ownedChildren: /* @__PURE__ */ new Set(),
+ 1846| 			observer,
+ 1847| 			announced: false
+ 1848| 		};
+ 1849| 		activation.result.promise.catch(() => void 0);
+ 1850| 		this.resident.set(childId, activation);
+ 1851| 		try {
+ 1852| 			this.assertAdmitting(parent);
+ 1853| 			inputs.signal.throwIfAborted();
+ 1854| 			if (this.ctx.agents.get(parent.id) !== parent) throw new SubagentError("subagent parent is no longer live", "UNAUTHORIZED");
+ 1855| 			this.acquireOwnership(parent, childId);
+ 1856| 			const wakeSettlement = () => {
+ 1857| 				this.wake(activation);
+ 1858| 			};
+ 1859| 			if (activation.kind === "local") {
+ 1860| 				observeLocalFailure(activation, wakeSettlement);
+ 1861| 				activation.handle.agent.ctx.on("agent/inbox/inserted", wakeSettlement);
+ 1862| 				activation.handle.agent.ctx.on("agent/inbox/claimed", wakeSettlement);
+ 1863| 				activation.handle.agent.ctx.on("agent/inbox/discarded", wakeSettlement);
+ 1864| 			}
+ 1865| 			observer.start(activationAgent(activation));
+ 1866| 		} catch (error) {
+
+=== activation settle -> subagent/end
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 2034-2045
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 2034| 		this.resident.delete(childId);
+ 2035| 		activation.releaseSlot();
+ 2036| 		const terminal = failure === void 0 ? result : {
+ 2037| 			output: [],
+ 2038| 			stopReason: "error"
+ 2039| 		};
+ 2040| 		this.notifySettlement(activation, result);
+ 2041| 		this.releaseOwnership(childId);
+ 2042| 		activation.observer.settle(terminal);
+ 2043| 		if (resultFailure === void 0) activation.result.resolve(result);
+ 2044| 		else activation.result.reject(resultFailure.error);
+ 2045| 		if (failure !== void 0) throw failure;
+
+=== natural settlement: watchLocalSettlement
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1920-1976
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 1920| 	/** Follow one Activation to natural settlement. */
+ 1921| 	watchLocalSettlement(activation) {
+ 1922| 		(async () => {
+ 1923| 			while (true) {
+ 1924| 				const idleObservation = activation.poke;
+ 1925| 				await activation.handle.agent.whenIdle();
+ 1926| 				if (activation.closing !== void 0) return;
+ 1927| 				const readiness = await this.locks.run(activation.childId, () => Promise.resolve(this.settlementState(activation, idleObservation)));
+ 1928| 				if (readiness === "closed") return;
+ 1929| 				if (readiness === "retry") continue;
+ 1930| 				if (readiness === "wait") {
+ 1931| 					await idleObservation.promise;
+ 1932| 					continue;
+ 1933| 				}
+ 1934| 				const finalSeq = activation.handle.agent.session.seq;
+ 1935| 				await this.flushFinalState(activation);
+ 1936| 				const attempt = await this.locks.run(activation.childId, () => {
+ 1937| 					const state = this.settlementState(activation, idleObservation);
+ 1938| 					if (state !== "ready") return Promise.resolve(state);
+ 1939| 					if (activation.handle.agent.session.seq !== finalSeq) return Promise.resolve("retry");
+ 1940| 					let done;
+ 1941| 					try {
+ 1942| 						activation.handle.agent.runMaintenance(() => {
+ 1943| 							done = this.close(activation, () => this.finishDisposal(activation, false));
+ 1944| 							return Promise.resolve();
+ 1945| 						});
+ 1946| 					} catch (_error) {
+ 1947| 						return Promise.resolve("retry");
+ 1948| 					}
+ 1949| 					return Promise.resolve({ done });
+ 1950| 				});
+ 1951| 				if (typeof attempt === "string") {
+ 1952| 					if (attempt === "closed") return;
+ 1953| 					continue;
+ 1954| 				}
+ 1955| 				try {
+ 1956| 					await attempt.done;
+ 1957| 				} catch (error) {
+ 1958| 					this.reportTeardownFailure(activation, error);
+ 1959| 				}
+ 1960| 				return;
+ 1961| 			}
+ 1962| 		})();
+ 1963| 	}
+ 1964| 	/** Report disposal failure once after the natural settlement observer finishes. */
+ 1965| 	reportTeardownFailure(activation, error) {
+ 1966| 		this.ctx.logger.warn(`subagent "${activation.childId}" activation teardown failed: ${failureMessage(error)}`);
+ 1967| 	}
+ 1968| 	/** Check pending input and owned children before closing admission. */
+ 1969| 	settlementState(activation, observation) {
+ 1970| 		if (activation.closing !== void 0) return "closed";
+ 1971| 		if (activation.poke !== observation) return "retry";
+ 1972| 		const inbox = activation.handle.agent.inbox;
+ 1973| 		if (activation.ownedChildren.size > 0) return "wait";
+ 1974| 		if (activation.failureAt === void 0 && (inbox.nextTurn.length > 0 || inbox.nextStep.length > 0)) return "wait";
+ 1975| 		return "ready";
+ 1976| 	}
+
+=== explicit dispose path
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1698-1705
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 1698| 	/**
+ 1699| 	* Stop and release one Activation through its memoized close transaction.
+ 1700| 	* @param activation - exact residency epoch to close.
+ 1701| 	* @returns the shared close transaction.
+ 1702| 	*/
+ 1703| 	dispose(activation) {
+ 1704| 		return this.close(activation, () => this.finishDisposal(activation, true));
+ 1705| 	}
+
+=== startLocal initial prompt source has no rpcId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 1458-1467
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 1458| 				const child = requireLocalActivation(activation).handle.agent;
+ 1459| 				const childHeader = child.session.header;
+ 1460| 				return await this.submitMaterialized(activation, spec.delivery !== "caller" && isAdjacentAgentSendMessageTool(this.ctx.get("tools")?.get("send_message", child)) ? withContinuableReturnGuidance(parent.id, request.prompt) : request.prompt, {
+ 1461| 					source: { kind: "user" },
+ 1462| 					signal: spec.signal,
+ 1463| 					delivery: "queue"
+ 1464| 				}, parent, () => {
+ 1465| 					establishCatalogChild(parent.session, childHeader, descriptor);
+ 1466| 				});
+ 1467| 			});
+
+=== submitAdmitted: source -> message -> id
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 2218-2233
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 2218| 	submitAdmitted(activation, content, options, parent) {
+ 2219| 		const message = options.source === void 0 ? createAgentMessage(parent, content) : createUserMessage({
+ 2220| 			content,
+ 2221| 			source: options.source
+ 2222| 		});
+ 2223| 		options.signal.throwIfAborted();
+ 2224| 		this.assertAdmitting(parent);
+ 2225| 		this.authorizeLineage(parent, activation.childId, activation.parent.id);
+ 2226| 		this.acquireOwnership(parent, activation.childId);
+ 2227| 		try {
+ 2228| 			this.deliver(activation, message, options.delivery);
+ 2229| 		} finally {
+ 2230| 			this.wake(activation);
+ 2231| 		}
+ 2232| 		return message.id;
+ 2233| 	}
+
+=== settlement notice to parent
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/index.js lines 2047-2062
+--- sha256=9a9572e70fffdb100deb63326167f32bbf63016ce49c0017495dabcb95b44168 bytes=141871
+ 2047| 	/** Deliver the captured execution result to the durable direct parent after cleanup. */
+ 2048| 	notifySettlement(activation, terminal) {
+ 2049| 		if (!activation.announced || activation.delivery === "caller") return;
+ 2050| 		try {
+ 2051| 			const parent = this.ctx.agents.get(activation.parent.id);
+ 2052| 			if (parent !== activation.parent) return;
+ 2053| 			const message = createSettlementMessage(activation.childId, terminal, activationAgent(activation) !== void 0);
+ 2054| 			if (this.closingTeardownFor(parent) !== void 0) {
+ 2055| 				parent.inject(message);
+ 2056| 				return;
+ 2057| 			}
+ 2058| 			this.sendWaking(parent, message, parent.status === "idle" ? "queue" : "steer");
+ 2059| 		} catch (error) {
+ 2060| 			this.ctx.logger.warn(`subagent "${activation.childId}" settlement notice was not delivered to its parent: ` + errorChain(error));
+ 2061| 		}
+ 2062| 	}
+
+=== activation settlement doc
+--- file: node_modules/@deepseek-ai/dsh-subagent/README.zh.md lines 117-121
+--- sha256=ed01b834e71e676e204f32dba8c4360981004c4c57c2c30035608fccf47ac3de bytes=21223
+  117| ### Activation 结算
+  118| 
+  119| 管理器预留子级身份与容量，创建本地 Agent 或外部执行，并接受初始任务。本地 Agent 活动、待处理输入及所拥有的后代均结束后，管理器在最终 Session flush 后重新验证活动状态并关闭准入。本地与外部 activation 都在句柄清理、容量归还及结算通知结束后交付结果。宿主等待会汇合仍在推进的后代及其清理，包括失败的执行；空闲停放子树继续驻留，但不延迟宿主完成。关闭准入并释放句柄可防止迟到工作进入已释放的 Agent。父级投递在结算后发送通知；调用方投递由等待中的工作流收集。Headless 宿主交替等待 `agent.whenIdle()` 与 `waitForChildren(agent)`，直至没有子级工作，且父级在检查子级期间保持空闲、Session 序号不变，让完成通知可驱动父级生成最终答案。
+  120| 
+  121| 本地 Agent 发生失败且后续没有成功提交 `turn/end` 时，会在所拥有的后代结束后以 `error` 结算。未认领的输入不会使该失败 activation 一直驻留。后续成功提交的轮次结束记录会取代实时失败，提供恢复后的结果。
+
+=== prompt source rpcId = requestId
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js lines 296-315
+--- sha256=e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5 bytes=27298
+  296|         async prompt(request, signal) {
+  297|             const { parentSessionId, childSessionId, clientTimeZone, delivery } = request;
+  298|             validateControlRequest('subagent.prompt', request);
+  299|             const canonicalTimeZone = clientTimeZone === undefined
+  300|                 ? undefined
+  301|                 : canonicalClientTimeZone(clientTimeZone);
+  302|             if (clientTimeZone !== undefined && canonicalTimeZone === undefined) {
+  303|                 throw new RemoteError('subagent/invalid-time-zone', 'clientTimeZone must be UTC or a valid IANA Area/Location name', { value: clientTimeZone });
+  304|             }
+  305|             const parent = this.ctx.get('agents')?.get(parentSessionId);
+  306|             if (parent === undefined) {
+  307|                 throw new RemoteError('subagent/parent-unavailable', `parent session "${parentSessionId}" is not live`, { parentSessionId });
+  308|             }
+  309|             const principal = principalOf(this.ctx.invocation);
+  310|             const source = {
+  311|                 kind: 'user',
+  312|                 rpcId: request.requestId,
+  313|                 ...(canonicalTimeZone === undefined ? {} : { clientTimeZone: canonicalTimeZone }),
+  314|                 ...(principal === undefined ? {} : { principal }),
+  315|             };
+
+=== listDescendants rows
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/list-children.js lines 99-158
+--- sha256=df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6 bytes=7274
+   99| export async function listDescendants(ctx, rootSessionId, signal) {
+  100|     const sessions = ctx.get('sessions');
+  101|     if (sessions === undefined) {
+  102|         throw new SubagentError('listing subagents requires the session store (load @deepseek-ai/dsh-session)', 'SUBAGENT_CONTROL_SESSION_STORE_UNAVAILABLE');
+  103|     }
+  104|     const readChildren = async (id) => {
+  105|         assertListingNotCancelled(signal);
+  106|         let children;
+  107|         try {
+  108|             children = await listChildren(ctx, id, signal);
+  109|         }
+  110|         catch (error) {
+  111|             assertListingNotCancelled(signal);
+  112|             throw error;
+  113|         }
+  114|         assertListingNotCancelled(signal);
+  115|         return children;
+  116|     };
+  117|     const stack = (await readChildren(rootSessionId))
+  118|         .map(entry => ({ entry, parentId: rootSessionId, depth: 1 }))
+  119|         .reverse();
+  120|     const visited = new Set([rootSessionId]);
+  121|     const result = [];
+  122|     for (let position = stack.pop(); position !== undefined; position = stack.pop()) {
+  123|         const { entry, parentId, depth } = position;
+  124|         if (visited.has(entry.id))
+  125|             continue;
+  126|         visited.add(entry.id);
+  127|         let children;
+  128|         try {
+  129|             children = entry.mode === 'external' ? [] : await readChildren(entry.id);
+  130|         }
+  131|         catch (error) {
+  132|             if (error instanceof SubagentError)
+  133|                 throw error;
+  134|             const code = error instanceof Error && 'code' in error ? error.code : undefined;
+  135|             result.push({
+  136|                 kind: 'diagnostic', id: entry.id, parentId, depth,
+  137|                 reason: code === 'SESSION_QUERY_CORRUPT_SESSION' || code === 'SESSION_QUERY_SOURCE_CONFLICT'
+  138|                     ? 'corrupt' : 'unavailable',
+  139|             });
+  140|             continue;
+  141|         }
+  142|         if (entry.mode === 'unknown') {
+  143|             result.push({ kind: 'diagnostic', id: entry.id, parentId, depth, reason: 'unsupported' });
+  144|         }
+  145|         else {
+  146|             const { createdAt: _createdAt, ...identity } = entry;
+  147|             result.push({
+  148|                 ...identity, kind: 'child', parentId, depth,
+  149|                 activity: sessions.get(entry.id) === undefined ? 'inactive' : 'running',
+  150|                 hasChildren: children.length > 0,
+  151|             });
+  152|         }
+  153|         // Catalog event order defines siblings; the stack visits the first one next.
+  154|         for (const child of [...children].reverse()) {
+  155|             stack.push({ entry: child, parentId: entry.id, depth: depth + 1 });
+  156|         }
+  157|     }
+  158|     return result;
+
+=== subagentTiming / identity projections
+--- file: node_modules/@deepseek-ai/dsh-subagent/lib/types/projection.js lines 38-88
+--- sha256=c981a83a3b957c8934b988d01e4cf878460dc887cccd0393d34bcd73aec0d289 bytes=6613
+   38| export const subagentTimingProjectionDefinition = {
+   39|     key: 'subagentTiming',
+   40|     stateSchema: timingStateSchema,
+   41|     init: () => ({ descriptorSeen: false, settledMs: 0 }),
+   42|     apply: (state, event) => {
+   43|         if (event.type === 'turn/start') {
+   44|             const { lastTurnCompleted: _closed, ...openState } = state;
+   45|             return state.descriptorSeen
+   46|                 ? { ...openState, active: { since: event.time, through: event.time } }
+   47|                 : { ...openState, pendingTurnStart: event.time };
+   48|         }
+   49|         if (event.type === 'subagent/descriptor') {
+   50|             const activeSince = state.active?.since ?? state.pendingTurnStart;
+   51|             return {
+   52|                 descriptorSeen: true,
+   53|                 settledMs: 0,
+   54|                 ...(activeSince === undefined
+   55|                     ? {}
+   56|                     : { active: { since: activeSince, through: event.time } }),
+   57|             };
+   58|         }
+   59|         if (event.type === 'turn/end') {
+   60|             if (!state.descriptorSeen) {
+   61|                 if (state.pendingTurnStart === undefined)
+   62|                     return state;
+   63|                 const { pendingTurnStart: _closed, ...next } = state;
+   64|                 return next;
+   65|             }
+   66|             if (state.active === undefined)
+   67|                 return state;
+   68|             const { active, ...rest } = state;
+   69|             return {
+   70|                 ...rest,
+   71|                 settledMs: state.settledMs + Math.max(0, event.time - active.since),
+   72|                 lastTurnCompleted: event.data.reason.kind === 'completed',
+   73|             };
+   74|         }
+   75|         if (state.active === undefined)
+   76|             return state;
+   77|         return { ...state, active: { ...state.active, through: event.time } };
+   78|     },
+   79|     wire: {
+   80|         viewSchema: projectionSchema,
+   81|         view: state => ({
+   82|             settledMs: state.settledMs,
+   83|             ...(state.active === undefined ? {} : { active: state.active }),
+   84|             ...(state.lastTurnCompleted === undefined ? {} : { lastTurnCompleted: state.lastTurnCompleted }),
+   85|         }),
+   86|     },
+   87|     stateVersion: 3,
+   88| };
+
+=== scope carrier admission rule
+--- file: node_modules/@deepseek-ai/dsh-scope/lib/index.js lines 315-338
+--- sha256=2829df71d76e08941457d4dd173eac60783e55354921137c8b75e8b5c0d2ecca bytes=12151
+  315| /**
+  316| * Build an opaque receiver that preserves the base filter, admits untagged
+  317| * listeners globally, and admits tagged listeners for a matching key or any
+  318| * of its ancestors ({@link bindScopeParent}): a listener owned by an enclosing
+  319| * scope receives every descendant scope's events, which is what lets one
+  320| * standing composition observe each of the agents composed under it. A tag
+  321| * BELOW the dispatch key stays excluded — events flow up the chain, never
+  322| * down.
+  323| * @param base - subject or service whose existing Cordis filter is preserved.
+  324| * @param key - routed scope identity, or `undefined` for an unscoped subject.
+  325| * @returns a carrier whose subject remains available only through event arguments.
+  326| */
+  327| function scopeTarget(base, key) {
+  328| 	const baseFilter = base[Context.filter];
+  329| 	const carrier = { [Context.filter](ctx) {
+  330| 		if (baseFilter !== void 0 && !baseFilter.call(base, ctx)) return false;
+  331| 		const tag = scopeOf(ctx);
+  332| 		if (tag === void 0) return true;
+  333| 		for (let cursor = key; cursor !== void 0; cursor = scopeParents.get(cursor)) if (cursor === tag) return true;
+  334| 		return false;
+  335| 	} };
+  336| 	carrierKeys.set(carrier, key);
+  337| 	return carrier;
+  338| }
+
+=== session/event dispatch + carrier
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 702-731
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+  702|     /**
+  703|      * Accept one frozen candidate at the next sequence number, enter it into the
+  704|      * log, and notify `session/event` observers with per-listener containment.
+  705|      * @param event - the candidate built at the current log length.
+  706|      * @param entry - the attachment read before the candidate was built.
+  707|      */
+  708|     commit(event, entry) {
+  709|         this.surfaceManager.validateNext(event);
+  710|         if (entry !== undefined)
+  711|             entry.appending = true;
+  712|         try {
+  713|             let callbacks;
+  714|             const callbackArgs = [this, event];
+  715|             if (entry !== undefined) {
+  716|                 callbacks = collectSessionCallbacks(entry.emitCtx, [entry.carrier, 'session/event', ...callbackArgs]);
+  717|             }
+  718|             this.log.push(event);
+  719|             this.eventsSnapshot = undefined;
+  720|             if (callbacks !== undefined && entry !== undefined) {
+  721|                 invokeContainedSessionObservers(entry.emitCtx, 'session/event', entry.id, callbackArgs, callbacks);
+  722|             }
+  723|         }
+  724|         finally {
+  725|             if (entry !== undefined) {
+  726|                 entry.appending = false;
+  727|                 if (entry.detachRequested && !entry.announcing)
+  728|                     entry.detach();
+  729|             }
+  730|         }
+  731|     }
+
+=== session enter() carrier
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 1012-1025
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+ 1012|     enter(session) {
+ 1013|         const id = session.id;
+ 1014|         const carrier = scopeTarget(session, scopeOf(this.ctx));
+ 1015|         // This is the authoritative collision boundary after arbitrary unpublished
+ 1016|         // preparation. Only one exact same-id transaction can publish.
+ 1017|         if (this.store.has(id))
+ 1018|             throw new Error(`session "${id}" already exists`);
+ 1019|         if (attachments.has(session))
+ 1020|             throw new Error(`session "${id}" is already attached to a store`);
+ 1021|         const entry = {
+ 1022|             id,
+ 1023|             session,
+ 1024|             carrier,
+ 1025|             emitCtx: this.ctx,
+
+=== session snapshotEvents deprecated
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/index.js lines 561-600
+--- sha256=59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2 bytes=61624
+  561|     }
+  562|     /**
+  563|      * Materialize an immutable snapshot of a half-open event sequence range.
+  564|      * A full current snapshot is reused until the next append; every previously
+  565|      * returned snapshot remains stable after later appends.
+  566|      * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
+  567|      * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
+  568|      * @param fromSeq - non-negative inclusive sequence number; defaults to the log start.
+  569|      * @param toSeqExclusive - non-negative exclusive sequence number; defaults to the current end.
+  570|      * @returns a frozen array of the selected deeply frozen events.
+  571|      */
+  572|     snapshotEvents(fromSeq = SessionLogOffset(0), toSeqExclusive = this.seq) {
+  573|         if (fromSeq === 0 && toSeqExclusive === this.log.length) {
+  574|             this.eventsSnapshot ??= Object.freeze([...this.log]);
+  575|             return this.eventsSnapshot;
+  576|         }
+  577|         return Object.freeze(this.log.slice(fromSeq, toSeqExclusive));
+  578|     }
+  579|     /**
+  580|      * Return this Session's events after its fork-inherited prefix.
+  581|      * @deprecated Existing logic may remain unmigrated for now, but new calls are prohibited.
+  582|      * See the [Agent Note](../../../../.agents/notes/implemented/architecture/2026-09-09-deprecate-synchronous-session-event-reads.md).
+  583|      * @returns a fresh array containing child-owned events in log order.
+  584|      */
+  585|     ownEvents() {
+  586|         // oxlint-disable-next-line typescript/no-deprecated -- Deprecated reader delegates to the deprecated range read.
+  587|         return this.snapshotEvents(this.inheritedEventCount);
+  588|     }
+  589|     /**
+  590|      * Whether one existing event position is outside the fork-inherited prefix.
+  591|      * @param seq - event position in this Session.
+  592|      * @returns true when the event belongs to this Session rather than its parent.
+  593|      */
+  594|     isOwnSeq(seq) {
+  595|         return seq >= this.inheritedEventCount && seq < this.seq;
+  596|     }
+  597|     /** The next event's sequence number — always the log length (the `seq = log.length` contiguity contract). */
+  598|     get seq() {
+  599|         return SessionLogOffset(this.log.length);
+  600|     }
+
+=== known session event vocabulary
+--- file: node_modules/@deepseek-ai/dsh-session/lib/types/known-event-types.js lines 21-84
+--- sha256=f2adf39f26ecf7cc84bceaef1dcf8210395a13aa02e16828df1038a27a404edd bytes=2923
+   21| export const KNOWN_SESSION_EVENT_TYPES = new Set([
+   22|     'agent-preset/selected',
+   23|     'agent/inbox/spliced',
+   24|     'approval/asked',
+   25|     'approval/decided',
+   26|     'approval/policy',
+   27|     'assistant/attempt',
+   28|     'assistant/message',
+   29|     'command/done',
+   30|     'command/run',
+   31|     'compaction/end',
+   32|     'compaction/prune',
+   33|     'compaction/start',
+   34|     'compaction/summary',
+   35|     'deliverables/presented',
+   36|     'developer/message',
+   37|     'feedback/message-delete',
+   38|     'feedback/message-put',
+   39|     'feedback/record',
+   40|     'goal/change',
+   41|     'hook/invoked',
+   42|     'hook/result',
+   43|     'image/offload',
+   44|     'job/registered',
+   45|     'job/settled',
+   46|     'llm/retry',
+   47|     'llm/retry-started',
+   48|     'model/selection',
+   49|     'permission/preset',
+   50|     'plan/mode',
+   51|     'request/context',
+   52|     'request/header',
+   53|     'sandbox/mode',
+   54|     'schedule/change',
+   55|     'session-log-deepseek/delivery-accepted',
+   56|     'session/end-seed',
+   57|     'session/title',
+   58|     'session/title-llm-request',
+   59|     'step/end',
+   60|     'step/start',
+   61|     'subagent/catalog',
+   62|     'subagent/descriptor',
+   63|     'subagent/model-selection-policy',
+   64|     'system/message',
+   65|     'team/member',
+   66|     'team/message/delivered',
+   67|     'team/message/queued',
+   68|     'team/task',
+   69|     'todo/write',
+   70|     'tool-workflow/agent-end',
+   71|     'tool-workflow/agent-start',
+   72|     'tool-workflow/run-end',
+   73|     'tool-workflow/run-start',
+   74|     'tool/call',
+   75|     'tool/ptc-dispatch',
+   76|     'tool/ptc-dispatch-start',
+   77|     'tool/result',
+   78|     'turn/end',
+   79|     'turn/start',
+   80|     'user/message',
+   81|     'web/deepseek-search-llm-request',
+   82|     'working-directory/change',
+   83|     'workspace/changes',
+   84| ]);
+
+=== agent event payload injects agent
+--- file: node_modules/@deepseek-ai/dsh-agent/lib/types/dispatch.js lines 31-60
+--- sha256=f29567a8eb2f04aaf34523e597d52e46f0fb5bed273db4bf7fa25bc38e2877da bytes=4736
+   31| export function agentEvents(ctx, agent, carrier = agentCarrier(agent)) {
+   32|     // The ordinary dispatch methods forward through Cordis' variadic mixins. The
+   33|     // fused (carrier, name, payload, ...rest) tuple is provably a valid argument
+   34|     // list for the matching thisArg overload, but TypeScript cannot relate the
+   35|     // generic Tail<K> spread back to that overload's conditional parameter
+   36|     // tuple — hence one contained, shape-preserving cast per method.
+   37|     const fused = (payload) => 
+   38|     // The dispatcher owns the subject injection; callers pass PayloadRest, so
+   39|     // the fused record is exactly the declared payload. The spread comes
+   40|     // first, so a structurally acceptable payload that happens to carry an
+   41|     // `agent` field can never override the injected subject.
+   42|     ({ ...payload, agent });
+   43|     return {
+   44|         emit(name, payload) {
+   45|             // Cordis emit invokes callbacks through Array.map: one synchronous throw
+   46|             // starves later listeners, and returned promises are discarded. Agent
+   47|             // notifications are non-vetoing, so resolve the same filtered callback
+   48|             // set ourselves and contain both failure modes independently.
+   49|             const args = [carrier, name, fused(payload)];
+   50|             const callbacks = ctx.events.dispatch('emit', args);
+   51|             for (const callback of callbacks) {
+   52|                 try {
+   53|                     const returned = callback(...args);
+   54|                     void Promise.resolve(returned).catch((error) => {
+   55|                         ctx.logger.warn(`agent event "${name}" listener rejected: ${String(error)}`);
+   56|                     });
+   57|                 }
+   58|                 catch (error) {
+   59|                     ctx.logger.warn(`agent event "${name}" listener threw: ${String(error)}`);
+   60|                 }
+
+=== inbox claimed carries turn
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 97-111
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+   97| 	/**
+   98| 	* Remove and return the complete batch proposed for one step.
+   99| 	* @param target - whether this boundary also consumes one queued turn.
+  100| 	* @param turn - turn that will own the claimed batch.
+  101| 	* @returns next-step input followed by the queued turn, when requested.
+  102| 	*/
+  103| 	claim(target, turn) {
+  104| 		const claimed = this.mutate("next-step", 0, this.nextStep.length, [], false);
+  105| 		if (target === "next-turn") claimed.push(...this.mutate("next-turn", 0, 1, [], false));
+  106| 		for (const message of claimed) this.dispatch.emit("agent/inbox/claimed", {
+  107| 			message,
+  108| 			turn
+  109| 		});
+  110| 		return claimed;
+  111| 	}
+
+=== inbox discarded notification
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 197-207
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+  197| 			target,
+  198| 			start: actualStart,
+  199| 			...actualDeleteCount === 0 ? {} : { removedCount: actualDeleteCount },
+  200| 			inserted,
+  201| 			...outcome === void 0 ? {} : { outcome }
+  202| 		};
+  203| 		const removed = inbox.slice(actualStart, actualStart + actualDeleteCount);
+  204| 		const event = this.session.append("agent/inbox/spliced", splice);
+  205| 		if (discardRemoved) for (const message of removed) this.dispatch.emit("agent/inbox/discarded", { message });
+  206| 		for (const message of event.data.inserted) this.dispatch.emit("agent/inbox/inserted", { message });
+  207| 		return removed;
+
+=== agent status only idle/running
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 790-799
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+  790| 	get status() {
+  791| 		return this.phase.kind === "idle" || this.phase.kind === "maintenance" ? "idle" : "running";
+  792| 	}
+  793| 	/** Commit a phase and publish its externally visible status transition. */
+  794| 	setPhase(next) {
+  795| 		const previousStatus = this.status;
+  796| 		this.phase = next;
+  797| 		const status = this.status;
+  798| 		if (status !== previousStatus) this.dispatch.emit("agent/status", { status });
+  799| 	}
+
+=== agent/error payload
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 876-885
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+  876| 	/** Report one failure at its live boundary, then preserve it for driver containment. */
+  877| 	throwError(error) {
+  878| 		const turn = this.phase.kind === "running" ? this.phase.turn : this.phase.lastTurn;
+  879| 		const step = this.phase.kind === "running" ? this.phase.step : 0;
+  880| 		this.dispatch.emit("agent/error", {
+  881| 			turn,
+  882| 			step,
+  883| 			error
+  884| 		});
+  885| 		throw error;
+
+=== turn/start + turn/end append
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 937-948
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+  937| 	/** Open one turn before claiming its first proposed step. */
+  938| 	async turn() {
+  939| 		if (this.phase.kind !== "running") this.throwError(/* @__PURE__ */ new Error(`agent "${this.id}": turn without driver reservation`));
+  940| 		const phase = this.phase;
+  941| 		const { signal } = phase.abort;
+  942| 		signal.throwIfAborted();
+  943| 		const turn = phase.turn + 1;
+  944| 		try {
+  945| 			this.session.append("turn/start", { turn });
+  946| 		} catch (error) {
+  947| 			this.throwError(error);
+  948| 		}
+
+=== turn/end reason
+--- file: node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js lines 1027-1036
+--- sha256=cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033 bytes=74599
+ 1027| 		} finally {
+ 1028| 			try {
+ 1029| 				this.session.append("turn/end", {
+ 1030| 					turn,
+ 1031| 					reason: turnEnds
+ 1032| 				});
+ 1033| 			} catch (error) {
+ 1034| 				this.throwError(error);
+ 1035| 			}
+ 1036| 		}
+
+=== host subscribes session/event
+--- file: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js lines 1717-1725
+--- sha256=88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31 bytes=148875
+ 1717| 		};
+ 1718| 		this.closeFollowers.add(close);
+ 1719| 		const disposeEvent = this.ctx.on("session/event", (session, event) => {
+ 1720| 			if (session.id !== target) return;
+ 1721| 			buffered.pushBack({
+ 1722| 				type: "event",
+ 1723| 				event
+ 1724| 			});
+ 1725| 			notify();
+
+=== host subscribes agent events
+--- file: node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js lines 3358-3370
+--- sha256=88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31 bytes=148875
+ 3358| 				if (ctx.sessions.get(agent.id) === agent.session) ctx.emit("api-session/added", this.listState.summaryFor(agent.session));
+ 3359| 			};
+ 3360| 			ctx.on("agent/created", publishAgentAvailability);
+ 3361| 			ctx.on("agent/disposed", publishAgentAvailability);
+ 3362| 			ctx.on("agent/status", ({ agent, status }) => {
+ 3363| 				ctx.emit("api-session/status", agent.id, status === "running");
+ 3364| 			});
+ 3365| 			ctx.on("agent/error", ({ agent, error }) => {
+ 3366| 				ctx.emit("api-session/error", agent.id, errorChain(error));
+ 3367| 			});
+ 3368| 			ctx.on("session/event", (session, event) => {
+ 3369| 				if (event.type === "request/header") {
+ 3370| 					const agent = ctx.agents.get(session.id);
+
+=== slash-command lifecycle append
+--- file: node_modules/@deepseek-ai/dsh-commands/lib/index.js lines 300-345
+--- sha256=88909a0915e4e3b2148c72a912987c3e29ba025b5dea589a0f4543040dc34750 bytes=20129
+  300| 		* Parse and execute a known command without sending it to the model.
+  301| 		*
+  302| 		* A resolved command's lifecycle is logged: `command/run` is appended
+  303| 		* before the handler is invoked and `command/done` after settlement (a
+  304| 		* thrown or aborted handler settles as `kind: 'error'`). Both are direct
+  305| 		* log-only appends — no turn wraps them, and persistence drains them at
+  306| 		* ordinary checkpoints. Admission misses (syntax or unknown name) log
+  307| 		* nothing — they never entered a handler. A `command/run` append failure
+  308| 		* fails the execution loud; a `command/done` append failure on the
+  309| 		* handler-failure path is contained so the handler's own error stays the
+  310| 		* reported failure.
+  311| 		*
+  312| 		* Attachment admission is enforced here, not in the composer: attachments sent to a
+  313| 		* command that does not declare `input.attachments`, an absent attachment store,
+  314| 		* and an exceeded image limit each settle as an error result before
+  315| 		* the handler runs. Validation rejection starts no attachment writes;
+  316| 		* a storage failure can leave only unreachable content-addressed objects
+  317| 		* for deferred collection.
+  318| 		*
+  319| 		* @param agent - exact receiving agent.
+  320| 		* @param line - complete slash-command line.
+  321| 		* @param submittedAttachments - encoded images and staged file receipts accompanying the line,
+  322| 		*   in submission order; empty for a plain invocation.
+  323| 		* @param signal - cancellation signal owned by the UI request.
+  324| 		* @returns the settled execution (result + lifecycle pairing id), or
+  325| 		*   `undefined` when syntax or name does not resolve.
+  326| 		*/
+  327| 		async execute(agent, line, submittedAttachments, signal) {
+  328| 			const parsed = parseCommand(line);
+  329| 			if (parsed === void 0) return void 0;
+  330| 			const command = this.view(agent).get(parsed.name);
+  331| 			if (command === void 0) return void 0;
+  332| 			if (signal.aborted) throw abortError(signal);
+  333| 			const commandId = this.mintCommandId();
+  334| 			this.appendLifecycle(agent.session, "command/run", {
+  335| 				commandId,
+  336| 				name: parsed.name,
+  337| 				...command.definition.recordInput === false ? {} : { args: parsed.rawInput },
+  338| 				source: { kind: "user" }
+  339| 			});
+  340| 			const settle = (result) => {
+  341| 				this.appendLifecycle(agent.session, "command/done", {
+  342| 					commandId,
+  343| 					kind: result.kind,
+  344| 					...result.text === void 0 ? {} : { text: result.text },
+  345| 					...result.kind === "success" && result.sourceEventSeq !== void 0 ? { sourceEventSeq: result.sourceEventSeq } : {}
+
+=== persistence open(read) + handle.read
+--- file: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js lines 2482-2518
+--- sha256=1dbb206464734a4d91b0bb22f4565439f701c07e7750d97cc1da3dfd60a0cc0a bytes=148459
+ 2482| 	* Open an existing stored session for `read` or single-writer `write`.
+ 2483| 	* @param id - the stored session to open.
+ 2484| 	* @param access - `read` (no ownership) or `write` (atomic in-process claim).
+ 2485| 	* @param options - optional cancellation.
+ 2486| 	* @returns the open handle.
+ 2487| 	*/
+ 2488| 	async open(id, access, options) {
+ 2489| 		options?.signal?.throwIfAborted();
+ 2490| 		await this.ensureRootEncoding();
+ 2491| 		options?.signal?.throwIfAborted();
+ 2492| 		const pending = this.tracker.pendingOf(id);
+ 2493| 		if (access === "read") {
+ 2494| 			if (pending !== void 0) return this.tracker.adopt(new JsonlSessionHandle(this, id, pending.header, "read", {
+ 2495| 				cursor: 0,
+ 2496| 				materialized: false,
+ 2497| 				inheritedEventCount: pending.inheritedEventCount
+ 2498| 			}));
+ 2499| 			let stored;
+ 2500| 			try {
+ 2501| 				stored = await this.requireStoredLog(id, options?.signal);
+ 2502| 			} catch (error) {
+ 2503| 				if (!(error instanceof JsonlGenerationSourceChangedError)) throw error;
+ 2504| 				stored = await this.requireStoredLog(id, options?.signal);
+ 2505| 			}
+ 2506| 			let state;
+ 2507| 			if (stored.status === "prepared") state = {
+ 2508| 				cursor: 0,
+ 2509| 				materialized: true,
+ 2510| 				inheritedEventCount: stored.inheritedEventCount,
+ 2511| 				primed: stored
+ 2512| 			};
+ 2513| 			else state = {
+ 2514| 				cursor: 0,
+ 2515| 				materialized: true,
+ 2516| 				inheritedEventCount: stored.inheritedEventCount
+ 2517| 			};
+ 2518| 			return this.tracker.adopt(new JsonlSessionHandle(this, id, stored.meta, "read", state));
+
+=== persistence handle read contract
+--- file: node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js lines 56-93
+--- sha256=1dbb206464734a4d91b0bb22f4565439f701c07e7750d97cc1da3dfd60a0cc0a bytes=148459
+   56| 	/**
+   57| 	* Read a slice of the valid contiguous logical log; see the seam contract.
+   58| 	* @param offset - first logical seq to include (default 0).
+   59| 	* @param length - maximum events returned (default: the rest).
+   60| 	* @param options - optional cancellation.
+   61| 	* @returns a slice carrying the aliasing state established by its producer.
+   62| 	*/
+   63| 	async read(offset = 0, length = Number.MAX_SAFE_INTEGER, options) {
+   64| 		this.assertOpen("read");
+   65| 		if (!Number.isSafeInteger(offset) || offset < 0) throw new TypeError(`read offset must be a non-negative safe integer, got ${String(offset)}`);
+   66| 		if (!Number.isSafeInteger(length) || length < 0) throw new TypeError(`read length must be a non-negative safe integer, got ${String(length)}`);
+   67| 		options?.signal?.throwIfAborted();
+   68| 		let result;
+   69| 		const primed = this.state.primed;
+   70| 		if (primed !== void 0) if (this.access === "write") result = this.readPrimed(primed, offset, length);
+   71| 		else {
+   72| 			const currentPath = await this.storage.resolveCurrentLog(this.id, options?.signal);
+   73| 			if (currentPath === void 0) result = this.readPrimed(primed, offset, length);
+   74| 			else {
+   75| 				this.state.primed = void 0;
+   76| 				result = await this.readCurrent(currentPath, offset, length, options?.signal);
+   77| 			}
+   78| 		}
+   79| 		else if (this.access === "write" && !this.state.materialized) result = {
+   80| 			eventState: "detached",
+   81| 			events: []
+   82| 		};
+   83| 		else {
+   84| 			const currentPath = await this.storage.resolveCurrentLog(this.id, options?.signal);
+   85| 			if (currentPath !== void 0) result = await this.readCurrent(currentPath, offset, length, options?.signal);
+   86| 			else if (this.storage.hasPendingSession(this.id)) result = {
+   87| 				eventState: "detached",
+   88| 				events: []
+   89| 			};
+   90| 			else throw new SessionPersistenceNotFoundError(this.id);
+   91| 		}
+   92| 		return result;
+   93| 	}
+
+=== turnOutline projection
+--- file: node_modules/@deepseek-ai/dsh-session-turn-outline/lib/types/projection.js lines 75-134
+--- sha256=10b4ae74b22cf70b1f78a87fa2428f9d25983dc0e135439c310766b48ef4c2a3 bytes=6168
+   75| export const turnOutlineProjectionDefinition = {
+   76|     key: 'turnOutline',
+   77|     stateVersion: 2,
+   78|     stateSchema: turnOutlineStateSchema,
+   79|     init: () => EMPTY_OUTLINE,
+   80|     apply: (state, event) => {
+   81|         // Every uninteresting event returns the same reference (Object.is gates
+   82|         // the drive), and draft-only changes keep `turns` identity (the raw-view
+   83|         // identity gate then keeps the change feed quiet).
+   84|         switch (event.type) {
+   85|             case 'turn/start': {
+   86|                 const last = state.turns.at(-1);
+   87|                 // Order guard: a boundary that does not advance the turn number keeps
+   88|                 // the outline sorted, and a retried turn's previews land on the
+   89|                 // standing entry.
+   90|                 if (last !== undefined && event.data.turn <= last.turn)
+   91|                     return state;
+   92|                 return {
+   93|                     turns: [...state.turns, { turn: event.data.turn, seq: event.seq, prompt: '', response: '' }],
+   94|                     draft: '',
+   95|                 };
+   96|             }
+   97|             case 'user/message': {
+   98|                 // Only the newest turn can still be waiting for its opening human
+   99|                 // prompt; later human messages in the same turn (steering) keep the
+  100|                 // first preview.
+  101|                 if (event.data.source.kind !== 'user')
+  102|                     return state;
+  103|                 const last = state.turns.at(-1);
+  104|                 if (last === undefined || last.prompt !== '')
+  105|                     return state;
+  106|                 const prompt = preview(event.data.content, PROMPT_PREVIEW_LIMIT);
+  107|                 if (prompt === '')
+  108|                     return state;
+  109|                 return { turns: [...state.turns.slice(0, -1), { ...last, prompt }], draft: state.draft };
+  110|             }
+  111|             case 'assistant/message': {
+  112|                 // Newest text-bearing message wins; the buffer commits at turn/end.
+  113|                 const draft = preview(event.data.message.content, RESPONSE_PREVIEW_LIMIT);
+  114|                 if (draft === '' || draft === state.draft)
+  115|                     return state;
+  116|                 return { turns: state.turns, draft };
+  117|             }
+  118|             case 'turn/end': {
+  119|                 if (state.draft === '')
+  120|                     return state;
+  121|                 const last = state.turns.at(-1);
+  122|                 if (last === undefined || last.response === state.draft)
+  123|                     return { turns: state.turns, draft: '' };
+  124|                 return { turns: [...state.turns.slice(0, -1), { ...last, response: state.draft }], draft: '' };
+  125|             }
+  126|             default:
+  127|                 return state;
+  128|         }
+  129|     },
+  130|     wire: {
+  131|         viewSchema: turnOutlineEntriesSchema,
+  132|         view: state => state.turns,
+  133|     },
+  134| };
+
+=== host list_agents exposure
+--- file: node_modules/@deepseek-ai/dsh-tool-subagent-control/lib/types/list-agents.js lines 17-37
+--- sha256=0cfb5e0e36fdd48d8fbe9f720d15760eb025d42c6e538b07808a13e7e655677f bytes=6742
+   17| /** Report turn activity without exposing whether the child is loaded. */
+   18| function statusOf(agents, id) {
+   19|     return agents.get(id)?.status === 'running' ? 'running' : 'inactive';
+   20| }
+   21| /** Project one service row into the model-facing entry, or omit a one-shot child. */
+   22| function project(agents, entry, position) {
+   23|     const at = position === undefined ? {} : { parent: position.parentId, depth: position.depth };
+   24|     if ('kind' in entry && entry.kind === 'diagnostic') {
+   25|         return { kind: 'diagnostic', id: entry.id, reason: entry.reason, ...at };
+   26|     }
+   27|     // One-shot children cannot be continued by send_message, so the model
+   28|     // never selects them; discovery still traversed them for descendants.
+   29|     if (entry.mode !== 'continuable')
+   30|         return undefined;
+   31|     return {
+   32|         kind: 'child',
+   33|         id: entry.id,
+   34|         label: entry.label,
+   35|         status: statusOf(agents, entry.id),
+   36|         ...at,
+   37|     };
+
+=== third-party host-style subscriptions
+--- file: node_modules/@deepseek-ai/dsh-experimental-agent-team/lib/index.js lines 1464-1471
+--- sha256=b2d337d10c841773e4e69836475f5c21dce8cd87beb70d73413a7868e9403322 bytes=62436
+ 1464| 		this.roster = new TeamRoster(ctx, this.journal, this.lifecycle, this.config.maxMembers);
+ 1465| 		this.tasks = new TeamTaskBoard(this.journal, this.config.maxTasks);
+ 1466| 		ctx.on("agent/created", ({ agent }) => {
+ 1467| 			this.scheduleRecovery(agent);
+ 1468| 		});
+ 1469| 		ctx.on("agent/status", ({ agent }) => {
+ 1470| 			const membership = this.roster.tryMembership(agent);
+ 1471| 			if (membership !== void 0) this.activity.notify(membership.id);
+
+=== rev2: ModEvents declaration (turn events)
+--- file: rev2/node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js lines 6186-6204
+--- sha256=ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0 bytes=663240
+ 6186|     {
+ 6187|         name: 'ModEvents',
+ 6188|         declaration: 'export interface ModEvents {\n    \'session.start\': {\n        input: SessionStartInput;\n        result: SessionStartResult;\n    };\n    \'session.end\': {\n        input: SessionEndInput;\n        result: SessionEndResult;\n    };\n    \'prompt.submit\': {\n        input: PromptSubmitInput;\n        result: PromptSubmitResult;\n    };\n    \'turn.start\': {\n        input: TurnStartInput;\n        result: TurnStartResult;\n    };\n    \'turn.complete\': {\n        input: TurnCompleteInput;\n        result: TurnCompleteResult;\n    };\n    \'tool.call\': {\n        input: ToolCallInput;\n        result: ToolCallResult;\n    };\n    \'command.run\': {\n        input: CommandRunInput;\n        result: CommandRunResult;\n    };\n    \'ui.render\': {\n        input: UiRenderInput;\n        result: UiRenderResult;\n    };\n}',
+ 6189|     },
+ 6190|     {
+ 6191|         name: 'ModHook',
+ 6192|         declaration: 'export type ModHook<E, R> = ($: ModsApi, e: E, next: HookNext<E, R>) => R | Promise<R>;',
+ 6193|     },
+ 6194|     {
+ 6195|         name: 'ModOn',
+ 6196|         declaration: 'export interface ModOn {\n    <K extends keyof ModEvents>(event: K, hook: ModHook<ModEvents[K][\'input\'], ModEvents[K][\'result\']>): HookRegistration;\n    <K extends keyof ModEvents>(event: K, matcher: HookMatcher, hook: ModHook<ModEvents[K][\'input\'], ModEvents[K][\'result\']>): HookRegistration;\n    (event: string, hook: AnyHook): HookRegistration;\n    (event: string, matcher: HookMatcher, hook: AnyHook): HookRegistration;\n}',
+ 6197|     },
+ 6198|     {
+ 6199|         name: 'ModRegister',
+ 6200|         declaration: 'export type ModRegister = (on: ModOn, options: PluginOptions) => unknown;',
+ 6201|     },
+ 6202|     {
+ 6203|         name: 'ModsApi',
+ 6204|         declaration: 'export interface ModsApi {\n    readonly plugin: {\n        readonly name: string;\n        readonly root: string;\n    };\n    readonly ui: {\n        log(text: string, options?: UiLogOptions): void;\n        toast(text: string, options?: ToastOptions): void;\n        status(text: string | undefined): void;\n        invalidate(event: string): void;\n        open(pane: PaneOpenArgs): Promise<PaneOpenResult>;\n        close(pane: {\n            id: string;\n        }): Promise<void>;\n        panes(): Promise<never[]>;\n        ask(question: string, options?: readonly string[] | AskOptions): Promise<string>;\n        resolve(e: UiRenderInput): UiElements;\n    };\n    readonly command: {\n        register(command: CommandSpec): Promise<void>;\n        run(input: {\n            command: string;\n            args?: string;\n        }): Promise<CommandRunResult>;\n        list(): Promise<CommandInfo[]>;\n    };\n    readonly tool: {\n        register(tool: ToolSpec): Promise<void>;\n        call(input: {\n            tool: string;\n            [argument: string]: unknown;\n        }): Promise<ToolCallResult>;\n        list(): Promise<ToolInfo[]>;\n    };\n    readonly prompt: {\n        submit(input: PromptSubmitArgs): Promise<{\n            text: string;\n        }>;\n    };\n    readonly session: {\n        id(): Promise<string>;\n        cwd(): Promise<string>;\n        root(): Promise<string>;\n        model(): Promise<string>;\n        turns(): Promise<number>;\n        messages(): Promise<SessionMessage[]>;\n        us /* …truncated — full shape in source */',
+
+=== rev2: PromptSubmitInput.turnId?
+--- file: rev2/node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js lines 6506-6509
+--- sha256=ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0 bytes=663240
+ 6506|     {
+ 6507|         name: 'PromptSubmitInput',
+ 6508|         declaration: 'export interface PromptSubmitInput {\n    text: string;\n    context?: readonly string[];\n    turnId?: string;\n    wait: boolean;\n    origin: PromptOrigin;\n}',
+ 6509|     },
+
+=== rev2: TurnCompleteInput / TurnStartInput turnId
+--- file: rev2/node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js lines 8290-8317
+--- sha256=ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0 bytes=663240
+ 8290|     {
+ 8291|         name: 'TurnCompleteInput',
+ 8292|         declaration: 'export interface TurnCompleteInput {\n    turnId: string;\n    answer: string;\n    durationMs: number;\n    isAborted: boolean;\n    reason: \'answer\' | \'aborted\' | \'error\';\n    agentId?: string;\n    usage?: TurnUsage;\n}',
+ 8293|     },
+ 8294|     {
+ 8295|         name: 'TurnCompleteResult',
+ 8296|         declaration: 'export interface TurnCompleteResult {\n    text: string;\n}',
+ 8297|     },
+ 8298|     {
+ 8299|         name: 'TurnEndCancelCause',
+ 8300|         declaration: 'export type TurnEndCancelCause = AgentCancelCause | {\n    readonly kind: \'legacy\';\n};',
+ 8301|     },
+ 8302|     {
+ 8303|         name: 'TurnEndReason',
+ 8304|         declaration: 'export type TurnEndReason = TurnEndReasonMap[keyof TurnEndReasonMap];',
+ 8305|     },
+ 8306|     {
+ 8307|         name: 'TurnEndReasonMap',
+ 8308|         declaration: 'export interface TurnEndReasonMap {\n    completed: {\n        kind: \'completed\';\n    };\n    aborted: {\n        kind: \'aborted\';\n        reason: TurnEndCancelCause;\n    };\n    blocked: {\n        kind: \'blocked\';\n    };\n    error: {\n        kind: \'error\';\n        error: LlmFailure;\n    };\n    \'max-tokens\': {\n        kind: \'max-tokens\';\n    };\n    interrupted: {\n        kind: \'interrupted\';\n    };\n    forked: {\n        kind: \'forked\';\n    };\n}',
+ 8309|     },
+ 8310|     {
+ 8311|         name: 'TurnStartInput',
+ 8312|         declaration: 'export interface TurnStartInput {\n    text: string;\n    turnId: string;\n    agentId?: string;\n}',
+ 8313|     },
+ 8314|     {
+ 8315|         name: 'TurnStartResult',
+ 8316|         declaration: 'export interface TurnStartResult {\n    turnId: string;\n}',
+ 8317|     },
+
+# citations=38 (base=35 rev2=3) failures=0
+# manifest cross-check: every base citation file is present in manifest = True
+exit=0
+
+=== [10] rev.2 FINAL artifact hashes (after all rev.2 edits) ===
+projects\workbench-v06\artifacts\V06-RUN-001-host-run-capability.md  bytes=28782  sha256=91037630a622cb9ca5660e8186614311f79f3a494d03c9846e9ca1fc8fc76cbe  mtime=2026-11-20T18:45:31+08:00
+projects\workbench-v06\artifacts\V06-RUN-001-evidence.json  bytes=36537  sha256=3b44d25199bdfbc4501982ad9fa08d8bd0a54ff52bec5dededc4d4ca5035c680  mtime=2026-11-20T18:44:36+08:00
+rev2 manifest sha256=45a723b00512189a7c07cd22117ec5da980c01b39e8e0b36fff561c388d4603f
+rev2 manifest count=15
+end of rev.2 log
+
+=== [11] full-archive scan: runId|RunId (17 files / 94 lines) ===
+# archive=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar at=2026-11-20T18:46:32+0800
+# regex=\b(runId|RunId)\b ext=.js,.cjs,.mjs,.ts,.json,.yml,.yaml scanned=17175 skipped_large=2
+# files_with_hits=17 lines_with_hits=94
+files:
+node_modules/@deepseek-ai/dsh-client-ui-workflow-run/lib/client.js
+node_modules/@deepseek-ai/dsh-hooks-claude-code/lib/index.js
+node_modules/@deepseek-ai/dsh-session-format-v0-to-v1/lib/index.js
+node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/worker.cjs
+node_modules/@deepseek-ai/dsh-subagent/lib/index.js
+node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js
+node_modules/@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js
+node_modules/@deepseek-ai/dsh-tool-ralph/lib/index.js
+node_modules/@deepseek-ai/dsh-tool-workflow/lib/index.js
+node_modules/@deepseek-ai/dsh-tool-workflow/lib/types/index.js
+node_modules/@deepseek-ai/dsh-tool-workflow/lib/types/record.js
+node_modules/openai/lib/AssistantStream.js
+node_modules/openai/lib/AssistantStream.mjs
+node_modules/openai/resources/beta/threads/runs/runs.js
+node_modules/openai/resources/beta/threads/runs/runs.mjs
+node_modules/openai/src/lib/AssistantStream.ts
+node_modules/openai/src/resources/beta/threads/runs/runs.ts
+
+=== [12] rev.2 FINAL hashes (after B4 precision edit) ===
+projects\workbench-v06\artifacts\V06-RUN-001-host-run-capability.md  bytes=28949  sha256=30d9c09fe229bf9023e3a9d2c163d942223d05f1af4bb680fbae9c6097c48b2a
+projects\workbench-v06\artifacts\V06-RUN-001-evidence.json  bytes=37325  sha256=641492267670e3483a44f5f6bdee93833c6ffe4204b7975d588ac16bb849e986
+utf8 log bytes(before this append)=149283

@@ -1,0 +1,11 @@
+﻿# source: projects\workbench-v06\artifacts\V06-RUN-001-host-extracts\node_modules\@deepseek-ai\dsh-api-session-controller\lib\typert.host.js
+# declaration: TurnEndReasonMap
+export interface TurnEndReasonMap {
+    completed: { kind: 'completed'; };
+    aborted: { kind: 'aborted'; reason: TurnEndCancelCause; };
+    blocked: { kind: 'blocked'; };
+    error: { kind: 'error'; error: LlmFailure; };
+    'max-tokens': { kind: 'max-tokens'; };
+    interrupted: { kind: 'interrupted'; };
+    forked: { kind: 'forked'; };
+}
