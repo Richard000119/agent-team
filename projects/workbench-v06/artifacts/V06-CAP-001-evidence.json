@@ -1,0 +1,611 @@
+{
+  "schema": "v06-cap-001-evidence/3",
+  "revision": "rev.3",
+  "generated_at": "2026-11-20T18:53:00+08:00",
+  "generated_at_basis": "Wall-clock claim of this file. It is later than every artifact mtime (probe/utf8 2026-11-20T18:52:01+08:00, agent-fields.md 2026-11-20T18:50:36+08:00), so the stamp never predates the files it describes. If a later edit re-dates any artifact, re-sample this field instead of keeping it.",
+  "supersedes": {
+    "revision": "rev.2",
+    "reason": "narrow review REJECT on A14 only (projects/workbench-v06/reports/v06-cap-001-review-r2.md); B10/H3, B5, B4, ledger numbers, apiShape, absence scan, supersedes and artifact_index were accepted unchanged",
+    "superseded_artifact_sha256": {
+      "projects/workbench-v06/artifacts/V06-CAP-001-agent-fields.md": "ba09d257819c7a56a0e37c2fb04a5e636edb8c25840159be51a3d4dd078ca082",
+      "projects/workbench-v06/artifacts/V06-CAP-001-probe.mjs": "57ad0616875ea414cd0cc3c5eae9223a16b67e7ae7a5d6e8b19fbdc76e45bee8",
+      "projects/workbench-v06/artifacts/V06-CAP-001-utf8.txt": "a9e12762e547b1ef4c50fdfcb3d8c0cd12662d5cc93216db5d8f390fe29d55bf",
+      "projects/workbench-v06/artifacts/V06-CAP-001-ledger-stats.txt": "63feea4bd06daa0af611cae83ba1684ccc6d355a8e2dd8eaaf156bcdfae52748"
+    },
+    "earlier_revisions": {
+      "rev.1": {
+        "agent-fields.md": "fb77fec95506df261d8628200986f265a828b8e585df35c0fc77cac2c3b9034e",
+        "probe.mjs": "5b20b98c8f22a0f4f017a9e624c3445677b14c9c2dbcb7a56467ab7bf2850e21",
+        "utf8.txt": "26e5aea0736a9f4247307e626944ca71e7ace52839e958a46a0ac409269d0d64",
+        "ledger-stats.txt": "dda9c104af6069ff1a5ee27a8232aabfb8c546c246b0f7d2a505ff7989d8cbb8"
+      }
+    }
+  },
+  "self_check": {
+    "scope": "Only the 4 artifacts referenced in artifact_index are hash-verified against their recorded sha256 and byte lengths.",
+    "not_self_proven": "evidence.json does not list its own sha256 and performs no self-verification. Reviewers must hash it themselves.",
+    "verification_command": "node -e \"const fs=require('fs'),c=require('crypto'),j=JSON.parse(fs.readFileSync('projects/workbench-v06/artifacts/V06-CAP-001-evidence.json','utf8'));for(const a of j.artifact_index){if(!a.sha256)continue;const b=fs.readFileSync(a.path);console.log(a.path,c.createHash('sha256').update(b).digest('hex')===a.sha256&&b.length===a.bytes)}\""
+  },
+  "task": {
+    "id": "V06-CAP-001",
+    "title": "Agent 能力字段、负载与历史成功率来源调研",
+    "project": "workbench-v06",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "V06-CAP-001-architect-lane2"
+  },
+  "mode": "read-only research; no product code modified; no host config modified; no DSH restart; no instruction sent to any real session; workbench-live-readonly untouched; no git add/commit",
+  "environment": {
+    "host_archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+    "host_archive_bytes": 369424689,
+    "installed_plugin": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\node_modules\\dsh-agent-team",
+    "node_used": "C:\\nvm4w\\nodejs\\node.exe v24.13.0 (plain Node; PATH `node` is Electron-hijacked because ELECTRON_RUN_AS_NODE=1 and cannot open app.asar as a file)",
+    "gui_url": "http://127.0.0.1:43129"
+  },
+  "evidence_classes": {
+    "M": "host contract measured by this lane's probe (app.asar parsed read-only)",
+    "R": "runtime response measured by invoking the installed plugin route handler with a fabricated ctx (HTTP 200, synthetic host values, no real session contacted)",
+    "C": "call-site source reading",
+    "L": "ledger JSON measured",
+    "U": "unknown"
+  },
+  "disclaimer": "Nothing here is an inference presented as a measurement. Where a live sample was impossible (401) it is recorded as unknown, not filled in.",
+  "revision_log": [
+    {
+      "reject_item": "r2 §2.1 / clean-up list 1",
+      "rev2_claim": "agentPresets.list() returns id/isDefault/name/description/broken",
+      "rev3_claim": "list(): Promise<AgentPreset[]>; AgentPreset = {id, name?, description?, order?, broken?} — no isDefault, has order",
+      "verification": {
+        "level": "M",
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "sha256": "5dcd6d59496abcaf5eace4c55b4f29494aaa80c660acc508b1b041e8f04e0a59",
+        "name_lines": [187, 292],
+        "declaration_lines": [188, 293]
+      }
+    },
+    {
+      "reject_item": "r2 §2.1 second half / clean-up list 1",
+      "rev2_claim": "isDefault belongs to list()",
+      "rev3_claim": "isDefault lives in another layer: AgentPresetRow {id,isDefault,name?,description?,broken?} delivered by remoteExportList(): AgentPresetRoster {presets: AgentPresetRow[]} (wire agentPresets/list), and also on AgentPresetComposition from compositionInventory(). The two chains are documented separately.",
+      "verification": {
+        "level": "M",
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "name_lines": [194, 312, 316, 296],
+        "declaration_lines": [195, 313, 317, 297]
+      }
+    },
+    {
+      "reject_item": "r2 §2.2 / clean-up list 2",
+      "rev2_claim": "composition rows come from inspectCompositions()/compositionInventory() with shape entryId/moduleName/enabled/condition/fiberState",
+      "rev3_claim": "inspectCompositions(): AgentPresetInspection[] = {id, modules[{moduleName,baseUrl?,useHostBase}], leakedServices[]}; the row shape entryId/moduleName/enabled/condition/fiberState belongs ONLY to compositionInventory(): AgentPresetComposition[] -> rows: AgentPresetCompositionRow",
+      "verification": {
+        "level": "M",
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "name_lines": [180, 264, 300, 308],
+        "declaration_lines": [181, 265, 301, 309]
+      }
+    },
+    {
+      "reject_item": "r2 §2.3 / clean-up list 3",
+      "rev2_claim": "preset member citations 186/207/179/263 were kind lines; composedPreset 228",
+      "rev3_claim": "all preset member citations switched to name lines: key 161, list 187, readDocument 208, inspectCompositions 180, compositionInventory 264, composedPreset 229; kind lines are 186/207/179/263/228. Probe now emits name_line and kind_line explicitly and its previous offset bug is fixed.",
+      "verification": {
+        "level": "M",
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "probe_section": "asarAudit.services.agentPresets.members[].name_line"
+      }
+    },
+    {
+      "reject_item": "r2 §5.1 / clean-up list 4",
+      "rev2_claim": "no agent registry source; H2 covered live counting",
+      "rev3_claim": "AgentRegistry added: get/isOwnedBy/list/roots, list() doc says 'All live agents, in registration order' -> live count derivable (authoritative registry, not a dedicated counter). H2 narrowed to capacity/queued/manager slots.",
+      "verification": {
+        "level": "M",
+        "path": "@deepseek-ai/dsh-agent/lib/types/index.js",
+        "sha256": "cc5de4b13b26bc1c5383c7c9300a074f267b69fe129a0bf74d1fd4ab695f1c52",
+        "lines": [33, 351, 362, 369, 378, 469]
+      }
+    },
+    {
+      "reject_item": "r2 §5.2",
+      "rev2_claim": "load.hasProgressingDescendants had method but no blocking flag",
+      "rev3_claim": "load.hasProgressingDescendants now carries blocking:true because waitForChildren is a join, not a sample",
+      "verification": { "level": "M", "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js", "line": 207 }
+    },
+    {
+      "reject_item": "r2 §5.3",
+      "rev2_claim": "generated_at 18:44:00 vs markdown mtime mismatch unexplained",
+      "rev3_claim": "generated_at is a wall-clock claim later than every artifact mtime, with an explicit generated_at_basis field",
+      "verification": { "level": "L", "field": "generated_at_basis" }
+    },
+    {
+      "reject_item": "r2 §4 / clean-up list 5",
+      "rev2_claim": "'self-check' ambiguous",
+      "rev3_claim": "self-check covers only the 4 referenced artifacts; evidence.json deliberately does not list or verify its own hash",
+      "verification": { "level": "L", "field": "self_check" }
+    }
+  ],
+  "revision_log_rev2_history": [
+    { "reject_item": "3.1", "outcome": "payloads declared and emitted (api-catalog.js:7812,7820,7843-7844; lifecycle.js:48,52,54-58); B10 deleted; H3 rewritten to durable/queryable outcome projection" },
+    { "reject_item": "3.2", "outcome": "SubagentRuntime is 15 entries / 14 unique names (typert.host.js:186-284); no occupancy counter; waitForChildren is a boolean join" },
+    { "reject_item": "3.3", "outcome": "capability split into per-agent semantic (not obtainable) and preset composition (readable); field ownership corrected again in rev.3" },
+    { "reject_item": "3.4", "outcome": "B4a task ID not obtainable / B4b Run ID runtime-only; observe.js:11 no longer used as host-missing evidence" },
+    { "reject_item": "3.5", "outcome": "max 4 reviews per label (MODEL-003); totals carry sampling time" },
+    { "reject_item": "3.6", "outcome": "A4 unknown goes to diagnostics; L5 has no authoritative counter; absence scan 72 files / 7 roots with the corrected regex" }
+  ],
+  "artifact_index": [
+    { "path": "projects/workbench-v06/artifacts/V06-CAP-001-agent-fields.md", "role": "main report rev.3 (rev.3 mapping, three tables, minimal field set, self-check scope)", "sha256": "55bc5d8c48961fd29c16a21c1f3593a1a8a1652fe71d8d94d78e847c99982853", "bytes": 34285 },
+    { "path": "projects/workbench-v06/artifacts/V06-CAP-001-evidence.json", "role": "this evidence file (rev.3); intentionally excludes its own hash" },
+    { "path": "projects/workbench-v06/artifacts/V06-CAP-001-probe.mjs", "role": "read-only repeatable probe rev.3: 13-file asar audit + service member enumeration with name_line/kind_line + line windows + fabricated-ctx route measurement", "sha256": "f6b5861085d6f4b0cc4abf029c355c3c07fc483889ec1f304906d9bc58eaaa37", "bytes": 16277 },
+    { "path": "projects/workbench-v06/artifacts/V06-CAP-001-utf8.txt", "role": "raw probe stdout (UTF-8, JSON), rev.3", "sha256": "46471e8e20f9a4ec4d6e43c2bd6cb2dd7a07d5cb25442bfe7db0244b6ac4d2a6", "bytes": 61266 },
+    { "path": "projects/workbench-v06/artifacts/V06-CAP-001-ledger-stats.txt", "role": "read-only ledger statistics (sampled 2026-11-20T18:37:46+08:00; numbers grow with reviews and always carry the sampling time)", "sha256": "63feea4bd06daa0af611cae83ba1684ccc6d355a8e2dd8eaaf156bcdfae52748", "bytes": 5439 }
+  ],
+  "commands": [
+    {
+      "id": "ledger-start-task-rev3",
+      "command": "& \"$env:LOCALAPPDATA\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe\" -X utf8 agent_team.py start-task workbench-v06 V06-CAP-001 --assignee V06-CAP-001-architect-lane2",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exit_code": 0,
+      "output_excerpt": "已启动 V06-CAP-001",
+      "notes": "blocked -> in_progress restart for the narrow rev.3 revision"
+    },
+    {
+      "id": "probe-rev3",
+      "command": "C:\\nvm4w\\nodejs\\node.exe projects\\workbench-v06\\artifacts\\V06-CAP-001-probe.mjs  (stdout captured to V06-CAP-001-utf8.txt as UTF-8 without BOM)",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "started_at": "2026-11-20T18:52:01.291+08:00",
+      "finished_at": "2026-11-20T18:52:01.966+08:00",
+      "exit_code": 0,
+      "output_excerpt": "meta.at=2026-11-20T10:52:01.691Z, revision=rev.3; asarAudit.files=13 all present; services.subagents memberCount=15 uniqueCount=14; services.agentPresets memberCount=15 with name_line/kind_line; services.agentRegistry get/isOwnedBy/list/roots at 351/362/369/378; absenceScan filesScanned=72 skippedTooLarge=0 hits=5; apiShape.available=true httpStatus=200",
+      "notes": [
+        "Plain Node is mandatory: ELECTRON_RUN_AS_NODE=1 makes the PATH `node` the Electron runtime whose fs rejects app.asar with ENOENT.",
+        "PowerShell `>` redirection yields UTF-16LE; capture via [IO.File]::WriteAllText(path, text, UTF8Encoding(false)).",
+        "serviceMembers line numbers were fixed in rev.3: it now reports `\"name\"` lines plus kind lines, because rev.2 reported the kind line for the preset block."
+      ]
+    },
+    {
+      "id": "ledger-stats",
+      "command": "<bundled python> -X utf8 -  (inline read-only script: projects/*/tasks.json, skip workbench-live-readonly, per-label review counts, full-UUID vs 8-hex fragment counts) -> V06-CAP-001-ledger-stats.txt",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "started_at": "2026-11-20T18:37:45.924+08:00",
+      "finished_at": "2026-11-20T18:37:46.092+08:00",
+      "exit_code": 0,
+      "notes": "Not re-run for rev.3: the review explicitly asked to keep the numbers. Ledger counts grow as reviews accumulate (25 at 18:37:46, 26 at the reviewer's 18:47:39); every citation carries its sampling time."
+    },
+    {
+      "id": "live-api-get-401",
+      "command": "Invoke-WebRequest -Uri 'http://127.0.0.1:43129/api/agent-team' -Method GET -TimeoutSec 10",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "started_at": "2026-11-20T18:20:19+08:00",
+      "http_status": 401,
+      "exit_code": 0,
+      "output_excerpt": "STATUS=401; no body, no WWW-Authenticate",
+      "interpretation": "Route is owner-credential gated. No credentials were used and no instruction was sent to any real session; the live sample stays unknown."
+    },
+    {
+      "id": "git-status-rev3",
+      "command": "git status --porcelain ; Get-FileHash over installed/working plugin sources",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "sampled_at": "2026-11-20T18:50:48+08:00",
+      "exit_code": 0,
+      "output_excerpt": "65 working-tree entries, 27 under projects/workbench-v06/, 3 under plugin/ (M src/management.js, M src/overview.js, ?? test/health-evidence.test.js — another lane). The files this report cites (src/index.js, src/core.js, src/client.js, src/observe.js, package.json) are unchanged since the rev.2 pins.",
+      "interpretation": "This lane only ever wrote under projects/workbench-v06/. Earlier at 18:39 the plugin tree was clean; another lane has since started the HEALTH changes."
+    }
+  ],
+  "source_pins": {
+    "note": "The installed copy is the code the running host executes and the file the probe imported. The working tree belongs to other lanes; cite installed line numbers for src/index.js.",
+    "installed": {
+      "src/index.js": { "sha256": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf", "bytes": 10284 },
+      "src/core.js": { "sha256": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842", "bytes": 4418 },
+      "src/client.js": { "sha256": "4a469523c0ed4ce05e3001feb2bbd60e0c8429e380f2102b95fb375b70e1d717", "bytes": 99165 },
+      "src/observe.js": { "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054", "bytes": 5993 },
+      "package.json": { "sha256": "1c77d3d302d2496d88bdcefea6e71472c5782bf7a3b490e7f2374890a38a8782", "bytes": 962, "version": "0.5.1" }
+    },
+    "working_tree": {
+      "src/index.js": { "sha256": "de3f3697f8561bba5d44787cd6778f90bcead56081b51f2782738801b8378d4b", "bytes": 16016, "note": "getAgents body identical to installed; lines 67-78" },
+      "src/core.js": { "sha256": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842", "bytes": 4418, "note": "identical to installed" },
+      "src/client.js": { "sha256": "4903fb251c33a0d19801029824ec1e6ae7b4be6d23bca9b5d5a083af49bcdfbf", "bytes": 182334 },
+      "src/observe.js": { "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054", "bytes": 5993, "note": "identical to installed" },
+      "package.json": { "sha256": "34f9786eae18b0afbfbe6988e677fb17e892d8c6d6c64f1fb754907752672c08", "bytes": 957, "version": "0.5.1" }
+    },
+    "divergence": "Both package.json files say 0.5.1; only getAgents/sessionView/observe logic is identical between installed and working tree."
+  },
+  "host_contract_facts": [
+    {
+      "claim": "listDescendants child row = {id, mode, label?, kind:'child', parentId, depth, activity, hasChildren}; createdAt stripped",
+      "source": "@deepseek-ai/dsh-subagent/lib/types/list-children.js",
+      "sha256": "df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6",
+      "lines": [99, 139, 143, 146, 148, 149, 150],
+      "level": "M"
+    },
+    {
+      "claim": "mode='unknown' never appears as an agents[] child row: it is pushed as {kind:'diagnostic', reason:'unsupported'}",
+      "source": "@deepseek-ai/dsh-subagent/lib/types/list-children.js",
+      "lines": [142, 143, 144],
+      "level": "M"
+    },
+    {
+      "claim": "activity on a descendant row only means 'a live Session object exists'",
+      "source": "@deepseek-ai/dsh-subagent/lib/types/list-children.js",
+      "line": 149,
+      "level": "M"
+    },
+    {
+      "claim": "SubagentCatalogRow carries identity + mode + label + activity only; no capability / route / task / success field",
+      "source": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "sha256": "58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45",
+      "lines": [828, 836, 840],
+      "line_roles": "SubagentCatalogEntry name=828; SubagentCatalogRow name=836 declaration=837; SubagentDescendantListEntry name=840",
+      "level": "M"
+    },
+    {
+      "claim": "Agent = {id, options, session, inbox, status, ctx, cancel, whenIdle, runMaintenance, send, followup, steer, inject}; AgentStatus = 'idle' | 'running'; AgentOptions = {provider?, model?, reasoningEffort?, maxTokens?, subagentDepth?}; Inbox exposes nextTurn/nextStep arrays",
+      "source": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "lines": [296, 297, 308, 309, 312, 313, 512],
+      "line_roles": "Agent name=296 declaration=297; AgentOptions name=308 declaration=309; AgentStatus name=312 declaration=313; Inbox name=512",
+      "level": "M"
+    },
+    {
+      "claim": "AgentRegistry (dsh-agent) is the authoritative live-agent registry: get(id) / isOwnedBy(id,owner) / list() 'All live agents, in registration order' / roots() 'All live top-level agents'; live count is derivable from list() but there is no dedicated occupancy counter",
+      "source": "@deepseek-ai/dsh-agent/lib/types/index.js",
+      "sha256": "cc5de4b13b26bc1c5383c7c9300a074f267b69fe129a0bf74d1fd4ab695f1c52",
+      "lines": [33, 351, 362, 369, 378, 469],
+      "level": "M"
+    },
+    {
+      "claim": "SubagentRuntime surface has 15 member entries / 14 unique names (name lines 186..284); list() returns provider names; no occupancy counter",
+      "source": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "lines": [186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 256, 263, 270, 277, 284],
+      "line_role": "name",
+      "kind_lines": [185, 192, 199, 206, 213, 220, 227, 234, 241, 248, 255, 262, 269, 276, 283],
+      "level": "M"
+    },
+    {
+      "claim": "waitForChildren(parent: Agent): Promise<boolean> is a join primitive ('whether work was joined'), blocking, not a load query; drainChildren/drainDescendants are teardown; sendMessage/prompt are delivery",
+      "source": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "lines": [207, 208, 210, 214, 228, 235, 256],
+      "level": "M"
+    },
+    {
+      "claim": "Capacity config maxActiveSubagents default 8, volatile (a cap, not an occupancy counter)",
+      "source": "@deepseek-ai/dsh-subagent/lib/types/index.js",
+      "sha256": "e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5",
+      "lines": [76, 99],
+      "level": "M"
+    },
+    {
+      "claim": "subagent/start and subagent/end payloads ARE declared: SubagentRunInfo={runId,provider,id,local}; SubagentRunEndInfo adds stopReason and optional lastAssistantMessage; SubagentStopReasonMap=completed|aborted|error|max-tokens|refusal",
+      "source": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+      "sha256": "ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0",
+      "lines": [7804, 7808, 7812, 7820, 7840, 7843, 7844],
+      "level": "M"
+    },
+    {
+      "claim": "lifecycle builds identity={runId,provider,id,local} and emits subagent/start; on settle emits subagent/end with stopReason",
+      "source": "@deepseek-ai/dsh-subagent/lib/types/lifecycle.js",
+      "sha256": "82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043",
+      "lines": [47, 48, 52, 54, 55, 56, 57, 58],
+      "level": "M"
+    },
+    {
+      "claim": "agentPresets service is mounted in this web deployment: patch inserts id agent-preset-registry, name @deepseek-ai/dsh-agent-preset-registry, config.default: standard",
+      "source": "@deepseek-ai/dsh-web-app/cordis.patch.yml",
+      "sha256": "3e1f923309612ed8551141127409d662e78758e2d0d125218a3f70514417e472",
+      "lines": [585, 586, 587, 588, 589],
+      "level": "M"
+    },
+    {
+      "claim": "agentPresets service surface (15 members, name lines): defaultId 166 (getter), register 173, inspectCompositions 180, list 187, remoteExportList 194, resolve 201, readDocument 208, mount 215, composeFrom 222, composedPreset 229, serviceFor 236, recompose 243, select 250, acquireScope 257, compositionInventory 264",
+      "source": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+      "sha256": "5dcd6d59496abcaf5eace4c55b4f29494aaa80c660acc508b1b041e8f04e0a59",
+      "lines": [166, 173, 180, 187, 194, 201, 208, 215, 222, 229, 236, 243, 250, 257, 264],
+      "line_role": "name",
+      "kind_lines": [165, 172, 179, 186, 193, 200, 207, 214, 221, 228, 235, 242, 249, 256, 263],
+      "level": "M"
+    },
+    {
+      "claim": "list(): AgentPreset[] where AgentPreset = {id, name?, description?, order?, broken?} — no isDefault, has order",
+      "source": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+      "lines": [187, 188, 292, 293],
+      "line_roles": "list name=187 signature=188; AgentPreset name=292 declaration=293",
+      "level": "M"
+    },
+    {
+      "claim": "remoteExportList(): AgentPresetRoster = {presets: AgentPresetRow[]}, wire name agentPresets/list; AgentPresetRow = {id, isDefault, name?, description?, broken?} — this is where isDefault is exposed for the roster",
+      "source": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+      "lines": [194, 195, 312, 313, 316, 317],
+      "line_roles": "remoteExportList name=194 signature=195; AgentPresetRoster name=312 declaration=313; AgentPresetRow name=316 declaration=317",
+      "level": "M"
+    },
+    {
+      "claim": "compositionInventory(): AgentPresetComposition[] = {id, name?, isDefault, broken?, rows[]} where rows: AgentPresetCompositionRow = {entryId, moduleName, enabled, condition?, fiberState?} — the ONLY source of composition rows",
+      "source": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+      "lines": [264, 265, 296, 297, 300, 301],
+      "line_roles": "compositionInventory name=264 signature=265; AgentPresetComposition name=296 declaration=297; AgentPresetCompositionRow name=300 declaration=301",
+      "level": "M"
+    },
+    {
+      "claim": "inspectCompositions(): AgentPresetInspection[] = {id, modules[{moduleName, baseUrl?, useHostBase}], leakedServices[]} — a module/leaked-service view, NOT composition rows",
+      "source": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+      "lines": [180, 181, 308, 309],
+      "line_roles": "inspectCompositions name=180 signature=181; AgentPresetInspection name=308 declaration=309",
+      "level": "M"
+    },
+    {
+      "claim": "the dsh-agent-preset plugin injects ['agentPresets'] and registers its definition",
+      "source": "@deepseek-ai/dsh-agent-preset/lib/index.js",
+      "sha256": "23cd2dd62ac3b27522a2d377e14b5a93f80c2189e733937dcdd02b73a6d3d1da",
+      "lines": [10, 25],
+      "level": "M"
+    },
+    {
+      "claim": "child session meta persists {cwd?, agentPreset?, parentSession, isSeeded, origin:'subagent', delegationDepth}; toolFilter applies to the child ctx.tools only",
+      "source": "@deepseek-ai/dsh-subagent/lib/types/child-agent.js",
+      "sha256": "6fa8e9926e0c7802376b79e4ef6a7ef5afc9f33f8e72e6757e63666f9467cbb4",
+      "lines": [107, 109, 112, 117, 119, 166, 167],
+      "level": "M"
+    },
+    {
+      "claim": "session list rows expose {sessionId, updatedAt, agentAvailable, formatStatus, running, blank, parentSessionId?, origin?, cwd?}; running := agents.get(id)?.status === 'running'",
+      "source": "@deepseek-ai/dsh-api-session-controller/lib/types/list.js",
+      "sha256": "a85aa9154e6bc1ec5c17ba484c0524c8ac21189cd5c6ac6dd9f0f96e2bf82891",
+      "lines": [96, 99, 101, 103, 319],
+      "level": "M"
+    },
+    {
+      "claim": "Session service exposes get(id) and list() (all live sessions); Session exposes snapshotEvents(fromSeq,toSeqExclusive) and isOwnSeq(seq)",
+      "source": "@deepseek-ai/dsh-session/lib/types/index.js",
+      "sha256": "59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2",
+      "lines": [1158, 1165, 572, 594],
+      "level": "M"
+    },
+    {
+      "claim": "getAgents composes {...row, ...sessionView(live), activity: ...}; root={id,title,...sessionView(session)}; diagnostics = non-child rows",
+      "source": "installed profiles/web/node_modules/dsh-agent-team/src/index.js",
+      "sha256": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf",
+      "lines": [53, 55, 57, 58, 59, 60, 61, 63],
+      "working_tree_lines": [67, 69, 72, 73, 74, 75, 77],
+      "level": "C"
+    },
+    {
+      "claim": "sessionView returns {activity:'running'|'idle'|'inactive', lastText (<=2000 chars), lastEventTime}",
+      "source": "src/core.js",
+      "sha256": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842",
+      "lines": [57, 58, 62, 75, 77, 79],
+      "level": "C"
+    },
+    {
+      "claim": "observe.js reaches the agents service via ctx.get('agents') and reads .get(id).status; its limitations are PLUGIN limitations, not host capability evidence",
+      "source": "src/observe.js",
+      "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+      "lines": [11, 15, 51, 52, 53, 54, 62, 68],
+      "level": "C"
+    },
+    {
+      "claim": "client renders member.id, member.label, member.activity, member.mode, member.lastEventTime, member.lastText, member.parentId; diagnostics as text; root.{title,activity}",
+      "source": "installed src/client.js",
+      "sha256": "4a469523c0ed4ce05e3001feb2bbd60e0c8429e380f2102b95fb375b70e1d717",
+      "lines": [635, 636, 644, 676],
+      "working_tree_lines": [1408, 1409, 1417],
+      "level": "C"
+    },
+    {
+      "claim": "root-session dropdown sources from the browser session store using only {id, parentId, cwd, title|displayTitle}; no running flag",
+      "source": "src/client.js",
+      "line": 1189,
+      "level": "C"
+    },
+    {
+      "claim": "ledger writes assignee verbatim at start-task; complete-task and review-task have no session-id field; review entry = {approved, reviewer, feedback, at}",
+      "source": "agent_team.py",
+      "lines": [246, 249, 254, 260, 268, 273, 284, 285],
+      "level": "C"
+    }
+  ],
+  "probe_output": {
+    "asar_audit": {
+      "files": [
+        { "path": "@deepseek-ai/dsh-subagent/lib/types/list-children.js", "sha256": "df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6", "bytes": 7274 },
+        { "path": "@deepseek-ai/dsh-subagent/lib/types/catalog.js", "sha256": "d0486f6fa4f1e5402e5a2038eb065b5537fb9a9a8baae6d4be62303d4b60a7f8", "bytes": 4659 },
+        { "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js", "sha256": "58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45", "bytes": 83439 },
+        { "path": "@deepseek-ai/dsh-subagent/lib/types/index.js", "sha256": "e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5", "bytes": 27298 },
+        { "path": "@deepseek-ai/dsh-subagent/lib/types/child-agent.js", "sha256": "6fa8e9926e0c7802376b79e4ef6a7ef5afc9f33f8e72e6757e63666f9467cbb4", "bytes": 10437 },
+        { "path": "@deepseek-ai/dsh-subagent/lib/types/lifecycle.js", "sha256": "82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043", "bytes": 5144 },
+        { "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js", "sha256": "ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0", "bytes": 663240 },
+        { "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js", "sha256": "5dcd6d59496abcaf5eace4c55b4f29494aaa80c660acc508b1b041e8f04e0a59", "bytes": 65377 },
+        { "path": "@deepseek-ai/dsh-agent-preset/lib/index.js", "sha256": "23cd2dd62ac3b27522a2d377e14b5a93f80c2189e733937dcdd02b73a6d3d1da", "bytes": 898 },
+        { "path": "@deepseek-ai/dsh-web-app/cordis.patch.yml", "sha256": "3e1f923309612ed8551141127409d662e78758e2d0d125218a3f70514417e472", "bytes": 22796 },
+        { "path": "@deepseek-ai/dsh-agent/lib/types/index.js", "sha256": "cc5de4b13b26bc1c5383c7c9300a074f267b69fe129a0bf74d1fd4ab695f1c52", "bytes": 22357, "note": "new in rev.3" },
+        { "path": "@deepseek-ai/dsh-api-session-controller/lib/types/list.js", "sha256": "a85aa9154e6bc1ec5c17ba484c0524c8ac21189cd5c6ac6dd9f0f96e2bf82891", "bytes": 14670 },
+        { "path": "@deepseek-ai/dsh-session/lib/types/index.js", "sha256": "59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2", "bytes": 61624 }
+      ],
+      "services": {
+        "serviceKeysSeenInSubagentHost": ["subagents"],
+        "subagents": {
+          "exportName": "SubagentRuntime",
+          "memberCount": 15,
+          "uniqueCount": 14,
+          "line_role": "name_line plus kind_line",
+          "members": [
+            { "name": "resolveMaxDepth", "name_line": 186, "kind_line": 185, "signature": "resolveMaxDepth(configured?: number | 'provider-managed'): number | undefined" },
+            { "name": "startActivation", "name_line": 193, "kind_line": 192, "signature": "startActivation(spec: SubagentActivationSpec & { readonly childId: SessionId }): Promise<SubagentActivation & { readonly messageId: MessageId }>" },
+            { "name": "startActivation", "name_line": 200, "kind_line": 199, "signature": "startActivation(spec: SubagentActivationSpec): Promise<SubagentActivation>" },
+            { "name": "waitForChildren", "name_line": 207, "kind_line": 206, "signature": "async waitForChildren(parent: Agent): Promise<boolean>" },
+            { "name": "sendMessage", "name_line": 214, "kind_line": 213, "signature": "async sendMessage( sender: Agent, targetId: SessionId, content: ContentBlock[], options: SubagentSendMessageOptions, ): Promise<MessageId>" },
+            { "name": "interrupt", "name_line": 221, "kind_line": 220, "signature": "interrupt(targetSessionId: SessionId, authority: SubagentInterruptAuthority): void" },
+            { "name": "drainDescendants", "name_line": 228, "kind_line": 227, "signature": "async drainDescendants(parents: readonly Agent[]): Promise<void>" },
+            { "name": "drainChildren", "name_line": 235, "kind_line": 234, "signature": "async drainChildren(parent: Agent, childIds: readonly SessionId[]): Promise<void>" },
+            { "name": "listChildren", "name_line": 242, "kind_line": 241, "signature": "listChildren(parentSessionId: SessionId, signal?: AbortSignal): Promise<SubagentCatalogEntry[]>" },
+            { "name": "listDescendants", "name_line": 249, "kind_line": 248, "signature": "listDescendants(rootSessionId: SessionId, signal?: AbortSignal): Promise<SubagentDescendantListEntry[]>" },
+            { "name": "prompt", "name_line": 256, "kind_line": 255, "signature": "@Remote('prompt') async prompt(request: SubagentPromptRequest, signal: AbortSignal): Promise<SubagentPromptReceipt>" },
+            { "name": "interruptByParent", "name_line": 263, "kind_line": 262, "signature": "@Remote('interruptByParent') interruptByParent( childSessionId: SessionId, parentSessionId: SessionId, mode: 'continuable', ): SubagentInterruptReceipt" },
+            { "name": "registerProvider", "name_line": 270, "kind_line": 269, "signature": "registerProvider(provider: SubagentProvider): () => void" },
+            { "name": "getProvider", "name_line": 277, "kind_line": 276, "signature": "getProvider(name: string): SubagentProvider | undefined" },
+            { "name": "list", "name_line": 284, "kind_line": 283, "signature": "list(): string[]" }
+          ]
+        },
+        "agentPresets": {
+          "memberCount": 15,
+          "line_role": "name_line plus kind_line",
+          "members": [
+            { "kind": "getter", "name": "defaultId", "name_line": 166, "kind_line": 165, "signature": "get defaultId(): string" },
+            { "kind": "method", "name": "register", "name_line": 173, "kind_line": 172, "signature": "async register(definition: PresetDefinition): Promise<() => Promise<void>>" },
+            { "kind": "method", "name": "inspectCompositions", "name_line": 180, "kind_line": 179, "signature": "inspectCompositions(ctx?: Context): AgentPresetInspection[]" },
+            { "kind": "method", "name": "list", "name_line": 187, "kind_line": 186, "signature": "async list(): Promise<AgentPreset[]>" },
+            { "kind": "method", "name": "remoteExportList", "name_line": 194, "kind_line": 193, "signature": "@Remote('list') async remoteExportList(): Promise<AgentPresetRoster>" },
+            { "kind": "method", "name": "resolve", "name_line": 201, "kind_line": 200, "signature": "async resolve(id?: string): Promise<AgentPreset>" },
+            { "kind": "method", "name": "readDocument", "name_line": 208, "kind_line": 207, "signature": "@Remote('read') readDocument(agentPreset: string): Promise<AgentPresetDocument>" },
+            { "kind": "method", "name": "mount", "name_line": 215, "kind_line": 214, "signature": "async mount(ctx: Context, id?: string): Promise<AgentPreset>" },
+            { "kind": "method", "name": "composeFrom", "name_line": 222, "kind_line": 221, "signature": "composeFrom(ctx: Context, parent: Context): string | undefined" },
+            { "kind": "method", "name": "composedPreset", "name_line": 229, "kind_line": 228, "signature": "composedPreset(ctx: Context): string | undefined" },
+            { "kind": "method", "name": "serviceFor", "name_line": 236, "kind_line": 235, "signature": "serviceFor<K extends string & keyof Context>(agent: { ctx: Context }, name: K): Context[K] | undefined" },
+            { "kind": "method", "name": "recompose", "name_line": 243, "kind_line": 242, "signature": "async recompose(ctx: Context, id: string): Promise<AgentPreset>" },
+            { "kind": "method", "name": "select", "name_line": 250, "kind_line": 249, "signature": "@Remote('select') async select(agent: Agent, agentPreset: string): Promise<string>" },
+            { "kind": "method", "name": "acquireScope", "name_line": 257, "kind_line": 256, "signature": "async acquireScope(id?: string): Promise<{ key: ScopeKey } & AsyncDisposable>" },
+            { "kind": "method", "name": "compositionInventory", "name_line": 264, "kind_line": 263, "signature": "compositionInventory(): Promise<AgentPresetComposition[]>" }
+          ]
+        },
+        "agentRegistry": {
+          "source": "@deepseek-ai/dsh-agent/lib/types/index.js",
+          "sha256": "cc5de4b13b26bc1c5383c7c9300a074f267b69fe129a0bf74d1fd4ab695f1c52",
+          "class_line": 33,
+          "members": [
+            { "name": "get", "line": 351 },
+            { "name": "isOwnedBy", "line": 362 },
+            { "name": "list", "line": 369, "doc": "All live agents, in registration order." },
+            { "name": "roots", "line": 378, "doc": "All live top-level agents in registration order." }
+          ],
+          "default_export_line": 469
+        }
+      },
+      "absence_scan": {
+        "roots": [
+          "@deepseek-ai/dsh-subagent/lib/types/",
+          "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+          "@deepseek-ai/dsh-api-session-controller/lib/types/",
+          "@deepseek-ai/dsh-client-ui-subagent/lib/",
+          "@deepseek-ai/dsh-agent-preset-registry/lib/",
+          "@deepseek-ai/dsh-agent-preset/lib/",
+          "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js"
+        ],
+        "files_scanned": 72,
+        "skipped_too_large": 0,
+        "hits": 5,
+        "hits_summary": "module loader .load; SubagentProvider.capabilities (x2); NO_START_CAPABILITIES; DirectoryPickerCapability — all provider/UI flags, none per-agent capability data",
+        "conclusion": "Within the stated audited surface there is no per-agent capability, workload, utilization or success-rate field."
+      }
+    },
+    "runtime_response": {
+      "method": "apply(fake ctx) then route.fetch(POST /api/agent-team {action:'agents'})",
+      "plugin_sha256": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf",
+      "http_status": 200,
+      "response_keys": ["agents", "diagnostics", "ok", "root"],
+      "agent_row_keys": ["activity", "depth", "hasChildren", "id", "kind", "label (optional)", "lastEventTime", "lastText", "mode", "parentId"],
+      "diagnostic_row_keys": ["depth", "id", "kind", "parentId", "reason"],
+      "root_keys": ["activity", "id", "lastEventTime", "lastText", "title"],
+      "sample_values_note": "host rows are synthetic; only the key set and the activity derivation are measured facts"
+    }
+  },
+  "ledger": {
+    "sampled_at": "2026-11-20T18:37:46+08:00",
+    "source": "projects/workbench-v06/artifacts/V06-CAP-001-ledger-stats.txt",
+    "numbers_grow_with_reviews": "25 entries (16/9) at 2026-11-20T18:37:46; 23 at 18:32 (proof review); 26 (16/10) at 18:47:39 (narrow review). The +1 is V06-RUN-001's reject at 18:40:37. Numbers were kept per the review; every citation must carry its sampling time.",
+    "projects": {
+      "workbench-p0": { "tasks": 9, "review_entries": 16, "approved": 9, "rejected": 7, "max_reviews_per_label": { "label": "MODEL-003-frontend-worker-session-a69e4ca1", "count": 4 } },
+      "workbench-upgrade": { "tasks": 5, "review_entries": 6, "approved": 5, "rejected": 1, "max_reviews_per_label": { "label": "UI-001-researcher-87f51141", "count": 2 } },
+      "team-smoke": { "tasks": 1, "review_entries": 1, "approved": 1, "rejected": 0 },
+      "workbench-v06": { "tasks": 3, "review_entries": 2, "approved": 1, "rejected": 1, "note": "at that sampling time; one is THIS task's rev.1 reject" },
+      "todo-api": { "tasks": 4, "review_entries": 0 }
+    },
+    "totals": { "tasks": 22, "with_assignee": 18, "review_entries": 25, "approved": 16, "rejected": 9, "max_reviews_per_label": 4 },
+    "label_session_fragment_definitions": {
+      "full_uuid": { "workbench-p0": "3/9", "workbench-upgrade": "3/5" },
+      "hex8_fragment": { "workbench-p0": "4/9", "workbench-upgrade": "5/5" }
+    },
+    "statistical_note": "23/25/26 entries support no statistical claim (max 4 per label, many repeat reviews of the same task)."
+  },
+  "conclusions": {
+    "capability": {
+      "verdict": "two layers: per-agent semantic capability NOT obtainable; preset composition IS readable",
+      "per_agent_semantic": {
+        "verdict": "not obtainable",
+        "missing": ["skills/skill lists", "best-for task types", "capability taxonomy", "effective tool set per agent"],
+        "why": "SubagentCatalogRow = id+activity+mode+label; Agent = id+options+session+inbox+status+ctx; AgentOptions = route+budget; toolFilter only applies to the child ctx.tools"
+      },
+      "preset_chains": [
+        { "api": "agentPresets.list()", "returns": "AgentPreset[]", "shape": "{id, name?, description?, order?, broken?}", "has_isDefault": false, "name_lines": [187, 292] },
+        { "api": "agentPresets.remoteExportList() (wire agentPresets/list)", "returns": "AgentPresetRoster", "shape": "{presets: AgentPresetRow[]}", "row_shape": "{id, isDefault, name?, description?, broken?}", "has_isDefault": true, "name_lines": [194, 312, 316] },
+        { "api": "agentPresets.compositionInventory()", "returns": "AgentPresetComposition[]", "shape": "{id, name?, isDefault, broken?, rows[]}", "row_shape": "{entryId, moduleName, enabled, condition?, fiberState?}", "has_isDefault": true, "note": "ONLY source of composition rows", "name_lines": [264, 296, 300] },
+        { "api": "agentPresets.inspectCompositions()", "returns": "AgentPresetInspection[]", "shape": "{id, modules[{moduleName, baseUrl?, useHostBase}], leakedServices[]}", "note": "module/leaked-service view, NOT composition rows", "name_lines": [180, 308] }
+      ],
+      "not_implied": "composition (module/plugin rows) is not skill; never infer ability from a preset name or module name",
+      "publication_rule": "capability.semantic stays null until H1; preset fields must name their exact source api and keep the four chains apart"
+    },
+    "load": {
+      "verdict": "live-agent registry is authoritative and derivable; capacity/queued/slots are not exposed",
+      "definitions": [
+        { "id": "L1", "name": "delegated child count (historical)", "source": "listDescendants row count incl. ended and external", "bias": "durable catalog: not concurrency" },
+        { "id": "L2", "name": "live child sessions", "source": "rows with sessions.get(id)!==undefined; ctx.sessions.list(); or ctx.agents.list() grouped by header.parentSession / roots()", "bias": "live shell != executing; AgentRegistry list() is an authoritative live roster but the count is derived" },
+        { "id": "L3", "name": "running children (recommended primary)", "source": "agents.get(id).status==='running' over AgentRegistry.list(), or the session-list 'running' projection; plugin activity is the event-side approximation", "bias": "two-state, instantaneous, no history; idle != finished; cold sessions unreadable" },
+        { "id": "L4", "name": "inbox backlog", "source": "agent.inbox.nextTurn.length + nextStep.length", "bias": "live agents only; not persisted" },
+        { "id": "L5", "name": "capacity utilization", "source": "cap maxActiveSubagents (default 8, volatile) over L2/L3", "bias": "no authoritative counter; L3 is a non-authoritative numerator; percentage only with derived:true, or not shown" }
+      ],
+      "agent_registry_note": "AgentRegistry has no dedicated counter API; list() returns all live agents, so live counts are derived. queued/capacity/slots remain unimplemented (H2)."
+    },
+    "run_outcome": {
+      "verdict": "available at runtime, not durable",
+      "payloads": ["subagent/start: {runId, provider, id, local}", "subagent/end: + {stopReason, lastAssistantMessage?}", "stopReason in {completed, aborted, error, max-tokens, refusal}"],
+      "limitations": ["event-scoped: lost on restart", "scoped to an activation, not to a ledger task"],
+      "publication_rule": "runOutcome {runId, stopReason, activationScoped:true, durable:false}; never a task success rate"
+    },
+    "success_rate": {
+      "verdict": "derivable only at assignee-label granularity (label-only attribution)",
+      "numbers_at_18_37_46": { "total_reviews": 25, "approved": 16, "rejected": 9, "max_per_label": 4 },
+      "numbers_at_18_47_39": { "total_reviews": 26, "approved": 16, "rejected": 10, "note": "reviewer's recount; +1 is V06-RUN-001's reject at 18:40:37" },
+      "publication_rule": "successRate:{scope:'assignee-label', window:'last-N-reviews', approved, reviewed, sampledAt, attribution:'label-only'}"
+    }
+  },
+  "minimal_field_set": {
+    "required": [
+      "sessionId",
+      "parentId",
+      "depth",
+      "mode (unknown never appears as a child row; it arrives as a diagnostic)",
+      "label (null allowed; labelSource='delegator-text')",
+      "liveness {activity, statusSource:'session-events'|'agent.status'|'unknown', lastEventTime}",
+      "load {runningDescendants, liveDescendants, inboxQueued, capacityCap, derived:true, source, sampledAt}"
+    ],
+    "optional_when_available": [
+      "agentPreset (name only)",
+      "capability.presetComposition {id,name,isDefault,broken?,rows[{entryId,moduleName,enabled,condition?,fiberState?}],source:'agentPresets.compositionInventory'}",
+      "capability.presetRoster {presets[{id,isDefault,name?,description?,broken?}],source:'agentPresets/remoteExportList'}",
+      "capability.presetMetadata {id,name?,description?,order?,broken?,source:'agentPresets.list'}",
+      "capability.presetModules {id,modules[{moduleName,baseUrl?,useHostBase}],leakedServices[],source:'agentPresets.inspectCompositions'}",
+      "route {provider, model, reasoningEffort, maxTokens} (live agents only)",
+      "runOutcome {runId, stopReason, activationScoped:true, durable:false, observedAt}",
+      "load.hasProgressingDescendants {value:boolean, method:'waitForChildren', blocking:true}",
+      "ledger {assigneeLabel, openTasks, inProgressTasks, reviewTasks, lastReviewAt, recentApproved, recentRejected, attribution:'assignee-label'}",
+      "capability.observed {messageCount, toolCallCount, lastToolName, lastToolError} (own-events only)",
+      "diagnostics[]"
+    ],
+    "always_null_until_host_supports": ["capability.semantic"],
+    "forbidden_in_v06": ["skills[]", "strengths[]", "bestFor[]", "successRate (unless strictly label-scoped)", "loadPercent without derived:true", "stopReason presented as task outcome", "availableAt/ETA"]
+  },
+  "host_support_required": [
+    { "id": "H1", "need": "per-agent SEMANTIC capability (skills / best-for task types / taxonomy) or an effective per-agent tool-set view", "blocked_by": "catalog entry has no capability; preset composition/roster/metadata/inspection are readable but describe composition, not abilities; toolFilter is not exposed per child", "suggested_shape": "extend SubagentCatalogEntry with a capability summary, or expose per-child agentPreset + effective toolFilter read-only" },
+    { "id": "H2", "need": "capacity / queued / manager slots (live-agent counting is NOT part of this ask: AgentRegistry.list() already yields it)", "blocked_by": "14 subagent methods, no occupancy counter; maxActiveSubagents is a volatile cap; waitForChildren is a join primitive; queued/slots unimplemented", "suggested_shape": "SubagentRuntime.getCapacity(parentSessionId) exposing {slots, active, queued}" },
+    { "id": "H3", "need": "DURABLE / QUERYABLE outcome projection per sessionId", "blocked_by": "run payloads declared and emitted, but event-scoped and activation-scoped", "suggested_shape": "per-sessionId durable outcome summary or queryable run history" },
+    { "id": "H4", "need": "finer agent status (waiting-approval, waiting-tool, throttled, blocked)", "blocked_by": "AgentStatus is binary 'idle' | 'running'", "suggested_shape": "extend AgentStatus or agent.activity {phase, reason}" },
+    { "id": "H5", "need": "task ID attribution bound to the child session", "blocked_by": "host has no task concept; the ledger has no session-id field; Run ID is already available at runtime", "suggested_shape": "Agent.taskRef, or ledger start-task --session-id (product-code change)" },
+    { "id": "H6", "need": "read final route/preset of a non-live child session", "blocked_by": "agent.options exists only for live agents", "suggested_shape": "read-only route/preset projection by sessionId" }
+  ],
+  "unknowns": [
+    "No live-session sample of POST /api/agent-team {action:'agents'} (anonymous route returned HTTP 401; no credentials used).",
+    "Whether subagent/start and subagent/end actually reach this plugin's ctx.on in this deployment: declarations and emit sites verified, delivery not fired.",
+    "Runtime return values of agentPresets.list/remoteExportList/readDocument/compositionInventory/inspectCompositions: mount and signatures confirmed from the installed archive, but the service was not called in a live ctx.",
+    "Whether ctx.agents.list()/roots() are callable from the plugin ctx: ctx.get('agents') reachability is evidenced by observe.js:62,68, but list()/roots() were not invoked in a live host.",
+    "Whether a cold child session can be read back for agentPreset / final route (only the write path child-agent.js:107-121 was verified).",
+    "Actual return of waitForChildren on a real parent Agent (verified signature; not called, since it blocks).",
+    "Working-tree src/index.js line numbers may drift; use installed-copy line numbers and the pinned sha256."
+  ]
+}

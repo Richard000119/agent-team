@@ -1,0 +1,1791 @@
+{
+  "meta": {
+    "revision": "rev.3",
+    "at": "2026-11-20T10:52:01.691Z",
+    "archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+    "archiveBytes": 369424689,
+    "node": "v24.13.0",
+    "mode": "read-only: app.asar opened with r, no host import, no real session contacted",
+    "auditedPaths": [
+      "@deepseek-ai/dsh-subagent/lib/types/list-children.js",
+      "@deepseek-ai/dsh-subagent/lib/types/catalog.js",
+      "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "@deepseek-ai/dsh-subagent/lib/types/index.js",
+      "@deepseek-ai/dsh-subagent/lib/types/child-agent.js",
+      "@deepseek-ai/dsh-subagent/lib/types/lifecycle.js",
+      "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+      "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+      "@deepseek-ai/dsh-agent/lib/types/index.js",
+      "@deepseek-ai/dsh-agent-preset/lib/index.js",
+      "@deepseek-ai/dsh-web-app/cordis.patch.yml",
+      "@deepseek-ai/dsh-api-session-controller/lib/types/list.js",
+      "@deepseek-ai/dsh-session/lib/types/index.js"
+    ]
+  },
+  "asarAudit": {
+    "files": [
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/types/list-children.js",
+        "present": true,
+        "size": 7274,
+        "sha256": "df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6",
+        "matches": [
+          {
+            "pattern": "/export async function listDescendants/",
+            "line": 99,
+            "text": "export async function listDescendants(ctx, rootSessionId, signal) {"
+          },
+          {
+            "pattern": "/export async function listDescendants/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/kind: 'diagnostic'/",
+            "line": 136,
+            "text": "kind: 'diagnostic', id: entry.id, parentId, depth,"
+          },
+          {
+            "pattern": "/kind: 'diagnostic'/",
+            "line": 143,
+            "text": "result.push({ kind: 'diagnostic', id: entry.id, parentId, depth, reason: 'unsupported' });"
+          },
+          {
+            "pattern": "/kind: 'diagnostic'/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/kind: 'child'/",
+            "line": 148,
+            "text": "...identity, kind: 'child', parentId, depth,"
+          },
+          {
+            "pattern": "/kind: 'child'/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/activity: sessions\\.get/",
+            "line": 149,
+            "text": "activity: sessions.get(entry.id) === undefined ? 'inactive' : 'running',"
+          },
+          {
+            "pattern": "/activity: sessions\\.get/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/hasChildren/",
+            "line": 150,
+            "text": "hasChildren: children.length > 0,"
+          },
+          {
+            "pattern": "/hasChildren/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/entry\\.mode === 'unknown'/",
+            "line": 142,
+            "text": "if (entry.mode === 'unknown') {"
+          },
+          {
+            "pattern": "/entry\\.mode === 'unknown'/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/const \\{ createdAt: _createdAt/",
+            "line": 146,
+            "text": "const { createdAt: _createdAt, ...identity } = entry;"
+          },
+          {
+            "pattern": "/const \\{ createdAt: _createdAt/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": [
+          {
+            "path": "plugin-research/node_modules/@deepseek-ai/dsh-subagent/lib/types/list-children.js",
+            "sha256": "df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6",
+            "equal": true
+          },
+          {
+            "path": "projects/workbench-p0/artifacts/model-evidence/dsh-subagent/lib/types/list-children.js",
+            "sha256": "MISSING:ENOENT",
+            "equal": false
+          }
+        ]
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/types/catalog.js",
+        "present": true,
+        "size": 4659,
+        "sha256": "d0486f6fa4f1e5402e5a2038eb065b5537fb9a9a8baae6d4be62303d4b60a7f8",
+        "matches": [
+          {
+            "pattern": "/const oneShotCatalogSchema/",
+            "line": 11,
+            "text": "const oneShotCatalogSchema = z.object({"
+          },
+          {
+            "pattern": "/const oneShotCatalogSchema/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/const continuableCatalogSchema/",
+            "line": 18,
+            "text": "const continuableCatalogSchema = z.object({"
+          },
+          {
+            "pattern": "/const continuableCatalogSchema/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/const externalCatalogSchema/",
+            "line": 25,
+            "text": "const externalCatalogSchema = oneShotCatalogSchema.extend({ version: z.literal(2), mode: z.literal('external') });"
+          },
+          {
+            "pattern": "/const externalCatalogSchema/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/mode: z\\.literal/",
+            "line": 15,
+            "text": "mode: z.literal('one-shot'),"
+          },
+          {
+            "pattern": "/mode: z\\.literal/",
+            "line": 22,
+            "text": "mode: z.literal('continuable'),"
+          },
+          {
+            "pattern": "/mode: z\\.literal/",
+            "line": 25,
+            "text": "const externalCatalogSchema = oneShotCatalogSchema.extend({ version: z.literal(2), mode: z.literal('external') });"
+          },
+          {
+            "pattern": "/mode: z\\.literal/",
+            "line": 26,
+            "text": "const unknownCatalogSchema = oneShotCatalogSchema.extend({ version: z.literal(1), mode: z.literal('unknown') });"
+          },
+          {
+            "pattern": "/mode: z\\.literal/",
+            "occurrences": 4,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": [
+          {
+            "path": "projects/workbench-p0/artifacts/model-evidence/dsh-subagent/lib/types/catalog.js",
+            "sha256": "MISSING:ENOENT",
+            "equal": false
+          }
+        ]
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+        "present": true,
+        "size": 83439,
+        "sha256": "58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45",
+        "matches": [
+          {
+            "pattern": "/\"name\": \"SubagentCatalogRow\"/",
+            "line": 836,
+            "text": "\"name\": \"SubagentCatalogRow\","
+          },
+          {
+            "pattern": "/\"name\": \"SubagentCatalogRow\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"SubagentListEntry\"/",
+            "line": 860,
+            "text": "\"name\": \"SubagentListEntry\","
+          },
+          {
+            "pattern": "/\"name\": \"SubagentListEntry\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"SubagentDescendantListEntry\"/",
+            "line": 840,
+            "text": "\"name\": \"SubagentDescendantListEntry\","
+          },
+          {
+            "pattern": "/\"name\": \"SubagentDescendantListEntry\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"SubagentCatalogEntry\"/",
+            "line": 828,
+            "text": "\"name\": \"SubagentCatalogEntry\","
+          },
+          {
+            "pattern": "/\"name\": \"SubagentCatalogEntry\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"AgentStatus\"/",
+            "line": 312,
+            "text": "\"name\": \"AgentStatus\","
+          },
+          {
+            "pattern": "/\"name\": \"AgentStatus\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"Agent\"/",
+            "line": 296,
+            "text": "\"name\": \"Agent\","
+          },
+          {
+            "pattern": "/\"name\": \"Agent\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"AgentOptions\"/",
+            "line": 308,
+            "text": "\"name\": \"AgentOptions\","
+          },
+          {
+            "pattern": "/\"name\": \"AgentOptions\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"Inbox\"/",
+            "line": 512,
+            "text": "\"name\": \"Inbox\","
+          },
+          {
+            "pattern": "/\"name\": \"Inbox\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/listDescendants/",
+            "line": 249,
+            "text": "\"name\": \"listDescendants\","
+          },
+          {
+            "pattern": "/listDescendants/",
+            "line": 250,
+            "text": "\"signature\": \"listDescendants(rootSessionId: SessionId, signal?: AbortSignal): Promise<SubagentDescendantListEntry[]>\","
+          },
+          {
+            "pattern": "/listDescendants/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": [
+          {
+            "path": "projects/workbench-p0/artifacts/model-evidence/dsh-subagent/lib/typert.host.js",
+            "sha256": "58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45",
+            "equal": true
+          }
+        ]
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/types/index.js",
+        "present": true,
+        "size": 27298,
+        "sha256": "e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5",
+        "matches": [
+          {
+            "pattern": "/maxActiveSubagents/",
+            "line": 76,
+            "text": "maxActiveSubagents: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER).default(8).volatile(),"
+          },
+          {
+            "pattern": "/maxActiveSubagents/",
+            "line": 99,
+            "text": "}, () => this.config.maxActiveSubagents.get());"
+          },
+          {
+            "pattern": "/maxActiveSubagents/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/listDescendants\\(/",
+            "line": 275,
+            "text": "listDescendants(rootSessionId, signal) {"
+          },
+          {
+            "pattern": "/listDescendants\\(/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/types/child-agent.js",
+        "present": true,
+        "size": 10437,
+        "sha256": "6fa8e9926e0c7802376b79e4ef6a7ef5afc9f33f8e72e6757e63666f9467cbb4",
+        "matches": [
+          {
+            "pattern": "/export function childSessionMeta/",
+            "line": 107,
+            "text": "export function childSessionMeta(parent, childDepth, isSeeded, selectedPreset) {"
+          },
+          {
+            "pattern": "/export function childSessionMeta/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/agentPreset/",
+            "line": 109,
+            "text": "const agentPreset = selectedPreset ?? parent.ctx.get('agentPresets')?.composedPreset(parent.ctx);"
+          },
+          {
+            "pattern": "/agentPreset/",
+            "line": 112,
+            "text": "...agentPreset === undefined ? {} : { agentPreset },"
+          },
+          {
+            "pattern": "/agentPreset/",
+            "line": 141,
+            "text": "if (composition.agentPreset !== undefined) {"
+          },
+          {
+            "pattern": "/agentPreset/",
+            "line": 142,
+            "text": "const presets = childCtx.get('agentPresets');"
+          },
+          {
+            "pattern": "/agentPreset/",
+            "line": 146,
+            "text": "return presets.mount(childCtx, composition.agentPreset).then(() => {"
+          },
+          {
+            "pattern": "/agentPreset/",
+            "line": 150,
+            "text": "childCtx.get('agentPresets')?.composeFrom(childCtx, parent.ctx);"
+          },
+          {
+            "pattern": "/agentPreset/",
+            "occurrences": 6,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/export function resolveChildAgentOptions/",
+            "line": 74,
+            "text": "export function resolveChildAgentOptions(parent, requested, childDepth) {"
+          },
+          {
+            "pattern": "/export function resolveChildAgentOptions/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": [
+          {
+            "path": "plugin-research/node_modules/@deepseek-ai/dsh-subagent/lib/types/child-agent.js",
+            "sha256": "6fa8e9926e0c7802376b79e4ef6a7ef5afc9f33f8e72e6757e63666f9467cbb4",
+            "equal": true
+          },
+          {
+            "path": "projects/workbench-p0/artifacts/model-evidence/dsh-subagent/lib/types/child-agent.js",
+            "sha256": "6fa8e9926e0c7802376b79e4ef6a7ef5afc9f33f8e72e6757e63666f9467cbb4",
+            "equal": true
+          }
+        ]
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/types/lifecycle.js",
+        "present": true,
+        "size": 5144,
+        "sha256": "82cbd9e9fcd5d401a9979aacfe13ca13d6ca16f126e0f27cd20789fc8f268043",
+        "matches": [
+          {
+            "pattern": "/subagent\\/start/",
+            "line": 52,
+            "text": "emit('subagent/start', identity, parent);"
+          },
+          {
+            "pattern": "/subagent\\/start/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/subagent\\/end/",
+            "line": 55,
+            "text": "emit('subagent/end', {"
+          },
+          {
+            "pattern": "/subagent\\/end/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/runId/",
+            "line": 48,
+            "text": "const identity = { runId: SubagentRunId(randomUUID()), provider, id: childId, local: false };"
+          },
+          {
+            "pattern": "/runId/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/stopReason/",
+            "line": 54,
+            "text": "settle: ({ stopReason, output }) => {"
+          },
+          {
+            "pattern": "/stopReason/",
+            "line": 57,
+            "text": "stopReason,"
+          },
+          {
+            "pattern": "/stopReason/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/provider/",
+            "line": 16,
+            "text": "* or — for provider removal, which fires from a disposer — breaking teardown."
+          },
+          {
+            "pattern": "/provider/",
+            "line": 19,
+            "text": "* @returns the emitter both observers and the provider registry publish through."
+          },
+          {
+            "pattern": "/provider/",
+            "line": 42,
+            "text": "* @param provider - the provider name recorded in the durable descriptor."
+          },
+          {
+            "pattern": "/provider/",
+            "line": 47,
+            "text": "export function createActivationObserver(emit, provider, childId, parent) {"
+          },
+          {
+            "pattern": "/provider/",
+            "line": 48,
+            "text": "const identity = { runId: SubagentRunId(randomUUID()), provider, id: childId, local: false };"
+          },
+          {
+            "pattern": "/provider/",
+            "occurrences": 5,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+        "present": true,
+        "size": 663240,
+        "sha256": "ec9d470867ab2b08c50c189fe10bb00201839b67e0f3866ad081daff1284c6a0",
+        "matches": [
+          {
+            "pattern": "/\"name\": \"SubagentRunInfo\"/",
+            "occurrences": 0,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"SubagentRunEndInfo\"/",
+            "occurrences": 0,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/SubagentStopReasonMap/",
+            "line": 7840,
+            "text": "declaration: 'export type SubagentStopReason = SubagentStopReasonMap[keyof SubagentStopReasonMap];',"
+          },
+          {
+            "pattern": "/SubagentStopReasonMap/",
+            "line": 7843,
+            "text": "name: 'SubagentStopReasonMap',"
+          },
+          {
+            "pattern": "/SubagentStopReasonMap/",
+            "line": 7844,
+            "text": "declaration: 'export interface SubagentStopReasonMap {\\n    completed: \\'completed\\';\\n    aborted: \\'aborted\\';\\n    error: \\'error\\';\\n    \\'max-tokens\\': \\'max-tokens\\';\\n    refusal: \\'refusal\\';\\n}',"
+          },
+          {
+            "pattern": "/SubagentStopReasonMap/",
+            "occurrences": 3,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/export interface SubagentRun/",
+            "line": 7808,
+            "text": "declaration: 'export interface SubagentRun {\\n    readonly id: SessionId;\\n    readonly result: Promise<SubagentResult>;\\n    dispose(): Promise<void>;\\n}',"
+          },
+          {
+            "pattern": "/export interface SubagentRun/",
+            "line": 7812,
+            "text": "declaration: 'export interface SubagentRunEndInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n    readonly stopReason: SubagentResult[\\'stopReason\\'];\\n    readonly lastAssistantMessage?: readonly ContentBlock[];\\n}',"
+          },
+          {
+            "pattern": "/export interface SubagentRun/",
+            "line": 7820,
+            "text": "declaration: 'export interface SubagentRunInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n}',"
+          },
+          {
+            "pattern": "/export interface SubagentRun/",
+            "occurrences": 3,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/stopReason/",
+            "line": 7804,
+            "text": "declaration: 'export interface SubagentResult {\\n    readonly output: readonly ContentBlock[];\\n    readonly structured?: unknown;\\n    readonly diagnostic?: string;\\n    readonly stopReason: SubagentStopReason;\\n}',"
+          },
+          {
+            "pattern": "/stopReason/",
+            "line": 7812,
+            "text": "declaration: 'export interface SubagentRunEndInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n    readonly stopReason: SubagentResult[\\'stopReason\\'];\\n    readonly lastAssistantMessage?: readonly ContentBlock[];\\n}',"
+          },
+          {
+            "pattern": "/stopReason/",
+            "line": 8636,
+            "text": "declaration: 'export interface WorkflowResult {\\n    value: unknown;\\n    stopReason: WorkflowStopReason;\\n    error?: string;\\n    agentsStarted: number;\\n}',"
+          },
+          {
+            "pattern": "/stopReason/",
+            "line": 8640,
+            "text": "declaration: 'export interface WorkflowResultInfo {\\n    stopReason: WorkflowStopReason;\\n    error?: string;\\n    agentsStarted: number;\\n}',"
+          },
+          {
+            "pattern": "/stopReason/",
+            "occurrences": 4,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/lastAssistantMessage/",
+            "line": 7812,
+            "text": "declaration: 'export interface SubagentRunEndInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n    readonly stopReason: SubagentResult[\\'stopReason\\'];\\n    readonly lastAssistantMessage?: readonly ContentBlock[];\\n}',"
+          },
+          {
+            "pattern": "/lastAssistantMessage/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "present": true,
+        "size": 65377,
+        "sha256": "5dcd6d59496abcaf5eace4c55b4f29494aaa80c660acc508b1b041e8f04e0a59",
+        "matches": [
+          {
+            "pattern": "/\"key\": \"agentPresets\"/",
+            "line": 161,
+            "text": "\"key\": \"agentPresets\","
+          },
+          {
+            "pattern": "/\"key\": \"agentPresets\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"list\"/",
+            "line": 187,
+            "text": "\"name\": \"list\","
+          },
+          {
+            "pattern": "/\"name\": \"list\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"readDocument\"/",
+            "line": 208,
+            "text": "\"name\": \"readDocument\","
+          },
+          {
+            "pattern": "/\"name\": \"readDocument\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"listDocuments\"/",
+            "occurrences": 0,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/composedPreset/",
+            "line": 229,
+            "text": "\"name\": \"composedPreset\","
+          },
+          {
+            "pattern": "/composedPreset/",
+            "line": 230,
+            "text": "\"signature\": \"composedPreset(ctx: Context): string | undefined\","
+          },
+          {
+            "pattern": "/composedPreset/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/serviceFor/",
+            "line": 236,
+            "text": "\"name\": \"serviceFor\","
+          },
+          {
+            "pattern": "/serviceFor/",
+            "line": 237,
+            "text": "\"signature\": \"serviceFor<K extends string & keyof Context>(agent: { ctx: Context }, name: K): Context[K] | undefined\","
+          },
+          {
+            "pattern": "/serviceFor/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/isDefault/",
+            "line": 10,
+            "text": "'isDefault': z.boolean().readonly().describe('Whether a session naming no preset composes this one.'),"
+          },
+          {
+            "pattern": "/isDefault/",
+            "line": 53,
+            "text": "jsonSchema: {\"type\":\"object\",\"properties\":{\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"description\":\"Stable identifier; also the label's fallback.\"},\"isDefault\":{\"type\":\"boolean\",\"description\":\"Whether a session naming no preset composes this one.\"},\"name\":{\"type\":\"string\",\"description\":\"Display name the preset published.\"},\"description\":{\"type\":\"string\",\"description\":\"One sentence on what this preset is for.\"},\""
+          },
+          {
+            "pattern": "/isDefault/",
+            "line": 297,
+            "text": "\"declaration\": \"export interface AgentPresetComposition {\\n    readonly id: string;\\n    readonly name?: string;\\n    readonly isDefault: boolean;\\n    readonly broken?: string;\\n    readonly rows: readonly AgentPresetCompositionRow[];\\n}\""
+          },
+          {
+            "pattern": "/isDefault/",
+            "line": 317,
+            "text": "\"declaration\": \"export interface AgentPresetRow {\\n    readonly id: string;\\n    readonly isDefault: boolean;\\n    readonly name?: string;\\n    readonly description?: string;\\n    readonly broken?: string;\\n}\""
+          },
+          {
+            "pattern": "/isDefault/",
+            "occurrences": 4,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/broken/",
+            "line": 13,
+            "text": "'broken': z.string().readonly().optional().describe('Why this preset cannot compose a session; absent when it can.'),"
+          },
+          {
+            "pattern": "/broken/",
+            "line": 53,
+            "text": "jsonSchema: {\"type\":\"object\",\"properties\":{\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"description\":\"Stable identifier; also the label's fallback.\"},\"isDefault\":{\"type\":\"boolean\",\"description\":\"Whether a session naming no preset composes this one.\"},\"name\":{\"type\":\"string\",\"description\":\"Display name the preset published.\"},\"description\":{\"type\":\"string\",\"description\":\"One sentence on what this preset is for.\"},\""
+          },
+          {
+            "pattern": "/broken/",
+            "line": 293,
+            "text": "\"declaration\": \"export interface AgentPreset {\\n    readonly id: string;\\n    readonly name?: string;\\n    readonly description?: string;\\n    readonly order?: number;\\n    readonly broken?: string;\\n}\""
+          },
+          {
+            "pattern": "/broken/",
+            "line": 297,
+            "text": "\"declaration\": \"export interface AgentPresetComposition {\\n    readonly id: string;\\n    readonly name?: string;\\n    readonly isDefault: boolean;\\n    readonly broken?: string;\\n    readonly rows: readonly AgentPresetCompositionRow[];\\n}\""
+          },
+          {
+            "pattern": "/broken/",
+            "line": 317,
+            "text": "\"declaration\": \"export interface AgentPresetRow {\\n    readonly id: string;\\n    readonly isDefault: boolean;\\n    readonly name?: string;\\n    readonly description?: string;\\n    readonly broken?: string;\\n}\""
+          },
+          {
+            "pattern": "/broken/",
+            "occurrences": 5,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/AgentPresetCompositionRow/",
+            "line": 297,
+            "text": "\"declaration\": \"export interface AgentPresetComposition {\\n    readonly id: string;\\n    readonly name?: string;\\n    readonly isDefault: boolean;\\n    readonly broken?: string;\\n    readonly rows: readonly AgentPresetCompositionRow[];\\n}\""
+          },
+          {
+            "pattern": "/AgentPresetCompositionRow/",
+            "line": 300,
+            "text": "\"name\": \"AgentPresetCompositionRow\","
+          },
+          {
+            "pattern": "/AgentPresetCompositionRow/",
+            "line": 301,
+            "text": "\"declaration\": \"export interface AgentPresetCompositionRow {\\n    readonly entryId: string | null;\\n    readonly moduleName: string;\\n    readonly enabled: CompositionRowEnablement;\\n    readonly condition?: string;\\n    readonly fiberState?: FiberState;\\n}\""
+          },
+          {
+            "pattern": "/AgentPresetCompositionRow/",
+            "occurrences": 3,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"AgentPreset\"/",
+            "line": 292,
+            "text": "\"name\": \"AgentPreset\","
+          },
+          {
+            "pattern": "/\"name\": \"AgentPreset\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetRow\"/",
+            "line": 316,
+            "text": "\"name\": \"AgentPresetRow\","
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetRow\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetRoster\"/",
+            "line": 312,
+            "text": "\"name\": \"AgentPresetRoster\","
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetRoster\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/export interface AgentPresetRoster/",
+            "line": 313,
+            "text": "\"declaration\": \"export interface AgentPresetRoster {\\n    readonly presets: readonly AgentPresetRow[];\\n}\""
+          },
+          {
+            "pattern": "/export interface AgentPresetRoster/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetInspection\"/",
+            "line": 308,
+            "text": "\"name\": \"AgentPresetInspection\","
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetInspection\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetComposition\"/",
+            "line": 296,
+            "text": "\"name\": \"AgentPresetComposition\","
+          },
+          {
+            "pattern": "/\"name\": \"AgentPresetComposition\"/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/leakedServices/",
+            "line": 309,
+            "text": "\"declaration\": \"export interface AgentPresetInspection {\\n    readonly id: string;\\n    readonly modules: readonly { readonly moduleName: string; readonly baseUrl?: string; readonly useHostBase: boolean; }[];\\n    readonly leakedServices: readonly string[];\\n}\""
+          },
+          {
+            "pattern": "/leakedServices/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/remoteExportList/",
+            "line": 44,
+            "text": "implementation: 'remoteExportList',"
+          },
+          {
+            "pattern": "/remoteExportList/",
+            "line": 194,
+            "text": "\"name\": \"remoteExportList\","
+          },
+          {
+            "pattern": "/remoteExportList/",
+            "line": 195,
+            "text": "\"signature\": \"@Remote('list') async remoteExportList(): Promise<AgentPresetRoster>\","
+          },
+          {
+            "pattern": "/remoteExportList/",
+            "occurrences": 3,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent/lib/types/index.js",
+        "present": true,
+        "size": 22357,
+        "sha256": "cc5de4b13b26bc1c5383c7c9300a074f267b69fe129a0bf74d1fd4ab695f1c52",
+        "matches": [
+          {
+            "pattern": "/AgentRegistry/",
+            "line": 33,
+            "text": "export class AgentRegistry extends Service {"
+          },
+          {
+            "pattern": "/AgentRegistry/",
+            "line": 469,
+            "text": "export default AgentRegistry;"
+          },
+          {
+            "pattern": "/AgentRegistry/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/isOwnedBy/",
+            "line": 362,
+            "text": "isOwnedBy(id, owner) {"
+          },
+          {
+            "pattern": "/isOwnedBy/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/^    list\\(\\)/",
+            "line": 369,
+            "text": "list() {"
+          },
+          {
+            "pattern": "/^    list\\(\\)/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/^    roots\\(\\)/",
+            "line": 378,
+            "text": "roots() {"
+          },
+          {
+            "pattern": "/^    roots\\(\\)/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/^    get\\(/",
+            "line": 351,
+            "text": "get(id) {"
+          },
+          {
+            "pattern": "/^    get\\(/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": [
+          {
+            "line": 360,
+            "text": "     * @returns true only while the exact child entry is live under that owner."
+          },
+          {
+            "line": 361,
+            "text": "     */"
+          },
+          {
+            "line": 362,
+            "text": "    isOwnedBy(id, owner) {"
+          },
+          {
+            "line": 363,
+            "text": "        return this.store.get(id)?.owner === owner;"
+          },
+          {
+            "line": 364,
+            "text": "    }"
+          },
+          {
+            "line": 365,
+            "text": "    /**"
+          },
+          {
+            "line": 366,
+            "text": "     * All live agents, in registration order."
+          },
+          {
+            "line": 367,
+            "text": "     * @returns a fresh array; mutating it does not affect the registry."
+          },
+          {
+            "line": 368,
+            "text": "     */"
+          },
+          {
+            "line": 369,
+            "text": "    list() {"
+          },
+          {
+            "line": 370,
+            "text": "        return [...this.store.values()].map(entry => entry.agent);"
+          },
+          {
+            "line": 371,
+            "text": "    }"
+          },
+          {
+            "line": 372,
+            "text": "    /**"
+          },
+          {
+            "line": 373,
+            "text": "     * All live top-level agents in registration order. A top-level agent was"
+          }
+        ],
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset/lib/index.js",
+        "present": true,
+        "size": 898,
+        "sha256": "23cd2dd62ac3b27522a2d377e14b5a93f80c2189e733937dcdd02b73a6d3d1da",
+        "matches": [
+          {
+            "pattern": "/agentPresets/",
+            "line": 10,
+            "text": "static inject = [\"agentPresets\"];"
+          },
+          {
+            "pattern": "/agentPresets/",
+            "line": 25,
+            "text": "yield await this.ctx.agentPresets.register(this.config);"
+          },
+          {
+            "pattern": "/agentPresets/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/inject/",
+            "line": 10,
+            "text": "static inject = [\"agentPresets\"];"
+          },
+          {
+            "pattern": "/inject/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/register\\(/",
+            "line": 25,
+            "text": "yield await this.ctx.agentPresets.register(this.config);"
+          },
+          {
+            "pattern": "/register\\(/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-web-app/cordis.patch.yml",
+        "present": true,
+        "size": 22796,
+        "sha256": "3e1f923309612ed8551141127409d662e78758e2d0d125218a3f70514417e472",
+        "matches": [
+          {
+            "pattern": "/agent-preset-registry/",
+            "line": 586,
+            "text": "- id: agent-preset-registry"
+          },
+          {
+            "pattern": "/agent-preset-registry/",
+            "line": 587,
+            "text": "name: '@deepseek-ai/dsh-agent-preset-registry'"
+          },
+          {
+            "pattern": "/agent-preset-registry/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/agentPresets/",
+            "occurrences": 0,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/agent-preset/",
+            "line": 208,
+            "text": "# URL as optional runtime context. A complete agent-preset persona replaces"
+          },
+          {
+            "pattern": "/agent-preset/",
+            "line": 421,
+            "text": "# The agent-preset row in General settings: the default preset for"
+          },
+          {
+            "pattern": "/agent-preset/",
+            "line": 423,
+            "text": "- id: ui-agent-preset"
+          },
+          {
+            "pattern": "/agent-preset/",
+            "line": 424,
+            "text": "name: '@deepseek-ai/dsh-client-ui-agent-preset'"
+          },
+          {
+            "pattern": "/agent-preset/",
+            "line": 586,
+            "text": "- id: agent-preset-registry"
+          },
+          {
+            "pattern": "/agent-preset/",
+            "line": 587,
+            "text": "name: '@deepseek-ai/dsh-agent-preset-registry'"
+          },
+          {
+            "pattern": "/agent-preset/",
+            "occurrences": 6,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": [
+          {
+            "line": 584,
+            "text": "# `package.json` `dsh.bundle.patch`."
+          },
+          {
+            "line": 585,
+            "text": "- insert:"
+          },
+          {
+            "line": 586,
+            "text": "    - id: agent-preset-registry"
+          },
+          {
+            "line": 587,
+            "text": "      name: '@deepseek-ai/dsh-agent-preset-registry'"
+          },
+          {
+            "line": 588,
+            "text": "      config:"
+          },
+          {
+            "line": 589,
+            "text": "        default: standard"
+          },
+          {
+            "line": 590,
+            "text": ""
+          }
+        ],
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-api-session-controller/lib/types/list.js",
+        "present": true,
+        "size": 14670,
+        "sha256": "a85aa9154e6bc1ec5c17ba484c0524c8ac21189cd5c6ac6dd9f0f96e2bf82891",
+        "matches": [
+          {
+            "pattern": "/agentAvailable:/",
+            "line": 99,
+            "text": "agentAvailable: this.ctx.agents.get(session.id)?.session === session,"
+          },
+          {
+            "pattern": "/agentAvailable:/",
+            "line": 153,
+            "text": "agentAvailable: false,"
+          },
+          {
+            "pattern": "/agentAvailable:/",
+            "occurrences": 2,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/running: this\\.ctx\\.agents\\.get/",
+            "line": 101,
+            "text": "running: this.ctx.agents.get(session.id)?.status === 'running',"
+          },
+          {
+            "pattern": "/running: this\\.ctx\\.agents\\.get/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/sessionListMetadataSchema = z\\.object/",
+            "line": 11,
+            "text": "const sessionListMetadataSchema = z.object({"
+          },
+          {
+            "pattern": "/sessionListMetadataSchema = z\\.object/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/function listFields/",
+            "line": 319,
+            "text": "function listFields(header) {"
+          },
+          {
+            "pattern": "/function listFields/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/formatStatus/",
+            "line": 100,
+            "text": "formatStatus: 'current',"
+          },
+          {
+            "pattern": "/formatStatus/",
+            "line": 147,
+            "text": "summarizeCold({ header, formatStatus }) {"
+          },
+          {
+            "pattern": "/formatStatus/",
+            "line": 154,
+            "text": "...(formatStatus === undefined ? {} : { formatStatus }),"
+          },
+          {
+            "pattern": "/formatStatus/",
+            "occurrences": 3,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": []
+      },
+      {
+        "path": "@deepseek-ai/dsh-session/lib/types/index.js",
+        "present": true,
+        "size": 61624,
+        "sha256": "59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2",
+        "matches": [
+          {
+            "pattern": "/^    get\\(id\\) \\{/",
+            "line": 1158,
+            "text": "get(id) {"
+          },
+          {
+            "pattern": "/^    get\\(id\\) \\{/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/^    list\\(\\) \\{/",
+            "line": 1165,
+            "text": "list() {"
+          },
+          {
+            "pattern": "/^    list\\(\\) \\{/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/snapshotEvents\\(fromSeq/",
+            "line": 572,
+            "text": "snapshotEvents(fromSeq = SessionLogOffset(0), toSeqExclusive = this.seq) {"
+          },
+          {
+            "pattern": "/snapshotEvents\\(fromSeq/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/isOwnSeq\\(seq\\)/",
+            "line": 594,
+            "text": "isOwnSeq(seq) {"
+          },
+          {
+            "pattern": "/isOwnSeq\\(seq\\)/",
+            "occurrences": 1,
+            "line": null,
+            "text": null
+          },
+          {
+            "pattern": "/inheritedEventCount/",
+            "line": 424,
+            "text": "inheritedEventCount;"
+          },
+          {
+            "pattern": "/inheritedEventCount/",
+            "line": 437,
+            "text": "* history starts at {@link inheritedEventCount}, before this offset. A"
+          },
+          {
+            "pattern": "/inheritedEventCount/",
+            "line": 455,
+            "text": "* @param inheritedEventCount - exact fork-inherited prefix length for a seeded header."
+          },
+          {
+            "pattern": "/inheritedEventCount/",
+            "line": 460,
+            "text": "static create(id, seed, header, inheritedEventCount, projections) {"
+          },
+          {
+            "pattern": "/inheritedEventCount/",
+            "line": 461,
+            "text": "return new Session(id, seed, header, 'snapshot', inheritedEventCount, projections);"
+          },
+          {
+            "pattern": "/inheritedEventCount/",
+            "line": 472,
+            "text": "* @param inheritedEventCount - exact fork-inherited prefix length decoded from storage."
+          },
+          {
+            "pattern": "/inheritedEventCount/",
+            "occurrences": 22,
+            "line": null,
+            "text": null
+          }
+        ],
+        "lineWindow": null,
+        "crossChecks": []
+      }
+    ],
+    "services": {
+      "serviceKeysSeen": [
+        "subagents"
+      ],
+      "subagents": {
+        "key": "subagents",
+        "found": true,
+        "memberCount": 15,
+        "uniqueCount": 14,
+        "uniqueNames": [
+          "resolveMaxDepth",
+          "startActivation",
+          "waitForChildren",
+          "sendMessage",
+          "interrupt",
+          "drainDescendants",
+          "drainChildren",
+          "listChildren",
+          "listDescendants",
+          "prompt",
+          "interruptByParent",
+          "registerProvider",
+          "getProvider",
+          "list"
+        ],
+        "members": [
+          {
+            "kind": "method",
+            "name": "resolveMaxDepth",
+            "name_line": 186,
+            "kind_line": 185,
+            "signature": "resolveMaxDepth(configured?: number | 'provider-managed'): number | undefined"
+          },
+          {
+            "kind": "method",
+            "name": "startActivation",
+            "name_line": 193,
+            "kind_line": 192,
+            "signature": "startActivation(spec: SubagentActivationSpec & { readonly childId: SessionId }): Promise<SubagentActivation & { readonly messageId: MessageId }>"
+          },
+          {
+            "kind": "method",
+            "name": "startActivation",
+            "name_line": 200,
+            "kind_line": 199,
+            "signature": "startActivation(spec: SubagentActivationSpec): Promise<SubagentActivation>"
+          },
+          {
+            "kind": "method",
+            "name": "waitForChildren",
+            "name_line": 207,
+            "kind_line": 206,
+            "signature": "async waitForChildren(parent: Agent): Promise<boolean>"
+          },
+          {
+            "kind": "method",
+            "name": "sendMessage",
+            "name_line": 214,
+            "kind_line": 213,
+            "signature": "async sendMessage( sender: Agent, targetId: SessionId, content: ContentBlock[], options: SubagentSendMessageOptions, ): Promise<MessageId>"
+          },
+          {
+            "kind": "method",
+            "name": "interrupt",
+            "name_line": 221,
+            "kind_line": 220,
+            "signature": "interrupt(targetSessionId: SessionId, authority: SubagentInterruptAuthority): void"
+          },
+          {
+            "kind": "method",
+            "name": "drainDescendants",
+            "name_line": 228,
+            "kind_line": 227,
+            "signature": "async drainDescendants(parents: readonly Agent[]): Promise<void>"
+          },
+          {
+            "kind": "method",
+            "name": "drainChildren",
+            "name_line": 235,
+            "kind_line": 234,
+            "signature": "async drainChildren(parent: Agent, childIds: readonly SessionId[]): Promise<void>"
+          },
+          {
+            "kind": "method",
+            "name": "listChildren",
+            "name_line": 242,
+            "kind_line": 241,
+            "signature": "listChildren(parentSessionId: SessionId, signal?: AbortSignal): Promise<SubagentCatalogEntry[]>"
+          },
+          {
+            "kind": "method",
+            "name": "listDescendants",
+            "name_line": 249,
+            "kind_line": 248,
+            "signature": "listDescendants(rootSessionId: SessionId, signal?: AbortSignal): Promise<SubagentDescendantListEntry[]>"
+          },
+          {
+            "kind": "method",
+            "name": "prompt",
+            "name_line": 256,
+            "kind_line": 255,
+            "signature": "@Remote('prompt') async prompt(request: SubagentPromptRequest, signal: AbortSignal): Promise<SubagentPromptReceipt>"
+          },
+          {
+            "kind": "method",
+            "name": "interruptByParent",
+            "name_line": 263,
+            "kind_line": 262,
+            "signature": "@Remote('interruptByParent') interruptByParent( childSessionId: SessionId, parentSessionId: SessionId, mode: 'continuable', ): SubagentInterruptReceipt"
+          },
+          {
+            "kind": "method",
+            "name": "registerProvider",
+            "name_line": 270,
+            "kind_line": 269,
+            "signature": "registerProvider(provider: SubagentProvider): () => void"
+          },
+          {
+            "kind": "method",
+            "name": "getProvider",
+            "name_line": 277,
+            "kind_line": 276,
+            "signature": "getProvider(name: string): SubagentProvider | undefined"
+          },
+          {
+            "kind": "method",
+            "name": "list",
+            "name_line": 284,
+            "kind_line": 283,
+            "signature": "list(): string[]"
+          }
+        ]
+      },
+      "agentPresets": {
+        "key": "agentPresets",
+        "found": true,
+        "memberCount": 15,
+        "uniqueCount": 15,
+        "uniqueNames": [
+          "defaultId",
+          "register",
+          "inspectCompositions",
+          "list",
+          "remoteExportList",
+          "resolve",
+          "readDocument",
+          "mount",
+          "composeFrom",
+          "composedPreset",
+          "serviceFor",
+          "recompose",
+          "select",
+          "acquireScope",
+          "compositionInventory"
+        ],
+        "members": [
+          {
+            "kind": "getter",
+            "name": "defaultId",
+            "name_line": 166,
+            "kind_line": 165,
+            "signature": "get defaultId(): string"
+          },
+          {
+            "kind": "method",
+            "name": "register",
+            "name_line": 173,
+            "kind_line": 172,
+            "signature": "async register(definition: PresetDefinition): Promise<() => Promise<void>>"
+          },
+          {
+            "kind": "method",
+            "name": "inspectCompositions",
+            "name_line": 180,
+            "kind_line": 179,
+            "signature": "inspectCompositions(ctx?: Context): AgentPresetInspection[]"
+          },
+          {
+            "kind": "method",
+            "name": "list",
+            "name_line": 187,
+            "kind_line": 186,
+            "signature": "async list(): Promise<AgentPreset[]>"
+          },
+          {
+            "kind": "method",
+            "name": "remoteExportList",
+            "name_line": 194,
+            "kind_line": 193,
+            "signature": "@Remote('list') async remoteExportList(): Promise<AgentPresetRoster>"
+          },
+          {
+            "kind": "method",
+            "name": "resolve",
+            "name_line": 201,
+            "kind_line": 200,
+            "signature": "async resolve(id?: string): Promise<AgentPreset>"
+          },
+          {
+            "kind": "method",
+            "name": "readDocument",
+            "name_line": 208,
+            "kind_line": 207,
+            "signature": "@Remote('read') readDocument(agentPreset: string): Promise<AgentPresetDocument>"
+          },
+          {
+            "kind": "method",
+            "name": "mount",
+            "name_line": 215,
+            "kind_line": 214,
+            "signature": "async mount(ctx: Context, id?: string): Promise<AgentPreset>"
+          },
+          {
+            "kind": "method",
+            "name": "composeFrom",
+            "name_line": 222,
+            "kind_line": 221,
+            "signature": "composeFrom(ctx: Context, parent: Context): string | undefined"
+          },
+          {
+            "kind": "method",
+            "name": "composedPreset",
+            "name_line": 229,
+            "kind_line": 228,
+            "signature": "composedPreset(ctx: Context): string | undefined"
+          },
+          {
+            "kind": "method",
+            "name": "serviceFor",
+            "name_line": 236,
+            "kind_line": 235,
+            "signature": "serviceFor<K extends string & keyof Context>(agent: { ctx: Context }, name: K): Context[K] | undefined"
+          },
+          {
+            "kind": "method",
+            "name": "recompose",
+            "name_line": 243,
+            "kind_line": 242,
+            "signature": "async recompose(ctx: Context, id: string): Promise<AgentPreset>"
+          },
+          {
+            "kind": "method",
+            "name": "select",
+            "name_line": 250,
+            "kind_line": 249,
+            "signature": "@Remote('select') async select(agent: Agent, agentPreset: string): Promise<string>"
+          },
+          {
+            "kind": "method",
+            "name": "acquireScope",
+            "name_line": 257,
+            "kind_line": 256,
+            "signature": "async acquireScope(id?: string): Promise<{ key: ScopeKey } & AsyncDisposable>"
+          },
+          {
+            "kind": "method",
+            "name": "compositionInventory",
+            "name_line": 264,
+            "kind_line": 263,
+            "signature": "compositionInventory(): Promise<AgentPresetComposition[]>"
+          }
+        ]
+      }
+    },
+    "absenceScan": {
+      "roots": [
+        "@deepseek-ai/dsh-subagent/lib/types/",
+        "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+        "@deepseek-ai/dsh-api-session-controller/lib/types/",
+        "@deepseek-ai/dsh-client-ui-subagent/lib/",
+        "@deepseek-ai/dsh-agent-preset-registry/lib/",
+        "@deepseek-ai/dsh-agent-preset/lib/",
+        "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js"
+      ],
+      "patterns": [
+        "/successRate/i",
+        "/success_rate/",
+        "/成功率/",
+        "/capabilit(y|ies)\\s*[:=]/i",
+        "/workload/i",
+        "/\\.load\\b/",
+        "/utilization/i"
+      ],
+      "filesScanned": 72,
+      "skippedTooLarge": 0,
+      "hits": [
+        {
+          "path": "@deepseek-ai/dsh-client-ui-subagent/lib/client.js",
+          "line": 1,
+          "pattern": "/\\.load\\b/",
+          "text": "window.__ModuleLoader__.load({"
+        },
+        {
+          "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+          "line": 877,
+          "pattern": "/capabilit(y|ies)\\s*[:=]/i",
+          "text": "\"declaration\": \"export interface SubagentProvider {\\n    readonly name: string;\\n    readonly capabilities: SubagentCapabilities;\\n    readonly inheritsParentContext: boolean;\\n    readonly agentRoute"
+        },
+        {
+          "path": "@deepseek-ai/dsh-subagent/lib/types/out-of-process.js",
+          "line": 48,
+          "pattern": "/capabilit(y|ies)\\s*[:=]/i",
+          "text": "export const NO_START_CAPABILITIES = Object.freeze({"
+        },
+        {
+          "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+          "line": 5296,
+          "pattern": "/capabilit(y|ies)\\s*[:=]/i",
+          "text": "declaration: 'export type DirectoryPickerCapability = DirectoryPickerCapabilities[keyof DirectoryPickerCapabilities];',"
+        },
+        {
+          "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+          "line": 7800,
+          "pattern": "/capabilit(y|ies)\\s*[:=]/i",
+          "text": "declaration: 'export interface SubagentProvider {\\n    readonly name: string;\\n    readonly capabilities: SubagentCapabilities;\\n    readonly inheritsParentContext: boolean;\\n    readonly agentRouteDe"
+        }
+      ]
+    }
+  },
+  "apiShape": {
+    "available": true,
+    "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\node_modules\\dsh-agent-team\\src\\index.js",
+    "pluginSha256": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf",
+    "note": "installed plugin, fabricated ctx (same pattern as test/host.test.js); no real session contacted",
+    "httpStatus": 200,
+    "responseKeys": [
+      "agents",
+      "diagnostics",
+      "ok",
+      "root"
+    ],
+    "agentRowKeys": [
+      {
+        "id": "session-child-live",
+        "mode": "continuable",
+        "activity": "running",
+        "keys": [
+          "activity",
+          "depth",
+          "hasChildren",
+          "id",
+          "kind",
+          "label",
+          "lastEventTime",
+          "lastText",
+          "mode",
+          "parentId"
+        ]
+      },
+      {
+        "id": "session-child-quiet",
+        "mode": "one-shot",
+        "activity": "idle",
+        "keys": [
+          "activity",
+          "depth",
+          "hasChildren",
+          "id",
+          "kind",
+          "lastEventTime",
+          "lastText",
+          "mode",
+          "parentId"
+        ]
+      },
+      {
+        "id": "external-run-1",
+        "mode": "external",
+        "activity": "inactive",
+        "keys": [
+          "activity",
+          "depth",
+          "hasChildren",
+          "id",
+          "kind",
+          "label",
+          "lastEventTime",
+          "lastText",
+          "mode",
+          "parentId"
+        ]
+      }
+    ],
+    "diagnosticRowKeys": [
+      {
+        "id": "session-broken",
+        "keys": [
+          "depth",
+          "id",
+          "kind",
+          "parentId",
+          "reason"
+        ]
+      }
+    ],
+    "rootKeys": [
+      "activity",
+      "id",
+      "lastEventTime",
+      "lastText",
+      "title"
+    ],
+    "sample": {
+      "ok": true,
+      "agents": [
+        {
+          "kind": "child",
+          "id": "session-child-live",
+          "parentId": "session-root",
+          "depth": 1,
+          "mode": "continuable",
+          "label": "Worker A",
+          "activity": "running",
+          "hasChildren": true,
+          "lastText": "probe text",
+          "lastEventTime": 2
+        },
+        {
+          "kind": "child",
+          "id": "session-child-quiet",
+          "parentId": "session-root",
+          "depth": 1,
+          "mode": "one-shot",
+          "activity": "idle",
+          "hasChildren": false,
+          "lastText": "",
+          "lastEventTime": 1
+        },
+        {
+          "kind": "child",
+          "id": "external-run-1",
+          "parentId": "session-root",
+          "depth": 1,
+          "mode": "external",
+          "label": "external run",
+          "activity": "inactive",
+          "hasChildren": false,
+          "lastText": "",
+          "lastEventTime": null
+        }
+      ],
+      "diagnostics": [
+        {
+          "kind": "diagnostic",
+          "id": "session-broken",
+          "parentId": "session-root",
+          "depth": 1,
+          "reason": "unavailable"
+        }
+      ],
+      "root": {
+        "id": "session-root",
+        "title": "Commander",
+        "activity": "idle",
+        "lastText": "",
+        "lastEventTime": 1
+      }
+    }
+  }
+}

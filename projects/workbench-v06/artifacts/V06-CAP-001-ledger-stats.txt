@@ -1,0 +1,190 @@
+{
+  "projects": {
+    "team-smoke": {
+      "tasks": 1,
+      "status": {
+        "completed": 1
+      },
+      "with_assignee": 1,
+      "distinct_assignees": 1,
+      "review_entries": 1,
+      "approved": 1,
+      "rejected": 0,
+      "tasks_with_review": 1,
+      "max_reviews_per_label": {
+        "label": "commander-product-analyst",
+        "count": 1
+      },
+      "reviews_per_label": {
+        "commander-product-analyst": 1
+      },
+      "labels_with_full_uuid": {
+        "count": 0,
+        "of": 1,
+        "labels": []
+      },
+      "labels_with_8hex_fragment": {
+        "count": 0,
+        "of": 1,
+        "labels": []
+      }
+    },
+    "todo-api": {
+      "tasks": 4,
+      "status": {
+        "pending": 4
+      },
+      "with_assignee": 0,
+      "distinct_assignees": 0,
+      "review_entries": 0,
+      "approved": 0,
+      "rejected": 0,
+      "tasks_with_review": 0,
+      "max_reviews_per_label": null,
+      "reviews_per_label": {},
+      "labels_with_full_uuid": {
+        "count": 0,
+        "of": 0,
+        "labels": []
+      },
+      "labels_with_8hex_fragment": {
+        "count": 0,
+        "of": 0,
+        "labels": []
+      }
+    },
+    "workbench-live-readonly": {
+      "skipped": "boundary: not touched"
+    },
+    "workbench-p0": {
+      "tasks": 9,
+      "status": {
+        "completed": 9
+      },
+      "with_assignee": 9,
+      "distinct_assignees": 9,
+      "review_entries": 16,
+      "approved": 9,
+      "rejected": 7,
+      "tasks_with_review": 9,
+      "max_reviews_per_label": {
+        "label": "MODEL-003-frontend-worker-session-a69e4ca1",
+        "count": 4
+      },
+      "reviews_per_label": {
+        "MODEL-003-frontend-worker-session-a69e4ca1": 4,
+        "BACK-002-developer-api-worker": 2,
+        "FRONT-001-frontend-worker": 2,
+        "MODEL-001-architect-model-capability": 2,
+        "MODEL-002-developer-dispatch-worker": 2,
+        "ARCH-001-architect-7125b05f-9b85-4e4a-b138-738228dfba15": 1,
+        "BACK-001-developer-store-worker": 1,
+        "QA-001-test-engineer-21c9d69a-05d4-45e1-a765-350a1ac1ed81": 1,
+        "INTEGRATE-001-release-worker-session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9": 1
+      },
+      "labels_with_full_uuid": {
+        "count": 3,
+        "of": 9,
+        "labels": [
+          "ARCH-001-architect-7125b05f-9b85-4e4a-b138-738228dfba15",
+          "INTEGRATE-001-release-worker-session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9",
+          "QA-001-test-engineer-21c9d69a-05d4-45e1-a765-350a1ac1ed81"
+        ]
+      },
+      "labels_with_8hex_fragment": {
+        "count": 4,
+        "of": 9,
+        "labels": [
+          "ARCH-001-architect-7125b05f-9b85-4e4a-b138-738228dfba15",
+          "INTEGRATE-001-release-worker-session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9",
+          "MODEL-003-frontend-worker-session-a69e4ca1",
+          "QA-001-test-engineer-21c9d69a-05d4-45e1-a765-350a1ac1ed81"
+        ]
+      }
+    },
+    "workbench-upgrade": {
+      "tasks": 5,
+      "status": {
+        "completed": 5
+      },
+      "with_assignee": 5,
+      "distinct_assignees": 5,
+      "review_entries": 6,
+      "approved": 5,
+      "rejected": 1,
+      "tasks_with_review": 5,
+      "max_reviews_per_label": {
+        "label": "UI-001-researcher-87f51141",
+        "count": 2
+      },
+      "reviews_per_label": {
+        "UI-001-researcher-87f51141": 2,
+        "PROD-001-analyst-90211e34": 1,
+        "ENG-001-architect-4680d67e-4f71-47dd-a075-04fd570add22": 1,
+        "UX-001-researcher-6f6c8f8a-2e15-4cea-a41e-f8258ecfcfff": 1,
+        "QA-001-test_engineer-90357e9e-3d5a-49b8-9ef9-8ee79b54ba93": 1
+      },
+      "labels_with_full_uuid": {
+        "count": 3,
+        "of": 5,
+        "labels": [
+          "ENG-001-architect-4680d67e-4f71-47dd-a075-04fd570add22",
+          "QA-001-test_engineer-90357e9e-3d5a-49b8-9ef9-8ee79b54ba93",
+          "UX-001-researcher-6f6c8f8a-2e15-4cea-a41e-f8258ecfcfff"
+        ]
+      },
+      "labels_with_8hex_fragment": {
+        "count": 5,
+        "of": 5,
+        "labels": [
+          "ENG-001-architect-4680d67e-4f71-47dd-a075-04fd570add22",
+          "PROD-001-analyst-90211e34",
+          "QA-001-test_engineer-90357e9e-3d5a-49b8-9ef9-8ee79b54ba93",
+          "UI-001-researcher-87f51141",
+          "UX-001-researcher-6f6c8f8a-2e15-4cea-a41e-f8258ecfcfff"
+        ]
+      }
+    },
+    "workbench-v06": {
+      "tasks": 3,
+      "status": {
+        "completed": 1,
+        "in_progress": 1,
+        "review": 1
+      },
+      "with_assignee": 3,
+      "distinct_assignees": 3,
+      "review_entries": 2,
+      "approved": 1,
+      "rejected": 1,
+      "tasks_with_review": 2,
+      "max_reviews_per_label": {
+        "label": "V06-CAP-001-architect-lane2",
+        "count": 1
+      },
+      "reviews_per_label": {
+        "V06-CAP-001-architect-lane2": 1,
+        "V06-EVID-001-developer-lane3": 1
+      },
+      "labels_with_full_uuid": {
+        "count": 0,
+        "of": 3,
+        "labels": []
+      },
+      "labels_with_8hex_fragment": {
+        "count": 0,
+        "of": 3,
+        "labels": []
+      }
+    }
+  },
+  "totals": {
+    "tasks": 22,
+    "with_assignee": 18,
+    "review_entries": 25,
+    "approved": 16,
+    "rejected": 9,
+    "tasks_with_review": 17,
+    "max_reviews_per_label": 4
+  }
+}

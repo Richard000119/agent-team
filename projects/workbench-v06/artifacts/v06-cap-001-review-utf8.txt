@@ -1,0 +1,2577 @@
+{
+  "meta": {
+    "at": "2026-11-20T10:34:00.295Z",
+    "reviewer": "V06-CAP-001-reviewer-lane2r",
+    "archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+    "archiveBytes": 369424689,
+    "node": "v24.13.0",
+    "mode": "read-only: app.asar opened with r; no writes; no host import; no session contacted"
+  },
+  "host": {
+    "typertHostSha256": "58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45",
+    "anchors": {
+      "\"name\": \"SubagentCatalogEntry\"": 828,
+      "\"name\": \"SubagentCatalogRow\"": 836,
+      "\"name\": \"SubagentListEntry\"": 860,
+      "\"name\": \"SubagentDescendantListEntry\"": 840,
+      "\"name\": \"Agent\"": 296,
+      "\"name\": \"AgentStatus\"": 312,
+      "\"name\": \"AgentOptions\"": 308,
+      "\"name\": \"SubagentRuntime\"": -1,
+      "\"name\": \"Inbox\"": 512,
+      "\"name\": \"SubagentCapabilities\"": 824,
+      "\"name\": \"AgentService\"": -1,
+      "\"name\": \"SubagentRunInfo\"": -1,
+      "\"name\": \"SubagentRunEndInfo\"": -1,
+      "\"name\": \"AgentPreset\"": -1,
+      "\"name\": \"AgentPresets\"": -1
+    },
+    "SubagentCatalogEntryBlock": [
+      "820:             \"name\": \"SubagentActivationSpec\",",
+      "821:             \"declaration\": \"export interface SubagentActivationSpec {\\n    readonly provider: string;\\n    readonly label: string;\\n    readonly childId?: SessionId;\\n    readonly request: Omit<SubagentStartRequest, 'label' | 'signal'>;\\n    readonly signal: AbortSignal;\\n    readonly delivery: 'parent' | 'caller';\\n}\"",
+      "822:           },",
+      "823:           {",
+      "824:             \"name\": \"SubagentCapabilities\",",
+      "825:             \"declaration\": \"export interface SubagentCapabilities {\\n    readonly agentOptions: boolean;\\n    readonly agentPreset: boolean;\\n    readonly outputSchema: boolean;\\n    readonly depthLimit: boolean;\\n}\"",
+      "826:           },",
+      "827:           {",
+      "828:             \"name\": \"SubagentCatalogEntry\",",
+      "829:             \"declaration\": \"export type SubagentCatalogEntry = { readonly id: SessionId; readonly createdAt: number; } & ({ readonly mode: 'one-shot'; readonly label?: string; } | { readonly mode: 'external'; readonly label?: string; } | { readonly mode: 'continuable'; readonly label: string; } | { readonly mode: 'unknown'; readonly label?: string; });\"",
+      "830:           },",
+      "831:           {",
+      "832:             \"name\": \"SubagentCatalogEvent\",",
+      "833:             \"declaration\": \"export type SubagentCatalogEvent = { readonly childId: SessionId; readonly childCreatedAt: number; } & (({ readonly version: 0; } & KnownCatalogMode) | ({ readonly version: 1; } & (KnownCatalogMode | { readonly mode: 'unknown'; readonly label?: string; })) | { readonly version: 2; readonly mode: 'external'; readonly label?: string; });\"",
+      "834:           },",
+      "835:           {",
+      "836:             \"name\": \"SubagentCatalogRow\",",
+      "837:             \"declaration\": \"export type SubagentCatalogRow = { readonly id: SessionId; readonly activity: 'running' | 'inactive'; } & ({ readonly mode: 'one-shot'; readonly label?: string; } | { readonly mode: 'external'; readonly label?: string; } | { readonly mode: 'continuable'; readonly label: string; });\"",
+      "838:           },",
+      "839:           {",
+      "840:             \"name\": \"SubagentDescendantListEntry\",",
+      "841:             \"declaration\": \"export type SubagentDescendantListEntry = SubagentListEntry & { readonly parentId: SessionId; readonly depth: number; };\"",
+      "842:           },",
+      "843:           {",
+      "844:             \"name\": \"SubagentDescriptorBase\",",
+      "845:             \"declaration\": \"export interface SubagentDescriptorBase {\\n    readonly version: number;\\n    readonly mode: 'one-shot' | 'continuable';\\n    readonly provider: string;\\n}\"",
+      "846:           },",
+      "847:           {",
+      "848:             \"name\": \"SubagentDescriptorData\",",
+      "849:             \"declaration\": \"export type SubagentDescriptorData = OneShotSubagentDescriptorData | ContinuableSubagentDescriptorData;\"",
+      "850:           },",
+      "851:           {",
+      "852:             \"name\": \"SubagentInterruptAuthority\",",
+      "853:             \"declaration\": \"export type SubagentInterruptAuthority = { readonly kind: 'user'; readonly parentSessionId: SessionId; } | { readonly kind: 'ancestor'; readonly agent: Agent; };\"",
+      "854:           },",
+      "855:           {",
+      "856:             \"name\": \"SubagentInterruptReceipt\",",
+      "857:             \"declaration\": \"export interface SubagentInterruptReceipt {\\n    readonly accepted: true;\\n}\"",
+      "858:           },",
+      "859:           {",
+      "860:             \"name\": \"SubagentListEntry\",",
+      "861:             \"declaration\": \"export type SubagentListEntry = SubagentCatalogRow & { readonly kind: 'child'; readonly hasChildren: boolean; } | { readonly kind: 'diagnostic'; readonly id: SessionId; readonly reason: 'corrupt' | 'unsupported' | 'unavailable'; };\"",
+      "862:           },"
+    ],
+    "AgentBlock": [
+      "296:             \"name\": \"Agent\",",
+      "297:             \"declaration\": \"export interface Agent {\\n    readonly id: SessionId;\\n    readonly options: AgentOptions;\\n    readonly session: Session;\\n    readonly inbox: Inbox;\\n    readonly status: AgentStatus;\\n    readonly ctx: Context;\\n    cancel(cause: AgentCancelCause, options?: CancelOptions): void;\\n    whenIdle(): Promise<void>;\\n    runMaintenance<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T>;\\n    send(message: UserMessage, target: InboxTarget, wakeup: boolean): void;\\n    followup(message: UserMessage): void;\\n    steer(message: UserMessage): void;\\n    inject(message: UserMessage): void;\\n}\"",
+      "298:           },",
+      "299:           {",
+      "300:             \"name\": \"AgentCancelCause\",",
+      "301:             \"declaration\": \"export type AgentCancelCause = { readonly kind: 'user'; } | { readonly kind: 'parent'; } | { readonly kind: 'hook'; readonly reason: string; } | { readonly kind: 'disposed'; };\"",
+      "302:           },",
+      "303:           {",
+      "304:             \"name\": \"AgentMessageSource\",",
+      "305:             \"declaration\": \"export interface AgentMessageSource {\\n    readonly kind: 'agent-message';\\n    readonly form: 'relay';\\n    readonly senderSessionId: SessionId;\\n}\"",
+      "306:           },",
+      "307:           {",
+      "308:             \"name\": \"AgentOptions\",",
+      "309:             \"declaration\": \"export interface AgentOptions {\\n    provider?: string;\\n    model?: string;\\n    reasoningEffort?: ReasoningEffortId;\\n    maxTokens?: number;\\n    subagentDepth?: number;\\n}\"",
+      "310:           },",
+      "311:           {",
+      "312:             \"name\": \"AgentStatus\",",
+      "313:             \"declaration\": \"export type AgentStatus = 'idle' | 'running';\"",
+      "314:           },",
+      "315:           {",
+      "316:             \"name\": \"AllowedModelRoute\",",
+      "317:             \"declaration\": \"export interface AllowedModelRoute {\\n    readonly provider: string;\\n    readonly model: string;\\n}\"",
+      "318:           },",
+      "319:           {",
+      "320:             \"name\": \"ApprovalOutcome\",",
+      "321:             \"declaration\": \"export type ApprovalOutcome = 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable';\"",
+      "322:           },",
+      "323:           {",
+      "324:             \"name\": \"ApprovalPolicy\",",
+      "325:             \"declaration\": \"export type ApprovalPolicy = 'ask' | 'never';\"",
+      "326:           },",
+      "327:           {",
+      "328:             \"name\": \"ApprovalRequestId\",",
+      "329:             \"declaration\": \"export type ApprovalRequestId = Branded<'ApprovalRequestId'>;\"",
+      "330:           },",
+      "331:           {",
+      "332:             \"name\": \"AssistantMessage\",",
+      "333:             \"declaration\": \"export interface AssistantMessage extends MessageBase {\\n    readonly role: 'assistant';\\n    readonly source: ModelMessageSource;\\n}\"",
+      "334:           },",
+      "335:           {",
+      "336:             \"name\": \"AssistantProviderMetadata\",",
+      "337:             \"declaration\": \"export interface AssistantProviderMetadata {\\n    provider: string;\\n    model: string;\\n    replayState?: unknown;\\n}\"",
+      "338:           },",
+      "339:           {",
+      "340:             \"name\": \"AssistantStreamRecord\",",
+      "341:             \"declaration\": \"export type AssistantStreamRecord = { readonly type: 'text-chunks'; readonly time0: number; readonly index: number; readonly dt: readonly number[]; readonly texts: readonly string[]; } | { readonly type: 'reasoning-chunks'; readonly time0: number; readonly index: number; readonly dt: readonly number[]; readonly texts: readonly string[]; } | { readonly type: 'tool-call-chunks'; readonly time0: number; readonly index: number; readonly dt: readonly number[]; readonly id: ToolCallId; readonly name?: string; readonly args: readonly string[]; } | { readonly type: 'chunk'; readonly time: number; readonly chunk: StreamChunk; };\"",
+      "342:           },",
+      "343:           {",
+      "344:             \"name\": \"AtScheduleRecord\",",
+      "345:             \"declaration\": \"export interface AtScheduleRecord {\\n    readonly id: ScheduleId;\\n    readonly kind: 'at';\\n    readonly title: string;\\n    readonly prompt: string;\\n    readonly scheduledAt: string;\\n}\"",
+      "346:           },",
+      "347:           {",
+      "348:             \"name\": \"AttachmentId\",",
+      "349:             \"declaration\": \"export type AttachmentId = Branded<'AttachmentId'>;\"",
+      "350:           },",
+      "351:           {",
+      "352:             \"name\": \"Branded\",",
+      "353:             \"declaration\": \"export type Branded<B extends string> = string & { readonly [BRAND]: B; };\"",
+      "354:           },",
+      "355:           {",
+      "356:             \"name\": \"BrandedNumber\","
+    ],
+    "SubagentRuntimeBlock": [
+      "174:   model: {",
+      "175:     \"services\": [",
+      "176:       {",
+      "177:         \"description\": \"Named provider registry with managed activations, durable discovery, and local child messaging.\",",
+      "178:         \"summary\": \"Named provider registry with managed activations, durable discovery, and local child messaging.\",",
+      "179:         \"tags\": [],",
+      "180:         \"jsDoc\": \"/** Named provider registry with managed activations, durable discovery, and local child messaging. */\",",
+      "181:         \"key\": \"subagents\",",
+      "182:         \"exportName\": \"SubagentRuntime\",",
+      "183:         \"members\": [",
+      "184:           {",
+      "185:             \"kind\": \"method\",",
+      "186:             \"name\": \"resolveMaxDepth\",",
+      "187:             \"signature\": \"resolveMaxDepth(configured?: number | 'provider-managed'): number | undefined\",",
+      "188:             \"summary\": \"Resolve a delegation tool's depth policy against the current user setting.\",",
+      "189:             \"jsDoc\": \"/**\\n * Resolve a delegation tool's depth policy against the current user setting.\\n * @param configured - Explicit tool limit, or provider-managed for external delegation.\\n * @returns The numeric limit, or undefined when the provider owns depth enforcement.\\n */\"",
+      "190:           },",
+      "191:           {",
+      "192:             \"kind\": \"method\",",
+      "193:             \"name\": \"startActivation\",",
+      "194:             \"signature\": \"startActivation(spec: SubagentActivationSpec & { readonly childId: SessionId }): Promise<SubagentActivation & { readonly messageId: MessageId }>\",",
+      "195:             \"summary\": \"Start a local child under its reserved identity.\",",
+      "196:             \"jsDoc\": \"/**\\n * Start a local child under its reserved identity.\\n * @param spec - local task, reserved child id, and result recipient.\\n * @returns activation with its accepted initial message id.\\n */\"",
+      "197:           },",
+      "198:           {",
+      "199:             \"kind\": \"method\",",
+      "200:             \"name\": \"startActivation\",",
+      "201:             \"signature\": \"startActivation(spec: SubagentActivationSpec): Promise<SubagentActivation>\",",
+      "202:             \"summary\": \"Start a local or external child.\",",
+      "203:             \"jsDoc\": \"/**\\n * Start a local or external child.\\n * @param spec - task, backend, and result recipient.\\n * @returns activation with a message id only for local children.\\n */\"",
+      "204:           },",
+      "205:           {",
+      "206:             \"kind\": \"method\",",
+      "207:             \"name\": \"waitForChildren\",",
+      "208:             \"signature\": \"async waitForChildren(parent: Agent): Promise<boolean>\",",
+      "209:             \"summary\": \"Join progressing descendants without cancelling them.\",",
+      "210:             \"jsDoc\": \"/**\\n * Join progressing descendants without cancelling them. Idle descendants whose\\n * inboxes require a later wake stay resident and do not delay host completion.\\n * @param parent - the exact parent whose descendant work is observed.\\n * @returns whether work was joined; hosts recheck parent idle after true.\\n */\"",
+      "211:           },",
+      "212:           {",
+      "213:             \"kind\": \"method\",",
+      "214:             \"name\": \"sendMessage\",",
+      "215:             \"signature\": \"async sendMessage( sender: Agent, targetId: SessionId, content: ContentBlock[], options: SubagentSendMessageOptions, ): Promise<MessageId>\",",
+      "216:             \"summary\": \"Steer one model-authored message to the sender's direct parent or direct continuable child.\",",
+      "217:             \"jsDoc\": \"/**\\n * Steer one model-authored message to the sender's direct parent or direct\\n * continuable child. A running target admits it at the nearest step boundary;\\n * an idle target starts a turn, and an absent direct child cold-resumes from\\n * persistence. The service derives durable sender attribution from the exact\\n * live sender. Caller cancellation stops only pre-acceptance work.\\n * @param sender - exact live Agent authorizing and originating the message.\\n * @param targetId - durable direct-parent or direct-child session id.\\n * @param content - model-authored content to deliver.\\n * @param options - caller cancellation before inbox acceptance.\\n * @returns the accepted message's inbox id.\\n * @throws when continuation services are unavailable, adjacency is rejected,\\n *   or the message was not admitted.\\n */\"",
+      "218:           },",
+      "219:           {",
+      "220:             \"kind\": \"method\",",
+      "221:             \"name\": \"interrupt\",",
+      "222:             \"signature\": \"interrupt(targetSessionId: SessionId, authority: SubagentInterruptAuthority): void\",",
+      "223:             \"summary\": \"Interrupt one live child's current execution under a human parent address or an exact live ancestor Agent.\",",
+      "224:             \"jsDoc\": \"/**\\n * Interrupt one live child's current execution under a human parent\\n * address or an exact live ancestor Agent. Fire-and-return: the cancel\\n * signal is issued before this returns, but the target may keep running\\n * until it observes the signal. Unclaimed pending inbox work, the Activation,\\n * and published descendants are preserved; claimed work is not requeued.\\n * Once the interrupted Agent is idle, a waking send resumes the parked FIFO\\n * queue. External backends stop their single execution. An absent target\\n * is an accepted no-op, as is a manager-less composition, which cannot own a\\n * live Activation.\\n * @param targetSessionId - the durable child session id to interrupt.\\n * @param authority - the human parent address or exact live ancestor Agent.\\n * @throws {SubagentError} `UNAUTHORIZED` when the authority does not own the\\n *   live target.\\n */\"",
+      "225:           },",
+      "226:           {",
+      "227:             \"kind\": \"method\",",
+      "228:             \"name\": \"drainDescendants\",",
+      "229:             \"signature\": \"async drainDescendants(parents: readonly Agent[]): Promise<void>\",",
+      "230:             \"summary\": \"Close subagent admission below exact live parent Agents, stop only their visible descendant Activations synchronously, then await admitted scoped materializations and release those forests child-first.\",",
+      "231:             \"jsDoc\": \"/**\\n * Close subagent admission below exact live parent Agents, stop only their\\n * visible descendant Activations synchronously, then await admitted scoped\\n * materializations and release those forests child-first. The scoped cutoff\\n * lasts until each exact parent leaves the registry; unrelated parent trees\\n * remain live.\\n * @param parents - exact host-owned parent Agents entering teardown.\\n * @returns once every retained descendant activation released its execution handle.\\n * @throws an aggregate error after all branches settle when any failed.\\n */\"",
+      "232:           },",
+      "233:           {",
+      "234:             \"kind\": \"method\",",
+      "235:             \"name\": \"drainChildren\",",
+      "236:             \"signature\": \"async drainChildren(parent: Agent, childIds: readonly SessionId[]): Promise<void>\",",
+      "237:             \"summary\": \"Release selected resident direct children of one exact live parent.\",",
+      "238:             \"jsDoc\": \"/**\\n * Release selected resident direct children of one exact live\\n * parent. Other children of the same parent remain admitted and resident.\\n * Absent targets and a manager-less composition are accepted no-ops.\\n * @param parent - exact live direct parent authorizing the selected release.\\n * @param childIds - durable direct-child ids to release when resident.\\n * @returns once every selected activation released its execution handle.\\n * @throws {SubagentError} `UNAUTHORIZED` when a resident target belongs to a\\n *   different parent or the supplied parent identity is stale.\\n */\"",
+      "239:           },",
+      "240:           {",
+      "241:             \"kind\": \"method\",",
+      "242:             \"name\": \"listChildren\",",
+      "243:             \"signature\": \"listChildren(parentSessionId: SessionId, signal?: AbortSignal): Promise<SubagentCatalogEntry[]>\",",
+      "244:             \"summary\": \"Read the parent's durable direct-child catalog without loading or resuming an Agent.\",",
+      "245:             \"jsDoc\": \"/**\\n * Read the parent's durable direct-child catalog without loading or resuming an Agent.\\n * The service owns and releases the live-preferred Session observation.\\n * @param parentSessionId - parent whose direct children are requested.\\n * @param signal - cancellation forwarded to the Session query.\\n * @returns catalog children in parent event order.\\n * @throws {@link SubagentError} when query or catalog projection is unavailable.\\n * @throws SessionQueryError when the parent cannot be read or the query is cancelled.\\n */\"",
+      "246:           },",
+      "247:           {",
+      "248:             \"kind\": \"method\",",
+      "249:             \"name\": \"listDescendants\",",
+      "250:             \"signature\": \"listDescendants(rootSessionId: SessionId, signal?: AbortSignal): Promise<SubagentDescendantListEntry[]>\",",
+      "251:             \"summary\": \"Recursively list reachable parent catalogs in stable pre-order, preserving each catalog's event order.\",",
+      "252:             \"jsDoc\": \"/**\\n * Recursively list reachable parent catalogs in stable pre-order, preserving\\n * each catalog's event order. Each row carries its catalog parent and depth;\\n * external children are leaves; one-shot and unknown-mode children remain\\n * traversal nodes. Unknown modes\\n * produce unsupported diagnostics. Unreadable child catalogs produce corrupt\\n * or unavailable diagnostics and stop only that branch. Root read failures,\\n * missing services or projections, and cancellation reject the whole listing.\\n * Each catalog is observed once and released before the next read. No Agent\\n * is loaded or resumed; Sessions absent from reachable catalogs are omitted.\\n * @param rootSessionId - session whose catalog starts descendant discovery.\\n * @param signal - cancellation forwarded to and checked around each catalog read.\\n * @returns children and branch diagnostics in parent-catalog pre-order.\\n * @throws {@link SubagentError} when listing dependencies are unavailable or the caller cancels.\\n * @throws SessionQueryError when the root catalog cannot be read.\\n */\"",
+      "253:           },",
+      "254:           {",
+      "255:             \"kind\": \"method\",",
+      "256:             \"name\": \"prompt\",",
+      "257:             \"signature\": \"@Remote('prompt') async prompt(request: SubagentPromptRequest, signal: AbortSignal): Promise<SubagentPromptReceipt>\",",
+      "258:             \"summary\": \"Deliver one browser-authored message to a continuable child through the exact live direct parent, retaining the caller-minted request identity and validated browser zone on the accepted message.\",",
+      "259:             \"jsDoc\": \"/**\\n * Deliver one browser-authored message to a continuable child through the\\n * exact live direct parent, retaining the caller-minted request identity and\\n * validated browser zone on the accepted message. Success identifies the\\n * message the child's inbox accepted; later execution is independent of this\\n * call. Queue delivery targets a later turn; steer delivery targets the\\n * nearest step and retains the Agent loop's best-effort fallback semantics.\\n * Image parts are admitted and persisted through the attachment store\\n * before delivery, and the child's model must accept image input.\\n * Cold resume at capacity rejects with `subagent/delivery-unavailable`.\\n * @param request - durable address, delivery, minted identity, content, and optional browser zone.\\n * @param signal - carrier cancellation, owning the call until inbox acceptance.\\n * @returns the accepted message's inbox identity.\\n * @throws {RemoteError} `gateway/bad-request`, `subagent/attachment-invalid`,\\n *   `subagent/invalid-time-zone`, `subagent/parent-unavailable`,\\n *   `subagent/not-resumable`, `subagent/unauthorized`,\\n *   `subagent/delivery-unavailable`, `gateway/cancelled`, or `gateway/internal`.\\n */\"",
+      "260:           },",
+      "261:           {",
+      "262:             \"kind\": \"method\",",
+      "263:             \"name\": \"interruptByParent\",",
+      "264:             \"signature\": \"@Remote('interruptByParent') interruptByParent( childSessionId: SessionId, parentSessionId: SessionId, mode: 'continuable', ): SubagentInterruptReceipt\",",
+      "265:             \"summary\": \"Remote face of {@link interrupt} under one durable parent address.\",",
+      "266:             \"jsDoc\": \"/**\\n * Remote face of {@link interrupt} under one durable parent address. No\\n * catalog, history, persistence, or parent Agent lookup runs: the core\\n * primitive alone authorizes the address against the live Activation, which\\n * is what keeps a live child interruptible while its parent Agent is offline.\\n * Absent, idle, and already-completed targets are accepted no-ops there.\\n * @param childSessionId - durable child session id to interrupt.\\n * @param parentSessionId - durable direct parent whose authority is claimed.\\n * @param mode - required continuable-address discriminator.\\n * @returns acknowledgement that the cancel signal was admitted, not that the target is quiescent.\\n * @throws {RemoteError} `gateway/bad-request` for an empty id,\\n *   `subagent/unauthorized` when the address does not own the live target,\\n *   otherwise `gateway/internal`.\\n */\"",
+      "267:           },",
+      "268:           {",
+      "269:             \"kind\": \"method\",",
+      "270:             \"name\": \"registerProvider\",",
+      "271:             \"signature\": \"registerProvider(provider: SubagentProvider): () => void\",",
+      "272:             \"summary\": \"Register a provider under its name.\",",
+      "273:             \"jsDoc\": \"/**\\n * Register a provider under its name. Registration is effect-scoped and HMR\\n * safe; removing a provider blocks new starts but does not revoke runs that\\n * were already returned to their holders. Providers without either execution\\n * method are rejected with UNSUPPORTED_CAPABILITY before registration.\\n * @param provider - the trusted provider implementation.\\n * @returns the exact Cordis effect disposer.\\n */\"",
+      "274:           },",
+      "275:           {",
+      "276:             \"kind\": \"method\",",
+      "277:             \"name\": \"getProvider\",",
+      "278:             \"signature\": \"getProvider(name: string): SubagentProvider | undefined\",",
+      "279:             \"summary\": \"Look up a provider by name.\",",
+      "280:             \"jsDoc\": \"/**\\n * Look up a provider by name.\\n * @param name - the provider name.\\n * @returns the provider, or undefined when absent.\\n */\"",
+      "281:           },",
+      "282:           {",
+      "283:             \"kind\": \"method\",",
+      "284:             \"name\": \"list\",",
+      "285:             \"signature\": \"list(): string[]\",",
+      "286:             \"summary\": \"List registered provider names in insertion order.\",",
+      "287:             \"jsDoc\": \"/**\\n * List registered provider names in insertion order.\\n * @returns the registered names.\\n */\"",
+      "288:           }",
+      "289:         ],",
+      "290:         \"types\": [",
+      "291:           {",
+      "292:             \"name\": \"AfterScheduleRecord\",",
+      "293:             \"declaration\": \"export interface AfterScheduleRecord {\\n    readonly id: ScheduleId;\\n    readonly kind: 'after';\\n    readonly title: string;\\n    readonly prompt: string;\\n    readonly afterSeconds: number;\\n    readonly scheduledAt: string;\\n}\"",
+      "294:           },",
+      "295:           {",
+      "296:             \"name\": \"Agent\",",
+      "297:             \"declaration\": \"export interface Agent {\\n    readonly id: SessionId;\\n    readonly options: AgentOptions;\\n    readonly session: Session;\\n    readonly inbox: Inbox;\\n    readonly status: AgentStatus;\\n    readonly ctx: Context;\\n    cancel(cause: AgentCancelCause, options?: CancelOptions): void;\\n    whenIdle(): Promise<void>;\\n    runMaintenance<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T>;\\n    send(message: UserMessage, target: InboxTarget, wakeup: boolean): void;\\n    followup(message: UserMessage): void;\\n    steer(message: UserMessage): void;\\n    inject(message: UserMessage): void;\\n}\"",
+      "298:           },",
+      "299:           {",
+      "300:             \"name\": \"AgentCancelCause\","
+    ],
+    "SubagentRuntimeMembers": [
+      {
+        "line": 186,
+        "name": "resolveMaxDepth"
+      },
+      {
+        "line": 193,
+        "name": "startActivation"
+      },
+      {
+        "line": 200,
+        "name": "startActivation"
+      },
+      {
+        "line": 207,
+        "name": "waitForChildren"
+      },
+      {
+        "line": 214,
+        "name": "sendMessage"
+      },
+      {
+        "line": 221,
+        "name": "interrupt"
+      },
+      {
+        "line": 228,
+        "name": "drainDescendants"
+      },
+      {
+        "line": 235,
+        "name": "drainChildren"
+      },
+      {
+        "line": 242,
+        "name": "listChildren"
+      },
+      {
+        "line": 249,
+        "name": "listDescendants"
+      },
+      {
+        "line": 256,
+        "name": "prompt"
+      },
+      {
+        "line": 263,
+        "name": "interruptByParent"
+      },
+      {
+        "line": 270,
+        "name": "registerProvider"
+      },
+      {
+        "line": 277,
+        "name": "getProvider"
+      },
+      {
+        "line": 284,
+        "name": "list"
+      }
+    ],
+    "InboxBlock": [
+      "512:             \"name\": \"Inbox\",",
+      "513:             \"declaration\": \"export interface Inbox {\\n    readonly nextTurn: readonly UserMessage[];\\n    readonly nextStep: readonly UserMessage[];\\n    clear(): void;\\n    append(target: InboxTarget, message: UserMessage): void;\\n    prepend(target: InboxTarget, message: UserMessage): void;\\n    replace(messageId: MessageId, newMessage: UserMessage): boolean;\\n    remove(messageId: MessageId): boolean;\\n    splice(target: InboxTarget, start: number, deleteCount: number, inserted: UserMessage[]): UserMessage[];\\n}\"",
+      "514:           },",
+      "515:           {",
+      "516:             \"name\": \"InboxTarget\",",
+      "517:             \"declaration\": \"export type InboxTarget = 'next-turn' | 'next-step';\"",
+      "518:           },",
+      "519:           {",
+      "520:             \"name\": \"JobId\",",
+      "521:             \"declaration\": \"export type JobId = Branded<'JobId'>;\"",
+      "522:           },",
+      "523:           {",
+      "524:             \"name\": \"JobOutcome\",",
+      "525:             \"declaration\": \"export interface JobOutcome {\\n    status: 'completed' | 'killed' | 'failed';\\n    detail?: string;\\n    result?: string;\\n}\"",
+      "526:           },",
+      "527:           {",
+      "528:             \"name\": \"JobRegisteredData\",",
+      "529:             \"declaration\": \"export interface JobRegisteredData {\\n    readonly jobId: JobId;\\n    readonly owner: SessionId;\\n    readonly kind: string;\\n    readonly label: string;\\n    readonly startedAt: number;\\n    readonly toolCall?: JobToolCall;\\n}\"",
+      "530:           },",
+      "531:           {",
+      "532:             \"name\": \"JobSettleCause\",",
+      "533:             \"declaration\": \"export type JobSettleCause = 'producer' | 'kill' | 'teardown';\"",
+      "534:           },",
+      "535:           {",
+      "536:             \"name\": \"JobSettledData\",",
+      "537:             \"declaration\": \"export interface JobSettledData extends JobRegisteredData {\\n    readonly finishedAt: number;\\n    readonly status: JobOutcome['status'];\\n    readonly cause: JobSettleCause;\\n    readonly producerReported: boolean;\\n    readonly detail?: string;\\n}\"",
+      "538:           },",
+      "539:           {",
+      "540:             \"name\": \"JobToolCall\",",
+      "541:             \"declaration\": \"export interface JobToolCall {\\n    readonly callId: SessionEventMap['tool/call']['callId'];\\n    readonly rootCallId: SessionEventMap['tool/call']['callId'];\\n}\"",
+      "542:           },"
+    ],
+    "eventBlock": [
+      "1055:             \"text\": \"@param info - the run identity and terminal outcome.\\n     *\"",
+      "1056:           },",
+      "1057:           {",
+      "1058:             \"name\": \"mode\",",
+      "1059:             \"comment\": \"emit\",",
+      "1060:             \"text\": \"@mode emit\"",
+      "1061:           }",
+      "1062:         ],",
+      "1063:         \"jsDoc\": \"/**\\n * A published child settled. Scope-filtered dispatch uses the same delegating\\n * parent carrier as `subagent/start`, so the lifecycle pair reaches the\\n * same scoped audience.\\n * @param info - the run identity and terminal outcome.\\n * @mode emit\\n */\",",
+      "1064:         \"name\": \"subagent/end\",",
+      "1065:         \"mode\": \"emit\",",
+      "1066:         \"signature\": \"'subagent/end'(this: Scoped<SubagentRuntime>, info: SubagentRunEndInfo): void\"",
+      "1067:       },",
+      "1068:       {",
+      "1069:         \"description\": \"A provider became resolvable in the registry.\",",
+      "1070:         \"summary\": \"A provider became resolvable in the registry.\",",
+      "1071:         \"tags\": [",
+      "1072:           {",
+      "1073:             \"name\": \"param\",",
+      "1074:             \"argument\": \"provider\",",
+      "1075:             \"comment\": \"- the registered provider.\",",
+      "1076:             \"text\": \"@param provider - the registered provider.\\n     *\"",
+      "1077:           },",
+      "1078:           {",
+      "1079:             \"name\": \"mode\",",
+      "1080:             \"comment\": \"emit\",",
+      "1081:             \"text\": \"@mode emit\"",
+      "1082:           }",
+      "1083:         ],",
+      "1084:         \"jsDoc\": \"/**\\n * A provider became resolvable in the registry.\\n * @param provider - the registered provider.\\n * @mode emit\\n */\",",
+      "1085:         \"name\": \"subagent/provider-added\",",
+      "1086:         \"mode\": \"emit\",",
+      "1087:         \"signature\": \"'subagent/provider-added'(provider: SubagentProvider): void\"",
+      "1088:       },",
+      "1089:       {",
+      "1090:         \"description\": \"A provider left the registry. Accepted runs remain holder-owned.\",",
+      "1091:         \"summary\": \"A provider left the registry.\",",
+      "1092:         \"tags\": [",
+      "1093:           {",
+      "1094:             \"name\": \"param\",",
+      "1095:             \"argument\": \"name\",",
+      "1096:             \"comment\": \"- the provider name that no longer resolves.\",",
+      "1097:             \"text\": \"@param name - the provider name that no longer resolves.\\n     *\"",
+      "1098:           },",
+      "1099:           {",
+      "1100:             \"name\": \"mode\",",
+      "1101:             \"comment\": \"emit\",",
+      "1102:             \"text\": \"@mode emit\"",
+      "1103:           }",
+      "1104:         ],",
+      "1105:         \"jsDoc\": \"/**\\n * A provider left the registry. Accepted runs remain holder-owned.\\n * @param name - the provider name that no longer resolves.\\n * @mode emit\\n */\",",
+      "1106:         \"name\": \"subagent/provider-removed\",",
+      "1107:         \"mode\": \"emit\",",
+      "1108:         \"signature\": \"'subagent/provider-removed'(name: string): void\"",
+      "1109:       },",
+      "1110:       {",
+      "1111:         \"description\": \"A provider established a published child. For in-process providers, `ctx.agents.get(info.id)` resolves during this notification. Scope-filtered dispatch keys the carrier by the delegating parent, so a parent-scoped listener observes only its own delegations. Paired with `subagent/end`.\",",
+      "1112:         \"summary\": \"A provider established a published child.\",",
+      "1113:         \"tags\": [",
+      "1114:           {",
+      "1115:             \"name\": \"param\",",
+      "1116:             \"argument\": \"info\",",
+      "1117:             \"comment\": \"- the provider and published child identity.\",",
+      "1118:             \"text\": \"@param info - the provider and published child identity.\\n     *\"",
+      "1119:           },",
+      "1120:           {",
+      "1121:             \"name\": \"mode\",",
+      "1122:             \"comment\": \"emit\",",
+      "1123:             \"text\": \"@mode emit\"",
+      "1124:           }",
+      "1125:         ],",
+      "1126:         \"jsDoc\": \"/**\\n * A provider established a published child. For in-process providers,\\n * `ctx.agents.get(info.id)` resolves during this notification.\\n * Scope-filtered dispatch keys the carrier by the delegating parent, so a\\n * parent-scoped listener observes only its own delegations. Paired with\\n * `subagent/end`.\\n * @param info - the provider and published child identity.\\n * @mode emit\\n */\",",
+      "1127:         \"name\": \"subagent/start\",",
+      "1128:         \"mode\": \"emit\",",
+      "1129:         \"signature\": \"'subagent/start'(this: Scoped<SubagentRuntime>, info: SubagentRunInfo): void\"",
+      "1130:       }",
+      "1131:     ],",
+      "1132:     \"objects\": []",
+      "1133:   },",
+      "1134: }",
+      "1135: "
+    ]
+  },
+  "catalog": [
+    "1: /**",
+    "2:  * Parent-owned durable subagent catalog events and their chunked projection.",
+    "3:  *",
+    "4:  * @module @deepseek-ai/dsh-subagent/catalog",
+    "5:  */",
+    "6: import { z } from 'zod';",
+    "7: import { appendChunkedList, chunkedListSchema, iterateChunkedList } from '@deepseek-ai/dsh-chunked-list';",
+    "8: /** Catalog payload version emitted by local child creation. */",
+    "9: export const SUBAGENT_CATALOG_VERSION = 0;",
+    "10: const sessionIdSchema = z.string();",
+    "11: const oneShotCatalogSchema = z.object({",
+    "12:     version: z.union([z.literal(0), z.literal(1)]),",
+    "13:     childId: sessionIdSchema,",
+    "14:     childCreatedAt: z.number().int().nonnegative(),",
+    "15:     mode: z.literal('one-shot'),",
+    "16:     label: z.string().optional(),",
+    "17: }).strict();",
+    "18: const continuableCatalogSchema = z.object({",
+    "19:     version: z.union([z.literal(0), z.literal(1)]),",
+    "20:     childId: sessionIdSchema,",
+    "21:     childCreatedAt: z.number().int().nonnegative(),",
+    "22:     mode: z.literal('continuable'),",
+    "23:     label: z.string(),",
+    "24: }).strict();",
+    "25: const externalCatalogSchema = oneShotCatalogSchema.extend({ version: z.literal(2), mode: z.literal('external') });",
+    "26: const unknownCatalogSchema = oneShotCatalogSchema.extend({ version: z.literal(1), mode: z.literal('unknown') });",
+    "27: const eventDataSchema = z.union([",
+    "28:     oneShotCatalogSchema,",
+    "29:     externalCatalogSchema,",
+    "30:     continuableCatalogSchema,",
+    "31:     unknownCatalogSchema,",
+    "32: ]);",
+    "33: const viewSchema = z.array(z.union([",
+    "34:     oneShotCatalogSchema.omit({ version: true, childId: true, childCreatedAt: true }).extend({",
+    "35:         id: sessionIdSchema,",
+    "36:         createdAt: oneShotCatalogSchema.shape.childCreatedAt,",
+    "37:     }),",
+    "38:     externalCatalogSchema.omit({ version: true, childId: true, childCreatedAt: true }).extend({",
+    "39:         id: sessionIdSchema,",
+    "40:         createdAt: externalCatalogSchema.shape.childCreatedAt,",
+    "41:     }),",
+    "42:     continuableCatalogSchema.omit({ version: true, childId: true, childCreatedAt: true }).extend({",
+    "43:         id: sessionIdSchema,",
+    "44:         createdAt: continuableCatalogSchema.shape.childCreatedAt,",
+    "45:     }),",
+    "46:     unknownCatalogSchema.omit({ version: true, childId: true, childCreatedAt: true }).extend({",
+    "47:         id: sessionIdSchema,",
+    "48:         createdAt: unknownCatalogSchema.shape.childCreatedAt,",
+    "49:     }),",
+    "50: ]));",
+    "51: const stateSchema = z.object({",
+    "52:     inheritedEventCount: z.number().int().nonnegative(),",
+    "53:     head: chunkedListSchema(eventDataSchema).optional(),",
+    "54: }).strict();",
+    "55: /**",
+    "56:  * Materialize complete and unknown-mode child identities from parent catalog events.",
+    "57:  * @param state - parent catalog fold state.",
+    "58:  * @returns current direct-child rows in parent catalog event order.",
+    "59:  */",
+    "60: function subagentCatalogEntries(state) {",
+    "61:     const entries = [];",
+    "62:     for (const data of iterateChunkedList(state.head)) {",
+    "63:         const { version: _version, childId, childCreatedAt, ...descriptor } = data;",
+    "64:         entries.push({ id: childId, createdAt: childCreatedAt, ...descriptor });",
+    "65:     }",
+    "66:     return entries;",
+    "67: }",
+    "68: /** Parent-owned direct-child catalog projection; invalid own facts reject restoration. */",
+    "69: export const subagentCatalogProjectionDefinition = {",
+    "70:     key: 'subagentCatalog',"
+  ],
+  "listChildren": [
+    "95:  * @param rootSessionId - parent whose catalog starts the traversal.",
+    "96:  * @param signal - cancellation checked around each catalog read.",
+    "97:  * @returns children and branch diagnostics with catalog parent and depth.",
+    "98:  */",
+    "99: export async function listDescendants(ctx, rootSessionId, signal) {",
+    "100:     const sessions = ctx.get('sessions');",
+    "101:     if (sessions === undefined) {",
+    "102:         throw new SubagentError('listing subagents requires the session store (load @deepseek-ai/dsh-session)', 'SUBAGENT_CONTROL_SESSION_STORE_UNAVAILABLE');",
+    "103:     }",
+    "104:     const readChildren = async (id) => {",
+    "105:         assertListingNotCancelled(signal);",
+    "106:         let children;",
+    "107:         try {",
+    "108:             children = await listChildren(ctx, id, signal);",
+    "109:         }",
+    "110:         catch (error) {",
+    "111:             assertListingNotCancelled(signal);",
+    "112:             throw error;",
+    "113:         }",
+    "114:         assertListingNotCancelled(signal);",
+    "115:         return children;",
+    "116:     };",
+    "117:     const stack = (await readChildren(rootSessionId))",
+    "118:         .map(entry => ({ entry, parentId: rootSessionId, depth: 1 }))",
+    "119:         .reverse();",
+    "120:     const visited = new Set([rootSessionId]);",
+    "121:     const result = [];",
+    "122:     for (let position = stack.pop(); position !== undefined; position = stack.pop()) {",
+    "123:         const { entry, parentId, depth } = position;",
+    "124:         if (visited.has(entry.id))",
+    "125:             continue;",
+    "126:         visited.add(entry.id);",
+    "127:         let children;",
+    "128:         try {",
+    "129:             children = entry.mode === 'external' ? [] : await readChildren(entry.id);",
+    "130:         }",
+    "131:         catch (error) {",
+    "132:             if (error instanceof SubagentError)",
+    "133:                 throw error;",
+    "134:             const code = error instanceof Error && 'code' in error ? error.code : undefined;",
+    "135:             result.push({",
+    "136:                 kind: 'diagnostic', id: entry.id, parentId, depth,",
+    "137:                 reason: code === 'SESSION_QUERY_CORRUPT_SESSION' || code === 'SESSION_QUERY_SOURCE_CONFLICT'",
+    "138:                     ? 'corrupt' : 'unavailable',",
+    "139:             });",
+    "140:             continue;",
+    "141:         }",
+    "142:         if (entry.mode === 'unknown') {",
+    "143:             result.push({ kind: 'diagnostic', id: entry.id, parentId, depth, reason: 'unsupported' });",
+    "144:         }",
+    "145:         else {",
+    "146:             const { createdAt: _createdAt, ...identity } = entry;",
+    "147:             result.push({",
+    "148:                 ...identity, kind: 'child', parentId, depth,",
+    "149:                 activity: sessions.get(entry.id) === undefined ? 'inactive' : 'running',",
+    "150:                 hasChildren: children.length > 0,",
+    "151:             });",
+    "152:         }",
+    "153:         // Catalog event order defines siblings; the stack visits the first one next.",
+    "154:         for (const child of [...children].reverse()) {",
+    "155:             stack.push({ entry: child, parentId: entry.id, depth: depth + 1 });",
+    "156:         }",
+    "157:     }",
+    "158:     return result;",
+    "159: }",
+    "160: /** Stop the complete traversal when its caller cancels. */"
+  ],
+  "listChildrenSha256": "df570fd231f3c114a4d0d4013a914c1c59142bb3741e6b8e0fc68e7cff392ba6",
+  "counterEvidence": {
+    "runOutcomeTypes": {
+      "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+      "lines": [
+        "7806:     {",
+        "7807:         name: 'SubagentRun',",
+        "7808:         declaration: 'export interface SubagentRun {\\n    readonly id: SessionId;\\n    readonly result: Promise<SubagentResult>;\\n    dispose(): Promise<void>;\\n}',",
+        "7809:     },",
+        "7810:     {",
+        "7811:         name: 'SubagentRunEndInfo',",
+        "7812:         declaration: 'export interface SubagentRunEndInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n    readonly stopReason: SubagentResult[\\'stopReason\\'];\\n    readonly lastAssistantMessage?: readonly ContentBlock[];\\n}',",
+        "7813:     },",
+        "7814:     {",
+        "7815:         name: 'SubagentRunId',",
+        "7816:         declaration: 'export type SubagentRunId = Branded<\\'SubagentRunId\\'>;',",
+        "7817:     },",
+        "7818:     {",
+        "7819:         name: 'SubagentRunInfo',",
+        "7820:         declaration: 'export interface SubagentRunInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n}',",
+        "7821:     },",
+        "7822:     {",
+        "7823:         name: 'SubagentRuntime',",
+        "7824:         declaration: 'export class SubagentRuntime extends TypertRemoteService {\\n    static Config;\\n    static inject;\\n    constructor(ctx: Context, private config: Config);\\n    resolveMaxDepth(configured?: number | \\'provider-managed\\'): number | undefined;\\n    startActivation(spec: SubagentActivationSpec & {\\n        readonly childId: SessionId;\\n    }): Promise<SubagentActivation & {\\n        readonly messageId: MessageId;\\n    }>;\\n    startActivation(spec: SubagentActivationSpec): Promise<SubagentActivation>;\\n    async startActivation(spec: SubagentActivationSpec): Promise<SubagentActivation>;\\n    async waitForChildren(parent: Agent): Promise<boolean>;\\n    async sendMessage(sender: Agent, targetId: SessionId, content: ContentBlock[], options: SubagentSendMessageOptions): Promise<MessageId>;\\n    interrupt(targetSessionId: SessionId, authority: SubagentInterruptAuthority): void;\\n    async drainDescendants(parents: readonly Agent[]): Promise<void>;\\n    async drainChildren(parent: Agent, childIds: readonly SessionId[]): Promise<void>;\\n    listChildren(parentSessionId: SessionId, signal?: AbortSignal): Promise<SubagentCatalogEntry[]>;\\n    listDescendants(rootSessionId: SessionId, signal?: AbortSignal): Promise<SubagentDescendantListEntry[]>;\\n    @Remote(\\'prompt\\')\\n    async prompt(request: SubagentPromptRequest, signal: AbortSignal): Promise<SubagentPromptReceipt>;\\n    @Remote(\\'interruptByParent\\')\\n    interruptByParent(childSessionId: SessionId, parentSessionId: SessionId, mode: \\'continuable\\'): SubagentIn /* …truncated — full shape in source */',",
+        "7825:     },",
+        "7826:     {",
+        "7827:         name: 'SubagentSendMessageOptions',",
+        "7828:         declaration: 'export interface SubagentSendMessageOptions {\\n    readonly signal: AbortSignal;\\n}',",
+        "7829:     },",
+        "7830:     {",
+        "7831:         name: 'SubagentSessionError',",
+        "7832:         declaration: 'export interface SubagentSessionError {\\n    readonly code: \\'subagent_session\\';\\n    readonly message: string;\\n}',",
+        "7833:     },",
+        "7834:     {",
+        "7835:         name: 'SubagentStartRequest',",
+        "7836:         declaration: 'export interface SubagentStartRequest {\\n    readonly cwd?: string;\\n    readonly agentPreset?: string;\\n    readonly label?: string;\\n    readonly prompt: ContentBlock[];\\n    readonly parent: Agent;\\n    readonly signal: AbortSignal;\\n    readonly agentOptions?: AgentOptions;\\n    readonly outputSchema?: ObjectJsonSchema;\\n    readonly maxDepth?: number;\\n}',",
+        "7837:     },",
+        "7838:     {",
+        "7839:         name: 'SubagentStopReason',",
+        "7840:         declaration: 'export type SubagentStopReason = SubagentStopReasonMap[keyof SubagentStopReasonMap];',",
+        "7841:     },",
+        "7842:     {",
+        "7843:         name: 'SubagentStopReasonMap',",
+        "7844:         declaration: 'export interface SubagentStopReasonMap {\\n    completed: \\'completed\\';\\n    aborted: \\'aborted\\';\\n    error: \\'error\\';\\n    \\'max-tokens\\': \\'max-tokens\\';\\n    refusal: \\'refusal\\';\\n}',",
+        "7845:     },",
+        "7846:     {"
+      ]
+    },
+    "runOutcomeEmitter": {
+      "path": "@deepseek-ai/dsh-subagent/lib/types/lifecycle.js",
+      "lines": [
+        "40:  * Build the observer for one local or external activation's residency epoch. Creation failure before residency emits no lifecycle edge.",
+        "41:  * @param emit - the contained lifecycle emitter.",
+        "42:  * @param provider - the provider name recorded in the durable descriptor.",
+        "43:  * @param childId - the durable child session id.",
+        "44:  * @param parent - the exact live direct parent keying scoped dispatch.",
+        "45:  * @returns the observer whose edges this epoch publishes.",
+        "46:  */",
+        "47: export function createActivationObserver(emit, provider, childId, parent) {",
+        "48:     const identity = { runId: SubagentRunId(randomUUID()), provider, id: childId, local: false };",
+        "49:     return {",
+        "50:         start: (child) => {",
+        "51:             identity.local = child !== undefined;",
+        "52:             emit('subagent/start', identity, parent);",
+        "53:         },",
+        "54:         settle: ({ stopReason, output }) => {",
+        "55:             emit('subagent/end', {",
+        "56:                 ...identity,",
+        "57:                 stopReason,",
+        "58:                 ...output.length === 0 ? {} : { lastAssistantMessage: output },",
+        "59:             }, parent);",
+        "60:         },",
+        "61:     };",
+        "62: }"
+      ]
+    },
+    "presetRegistryTypes": {
+      "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+      "lines": [
+        "6: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_list_result$schema$value",
+        "7: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_list_result$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_list_result$schema$value ??= z.object({",
+        "8:   'presets': z.array(z.object({",
+        "9:   'id': z.string().readonly().describe('Stable identifier; also the label\\'s fallback.'),",
+        "10:   'isDefault': z.boolean().readonly().describe('Whether a session naming no preset composes this one.'),",
+        "11:   'name': z.string().readonly().optional().describe('Display name the preset published.'),",
+        "12:   'description': z.string().readonly().optional().describe('One sentence on what this preset is for.'),",
+        "13:   'broken': z.string().readonly().optional().describe('Why this preset cannot compose a session; absent when it can.'),",
+        "14: })).readonly().describe('Every current declaration, including activation failures.'),",
+        "15: }))",
+        "16: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0$schema$value",
+        "17: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0$schema$value ??= z.string())",
+        "18: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_result$schema$value",
+        "19: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_result$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_read_result$schema$value ??= z.object({",
+        "20:   'agentPreset': z.string().readonly().describe('The preset the composition belongs to.'),",
+        "21:   'content': z.string().readonly().describe('The declared child plugin list as entry-list YAML, `!!js` expressions included.'),",
+        "22:   'name': z.string().readonly().optional().describe('Display name the preset published.'),",
+        "23:   'description': z.string().readonly().optional().describe('One sentence on what this preset is for.'),",
+        "24: }))",
+        "25: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_0$schema$value",
+        "26: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_0$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_0$schema$value ??= z.string())",
+        "27: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_1$schema$value",
+        "28: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_1$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_1$schema$value ??= z.string())",
+        "29: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_result$schema$value",
+        "30: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_result$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_select_result$schema$value ??= z.string())",
+        "31: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0_strict$schema$value",
+        "32: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0_strict$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0_strict$schema$value ??= z.string())",
+        "33: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_0_strict$schema$value",
+        "34: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_0_strict$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_0_strict$schema$value ??= z.string())",
+        "35: let _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_1_strict$schema$value",
+        "36: const _deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_1_strict$schema = () => (_deepseek_ai_dsh_agent_preset_registry_agentPresets_select_parameter_1_strict$schema$value ??= z.string())",
+        "37: ",
+        "38: const $remote = createTypertRemoteInfo({",
+        "39:   package: '@deepseek-ai/dsh-agent-preset-registry',",
+        "40:   methods: {",
+        "41:     'agentPresets/list': {",
+        "42:       service: 'agentPresets',",
+        "43:       description: 'Read the selection roster.',",
+        "44:       implementation: 'remoteExportList',",
+        "45:       invocation: { kind: 'direct' },",
+        "46:       parameters: [",
+        "47:       ],",
+        "48:       result: {",
+        "49:         mode: 'strict',",
+        "50:         typeSymbol: '@deepseek-ai/dsh-agent-preset-registry/types#AgentPresetRoster',",
+        "51:         create: _deepseek_ai_dsh_agent_preset_registry_agentPresets_list_result$schema,",
+        "52:         description: 'Current presets, each marked when it is the default.',",
+        "53:         jsonSchema: {\"type\":\"object\",\"properties\":{\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\",\"description\":\"Stable identifier; also the label's fallback.\"},\"isDefault\":{\"type\":\"boolean\",\"description\":\"Whether a session naming no preset composes this one.\"},\"name\":{\"type\":\"string\",\"description\":\"Display name the preset published.\"},\"description\":{\"type\":\"string\",\"description\":\"One sentence on what this preset is for.\"},\"broken\":{\"type\":\"string\",\"description\":\"Why this preset cannot compose a session; absent when it can.\"}},\"required\":[\"id\",\"isDefault\"],\"additionalProperties\":true},\"description\":\"Every current declaration, including activation failures.\"}},\"required\":[\"presets\"],\"additionalProperties\":true},",
+        "54:       },",
+        "55:       sourceLocation: {\"file\":\"packages/preset/agent-preset-registry/src/index.ts\",\"line\":195,\"column\":9},",
+        "56:     },",
+        "57:     'agentPresets/read': {",
+        "58:       service: 'agentPresets',",
+        "59:       description: 'Read one declaration\\'s child plugin list as YAML, for viewing only.',",
+        "60:       implementation: 'readDocument',",
+        "61:       invocation: { kind: 'direct' },",
+        "62:       parameters: [",
+        "63:         {",
+        "64:           name: 'agentPreset',",
+        "65:           description: 'Preset identity.',",
+        "66:           source: 'json',",
+        "67:           codec: {",
+        "68:             mode: 'strict',",
+        "69:             typeSymbol: '@deepseek-ai/dsh-agent-preset-registry#agentPresets/read:agentPreset',",
+        "70:             create: _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0$schema,",
+        "71:             jsonSchema: {\"type\":\"string\"},",
+        "72:           },",
+        "73:           strictCodec: {",
+        "74:             mode: 'strict',",
+        "75:             typeSymbol: '@deepseek-ai/dsh-agent-preset-registry#agentPresets/read:agentPreset',",
+        "76:             create: _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_parameter_0_strict$schema,",
+        "77:             jsonSchema: {\"type\":\"string\"},",
+        "78:           },",
+        "79:         },",
+        "80:       ],",
+        "81:       result: {",
+        "82:         mode: 'strict',",
+        "83:         typeSymbol: '@deepseek-ai/dsh-agent-preset-registry/types#AgentPresetDocument',",
+        "84:         create: _deepseek_ai_dsh_agent_preset_registry_agentPresets_read_result$schema,",
+        "85:         description: 'The declared composition beside its published metadata.',",
+        "86:         jsonSchema: {\"type\":\"object\",\"properties\":{\"agentPreset\":{\"type\":\"string\",\"description\":\"The preset the composition belongs to.\"},\"content\":{\"type\":\"string\",\"description\":\"The declared child plugin list as entry-list YAML, `!!js` expressions included.\"},\"name\":{\"type\":\"string\",\"description\":\"Display name the preset published.\"},\"description\":{\"type\":\"string\",\"description\":\"One sentence on what this preset is for.\"}},\"required\":[\"agentPreset\",\"content\"],\"additionalProperties\":true},",
+        "87:       },",
+        "88:       sourceLocation: {\"file\":\"packages/preset/agent-preset-registry/src/index.ts\",\"line\":218,\"column\":3},",
+        "89:     },",
+        "90:     'agentPresets/select': {",
+        "...",
+        "160:         \"jsDoc\": \"/** Registry of YAML-declared presets and the revisions live Agents retain. */\",",
+        "161:         \"key\": \"agentPresets\",",
+        "162:         \"exportName\": \"AgentPresetRegistry\",",
+        "163:         \"members\": [",
+        "164:           {",
+        "165:             \"kind\": \"getter\",",
+        "166:             \"name\": \"defaultId\",",
+        "167:             \"signature\": \"get defaultId(): string\",",
+        "168:             \"summary\": \"Default preset for a subsequently created session.\",",
+        "169:             \"jsDoc\": \"/** Default preset for a subsequently created session. */\"",
+        "170:           },",
+        "171:           {",
+        "172:             \"kind\": \"method\",",
+        "173:             \"name\": \"register\",",
+        "174:             \"signature\": \"async register(definition: PresetDefinition): Promise<() => Promise<void>>\",",
+        "175:             \"summary\": \"Register and eagerly load a definition; activation failure remains visible in the roster.\",",
+        "176:             \"jsDoc\": \"/** Register and eagerly load a definition; activation failure remains visible in the roster.\\n * @param definition Parsed configuration supplied by the declaring plugin.\\n * @returns Definition disposer after activation or its diagnostic settles; the declaring plugin owns it.\\n */\"",
+        "177:           },",
+        "178:           {",
+        "179:             \"kind\": \"method\",",
+        "180:             \"name\": \"inspectCompositions\",",
+        "181:             \"signature\": \"inspectCompositions(ctx?: Context): AgentPresetInspection[]\",",
+        "182:             \"summary\": \"Inspect retained revisions, or the exact revision an Agent joined.\",",
+        "183:             \"jsDoc\": \"/** Inspect retained revisions, or the exact revision an Agent joined.\\n * @param ctx - optional Agent context; omission includes all retained revisions.\\n * @returns detached module references and isolation diagnostics; no match returns an empty list.\\n */\"",
+        "184:           },",
+        "185:           {",
+        "186:             \"kind\": \"method\",",
+        "187:             \"name\": \"list\",",
+        "188:             \"signature\": \"async list(): Promise<AgentPreset[]>\",",
+        "189:             \"summary\": \"Read every declared preset, including activation failures.\",",
+        "190:             \"jsDoc\": \"/** Read every declared preset, including activation failures.\\n * @returns Display metadata and loading diagnostics.\\n */\"",
+        "191:           },",
+        "192:           {",
+        "193:             \"kind\": \"method\",",
+        "194:             \"name\": \"remoteExportList\",",
+        "195:             \"signature\": \"@Remote('list') async remoteExportList(): Promise<AgentPresetRoster>\",",
+        "196:             \"summary\": \"Read the selection roster.\",",
+        "197:             \"jsDoc\": \"/** Read the selection roster.\\n * @returns Current presets, each marked when it is the default.\\n */\"",
+        "198:           },",
+        "199:           {",
+        "200:             \"kind\": \"method\",",
+        "201:             \"name\": \"resolve\",",
+        "202:             \"signature\": \"async resolve(id?: string): Promise<AgentPreset>\",",
+        "203:             \"summary\": \"Resolve an identity without starting an Agent.\",",
+        "204:             \"jsDoc\": \"/** Resolve an identity without starting an Agent.\\n * @param id Explicit preset or the current default.\\n * @returns Current metadata, including failure when activation failed.\\n */\"",
+        "205:           },",
+        "206:           {",
+        "207:             \"kind\": \"method\",",
+        "208:             \"name\": \"readDocument\",",
+        "209:             \"signature\": \"@Remote('read') readDocument(agentPreset: string): Promise<AgentPresetDocument>\",",
+        "210:             \"summary\": \"Read one declaration's child plugin list as YAML, for viewing only.\",",
+        "211:             \"jsDoc\": \"/** Read one declaration's child plugin list as YAML, for viewing only.\\n * @param agentPreset Preset identity.\\n * @returns The declared composition beside its published metadata.\\n */\"",
+        "212:           },",
+        "213:           {",
+        "214:             \"kind\": \"method\",",
+        "215:             \"name\": \"mount\",",
+        "216:             \"signature\": \"async mount(ctx: Context, id?: string): Promise<AgentPreset>\",",
+        "217:             \"summary\": \"Bind an unpublished Agent to the current preset revision.\",",
+        "218:             \"jsDoc\": \"/** Bind an unpublished Agent to the current preset revision.\\n * @param ctx Agent context from its setup callback.\\n * @param id Requested preset, or the default.\\n * @returns Bound preset identity.\\n */\"",
+        "219:           },",
+        "220:           {",
+        "221:             \"kind\": \"method\",",
+        "222:             \"name\": \"composeFrom\",",
+        "223:             \"signature\": \"composeFrom(ctx: Context, parent: Context): string | undefined\",",
+        "224:             \"summary\": \"Join a child to the exact revision retained by its parent.\",",
+        "225:             \"jsDoc\": \"/** Join a child to the exact revision retained by its parent.\\n * @param ctx Child Agent context.\\n * @param parent Parent Agent context.\\n * @returns Inherited preset id, or undefined in a preset-free composition.\\n */\"",
+        "226:           },",
+        "227:           {",
+        "228:             \"kind\": \"method\",",
+        "229:             \"name\": \"composedPreset\",",
+        "230:             \"signature\": \"composedPreset(ctx: Context): string | undefined\",",
+        "231:             \"summary\": \"Read the preset a live Agent uses.\",",
+        "232:             \"jsDoc\": \"/** Read the preset a live Agent uses.\\n * @param ctx Agent context.\\n * @returns Its preset id, if bound.\\n */\"",
+        "233:           },",
+        "234:           {",
+        "235:             \"kind\": \"method\",",
+        "236:             \"name\": \"serviceFor\",",
+        "237:             \"signature\": \"serviceFor<K extends string & keyof Context>(agent: { ctx: Context }, name: K): Context[K] | undefined\",",
+        "238:             \"summary\": \"Read a service supplied inside an Agent's isolated preset group.\",",
+        "239:             \"jsDoc\": \"/** Read a service supplied inside an Agent's isolated preset group.\\n * @param agent Agent whose composition is queried.\\n * @param name Cordis service name.\\n * @returns The service, or undefined.\\n */\"",
+        "240:           },"
+      ]
+    },
+    "presetRegistryMount": {
+      "path": "@deepseek-ai/dsh-web-app/cordis.patch.yml",
+      "lines": [
+        "580:   disabled: true",
+        "581: ",
+        "582: # The preset selection registry. The shipped preset declarations follow as",
+        "583: # separate patch files under `presets/`, listed after this file in",
+        "584: # `package.json` `dsh.bundle.patch`.",
+        "585: - insert:",
+        "586:     - id: agent-preset-registry",
+        "587:       name: '@deepseek-ai/dsh-agent-preset-registry'",
+        "588:       config:",
+        "589:         default: standard",
+        "590: "
+      ]
+    },
+    "presetPluginInject": {
+      "path": "@deepseek-ai/dsh-agent-preset/lib/index.js",
+      "lines": [
+        "1: import { Service } from \"@deepseek-ai/cordis\";",
+        "2: import { EntryGroup } from \"@deepseek-ai/cordis-plugin-loader\";",
+        "3: import z from \"@deepseek-ai/schemastery\";",
+        "4: //#region lib/types/index.js",
+        "5: /** A declarative preset row in an ordinary Cordis composition. */",
+        "6: /** Registers child plugin configuration without owning Agents using older revisions. */",
+        "7: var AgentPreset = class {",
+        "8: \tctx;",
+        "9: \tconfig;",
+        "10: \tstatic inject = [\"agentPresets\"];",
+        "11: \t/** Preserve child expressions until their own plugins activate. */",
+        "12: \tstatic [EntryGroup.key] = true;",
+        "13: \tstatic Config = z.object({",
+        "14: \t\tid: z.string().required(),",
+        "15: \t\tname: z.string(),",
+        "16: \t\tdescription: z.string(),",
+        "17: \t\torder: z.number(),",
+        "18: \t\tplugins: z.array(z.any()).required()",
+        "19: \t});",
+        "20: \tconstructor(ctx, config) {",
+        "21: \t\tthis.ctx = ctx;",
+        "22: \t\tthis.config = config;",
+        "23: \t}",
+        "24: \tasync *[Service.init]() {",
+        "25: \t\tyield await this.ctx.agentPresets.register(this.config);",
+        "26: \t}",
+        "27: };",
+        "28: //#endregion",
+        "29: export { AgentPreset as default };",
+        "30: "
+      ]
+    }
+  },
+  "absenceScanAllHostPackages": {
+    "packages": "@deepseek-ai/* (excluding locale)",
+    "filesScanned": 1629,
+    "hitCount": 143,
+    "hitsByPattern": {
+      "capabilities field": 119,
+      "utilization": 1,
+      "workload": 3,
+      "runId": 20
+    },
+    "hits": [
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/client.js",
+        "line": 2398,
+        "pattern": "capabilities field",
+        "text": "capabilities: bridgeCapabilities(clientOrigin(), hasSources)"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/application-DG2H8fsc.js",
+        "line": 2733,
+        "pattern": "capabilities field",
+        "text": "capabilities: Me.BROWSER,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/application-DG2H8fsc.js",
+        "line": 3358,
+        "pattern": "capabilities field",
+        "text": "capabilities: Me.JS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/application-DG2H8fsc.js",
+        "line": 4447,
+        "pattern": "capabilities field",
+        "text": "capabilities: Me.STORAGE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/application-DG2H8fsc.js",
+        "line": 4824,
+        "pattern": "capabilities field",
+        "text": "capabilities: Me.STORAGE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/application-DG2H8fsc.js",
+        "line": 8047,
+        "pattern": "capabilities field",
+        "text": "capabilities: Me.STORAGE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/application-DG2H8fsc.js",
+        "line": 9086,
+        "pattern": "capabilities field",
+        "text": "capabilities: Me.WEB_MCP,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/bindings-DyamxTH2.js",
+        "line": 506,
+        "pattern": "capabilities field",
+        "text": "capabilities: te.NONE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js",
+        "line": 5909,
+        "pattern": "capabilities field",
+        "text": "capabilities: Re.TRACING,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js",
+        "line": 11835,
+        "pattern": "capabilities field",
+        "text": "capabilities: o,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js",
+        "line": 14263,
+        "pattern": "capabilities field",
+        "text": "capabilities: Re.INSPECTOR,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/common-Bs7hSOUj.js",
+        "line": 14470,
+        "pattern": "capabilities field",
+        "text": "let { pluginName: n, mediaType: r, port: i, capabilities: a } = e, o = this.getExtensionOrigin(t);"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/coverage-CQXVwXWb.js",
+        "line": 330,
+        "pattern": "capabilities field",
+        "text": "capabilities: ee.NONE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/css_overview-UA7lEwB3.js",
+        "line": 258,
+        "pattern": "capabilities field",
+        "text": "capabilities: f.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 111,
+        "pattern": "capabilities field",
+        "text": "let f = n(t, \"capabilities\", \"object\", []);"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 352,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 378,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 404,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 430,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 456,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 482,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 508,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 534,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 560,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 586,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 612,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 638,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 690,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 803,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 916,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 984,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1019,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1051,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1081,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1125,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1169,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1213,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1239,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1264,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1282,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1304,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1397,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1511,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1554,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1580,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1606,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1631,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1656,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1681,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1706,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1724,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1742,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1767,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1792,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1818,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1843,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1868,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1893,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1919,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1944,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 1981,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2007,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2032,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2050,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2075,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2100,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2125,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2150,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2172,
+        "pattern": "capabilities field",
+        "text": "capabilities: [],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2194,
+        "pattern": "capabilities field",
+        "text": "capabilities: [],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2234,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2259,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/emulation-CiDWWSyp.js",
+        "line": 2285,
+        "pattern": "capabilities field",
+        "text": "capabilities: [\"touch\", \"mobile\"],"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/layers-6D_9Q2Y1.js",
+        "line": 82,
+        "pattern": "capabilities field",
+        "text": "capabilities: o.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 10579,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.NETWORK,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 14111,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.IO,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 16443,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 16663,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.JS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 17055,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.JS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 18002,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.JS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 18909,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 20113,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 20288,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.NONE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 20329,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.NONE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 20870,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 20988,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.NETWORK,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 22558,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 23059,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 23418,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 23470,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.TARGET,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 24279,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.JS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 24331,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.LOG,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 24697,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.JS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 25086,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.EMULATION,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 25225,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.JS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 25688,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 25829,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM_STORAGE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 25925,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.EVENT_BREAKPOINTS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 26080,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.AUDITS,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 26220,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 26272,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 26432,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 26780,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.SCREEN_CAPTURE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 26885,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.STORAGE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 27077,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.STORAGE,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 27417,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.SERVICE_WORKER,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+        "line": 27484,
+        "pattern": "capabilities field",
+        "text": "capabilities: N.WEB_AUTHN,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/media-BABuksh3.js",
+        "line": 127,
+        "pattern": "capabilities field",
+        "text": "capabilities: _.MEDIA,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/mobile_throttling-DGhe-4CD.js",
+        "line": 738,
+        "pattern": "utilization",
+        "text": "calibrationWarningHighCPU: \"CPU utilization is too high\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/security-Cc3n87Ux.js",
+        "line": 47,
+        "pattern": "capabilities field",
+        "text": "capabilities: p.SECURITY,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/web_audio-BxUFAfxi.js",
+        "line": 103,
+        "pattern": "capabilities field",
+        "text": "capabilities: c.DOM,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/entrypoints/lighthouse_worker/lighthouse_worker.js",
+        "line": 78854,
+        "pattern": "workload",
+        "text": "description: \"The PressureObserver API monitors CPU load, allowing you to adjust workloads in response to available computing resources. Also known as the Compute Pressure API.\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/entrypoints/lighthouse_worker/lighthouse_worker.js",
+        "line": 78855,
+        "pattern": "workload",
+        "text": "description_html: \"The <code>PressureObserver</code> API monitors CPU load, allowing you to adjust workloads in response to available computing resources. Also known as the Compute Pressure API.\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/index.js",
+        "line": 948,
+        "pattern": "capabilities field",
+        "text": "capabilities: bridgeCapabilities(\"\", false)"
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/worker.js",
+        "line": 2388,
+        "pattern": "capabilities field",
+        "text": "\"capabilities\""
+      },
+      {
+        "path": "@deepseek-ai/dsh-experimental-inspector/lib/worker.js",
+        "line": 6977,
+        "pattern": "capabilities field",
+        "text": "capabilities: state.source.capabilities.map((capability) => capability.type),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-llm-deepseek-account/lib/index.js",
+        "line": 96,
+        "pattern": "capabilities field",
+        "text": "capabilities: capabilitiesOf(entry)"
+      },
+      {
+        "path": "@deepseek-ai/dsh-mcp-client/lib/index.js",
+        "line": 600,
+        "pattern": "capabilities field",
+        "text": "capabilities: {},"
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+        "line": 189,
+        "pattern": "runId",
+        "text": "runId: SubagentRunId(randomUUID()),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+        "line": 877,
+        "pattern": "capabilities field",
+        "text": "\"declaration\": \"export interface SubagentProvider {\\n    readonly name: string;\\n    readonly capabilities: SubagentCapabilities;\\n    readonly inheritsParentContext: boolean;\\n    readonly agentRouteDefaults?: Readonly<{ provider: string; model: string; }>;\\n    start?(request: ResolvedSubagentStar"
+      },
+      {
+        "path": "@deepseek-ai/dsh-subagent/lib/types/lifecycle.js",
+        "line": 48,
+        "pattern": "runId",
+        "text": "const identity = { runId: SubagentRunId(randomUUID()), provider, id: childId, local: false };"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+        "line": 7800,
+        "pattern": "capabilities field",
+        "text": "declaration: 'export interface SubagentProvider {\\n    readonly name: string;\\n    readonly capabilities: SubagentCapabilities;\\n    readonly inheritsParentContext: boolean;\\n    readonly agentRouteDefaults?: Readonly<{\\n        provider: string;\\n        model: string;\\n    }>;\\n    start?(request:"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+        "line": 7812,
+        "pattern": "runId",
+        "text": "declaration: 'export interface SubagentRunEndInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n    readonly stopReason: SubagentResult[\\'stopReason\\'];\\n    readonly lastAssistantMessage?: readonly ContentBlock[];\\n"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-cordis/lib/types/api-catalog.js",
+        "line": 7820,
+        "pattern": "runId",
+        "text": "declaration: 'export interface SubagentRunInfo {\\n    readonly runId: SubagentRunId;\\n    readonly provider: string;\\n    readonly id: SessionId;\\n    readonly local: boolean;\\n}',"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-ralph/lib/index.js",
+        "line": 264,
+        "pattern": "runId",
+        "text": "runId: {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-ralph/lib/index.js",
+        "line": 357,
+        "pattern": "runId",
+        "text": "runId: run.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/index.js",
+        "line": 99,
+        "pattern": "runId",
+        "text": "runId: info.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/index.js",
+        "line": 110,
+        "pattern": "runId",
+        "text": "runId: info.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/index.js",
+        "line": 118,
+        "pattern": "runId",
+        "text": "runId: run.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/index.js",
+        "line": 258,
+        "pattern": "runId",
+        "text": "runId: run.id"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/index.js",
+        "line": 352,
+        "pattern": "runId",
+        "text": "runId: {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/index.js",
+        "line": 366,
+        "pattern": "runId",
+        "text": "runId: {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/index.js",
+        "line": 419,
+        "pattern": "runId",
+        "text": "runId: run.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+        "line": 57,
+        "pattern": "runId",
+        "text": "runId: info.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+        "line": 71,
+        "pattern": "runId",
+        "text": "runId: info.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+        "line": 80,
+        "pattern": "runId",
+        "text": "if (append(session, 'tool-workflow/run-start', { runId: run.id, name: run.meta.name })) {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+        "line": 232,
+        "pattern": "runId",
+        "text": "return { kind: 'background', jobId, runId: run.id };"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+        "line": 303,
+        "pattern": "runId",
+        "text": "runId: { type: 'string', required: true },"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+        "line": 311,
+        "pattern": "runId",
+        "text": "runId: { type: 'string', required: true },"
+      },
+      {
+        "path": "@deepseek-ai/dsh-tool-workflow/lib/types/index.js",
+        "line": 378,
+        "pattern": "runId",
+        "text": "runId: run.id,"
+      },
+      {
+        "path": "@deepseek-ai/dsh-web-frontend/dist/assets/langs/sql-CRqJ_cUM.js",
+        "line": 1,
+        "pattern": "workload",
+        "text": "const e=Object.freeze(JSON.parse('{\"displayName\":\"SQL\",\"name\":\"sql\",\"patterns\":[{\"match\":\"((?<!@)@)\\\\\\\\b(\\\\\\\\w+)\\\\\\\\b\",\"name\":\"text.variable\"},{\"match\":\"(\\\\\\\\[)[^]]*(])\",\"name\":\"text.bracketed\"},{\"include\":\"#comments\"},{\"captures\":{\"1\":{\"name\":\"keyword.other.create.sql\"},\"2\":{\"name\":\"keyword.other.s"
+      },
+      {
+        "path": "@deepseek-ai/libreoffice-kit/lib/cli.js",
+        "line": 2187,
+        "pattern": "capabilities field",
+        "text": "\"capabilities\","
+      },
+      {
+        "path": "@deepseek-ai/libreoffice-kit/lib/cli.js",
+        "line": 2192,
+        "pattern": "capabilities field",
+        "text": "if (command === \"capabilities\") {"
+      }
+    ]
+  },
+  "subagentSurfaceHits": [
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13105,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema$value;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13106,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema = () => _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema$value ??= zod.z.string();"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13107,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema$value;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13108,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema = () => _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema$value ??= zod.z.string();"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13109,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema$value;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13110,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema = () => _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema$value ??= zod.z.literal(\"continuable\");"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13111,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema$value;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13112,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema = () => _deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema$value ??= zod.z.object({ \"accepted\": zod.z.literal(true).readonly() });"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13138,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema$value;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13139,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema = () => _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema$value ??= zod.z.string();"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13140,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema$value;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13141,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema = () => _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema$value ??= zod.z.string();"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13142,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema$value;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13143,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema = () => _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema$value ??= zod.z.literal(\"continuable\");"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13170,
+      "text": "\"subagents/interruptByParent\": {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13182,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13188,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13199,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13205,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13215,
+      "text": "typeSymbol: \"@deepseek-ai/dsh-subagent#subagents/interruptByParent:mode\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13216,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13224,
+      "text": "typeSymbol: \"@deepseek-ai/dsh-subagent#subagents/interruptByParent:mode\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13225,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-remotes/lib/client.js",
+      "line": 13236,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-session-controller/lib/client.js",
+      "line": 2482,
+      "text": "* routes through `subagents.interruptByParent`, whose durable parent-address"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-session-controller/lib/client.js",
+      "line": 2488,
+      "text": "const result = address !== void 0 ? await this.remote.subagents.interruptByParent(address.childSessionId, address.parentSessionId, \"continuable\") : await this.remote.session.cancel({ sessionId: this.sessionId });"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-session-controller/lib/types/client/sessions/session.js",
+      "line": 253,
+      "text": "* routes through `subagents.interruptByParent`, whose durable parent-address"
+    },
+    {
+      "path": "@deepseek-ai/dsh-api-session-controller/lib/types/client/sessions/session.js",
+      "line": 260,
+      "text": "? await this.remote.subagents.interruptByParent(address.childSessionId, address.parentSessionId, 'continuable')"
+    },
+    {
+      "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/legacy-dM_vujv7.js",
+      "line": 35752,
+      "text": "registerProvider: () => Kk"
+    },
+    {
+      "path": "@deepseek-ai/dsh-experimental-inspector/lib/devtools/chunks/quick_open-thOwmkpR.js",
+      "line": 101,
+      "text": "registerProvider: () => V"
+    },
+    {
+      "path": "@deepseek-ai/dsh-sandbox-windows-acl/lib/types-Cl_DXjhk.js",
+      "line": 1138,
+      "text": "yield ctx.skills.registerProvider(() => provider);"
+    },
+    {
+      "path": "@deepseek-ai/dsh-skill/lib/index.js",
+      "line": 147,
+      "text": "registerProvider(create) {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-skill/lib/index.js",
+      "line": 178,
+      "text": "}, { label: \"skills.registerProvider()\" });"
+    },
+    {
+      "path": "@deepseek-ai/dsh-skill-badge/lib/index.js",
+      "line": 50,
+      "text": "ctx.skills.registerProvider(() => provider);"
+    },
+    {
+      "path": "@deepseek-ai/dsh-skill-filesystem/lib/index.js",
+      "line": 47,
+      "text": "ctx.skills.registerProvider((control) => {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-skill-office/lib/index.js",
+      "line": 101,
+      "text": "ctx.skills.registerProvider(() => provider);"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2339,
+      "text": "async function listChildren(ctx, parentSessionId, signal) {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2373,
+      "text": "children = await listChildren(ctx, id, signal);"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2942,
+      "text": "let _interruptByParent_decorators;"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2947,
+      "text": "_interruptByParent_decorators = [Remote(\"interruptByParent\")];"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2959,
+      "text": "__esDecorate(this, null, _interruptByParent_decorators, {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2961,
+      "text": "name: \"interruptByParent\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2965,
+      "text": "has: (obj) => \"interruptByParent\" in obj,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 2966,
+      "text": "get: (obj) => obj.interruptByParent"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 3147,
+      "text": "listChildren(parentSessionId, signal) {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 3148,
+      "text": "return listChildren(this.ctx, parentSessionId, signal);"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 3231,
+      "text": "interruptByParent(childSessionId, parentSessionId, mode) {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 3256,
+      "text": "registerProvider(provider) {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 3267,
+      "text": "}.bind(this), \"subagents.registerProvider()\");"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/index.js",
+      "line": 3274,
+      "text": "getProvider(name) {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 6,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema$value"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 7,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema = () => (_deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema$value ??= z.string())"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 8,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema$value"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 9,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema = () => (_deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema$value ??= z.string())"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 10,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema$value"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 11,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema = () => (_deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema$value ??= z.literal(\"continuable\"))"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 12,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema$value"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 13,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema = () => (_deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema$value ??= z.object({"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 38,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema$value"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 39,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema = () => (_deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema$value ??= z.string())"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 40,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema$value"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 41,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema = () => (_deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema$value ??= z.string())"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 42,
+      "text": "let _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema$value"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 43,
+      "text": "const _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema = () => (_deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema$value ??= z.literal(\"continuable\"))"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 66,
+      "text": "'subagents/interruptByParent': {"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 78,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 84,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_0_strict$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 95,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 101,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_1_strict$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 111,
+      "text": "typeSymbol: '@deepseek-ai/dsh-subagent#subagents/interruptByParent:mode',"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 112,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 117,
+      "text": "typeSymbol: '@deepseek-ai/dsh-subagent#subagents/interruptByParent:mode',"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 118,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_parameter_2_strict$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 126,
+      "text": "create: _deepseek_ai_dsh_subagent_subagents_interruptByParent_result$schema,"
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 242,
+      "text": "\"name\": \"listChildren\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 243,
+      "text": "\"signature\": \"listChildren(parentSessionId: SessionId, signal?: AbortSignal): Promise<SubagentCatalogEntry[]>\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 263,
+      "text": "\"name\": \"interruptByParent\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 264,
+      "text": "\"signature\": \"@Remote('interruptByParent') interruptByParent( childSessionId: SessionId, parentSessionId: SessionId, mode: 'continuable', ): SubagentInterruptReceipt\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 270,
+      "text": "\"name\": \"registerProvider\","
+    },
+    {
+      "path": "@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "line": 271,
+      "text": "\"signature\": \"registerProvider(provider: SubagentProvider): () => void\","
+    }
+  ],
+  "agentPresets": {
+    "candidateFiles": [
+      "node_modules/@deepseek-ai/dsh-agent-preset/LICENSE",
+      "node_modules/@deepseek-ai/dsh-agent-preset/README.i18n.yaml",
+      "node_modules/@deepseek-ai/dsh-agent-preset/README.zh.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/lib/index.js",
+      "node_modules/@deepseek-ai/dsh-agent-preset/locale/en.json",
+      "node_modules/@deepseek-ai/dsh-agent-preset/locale/zh.json",
+      "node_modules/@deepseek-ai/dsh-agent-preset/package.json",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/agent-experience/SKILL.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-composition-reference/SKILL.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-composition-reference/references/packages.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/SKILL.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/references/host-plugin.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/references/mcp-bundle.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/references/practices.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/references/ui-plugin.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/references/user-actions.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/references/verification.md",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/templates/decoration/client.js",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/templates/decoration/cordis.patch.yml",
+      "node_modules/@deepseek-ai/dsh-agent-preset/skills/cordis-plugin-development/templates/decoration/icon.svg"
+    ],
+    "hits": [
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/index.js",
+        "line": 570,
+        "text": "async list() {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/index.js",
+        "line": 587,
+        "text": "return { presets: (await this.list()).map((row) => ({"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/index.js",
+        "line": 701,
+        "text": "composeFrom(ctx, parent) {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/index.js",
+        "line": 704,
+        "text": "if (parent.get(\"agentPresets\")?.composedPreset(parent) !== void 0) throw new Error(\"Parent preset revision is unavailable\");"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/index.js",
+        "line": 717,
+        "text": "composedPreset(ctx) {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/index.js",
+        "line": 737,
+        "text": "this.owner.emit(\"tools/change\");"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/index.js",
+        "line": 739,
+        "text": "this.owner.logger.warn(`Preset tools observer: ${String(error)}`);"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 9,
+        "text": "'id': z.string().readonly().describe('Stable identifier; also the label\\'s fallback.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 10,
+        "text": "'isDefault': z.boolean().readonly().describe('Whether a session naming no preset composes this one.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 11,
+        "text": "'name': z.string().readonly().optional().describe('Display name the preset published.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 12,
+        "text": "'description': z.string().readonly().optional().describe('One sentence on what this preset is for.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 13,
+        "text": "'broken': z.string().readonly().optional().describe('Why this preset cannot compose a session; absent when it can.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 14,
+        "text": "})).readonly().describe('Every current declaration, including activation failures.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 20,
+        "text": "'agentPreset': z.string().readonly().describe('The preset the composition belongs to.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 21,
+        "text": "'content': z.string().readonly().describe('The declared child plugin list as entry-list YAML, `!!js` expressions included.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 22,
+        "text": "'name': z.string().readonly().optional().describe('Display name the preset published.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 23,
+        "text": "'description': z.string().readonly().optional().describe('One sentence on what this preset is for.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 188,
+        "text": "\"signature\": \"async list(): Promise<AgentPreset[]>\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 222,
+        "text": "\"name\": \"composeFrom\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 223,
+        "text": "\"signature\": \"composeFrom(ctx: Context, parent: Context): string | undefined\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 229,
+        "text": "\"name\": \"composedPreset\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 230,
+        "text": "\"signature\": \"composedPreset(ctx: Context): string | undefined\","
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 425,
+        "text": "\"declaration\": \"export interface EpochHeader {\\n    config: LlmCallConfig;\\n    adapterDefaults?: LlmCallConfigAdapterDefaults;\\n    tools?: ToolSchema[];\\n    system?: never;\\n}\""
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.host.js",
+        "line": 905,
+        "text": "\"declaration\": \"export interface ToolHistory {\\n    readonly tools: readonly ToolSchema[];\\n    readonly updates: readonly { readonly messageId: MessageId; readonly additions: readonly ToolSchema[]; }[];\\n}\""
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 9,
+        "text": "'id': z.string().readonly().describe('Stable identifier; also the label\\'s fallback.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 10,
+        "text": "'isDefault': z.boolean().readonly().describe('Whether a session naming no preset composes this one.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 11,
+        "text": "'name': z.string().readonly().optional().describe('Display name the preset published.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 12,
+        "text": "'description': z.string().readonly().optional().describe('One sentence on what this preset is for.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 13,
+        "text": "'broken': z.string().readonly().optional().describe('Why this preset cannot compose a session; absent when it can.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 14,
+        "text": "})).readonly().describe('Every current declaration, including activation failures.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 20,
+        "text": "'agentPreset': z.string().readonly().describe('The preset the composition belongs to.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 21,
+        "text": "'content': z.string().readonly().describe('The declared child plugin list as entry-list YAML, `!!js` expressions included.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 22,
+        "text": "'name': z.string().readonly().optional().describe('Display name the preset published.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/typert.remote-client.js",
+        "line": 23,
+        "text": "'description': z.string().readonly().optional().describe('One sentence on what this preset is for.'),"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/types/index.js",
+        "line": 190,
+        "text": "async list() {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/types/index.js",
+        "line": 208,
+        "text": "return { presets: (await this.list()).map(row => ({ ...row, isDefault: row.id === defaultId })) };"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/types/index.js",
+        "line": 305,
+        "text": "composeFrom(ctx, parent) {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/types/index.js",
+        "line": 308,
+        "text": "if (parent.get('agentPresets')?.composedPreset(parent) !== undefined) {"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/types/index.js",
+        "line": 326,
+        "text": "composedPreset(ctx) { return this.generationFor(ctx)?.mount.presetId; }"
+      },
+      {
+        "path": "@deepseek-ai/dsh-agent-preset-registry/lib/types/index.js",
+        "line": 344,
+        "text": "this.owner.emit('tools/change');"
+      }
+    ]
+  },
+  "pluginReadOnlyCheck": {
+    "files": [
+      {
+        "rel": "src/index.js",
+        "bytes": 10284,
+        "sha256": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf"
+      },
+      {
+        "rel": "src/core.js",
+        "bytes": 4418,
+        "sha256": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842"
+      },
+      {
+        "rel": "src/observe.js",
+        "bytes": 5993,
+        "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054"
+      },
+      {
+        "rel": "src/client.js",
+        "bytes": 99165,
+        "sha256": "4a469523c0ed4ce05e3001feb2bbd60e0c8429e380f2102b95fb375b70e1d717"
+      },
+      {
+        "rel": "lib/client.js",
+        "bytes": 99271,
+        "sha256": "c6ff4569458b9e059fa44a7860307d8a1a961561ec9384c1c27bcc4e851545ea"
+      }
+    ],
+    "writeApiHits": [
+      {
+        "rel": "src/index.js",
+        "line": 112,
+        "text": "async fetch(request) {"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 37,
+        "text": "const response = await fetch(API, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, signal: controller.signal })"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 206,
+        "text": "function managementForm(item) {"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 265,
+        "text": "managementForm(item),"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 305,
+        "text": "setForm(old => ({ ...old, title: '', detail: '' }))"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 307,
+        "text": "} }, h('label', { className: 'atw-field' }, h('span', null, '项目'), h('select', { value: form.workspaceId || options[0]?.id || '', required: true, disabled: busy, onChange: e => setForm(old => ({ ...old, workspaceId: e.ta"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 308,
+        "text": "h('label', { className: 'atw-field' }, h('span', null, '事项类型'), h('select', { value: form.kind, disabled: busy, onChange: e => setForm(old => ({ ...old, kind: e.target.value })) }, ...KINDS.slice(0, 3).map(([kind, label]"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 309,
+        "text": "h('label', { className: 'atw-field' }, h('span', null, '人工管理优先级'), h('select', { value: form.priority || '', disabled: busy, onChange: e => setForm(old => ({ ...old, priority: e.target.value })) }, h('option', { value: '"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 310,
+        "text": "...[['title', '标题', 200], ['detail', '说明', 12000]].map(([key, label, maxLength]) => h('label', { key, className: 'atw-field' }, h('span', null, label), h(key === 'detail' ? 'textarea' : 'input', { value: form[key], requi"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 515,
+        "text": "function open(type, details = {}) { setForm({}); setFormError(''); setArtifact(null); setDrawer({ type, ...details }) }"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 567,
+        "text": "setForm({ text: instruction(task), target: rootId || ownCurrent?.id || '' })"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 599,
+        "text": "const field = (name, label, options = {}) => h('label', { className: 'atw-field', key: name }, h('span', null, label), h(options.multiline ? 'textarea' : 'input', { value: form[name] || '', required: options.required, pl"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 600,
+        "text": "const confirmation = label => h('label', { className: 'atw-row atw-toolbar-note' }, h('input', { type: 'checkbox', checked: !!form.confirm, disabled: busy, onChange: e => setForm(old => ({ ...old, confirm: e.target.check"
+      },
+      {
+        "rel": "src/client.js",
+        "line": 672,
+        "text": "content = h('form', { onSubmit: sendCommander }, h('label', { className: 'atw-field' }, h('span', null, '目标根会话'), h('select', { value: form.target || '', disabled: busy, onChange: e => setForm(old => ({ ...old, target: e"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 38,
+        "text": "const response = await fetch(API, { method: body ? 'POST' : 'GET', headers: body ? { 'Content-Type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined, signal: controller.signal })"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 207,
+        "text": "function managementForm(item) {"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 266,
+        "text": "managementForm(item),"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 306,
+        "text": "setForm(old => ({ ...old, title: '', detail: '' }))"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 308,
+        "text": "} }, h('label', { className: 'atw-field' }, h('span', null, '项目'), h('select', { value: form.workspaceId || options[0]?.id || '', required: true, disabled: busy, onChange: e => setForm(old => ({ ...old, workspaceId: e.ta"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 309,
+        "text": "h('label', { className: 'atw-field' }, h('span', null, '事项类型'), h('select', { value: form.kind, disabled: busy, onChange: e => setForm(old => ({ ...old, kind: e.target.value })) }, ...KINDS.slice(0, 3).map(([kind, label]"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 310,
+        "text": "h('label', { className: 'atw-field' }, h('span', null, '人工管理优先级'), h('select', { value: form.priority || '', disabled: busy, onChange: e => setForm(old => ({ ...old, priority: e.target.value })) }, h('option', { value: '"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 311,
+        "text": "...[['title', '标题', 200], ['detail', '说明', 12000]].map(([key, label, maxLength]) => h('label', { key, className: 'atw-field' }, h('span', null, label), h(key === 'detail' ? 'textarea' : 'input', { value: form[key], requi"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 516,
+        "text": "function open(type, details = {}) { setForm({}); setFormError(''); setArtifact(null); setDrawer({ type, ...details }) }"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 568,
+        "text": "setForm({ text: instruction(task), target: rootId || ownCurrent?.id || '' })"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 600,
+        "text": "const field = (name, label, options = {}) => h('label', { className: 'atw-field', key: name }, h('span', null, label), h(options.multiline ? 'textarea' : 'input', { value: form[name] || '', required: options.required, pl"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 601,
+        "text": "const confirmation = label => h('label', { className: 'atw-row atw-toolbar-note' }, h('input', { type: 'checkbox', checked: !!form.confirm, disabled: busy, onChange: e => setForm(old => ({ ...old, confirm: e.target.check"
+      },
+      {
+        "rel": "lib/client.js",
+        "line": 673,
+        "text": "content = h('form', { onSubmit: sendCommander }, h('label', { className: 'atw-field' }, h('span', null, '目标根会话'), h('select', { value: form.target || '', disabled: busy, onChange: e => setForm(old => ({ ...old, target: e"
+      }
+    ]
+  },
+  "getAgents": {
+    "installed": {
+      "start": 53,
+      "end": 64,
+      "sha256": "2df3c89dc0aa250d5b583a6d540351f109973a400cd0f6ff2dc9468ae1dd0261"
+    },
+    "working": {
+      "start": 67,
+      "end": 78,
+      "sha256": "2df3c89dc0aa250d5b583a6d540351f109973a400cd0f6ff2dc9468ae1dd0261"
+    },
+    "identical": true,
+    "installedText": [
+      "53:   async function getAgents(rootSessionId, workspace) {",
+      "54:     const {session,header} = await authorizeRoot(rootSessionId,workspace)",
+      "55:     const rows = await ctx.subagents.listDescendants(rootSessionId)",
+      "56:     const agents = []; const diagnostics = []",
+      "57:     for (const row of rows) {",
+      "58:       if (row.kind !== 'child') { diagnostics.push(row); continue }",
+      "59:       const live = ctx.sessions.get(row.id)",
+      "60:       const view = sessionView(live)",
+      "61:       agents.push({...row,...view,activity:live ? view.activity : row.activity === 'running' ? 'running':'inactive'})",
+      "62:     }",
+      "63:     return {ok:true, agents, diagnostics, root:{id:rootSessionId,title:header.title ?? 'Commander',...sessionView(session)}}",
+      "64:   }"
+    ]
+  }
+}
