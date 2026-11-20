@@ -1,0 +1,1017 @@
+{
+  "schemaVersion": 2,
+  "revision": "rev.2",
+  "revisionReason": "rev.1 被独审 REJECT（两处实质：I-1 误把 LIVE-001 的正确日志路径说成不一致；Q2 登记面漏列 desktop-storage 的三个 workbench 键）。rev.2 只窄修：撤回 I-1 并改为真实成因（作者误判）、补齐登记面四键、修正 /api 计数与 favicon 推理、显式 ProxyHandler 加固、删除 __pycache__。未重做任何探测，Q1–Q5 结论保留。详见 md §13。",
+  "task": "LIVE-002",
+  "title": "只读探测GUI与HTTP入口可观测性",
+  "assignee": "LIVE-002-test-engineer-594369d5-bb8d-4ea6-9fb8-84a6fbac7a88",
+  "dshSessionId": "594369d5-bb8d-4ea6-9fb8-84a6fbac7a88",
+  "rootSessionId": "session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9",
+  "cwd": "D:\\技术研发部\\agent-team",
+  "readOnly": true,
+  "timezone": "Asia/Shanghai (+08:00)",
+  "executedAt": {
+    "rev1": {
+      "ledgerStartedAt": "2026-11-20T18:02:30+08:00",
+      "firstProbeAt": "2026-11-20T18:02:52.514+08:00",
+      "lastProbeAt": "2026-11-20T18:04:57.529+08:00",
+      "artifactsWrittenAt": "2026-11-20T18:07:58+08:00",
+      "independentReviewRejectedAt": "2026-11-20T18:13:29+08:00"
+    },
+    "rev2": {
+      "restartedAt": "2026-11-20T18:14:36+08:00",
+      "artifactsWrittenAt": "2026-11-20T18:18:17.949+08:00",
+      "probeRequestsSentInRev2": 0
+    },
+    "timezone": "Asia/Shanghai (+08:00)"
+  },
+  "environment": {
+    "DSH_HOME": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness",
+    "DSH_PROFILE": "web",
+    "DSH_PROFILE_DIR": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web",
+    "DSH_SESSION_ID": "594369d5-bb8d-4ea6-9fb8-84a6fbac7a88",
+    "DSH_WEB_URL": "http://127.0.0.1:43129",
+    "platform": "Windows / PowerShell (pwsh)",
+    "filePolicy": "danger-full-access",
+    "approvalPrompts": "disabled"
+  },
+  "questions": {
+    "Q1_guiReachability": {
+      "answer": "可达（TCP 可建连 + HTTP 有应答）",
+      "tcp": {
+        "target": "127.0.0.1:43129",
+        "connected": true,
+        "connectMs": 285.591,
+        "localEndpoint": "127.0.0.1:62870",
+        "at": "2026-11-20T18:02:52.514+08:00"
+      },
+      "listener": {
+        "localAddress": "127.0.0.1",
+        "port": 43129,
+        "state": "Listen",
+        "pid": 345128,
+        "processName": "DSH Desktop",
+        "processPath": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "processStartLocal": "2026-11-20T09:22:17.118+08:00",
+        "logBootLineEvidence": "harness.log L20150 [desktop] starting 2026-11-20T01:22:17.109Z (= local 09:22:17.109)"
+      },
+      "http": {
+        "endpoint": "/",
+        "status": 401,
+        "bodyBytes": 68,
+        "at": "2026-11-20T18:03:07.075+08:00"
+      },
+      "boundary": "可达只证明进程在监听、HTTP 栈在应答；不证明页面已渲染，更不证明加载了候选包。"
+    },
+    "Q2_workbenchRegistration": {
+      "answer": "仍注册（added+pinned），但无 version/hash 字段 → 无法区分旧包与候选包",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-workbenches\\state.json",
+      "sizeBytes": 1506,
+      "sha256": "5d8a961f51679b3c5444ffca2230994821dcc9eb577df896733641ea964da916",
+      "mtimeLocal": "2026-11-20T17:47:54.367+08:00",
+      "readAt": "2026-11-20T18:03:12.248+08:00",
+      "fileRevision": 150,
+      "stateSchemaVersion": 1,
+      "stateKeys": [
+        "favorites",
+        "hiddenWorkspaces",
+        "version",
+        "added",
+        "pinned",
+        "active",
+        "sessionBindings",
+        "recentSessions",
+        "notes"
+      ],
+      "added": [
+        "local-dev/dsh-dev-workbench",
+        "local-dev/dsh-agent-team"
+      ],
+      "pinned": [
+        "local-dev/dsh-dev-workbench",
+        "local-dev/dsh-agent-team"
+      ],
+      "active": null,
+      "sessionBindingCount": 15,
+      "sessionBindingTargets": [
+        "local-dev/dsh-dev-workbench"
+      ],
+      "recentSessions": {
+        "local-dev/dsh-dev-workbench": "session-cc4d1b44-ad73-4acd-9019-875846966764"
+      },
+      "hasVersionFieldForPlugin": false,
+      "hasHashOrFingerprintField": false,
+      "cannotDistinguishReason": "状态文件仅以字符串 id（local-dev/dsh-agent-team）登记；fileRevision/schema version 均非插件版本；profile/package.json 仅记 file: 路径，文件名版本段 0.5.1 两包相同且无 integrity；desktop-storage.json 的 4 个 workbench 相关键（known-providers / introduced-local / native-location / manager）只有展示元数据、id 列表或定位信息，均无 version/hash。故无法从可读状态文件区分注册指向旧包还是候选包。",
+      "crossChecks": {
+        "profilePackageJsonDependency": "file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+        "profilePackageJsonBundlesIncludes": true,
+        "profilePatchReload": "live",
+        "desktopStorage": {
+          "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\desktop-storage.json",
+          "sizeBytes": 99061,
+          "mtimeLocal": "2026-11-20T18:18:16.471+08:00",
+          "sha256": "d7fff957833ddf518e5b4c79a8788f24fc63e295b9bd2660a350fb4b9e689e7f",
+          "readAt": "2026-11-20T18:18:17.949+08:00",
+          "firstReadAt": "2026-11-20T18:14:16.636+08:00",
+          "readNote": "该文件在宿主运行中持续被改写：18:14:16 首次读取与生成时重读之间 mtime 与 native-location.sessionId 均变化；本字段取值以生成时读取为准。",
+          "workbenchRelatedKeys": [
+            "dsh-desktop-workbenches.known-providers.v1",
+            "dsh-desktop-workbenches.native-location.v1",
+            "dsh-desktop-workbenches.introduced-local.v1"
+          ],
+          "knownProviders": {
+            "key": "dsh-desktop-workbenches.known-providers.v1",
+            "agentTeamEntryFields": [
+              "id",
+              "sourcePackage",
+              "title",
+              "description",
+              "category",
+              "repository",
+              "screenshot"
+            ],
+            "agentTeamEntry": {
+              "id": "local-dev/dsh-agent-team",
+              "sourcePackage": "dsh-agent-team",
+              "title": "团队指挥台",
+              "description": "统一管理团队项目、任务看板、真实 Agent 成员与审核产物，显式下发指令并追踪协作进展。",
+              "category": "其他",
+              "repository": "https://github.com/local-dev/dsh-agent-team",
+              "screenshot": ""
+            },
+            "fingerprintFieldsPresent": [],
+            "note": "只含展示元数据（id/sourcePackage/title/description/category/repository/screenshot），无 version/hash/摘要。"
+          },
+          "introducedLocal": {
+            "key": "dsh-desktop-workbenches.introduced-local.v1",
+            "value": [
+              "local-dev/dsh-dev-workbench",
+              "local-dev/dsh-agent-team"
+            ]
+          },
+          "nativeLocation": {
+            "key": "dsh-desktop-workbenches.native-location.v1",
+            "value": {
+              "sessionId": "session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9",
+              "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5"
+            }
+          },
+          "manager": {
+            "key": "dsh-agent-team.manager.v1",
+            "value": {
+              "mode": "project",
+              "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5"
+            }
+          }
+        },
+        "marketDisabled": [
+          "dsh-dev-workbench"
+        ]
+      }
+    },
+    "Q3_harnessLog": {
+      "answer": "28 条 dsh-agent-team 记录全部早于当前进程启动；候选能力 token 0 命中 → 未观察到（≠ 不存在）",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log",
+      "pathClarification": "LIVE-001 的路径记录正确：其 rev.3 D-8（md L203）与 evidence `runtimeObservability.harnessLog.path`（L654）均为 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log；对其两份产物检索 harness\\logs 与 $DSH_HOME\\logs 均 0 命中，只有命令索引 C-23/C-24（md L387-L388）用裸文件名 harness.log 简写。rev.1 把该简写误读为“LIVE-001 记录了错误路径”，并按自己假设的 $DSH_HOME\\logs 试探得到不存在。撤回该归因：错误归属为本产物误判，非 LIVE-001 错误、非环境变化。",
+      "sizeBytesAtRead": 5793185,
+      "lineCountAtRead": 34543,
+      "hashNote": "未计算 SHA256：Get-FileHash 报文件被宿主进程占用（18:03:51.821）；未复制/未解锁/未轮转。",
+      "lastTimestampLocal": "2026-11-20T18:01:55.309+08:00",
+      "lastTimestampUtc": "2026-11-20T10:01:55.309",
+      "groups": {
+        "dsh-agent-team": {
+          "count": 28,
+          "firstLine": 177,
+          "lastLine": 19364,
+          "lastTimestampLocal": "2026-11-19T18:04:05.916+08:00"
+        },
+        "candidate:model-dispatch": {
+          "count": 0,
+          "firstLine": null,
+          "lastLine": null,
+          "lastTimestampLocal": null
+        },
+        "candidate:p0": {
+          "count": 0,
+          "firstLine": null,
+          "lastLine": null,
+          "lastTimestampLocal": null
+        },
+        "candidate:DISPATCH_DISABLED": {
+          "count": 0,
+          "firstLine": null,
+          "lastLine": null,
+          "lastTimestampLocal": null
+        },
+        "candidate:CHOICE_REQUIRED": {
+          "count": 0,
+          "firstLine": null,
+          "lastLine": null,
+          "lastTimestampLocal": null
+        },
+        "candidate:MODEL_SERVICES_UNAVAILABLE": {
+          "count": 0,
+          "firstLine": null,
+          "lastLine": null,
+          "lastTimestampLocal": null
+        },
+        "workbench": {
+          "count": 203,
+          "firstLine": 3841,
+          "lastLine": 34195,
+          "lastTimestampLocal": "2026-11-20T17:41:17.741+08:00"
+        }
+      },
+      "teamMessageBreakdown": {
+        "oldRuntimeBusinessWarnings": 18,
+        "oldRuntimeWarningsLastAtLocal": "2026-11-19T18:04:05.916+08:00",
+        "oldRuntimeWarningSample": "warn dsh-agent-team: team request failed: 不支持的操作",
+        "unrelatedPackageIncident_2026_09_11": 10,
+        "unrelatedPackageNote": "这 10 条属于 @nanmicoder/dsh-agent-teams（包名不同），不计入 dsh-agent-team 运行证据。"
+      },
+      "lastBootLine": 20150,
+      "lastBootUtc": "2026-11-20T01:22:17.109Z",
+      "lastBootLocal": "2026-11-20T09:22:17.109+08:00",
+      "teamLinesAfterLastBoot": 0,
+      "candidateTokenHits": 0,
+      "candidateTokensSearched": [
+        "model-dispatch",
+        "modelDispatch",
+        "p0-contract",
+        "p0-adapter",
+        "p0-store",
+        "p0-read",
+        "p0-api",
+        "DISPATCH_DISABLED",
+        "CHOICE_REQUIRED",
+        "MODEL_SERVICES_UNAVAILABLE"
+      ],
+      "adjacentObservation": "当前运行期反复出现 warn root: patch: entry \"dsh-dev-workbench\" not found（末条 17:41:17.741+08:00）；无同形的 dsh-agent-team 告警 —— 不能据此证明该插件 patch 已生效。",
+      "credentialDiscipline": "日志含 ?token= 查询参数的启动行；未抄录、未提取、未使用其值，产物中不含任何 token 片段。"
+    },
+    "Q4_httpProbe": {
+      "answer": "10 个端点各 1 次匿名 GET：9×401、1×404；其中 8 条 401 = `/api` 与 7 个 `/api/*` 子路径；401 仅证明匿名请求未被接受",
+      "policy": {
+        "perEndpointAttempts": 1,
+        "retries": 0,
+        "credentialsSent": false,
+        "redirectsFollowed": false,
+        "proxyUsed": false,
+        "proxyHandling": "rev.1 执行时以 getproxies()={} 实证无代理（C-22）；rev.2 在脚本内显式 ProxyHandler({}) 固化，未重发请求。",
+        "probeRequestsSentInRev2": 0,
+        "hostsContacted": [
+          "127.0.0.1:43129"
+        ],
+        "methods": [
+          "GET"
+        ]
+      },
+      "endpoints": [
+        {
+          "id": "E-01",
+          "path": "/",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 68,
+          "elapsedMs": 10.98,
+          "requestedAt": "2026-11-20T18:03:07.075+08:00",
+          "respondedAt": "2026-11-20T18:03:07.086+08:00",
+          "bodyPrefix": "dsh web authentication required; reopen the URL printed by dsh web."
+        },
+        {
+          "id": "E-02",
+          "path": "/api",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 12,
+          "elapsedMs": 11.018,
+          "requestedAt": "2026-11-20T18:03:07.101+08:00",
+          "respondedAt": "2026-11-20T18:03:07.112+08:00",
+          "bodyPrefix": "unauthorized"
+        },
+        {
+          "id": "E-03",
+          "path": "/api/health",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 12,
+          "elapsedMs": 1.196,
+          "requestedAt": "2026-11-20T18:03:07.124+08:00",
+          "respondedAt": "2026-11-20T18:03:07.125+08:00",
+          "bodyPrefix": "unauthorized"
+        },
+        {
+          "id": "E-04",
+          "path": "/api/version",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 12,
+          "elapsedMs": 13.408,
+          "requestedAt": "2026-11-20T18:03:07.137+08:00",
+          "respondedAt": "2026-11-20T18:03:07.151+08:00",
+          "bodyPrefix": "unauthorized"
+        },
+        {
+          "id": "E-05",
+          "path": "/api/plugins",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 12,
+          "elapsedMs": 16.128,
+          "requestedAt": "2026-11-20T18:03:07.164+08:00",
+          "respondedAt": "2026-11-20T18:03:07.181+08:00",
+          "bodyPrefix": "unauthorized"
+        },
+        {
+          "id": "E-06",
+          "path": "/api/workbenches",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 12,
+          "elapsedMs": 11.505,
+          "requestedAt": "2026-11-20T18:03:07.197+08:00",
+          "respondedAt": "2026-11-20T18:03:07.209+08:00",
+          "bodyPrefix": "unauthorized"
+        },
+        {
+          "id": "E-07",
+          "path": "/api/sessions",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 12,
+          "elapsedMs": 16.208,
+          "requestedAt": "2026-11-20T18:03:07.222+08:00",
+          "respondedAt": "2026-11-20T18:03:07.238+08:00",
+          "bodyPrefix": "unauthorized"
+        },
+        {
+          "id": "E-08",
+          "path": "/api/status",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 12,
+          "elapsedMs": 16.471,
+          "requestedAt": "2026-11-20T18:03:07.251+08:00",
+          "respondedAt": "2026-11-20T18:03:07.267+08:00",
+          "bodyPrefix": "unauthorized"
+        },
+        {
+          "id": "E-09",
+          "path": "/index.html",
+          "method": "GET",
+          "status": 401,
+          "bodyBytes": 68,
+          "elapsedMs": 16.112,
+          "requestedAt": "2026-11-20T18:04:57.483+08:00",
+          "respondedAt": "2026-11-20T18:04:57.499+08:00",
+          "bodyPrefix": "dsh web authentication required; reopen the URL printed by dsh web."
+        },
+        {
+          "id": "E-10",
+          "path": "/favicon.ico",
+          "method": "GET",
+          "status": 404,
+          "bodyBytes": 0,
+          "elapsedMs": 15.616,
+          "requestedAt": "2026-11-20T18:04:57.513+08:00",
+          "respondedAt": "2026-11-20T18:04:57.529+08:00",
+          "bodyPrefix": ""
+        }
+      ],
+      "statusCounts": {
+        "401": 9,
+        "404": 1
+      },
+      "interpretation401": "仅证明匿名请求未被接受，不排除路由未注册、来源限制或其他鉴权策略；不得作为插件安装/加载或端点存在性的证据。",
+      "favicon404Note": "GET /favicon.ico → 404/0 B：至少有一条路径对匿名请求返回 404，故“所有路径统一前置 401”不成立；但内部路由/中间件顺序不可观测，本报告不对顺序下结论。仍不能用 401/404 反推端点或插件状态。"
+    },
+    "Q5_boundary": {
+      "confirmed": [
+        "127.0.0.1:43129 监听且可建连（PID 345128 DSH Desktop.exe，启动 09:22:17）",
+        "匿名 GET / 与 /index.html 返回 401（页面闸门文案），`/api` 与 7 个 `/api/*` 子路径共 8 条返回 401，/favicon.ico 返回 404",
+        "desktop-workbenches/state.json 的 added 与 pinned 均含 local-dev/dsh-agent-team，active=null，无会话绑定该 id",
+        "注册/状态文件无 version、hash 或内容指纹字段 → 无法区分旧包与候选包",
+        "已装目录仍为旧版 14 文件，9 个候选独有文件全部缺失，src/index.js 与 package.json hash 与 LIVE-001 记录的已装值一致",
+        "profile/cordis.patch.yml 中 dsh-agent-team / modelDispatch / model-dispatch / p0- 各 0 命中",
+        "harness.log 候选能力 token 0 命中；dsh-agent-team 记录全部早于本次进程启动，启动后 0 条",
+        "探测全程单次 GET、无凭证、无重定向、无代理、仅回环地址"
+      ],
+      "cannotConfirm": [
+        "GUI 页面是否渲染、是否显示该工作台（401 闸门 + 无浏览器自动化）",
+        "浏览器加载的是旧版还是候选版 client.js",
+        "候选是否被 GUI/宿主加载（候选未安装 + 无装载状态接口 + 当前运行期日志 0 条）",
+        "候选 HTTP 端点是否可用（未装 + /api/* 匿名 401）",
+        "modelDispatch 运行时取值（配置层 0 命中 ≠ 已禁用）",
+        "p0-contract-v1 是否注册（同上，且 P0 基线库缺失）",
+        "401 之后的真实响应（需 token，禁止读凭证）",
+        "GUI 历史是否打开过候选内容（状态文件只有 id）"
+      ]
+    }
+  },
+  "installedPluginSnapshot": {
+    "dir": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\node_modules\\dsh-agent-team",
+    "dirMtimeLocal": "2026-11-20T09:16:37.137+08:00",
+    "readAt": "2026-11-20T18:04:51.294+08:00",
+    "fileCount": 14,
+    "files": [
+      {
+        "path": "cordis.patch.yml",
+        "bytes": 279
+      },
+      {
+        "path": "lib/client.js",
+        "bytes": 99271
+      },
+      {
+        "path": "LICENSE",
+        "bytes": 1062
+      },
+      {
+        "path": "package.json",
+        "bytes": 962
+      },
+      {
+        "path": "README.md",
+        "bytes": 2615
+      },
+      {
+        "path": "src/attention.js",
+        "bytes": 2187
+      },
+      {
+        "path": "src/bridge.py",
+        "bytes": 8937
+      },
+      {
+        "path": "src/client.js",
+        "bytes": 99165
+      },
+      {
+        "path": "src/core.js",
+        "bytes": 4418
+      },
+      {
+        "path": "src/index.js",
+        "bytes": 10284
+      },
+      {
+        "path": "src/management.js",
+        "bytes": 3955
+      },
+      {
+        "path": "src/manager-store.js",
+        "bytes": 3272
+      },
+      {
+        "path": "src/observe.js",
+        "bytes": 5993
+      },
+      {
+        "path": "src/overview.js",
+        "bytes": 3604
+      }
+    ],
+    "candidateOnlyFilesPresent": {
+      "src/model-dispatch-adapter.js": false,
+      "src/model-dispatch-api.js": false,
+      "src/model-dispatch-store.js": false,
+      "src/p0-adapter.js": false,
+      "src/p0-api.js": false,
+      "src/p0-contract.js": false,
+      "src/p0-read.py": false,
+      "src/p0-store.js": false,
+      "src/p0-store.py": false
+    },
+    "candidateOnlyFilesPresentCount": 0,
+    "sha256": {
+      "src/index.js": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf",
+      "package.json": "1c77d3d302d2496d88bdcefea6e71472c5782bf7a3b490e7f2374890a38a8782"
+    },
+    "unchangedVsLive001RecordedInstalled": {
+      "src/index.js": true,
+      "package.json": true,
+      "note": "与 LIVE-001 记录的已装 hash（126D4D82… / 1C77D3D3…）实算一致；候选对应值不同且体积更大。"
+    }
+  },
+  "configFacts": {
+    "profilePatch": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\cordis.patch.yml",
+      "sizeBytes": 55534,
+      "lineCount": 1026,
+      "mtimeLocal": "2026-11-20T17:41:17.735+08:00",
+      "sha256": "d6a9115c355390bd0500d2c5d47c821afa87945a5513e1f7b44a0e22588a8bc1",
+      "readAt": "2026-11-20T18:05:19.266+08:00",
+      "hits": {
+        "dsh-agent-team": 0,
+        "modelDispatch": 0,
+        "model-dispatch": 0,
+        "p0-": 0,
+        "subagent-model-selection-settings": 1
+      },
+      "note": "subagent-model-selection-settings 位于 L1018（按内容定位），语义不等于 modelDispatch。"
+    },
+    "profilePackageJson": {
+      "sizeBytes": 2447,
+      "mtimeLocal": "2026-11-20T09:16:37.216+08:00",
+      "dependency": "file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+      "bundlesCount": 15,
+      "bundlesIncludesAgentTeam": true,
+      "patchReload": "live"
+    },
+    "desktopStorage": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\desktop-storage.json",
+      "sizeBytes": 99061,
+      "mtimeLocal": "2026-11-20T18:18:16.471+08:00",
+      "sha256": "d7fff957833ddf518e5b4c79a8788f24fc63e295b9bd2660a350fb4b9e689e7f",
+      "readAt": "2026-11-20T18:18:17.949+08:00",
+      "firstReadAt": "2026-11-20T18:14:16.636+08:00",
+      "readNote": "该文件在宿主运行中持续被改写；取值以生成时读取为准。",
+      "topLevelKeyCount": 296,
+      "workbenchRelatedKeys": [
+        "dsh-desktop-workbenches.known-providers.v1",
+        "dsh-desktop-workbenches.native-location.v1",
+        "dsh-desktop-workbenches.introduced-local.v1"
+      ],
+      "agentTeamManagerKey": "dsh-agent-team.manager.v1",
+      "agentTeamManagerValue": {
+        "mode": "project",
+        "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5"
+      },
+      "knownProvidersAgentTeamEntry": {
+        "id": "local-dev/dsh-agent-team",
+        "sourcePackage": "dsh-agent-team",
+        "title": "团队指挥台",
+        "description": "统一管理团队项目、任务看板、真实 Agent 成员与审核产物，显式下发指令并追踪协作进展。",
+        "category": "其他",
+        "repository": "https://github.com/local-dev/dsh-agent-team",
+        "screenshot": ""
+      },
+      "knownProvidersAgentTeamFields": [
+        "id",
+        "sourcePackage",
+        "title",
+        "description",
+        "category",
+        "repository",
+        "screenshot"
+      ],
+      "fingerprintFieldsPresent": [],
+      "note": "4 处工作台登记面（3 个 dsh-desktop-workbenches.* 键 + dsh-agent-team.manager.v1）均无 version/hash/摘要；known-providers 只含展示元数据。rev.1 只检索了 agent-team 键，漏了 workbench 三键（已在 rev.2 补齐）。"
+    },
+    "marketState": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\.dsh-market\\state.json",
+      "disabled": [
+        "dsh-dev-workbench"
+      ],
+      "agentTeamDisabled": false
+    },
+    "workbenchCatalogCache": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-workbenches\\workbench-catalog-cache.json",
+      "sizeBytes": 60617,
+      "mtimeLocal": "2026-11-20T09:22:37.928+08:00",
+      "sha256": "a934ad52387ff6bbf7788bc6d3cdd9f87b54e71b18d7031290279499735a8d45",
+      "note": "内容为远端市场 index.json 的缓存（url=https://market.dshdesktop.com/index.json），与 local-dev 工作台注册无关。"
+    }
+  },
+  "evidenceLayers": {
+    "codeFacts": [
+      "已装 dsh-agent-team 目录为 14 个文件，候选独有的 9 个 model-dispatch/p0 文件全部不存在",
+      "已装 src/index.js、package.json 的实算 hash 与 LIVE-001 记录的已装值一致",
+      "候选包中才有的能力 token 在已装代码/日志中均未观察到（本轮仅复核缺失与日志）"
+    ],
+    "configFacts": [
+      "desktop-workbenches/state.json: added+pinned 含 local-dev/dsh-agent-team，active=null，无 version/hash 字段",
+      "profile/package.json: 依赖为 file: 旧 tgz 路径，bundles 含 dsh-agent-team，patchReload=live",
+      "profile/cordis.patch.yml: dsh-agent-team / modelDispatch / model-dispatch / p0- 各 0 命中",
+      ".dsh-market/state.json: dsh-agent-team 未被 disabled",
+      "desktop-storage.json: 4 个 workbench 相关键（known-providers / introduced-local / native-location / manager）均为展示元数据、id 列表或定位信息，无 version/hash 字段"
+    ],
+    "runtimeObservableFacts": [
+      "127.0.0.1:43129 TCP 可建连（285.591 ms），监听进程 PID 345128 DSH Desktop.exe，启动 09:22:17.118",
+      "匿名 GET: / 与 /index.html 401（68 B 闸门文案）、8 个 /api/* 401（12 B）、/favicon.ico 404（0 B）",
+      "harness.log 34543 行；dsh-agent-team 28 条全部早于本次进程启动；候选 token 0 命中",
+      "harness.log 当前进程启动后 dsh-agent-team 相关行 = 0"
+    ],
+    "layerBoundary": "已装代码为旧版属【代码事实】；注册文件无指纹属【配置事实】；可达 401 与日志计数属【运行时可观测事实】。三者互不推出：例如“配置无 modelDispatch”不等于“运行时已禁用”，“TCP 可达”不等于“加载候选”。"
+  },
+  "notObserved": [
+    {
+      "id": "N-1",
+      "item": "GUI 页面是否渲染、是否显示该工作台",
+      "reason": "`GET /` 与 `/index.html` 均 401（页面闸门），且禁止浏览器自动化/刷新/点击"
+    },
+    {
+      "id": "N-2",
+      "item": "浏览器加载的是旧版还是候选版 `client.js`",
+      "reason": "静态资源在 401 闸门后；无只读接口可查进程内模块内容"
+    },
+    {
+      "id": "N-3",
+      "item": "候选插件是否被 GUI/宿主加载",
+      "reason": "候选从未安装（已装目录 14 文件、候选独有 9 文件全缺失）；装载状态不落盘；当前进程运行期日志 0 条相关记录"
+    },
+    {
+      "id": "N-4",
+      "item": "候选 HTTP 端点（model-dispatch / p0）是否可用",
+      "reason": "未装候选 + `/api` 与 7 个 `/api/*` 子路径匿名 401；401 无法区分“需鉴权”与“未注册”"
+    },
+    {
+      "id": "N-5",
+      "item": "`modelDispatch` 运行时取值",
+      "reason": "配置层 0 命中 ≠ 已禁用；运行时需安装+启用+鉴权后观测"
+    },
+    {
+      "id": "N-6",
+      "item": "`p0-contract-v1` 能力是否注册",
+      "reason": "同上；且 P0 SQLite 基线库缺失（LIVE-001 已证）"
+    },
+    {
+      "id": "N-7",
+      "item": "401 之后的真实响应（插件清单/工作台/分派）",
+      "reason": "需宿主会话令牌，属读凭证，本任务禁止"
+    },
+    {
+      "id": "N-8",
+      "item": "GUI 历史是否打开过候选内容",
+      "reason": "注册文件只有 id、无版本/指纹；`active=null`、无会话绑定只能说明此刻"
+    },
+    {
+      "id": "N-9",
+      "item": "浏览器 Console / Network 证据",
+      "reason": "无浏览器自动化，禁止刷新/点击界面"
+    },
+    {
+      "id": "N-10",
+      "item": "日志中是否存在候选插件装载成功记录",
+      "reason": "候选从未安装，本就不会产生；且“装载成功”不一定写日志"
+    }
+  ],
+  "changesNotAttributed": [
+    {
+      "id": "I-2",
+      "observation": "harness.log 从 LIVE-001 快照 33916 行增至 34543 行（18:04:09 读），字节 5793185 B。",
+      "evidence": [
+        "C-14",
+        "C-16"
+      ],
+      "possibleExplanations": [
+        "宿主进程持续写日志（进程自 09:22:17 未重启）"
+      ],
+      "attribution": "宿主运行期自然增长；具体新增条目未逐条归因，未见候选相关条目"
+    },
+    {
+      "id": "I-3",
+      "observation": "desktop-workbenches/state.json mtime=2026-11-20T17:47:54.367+08:00，晚于 LIVE-001 读取窗口、早于本任务。",
+      "evidence": [
+        "C-08"
+      ],
+      "possibleExplanations": [
+        "宿主/GUI 写入",
+        "用户操作（pin/session 绑定）"
+      ],
+      "attribution": "none — LIVE-001 未记录该文件 hash/mtime，无法比对内容差异"
+    },
+    {
+      "id": "I-4",
+      "observation": "profile/cordis.patch.yml 为 1026 行 / 55534 B / mtime 17:41:17，LIVE-001 rev.3 正文写 1025 行。",
+      "evidence": [
+        "C-21"
+      ],
+      "possibleExplanations": [
+        "LIVE-001 r3 Reviewer 已披露的 agent-default-model 变更块"
+      ],
+      "attribution": "已有第三方记录；本任务复核 modelDispatch 等仍 0 命中，不重复归因"
+    },
+    {
+      "id": "I-5",
+      "observation": "desktop-storage.json 在本轮被宿主持续改写：18:14:16 首次读取时 mtime=2026-11-20T18:14:15.200，生成时 mtime=2026-11-20T18:18:16.471+08:00，且 native-location.sessionId 发生变化；文件 99061 B（LIVE-001: 97398 B / 98104 B）。",
+      "evidence": [
+        "C-19",
+        "C-23"
+      ],
+      "possibleExplanations": [
+        "宿主运行期写入（GUI/会话状态）"
+      ],
+      "attribution": "none — 无法归因到具体写入方；4 处登记面仍无版本/指纹"
+    },
+    {
+      "id": "I-6",
+      "observation": "$DSH_HOME\\logs 目录 mtime 停在 2026-11-11，仅含 1 个 startup 日志。",
+      "evidence": [
+        "C-12"
+      ],
+      "possibleExplanations": [
+        "该目录已不再是当前日志落点"
+      ],
+      "attribution": "none — 未归因"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "M-1",
+      "rev1Claim": "harness.log 路径与 LIVE-001 记录不一致（原「无法归因变化 I-1」）",
+      "status": "withdrawn",
+      "finding": "LIVE-001 rev.3 的 D-8（md L203）与 evidence runtimeObservability.harnessLog.path（L654）记录的都是正确路径 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log；其两份产物检索 harness\\logs 与 $DSH_HOME\\logs 均 0 命中；只有命令索引 C-23/C-24（md L387-L388）使用裸文件名 harness.log 简写。",
+      "actualCause": "rev.1 把“命令简写未带目录”误读为“LIVE-001 记录了错误路径”，随后按自己假设的 $DSH_HOME\\logs 路径试探得到不存在——属路径自证。",
+      "attribution": "本产物误判（作者判断错误）；不是 LIVE-001 的记录错误，也不是环境变化。",
+      "actions": [
+        "§4.1 重写为“LIVE-001 记录无误 + 命令简写 + 我的假设路径试探”",
+        "§8 删除 I-1，新增 §8.1 更正记录",
+        "evidence Q3_harnessLog.pathDiscrepancy → pathClarification",
+        "命令索引 C-11 标签改为“按作者假设路径试探”"
+      ]
+    }
+  ],
+  "commandLog": [
+    {
+      "id": "C-00",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "ls -la",
+      "exitCode": 1,
+      "at": "未单独打点（会话开始阶段）",
+      "outputExcerpt": "PowerShell 报“找不到与参数名称 la 匹配的参数”；无副作用，改用 Get-ChildItem。"
+    },
+    {
+      "id": "C-01",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "Get-ChildItem -Force（工作区根）",
+      "exitCode": "n/a(0)",
+      "at": "未单独打点（会话开始阶段）",
+      "outputExcerpt": "列出 README.md、agent_team.py、projects/、protocols/ 等 20 项。"
+    },
+    {
+      "id": "C-02",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "agent_team.py prompt worker workbench-live-readonly --task LIVE-002",
+      "exitCode": 0,
+      "at": "早于 C-04（未单独打点）",
+      "outputExcerpt": "输出 test_engineer 角色提示词，含验收标准 3 条与产物目录。"
+    },
+    {
+      "id": "C-03",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "agent_team.py --help",
+      "exitCode": 0,
+      "at": "早于 C-04（未单独打点）",
+      "outputExcerpt": "usage: {init,create-project,...,prompt}"
+    },
+    {
+      "id": "C-04",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "agent_team.py start-task workbench-live-readonly LIVE-002 --assignee LIVE-002-test-engineer-<session>",
+      "exitCode": 0,
+      "at": "2026-11-20T18:02:30+08:00",
+      "outputExcerpt": "已启动 LIVE-002；账本 events.jsonl 记 task.started @ 2026-11-20T18:02:30+08:00。argv 数组传参，未走 team.cmd。"
+    },
+    {
+      "id": "C-05",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "Get-Date + env DSH_*（身份/时区快照）",
+      "exitCode": 0,
+      "at": "2026-11-20T18:02:49.929+08:00",
+      "outputExcerpt": "TZ=China Standard Time；PWD=D:\\技术研发部\\agent-team；SESSION_ID=594369d5-bb8d-4ea6-9fb8-84a6fbac7a88；WEB_URL=http://127.0.0.1:43129"
+    },
+    {
+      "id": "C-06",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "TcpClient.Connect('127.0.0.1',43129) + Get-NetTCPConnection + Get-Process",
+      "exitCode": "n/a(0)",
+      "at": "2026-11-20T18:02:52.514+08:00",
+      "outputExcerpt": "TCP_CONNECT=ok / 285.591 ms；监听 127.0.0.1:43129，PID 345128，DSH Desktop.exe，启动于 2026-11-20T09:22:17.118+08:00"
+    },
+    {
+      "id": "C-07",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "LIVE-002-http-probe.py（8 个端点各 1 次匿名 GET）",
+      "exitCode": 0,
+      "at": "2026-11-20T18:03:06.713+08:00 启动 / 18:03:07.290 结束",
+      "outputExcerpt": "8/8 均 HTTP 401；/ 的响应体 68 B 文案为 “dsh web authentication required; reopen the URL printed by dsh web.”，/api/* 均为 12 B “unauthorized”。"
+    },
+    {
+      "id": "C-08",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "读 desktop-workbenches\\state.json（Size/LastWriteTime/SHA256/原文）",
+      "exitCode": "n/a(0)",
+      "at": "2026-11-20T18:03:12.248+08:00",
+      "outputExcerpt": "1506 B；added 与 pinned 均含 local-dev/dsh-agent-team；active=null；15 条 sessionBindings 全部指向 local-dev/dsh-dev-workbench。"
+    },
+    {
+      "id": "C-09",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "读 workbench-catalog-cache.json 元数据 + Python 读顶层键",
+      "exitCode": 0,
+      "at": "2026-11-20T18:03:19.415+08:00",
+      "outputExcerpt": "60617 B；顶层键 [schemaVersion,url,fetchedAt,catalog]；url 为远端市场 index.json；与 local-dev 工作台注册无关。"
+    },
+    {
+      "id": "C-10",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "Python 读 profile package.json 的 dependencies / bundles / patchReload",
+      "exitCode": 0,
+      "at": "2026-11-20T18:03:22.383+08:00",
+      "outputExcerpt": "dependencies.dsh-agent-team = file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz；bundles 含 dsh-agent-team；patchReload=live。"
+    },
+    {
+      "id": "C-11",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "读 $DSH_HOME\\logs\\harness.log（按作者假设路径试探）",
+      "exitCode": "n/a（cmdlet 报错）",
+      "at": "2026-11-20T18:03:31.081+08:00",
+      "outputExcerpt": "EXISTS=False；Get-Item/Get-Content 均报“找不到路径”。→ 只说明 $DSH_HOME\\logs 下无该文件；LIVE-001 的 D-8 与证据路径本身正确（见 §8.1 更正 M-1）。"
+    },
+    {
+      "id": "C-12",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "枚举 $DSH_HOME\\logs 与 $DSH_HOME 递归 harness*.log / *.log",
+      "exitCode": "n/a(0)",
+      "at": "2026-11-20T18:03:38.384+08:00",
+      "outputExcerpt": "$DSH_HOME\\logs 仅有 startup-2026-11-11...log（26360 B）；$DSH_HOME 下无 harness.log。"
+    },
+    {
+      "id": "C-13",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "枚举 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop 递归 *.log / harness*",
+      "exitCode": "n/a(0)",
+      "at": "2026-11-20T18:03:44.671+08:00",
+      "outputExcerpt": "找到 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log（即 $DSH_HOME 的上一级 logs 目录）。"
+    },
+    {
+      "id": "C-14",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "读实际 harness.log 的 Size/LastWriteTime/尾 12 行 + Get-FileHash",
+      "exitCode": "n/a（Get-FileHash 报错）",
+      "at": "2026-11-20T18:03:51.821+08:00",
+      "outputExcerpt": "SIZE=5793185；MTIME=2026-11-20T18:01:55.310+08:00；Get-FileHash 报“正由另一进程使用”→ 未计算 hash（不强行复制/解锁）。"
+    },
+    {
+      "id": "C-15",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "列出 $DSH_HOME\\logs 与 dsh-desktop\\logs",
+      "exitCode": "n/a(0)",
+      "at": "2026-11-20T18:04:02.817+08:00",
+      "outputExcerpt": "dsh-desktop\\logs 仅 harness.log 一个文件（无轮转文件）。"
+    },
+    {
+      "id": "C-16",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "LIVE-002-log-scan.py（只读扫描 harness.log 分组计数）",
+      "exitCode": 0,
+      "at": "2026-11-20T18:04:09.371+08:00",
+      "outputExcerpt": "LOG 5793185 B / 34543 行；dsh-agent-team 28 条（首 L177、末 L19364）；model-dispatch/modelDispatch/p0-*/DISPATCH_DISABLED/CHOICE_REQUIRED/MODEL_SERVICES_UNAVAILABLE 全部 0 命中。"
+    },
+    {
+      "id": "C-17",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "枚举已装 node_modules\\dsh-agent-team 全量文件 + 9 个候选独有文件 Test-Path + 2 个 hash",
+      "exitCode": "n/a(0)",
+      "at": "2026-11-20T18:04:51.294+08:00",
+      "outputExcerpt": "14 文件；9 个候选独有文件全部 False；src/index.js 10284 B、package.json 962 B（hash 见 §6）。"
+    },
+    {
+      "id": "C-18",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "LIVE-002-http-probe-static.py（/index.html、/favicon.ico 各 1 次）",
+      "exitCode": 0,
+      "at": "2026-11-20T18:04:57.236+08:00",
+      "outputExcerpt": "/index.html → 401（68 B，同页面闸门文案）；/favicon.ico → 404（0 B）。"
+    },
+    {
+      "id": "C-19",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "读 .dsh-market\\state.json + desktop-storage.json 元数据 + agent-team 相关键",
+      "exitCode": 0,
+      "at": "2026-11-20T18:05:00.034+08:00",
+      "outputExcerpt": "market.disabled=[dsh-dev-workbench]；storage 98917 B；dsh-agent-team.manager.v1={\"mode\":\"project\",\"workspaceId\":\"...\"}。此条当时只检索了 agent-team 键，漏了 workbench 三键 → rev.2 补 C-23。"
+    },
+    {
+      "id": "C-20",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "统计 dsh-agent-team 各行消息类型 + 最后一次 boot 后的 workbench 行",
+      "exitCode": 0,
+      "at": "未单独打点（介于 18:05:00 与 18:05:19 之间）",
+      "outputExcerpt": "28 条 = 18 条 “team request failed: 不支持的操作” + 10 条 2026-09-11 的 @nanmicoder/dsh-agent-teams 装载失败/移除链；最后 boot L20150 @09:22:17，其后 dsh-agent-team 行数 = 0。"
+    },
+    {
+      "id": "C-21",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "profile cordis.patch.yml 的 Size/行数/SHA256 + 关键词计数",
+      "exitCode": 0,
+      "at": "2026-11-20T18:05:19.266+08:00",
+      "outputExcerpt": "55534 B / 1026 行 / mtime 17:41:17；dsh-agent-team、modelDispatch、model-dispatch、p0- 各 0 命中；subagent-model-selection-settings 仅 L1018 一处。"
+    },
+    {
+      "id": "C-22",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "校验探测是否经代理（proxy 环境变量 + urllib.getproxies）",
+      "exitCode": 0,
+      "at": "2026-11-20T18:05:39.796+08:00",
+      "outputExcerpt": "HTTP(S)_PROXY/ALL_PROXY/NO_PROXY 全部 <unset>；getproxies()={}；proxy_bypass('127.0.0.1')=False → 10 次 GET 均为直连 127.0.0.1，无外部地址请求。"
+    },
+    {
+      "id": "C-23",
+      "tool": "pwsh",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "读 desktop-storage.json 全部 workbench 相关键并解析 known-providers",
+      "exitCode": 0,
+      "at": "2026-11-20T18:14:16.636+08:00",
+      "outputExcerpt": "首次读取到 workbench 相关键 3 个 + dsh-agent-team.manager.v1；known-providers 的 local-dev/dsh-agent-team 条目字段 = id、sourcePackage、title、description、category、repository、screenshot；均无 version/hash。该文件在宿主运行中持续被改写，§3.2 的取值以产物生成时重读为准。"
+    },
+    {
+      "id": "C-24",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "agent_team.py start-task workbench-live-readonly LIVE-002 --assignee <原 assignee>（REJECT 后重启）",
+      "exitCode": 0,
+      "at": "2026-11-20T18:14:36+08:00",
+      "outputExcerpt": "已启动 LIVE-002（第二次）；账本记 task.started @ 2026-11-20T18:14:36+08:00，上一轮 review 于 2026-11-20T18:13:29+08:00 为 REJECT。"
+    },
+    {
+      "id": "C-25",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "LIVE-002-build.py（rev.2 重新生成产物；PYTHONDONTWRITEBYTECODE=1）",
+      "exitCode": 0,
+      "at": "2026-11-20T18:18:17.949+08:00",
+      "outputExcerpt": "重建 md + evidence；正文数字全部由脚本实算/实读；未重发任何 HTTP 请求。"
+    },
+    {
+      "id": "C-26",
+      "tool": "python",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "command": "LIVE-002-verify.py（落盘后抽串断言；-B 禁用字节码缓存）",
+      "exitCode": 0,
+      "at": "构建后随即执行（时点见 evidence.selfCheck.checkedAt）",
+      "outputExcerpt": "RESULT: PASS，42+ 项断言（摘要/端点表/语句/登记面/无 token/无 pycache）。"
+    }
+  ],
+  "artifacts": [
+    "artifacts/LIVE-002-gui-http-probe.md",
+    "artifacts/LIVE-002-evidence.json",
+    "artifacts/LIVE-002-http-probe.json",
+    "artifacts/LIVE-002-http-probe-static.json",
+    "artifacts/LIVE-002-harness-log-scan.json",
+    "artifacts/LIVE-002-http-probe.py",
+    "artifacts/LIVE-002-http-probe-static.py",
+    "artifacts/LIVE-002-log-scan.py",
+    "artifacts/LIVE-002-build.py",
+    "artifacts/LIVE-002-verify.py"
+  ],
+  "boundaries": {
+    "installedOrRemovedPlugin": false,
+    "wroteHostConfig": false,
+    "modifiedAppAsar": false,
+    "startedOrRestartedDsh": false,
+    "startedReplacementServer": false,
+    "browserAutomation": false,
+    "readCredentialValues": false,
+    "wroteRequests": false,
+    "nonLoopbackRequests": false,
+    "probeRetries": 0,
+    "probeRequestsSentInRev2": 0,
+    "pycacheLeftInArtifacts": false
+  },
+  "selfCheck": {
+    "script": "artifacts/LIVE-002-verify.py",
+    "result": "PASS",
+    "checkedAt": "2026-11-20T18:18:18.204+08:00",
+    "checksPassed": 72,
+    "checksFailed": 0,
+    "assertions": [
+      "所有 16+ 位十六进制串 ∈ 磁盘实算摘要集合（md/json 各一遍）",
+      "evidence.json 的 6 处摘要 == 从磁盘重新实算",
+      "md 中 state.json 原文逐字符一致",
+      "10 个端点行（状态码/字节/耗时/时点）与探针 JSON 逐项一致",
+      "状态码分布 401×9 + 404×1",
+      "关键限定语句存在（401 边界 / 可达不证明加载候选 / 无法区分 / 未观察到）",
+      "notObserved 每项含 id+item+reason 且 md 全部列出",
+      "无 token= 值泄漏",
+      "只读边界字段全为 False/0",
+      "rev.2：md 无错误路径串、evidence 无 I-1 且有 M-1 更正、pathClarification 指向 LIVE-001 正确",
+      "rev.2：desktop-storage 4 个 workbench 键与文件逐项一致且无 version/hash",
+      "rev.2：`/api` 与 7 个子路径措辞、favicon 推理收敛、无 __pycache__、rev.2 未发探测请求"
+    ]
+  }
+}

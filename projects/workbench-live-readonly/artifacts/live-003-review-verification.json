@@ -1,0 +1,138 @@
+{
+  "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "reviewedTask": "LIVE-003",
+  "readOnly": true,
+  "reviewedAt": "2026-11-20T18:37:11+0800",
+  "candidate": {
+    "bytes": 150043,
+    "sha256": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+    "tarFiles": 23
+  },
+  "oldSource": {
+    "bytes": 68195,
+    "sha256": "7483E976073489E7C03F7C99909B98068DFF4069A707DA48E0C3E8A5CD46857C",
+    "tarFiles": 14
+  },
+  "installed": {
+    "files": 14,
+    "totalBytes": 246004
+  },
+  "config": {
+    "patch": {
+      "bytes": 55534,
+      "sha256": "D6A9115C355390BD0500D2C5D47C821AFA87945A5513E1F7B44A0E22588A8BC1",
+      "lines": 1026
+    },
+    "cordisYml": {
+      "bytes": 223,
+      "sha256": "C300DCF2EBC5F02062D6591268D29D3DB6FE45E0CB138F5467276FE2BA06076E"
+    },
+    "hostSources": {
+      "bytes": 4466,
+      "sha256": "C032BDE1715A40FF2BF59460481F9A3EF1E7F2B25854F9271698B73B7D4F1CFE"
+    },
+    "hostPlugins": {
+      "bytes": 37,
+      "sha256": "3AB365BBDB39F1C6A62A2A27DB6D06A1006715BCCD801692D8FB4BF99492BC5D"
+    },
+    "market": {
+      "bytes": 98,
+      "sha256": "9098A350559C3FD6376ECCE5734F507D6BE9E1518E36748D0CCC7263FC2B5349"
+    },
+    "pkg": {
+      "bytes": 2447,
+      "sha256": "F6DBEAABA44409B4F7B5432902A5B742375C14166C2AC49E333E0B1A16F5F0DF"
+    },
+    "lock": {
+      "bytes": 3960,
+      "sha256": "F51DE64E140DC880C42326EFAD21B1D7D0D79388F68962F1FBF1EA06414BBD08"
+    }
+  },
+  "liveNow": {
+    "state": {
+      "bytes": 1506,
+      "sha256": "6EF965D060F79FA830E8A779423E1A591BB60BF35F5D8E95F343CD0C715374C5",
+      "revision": 152
+    },
+    "storage": {
+      "bytes": 99061,
+      "sha256": "D7FFF957833DDF518E5B4C79A8788F24FC63E295B9BD2660A350FB4B9E689E7F"
+    },
+    "log": {
+      "bytes": 5968914,
+      "sha256": "DA4CAF9EBA1395BEC7BBF8BAE0A6FB7B0A9ACCFB1577BCB079DF725F9205221C",
+      "lines": 35493
+    }
+  },
+  "logLineCounts": {
+    "dshAgentTeam": 28,
+    "plural": 10,
+    "teamRequestFailed": 18
+  },
+  "probeHits": {
+    "dsh-agent-team": 32,
+    "dsh-agent-teams(@nanmicoder)": 14,
+    "team request failed": 18,
+    "modelDispatch": 0,
+    "model-dispatch": 0,
+    "p0-contract": 0,
+    "p0-adapter": 0,
+    "p0-store": 0,
+    "p0-read": 0,
+    "DISPATCH_DISABLED": 0,
+    "CHOICE_REQUIRED": 0,
+    "MODEL_SERVICES_UNAVAILABLE": 0,
+    "desktop starting": 102
+  },
+  "probeHttp": {
+    "requestCount": 1,
+    "requestsSentTotal": 1,
+    "requestsSentInThisRun": 0,
+    "reusedByNoHttpRun": true
+  },
+  "evidenceCounts": {
+    "confirmed": 25,
+    "unconfirmed": 18,
+    "actions": 7,
+    "tiers": 6,
+    "fileHashes": 23
+  },
+  "issues": [
+    {
+      "id": "R-1",
+      "severity": "substantive",
+      "summary": "minimal combo A-6+A-1+A-3+A-2+A-4+A-5 injects config after the only restart; T-4 admits 二次重启 but the combo and T-4 includes omit the second restart or an A-2-before-A-3 reorder"
+    },
+    {
+      "id": "R-2",
+      "severity": "substantive",
+      "summary": "T-3/T-4 canProve GUI/HTTP/modelDispatch but their includes omit A-5 (T-3 only parenthetically says 需 T-1 观测手段); the tier scope cannot prove its own canProve list"
+    },
+    {
+      "id": "R-3",
+      "severity": "substantive",
+      "summary": "A-1 backup/rollback covers node_modules and old tgz; installBundle/pnpm may also change profile package.json/pnpm-lock/install registry, so T-2 只还原目录 is overstated"
+    },
+    {
+      "id": "R-4",
+      "severity": "wording",
+      "summary": "T-1 零改动 ignores host state/session writes from logged-in browsing (O-2 revision 150->152)"
+    },
+    {
+      "id": "R-5",
+      "severity": "wording",
+      "summary": "T-3 canProve 成功装载 is stronger than observable; B-16 says load success may not log, and GUI observation needs A-5"
+    },
+    {
+      "id": "R-6",
+      "severity": "evidence",
+      "summary": "probe hits 32/14 are occurrence counts while report uses line counts 28/10; label the metric or add lineCounts"
+    },
+    {
+      "id": "R-7",
+      "severity": "metadata",
+      "summary": "tasks.json summary records log hash 79B251D0 while artifacts/probe use D2FF874E"
+    }
+  ],
+  "verdict": "reject"
+}

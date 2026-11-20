@@ -38,6 +38,12 @@ Reviewer 第二轮以 hashlib 内存复算加原文抽串反驳，根复核实�
 
 workbench-p0 的 `reports/model-selection-final-delivery.md`、`reports/qa-001-review.md`、`reports/qa-001-integration-report.md`、`reports/integrate-001-review.md` 及原始证据文件中的哈希值均为正确的 `7BA63D57…C47D419…`，未受污染。初版称"C 只剩 md 两处"有误，已按实测更正。
 
+## E-4 根对 Live-002 日志路径的误判
+
+根在 LIVE-002 提交后判断"harness.log 真实路径为 dsh-desktop\logs\harness.log，LIVE-001 记录的 $DSH_HOME\logs 是路径错误"。该判断错误：LIVE-001 rev.3 的 D-8 与 evidence 中 harnessLog.path 记录的都是正确路径，只有其命令索引 C-23/C-24 使用裸文件名简写。独立审核在 LIVE-002 两份产物中检索 `harness\logs` 与 `$DSH_HOME\logs` 均为 0 命中，据此驳回 Author 的 I-1 归因。
+
+根实测确认 `C:\Users\Administrator\AppData\Roaming\dsh-desktop\logs\harness.log` 存在，而 `...\harness\logs\harness.log` 不存在。此项本身不影响 LIVE-002 的 Q1-Q5 结论，但根在未读 LIVE-001 现行产物的情况下断言"LIVE-001 路径错误"，属于第二次同类错误：**凭推断而非实读下结论**。
+
 ## E-3 工具使用缺陷
 
 本轮用 `.\team.cmd add-task` 传含中文与 `|` 的长参数时，cmd 层发生参数拆分，导致 LIVE-001 的一条验收标准被截断，随后以直接写入修复。`agent_team.py` 与 `team.cmd` 本体未改动。今后对同类长中文参数一律直接调用随包 Python（`-X utf8`），并回读账本确认写入内容完整。

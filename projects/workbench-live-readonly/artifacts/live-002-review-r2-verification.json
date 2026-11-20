@@ -1,0 +1,102 @@
+{
+  "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "reviewedTask": "LIVE-002",
+  "round": "r2",
+  "readOnly": true,
+  "reviewedAt": "2026-11-20T18:21:21+0800",
+  "storageLive": {
+    "current": {
+      "sizeBytes": 98969,
+      "sha256": "f80f35d5755a6f4c7f15aa38fb7ceb158207c2c0555acae9ca4cfa43715ac3ad",
+      "mtimeLocal": "2026-11-20T18:21:17",
+      "topLevelKeys": 296,
+      "relatedKeys": 4,
+      "unrelatedKeys": 292,
+      "nativeLocation": "{\"sessionId\":\"session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9\",\"workspaceId\":\"24730db3-5382-4239-b570-8ab946ad1bd5\"}"
+    },
+    "observedReads": [
+      {
+        "at": "2026-11-20T18:18:16.471+08:00",
+        "source": "author evidence snapshot",
+        "bytes": 99061,
+        "sha256": "d7fff957833ddf518e5b4c79a8788f24fc63e295b9bd2660a350fb4b9e689e7f",
+        "nativeLocation": "session-a69e4ca1-.../24730db3-..."
+      },
+      {
+        "at": "2026-11-20T18:19:08+08:00",
+        "source": "reviewer read",
+        "bytes": 99061,
+        "sha256": "96c87a9ee9da039f6c01c59d54bf8a40462bbf21dbe897abdaf751dfaeb24d59",
+        "nativeLocation": "session-b280753d-.../70b9d38f-..."
+      },
+      {
+        "at": "2026-11-20T18:20:49+08:00",
+        "source": "reviewer read",
+        "bytes": 98969,
+        "sha256": "f80f35d5755a6f4c7f15aa38fb7ceb158207c2c0555acae9ca4cfa43715ac3ad",
+        "nativeLocation": "session-a69e4ca1-.../24730db3-..."
+      }
+    ],
+    "registryValues": {
+      "knownProvidersAgentTeam": {
+        "id": "local-dev/dsh-agent-team",
+        "sourcePackage": "dsh-agent-team",
+        "title": "团队指挥台",
+        "description": "统一管理团队项目、任务看板、真实 Agent 成员与审核产物，显式下发指令并追踪协作进展。",
+        "category": "其他",
+        "repository": "https://github.com/local-dev/dsh-agent-team",
+        "screenshot": ""
+      },
+      "introducedLocal": "[\"local-dev/dsh-dev-workbench\",\"local-dev/dsh-agent-team\"]",
+      "nativeLocation": "{\"sessionId\":\"session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9\",\"workspaceId\":\"24730db3-5382-4239-b570-8ab946ad1bd5\"}",
+      "manager": "{\"mode\":\"project\",\"workspaceId\":\"24730db3-5382-4239-b570-8ab946ad1bd5\"}"
+    }
+  },
+  "evidenceSnapshot": {
+    "revision": "rev.2",
+    "probeRequestsSentInRev2": 0,
+    "changesNotAttributed": [
+      "I-2",
+      "I-3",
+      "I-4",
+      "I-5",
+      "I-6"
+    ],
+    "corrections": [
+      "M-1"
+    ],
+    "pathClarificationPresent": true,
+    "pathDiscrepancyRemoved": true,
+    "q2FourKeys": [
+      "dsh-desktop-workbenches.known-providers.v1",
+      "dsh-desktop-workbenches.native-location.v1",
+      "dsh-desktop-workbenches.introduced-local.v1"
+    ],
+    "q2ManagerKey": "dsh-agent-team.manager.v1"
+  },
+  "probeArtifacts": {
+    "httpProbeMtime": "2026-11-20T18:03:07",
+    "staticProbeMtime": "2026-11-20T18:04:57",
+    "httpProbeSha256": "a0c0e5359cd234af92ea2b29d06e5ea4230ce3065905595ba8fe8608d9acadcd",
+    "staticProbeSha256": "82a1532dae3cb2a215568a598becf1cbb006f0a1532eebb4a23d0e43d05c30f1"
+  },
+  "log": {
+    "linesNow": 34957,
+    "dshAgentTeam": 28,
+    "pluralNanmicoder": 10,
+    "teamRequestFailed": 18
+  },
+  "mdChecks": {
+    "I1_in_changesNotAttributed": false,
+    "M1_in_md": true,
+    "live001_path_correct_statement": true,
+    "api_count_fixed": false,
+    "favicon_softened": true
+  },
+  "pycache": {
+    "projectCount": 0,
+    "artifactsCount": 0,
+    "workspaceCountOutsideProject": 9
+  },
+  "verdict": "approve"
+}

@@ -1,0 +1,159 @@
+{
+  "task": "LIVE-002",
+  "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log",
+  "readMode": "read-only, shared read; no write, no rotation, no lock",
+  "sizeBytesAtRead": 5793185,
+  "lineCountAtRead": 34543,
+  "hashNote": "未计算 SHA256：宿主进程持有该文件，Get-FileHash 报“正由另一进程使用”（见命令记录）；不强行复制/解锁。",
+  "firstTimestampUtc": null,
+  "firstTimestampLocal": null,
+  "lastTimestampUtc": "2026-11-20T10:01:55.309",
+  "lastTimestampLocal": "2026-11-20T18:01:55.309+08:00",
+  "groups": {
+    "dsh-agent-team": {
+      "pattern": "dsh-agent-team",
+      "count": 28,
+      "firstLine": 177,
+      "lastLine": 19364,
+      "firstTimestampLocal": null,
+      "lastTimestampLocal": "2026-11-19T18:04:05.916+08:00",
+      "lastSamples": [
+        {
+          "line": 17915,
+          "timestampLocal": "2026-11-19T16:00:48.718+08:00",
+          "text": "[2026-11-19T08:00:48.718Z] +14120555ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        },
+        {
+          "line": 17916,
+          "timestampLocal": "2026-11-19T16:00:53.724+08:00",
+          "text": "[2026-11-19T08:00:53.724Z] +14125561ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        },
+        {
+          "line": 17917,
+          "timestampLocal": "2026-11-19T16:00:58.717+08:00",
+          "text": "[2026-11-19T08:00:58.717Z] +14130554ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        },
+        {
+          "line": 18507,
+          "timestampLocal": "2026-11-19T17:29:16.507+08:00",
+          "text": "[2026-11-19T09:29:16.507Z] +19428344ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        },
+        {
+          "line": 19361,
+          "timestampLocal": "2026-11-19T18:03:50.883+08:00",
+          "text": "[2026-11-19T10:03:50.883Z] +21502720ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        },
+        {
+          "line": 19362,
+          "timestampLocal": "2026-11-19T18:03:55.879+08:00",
+          "text": "[2026-11-19T10:03:55.879Z] +21507716ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        },
+        {
+          "line": 19363,
+          "timestampLocal": "2026-11-19T18:04:00.889+08:00",
+          "text": "[2026-11-19T10:04:00.889Z] +21512726ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        },
+        {
+          "line": 19364,
+          "timestampLocal": "2026-11-19T18:04:05.916+08:00",
+          "text": "[2026-11-19T10:04:05.916Z] +21517753ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+        }
+      ]
+    },
+    "candidate:model-dispatch": {
+      "pattern": "model-dispatch|modelDispatch",
+      "count": 0,
+      "firstLine": null,
+      "lastLine": null,
+      "firstTimestampLocal": null,
+      "lastTimestampLocal": null,
+      "lastSamples": []
+    },
+    "candidate:p0": {
+      "pattern": "p0-contract|p0-adapter|p0-store|p0-read|p0-api",
+      "count": 0,
+      "firstLine": null,
+      "lastLine": null,
+      "firstTimestampLocal": null,
+      "lastTimestampLocal": null,
+      "lastSamples": []
+    },
+    "candidate:DISPATCH_DISABLED": {
+      "pattern": "DISPATCH_DISABLED",
+      "count": 0,
+      "firstLine": null,
+      "lastLine": null,
+      "firstTimestampLocal": null,
+      "lastTimestampLocal": null,
+      "lastSamples": []
+    },
+    "candidate:CHOICE_REQUIRED": {
+      "pattern": "CHOICE_REQUIRED",
+      "count": 0,
+      "firstLine": null,
+      "lastLine": null,
+      "firstTimestampLocal": null,
+      "lastTimestampLocal": null,
+      "lastSamples": []
+    },
+    "candidate:MODEL_SERVICES_UNAVAILABLE": {
+      "pattern": "MODEL_SERVICES_UNAVAILABLE",
+      "count": 0,
+      "firstLine": null,
+      "lastLine": null,
+      "firstTimestampLocal": null,
+      "lastTimestampLocal": null,
+      "lastSamples": []
+    },
+    "workbench": {
+      "pattern": "workbench",
+      "count": 203,
+      "firstLine": 3841,
+      "lastLine": 34195,
+      "firstTimestampLocal": "2026-11-11T16:06:52.102+08:00",
+      "lastTimestampLocal": "2026-11-20T17:41:17.741+08:00",
+      "lastSamples": [
+        {
+          "line": 33370,
+          "timestampLocal": "2026-11-20T16:35:13.640+08:00",
+          "text": "[2026-11-20T08:35:13.640Z] +25978983ms [stderr] [harness-log]       at file:///C:/Users/Administrator/AppData/Local/Programs/DSH%20Desktop/resources/app.asar/node_modules/dsh-desktop-workbenches/catalog.mjs:146:7"
+        },
+        {
+          "line": 33372,
+          "timestampLocal": "2026-11-20T16:35:13.640+08:00",
+          "text": "[2026-11-20T08:35:13.640Z] +25978983ms [stderr] [harness-log]       at async Object.fetch (file:///C:/Users/Administrator/AppData/Local/Programs/DSH%20Desktop/resources/app.asar/node_modules/dsh-desktop-workbenches/index.js:123:24)"
+        },
+        {
+          "line": 33585,
+          "timestampLocal": "2026-11-20T16:50:17.321+08:00",
+          "text": "[2026-11-20T08:50:17.321Z] +26882664ms [stderr] [harness-log] warn root: patch: entry \"dsh-dev-workbench\" not found"
+        },
+        {
+          "line": 33694,
+          "timestampLocal": "2026-11-20T17:04:54.023+08:00",
+          "text": "[2026-11-20T09:04:54.023Z] +27759366ms [stderr] [harness-log] warn root: patch: entry \"dsh-dev-workbench\" not found"
+        },
+        {
+          "line": 33720,
+          "timestampLocal": "2026-11-20T17:04:54.136+08:00",
+          "text": "[2026-11-20T09:04:54.136Z] +27759479ms [stderr] [harness-log] warn root: patch: entry \"dsh-dev-workbench\" not found"
+        },
+        {
+          "line": 33746,
+          "timestampLocal": "2026-11-20T17:04:56.743+08:00",
+          "text": "[2026-11-20T09:04:56.743Z] +27762086ms [stderr] [harness-log] warn root: patch: entry \"dsh-dev-workbench\" not found"
+        },
+        {
+          "line": 34169,
+          "timestampLocal": "2026-11-20T17:41:17.609+08:00",
+          "text": "[2026-11-20T09:41:17.609Z] +29942952ms [stderr] [harness-log] warn root: patch: entry \"dsh-dev-workbench\" not found"
+        },
+        {
+          "line": 34195,
+          "timestampLocal": "2026-11-20T17:41:17.741+08:00",
+          "text": "[2026-11-20T09:41:17.741Z] +29943084ms [stderr] [harness-log] warn root: patch: entry \"dsh-dev-workbench\" not found"
+        }
+      ]
+    }
+  }
+}

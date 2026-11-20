@@ -1,0 +1,159 @@
+{
+  "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "reviewedTask": "LIVE-003",
+  "round": "r3",
+  "readOnly": true,
+  "reviewedAt": "2026-11-20T18:51:24+0800",
+  "R2": {
+    "a5Repeatable": true,
+    "a5ObservationPoints": [
+      "第一次重启后（T-3）",
+      "第二次重启且配置生效后、A-4 之后（T-4）"
+    ],
+    "a5TokenCoverage": true,
+    "T3includes": [
+      "T-2",
+      "A-3",
+      "A-5(第一次观测)"
+    ],
+    "T4includes": [
+      "T-3",
+      "A-2",
+      "A-3(第二次重启)",
+      "A-4",
+      "A-5(第二次观测)"
+    ],
+    "T3canProve": [
+      "【第一次重启后观测】是否出现候选 GUI",
+      "【第一次重启后观测】harness.log 新 boot 段是否有加载失败记录（可观测判据，不断言“装载成功”）",
+      "【第一次重启后观测】默认 schema 下分派端点是否 503 DISPATCH_DISABLED",
+      "【第一次重启后观测】浏览器实际加载的 client.js 摘要"
+    ],
+    "T4canProve": [
+      "【第二次重启且配置生效后观测】modelDispatch 是否真正生效",
+      "【第二次重启且配置生效后观测】p0-contract-v1 是否注册",
+      "【第二次重启且配置生效后观测】P0 契约校验是否通过",
+      "【第二次重启且配置生效后观测】启用后端点行为"
+    ],
+    "staged": [
+      "A-6",
+      "A-1",
+      "A-3",
+      "A-5(第一次观测)",
+      "A-2",
+      "A-3(第二次重启)",
+      "A-4",
+      "A-5(第二次观测)"
+    ],
+    "stagedA5Count": 2,
+    "singleRestart": [
+      "A-6",
+      "A-1",
+      "A-2",
+      "A-3",
+      "A-4",
+      "A-5(唯一一次观测·配置已生效)"
+    ],
+    "pathsNotMixed": true,
+    "B07neededAction": "A-1+A-4",
+    "B08stillNotProven": [
+      "真实业务分派成功（需构造任务并 POST）"
+    ]
+  },
+  "checks": {
+    "T3prefixes4": true,
+    "T4prefixes4": true,
+    "T4includesSecondA5": true,
+    "T3includesFirstA5": true,
+    "D11": {
+      "id": "D-11",
+      "ok": true,
+      "detail": "staged path puts A-5 after the 1st A-3 and again after the 2nd A-3 + A-4: A-6 → A-1 → A-3 → A-5(第一次观测) → A-2 → A-3(第二次重启) → A-4 → A-5(第二次观测)"
+    },
+    "D11bcd": [
+      {
+        "id": "D-11b",
+        "ok": true,
+        "detail": "T-4 includes an explicit second A-5 observation: ['T-3', 'A-2', 'A-3(第二次重启)', 'A-4', 'A-5(第二次观测)']"
+      },
+      {
+        "id": "D-11c",
+        "ok": true,
+        "detail": "T-3 includes the first A-5 observation: ['T-2', 'A-3', 'A-5(第一次观测)']"
+      },
+      {
+        "id": "D-11d",
+        "ok": true,
+        "detail": "A-5 is declared repeatable with two observation points (and token coverage requirement)"
+      }
+    ],
+    "verifyResult": "PASS",
+    "assertions": [
+      81,
+      81
+    ]
+  },
+  "R1_R3_R4_R7": {
+    "singlePath": true,
+    "A1backupPackageJson": true,
+    "T2risk": true,
+    "T1name": "零安装、零配置改动：只读观测（手工回报或一次性只读令牌）",
+    "summaryNoLogHash": false,
+    "probeOccurrences": {
+      "dsh-agent-team": 32,
+      "dsh-agent-teams(@nanmicoder)": 14,
+      "team request failed": 18,
+      "modelDispatch": 0,
+      "model-dispatch": 0,
+      "p0-contract": 0,
+      "p0-adapter": 0,
+      "p0-store": 0,
+      "p0-read": 0,
+      "DISPATCH_DISABLED": 0,
+      "CHOICE_REQUIRED": 0,
+      "MODEL_SERVICES_UNAVAILABLE": 0,
+      "desktop starting": 102
+    },
+    "probeLineCounts": {
+      "dsh-agent-team lines": 28,
+      "team request failed lines": 18,
+      "dsh-agent-teams(@nanmicoder) lines": 10,
+      "dsh-agent-team lines after last boot": 0
+    }
+  },
+  "AB": {
+    "confirmed": 25,
+    "unconfirmed": 18,
+    "candidate": [
+      150043,
+      "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+      23
+    ],
+    "old": [
+      68195,
+      "7483E976073489E7C03F7C99909B98068DFF4069A707DA48E0C3E8A5CD46857C"
+    ],
+    "diff": [
+      9,
+      5,
+      9
+    ],
+    "liveReadAt": [
+      "2026-11-20T18:38:59.288+08:00",
+      "2026-11-20T18:38:59.289+08:00",
+      "2026-11-20T18:38:59.290+08:00"
+    ],
+    "probeMtimeUnchanged": "2026-11-20T18:38:59"
+  },
+  "probeHttp": {
+    "requestCount": 1,
+    "requestsSentTotal": 1,
+    "requestsSentInThisRun": 0,
+    "reusedByNoHttpRun": true
+  },
+  "nonBlockingNotes": [
+    "B-07 neededAction is A-1+A-4, while T-4 proves p0-contract-v1 registration via A-5; recommend A-1+A-3+A-4+A-5 for B-07",
+    "T-4 canProve says modelDispatch 真正生效; A-5 can prove enablement/endpoint behavior, not actual dispatch (stillCannotProve already excludes POST business dispatch); suggest wording 已启用/端点不再 DISPATCH_DISABLED"
+  ],
+  "verdict": "approve"
+}

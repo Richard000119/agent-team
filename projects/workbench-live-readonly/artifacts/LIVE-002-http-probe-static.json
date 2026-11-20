@@ -1,0 +1,51 @@
+{
+  "task": "LIVE-002",
+  "base": "http://127.0.0.1:43129",
+  "probeKind": "anonymous-readonly-single-GET (static paths, separate run)",
+  "credentialsSent": false,
+  "redirectsFollowed": false,
+  "retries": 0,
+  "perEndpointMaxAttempts": 1,
+  "note": "补充探针：仅用于判断鉴权闸门是否同样覆盖页面/静态路径；与主探针的端点集合不重叠。",
+  "startedAt": "2026-11-20T18:04:57.483+08:00",
+  "finishedAt": "2026-11-20T18:04:57.529+08:00",
+  "results": [
+    {
+      "path": "/index.html",
+      "url": "http://127.0.0.1:43129/index.html",
+      "method": "GET",
+      "credentialsSent": false,
+      "followRedirects": false,
+      "attemptCount": 1,
+      "requestedAt": "2026-11-20T18:04:57.483+08:00",
+      "outcome": "http-error-status",
+      "status": 401,
+      "reason": "Unauthorized",
+      "bodyBytes": 68,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "text/plain; charset=utf-8"
+      },
+      "bodyPrefix": "dsh web authentication required; reopen the URL printed by dsh web.",
+      "elapsedMs": 16.112,
+      "respondedAt": "2026-11-20T18:04:57.499+08:00"
+    },
+    {
+      "path": "/favicon.ico",
+      "url": "http://127.0.0.1:43129/favicon.ico",
+      "method": "GET",
+      "credentialsSent": false,
+      "followRedirects": false,
+      "attemptCount": 1,
+      "requestedAt": "2026-11-20T18:04:57.513+08:00",
+      "outcome": "http-error-status",
+      "status": 404,
+      "reason": "Not Found",
+      "bodyBytes": 0,
+      "headers": {},
+      "bodyPrefix": "",
+      "elapsedMs": 15.616,
+      "respondedAt": "2026-11-20T18:04:57.529+08:00"
+    }
+  ]
+}

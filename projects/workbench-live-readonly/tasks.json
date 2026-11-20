@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-20T17:57:21+08:00",
+  "updated_at": "2026-11-20T18:51:57+08:00",
   "tasks": [
     {
       "id": "LIVE-001",
@@ -7,7 +7,7 @@
       "team": "engineering",
       "role": "architect",
       "assignee": "LIVE-001-architect-031a87ba-a05f-4f96-8869-3db80f496096",
-      "status": "review",
+      "status": "completed",
       "depends_on": [],
       "description": "只读盘点宿主插件安装面与候选可用性差异",
       "acceptance_criteria": [
@@ -23,7 +23,12 @@
         "artifacts/LIVE-001-r3-meta.py"
       ],
       "summary": "LIVE-001 r3 完成（仅 F-1 收尾，未重做盘点，未自批）。(1) 6 处身份字段改为实算 D：md L33(D-1 命令输出块)、L42(身份锚 SHA256 行)、L336(§4 表 #1)、L367(§5 C-03 摘录)；json L40(candidatePackage.sha256)、L900(commandLog C-03 note)。(2) 三句不实陈述改为真实陈述：md L49“与本文档记录值逐字符相同”→“r3 起本文档身份字段已写入该实算值”；json sha256Provenance.localRecompute“与本字段逐字符相同”→r3 事实陈述；§7 F-1 行“原产物记录的 …C47D419… 才是正确的”→“rev.1 转录了上游指令串中的 …C47C419…（错值）；rev.2 复算确认正确值为 …C47D419… 但未把 D 写回身份字段（证明与记录脱节）；r3 已改为实算 D”。(3) 根治：新增脚本 artifacts/LIVE-001-r3-fix-and-selfcheck.py 与 LIVE-001-r3-verify.py，均不手写任何哈希字面量——正确值由 hashlib 从磁盘字节实算，历史错值由 sha256[:48]+C+sha256[49:] 程序化派生并断言恰好差 1 位；回写后从文件重新抽串，四项比对(sha256/sha1/md5/sizeBytes)断言相等，非零退出码即 FAIL。两脚本均 RESULT: PASS，exit 0。(4) 自检断言：6 处字段逐个等于实算(idx48=D)；完整错值串残留 md=0/json=0；C47C419 出现 md 17 处/json 6 处全部为省略号缩写、无一落在 64 位十六进制串内；核心 3 处历史溯源(md L53、md §7 F-1 行 L447、json sha256Provenance.note)按要求保留未删。(5) 完整错值 grep 复核已执行，结果如上。rev.2 已落实并经 Reviewer 核验通过的 F-2/F-3/N-1..N-11 全部原样保留未触碰。边界不变：未安装、未改配置、未碰 app.asar、未重启、未读凭证；未新增临时解包目录；r3 写入仅限项目 artifacts 目录内 5 个文件(两份产物+3 个脚本)。",
-      "review": null,
+      "review": {
+        "approved": true,
+        "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+        "feedback": "APPROVE（第三轮）。独立复核：6 处身份字段 md L33/L42/L336/L367 与 json candidatePackage.sha256、commandLog C-03 note 均为实算值 D；从两份产物抽取全部 40 位以上十六进制串，完整错值 0 处，C47C419 仅 md 17 处、json 6 处且全部为省略号缩写、无一落在十六进制串内；实算 SHA256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4、SHA1=F89C166601AA193C6ABC6F93EAFBC46E7F4C25AD、MD5=3E31F36F9663441E54CC4E0533FFEEC6、150043 B、tar 23 成员、已装 14、9/5/9、作者 fileHashes 23/23 与复算一致；md L49、json localRecompute、§7 F-1 三句已改为真实陈述，§8 变更表中旧措辞带“当时字段仍是 C、该陈述不实”的否定标注，属合理留痕，不会被读成活结论；F-2、F-3、N-1 至 N-11 无回退。作者 LIVE-001-r3-verify.py 我以只读方式复跑：RESULT PASS、exit 0，其真值取自 tgz 磁盘字节、探针由正则从产物抽取，不是只校验脚本内部变量；我另用独立实现复算并得到相同结论，故“自比通过”不成立。非阻断建议三项：其一，C-41b 引用的 md total=15 已过期，当前为 17（我重跑作者脚本得到 17 且 PASS），建议更新或标注为运行快照；其二，宿主 profile patch 已于 17:41:17 由 1025 行变为 1026 行，差异块为 agent-default-model 的 provider/model/reasoningEffort，与 modelDispatch 无关、0 命中结论经我复验不变，未见归因到作者的证据，但产物仍写 1025 行与 1017-1025 行，建议标注读取时点并重读一次；其三，此类行号引用建议改为按内容定位。只读边界未发现越界。详见 reports/live-001-review-r3.md 与 artifacts/live-001-review-r3-verification.json。",
+        "at": "2026-11-20T18:01:14+08:00"
+      },
       "review_history": [
         {
           "approved": false,
@@ -36,18 +41,24 @@
           "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
           "feedback": "REJECT（第二轮，仅 F-1 未落实；F-2、F-3、N-1 至 N-11 已逐处读原文核实落实，修订质量良好，不需重做盘点）。事实问题（阻断）：rev.2 的 6 处身份记录仍是不可复现的 …C47C419…（index 48 为 C，ord 0x43）——host-inventory.md L32（D-1 命令输出块）、L41（三元组表 SHA256 行）、L335（§4 表 #1）、L366（C-03），evidence.json L41 candidatePackage.sha256、L594 C-03 note。我实测 SHA256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4（index 48 为 D），SHA1=F89C166601AA193C6ABC6F93EAFBC46E7F4C25AD、MD5=3E31F36F9663441E54CC4E0533FFEEC6、150043 B、tar 23 成员、已装 14、9/5/9 均与 rev.1 一致，上游 9 处与 QA 两条 PASS 也均为 D。表述问题（同源须一并改）：md L48 与 evidence sha256Provenance.localRecompute 的“与本字段逐字符相同”为假，§7 F-1“原产物记录 …C47D419… 正确、未改值”与文件不符，C-03 note 同格前半 C 后半 D 自相矛盾，C-41 把实算值对比“Reviewer 期望串”而非文档自身字段，故不能自证。根层转述需更正：我的 rev.1 F-1 原文是“产物写 C、实算 D、应改为 D”（reports/live-001-review.md L20、L63、L64、L144），与实测一致；rev.2 并非原本正确，而是证明 D 后没有把 D 写回字段。最小修订（r3）：把上述 md 4 处与 json 2 处的 C 改为 D；保留 md L52 与 provenance note 中明确标注为历史错误的 C 引用；把两处“逐字符相同”和 §7 F-1 改为真实陈述“rev.1 转录 C，rev.2 已改为实算 D”；改完重跑一次产物抽取加实算四项比对并贴 C-41。只读边界仍合规，未越界。",
           "at": "2026-11-20T17:50:17+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+          "feedback": "APPROVE（第三轮）。独立复核：6 处身份字段 md L33/L42/L336/L367 与 json candidatePackage.sha256、commandLog C-03 note 均为实算值 D；从两份产物抽取全部 40 位以上十六进制串，完整错值 0 处，C47C419 仅 md 17 处、json 6 处且全部为省略号缩写、无一落在十六进制串内；实算 SHA256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4、SHA1=F89C166601AA193C6ABC6F93EAFBC46E7F4C25AD、MD5=3E31F36F9663441E54CC4E0533FFEEC6、150043 B、tar 23 成员、已装 14、9/5/9、作者 fileHashes 23/23 与复算一致；md L49、json localRecompute、§7 F-1 三句已改为真实陈述，§8 变更表中旧措辞带“当时字段仍是 C、该陈述不实”的否定标注，属合理留痕，不会被读成活结论；F-2、F-3、N-1 至 N-11 无回退。作者 LIVE-001-r3-verify.py 我以只读方式复跑：RESULT PASS、exit 0，其真值取自 tgz 磁盘字节、探针由正则从产物抽取，不是只校验脚本内部变量；我另用独立实现复算并得到相同结论，故“自比通过”不成立。非阻断建议三项：其一，C-41b 引用的 md total=15 已过期，当前为 17（我重跑作者脚本得到 17 且 PASS），建议更新或标注为运行快照；其二，宿主 profile patch 已于 17:41:17 由 1025 行变为 1026 行，差异块为 agent-default-model 的 provider/model/reasoningEffort，与 modelDispatch 无关、0 命中结论经我复验不变，未见归因到作者的证据，但产物仍写 1025 行与 1017-1025 行，建议标注读取时点并重读一次；其三，此类行号引用建议改为按内容定位。只读边界未发现越界。详见 reports/live-001-review-r3.md 与 artifacts/live-001-review-r3-verification.json。",
+          "at": "2026-11-20T18:01:14+08:00"
         }
       ],
       "created_at": "2026-11-20T17:15:32+08:00",
-      "updated_at": "2026-11-20T17:57:21+08:00"
+      "updated_at": "2026-11-20T18:01:14+08:00"
     },
     {
       "id": "LIVE-002",
       "title": "只读探测GUI与HTTP入口可观测性",
       "team": "qa",
       "role": "test_engineer",
-      "assignee": null,
-      "status": "pending",
+      "assignee": "LIVE-002-test-engineer-594369d5-bb8d-4ea6-9fb8-84a6fbac7a88",
+      "status": "completed",
       "depends_on": [
         "LIVE-001"
       ],
@@ -57,20 +68,49 @@
         "记录无浏览器自动化时无法确证项",
         "严禁启动替代server或改配置"
       ],
-      "artifacts": [],
-      "summary": "",
-      "review": null,
-      "review_history": [],
+      "artifacts": [
+        "artifacts/LIVE-002-gui-http-probe.md",
+        "artifacts/LIVE-002-evidence.json",
+        "artifacts/LIVE-002-http-probe.json",
+        "artifacts/LIVE-002-http-probe-static.json",
+        "artifacts/LIVE-002-harness-log-scan.json",
+        "artifacts/LIVE-002-http-probe.py",
+        "artifacts/LIVE-002-http-probe-static.py",
+        "artifacts/LIVE-002-log-scan.py",
+        "artifacts/LIVE-002-build.py",
+        "artifacts/LIVE-002-verify.py"
+      ],
+      "summary": "LIVE-002 rev.2 窄修完成（未重做探测、未自批）。(R-1) 撤回 I-1 并更正归因：LIVE-001 rev.3 的 D-8(md L203) 与 evidence runtimeObservability.harnessLog.path(L654) 记录的是正确路径 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log；其 C-23/C-24(md L387-388) 只是裸文件名 harness.log 简写；我 rev.1 把简写误读为“LIVE-001 记错路径”，又按自己假设的 $DSH_HOME\\logs 试探得到不存在——属本产物误判，不是 LIVE-001 错误、不是环境变化。已删除 I-1（changesNotAttributed 保留 I-2..I-6），新增 §8.1 更正记录 M-1、evidence Q3.pathClarification、C-11 标签改写。(R-2) 登记面补齐：实读 desktop-storage.json 的 4 处工作台登记面——dsh-desktop-workbenches.known-providers.v1（local-dev/dsh-agent-team 条目字段 id/sourcePackage/title/description/category/repository/screenshot，title=团队指挥台，category=其他；无 version/hash）、dsh-desktop-workbenches.introduced-local.v1=[local-dev/dsh-dev-workbench,local-dev/dsh-agent-team]、dsh-desktop-workbenches.native-location.v1={sessionId,workspaceId}、dsh-agent-team.manager.v1={mode:project,workspaceId:24730db3-…}；“无法区分新旧包”结论不变。注意该文件在本轮被宿主持续改写（18:14:15→18:17:51，native-location.sessionId 与 workspaceId 均变化），产物已按“生成时快照 + 该文件是活的”标注。(R-3) 删除 artifacts/__pycache__ 下 .pyc；脚本加 sys.dont_write_bytecode，运行改 -B + PYTHONDONTWRITEBYTECODE=1。(R-4) 改为“`/api` 与 7 个 `/api/*` 子路径（共 8 条 401）”。(R-5) favicon 推理收敛为“至少一条路径匿名返回 404，故‘所有路径统一前置 401’不成立；内部路由/中间件顺序不可观测，本报告不对顺序下结论”。(R-6) 探测脚本改为 build_opener(NoRedirect, ProxyHandler({})) 固化无代理；因不重做探测，数据仍来自 rev.1 那次执行（环境已由 C-22 实证无代理），evidence 记 probeRequestsSentInRev2=0。(R-7) evidence 升 rev.2，新增 corrections(M-1) 与 executedAt.rev1/rev2。Q1–Q5 结论原样保留。自检：RESULT PASS 72/72（从落盘文件重抽摘要与磁盘实算比对、10 端点行逐项一致、登记面四键与文件结构一致、无 token 泄漏、无 __pycache__）。边界：未启动/重启、未安装/卸载、未写宿主配置、未碰 app.asar、未读凭证、未刷新点击、未新增任何 HTTP 请求、仅回环。",
+      "review": {
+        "approved": true,
+        "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+        "feedback": "APPROVE（第二轮）。已核实 rev.2 未重发探测：http-probe.json 仍 18:03:07/4726B/A0C0E535…，static 仍 18:04:57/1698B/82A1532D…，log-scan 仍 18:04:09；10 个端点时间戳未变，无新增 probe 产物；探测脚本 18:14/18:16 只加了 dont_write_bytecode 与 ProxyHandler，未执行；executedAt、Q4、boundaries 三处 probeRequestsSentInRev2=0 一致。R-1：changesNotAttributed 已无 I-1（现为 I-2 至 I-6），pathDiscrepancy 已删、pathClarification 正确，md §4.1 与 §8.1 和 LIVE-001 md L203、evidence L654 的事实一致，原两种猜测已明确撤回。R-2：我直接解析 desktop-storage.json，顶层键 296、相关键 4、无关键 292；known-providers 的 agent-team 条目字段为 id/sourcePackage/title/description/category/repository/screenshot，无 version/hash；introduced-local、native-location、manager 值已核；md 与 evidence 已逐键列全，'无法区分'仍成立。R-3：项目内 .pyc 与 __pycache__ 均为 0，工作区其它目录的 9 个历史 pyc 与本交付无关。R-4/R-5 已改为 '/api 与 7 个 /api/*' 和 '至少一条路径匿名 404，内部路由或中间件顺序不可观测'。Q1 至 Q5 无回退：28=18+10、boot 后 0、候选 token 0、401×9 加 404×1、已装 14 文件、notObserved 10 项均有 reason、边界字段全 false。动态文件：我读到三次不同状态（18:18:16 为 99061 字节/d7fff957，18:19:08 为 99061/96c87a9e 且 native 为 session-b280753d，18:20:49 为 98969/f80f35d5），作者的'该文件是活的'标注与 readAt/firstReadAt/readNote 足以支撑本任务结论；LIVE-003 引用时必须重读并带读取时点与 hash，native-location 不得用于推断活动工作台或已加载包。非阻断建议：selfCheck 的 storage 摘要检查现在重跑会 FAIL（文件已再次改写），建议改为时序或快照检查；C-07 与 §11 N-4 仍有 '/api/*' 简写；日志字节数已增长。未发现越界；本批准不表示 GUI 已验证或候选已加载。",
+        "at": "2026-11-20T18:21:55+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+          "feedback": "REJECT（两处实质事实/归因错误；Q1 至 Q5 其余结论经独立复核成立，窄修即可，不需重做探测）。实质一：I-1 归因错误。LIVE-001 现行 rev.3 的 D-8（md L203）与 evidence 的 runtimeObservability.harnessLog.path（L654）记录的是正确路径 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log；我在 LIVE-001 两份产物中检索 harness\\logs 与 $DSH_HOME\\logs 均 0 命中，只有 C-23/C-24（md L387-L388）的命令简写用了裸 harness.log。因此不存在“LIVE-001 记录 …\\harness\\logs\\harness.log”这一事实，也不是环境变化或对 $DSH_HOME 的理解不同。应把 md §4.1、§8 I-1、evidence pathDiscrepancy、C-11 标签改为“LIVE-001 路径正确；C-23/C-24 命令简写未带目录；实测 $DSH_HOME\\logs 下无 harness.log，实际文件在 dsh-desktop\\logs”。实质二：Q2 登记面不完整。desktop-storage.json 还有 dsh-desktop-workbenches.known-providers.v1（含 local-dev/dsh-agent-team 的 id/sourcePackage/title/description/category/repository/screenshot）、introduced-local.v1、native-location.v1；作者写“desktop-storage 仅 dsh-agent-team.manager.v1 / 仅 mode/workspaceId”不成立。known-providers 同样没有 version/hash，故“无法区分旧包与候选包”的结论仍然成立，但登记面必须补齐三处 workbench 键并说明各层均无指纹。表述与卫生（非阻断）：artifacts 下 __pycache__/LIVE-002-http-probe.cpython-312.pyc 建议删除；Q4 的“8 个 /api/* 401”实为 /api 加 7 个 /api/*；favicon 404 的推理宜写成“至少一条路径匿名 404，说明并非所有路径统一前置 401”，不要断言内部中间件顺序；探测脚本建议显式 ProxyHandler({}) 以固化无代理。其余已核实：监听 PID 345128 启动 09:22:17；我单次匿名 GET / 得 401/68B、/favicon.ico 404/0B、/api/plugins 401/12B；日志 28 条等于 18 条旧版 team request failed 加 10 条 @nanmicoder/dsh-agent-teams，全部早于 L20150 boot，boot 后 0 条，候选 token 全 0；已装仍是 14 文件且候选独有 9 文件全缺失；产物无 token= 值泄漏；未发现越界；未认定 GUI 已验证。",
+          "at": "2026-11-20T18:13:29+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+          "feedback": "APPROVE（第二轮）。已核实 rev.2 未重发探测：http-probe.json 仍 18:03:07/4726B/A0C0E535…，static 仍 18:04:57/1698B/82A1532D…，log-scan 仍 18:04:09；10 个端点时间戳未变，无新增 probe 产物；探测脚本 18:14/18:16 只加了 dont_write_bytecode 与 ProxyHandler，未执行；executedAt、Q4、boundaries 三处 probeRequestsSentInRev2=0 一致。R-1：changesNotAttributed 已无 I-1（现为 I-2 至 I-6），pathDiscrepancy 已删、pathClarification 正确，md §4.1 与 §8.1 和 LIVE-001 md L203、evidence L654 的事实一致，原两种猜测已明确撤回。R-2：我直接解析 desktop-storage.json，顶层键 296、相关键 4、无关键 292；known-providers 的 agent-team 条目字段为 id/sourcePackage/title/description/category/repository/screenshot，无 version/hash；introduced-local、native-location、manager 值已核；md 与 evidence 已逐键列全，'无法区分'仍成立。R-3：项目内 .pyc 与 __pycache__ 均为 0，工作区其它目录的 9 个历史 pyc 与本交付无关。R-4/R-5 已改为 '/api 与 7 个 /api/*' 和 '至少一条路径匿名 404，内部路由或中间件顺序不可观测'。Q1 至 Q5 无回退：28=18+10、boot 后 0、候选 token 0、401×9 加 404×1、已装 14 文件、notObserved 10 项均有 reason、边界字段全 false。动态文件：我读到三次不同状态（18:18:16 为 99061 字节/d7fff957，18:19:08 为 99061/96c87a9e 且 native 为 session-b280753d，18:20:49 为 98969/f80f35d5），作者的'该文件是活的'标注与 readAt/firstReadAt/readNote 足以支撑本任务结论；LIVE-003 引用时必须重读并带读取时点与 hash，native-location 不得用于推断活动工作台或已加载包。非阻断建议：selfCheck 的 storage 摘要检查现在重跑会 FAIL（文件已再次改写），建议改为时序或快照检查；C-07 与 §11 N-4 仍有 '/api/*' 简写；日志字节数已增长。未发现越界；本批准不表示 GUI 已验证或候选已加载。",
+          "at": "2026-11-20T18:21:55+08:00"
+        }
+      ],
       "created_at": "2026-11-20T17:15:54+08:00",
-      "updated_at": "2026-11-20T17:15:54+08:00"
+      "updated_at": "2026-11-20T18:21:55+08:00"
     },
     {
       "id": "LIVE-003",
       "title": "汇总只读验收边界与后续受权动作清单",
       "team": "qa",
       "role": "security_reviewer",
-      "assignee": null,
-      "status": "pending",
+      "assignee": "LIVE-003-security-reviewer-37f37dba-a427-4563-bc4d-5da282251bea",
+      "status": "completed",
       "depends_on": [
         "LIVE-002"
       ],
@@ -79,12 +119,39 @@
         "分列已证实与未证实项，不越级宣称上线",
         "列出需要用户授权的具体动作及回退方案"
       ],
-      "artifacts": [],
-      "summary": "",
-      "review": null,
-      "review_history": [],
+      "artifacts": [
+        "artifacts/LIVE-003-boundary-and-authorization.md",
+        "artifacts/LIVE-003-evidence.json"
+      ],
+      "summary": "LIVE-003 rev.3 窄修完成（只补 R-2 的 A-5 执行点与自检断言 D-11，未重做 A/B，未自批）。按 reports/live-003-review-r2.md：R-1/R-3/R-4..R-7 已在上轮闭合，本轮只解决“A-5 只修到可达、没有修到执行点”。A-5 观测点新定义：A-5 是**可重复执行**的观测动作（不是一次性），分档路径需要**两次观测**——① 第一次重启后（A-3 第 1 次之后、A-2 之前）看加载；② 第二次重启+配置生效+A-4 之后看启用；若用令牌必须覆盖两次（两个一次性令牌，或用户手工回报两次），不得一个一次性令牌走两遍。staged 路径新序列：A-6 → A-1 → A-3（第 1 次重启）→ A-5（第一次观测）→ A-2 → A-3（第 2 次重启）→ A-4 → A-5（第二次观测）；单次重启路径仍为 A-6 → A-1 → A-2 → A-3 → A-4 → A-5（唯一观测点，配置已生效），两条路径任选其一。档位定义同步：T-3 includes=T-2+A-3+A-5(第一次观测)，canProve 每条标注“【第一次重启后观测】”；T-4 includes=T-3+A-2+A-3(第二次重启)+A-4+A-5(第二次观测)，canProve 每条标注“【第二次重启且配置生效后观测】”，不再笼统写“能证明 GUI/端点”。§6 表头、分档/单次路径块、五条硬约束第 4 条、A-5 动作正文与 evidence（authorizationTiers.observationPoints、executionPaths.observationPoints、A-5 repeatable=true）全部同步；新增 §12 rev.3 修订说明，并把 §11 口径改准：A/B 结论不变，但 §1.3 与 C-18 的活文件快照值都随 18:38:59 的 --no-http 重读刷新（5987185 B/35592 行），本轮 rev.3 未再重读活文件。新增自检断言：D-11 解析 executionPaths.staged，断言 A-5 恰好两次且第 1 次落在第一次 A-3 之后、A-2 之前，第 2 次落在第二次 A-3 与 A-4 之后；D-11b/11c 断言 T-3/T-4 includes 分别含 A-5(第一次/第二次观测)；D-11d 断言 A-5 声明可重复且有两个观测点。自检 RESULT PASS 81/81（原 77 项 + 新增 4 项）：hex 串 57+102 逐个对磁盘实算（4 个活文件按 readAt 快照比对并标注已增长），关键数字与上游 evidence 双向核对，JSON 可解析，交付目录 0 个 pyc/__pycache__；md 摘要与 selfCheck.mdSha256 一致。边界：本轮新增网络请求 0 次（probe 未重跑，复用 rev.1 唯一一次匿名 GET）；未安装/卸载、未写宿主配置、未碰 app.asar、未重启、未读凭证。A 节 25 条、B 节 18 条结论不变。",
+      "review": {
+        "approved": true,
+        "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+        "feedback": "APPROVE（第三轮）。R-2 已闭合：A-5 明确为可重复观测动作（repeatable=true、两个 observationPoints、两个一次性令牌或用户手工回报两次，禁止一个令牌走两遍）；staged 路径 A-6→A-1→A-3→A-5(第一次观测)→A-2→A-3(第二次重启)→A-4→A-5(第二次观测)，A-5 恰好两次且位置正确；T-3 includes T-2→A-3→A-5(第一次观测)，canProve 4 条均以【第一次重启后观测】开头；T-4 includes T-3→A-2→A-3(第二次重启)→A-4→A-5(第二次观测)，canProve 4 条均以【第二次重启且配置生效后观测】开头。T-4 的 modelDispatch 生效与 p0 注册可以在 A-5 的带权 GET/GUI 观测内看到（实际业务分派仍明确需 POST，B-08 与 stillCannotProve 一致，不矛盾）；B-07 的 neededAction 仍写 A-1+A-4，建议补 A-5（非阻断，T-4 已含 A-5）；T-4“真正生效”建议改为“是否已启用/端点不再返回 DISPATCH_DISABLED”（非阻断）。D-11 解析 staged 并断言 A-3(1)<A-5(1)<A-2<A-3(2)<A-4<A-5(2)，D-11b/c/d 查 T-3/T-4 includes 与 A-5 action，LIVE-003-verify.json PASS 81/81，补上了上轮 D-2 只查可达、不查执行点的缺口；D-6 至 D-10 仍是文本/元数据检查，与本轮 R-2 无关。R-1/R-3/R-4 至 R-7 未回退：A-2/A-3/T-4/§6 顺序仍一致，A-1 仍备份 package.json/pnpm-lock+登记且回退含依赖清单，T-1 零安装零配置、T-3 可观测判据、probe occurrences/lineCounts、摘要无日志 hash 均保持。A/B 未被改动：probe.json mtime 仍 18:38:59，四份活文件 readAt 仍 18:38:59，confirmed 25/unconfirmed 18，候选 150043/7BA63D57…D419…/23、旧包 68195/7483E976…、9 同 5 异 9 候选独有均不变；§11 已更正“§1.3 与 C-18 快照刷新”的口径；§12 六处改动与实际一致；probe requestCount=1、requestsSentTotal=1、requestsSentInThisRun=0。用户按单次路径（1 次重启/1 次观测）或分档路径（2 次重启/2 次观测）均可完成安装-加载-启用-观测，不会漏观测点。未发现越界；本批准不表示 GUI 已验证或候选已加载。",
+        "at": "2026-11-20T18:51:57+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+          "feedback": "REJECT（A/B 证据面通过，C/D 受权清单有 3 个实质缺口；窄修即可，不需重做盘点）。已独立复核：候选 150043 B/7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4/23 文件；旧 tgz 68195 B/7483E976073489E7C03F7C99909B98068DFF4069A707DA48E0C3E8A5CD46857C/14 条；已装 14 文件且等于源 tgz 逐字节副本；集合 9 同/5 异/9 候选独有；配置 6 面 0 命中 modelDispatch；state 1506 B/6EF965D0/revision 152；storage 99061 B/D7FFF957；日志 28 行=18+10、boot 后 0、候选 token 0；probe requestCount=1；上游 10 份产物 hash 全部一致。A 节抽查 18 条成立，B 节 18 条无越级，四条红线守住，活文件与 O-1 至 O-5 处理恰当。必须修：R-1 最小完整组合 A-6+A-1+A-3+A-2+A-4+A-5 在 A-3 之后写 A-2，需要第二次重启（T-4 风险列已写二次重启，但 includes 与组合未列）；请改为 A-6 到 A-1 到 A-2 到 A-3 到 A-4 到 A-5，或明确追加第二次 A-3，并补一条顺序硬约束。R-2 T-3/T-4 的 includes 只有 T-2+A-3 与 T-3+A-2+A-4，却 canProve GUI/HTTP/modelDispatch/端点行为；A-5 观测通道不在 includes（T-3 仅括注一次，T-4 没有），请把 A-5 加入 T-3/T-4 或明确叠加 T-1 观测通道，使 canProve 与 includes 一一对应。R-3 A-1 只备份 node_modules 与 14 文件 hash，T-2 写“可只还原目录回退”；installBundle 或 pnpm 路径可能改写 profile package.json、pnpm-lock 甚至安装登记，请无论哪条路径都备份并还原 package.json 与 pnpm-lock，T-2 改为“目录加依赖清单回退”或限定只适用于不改依赖清单的方式。非阻断：T-1“零改动”应改为“零安装/零配置改动，浏览或令牌访问可能更新宿主会话/状态文件（见 O-2）”；T-3“成功装载”应改为可观测判据（候选 GUI 或加载失败记录），因为 B-16 说成功不一定写日志；probe JSON 的 hits 32/14 是正则出现次数，报告 28/10 是行数（报告正确），请在 evidence 标注或改名 occurrences 并补 lineCounts；tasks.json 摘要的日志 hash 79B251D0 与产物 D2FF874E 不一致，请修正摘要。未发现越界；本意见不表示 GUI 已验证或候选已加载。",
+          "at": "2026-11-20T18:37:48+08:00"
+        },
+        {
+          "approved": false,
+          "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+          "feedback": "REJECT（R-1、R-3、R-4 至 R-7 已落实，A/B 结论未回退；仅 R-2 的 A-5 观测点仍不闭合）。已核实：R-1 A-2/A-3/T-4/§6 四处一致，旧顺序 0 残留，单次路径 A-6→A-1→A-2→A-3→A-4→A-5 与分档路径均写明任选其一不要混用；R-3 A-1 无论哪条路径都备份 package.json/pnpm-lock 并记 sha256 与安装登记，回退=目录+依赖清单+登记，T-2 不再写只还原目录，A-7 前置同步；R-4 T-1 改为零安装零配置改动并引用 O-2；R-5 T-3 改为可观测判据且不断言装载成功；R-6 probe 同时有 occurrences 32/14 与 lineCounts 28/18/10，C-18 用行数；R-7 摘要不再写日志 hash。A/B 抽查 18 项仍一致；仅 C-18 的活文件快照值随 18:38:59 重读更新为 5987185 B/35592 行/2B29A7F9，§11 说“仅 §1.3 更新”不完全准确，建议改口径。仍须修 R-2：T-3 includes 是 T-2→A-3→A-5（第一次重启后），T-4 includes 是 T-3→A-2→A-3(第二次)→A-4 且文字说 A-5 继承，但 evidence executionPaths.staged 只把 A-5 放在最后（A-6→A-1→A-3→A-2→A-3(第二次)→A-4→A-5），缺第一次重启后的 A-5。后果：按 T-3/T-4 表执行，A-5 在启用前用掉，T-4 的 modelDispatch 是否生效、p0-contract-v1 是否注册、启用后端点行为都没有启用后的观测动作；按 staged 路径执行，T-3 的候选 GUI、client.js 摘要、默认 503 又没有第一次重启后的观测动作；若用一次性令牌更无法跨两次观测复用。最小修法：T-4 includes 追加 A-5（第二次观测，第二次重启后/A-4 后），并把 staged 路径写成两次 A-5；或明确 A-5 是可重复观测通道、令牌须覆盖两次观测或准备两个一次性令牌；同步 T-3/T-4 canProve 注明“第一次重启后”“第二次重启后”。另建议 D-2 从“可达 A-5”升级为“staged 中 A-5 在第一次 A-3 之后、第二次 A-3 之后各一次”（可加 D-11）；当前 77/77 未覆盖此矛盾。未发现越界；本意见不表示 GUI 已验证或候选已加载。",
+          "at": "2026-11-20T18:46:34+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+          "feedback": "APPROVE（第三轮）。R-2 已闭合：A-5 明确为可重复观测动作（repeatable=true、两个 observationPoints、两个一次性令牌或用户手工回报两次，禁止一个令牌走两遍）；staged 路径 A-6→A-1→A-3→A-5(第一次观测)→A-2→A-3(第二次重启)→A-4→A-5(第二次观测)，A-5 恰好两次且位置正确；T-3 includes T-2→A-3→A-5(第一次观测)，canProve 4 条均以【第一次重启后观测】开头；T-4 includes T-3→A-2→A-3(第二次重启)→A-4→A-5(第二次观测)，canProve 4 条均以【第二次重启且配置生效后观测】开头。T-4 的 modelDispatch 生效与 p0 注册可以在 A-5 的带权 GET/GUI 观测内看到（实际业务分派仍明确需 POST，B-08 与 stillCannotProve 一致，不矛盾）；B-07 的 neededAction 仍写 A-1+A-4，建议补 A-5（非阻断，T-4 已含 A-5）；T-4“真正生效”建议改为“是否已启用/端点不再返回 DISPATCH_DISABLED”（非阻断）。D-11 解析 staged 并断言 A-3(1)<A-5(1)<A-2<A-3(2)<A-4<A-5(2)，D-11b/c/d 查 T-3/T-4 includes 与 A-5 action，LIVE-003-verify.json PASS 81/81，补上了上轮 D-2 只查可达、不查执行点的缺口；D-6 至 D-10 仍是文本/元数据检查，与本轮 R-2 无关。R-1/R-3/R-4 至 R-7 未回退：A-2/A-3/T-4/§6 顺序仍一致，A-1 仍备份 package.json/pnpm-lock+登记且回退含依赖清单，T-1 零安装零配置、T-3 可观测判据、probe occurrences/lineCounts、摘要无日志 hash 均保持。A/B 未被改动：probe.json mtime 仍 18:38:59，四份活文件 readAt 仍 18:38:59，confirmed 25/unconfirmed 18，候选 150043/7BA63D57…D419…/23、旧包 68195/7483E976…、9 同 5 异 9 候选独有均不变；§11 已更正“§1.3 与 C-18 快照刷新”的口径；§12 六处改动与实际一致；probe requestCount=1、requestsSentTotal=1、requestsSentInThisRun=0。用户按单次路径（1 次重启/1 次观测）或分档路径（2 次重启/2 次观测）均可完成安装-加载-启用-观测，不会漏观测点。未发现越界；本批准不表示 GUI 已验证或候选已加载。",
+          "at": "2026-11-20T18:51:57+08:00"
+        }
+      ],
       "created_at": "2026-11-20T17:15:55+08:00",
-      "updated_at": "2026-11-20T17:15:55+08:00"
+      "updated_at": "2026-11-20T18:51:57+08:00"
     }
   ]
 }

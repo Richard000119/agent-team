@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "reviewedTask": "LIVE-002",
+  "readOnly": true,
+  "method": "filesystem reads + single anonymous loopback GETs; no writes outside this JSON",
+  "stateJson": {
+    "bytes": 1506,
+    "sha256": "5d8a961f51679b3c5444ffca2230994821dcc9eb577df896733641ea964da916",
+    "mtimeLocal": 1795168074.3674715,
+    "topKeys": [
+      "revision",
+      "state"
+    ],
+    "stateKeys": [
+      "favorites",
+      "hiddenWorkspaces",
+      "version",
+      "added",
+      "pinned",
+      "active",
+      "sessionBindings",
+      "recentSessions",
+      "notes"
+    ],
+    "revision": 150,
+    "stateVersion": 1,
+    "added": [
+      "local-dev/dsh-dev-workbench",
+      "local-dev/dsh-agent-team"
+    ],
+    "pinned": [
+      "local-dev/dsh-dev-workbench",
+      "local-dev/dsh-agent-team"
+    ],
+    "active": null,
+    "sessionBindingCount": 15,
+    "sessionBindingTargets": [
+      "local-dev/dsh-dev-workbench"
+    ],
+    "recentSessions": {
+      "local-dev/dsh-dev-workbench": "session-cc4d1b44-ad73-4acd-9019-875846966764"
+    }
+  },
+  "desktopStorageWorkbenchSurface": {
+    "keysWithAgentTeamInValue": {
+      "dsh-desktop-workbenches.known-providers.v1": {
+        "len": 532,
+        "hasVersionField": false,
+        "hasShaOrHash": false
+      },
+      "dsh-desktop-workbenches.introduced-local.v1": {
+        "len": 58,
+        "hasVersionField": false,
+        "hasShaOrHash": false
+      }
+    },
+    "knownProvidersIds": [
+      "local-dev/dsh-dev-workbench",
+      "local-dev/dsh-agent-team"
+    ],
+    "knownProvidersAgentTeam": {
+      "id": "local-dev/dsh-agent-team",
+      "sourcePackage": "dsh-agent-team",
+      "title": "团队指挥台",
+      "description": "统一管理团队项目、任务看板、真实 Agent 成员与审核产物，显式下发指令并追踪协作进展。",
+      "category": "其他",
+      "repository": "https://github.com/local-dev/dsh-agent-team",
+      "screenshot": ""
+    },
+    "introducedLocal": "[\"local-dev/dsh-dev-workbench\",\"local-dev/dsh-agent-team\"]",
+    "nativeLocation": "{\"sessionId\":\"session-b280753d-068e-40d5-9d34-fd790539073b\",\"workspaceId\":\"70b9d38f-87cf-4eb3-84b2-eefce92492bc\"}",
+    "distinguishingFieldFound": false
+  },
+  "harnessLog": {
+    "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log",
+    "lineCountNow": 34641,
+    "dshAgentTeamLines": 28,
+    "pluralNanmicoderLines": 10,
+    "teamRequestFailedLines": 18,
+    "lastTeamLine": 19364,
+    "lastBootLine": 20150,
+    "teamLinesAfterBoot": 0,
+    "candidateTokenHits": {
+      "model-dispatch": 0,
+      "modelDispatch": 0,
+      "p0-contract": 0,
+      "p0-adapter": 0,
+      "p0-store": 0,
+      "p0-read": 0,
+      "p0-api": 0,
+      "DISPATCH_DISABLED": 0,
+      "CHOICE_REQUIRED": 0,
+      "MODEL_SERVICES_UNAVAILABLE": 0
+    },
+    "firstTeamLine": 177
+  },
+  "httpProbes": {
+    "/": {
+      "status": 401,
+      "bytes": 68,
+      "headers": {
+        "cache-control": "no-store",
+        "content-type": "text/plain; charset=utf-8",
+        "Vary": "Accept-Encoding",
+        "Date": "Fri, 20 Nov 2026 10:12:50 GMT",
+        "Connection": "close",
+        "Transfer-Encoding": "chunked"
+      }
+    },
+    "/favicon.ico": {
+      "status": 404,
+      "bytes": 0,
+      "headers": {
+        "Date": "Fri, 20 Nov 2026 10:12:50 GMT",
+        "Connection": "close",
+        "Transfer-Encoding": "chunked"
+      }
+    },
+    "/api/plugins": {
+      "status": 401,
+      "bytes": 12,
+      "headers": {
+        "Date": "Fri, 20 Nov 2026 10:12:50 GMT",
+        "Connection": "close",
+        "Transfer-Encoding": "chunked"
+      }
+    }
+  },
+  "live001PathRecord": {
+    "wrongPathLiteralHits": 0,
+    "d8CorrectPathLines": [
+      "- `C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log` —— **快照时点 2026-11-20T17:16:21+08:00 读取为 33916 行**（该文件在宿主运行中持续增长，复审时另见 34070 行 / 18 条；**本报告所有行数与计数均为读取时点快照值**）。其中 `dsh-agent-team` 运行时告警**至少 12 条**（复审独立计数为 18 条），最后一条在第 **19364** 行（2026-11-19T10:04:05.916Z）："
+    ],
+    "evidencePath": [
+      "C:\\\\Users\\\\Administrator\\\\AppData\\\\Roaming\\\\dsh-desktop\\\\logs\\\\harness.log"
+    ]
+  },
+  "live002ArtifactTokenLeaks": {
+    "LIVE-002-build.py": 0,
+    "LIVE-002-evidence.json": 0,
+    "LIVE-002-gui-http-probe.md": 0,
+    "LIVE-002-harness-log-scan.json": 0,
+    "LIVE-002-http-probe-static.json": 0,
+    "LIVE-002-http-probe-static.py": 0,
+    "LIVE-002-http-probe.json": 0,
+    "LIVE-002-http-probe.py": 0,
+    "LIVE-002-log-scan.py": 0,
+    "live-002-review-verify.py": 0,
+    "LIVE-002-verify.py": 0
+  },
+  "pycachePresent": true,
+  "profilePatch": {
+    "bytes": 55534,
+    "sha256": "d6a9115c355390bd0500d2c5d47c821afa87945a5513e1f7b44a0e22588a8bc1",
+    "lines": 1027,
+    "modelDispatchHits": 0
+  },
+  "installed": {
+    "files": 14,
+    "indexSha": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf",
+    "pkgSha": "1c77d3d302d2496d88bdcefea6e71472c5782bf7a3b490e7f2374890a38a8782"
+  },
+  "findings": [
+    {
+      "id": "R-1",
+      "severity": "substantive",
+      "summary": "I-1 misattributes a nonexistent log path to LIVE-001 D-8; LIVE-001 md/evidence record the correct dsh-desktop\\logs path and contain no harness\\logs literal",
+      "status": "needs correction"
+    },
+    {
+      "id": "R-2",
+      "severity": "substantive",
+      "summary": "Q2 cross-check omits dsh-desktop-workbenches.known-providers.v1/introduced-local.v1/native-location.v1; 'desktop-storage only manager.v1' is false; known-providers has no version/hash so the cannot-distinguish conclusion stands",
+      "status": "needs correction"
+    },
+    {
+      "id": "R-3",
+      "severity": "minor",
+      "summary": "__pycache__ pyc left in artifacts; Q4 '/api/*' phrasing includes /api; 404 inference should be stated as one counterexample",
+      "status": "suggestion"
+    }
+  ],
+  "verdict": "reject"
+}

@@ -1,0 +1,885 @@
+{
+ "schemaVersion": 1,
+ "task": "LIVE-003",
+ "probeStartedAt": "2026-11-20T18:38:59.266+08:00",
+ "cwd": "D:\\技术研发部\\agent-team",
+ "environment": {
+  "DSH_HOME": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness",
+  "DSH_PROFILE": "web",
+  "DSH_PROFILE_DIR": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web",
+  "DSH_SESSION_ID": "37f37dba-a427-4563-bc4d-5da282251bea",
+  "DSH_WEB_URL": "http://127.0.0.1:43129"
+ },
+ "candidatePackage": {
+  "path": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz",
+  "exists": true,
+  "sizeBytes": 150043,
+  "mtimeLocal": "2026-11-20T16:03:45.112+08:00",
+  "sha256": "7ba63d5797dc213ea13581d272b6c72f2daa8f4c82ceac47d4195dbd56a57bc4",
+  "sha1": "f89c166601aa193c6abc6f93eafbc46e7f4c25ad",
+  "md5": "3e31f36f9663441e54cc4e0533ffeec6",
+  "tarEntryCount": 23,
+  "files": [
+   {
+    "name": "package/LICENSE",
+    "sizeBytes": 1062,
+    "sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca"
+   },
+   {
+    "name": "package/README.md",
+    "sizeBytes": 9657,
+    "sha256": "81ee111fc477144a6da9d43dafc84eef8e46544ebdcaa146efd417815bd8a55f"
+   },
+   {
+    "name": "package/cordis.patch.yml",
+    "sizeBytes": 279,
+    "sha256": "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52"
+   },
+   {
+    "name": "package/lib/client.js",
+    "sizeBytes": 182440,
+    "sha256": "b3651a08119959dd0ec18ba924ad0c7b39057c00192164b81f278737953c414b"
+   },
+   {
+    "name": "package/package.json",
+    "sizeBytes": 957,
+    "sha256": "34f9786eae18b0afbfbe6988e677fb17e892d8c6d6c64f1fb754907752672c08"
+   },
+   {
+    "name": "package/src/attention.js",
+    "sizeBytes": 2187,
+    "sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006"
+   },
+   {
+    "name": "package/src/bridge.py",
+    "sizeBytes": 8937,
+    "sha256": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f"
+   },
+   {
+    "name": "package/src/client.js",
+    "sizeBytes": 182334,
+    "sha256": "4903fb251c33a0d19801029824ec1e6ae7b4be6d23bca9b5d5a083af49bcdfbf"
+   },
+   {
+    "name": "package/src/core.js",
+    "sizeBytes": 4418,
+    "sha256": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842"
+   },
+   {
+    "name": "package/src/index.js",
+    "sizeBytes": 15123,
+    "sha256": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a"
+   },
+   {
+    "name": "package/src/management.js",
+    "sizeBytes": 3955,
+    "sha256": "625db4f720c2518eda0cb2e6219c17638ae71dfb3f050200be34deff4156c2d3"
+   },
+   {
+    "name": "package/src/manager-store.js",
+    "sizeBytes": 3272,
+    "sha256": "0a4004664385a222f7bc9fafde45398fadb07f8e34ca193d0687c95c915ac130"
+   },
+   {
+    "name": "package/src/model-dispatch-adapter.js",
+    "sizeBytes": 13724,
+    "sha256": "dae7af23f84de41867e5a4d0c444318cd6518fccde6cf016c1b938633ce97d23"
+   },
+   {
+    "name": "package/src/model-dispatch-api.js",
+    "sizeBytes": 6033,
+    "sha256": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5"
+   },
+   {
+    "name": "package/src/model-dispatch-store.js",
+    "sizeBytes": 4799,
+    "sha256": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3"
+   },
+   {
+    "name": "package/src/observe.js",
+    "sizeBytes": 5993,
+    "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054"
+   },
+   {
+    "name": "package/src/overview.js",
+    "sizeBytes": 3604,
+    "sha256": "d5e2d3fbb1fe7e04ff5eaa87d95d79edd0a36f1b288d97b559b6b2fdef15a2d5"
+   },
+   {
+    "name": "package/src/p0-adapter.js",
+    "sizeBytes": 1437,
+    "sha256": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e"
+   },
+   {
+    "name": "package/src/p0-api.js",
+    "sizeBytes": 11199,
+    "sha256": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18"
+   },
+   {
+    "name": "package/src/p0-contract.js",
+    "sizeBytes": 11256,
+    "sha256": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0"
+   },
+   {
+    "name": "package/src/p0-read.py",
+    "sizeBytes": 8023,
+    "sha256": "46b6d75030e4967a75b561810ef90465cb842d02c54bc768736124db5a337942"
+   },
+   {
+    "name": "package/src/p0-store.js",
+    "sizeBytes": 2916,
+    "sha256": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea"
+   },
+   {
+    "name": "package/src/p0-store.py",
+    "sizeBytes": 48497,
+    "sha256": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c"
+   }
+  ],
+  "names": [
+   "package/LICENSE",
+   "package/README.md",
+   "package/cordis.patch.yml",
+   "package/lib/client.js",
+   "package/package.json",
+   "package/src/attention.js",
+   "package/src/bridge.py",
+   "package/src/client.js",
+   "package/src/core.js",
+   "package/src/index.js",
+   "package/src/management.js",
+   "package/src/manager-store.js",
+   "package/src/model-dispatch-adapter.js",
+   "package/src/model-dispatch-api.js",
+   "package/src/model-dispatch-store.js",
+   "package/src/observe.js",
+   "package/src/overview.js",
+   "package/src/p0-adapter.js",
+   "package/src/p0-api.js",
+   "package/src/p0-contract.js",
+   "package/src/p0-read.py",
+   "package/src/p0-store.js",
+   "package/src/p0-store.py"
+  ],
+  "package": {
+   "name": "dsh-agent-team",
+   "version": "0.5.1",
+   "type": "module",
+   "main": "./src/index.js",
+   "files": [
+    "src/*.js",
+    "src/*.py",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+   ]
+  },
+  "codeFacts": {
+   "index.js:modelDispatchHits": 8,
+   "index.js:modelDispatchSchemaLine": "const modelDispatchSchema=Schema.boolean&&Schema.array?{modelDispatch:Schema.object({enabled:Schema.boolean().default(false),allowedRoutes:Schema.array(Schema.object({provider:Schema.string().required(),model:Schema.string().required()})).default([]),allowedRootSessionIds:Schema.array(Schema.string()).default([]),allowedWorkspaceIds:Schema.array(Schema.string()).default([])}).default({enabled:false,allowedRoutes:[],allowedRootSessionIds:[],allowedWorkspaceIds:[]})}:{}",
+   "index.js:enabledDefaultFalse": true,
+   "index.js:allowedRoutesDefaultEmpty": false,
+   "index.js:DISPATCH_DISABLED": 1,
+   "index.js:503GuardLine": "if(settings.enabled!==true)return rejected('DISPATCH_DISABLED',503)",
+   "index.js:p0-contract-v1": 1,
+   "index.js:workspaceRootRequired": 15,
+   "index.js:pythonRequired": 7,
+   "p0-store.py:mode=rw": 1,
+   "p0-store.py:user_version": 3,
+   "p0-store.py:SCHEMA_UNSUPPORTED": 3,
+   "p0-store.py:notExistsReturnsNone": true,
+   "p0-store.py:connectLine": "con=sqlite3.connect(str(db) if write else db.as_uri()+'?mode=rw',uri=not write,timeout=5,isolation_level=None)",
+   "README:installBundle": 1,
+   "README:restart-required": 1,
+   "adapter:project.json": 2,
+   "adapter:created_at": 3,
+   "adapter:makeTaskVersionToken": 2
+  }
+ },
+ "installedSourceTgz": {
+  "path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.1.tgz",
+  "sizeBytes": 68195,
+  "mtimeLocal": "2026-11-20T09:16:33.781+08:00",
+  "sha256": "7483e976073489e7c03f7c99909b98068dff4069a707da48e0c3e8a5cd46857c",
+  "tarEntryCount": 14,
+  "names": [
+   "package/LICENSE",
+   "package/README.md",
+   "package/cordis.patch.yml",
+   "package/lib/client.js",
+   "package/package.json",
+   "package/src/attention.js",
+   "package/src/bridge.py",
+   "package/src/client.js",
+   "package/src/core.js",
+   "package/src/index.js",
+   "package/src/management.js",
+   "package/src/manager-store.js",
+   "package/src/observe.js",
+   "package/src/overview.js"
+  ],
+  "files": [
+   {
+    "name": "LICENSE",
+    "sizeBytes": 1062,
+    "sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca"
+   },
+   {
+    "name": "README.md",
+    "sizeBytes": 2615,
+    "sha256": "22c519ec6ecdd01d67e3610b8089bc997b5ae0d3056af3a3c15bb46b42fb442e"
+   },
+   {
+    "name": "cordis.patch.yml",
+    "sizeBytes": 279,
+    "sha256": "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52"
+   },
+   {
+    "name": "lib/client.js",
+    "sizeBytes": 99271,
+    "sha256": "c6ff4569458b9e059fa44a7860307d8a1a961561ec9384c1c27bcc4e851545ea"
+   },
+   {
+    "name": "package.json",
+    "sizeBytes": 962,
+    "sha256": "1c77d3d302d2496d88bdcefea6e71472c5782bf7a3b490e7f2374890a38a8782"
+   },
+   {
+    "name": "src/attention.js",
+    "sizeBytes": 2187,
+    "sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006"
+   },
+   {
+    "name": "src/bridge.py",
+    "sizeBytes": 8937,
+    "sha256": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f"
+   },
+   {
+    "name": "src/client.js",
+    "sizeBytes": 99165,
+    "sha256": "4a469523c0ed4ce05e3001feb2bbd60e0c8429e380f2102b95fb375b70e1d717"
+   },
+   {
+    "name": "src/core.js",
+    "sizeBytes": 4418,
+    "sha256": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842"
+   },
+   {
+    "name": "src/index.js",
+    "sizeBytes": 10284,
+    "sha256": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf"
+   },
+   {
+    "name": "src/management.js",
+    "sizeBytes": 3955,
+    "sha256": "625db4f720c2518eda0cb2e6219c17638ae71dfb3f050200be34deff4156c2d3"
+   },
+   {
+    "name": "src/manager-store.js",
+    "sizeBytes": 3272,
+    "sha256": "0a4004664385a222f7bc9fafde45398fadb07f8e34ca193d0687c95c915ac130"
+   },
+   {
+    "name": "src/observe.js",
+    "sizeBytes": 5993,
+    "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054"
+   },
+   {
+    "name": "src/overview.js",
+    "sizeBytes": 3604,
+    "sha256": "d5e2d3fbb1fe7e04ff5eaa87d95d79edd0a36f1b288d97b559b6b2fdef15a2d5"
+   }
+  ]
+ },
+ "installedDir": {
+  "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\node_modules\\dsh-agent-team",
+  "dirMtimeLocal": "2026-11-20T09:16:37.137+08:00",
+  "readAtLocal": "2026-11-20T18:38:59.288+08:00",
+  "fileCount": 14,
+  "files": [
+   {
+    "name": "LICENSE",
+    "sizeBytes": 1062,
+    "sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca",
+    "mtimeLocal": "2026-11-19T15:24:40.120+08:00"
+   },
+   {
+    "name": "README.md",
+    "sizeBytes": 2615,
+    "sha256": "22c519ec6ecdd01d67e3610b8089bc997b5ae0d3056af3a3c15bb46b42fb442e",
+    "mtimeLocal": "2026-11-19T17:19:00.111+08:00"
+   },
+   {
+    "name": "cordis.patch.yml",
+    "sizeBytes": 279,
+    "sha256": "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52",
+    "mtimeLocal": "2026-11-19T15:24:40.134+08:00"
+   },
+   {
+    "name": "lib/client.js",
+    "sizeBytes": 99271,
+    "sha256": "c6ff4569458b9e059fa44a7860307d8a1a961561ec9384c1c27bcc4e851545ea",
+    "mtimeLocal": "2026-11-20T09:16:35.793+08:00"
+   },
+   {
+    "name": "package.json",
+    "sizeBytes": 962,
+    "sha256": "1c77d3d302d2496d88bdcefea6e71472c5782bf7a3b490e7f2374890a38a8782",
+    "mtimeLocal": "2026-11-20T09:16:35.803+08:00"
+   },
+   {
+    "name": "src/attention.js",
+    "sizeBytes": 2187,
+    "sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+    "mtimeLocal": "2026-11-19T18:01:01.148+08:00"
+   },
+   {
+    "name": "src/bridge.py",
+    "sizeBytes": 8937,
+    "sha256": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f",
+    "mtimeLocal": "2026-11-19T15:24:40.132+08:00"
+   },
+   {
+    "name": "src/client.js",
+    "sizeBytes": 99165,
+    "sha256": "4a469523c0ed4ce05e3001feb2bbd60e0c8429e380f2102b95fb375b70e1d717",
+    "mtimeLocal": "2026-11-20T09:16:35.797+08:00"
+   },
+   {
+    "name": "src/core.js",
+    "sizeBytes": 4418,
+    "sha256": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842",
+    "mtimeLocal": "2026-11-19T15:37:30.262+08:00"
+   },
+   {
+    "name": "src/index.js",
+    "sizeBytes": 10284,
+    "sha256": "126d4d82feaa6963971b01d42217a8d82c8a385691fe1917226edcf59fe434bf",
+    "mtimeLocal": "2026-11-20T09:16:35.800+08:00"
+   },
+   {
+    "name": "src/management.js",
+    "sizeBytes": 3955,
+    "sha256": "625db4f720c2518eda0cb2e6219c17638ae71dfb3f050200be34deff4156c2d3",
+    "mtimeLocal": "2026-11-19T18:01:01.162+08:00"
+   },
+   {
+    "name": "src/manager-store.js",
+    "sizeBytes": 3272,
+    "sha256": "0a4004664385a222f7bc9fafde45398fadb07f8e34ca193d0687c95c915ac130",
+    "mtimeLocal": "2026-11-19T18:01:01.164+08:00"
+   },
+   {
+    "name": "src/observe.js",
+    "sizeBytes": 5993,
+    "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+    "mtimeLocal": "2026-11-19T18:01:01.167+08:00"
+   },
+   {
+    "name": "src/overview.js",
+    "sizeBytes": 3604,
+    "sha256": "d5e2d3fbb1fe7e04ff5eaa87d95d79edd0a36f1b288d97b559b6b2fdef15a2d5",
+    "mtimeLocal": "2026-11-19T18:01:01.168+08:00"
+   }
+  ]
+ },
+ "setDiff": {
+  "candidateCount": 23,
+  "installedCount": 14,
+  "identical": [
+   "LICENSE",
+   "cordis.patch.yml",
+   "src/attention.js",
+   "src/bridge.py",
+   "src/core.js",
+   "src/management.js",
+   "src/manager-store.js",
+   "src/observe.js",
+   "src/overview.js"
+  ],
+  "identicalCount": 9,
+  "different": [
+   "README.md",
+   "lib/client.js",
+   "package.json",
+   "src/client.js",
+   "src/index.js"
+  ],
+  "differentCount": 5,
+  "candidateOnly": [
+   "src/model-dispatch-adapter.js",
+   "src/model-dispatch-api.js",
+   "src/model-dispatch-store.js",
+   "src/p0-adapter.js",
+   "src/p0-api.js",
+   "src/p0-contract.js",
+   "src/p0-read.py",
+   "src/p0-store.js",
+   "src/p0-store.py"
+  ],
+  "candidateOnlyCount": 9,
+  "installedOnly": [],
+  "installedOnlyCount": 0,
+  "netNew": 9
+ },
+ "installedEqualsSourceTgz": {
+  "sharedFiles": 14,
+  "identicalCount": 14,
+  "mismatched": [],
+  "onlyInTgz": [],
+  "onlyInInstalled": []
+ },
+ "installedCodeFacts": {
+  "src/index.js:modelDispatchHits": 0,
+  "src/index.js:DISPATCH_DISABLED": 0,
+  "src/index.js:p0-contract-v1": 0,
+  "src/index.js:ConfigLine": "export const Config = Schema.object({ workspaceRoot:Schema.string().required(), python:Schema.string().required() })"
+ },
+ "configSurfaces": {
+  "profilePatch": {
+   "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\cordis.patch.yml",
+   "sizeBytes": 55534,
+   "mtimeLocal": "2026-11-20T17:41:17.735+08:00",
+   "readAtLocal": "2026-11-20T18:38:59.288+08:00",
+   "sha256": "d6a9115c355390bd0500d2c5d47c821afa87945a5513e1f7b44a0e22588a8bc1",
+   "lineCount": 1026,
+   "keywordCounts": {
+    "modelDispatch": 0,
+    "model-dispatch": 0,
+    "p0-": 0,
+    "dsh-agent-team": 0,
+    "subagent-model-selection-settings": 1,
+    "workspaceRoot": 0
+   }
+  },
+  "profileCordis": {
+   "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\cordis.yml",
+   "sizeBytes": 223,
+   "mtimeLocal": "2026-11-20T09:22:17.714+08:00",
+   "readAtLocal": "2026-11-20T18:38:59.288+08:00",
+   "sha256": "c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e",
+   "lineCount": 4,
+   "keywordCounts": {
+    "bytes": 217
+   },
+   "raw": "# dsh profile root — an empty entry list. The tree is composed as patches:\n# each bundle in package.json's dsh.profile.bundles, then cordis.patch.yml, then any\n# --patch overlays. Edit cordis.patch.yml, not this file.\n[]"
+  },
+  "hostSourcesPatch": {
+   "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-host-sources.patch.yml",
+   "sizeBytes": 4466,
+   "mtimeLocal": "2026-11-11T16:06:36.852+08:00",
+   "readAtLocal": "2026-11-20T18:38:59.288+08:00",
+   "sha256": "c032bde1715a40ff2bf59460481f9a3ef1e7f2b25854f9271698b73b7d4f1cfe",
+   "lineCount": 78,
+   "keywordCounts": {
+    "modelDispatch": 0,
+    "model-dispatch": 0,
+    "dsh-agent-team": 0
+   }
+  },
+  "hostPlugins": {
+   "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-host-plugins.json",
+   "sizeBytes": 37,
+   "mtimeLocal": "2026-10-09T10:55:50.459+08:00",
+   "readAtLocal": "2026-11-20T18:38:59.288+08:00",
+   "sha256": "3ab365bbdb39f1c6a62a2a27db6d06a1006715bccd801692d8fb4bf99492bc5d",
+   "lineCount": 4,
+   "keywordCounts": {
+    "dsh-agent-team": 0
+   },
+   "raw": "{\n  \"version\": 1,\n  \"disabled\": []\n}"
+  },
+  "marketState": {
+   "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\.dsh-market\\state.json",
+   "sizeBytes": 98,
+   "mtimeLocal": "2026-11-14T09:21:53.582+08:00",
+   "readAtLocal": "2026-11-20T18:38:59.288+08:00",
+   "sha256": "9098a350559c3fd6376ecce5734f507d6be9e1518e36748d0ccc7263fc2b5349",
+   "lineCount": 1,
+   "keywordCounts": {
+    "dsh-dev-workbench": 1,
+    "dsh-agent-team": 0
+   },
+   "raw": "{\"disabled\":[\"dsh-dev-workbench\"],\"groups\":{},\"groupOrder\":[],\"region\":\"global\",\"regionAuto\":true}"
+  }
+ },
+ "profilePackageJson": {
+  "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\package.json",
+  "mtimeLocal": "2026-11-20T09:16:37.216+08:00",
+  "readAtLocal": "2026-11-20T18:38:59.289+08:00",
+  "sha256": "f6dbeaaba44409b4f7b5432902a5b742375c14166c2ac49e333e0b1a16f5f0df",
+  "dependency": "file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+  "bundleDeclared": true,
+  "patchReload": "live",
+  "keywordCounts": {
+   "modelDispatch": 0,
+   "model-dispatch": 0,
+   "p0-": 0
+  }
+ },
+ "pnpmLock": {
+  "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\pnpm-lock.yaml",
+  "mtimeLocal": "2026-11-20T09:16:37.113+08:00",
+  "readAt": "2026-11-20T18:38:59.289+08:00",
+  "sha256": "f51de64e140dc880c42326efad21b1d7d0d79388f68962f1fbf1ea06414bbd08",
+  "relevantLines": [
+   "      dsh-agent-team:",
+   "        specifier: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+   "        version: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+   "  dsh-agent-team@file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz:",
+   "    resolution: {integrity: sha512-Q6dKF7fYPYw79a1Lwt3XhzIdzRDA9ynrqfzUXoe4Mg0IrpJIzZhkYSgavoRmSXv1yMNQbC6W4IsCZSYX1FEeUw==, tarball: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz}",
+   "  dsh-agent-team@file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz:"
+  ],
+  "integrityPresent": true,
+  "keywordCounts": {
+   "modelDispatch": 0,
+   "model-dispatch": 0
+  }
+ },
+ "workbenchStateFile": {
+  "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-workbenches\\state.json",
+  "sizeBytes": 1506,
+  "mtimeLocal": "2026-11-20T18:21:24.026+08:00",
+  "readAtLocal": "2026-11-20T18:38:59.289+08:00",
+  "sha256": "6ef965d060f79fa830e8a779423e1a591bb60bf35f5d8e95f343cd0c715374c5",
+  "revision": 152,
+  "stateKeys": [
+   "active",
+   "added",
+   "favorites",
+   "hiddenWorkspaces",
+   "notes",
+   "pinned",
+   "recentSessions",
+   "sessionBindings",
+   "version"
+  ],
+  "added": [
+   "local-dev/dsh-dev-workbench",
+   "local-dev/dsh-agent-team"
+  ],
+  "pinned": [
+   "local-dev/dsh-dev-workbench",
+   "local-dev/dsh-agent-team"
+  ],
+  "active": null,
+  "sessionBindingCount": 15,
+  "sessionBindingTargets": [
+   "local-dev/dsh-dev-workbench"
+  ],
+  "agentTeamInAdded": true,
+  "agentTeamInPinned": true,
+  "hasVersionOfPackage": false
+ },
+ "desktopStorage": {
+  "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\desktop-storage.json",
+  "sizeBytes": 99061,
+  "mtimeLocal": "2026-11-20T18:22:02.319+08:00",
+  "readAtLocal": "2026-11-20T18:38:59.290+08:00",
+  "sha256": "d7fff957833ddf518e5b4c79a8788f24fc63e295b9bd2660a350fb4b9e689e7f",
+  "topLevelKeyCount": 296,
+  "workbenchRelatedKeys": [
+   "dsh-desktop-workbenches.known-providers.v1",
+   "dsh-desktop-workbenches.native-location.v1",
+   "dsh-desktop-workbenches.introduced-local.v1"
+  ],
+  "agentTeamRelatedKeys": [
+   "dsh-agent-team.manager.v1"
+  ],
+  "rawValueTypes": {
+   "dsh-desktop-workbenches.known-providers.v1": "str",
+   "dsh-desktop-workbenches.native-location.v1": "str",
+   "dsh-desktop-workbenches.introduced-local.v1": "str",
+   "dsh-agent-team.manager.v1": "str"
+  },
+  "knownProvidersEntry": {
+   "id": "local-dev/dsh-agent-team",
+   "sourcePackage": "dsh-agent-team",
+   "title": "团队指挥台",
+   "description": "统一管理团队项目、任务看板、真实 Agent 成员与审核产物，显式下发指令并追踪协作进展。",
+   "category": "其他",
+   "repository": "https://github.com/local-dev/dsh-agent-team",
+   "screenshot": ""
+  },
+  "knownProvidersEntryFields": [
+   "category",
+   "description",
+   "id",
+   "repository",
+   "screenshot",
+   "sourcePackage",
+   "title"
+  ],
+  "knownProvidersFingerprintFields": [],
+  "introducedLocal": [
+   "local-dev/dsh-dev-workbench",
+   "local-dev/dsh-agent-team"
+  ],
+  "nativeLocation": {
+   "sessionId": "session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9",
+   "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5"
+  },
+  "manager": {
+   "mode": "project",
+   "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5"
+  },
+  "inferenceWarning": "native-location 的 sessionId/workspaceId 随宿主活动改写，不得用于推断当前活动工作台或已加载包；本对象仅为读取时点快照"
+ },
+ "harnessLog": {
+  "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log",
+  "sizeBytes": 5987185,
+  "mtimeLocal": "2026-11-20T18:38:39.749+08:00",
+  "readAtLocal": "2026-11-20T18:38:59.290+08:00",
+  "sha256": "2b29a7f9686e1e1f5a04a4c154f0d8f48eb325234735b39c24f7759a306f1e13",
+  "sizeAtHashBytes": 5987185,
+  "hashNote": "宿主进程同时持有该文件；摘要对应本次读取到的字节，读取期间文件可能仍在增长",
+  "sizeChangedDuringRead": false,
+  "lineCount": 35592,
+  "occurrences": {
+   "dsh-agent-team": 32,
+   "dsh-agent-teams(@nanmicoder)": 14,
+   "team request failed": 18,
+   "modelDispatch": 0,
+   "model-dispatch": 0,
+   "p0-contract": 0,
+   "p0-adapter": 0,
+   "p0-store": 0,
+   "p0-read": 0,
+   "DISPATCH_DISABLED": 0,
+   "CHOICE_REQUIRED": 0,
+   "MODEL_SERVICES_UNAVAILABLE": 0,
+   "desktop starting": 102
+  },
+  "occurrencesNote": "occurrences 是文本出现次数（同一行可多次匹配；且 dsh-agent-teams 包含 dsh-agent-team 子串），行数以 lineCounts / *LineNumbers 为准",
+  "lineCounts": {
+   "dsh-agent-team lines": 28,
+   "team request failed lines": 18,
+   "dsh-agent-teams(@nanmicoder) lines": 10,
+   "dsh-agent-team lines after last boot": 0
+  },
+  "agentTeamLineNumbers": [
+   177,
+   179,
+   180,
+   181,
+   191,
+   193,
+   194,
+   195,
+   217,
+   239,
+   17905,
+   17906,
+   17907,
+   17908,
+   17909,
+   17910,
+   17911,
+   17912,
+   17913,
+   17914,
+   17915,
+   17916,
+   17917,
+   18507,
+   19361,
+   19362,
+   19363,
+   19364
+  ],
+  "nanmicoderLineNumbers": [
+   177,
+   179,
+   180,
+   181,
+   191,
+   193,
+   194,
+   195,
+   217,
+   239
+  ],
+  "teamRequestFailedLineNumbers": [
+   17905,
+   17906,
+   17907,
+   17908,
+   17909,
+   17910,
+   17911,
+   17912,
+   17913,
+   17914,
+   17915,
+   17916,
+   17917,
+   18507,
+   19361,
+   19362,
+   19363,
+   19364
+  ],
+  "bootLineNumbers": [
+   2,
+   23,
+   41,
+   61,
+   86,
+   109,
+   135,
+   157,
+   201,
+   223,
+   251,
+   279,
+   309,
+   339,
+   366,
+   400,
+   429,
+   459,
+   487,
+   518,
+   547,
+   575,
+   604,
+   633,
+   668,
+   673,
+   895,
+   903,
+   1144,
+   1152,
+   1366,
+   1374,
+   1610,
+   1618,
+   1846,
+   1854,
+   2096,
+   2104,
+   2340,
+   2348,
+   2590,
+   2598,
+   2872,
+   2880,
+   3106,
+   3114,
+   3463,
+   3471,
+   3698,
+   3706,
+   3866,
+   3922,
+   3930,
+   4149,
+   4157,
+   4340,
+   4348,
+   4495,
+   4503,
+   4677,
+   4685,
+   4860,
+   4868,
+   5041,
+   5049,
+   5267,
+   5275,
+   5307,
+   5315,
+   5489,
+   5497,
+   6771,
+   6779,
+   6982,
+   6990,
+   7161,
+   7195,
+   7203,
+   7349,
+   7388,
+   7396,
+   8642,
+   8650,
+   10418,
+   10481,
+   10490,
+   10735,
+   10744,
+   13090,
+   13099,
+   13326,
+   13335,
+   13607,
+   13616,
+   13852,
+   13861,
+   15103,
+   15112,
+   19948,
+   19957,
+   20141,
+   20150
+  ],
+  "lastBootLine": 20150,
+  "agentTeamLinesAfterLastBoot": [],
+  "lastAgentTeamLine": 19364,
+  "lastAgentTeamLineText": "[2026-11-19T10:04:05.916Z] +21517753ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作",
+  "lastLogLineText": "[2026-11-20T10:38:39.749Z] +33385092ms [stderr] [harness-log] warn skill-registry: skill \"weekly-report\" from user-agents ignored because a higher-priority skill already exists",
+  "tokenParamLineCount": 60
+ },
+ "appAsar": {
+  "path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+  "sizeBytes": 369424689,
+  "mtimeLocal": "2026-10-20T19:15:50.000+08:00",
+  "isDirectory": false,
+  "innerNodeModulesExists": false,
+  "unpackedExists": true,
+  "unpackedFileCount": 837,
+  "note": "仅取元数据与 unpacked 文件计数；未打开、未解压、未读取 app.asar 内容"
+ },
+ "p0Prerequisite": {
+  "p0Dir": "D:\\技术研发部\\agent-team\\.agent-team-workbench-p0",
+  "p0DirExists": false,
+  "p0Db": "D:\\技术研发部\\agent-team\\.agent-team-workbench-p0\\p0.sqlite3",
+  "p0DbExists": false,
+  "candidateP0StoreExistsInTgz": true,
+  "projectJsonExists": true,
+  "projectJsonFields": [
+   "created_at",
+   "goal",
+   "slug",
+   "status"
+  ]
+ },
+ "httpProbe": {
+  "url": "http://127.0.0.1:43129/",
+  "method": "GET",
+  "anonymous": true,
+  "credentialsSent": false,
+  "redirectsFollowed": false,
+  "proxies": "empty (explicit)",
+  "requestedAt": "2026-11-20T18:24:27.279+08:00",
+  "status": 401,
+  "bodyBytes": 68,
+  "bodyPrefix": "dsh web authentication required; reopen the URL printed by dsh web.\n",
+  "headers": {
+   "cache-control": "no-store",
+   "content-type": "text/plain; charset=utf-8",
+   "vary": "Accept-Encoding",
+   "date": "Fri, 20 Nov 2026 10:24:27 GMT",
+   "connection": "close",
+   "transfer-encoding": "chunked"
+  },
+  "elapsedMs": 7.926,
+  "completedAt": "2026-11-20T18:24:27.287+08:00",
+  "requestCount": 1,
+  "reusedByNoHttpRun": true,
+  "requestsSentInThisRun": 0,
+  "requestsSentTotal": 1
+ },
+ "probeFinishedAt": "2026-11-20T18:38:59.363+08:00"
+}

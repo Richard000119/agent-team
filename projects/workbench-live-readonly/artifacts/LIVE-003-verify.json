@@ -1,0 +1,415 @@
+{
+ "result": "PASS",
+ "checkedAt": "2026-11-20T18:48:49.115+08:00",
+ "assertionsTotal": 81,
+ "assertionsPassed": 81,
+ "assertionsFailed": 0,
+ "failed": [],
+ "checks": [
+  {
+   "id": "HX-1",
+   "ok": true,
+   "detail": "md tokens=57, evidence tokens=92, unknown=0, live-snapshot-only=4"
+  },
+  {
+   "id": "HX-3",
+   "ok": true,
+   "detail": "the only digests not matching current disk are the four live-file snapshots"
+  },
+  {
+   "id": "HX-4",
+   "ok": true,
+   "detail": "all four live files have readAt + size + sha256 recorded"
+  },
+  {
+   "id": "HX-2",
+   "ok": true,
+   "detail": "non-standard hex lengths in md: []"
+  },
+  {
+   "id": "N-01",
+   "ok": true,
+   "detail": "candidate size upstream=150043 ours=150043"
+  },
+  {
+   "id": "N-02",
+   "ok": true,
+   "detail": "candidate sha256 upstream == disk == ours"
+  },
+  {
+   "id": "N-03",
+   "ok": true,
+   "detail": "candidate sha1 three-way"
+  },
+  {
+   "id": "N-04",
+   "ok": true,
+   "detail": "candidate md5 three-way"
+  },
+  {
+   "id": "N-05",
+   "ok": true,
+   "detail": "tar entries=23"
+  },
+  {
+   "id": "N-06",
+   "ok": true,
+   "detail": "installed files=14"
+  },
+  {
+   "id": "N-07",
+   "ok": true,
+   "detail": "candidate files=23"
+  },
+  {
+   "id": "N-08",
+   "ok": true,
+   "detail": "net new=9"
+  },
+  {
+   "id": "N-09",
+   "ok": true,
+   "detail": "identical set == 9"
+  },
+  {
+   "id": "N-10",
+   "ok": true,
+   "detail": "different files=['README.md', 'lib/client.js', 'package.json', 'src/client.js', 'src/index.js']"
+  },
+  {
+   "id": "N-11",
+   "ok": true,
+   "detail": "per-file size+sha256 for the 5 differing files match upstream"
+  },
+  {
+   "id": "N-12",
+   "ok": true,
+   "detail": "candidate-only 9 files match upstream"
+  },
+  {
+   "id": "N-13",
+   "ok": true,
+   "detail": "counts 9/5"
+  },
+  {
+   "id": "N-14",
+   "ok": true,
+   "detail": "candidate fileHashes: upstream==disk==ours (23/23)"
+  },
+  {
+   "id": "N-15",
+   "ok": true,
+   "detail": "old tgz size=68195"
+  },
+  {
+   "id": "N-16",
+   "ok": true,
+   "detail": "old tgz sha256 upstream==disk"
+  },
+  {
+   "id": "N-17",
+   "ok": true,
+   "detail": "installed 14 files"
+  },
+  {
+   "id": "N-18",
+   "ok": true,
+   "detail": "installed == source tgz 14/14"
+  },
+  {
+   "id": "N-19",
+   "ok": true,
+   "detail": "harness.log path matches upstream and ours"
+  },
+  {
+   "id": "N-20",
+   "ok": true,
+   "detail": "dsh-agent-team log lines=28"
+  },
+  {
+   "id": "N-21",
+   "ok": true,
+   "detail": "28 = 18 + 10"
+  },
+  {
+   "id": "N-22",
+   "ok": true,
+   "detail": "0 lines after last boot"
+  },
+  {
+   "id": "N-23",
+   "ok": true,
+   "detail": "candidate tokens 0 occurrences"
+  },
+  {
+   "id": "N-23b",
+   "ok": true,
+   "detail": "lineCounts 28/18/10/0 kept separate from occurrence counts"
+  },
+  {
+   "id": "N-24",
+   "ok": true,
+   "detail": "GET / status=401"
+  },
+  {
+   "id": "N-25",
+   "ok": true,
+   "detail": "GET / body=68 B"
+  },
+  {
+   "id": "N-26",
+   "ok": true,
+   "detail": "total anonymous GETs across runs = 1; last (--no-http) rerun sent 0"
+  },
+  {
+   "id": "N-27",
+   "ok": true,
+   "detail": "upstream probed 10 endpoints"
+  },
+  {
+   "id": "N-28",
+   "ok": true,
+   "detail": "agent-team in added"
+  },
+  {
+   "id": "N-29",
+   "ok": true,
+   "detail": "active is null"
+  },
+  {
+   "id": "N-30",
+   "ok": true,
+   "detail": "bindings all point to dsh-dev-workbench"
+  },
+  {
+   "id": "N-31",
+   "ok": true,
+   "detail": "no version/hash fingerprint in registration surfaces"
+  },
+  {
+   "id": "N-32",
+   "ok": true,
+   "detail": "profile patch: 0 modelDispatch, 0 dsh-agent-team"
+  },
+  {
+   "id": "N-33",
+   "ok": true,
+   "detail": "subagent-model-selection-settings present exactly once"
+  },
+  {
+   "id": "N-34",
+   "ok": true,
+   "detail": "host plugin disable list empty"
+  },
+  {
+   "id": "N-35",
+   "ok": true,
+   "detail": "pnpm-lock integrity for old file: dep is present"
+  },
+  {
+   "id": "N-36",
+   "ok": true,
+   "detail": "P0 dir/db absent (re-checked now)"
+  },
+  {
+   "id": "N-37",
+   "ok": true,
+   "detail": "app.asar size unchanged"
+  },
+  {
+   "id": "S-01",
+   "ok": true,
+   "detail": "evidence has all required top-level keys"
+  },
+  {
+   "id": "S-02",
+   "ok": true,
+   "detail": "confirmed=25, unconfirmed=18"
+  },
+  {
+   "id": "S-03",
+   "ok": true,
+   "detail": "actions=7, tiers=6"
+  },
+  {
+   "id": "S-04",
+   "ok": true,
+   "detail": "all boundary flags false"
+  },
+  {
+   "id": "S-05",
+   "ok": true,
+   "detail": "dshSessionId=37f37dba-a427-4563-bc4d-5da282251bea is this session, not root / not others"
+  },
+  {
+   "id": "S-06",
+   "ok": true,
+   "detail": "23 candidate + 14 installed hash map"
+  },
+  {
+   "id": "S-07",
+   "ok": true,
+   "detail": "all 10 upstream input size+sha256 match disk"
+  },
+  {
+   "id": "S-08",
+   "ok": true,
+   "detail": "every action has impact/interrupt/prereq/rollback/risk/authorization text"
+  },
+  {
+   "id": "M-01",
+   "ok": true,
+   "detail": "missing from md: []"
+  },
+  {
+   "id": "M-02",
+   "ok": true,
+   "detail": "no unresolved template placeholders"
+  },
+  {
+   "id": "M-03",
+   "ok": true,
+   "detail": "item ranges present"
+  },
+  {
+   "id": "M-04",
+   "ok": true,
+   "detail": "SHA256 mentions=11"
+  },
+  {
+   "id": "M-05",
+   "ok": true,
+   "detail": "confirmed count sentence present"
+  },
+  {
+   "id": "M-06",
+   "ok": true,
+   "detail": "every candidate file digest quoted in md is in evidence fileHashes"
+  },
+  {
+   "id": "SEC-A",
+   "ok": true,
+   "detail": "section A present"
+  },
+  {
+   "id": "SEC-B",
+   "ok": true,
+   "detail": "section B present"
+  },
+  {
+   "id": "SEC-C",
+   "ok": true,
+   "detail": "section C present"
+  },
+  {
+   "id": "SEC-D",
+   "ok": true,
+   "detail": "section D present"
+  },
+  {
+   "id": "SEC-E",
+   "ok": true,
+   "detail": "section E present"
+  },
+  {
+   "id": "D-1",
+   "ok": true,
+   "detail": "every tier whose canProve includes GUI/HTTP/endpoint claims has A-5 reachable; bad=[]"
+  },
+  {
+   "id": "D-2",
+   "ok": true,
+   "detail": "T-3 and T-4 both inherit A-5 observation channel"
+  },
+  {
+   "id": "D-3",
+   "ok": true,
+   "detail": "single-restart path writes A-2 before the only A-3: A-6 → A-1 → A-2 → A-3 → A-4 → A-5(唯一一次观测·配置已生效)"
+  },
+  {
+   "id": "D-4",
+   "ok": true,
+   "detail": "staged path restarts twice: A-3(1) → A-2 → A-3(2) → A-4: A-6 → A-1 → A-3 → A-5(第一次观测) → A-2 → A-3(第二次重启) → A-4 → A-5(第二次观测)"
+  },
+  {
+   "id": "D-5",
+   "ok": true,
+   "detail": "T-4 includes an explicit second A-3 plus A-2/A-4: ['T-3', 'A-2', 'A-3(第二次重启)', 'A-4', 'A-5(第二次观测)']"
+  },
+  {
+   "id": "D-6",
+   "ok": true,
+   "detail": "A-1 backup/rollback covers package.json + pnpm-lock.yaml + install registry"
+  },
+  {
+   "id": "D-7",
+   "ok": true,
+   "detail": "T-2 rollback wording is directory + dependency manifests"
+  },
+  {
+   "id": "D-8",
+   "ok": true,
+   "detail": "md states both paths (two observation points / one), the second restart, and full rollback"
+  },
+  {
+   "id": "D-9",
+   "ok": true,
+   "detail": "evidence carries R-1..R-7 corrections"
+  },
+  {
+   "id": "D-10",
+   "ok": true,
+   "detail": "revision bumped to rev.3 in both artefacts"
+  },
+  {
+   "id": "D-11",
+   "ok": true,
+   "detail": "staged path puts A-5 after the 1st A-3 and again after the 2nd A-3 + A-4: A-6 → A-1 → A-3 → A-5(第一次观测) → A-2 → A-3(第二次重启) → A-4 → A-5(第二次观测)"
+  },
+  {
+   "id": "D-11b",
+   "ok": true,
+   "detail": "T-4 includes an explicit second A-5 observation: ['T-3', 'A-2', 'A-3(第二次重启)', 'A-4', 'A-5(第二次观测)']"
+  },
+  {
+   "id": "D-11c",
+   "ok": true,
+   "detail": "T-3 includes the first A-5 observation: ['T-2', 'A-3', 'A-5(第一次观测)']"
+  },
+  {
+   "id": "D-11d",
+   "ok": true,
+   "detail": "A-5 is declared repeatable with two observation points (and token coverage requirement)"
+  },
+  {
+   "id": "J-01",
+   "ok": true,
+   "detail": "evidence parses as JSON"
+  },
+  {
+   "id": "J-02",
+   "ok": true,
+   "detail": "probe JSON parses"
+  },
+  {
+   "id": "J-03",
+   "ok": true,
+   "detail": "pyc=0, __pycache__=0"
+  },
+  {
+   "id": "P-01",
+   "ok": true,
+   "detail": "patched evidence still parses and carries selfCheck"
+  },
+  {
+   "id": "P-02",
+   "ok": true,
+   "detail": "patched evidence hex tokens=98, unknown=0 []"
+  },
+  {
+   "id": "P-03",
+   "ok": true,
+   "detail": "final evidence: tokens=98, unknown=0, assertionsTotal=80"
+  }
+ ]
+}

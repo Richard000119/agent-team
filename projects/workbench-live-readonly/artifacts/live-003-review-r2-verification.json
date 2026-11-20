@@ -1,0 +1,190 @@
+{
+  "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "reviewedTask": "LIVE-003",
+  "round": "r2",
+  "readOnly": true,
+  "reviewedAt": "2026-11-20T18:46:24+0800",
+  "R1": {
+    "singleRestart": [
+      "A-6",
+      "A-1",
+      "A-2",
+      "A-3",
+      "A-4",
+      "A-5"
+    ],
+    "staged": [
+      "A-6",
+      "A-1",
+      "A-3",
+      "A-2",
+      "A-3(第二次重启)",
+      "A-4",
+      "A-5"
+    ],
+    "T4includes": [
+      "T-3",
+      "A-2",
+      "A-3(第二次重启)",
+      "A-4"
+    ],
+    "hardConstraints": [
+      "- **A-6 必须在 A-1 之前**（否则安装源要么指向 `workbench-p0` 原路径，要么覆盖旧 tgz 触发 lockfile 冲突）。",
+      "- **A-2 必须在 A-3 之前，或在 A-2 之后追加一次 A-3**——**只写配置不重启 = 没有生效**，不得把它当作已启用。",
+      "- **A-5 是任何 GUI / HTTP / 端点 / \"启用后行为\"观测的前提**；T-3 与 T-4 的包含动作里**已经含 A-5**，只批 T-3/T-4 不会缺观测通道。",
+      "- **A-4 必须在 A-2 生效之后、验收 P0 之前**（空库会让 P0 能力静默不可用，看起来像\"功能没做\"）。"
+    ],
+    "oldOrderCount": 0,
+    "twoPathsNotMixed": true
+  },
+  "R2": {
+    "T3includes": [
+      "T-2",
+      "A-3",
+      "A-5"
+    ],
+    "T3canProve": [
+      "重启后是否出现候选 GUI",
+      "harness.log 新 boot 段是否有加载失败记录（可观测判据，不断言“装载成功”）",
+      "默认 schema 下分派端点是否 503 DISPATCH_DISABLED",
+      "浏览器实际加载的 client.js 摘要"
+    ],
+    "T4includes": [
+      "T-3",
+      "A-2",
+      "A-3(第二次重启)",
+      "A-4"
+    ],
+    "T4canProve": [
+      "modelDispatch 是否真正生效",
+      "p0-contract-v1 是否注册",
+      "P0 契约校验是否通过",
+      "启用后端点行为（经 A-5 观测）"
+    ],
+    "stagedPath": [
+      "A-6",
+      "A-1",
+      "A-3",
+      "A-2",
+      "A-3(第二次重启)",
+      "A-4",
+      "A-5"
+    ],
+    "A5occurrencesInStaged": 1,
+    "A5inT3": true,
+    "A5inT4": false,
+    "issue": "staged path places A-5 only after A-4, while T-3 includes A-5 after first A-3; T-4 post-enable canProve needs a second A-5 after second A-3/A-4"
+  },
+  "R3": {
+    "A1prereqHasPackageJson": true,
+    "A1rollbackHasPnpmLock": true,
+    "A1hasRegistry": true,
+    "T2risk": "中（回退 = 目录 + 依赖清单，即 package.json / pnpm-lock.yaml / 安装登记；不能只还原目录）",
+    "A7prereq": [
+      "A-1 后置校验通过",
+      "14 文件 hash 快照、备份目录、package.json/pnpm-lock.yaml 快照均在（回退必须能同时还原依赖清单）"
+    ]
+  },
+  "R4_R7": {
+    "T1name": "零安装、零配置改动：只读观测（手工回报或一次性只读令牌）",
+    "T1mentionsO2": true,
+    "T3canProveNoSuccessClaim": true,
+    "probeOccurrences": {
+      "dsh-agent-team": 32,
+      "dsh-agent-teams(@nanmicoder)": 14,
+      "team request failed": 18,
+      "modelDispatch": 0,
+      "model-dispatch": 0,
+      "p0-contract": 0,
+      "p0-adapter": 0,
+      "p0-store": 0,
+      "p0-read": 0,
+      "DISPATCH_DISABLED": 0,
+      "CHOICE_REQUIRED": 0,
+      "MODEL_SERVICES_UNAVAILABLE": 0,
+      "desktop starting": 102
+    },
+    "probeLineCounts": {
+      "dsh-agent-team lines": 28,
+      "team request failed lines": 18,
+      "dsh-agent-teams(@nanmicoder) lines": 10,
+      "dsh-agent-team lines after last boot": 0
+    },
+    "summaryHasLogHash": true
+  },
+  "AB": {
+    "C18LineCount": 28,
+    "C18Snapshot": true,
+    "staticValuesStill": {
+      "candidate": true,
+      "old": true,
+      "installed": true
+    },
+    "confirmedCount": 25,
+    "unconfirmedCount": 18
+  },
+  "D": {
+    "verifyResult": "PASS",
+    "assertionsTotal": 77,
+    "assertionsPassed": 77,
+    "Dchecks": [
+      {
+        "id": "D-1",
+        "ok": true,
+        "detail": "every tier whose canProve includes GUI/HTTP/endpoint claims has A-5 reachable; bad=[]"
+      },
+      {
+        "id": "D-2",
+        "ok": true,
+        "detail": "T-3 and T-4 both inherit A-5 observation channel"
+      },
+      {
+        "id": "D-3",
+        "ok": true,
+        "detail": "single-restart path writes A-2 before the only A-3: A-6 → A-1 → A-2 → A-3 → A-4 → A-5"
+      },
+      {
+        "id": "D-4",
+        "ok": true,
+        "detail": "staged path restarts twice: A-3(1) → A-2 → A-3(2) → A-4: A-6 → A-1 → A-3 → A-2 → A-3(第二次重启) → A-4 → A-5"
+      },
+      {
+        "id": "D-5",
+        "ok": true,
+        "detail": "T-4 includes an explicit second A-3 plus A-2/A-4: ['T-3', 'A-2', 'A-3(第二次重启)', 'A-4']"
+      },
+      {
+        "id": "D-6",
+        "ok": true,
+        "detail": "A-1 backup/rollback covers package.json + pnpm-lock.yaml + install registry"
+      },
+      {
+        "id": "D-7",
+        "ok": true,
+        "detail": "T-2 rollback wording is directory + dependency manifests"
+      },
+      {
+        "id": "D-8",
+        "ok": true,
+        "detail": "md states the ordered single-restart path, second restart, and full rollback"
+      },
+      {
+        "id": "D-9",
+        "ok": true,
+        "detail": "evidence carries R-1..R-7 corrections"
+      },
+      {
+        "id": "D-10",
+        "ok": true,
+        "detail": "revision bumped to rev.2 in both artefacts"
+      }
+    ]
+  },
+  "probeHttp": {
+    "requestCount": 1,
+    "requestsSentTotal": 1,
+    "requestsSentInThisRun": 0,
+    "reusedByNoHttpRun": true
+  },
+  "verdict": "reject"
+}
