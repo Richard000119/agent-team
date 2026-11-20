@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-21T00:28:55+08:00",
+  "updated_at": "2026-11-21T00:41:21+08:00",
   "tasks": [
     {
       "id": "V07-CMD-001",
@@ -114,6 +114,44 @@
       ],
       "created_at": "2026-11-20T23:16:02+08:00",
       "updated_at": "2026-11-21T00:28:55+08:00"
+    },
+    {
+      "id": "V07-PKG-002",
+      "title": "订正安装前条件清单与证据瑕疵",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "V07-PKG-002-developer-lane3",
+      "status": "completed",
+      "depends_on": [
+        "V07-PKG-001"
+      ],
+      "description": "订正安装前条件清单与证据瑕疵",
+      "acceptance_criteria": [
+        "按复审意见订正 pnpm-lock 举例路径与备份回退范围，覆盖 profile package.json、pnpm-lock 与安装登记",
+        "补入 r2 结论不得沿用、重启中断会话与重启后 25/25 复核",
+        "修正 README 与证据中的版本与重复片段；全量测试保持通过"
+      ],
+      "artifacts": [
+        "artifacts/V07-PKG-001-release-checklist.md",
+        "artifacts/V07-PKG-001-utf8.txt"
+      ],
+      "summary": "按复审订正并重新打包（未安装/未部署/未重启）。一、安装前条件清单订正：§7.2 按实读重写 lockfile 举例——profile package.json 第5行与 pnpm-lock.yaml L12/L13/L35/L36 引用的是 plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz（不是 r2 路径），其 integrity sha512-Q6dKF7fY…F1FEeUw== 与 68195B/7483E976… 旧包实算 sha512 完全相同（已验证 True），r2-readme-repack 在 lock/package/desktop-storage/cordis.patch.yml 各 0 命中；§7.3 备份/回退范围扩到 6 项（落地 node_modules/dsh-agent-team 14 文件、profile package.json 2447B、pnpm-lock.yaml 3960B、cordis.patch.yml 55534B、desktop-storage.json 99109B 的 known-providers/native-location/introduced-local/install-registry/dsh-agent-team.manager.v1 五个键、以及 lockfile 引用的 68195B 旧 tgz），并写明「只还原 node_modules 不算回退」；§7.1 补入 r2(150043B/23文件)不含 command-outcome.js 与 evidence-index.js、其结论不得沿用；新增 §7.4 落地复核与 §7.5 重启影响（重启中断全部会话，重启后必须再做 25/25 逐文件 sha256 复核，判据不得用 version 或宿主 application 状态）。二、README 订正 4 处：第21行标题 v0.5.1→v0.5.2；第23行「下一版本号待定（未获授权，不改版本号）」→「版本号随后由 V07-PKG-001 授权提升为 0.5.2」；第34行「版本 0.5.1（与 src/index.js 中的 version=0.5.1 一致）」→ 改为不依赖版本的写法「版本以 package.json 的 version 字段为准（本候选为 0.5.2），并与 src/index.js 中 apply() 里的 version 常量保持一致」；第39行同表过期计数 src/*.js 15 个→17 个。改后 README 中 0.5.1 出现 0 处。三、新候选包 r3-v052b：projects/workbench-v07/artifacts/release/r3-v052b/dsh-agent-team-0.5.2.tgz，174805 B，sha256 D01237BF972A932E1E153FF14F273E5D4A8488E714734295AB226AD053254934，sha1 65DB81311F64667E6A62B3BEE37E6EEBD9F74D3A，shasum ZduBMR9kZn5qYrO+435u69n3TTo=，integrity sha512-zCr530ClyM5BR4Q6HJ7pC1ttHrnNR5FmgM2BIyqO7cb6cz/idI+ByNSTCtCQAVzkzX91nbwyutrrn5zrwiq7fw==，25 条目全在 package/ 下；npm.cmd pack --ignore-scripts --pack-destination 新目录，exit 0，打包后 lib/client.js 仍 93764DFF…5622C。核验：解包 25/25 与源树一致；排除项 test/ node_modules/ projects/ reports/ artifacts/ *.mjs __pycache__/ *.pyc *.tgz 全 0，合计 0 违规；node --check 18 个 js pass=18 fail=0；全量测试 146 pass/0 fail(exit 0, TEAM_TEST_PYTHON=随包 Python)。四、r3-v052 作废理由：其 README.md 仍是「版本 0.5.1 / 与 src/index.js 一致」的失效表述（sha256 81EE111F… vs 新 C2DA4D5A…），与新包仅 README 一个文件不同（新增0/删除0/修改1），故身份已变（174724B/D7016C06…→174805B/D01237BF…）；r3-v052 已随 HEAD 480bdbb 入库留档不删，但安装只准用 r3-v052b。五、证据瑕疵按「不手改历史输出」处理：追加 V2-0 作废公告（[作废-1] 重复且误粘 git diff 的 S1-HASH-AFTER-BUMP 首段；[作废-2] 因 node -e 传参失败的那次 exit 1 尝试，并有紧邻更正补记；[作废-3] 旧清单 §8 的 5 项与 S13 原文 6 项不一致，改用脚本数出的条目数），并重新采集 V2-1…V2-15。最终 git status：M README.md、M 清单、M 证据、M events/tasks、?? r3-v052b/，共 6 条，允许集合外 0 条，无 .npmignore，r3-v052 0 改动。",
+      "review": {
+        "approved": true,
+        "reviewer": "V07-PKG-002-reviewer-lane3r",
+        "feedback": "APPROVE（窄幅复审，无阻断）。新包身份五项自算全 MATCH：174805 B / sha256 D01237BF972A932E1E153FF14F273E5D4A8488E714734295AB226AD053254934 / sha1 65DB81311F64667E6A62B3BEE37E6EEBD9F74D3A / shasum ZduBMR9kZn5qYrO+435u69n3TTo= / integrity sha512-zCr530ClyM5BR4Q6HJ7pC1ttHrnNR5FmgM2BIyqO7cb6cz/idI+ByNSTCtCQAVzkzX91nbwyutrrn5zrwiq7fw==；GNU tar 与自实现解析均 25 条、全在 package/ 下、0 重复/0 绝对路径/0 反斜杠/0 ..、25/25 普通文件、头校验和全有效。%TEMP% 独立解包 25/25 与源树逐文件 sha256 一致，含 src/command-outcome.js A9CDC6…、src/evidence-index.js F6B6DC…、lib/client.js 93764DFF…5622C(196651)、README.md C2DA4D5A…91AE2(9777)。差集：自解 r3-v052 与 r3-v052b 比清单+sha256 = 新增0/删除0/修改1/未变24，唯一不同确实是 README（81EE111F…→C2DA4D5A…）；对 r2 复算 2/0/7/16（README 由未变转修改），r2 仍 150043/7BA63D57…/23 条且不含两个新模块；r3-v052 仍 174724/D7016C06… 未被覆盖。README 事实：包内 0.5.1 出现 0 处；src/*.js 实际 17 且 README 声明 17；「版本以 package.json 为准并与 src/index.js 一致」在包内成立（均 0.5.2，const version 确在 apply() 内）；包内 README 与源树逐字节一致。清单订正已落实：§7.2 实读 profile package.json L5 与 pnpm-lock L12/L13/L35 均指向 plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz，L36 integrity sha512-Q6dKF7fY…F1FEeUw== 与 68195B/7483E976…857C 旧包实算 sha512 完全相同，r2-readme-repack 在 lock/package/desktop-storage/cordis.patch 各 0 命中；§7.3 六项齐全且现状数字与实读一致（落地 14 文件、2447、3960、55534、99109、68195），回退按层还原并写明只看字节、只还原 node_modules 不算回退；§7.1 明写 r2 与 r3-v052 均不可沿用；§7.4/§7.5 写了落地 25/25 复核与「重启中断全部会话」、重启后再复核。证据诚信：用 git show 480bdbb 取旧证据 28144 B，与当前 64794 B 逐字节比对——旧字节完全未变（append-only），追加 36650 B 含 V2-0 作废公告[作废-1/2/3] 与 V2-1…V2-15；V2-2-PACK 是真跑新 pack（shasum/integrity/174.8kB/25 files/README 9.8kB 与实算一致），V2-9 duration 56271ms 与我复跑 56453ms 为两次不同实测，[作废-1] 亦明说未重跑，未发现把未重跑说成重跑。测试：独立复跑 146 pass/0 fail/exit 0，test 目录相对 480bdbb 零改动。边界：lib/client.js mtime 仍 00:15:40.639（本次未跑 build）；宿主落地目录 14 文件、mtime 2026-11-20 09:16:37，profile 四文件 mtime 均早于窗口（09:16:37/09:16:37/17:41:17/23:53:30）；DSH Desktop 监听最晚 11-20 16:44:21，窗口内无新增；git status 作者侧仅 M README+清单+证据+events/tasks 与 ?? r3-v052b，集合外 0 条，无 .npmignore。\n\n非阻断建议：a) V2-0 [作废-3] 交叉引用写「已在本节 V2-9 用新采集原文替代」，实际 git status 重采在 V2-10（差一号）；b) [作废-2] 正文被 PowerShell 引号截断成半句，虽有紧邻「更正补记」，建议该行加「文本截断，见补记」；c) V2-13 记清单 23039B/360 行而终态为 23715B/376 行（之后 §8.4 又补写），建议标注为中间快照或补终态；d) README 改动尚未提交，合并时应随 HEAD 一起提交；e) _unpacked-0.5.2b 在 artifacts 下留下 25 个未跟踪文件，可清理或 gitignore；f) §7.2 可点名 lock 的第四处引用 L82；g) §8.1 第 39 行计数建议注明与本任务版本订正同批处理。\n\n未核实（未据此推断）：真实宿主安装与点火、结局归因订阅可达性 unknown、换用新 file: 路径后 pnpm 的实际解析、GUI 视觉、480bdbb 提交者身份（仅知提交时间 00:29:19 早于本任务创建 00:29:23）。详见 projects/workbench-v07/reports/v07-pkg-002-review.md 与 artifacts/v07-pkg-002-review-probe.mjs、artifacts/v07-pkg-002-review-utf8.txt。",
+        "at": "2026-11-21T00:41:21+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "V07-PKG-002-reviewer-lane3r",
+          "feedback": "APPROVE（窄幅复审，无阻断）。新包身份五项自算全 MATCH：174805 B / sha256 D01237BF972A932E1E153FF14F273E5D4A8488E714734295AB226AD053254934 / sha1 65DB81311F64667E6A62B3BEE37E6EEBD9F74D3A / shasum ZduBMR9kZn5qYrO+435u69n3TTo= / integrity sha512-zCr530ClyM5BR4Q6HJ7pC1ttHrnNR5FmgM2BIyqO7cb6cz/idI+ByNSTCtCQAVzkzX91nbwyutrrn5zrwiq7fw==；GNU tar 与自实现解析均 25 条、全在 package/ 下、0 重复/0 绝对路径/0 反斜杠/0 ..、25/25 普通文件、头校验和全有效。%TEMP% 独立解包 25/25 与源树逐文件 sha256 一致，含 src/command-outcome.js A9CDC6…、src/evidence-index.js F6B6DC…、lib/client.js 93764DFF…5622C(196651)、README.md C2DA4D5A…91AE2(9777)。差集：自解 r3-v052 与 r3-v052b 比清单+sha256 = 新增0/删除0/修改1/未变24，唯一不同确实是 README（81EE111F…→C2DA4D5A…）；对 r2 复算 2/0/7/16（README 由未变转修改），r2 仍 150043/7BA63D57…/23 条且不含两个新模块；r3-v052 仍 174724/D7016C06… 未被覆盖。README 事实：包内 0.5.1 出现 0 处；src/*.js 实际 17 且 README 声明 17；「版本以 package.json 为准并与 src/index.js 一致」在包内成立（均 0.5.2，const version 确在 apply() 内）；包内 README 与源树逐字节一致。清单订正已落实：§7.2 实读 profile package.json L5 与 pnpm-lock L12/L13/L35 均指向 plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz，L36 integrity sha512-Q6dKF7fY…F1FEeUw== 与 68195B/7483E976…857C 旧包实算 sha512 完全相同，r2-readme-repack 在 lock/package/desktop-storage/cordis.patch 各 0 命中；§7.3 六项齐全且现状数字与实读一致（落地 14 文件、2447、3960、55534、99109、68195），回退按层还原并写明只看字节、只还原 node_modules 不算回退；§7.1 明写 r2 与 r3-v052 均不可沿用；§7.4/§7.5 写了落地 25/25 复核与「重启中断全部会话」、重启后再复核。证据诚信：用 git show 480bdbb 取旧证据 28144 B，与当前 64794 B 逐字节比对——旧字节完全未变（append-only），追加 36650 B 含 V2-0 作废公告[作废-1/2/3] 与 V2-1…V2-15；V2-2-PACK 是真跑新 pack（shasum/integrity/174.8kB/25 files/README 9.8kB 与实算一致），V2-9 duration 56271ms 与我复跑 56453ms 为两次不同实测，[作废-1] 亦明说未重跑，未发现把未重跑说成重跑。测试：独立复跑 146 pass/0 fail/exit 0，test 目录相对 480bdbb 零改动。边界：lib/client.js mtime 仍 00:15:40.639（本次未跑 build）；宿主落地目录 14 文件、mtime 2026-11-20 09:16:37，profile 四文件 mtime 均早于窗口（09:16:37/09:16:37/17:41:17/23:53:30）；DSH Desktop 监听最晚 11-20 16:44:21，窗口内无新增；git status 作者侧仅 M README+清单+证据+events/tasks 与 ?? r3-v052b，集合外 0 条，无 .npmignore。\n\n非阻断建议：a) V2-0 [作废-3] 交叉引用写「已在本节 V2-9 用新采集原文替代」，实际 git status 重采在 V2-10（差一号）；b) [作废-2] 正文被 PowerShell 引号截断成半句，虽有紧邻「更正补记」，建议该行加「文本截断，见补记」；c) V2-13 记清单 23039B/360 行而终态为 23715B/376 行（之后 §8.4 又补写），建议标注为中间快照或补终态；d) README 改动尚未提交，合并时应随 HEAD 一起提交；e) _unpacked-0.5.2b 在 artifacts 下留下 25 个未跟踪文件，可清理或 gitignore；f) §7.2 可点名 lock 的第四处引用 L82；g) §8.1 第 39 行计数建议注明与本任务版本订正同批处理。\n\n未核实（未据此推断）：真实宿主安装与点火、结局归因订阅可达性 unknown、换用新 file: 路径后 pnpm 的实际解析、GUI 视觉、480bdbb 提交者身份（仅知提交时间 00:29:19 早于本任务创建 00:29:23）。详见 projects/workbench-v07/reports/v07-pkg-002-review.md 与 artifacts/v07-pkg-002-review-probe.mjs、artifacts/v07-pkg-002-review-utf8.txt。",
+          "at": "2026-11-21T00:41:21+08:00"
+        }
+      ],
+      "created_at": "2026-11-21T00:29:23+08:00",
+      "updated_at": "2026-11-21T00:41:21+08:00"
     }
   ]
 }

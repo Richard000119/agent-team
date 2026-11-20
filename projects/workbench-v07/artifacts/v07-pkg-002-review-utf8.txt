@@ -1,0 +1,589 @@
+V07-PKG-002 窄幅独立复审原始证据（UTF-8，无 BOM）
+任务：V07-PKG-002「订正安装前条件清单与证据瑕疵」
+复审员标签：V07-PKG-002-reviewer-lane3r
+复审时点：2026-11-21 00:35–00:45 +08:00
+性质：只读审计。未改 src/lib/test/package.json/README/账本/作者产物；未在仓库运行 build 或 pack；未安装/部署/重启/起 server；解包只写 %TEMP%；git 仅只读命令；未创建子代理。
+说明：本文件按执行顺序记录，每条含 cwd、命令原文、输出、[exit code]。
+======================================================================
+
+--- D0 环境与基线 ---
+命令原文: node --version
+v24.17.0
+[exit code: 0]
+
+命令原文: git log --oneline -2
+480bdbb build(pkg): 0.5.2 候选包与安装前条件（V07-PKG-001，复审 APPROVE，174724B/25 文件）
+5e98ba8 feat(client): 处理记录展示命令结局与 Agent 模型路线（V07-CMD-002，复审 APPROVE，146 测试）
+[exit code: 0]
+
+命令原文: git status --short
+ M plugin/dsh-agent-team/README.md
+ M projects/workbench-v07/artifacts/V07-PKG-001-release-checklist.md
+ M projects/workbench-v07/artifacts/V07-PKG-001-utf8.txt
+ M projects/workbench-v07/events.jsonl
+ M projects/workbench-v07/tasks.json
+?? projects/workbench-v07/artifacts/release/r3-v052b/
+?? projects/workbench-v07/artifacts/v07-pkg-002-review-probe.mjs
+[exit code: 0]
+
+
+--- D1 新候选包 r3-v052b 身份（五项自算） ---
+命令原文: Get-Item 'projects\workbench-v07\artifacts\release\r3-v052b\dsh-agent-team-0.5.2.tgz' | ForEach-Object { 'size=' + $_.Length; 'mtime=' + $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss.fff') }
+size=174805
+mtime=2026-11-21 00:31:05.348
+[exit code: 0]
+
+命令原文: Get-FileHash 'projects\workbench-v07\artifacts\release\r3-v052b\dsh-agent-team-0.5.2.tgz' -Algorithm SHA256 | ForEach-Object { 'sha256=' + $_.Hash }
+sha256=D01237BF972A932E1E153FF14F273E5D4A8488E714734295AB226AD053254934
+[exit code: 0]
+
+命令原文: Get-FileHash 'projects\workbench-v07\artifacts\release\r3-v052b\dsh-agent-team-0.5.2.tgz' -Algorithm SHA1 | ForEach-Object { 'sha1=' + $_.Hash }
+sha1=65DB81311F64667E6A62B3BEE37E6EEBD9F74D3A
+[exit code: 0]
+
+命令原文: node -e "const c=require('crypto'),f=require('fs');const b=f.readFileSync(process.argv[1]);console.log('sha1-b64(shasum) = '+c.createHash('sha1').update(b).digest('base64'));console.log('sha512-b64(integrity) = sha512-'+c.createHash('sha512').update(b).digest('base64'))" 'projects\workbench-v07\artifacts\release\r3-v052b\dsh-agent-team-0.5.2.tgz'
+sha1-b64(shasum) = ZduBMR9kZn5qYrO+435u69n3TTo=
+sha512-b64(integrity) = sha512-zCr530ClyM5BR4Q6HJ7pC1ttHrnNR5FmgM2BIyqO7cb6cz/idI+ByNSTCtCQAVzkzX91nbwyutrrn5zrwiq7fw==
+[exit code: 0]
+
+
+--- D2 条目清单（GNU tar 独立交叉） ---
+命令原文: tar -tzf 'projects\workbench-v07\artifacts\release\r3-v052b\dsh-agent-team-0.5.2.tgz'
+package/LICENSE
+package/src/attention.js
+package/lib/client.js
+package/src/client.js
+package/src/command-outcome.js
+package/src/core.js
+package/src/evidence-index.js
+package/src/index.js
+package/src/management.js
+package/src/manager-store.js
+package/src/model-dispatch-adapter.js
+package/src/model-dispatch-api.js
+package/src/model-dispatch-store.js
+package/src/observe.js
+package/src/overview.js
+package/src/p0-adapter.js
+package/src/p0-api.js
+package/src/p0-contract.js
+package/src/p0-store.js
+package/package.json
+package/README.md
+package/src/bridge.py
+package/src/p0-read.py
+package/src/p0-store.py
+package/cordis.patch.yml
+[exit code: 0]
+
+命令原文: @(tar -tzf 'projects\workbench-v07\artifacts\release\r3-v052b\dsh-agent-team-0.5.2.tgz').Count | ForEach-Object { 'GNU tar 条目数 = ' + $_ }
+GNU tar 条目数 = 25
+[exit code: 0]
+
+
+--- D3 探针全文（自实现 tar 解析 + %TEMP% 解包 + 25/25 + 三个差集 + README 事实 + 清单 §7 + 宿主只读） ---
+命令原文: node projects\workbench-v07\artifacts\v07-pkg-002-review-probe.mjs
+V07-PKG-002 窄幅独立复审探针（只读）
+reviewer : V07-PKG-002-reviewer-lane3r
+node     : v24.17.0
+cwd      : D:\技术研发部\agent-team
+tmp root : C:\Users\ADMINI~1\AppData\Local\Temp\v07-pkg-002-review-lane3r
+time     : 2026-11-20T16:37:18.996Z
+
+=== S1 新包身份（自算 vs 作者清单） ===
+  path      : projects/workbench-v07/artifacts/release/r3-v052b/dsh-agent-team-0.5.2.tgz
+  size      : 174805  (作者 174805)
+  sha256    : D01237BF972A932E1E153FF14F273E5D4A8488E714734295AB226AD053254934
+  sha1      : 65DB81311F64667E6A62B3BEE37E6EEBD9F74D3A
+  shasum    : ZduBMR9kZn5qYrO+435u69n3TTo=
+  integrity : sha512-zCr530ClyM5BR4Q6HJ7pC1ttHrnNR5FmgM2BIyqO7cb6cz/idI+ByNSTCtCQAVzkzX91nbwyutrrn5zrwiq7fw==
+  mtime     : 2026-11-20T16:31:05.349Z
+  PASS  size = 174805  [174805]
+  PASS  sha256 一致
+  PASS  sha1 一致
+  PASS  shasum 一致
+  PASS  integrity 一致
+
+=== S2 条目结构 ===
+  条目数 = 25
+  PASS  条目数 = 25  [25]
+  PASS  全部 package/ 开头
+  PASS  无重复
+  PASS  无绝对路径/盘符
+  PASS  无反斜杠
+  PASS  无 '..'/'.' 段
+  PASS  全为普通文件
+  PASS  tar 头校验和全有效
+  GNU tar 条目数 = 25
+
+=== S3 %TEMP% 解包 + 逐文件 sha256 vs 源树 ===
+  解出文件数 = 25
+  OK    cordis.patch.yml                       279  4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52
+  OK    lib/client.js                       196651  93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C
+  OK    LICENSE                               1062  D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA
+  OK    package.json                           957  99AAE380AADA8D8F2FE7FFC791A984D26E0F0593CFB7261C99F2EAD03F987F71
+  OK    README.md                             9777  C2DA4D5A67FBDA12A375F96728570BF5B2420F2B01AFDAA695B017CC10E91AE2
+  OK    src/attention.js                      2187  004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006
+  OK    src/bridge.py                         8937  D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F
+  OK    src/client.js                       196545  0BBB662BF059643A044C0CB7CEE0D54A4799EC82755514B7E377BDA718D73D29
+  OK    src/command-outcome.js               26139  A9CDC6714441CD81A2F7220FD5E54C501F3580BE93AC5A8663B36EDB9BCFFA7B
+  OK    src/core.js                           4418  62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842
+  OK    src/evidence-index.js                15480  F6B6DC61E4318E1F89EB68D702729E3954EC6B8788A17430FEA14B42269E8E3A
+  OK    src/index.js                         19838  B90D92B26CAB192A2D933AAD444664EC50B64DCBC6F00532469C91A174DA140C
+  OK    src/management.js                     9586  3B1A8B09E450BEA0F703DAC602F3A1F63D81CBB84CB0DFC60BF0FA6FB8E3B8EB
+  OK    src/manager-store.js                  3272  0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130
+  OK    src/model-dispatch-adapter.js        13724  DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23
+  OK    src/model-dispatch-api.js             6033  097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5
+  OK    src/model-dispatch-store.js           4799  E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3
+  OK    src/observe.js                        5993  C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054
+  OK    src/overview.js                       6825  373896B14871EC85CABF05823F4A79B5A2D51D608B74D53737796DE181737863
+  OK    src/p0-adapter.js                     1437  50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E
+  OK    src/p0-api.js                        11199  467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18
+  OK    src/p0-contract.js                   11256  5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0
+  OK    src/p0-read.py                        8023  46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942
+  OK    src/p0-store.js                       2916  15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA
+  OK    src/p0-store.py                      48497  0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C
+  合计: 25 个；一致 25；不一致/缺失 0 -> 25/25
+  PASS  25/25 逐文件 sha256 一致  [25/25]
+  PASS  包内 src/command-outcome.js = 期望 sha256  [A9CDC6714441CD81…]
+  PASS  包内 src/evidence-index.js = 期望 sha256  [F6B6DC61E4318E1F…]
+  PASS  包内 lib/client.js = 期望 sha256  [93764DFFC0B86759…]
+  PASS  包内 README.md = 期望 sha256  [C2DA4D5A67FBDA12…]
+
+=== S4 r3-v052 vs r3-v052b 差集（自己解两包比清单+sha256） ===
+  r3-v052  size=174724  sha256=D7016C067F7EF0BE0F54510E4DBECE52CB2F3D24417134F8D4A5923939A371F8  mtime=2026-11-20T16:16:21.106Z
+  PASS  r3-v052 仍是 174724 B / D7016C06…71F8（未被覆盖）
+  条目: r3-v052=25  r3-v052b=25
+  [新增] 0: -
+  [删除] 0: -
+  [修改] 1:
+    ~ README.md  old=81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F  new=C2DA4D5A67FBDA12A375F96728570BF5B2420F2B01AFDAA695B017CC10E91AE2
+  [未变] 24
+  PASS  差集 = 新增0 / 删除0 / 修改1 / 未变24  [0/0/1/24]
+  PASS  唯一不同文件 = README.md
+
+=== S5 r2 vs r3-v052b 差集（复核清单 §5 的 2/0/7/16） ===
+  r2 size=150043  sha256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4
+  PASS  r2 仍 150043 B / 7BA63D57…7BC4
+  [新增] 2: src/command-outcome.js, src/evidence-index.js
+  [删除] 0
+  [修改] 7: lib/client.js, src/client.js, src/index.js, src/management.js, src/overview.js, package.json, README.md
+  [未变] 16
+  PASS  r2 差集 = 2/0/7/16  [2/0/7/16]
+  PASS  r2 无 command-outcome.js / evidence-index.js
+
+=== S6 包内 README 事实性 ===
+  包内 README 0.5.1 出现 0 处；0.5.2 出现 3 处
+  包内 src/*.js 实际 = 17 个；源树 = 17 个；README 声明 = 17 个
+  package.json version = 0.5.2；src/index.js version = 0.5.2；version 常量位于 apply() 内 = true
+  包内 README sha256 = C2DA4D5A67FBDA12A375F96728570BF5B2420F2B01AFDAA695B017CC10E91AE2
+  包内 README 与源树逐字节一致 = true
+  PASS  包内 README 中 0.5.1 = 0 处  [0]
+  PASS  README 声明 src/*.js 数 = 包内实际数 = 17  [decl=17 actual=17 disk=17]
+  PASS  版本说法成立：package.json 与 src/index.js 均 0.5.2 且常量在 apply() 内
+  PASS  包内 README 与源树逐字节一致（C2DA4D5A…91AE2）
+
+=== S7 lib/client.js 与构建可重建（不运行仓库 build） ===
+  disk lib/client.js    sha256=93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C bytes=196651 mtime=2026-11-20T16:15:40.640Z
+  package lib/client.js sha256=93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C bytes=196651
+  recomputed expected   sha256=93764DFFC0B86759CE13089ED8AF8EE3E873FD6464E55C4ED76314BC7035622C bytes=196651
+  PASS  lib/client.js 仍 93764DFF…5622C
+  PASS  内存重算 == 工作树 lib/client.js
+  PASS  内存重算 == 包内 lib/client.js
+
+=== S8 排除项（新包） ===
+  test/            命中 0
+  node_modules/    命中 0
+  projects/        命中 0
+  reports/         命中 0
+  artifacts/       命中 0
+  *.mjs            命中 0
+  __pycache__/     命中 0
+  *.pyc            命中 0
+  *.tgz            命中 0
+  合计违规 = 0
+  PASS  排除项违规合计 = 0  [0]
+
+=== S9 node --check（%TEMP% 副本） ===
+  pass=18 fail=0 total=18
+  PASS  18 个 .js 全部通过  [total=18]
+
+=== S10 证据诚信：历史是否 append-only ===
+  PASS  git show 旧证据成功
+  HEAD(480bdbb) 证据 = 28144 B；当前 = 64794 B；净增 = 36650 B
+  当前内容以 HEAD 旧字节为前缀（append-only，历史未被改写）= true
+  PASS  证据历史 append-only（旧 28144 B 逐字节未改）
+  PASS  追加段含标记 V2-0 作废公告
+  PASS  追加段含标记 [作废-1]
+  PASS  追加段含标记 [作废-2]
+  PASS  追加段含标记 [作废-3]
+  PASS  追加段含标记 V2-1
+  PASS  追加段含标记 V2-2-PACK
+  PASS  追加段含标记 V2-5
+  PASS  追加段含标记 V2-7
+  PASS  追加段含标记 V2-9
+  PASS  追加段含标记 V2-10
+  PASS  追加段含标记 V2-11
+  PASS  追加段含标记 V2-12
+  PASS  追加段含标记 V2-15
+  追加段字节 = 36650；是否含『一行未改』声明 = true
+
+=== S11 清单 §7 订正是否真落实 ===
+  PASS  §7.1 判据 = 逐文件 sha256 25/25
+  PASS  §7.1 禁 version / 宿主 application 状态
+  PASS  §7.1 写明 r2 与 r3-v052 都不能沿用
+  PASS  §7.2 指明危险路径 = plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz
+  PASS  §7.2 给出 lockfile integrity 串
+  PASS  §7.2 写 r2 路径 0 命中
+  PASS  §7.2 明确 r2 不在任何 lockfile
+  PASS  §7.3 备份项含 node_modules/dsh-agent-team
+  PASS  §7.3 备份项含 profiles/web/package.json
+  PASS  §7.3 备份项含 pnpm-lock.yaml
+  PASS  §7.3 备份项含 cordis.patch.yml
+  PASS  §7.3 备份项含 desktop-storage.json
+  PASS  §7.3 备份项含 dsh-agent-team-0.5.1.tgz
+  PASS  §7.3 六项（表格 6 行）
+  PASS  §7.3 写明只还原 node_modules 不算回退
+  PASS  §7.4 落地 25/25 复核
+  PASS  §7.4 复核同样禁 version/application
+  PASS  §7.5 写重启中断全部会话
+  PASS  §7.5 写重启后必须再做 25/25
+  PASS  §7.6 保留订阅可达性 unknown
+
+=== S12 §7.2/§7.3 的宿主事实源（只读） ===
+  profile package.json 第5行: "dsh-agent-team": "file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+  pnpm-lock L12: specifier: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz
+  pnpm-lock L13: version: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz
+  pnpm-lock L35: dsh-agent-team@file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz:
+  pnpm-lock L36: resolution: {integrity: sha512-Q6dKF7fYPYw79a1Lwt3XhzIdzRDA9ynrqfzUXoe4Mg0IrpJIzZhkYSgavoRmSXv1yMNQbC6W4IsCZSYX1FEeUw==, tarball: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz}
+  PASS  package.json 第5行指向 plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz
+  PASS  lock L12/L13 specifier+version = 旧 tgz 路径
+  PASS  lock L36 integrity = Q6dKF7…
+  旧 tgz  sha256=7483E976073489E7C03F7C99909B98068DFF4069A707DA48E0C3E8A5CD46857C  sha512=sha512-Q6dKF7fYPYw79a1Lwt3XhzIdzRDA9ynrqfzUXoe4Mg0IrpJIzZhkYSgavoRmSXv1yMNQbC6W4IsCZSYX1FEeUw==  size=68195
+  PASS  lock integrity 恰等于 68195 B 旧包的 sha512
+  r2-readme-repack 命中: lock=0 package=0 storage=0 cordis=0
+  PASS  r2-readme-repack 在 4 处均 0 命中
+  desktop-storage 键 dsh-desktop-workbenches.known-providers.v1: 存在
+  desktop-storage 键 dsh-desktop-workbenches.native-location.v1: 存在
+  desktop-storage 键 dsh-desktop-workbenches.introduced-local.v1: 存在
+  desktop-storage 键 dsh.plugin-manager.install-registry: 存在
+  desktop-storage 键 dsh-agent-team.manager.v1: 存在
+  PASS  desktop-storage 五个键均存在
+  node_modules/dsh-agent-team 文件数 = 14
+  profiles/web/package.json = 2447
+  profiles/web/pnpm-lock.yaml = 3960
+  profiles/web/cordis.patch.yml = 55534
+  profiles/web/desktop-storage.json = 99109
+  旧 tgz = 68195
+  PASS  §7.3 六项现状数字与实读一致
+
+=== S13 边界（git status / 候选包未被覆盖 / 包与 lib mtime） ===
+  git status:
+     M plugin/dsh-agent-team/README.md
+     M projects/workbench-v07/artifacts/V07-PKG-001-release-checklist.md
+     M projects/workbench-v07/artifacts/V07-PKG-001-utf8.txt
+     M projects/workbench-v07/events.jsonl
+     M projects/workbench-v07/tasks.json
+    ?? projects/workbench-v07/artifacts/release/r3-v052b/
+    ?? projects/workbench-v07/artifacts/v07-pkg-002-review-probe.mjs
+  允许集合外条目（排除本次复审产物）= 0
+  PASS  git status 仅允许集合（含本次复审产物）
+  lib/client.js mtime = 2026-11-20T16:15:40.640Z
+  新包 mtime = 2026-11-20T16:31:05.349Z
+  PASS  lib/client.js mtime 仍为 PKG-001 的 00:15:40（本次未跑 build）
+
+=== 汇总 ===
+  检查项失败数 = 0
+  VERDICT: ALL-PASS
+
+======================================================================
+--- D4 README 改动与范围（只读 git） ---
+命令原文: git --no-pager diff --stat 480bdbb
+ plugin/dsh-agent-team/README.md                    |   8 +-
+ .../artifacts/V07-PKG-001-release-checklist.md     | 362 +++++++++-----
+ .../workbench-v07/artifacts/V07-PKG-001-utf8.txt   | 534 +++++++++++++++++++++
+ projects/workbench-v07/events.jsonl                |   3 +
+ projects/workbench-v07/tasks.json                  |  28 +-
+ 5 files changed, 813 insertions(+), 122 deletions(-)
+[exit code: 0]
+
+命令原文: git --no-pager diff --numstat 480bdbb -- plugin/dsh-agent-team
+4	4	plugin/dsh-agent-team/README.md
+[exit code: 0]
+
+命令原文: git --no-pager diff 480bdbb -- plugin/dsh-agent-team/README.md
+diff --git a/plugin/dsh-agent-team/README.md b/plugin/dsh-agent-team/README.md
+index 6dae663..c46b1bf 100644
+--- a/plugin/dsh-agent-team/README.md
++++ b/plugin/dsh-agent-team/README.md
+@@ -18,9 +18,9 @@ DSH 原生工作台插件。每个已注册工作区代表一个项目，可直
+ 
+ ---
+ 
+-## 发布说明（候选包 v0.5.1）
++## 发布说明（候选包 v0.5.2）
+ 
+-> 本节由 INTEGRATE-001 集成发布清单与候选构建核验写入。下一版本号待定（未获授权，不改版本号）。
++> 本节由 INTEGRATE-001 集成发布清单与候选构建核验写入；版本号随后由 V07-PKG-001 授权提升为 `0.5.2`（仅改版本字面量，未改逻辑）。
+ 
+ ### 发布状态声明（先读这一段）
+ 
+@@ -31,12 +31,12 @@ DSH 原生工作台插件。每个已注册工作区代表一个项目，可直
+ 
+ ### 包内容（发布白名单）
+ 
+-包名 `dsh-agent-team`，版本 `0.5.1`（与 `src/index.js` 中的 `version='0.5.1'` 一致）。包内仅含运行必需文件：
++包名 `dsh-agent-team`，版本以 `package.json` 的 `version` 字段为准（本候选为 `0.5.2`），并与 `src/index.js` 中 `apply()` 里的 `version` 常量保持一致。包内仅含运行必需文件：
+ 
+ | 路径 | 作用 |
+ |---|---|
+ | `package.json` | 插件清单与入口声明 |
+-| `src/*.js`（15 个） | 插件服务端与前端源模块 |
++| `src/*.js`（17 个） | 插件服务端与前端源模块 |
+ | `src/bridge.py` | Python bridge 入口，由 `src/index.js` 以 `new URL('./bridge.py', import.meta.url)` 定位 |
+ | `src/p0-read.py` | P0 只读采集脚本，由 `src/p0-adapter.js` 以 `new URL('./p0-read.py', import.meta.url)` 定位；也被 `src/p0-store.py` 以 `Path(__file__).with_name('p0-read.py')` 同目录加载 |
+ | `src/p0-store.py` | P0 草稿事务库脚本，由 `src/p0-store.js` 以 `new URL('./p0-store.py', import.meta.url)` 定位 |
+[exit code: 0]
+
+命令原文: git --no-pager diff --stat 480bdbb -- plugin/dsh-agent-team/test
+
+[exit code: 0]
+
+（上条为空 = 测试零改动）
+
+--- D5 证据诚信：历史 append-only 的字节级核对 ---
+命令原文: git show 480bdbb:projects/workbench-v07/artifacts/V07-PKG-001-utf8.txt  (取旧字节) + 逐字节比较前缀
+HEAD(480bdbb) 证据字节 = 28144
+当前证据字节 = 64794  净增 = 36650
+当前文件以旧字节为前缀（历史未被改写）= True
+追加段起始 8 行:
+  | 
+  | ################################################################
+  | # V07-PKG-002 追加章节：0.5.2b 重新打包（README 订正后）
+  | # 起始时间: 2026-11-21 00:31:00 +08:00
+  | # 本节之前的 V07-PKG-001 段落一律保留为历史原文，不手改；其中下列段落作废（见 V2-0）。
+  | ################################################################
+  | 
+  | --- V2-0 作废公告（历史段落，逐条指明，不改写原文）---
+[exit code: 0]
+
+--- D6 宿主 profile 只读核对（§7.2/§7.3 事实源；全程未写） ---
+命令原文: Select-String -Path 'C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\package.json' -Pattern 'dsh-agent-team' | ForEach-Object { 'L' + $_.LineNumber + ': ' + $_.Line.Trim() }
+L5: "dsh-agent-team": "file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+L26: "dsh-agent-team",
+[exit code: 0]
+
+命令原文: Select-String -Path 'C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\pnpm-lock.yaml' -Pattern 'dsh-agent-team@file|specifier: file:.*dsh-agent-team|version: file:.*dsh-agent-team' | ForEach-Object { 'L' + $_.LineNumber + ': ' + $_.Line.Trim() }
+L12: specifier: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz
+L13: version: file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz
+L35: dsh-agent-team@file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz:
+L82: dsh-agent-team@file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz:
+[exit code: 0]
+
+命令原文: foreach ($n in @('pnpm-lock.yaml','package.json','desktop-storage.json','cordis.patch.yml')) { $c=(Select-String -Path (Join-Path 'C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web' $n) -Pattern 'r2-readme-repack' -AllMatches | Measure-Object).Count; $n + ' r2-readme-repack=' + $c }
+pnpm-lock.yaml r2-readme-repack=0
+package.json r2-readme-repack=0
+desktop-storage.json r2-readme-repack=0
+cordis.patch.yml r2-readme-repack=0
+[exit code: 0]
+
+命令原文: foreach ($k in @('dsh-desktop-workbenches.known-providers.v1','dsh-desktop-workbenches.native-location.v1','dsh-desktop-workbenches.introduced-local.v1','dsh.plugin-manager.install-registry','dsh-agent-team.manager.v1')) { $c=(Select-String -Path 'C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\desktop-storage.json' -Pattern ([regex]::Escape($k)) -AllMatches | Measure-Object).Count; $k + ' -> ' + $c }
+dsh-desktop-workbenches.known-providers.v1 -> 1
+dsh-desktop-workbenches.native-location.v1 -> 1
+dsh-desktop-workbenches.introduced-local.v1 -> 1
+dsh.plugin-manager.install-registry -> 1
+dsh-agent-team.manager.v1 -> 1
+[exit code: 0]
+
+命令原文: Get-Item 'C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\package.json','C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\pnpm-lock.yaml','C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\cordis.patch.yml','C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\desktop-storage.json','C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\node_modules\dsh-agent-team' | ForEach-Object { $_.Length.ToString().PadLeft(7) + '  ' + $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss.fff') + '  ' + $_.FullName }
+   2447  2026-11-20 09:16:37.216  C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\package.json
+   3960  2026-11-20 09:16:37.113  C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\pnpm-lock.yaml
+  55534  2026-11-20 17:41:17.735  C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\cordis.patch.yml
+  99109  2026-11-20 23:53:30.093  C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\desktop-storage.json
+      1  2026-11-20 09:16:37.137  C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\node_modules\dsh-agent-team
+[exit code: 0]
+
+命令原文: (Get-ChildItem 'C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\node_modules\dsh-agent-team' -Recurse -File | Measure-Object).Count | ForEach-Object { '已装文件数 = ' + $_ }
+已装文件数 = 14
+[exit code: 0]
+
+
+--- D7 边界：候选包未被覆盖 / 监听无新增 ---
+命令原文: Get-Item 'projects\workbench-v07\artifacts\release\r3-v052\dsh-agent-team-0.5.2.tgz','projects\workbench-v07\artifacts\release\r3-v052b\dsh-agent-team-0.5.2.tgz','plugin\dsh-agent-team\dsh-agent-team-0.5.1.tgz','plugin\dsh-agent-team\lib\client.js' | ForEach-Object { $_.Length.ToString().PadLeft(7) + '  ' + $_.LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss.fff') + '  ' + $_.Name }
+ 174724  2026-11-21 00:16:21.106  dsh-agent-team-0.5.2.tgz
+ 174805  2026-11-21 00:31:05.348  dsh-agent-team-0.5.2.tgz
+  68195  2026-11-20 09:16:33.781  dsh-agent-team-0.5.1.tgz
+ 196651  2026-11-21 00:15:40.639  client.js
+[exit code: 0]
+
+命令原文: Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue | ForEach-Object { $p=Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue; if ($p -and $p.ProcessName -eq 'DSH Desktop') { $_.LocalAddress + ':' + $_.LocalPort + '  pid=' + $_.OwningProcess + '  start=' + $p.StartTime.ToString('yyyy-MM-dd HH:mm:ss') } }
+:::3999  pid=591124  start=2026-11-20 16:44:11
+127.0.0.1:43129  pid=345128  start=2026-11-20 09:22:17
+0.0.0.0:43127  pid=351316  start=2026-11-20 09:22:13
+127.0.0.1:9230  pid=345128  start=2026-11-20 09:22:17
+0.0.0.0:8080  pid=593852  start=2026-11-20 16:44:21
+[exit code: 0]
+
+（所有 DSH Desktop 监听启动时间均早于 00:29–00:35 执行窗口 → 无重启/无新起 server）
+
+--- D8 全量测试（独立复跑） ---
+命令原文: $env:TEAM_TEST_PYTHON=<随包 python>; Set-Location plugin\dsh-agent-team; node --test test\*.test.js
+✔ delivered client registers a workbench and renders its initial empty state (15.2611ms)
+✔ 1 the records page shows a distinct runtime verdict badge and evidence beside the unverified ledger row (38.4476ms)
+✔ 2 a failed outcome read degrades to the ledger view and never invents success (6.5454ms)
+✔ 3 every documented verdict keeps its own label and colour, and none defaults to 成功 (5.828ms)
+✔ 4 an available subscription shows the real reason code without the unavailable banner (4.5075ms)
+✔ 5 rows join by requestId when the response row carries no commandId, and a missing record stays unobserved (3.3625ms)
+✔ 6 the Agent team shows each member's own route and never substitutes the parent model (5.4977ms)
+✔ 7 the per-item command block on the decisions page shows the same verdict badges (8.6041ms)
+✔ 8 one unreadable workspace degrades only its own rows and never invents success (6.4033ms)
+✔ 9 the delivered bundle is exactly generated from the workspace source (1.4982ms)
+✔ seven TurnEndReason kinds map to an explicit verdict and never silently succeed (2.3832ms)
+✔ spliced -> claimed -> turn/end closes the chain to succeeded with evidence (1.263ms)
+✔ claimed is matched by message id when the claim payload carries no rpcId (0.2326ms)
+✔ a message with neither rpcId nor a known message id is never attributed (0.1755ms)
+✔ a command registered after delivery never correlates: live-only edges are unforgeable (0.2535ms)
+✔ accepted-but-unclaimed stays unknown and times out to claim-timeout, never success (0.2385ms)
+✔ a turn/end for a different turn or a different session is ignored (0.2789ms)
+✔ every reason kind driven through the real chain lands on its verdict (0.3398ms)
+✔ subagent/end and command/done never settle a claimed command (0.269ms)
+✔ redelivering the same events changes nothing and does not inflate counters (0.235ms)
+✔ same requestId registered twice is one record and one count (17.1795ms)
+✔ outcomes survive a restart with their evidence and derived verdict (30.9145ms)
+✔ a corrupt store file degrades to an empty table and records the error (29.8756ms)
+✔ the table is bounded: oldest settled records evicted first (25.8471ms)
+✔ no ctx.on means every outcome is unknown with a stated reason (8.1362ms)
+✔ a throwing ctx.on is caught and reported, not propagated (1.7886ms)
+✔ apply() installs both live subscriptions before any request and advertises the surface (48.4561ms)
+✔ management dispatch registers before delivery: events fired inside prompt() still attribute (126.9561ms)
+✔ an unclaimed dispatch reports unknown through the endpoint and never success (58.6258ms)
+✔ command-outcome is read-only, workspace-authorized and lists recent rows newest first (191.0764ms)
+✔ without ctx.on the host still answers and marks every outcome unknown (145.3159ms)
+✔ agents expose their own model route and never inherit the parent route (8.1248ms)
+✔ management console provides five working navigation pages without hidden polling (18.9473ms)
+✔ only registered configured workspace is authorized (12.5653ms)
+✔ body validation bounds and rejects malformed or nonobject requests (52.7834ms)
+✔ activity uses session evidence and distinguishes idle from inactive (0.3567ms)
+✔ 正常产物：size、sha256、mtime 与手动实算一致，且不修改产物 (50.8991ms)
+✔ 缺失声明标 missing，且不影响同任务其他产物 (21.5879ms)
+✔ 绝对路径、父级越界与符号链接逃逸判 invalid-path (9.22ms)
+✔ 超过 8 MiB 标 too-large 且 sha256=null，边界值仍计算 (34.4758ms)
+✔ artifacts 为空数组标 no-declared-artifacts，不计入缺失 (6.5114ms)
+✔ readEvidenceIndex 读取项目账本，并拒绝越界 slug 与未知项目 (18.0104ms)
+✔ POST evidence 路由：tracker 工作区返回证据，非 tracker 明确拒绝 (69.5205ms)
+✔ v0.5 回归锁：evidence 缺席（undefined/null）时 delivery 与旧实现完全一致 (3.1321ms)
+✔ 全部产物 ok 且有声明 → observed，reason 回溯 evidence-index 与计数 (84.0482ms)
+✔ 一个缺失 + 一个 ok → attention，reason 写明 missing 计数 (13.8615ms)
+✔ 全部任务未声明产物 → unknown；未声明不等同缺失 (12.1364ms)
+✔ 产物声明格式无效（artifacts 非数组）不计缺失，reason 明确披露 (10.846ms)
+✔ too-large 按 ok-but-unverified 计入 observed，并在 reason 披露未做哈希校验 (11.6193ms)
+✔ unreadable → attention，且不被当成 missing (0.4515ms)
+✔ 越界（invalid-path）→ attention (7.901ms)
+✔ overview 为 tracker 项目按 slug 读取证据并接入 delivery (11.4938ms)
+✔ 证据不可得（项目不存在 / 账本不完整）→ overview 不失败，delivery 明确为不可得且不伪造 0 (8.9378ms)
+✔ 非 tracker 工作区不读证据索引（无额外 IO）；部分项目失败仍报具体缺陷 (9.2004ms)
+✔ installed host registers route and snapshots real workspace through bridge (426.7071ms)
+✔ all registered workspace projects are observable but tracker writes stay scoped (6.5665ms)
+✔ management overview is available without selecting a workspace (445.2054ms)
+✔ host only controls catalogued child and deduplicates requests (6.5541ms)
+✔ management dispatch confirms scope and persists idempotent receipt independently of outcome (149.3785ms)
+✔ priority is rule based, manual legal overrides survive, no automatic P0 (2.2711ms)
+✔ health preserves unknown dimensions and derives only visible ledger/observation facts (0.849ms)
+✔ execution uses own actual calls, correlates results and never guesses phases from prose (1.0174ms)
+✔ parallel calls remain calling until every actual call completes; own turns reset pending state (0.1665ms)
+✔ overview decorates every attention and resolved item, limits recent, exposes health and execution (0.9092ms)
+✔ existing observation cache invalidates on seq/status without host mutation (0.3315ms)
+✔ explicit decisions persist, resolve once, and remain scoped to workspace (63.7462ms)
+✔ overview keeps explicit decisions separate from tool suggestions and isolates failed projects (2.2288ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (23.179ms)
+✔ management context and commands remain independent, scoped and durable (148.6768ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (19.2442ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (6.1304ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (5.1702ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (7.9348ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (4.2568ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (8.518ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (8.547ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (4.7518ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (5.8634ms)
+✔ 10 the two 409 codes are handled conservatively (8.5404ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (3.6574ms)
+✔ 12 control calls are zero and only the two allowed routes are used (4.7084ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (2.9949ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (7.328ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (2.4919ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (1.5274ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (4.9354ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (5.267ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (5.3184ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (4.0928ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (3.1125ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (3.5612ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (2.1466ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (4.0684ms)
+✔ R1-F a double click on confirm produces exactly one request (3.534ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (2.6678ms)
+✔ R3-A after a prepare 409 one click refreshes the source and re-prepares successfully (6.3457ms)
+✔ R3-B after a confirm 409 one click refreshes the source and re-prepares successfully (8.0214ms)
+✔ R3-C after a binding change one click refreshes the source and re-prepares successfully (4.6011ms)
+✔ R3-D the re-prepare uses a fresh request id and never replays the rejected one (5.07ms)
+✔ R3-E a failed source read sends no prepare at all (5.8097ms)
+✔ R3-F a refresh whose subject vanished sends no prepare and asks for a re-selection (7.5507ms)
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (46.4515ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (58.7492ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (30.0354ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (57.3173ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (2042.7268ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (6145.8397ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (85.3653ms)
+✔ durable unique reservation and request fingerprint survive reopening (94.2272ms)
+✔ independent processes reserve one child; killed reserved process never recreates (3440.1006ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (3772.3416ms)
+✔ P1 different previews across processes share persistent identity occupancy (1374.4286ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (51.6557ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (5.7353ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (6978.7328ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (4982.9235ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.9425ms)
+✔ source sampler waits for actual CLI project lock before reading (1956.8589ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (7.0125ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (74.6441ms)
+✔ observation counts own visible messages and tools, preserves recent activity (3.8693ms)
+✔ unchanged loaded sessions reuse observation while running status invalidates cache (1.2393ms)
+✔ workspace observation never loads cold sessions and excludes unrelated ids (0.9447ms)
+✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (6324.7357ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (6084.9229ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (17429.4874ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (792.6087ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (4190.22ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (99.0635ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (7.0551ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (7.7936ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (54.3889ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (4.3604ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (5.4531ms)
+✔ delivered bundle is exactly generated from workspace source (1.8171ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (1676.7147ms)
+✔ complete four-task fixture validates; every field participates in preview hash (61.7706ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"b90d92b26cab192a2d933aad444664ec50b64dcbc6f00532469c91a174da140c","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (5006.3608ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (8578.6373ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (3394.3489ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (5405.0542ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (4124.169ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (8003.7777ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (2338.3557ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (4931.1415ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (12893.2864ms)
+ℹ tests 146
+ℹ suites 0
+ℹ pass 146
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56453.2643
+[exit code: 0]
+
+--- D9 结论摘要 ---
+D1 五项身份全 MATCH；D2 GNU tar 25 条；D3 探针 ALL-PASS（0 失败）；D4 相对 480bdbb 仅 README 8 行 + 清单/证据/账本，test 零改动；D5 证据旧 28144 B 逐字节未改（append-only），追加 36650 B 含 V2-0 作废公告与 V2-1…V2-15；D6 lockfile 记录的是 plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz、integrity 等于 68195 B 旧包 sha512、r2 路径 4 处 0 命中、desktop-storage 五键存在、宿主角落 14 文件未变；D7 候选包未被覆盖、监听无新增；D8 146 pass / 0 fail。

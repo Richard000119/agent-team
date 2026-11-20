@@ -18,9 +18,9 @@ DSH 原生工作台插件。每个已注册工作区代表一个项目，可直�
 
 ---
 
-## 发布说明（候选包 v0.5.1）
+## 发布说明（候选包 v0.5.2）
 
-> 本节由 INTEGRATE-001 集成发布清单与候选构建核验写入。下一版本号待定（未获授权，不改版本号）。
+> 本节由 INTEGRATE-001 集成发布清单与候选构建核验写入；版本号随后由 V07-PKG-001 授权提升为 `0.5.2`（仅改版本字面量，未改逻辑）。
 
 ### 发布状态声明（先读这一段）
 
@@ -31,12 +31,12 @@ DSH 原生工作台插件。每个已注册工作区代表一个项目，可直�
 
 ### 包内容（发布白名单）
 
-包名 `dsh-agent-team`，版本 `0.5.1`（与 `src/index.js` 中的 `version='0.5.1'` 一致）。包内仅含运行必需文件：
+包名 `dsh-agent-team`，版本以 `package.json` 的 `version` 字段为准（本候选为 `0.5.2`），并与 `src/index.js` 中 `apply()` 里的 `version` 常量保持一致。包内仅含运行必需文件：
 
 | 路径 | 作用 |
 |---|---|
 | `package.json` | 插件清单与入口声明 |
-| `src/*.js`（15 个） | 插件服务端与前端源模块 |
+| `src/*.js`（17 个） | 插件服务端与前端源模块 |
 | `src/bridge.py` | Python bridge 入口，由 `src/index.js` 以 `new URL('./bridge.py', import.meta.url)` 定位 |
 | `src/p0-read.py` | P0 只读采集脚本，由 `src/p0-adapter.js` 以 `new URL('./p0-read.py', import.meta.url)` 定位；也被 `src/p0-store.py` 以 `Path(__file__).with_name('p0-read.py')` 同目录加载 |
 | `src/p0-store.py` | P0 草稿事务库脚本，由 `src/p0-store.js` 以 `new URL('./p0-store.py', import.meta.url)` 定位 |
