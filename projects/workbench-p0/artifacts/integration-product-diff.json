@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-20T08:05:25.830Z",
+  "task": "INTEGRATE-001",
+  "package_json": {
+    "key_changes": [
+      {
+        "key": "files",
+        "before": [
+          "src/*.js",
+          "src/bridge.py",
+          "lib/client.js",
+          "cordis.patch.yml",
+          "README.md",
+          "LICENSE"
+        ],
+        "after": [
+          "src/*.js",
+          "src/*.py",
+          "lib/client.js",
+          "cordis.patch.yml",
+          "README.md",
+          "LICENSE"
+        ]
+      }
+    ],
+    "only_files_array_changed": true,
+    "version_before": "0.5.1",
+    "version_after": "0.5.1",
+    "version_unchanged": true,
+    "files_before": [
+      "src/*.js",
+      "src/bridge.py",
+      "lib/client.js",
+      "cordis.patch.yml",
+      "README.md",
+      "LICENSE"
+    ],
+    "files_after": [
+      "src/*.js",
+      "src/*.py",
+      "lib/client.js",
+      "cordis.patch.yml",
+      "README.md",
+      "LICENSE"
+    ],
+    "files_added": [
+      "src/*.py"
+    ],
+    "files_removed": [
+      "src/bridge.py"
+    ],
+    "rationale": "src/*.py covers all three packaged Python resources (src/bridge.py, src/p0-read.py, src/p0-store.py) in the same src/ directory, which is required because src/p0-store.py loads its sibling via Path(__file__).with_name(\"p0-read.py\")."
+  },
+  "readme": {
+    "original_content_is_exact_prefix": true,
+    "original_line_count": 17,
+    "new_line_count": 101,
+    "appended_line_count": 84,
+    "note": "The release-notes section is APPENDED; the pre-existing 17 lines were not rewritten."
+  },
+  "verdict": "PASS: package.json changed only in `files`; version still 0.5.1; README original content preserved as an exact prefix"
+}

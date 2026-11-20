@@ -1,0 +1,299 @@
+{
+  "sampledAtUtc": "2026-11-20T06:24:21.547Z",
+  "role": "independent resumed reviewer for MODEL-002 M2-R1",
+  "candidates": {
+    "src/model-dispatch-adapter.js": {
+      "expected": "dae7af23f84de41867e5a4d0c444318cd6518fccde6cf016c1b938633ce97d23",
+      "actual": "dae7af23f84de41867e5a4d0c444318cd6518fccde6cf016c1b938633ce97d23",
+      "match": true,
+      "bytes": 13724
+    },
+    "src/model-dispatch-store.js": {
+      "expected": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+      "actual": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+      "match": true,
+      "bytes": 4799
+    },
+    "src/model-dispatch-api.js": {
+      "expected": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+      "actual": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+      "match": true,
+      "bytes": 6033
+    },
+    "test/model-dispatch.test.js": {
+      "expected": "978d22821812d3fdf290f98ee4f12260eca3f6fc0d9c269b9834bc2c1d537221",
+      "actual": "978d22821812d3fdf290f98ee4f12260eca3f6fc0d9c269b9834bc2c1d537221",
+      "match": true,
+      "bytes": 14094
+    },
+    "test/model-dispatch-store.test.js": {
+      "expected": "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092",
+      "actual": "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092",
+      "match": true,
+      "bytes": 7232
+    },
+    "test/model-dispatch-api.test.js": {
+      "expected": "e6ed19fd911e4f3b5b578a4e5e433683d7c3b9775383544ecfafe2b4366bdb8a",
+      "actual": "e6ed19fd911e4f3b5b578a4e5e433683d7c3b9775383544ecfafe2b4366bdb8a",
+      "match": true,
+      "bytes": 16922
+    },
+    "src/index.js": {
+      "expected": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a",
+      "actual": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a",
+      "match": true,
+      "bytes": 15123
+    }
+  },
+  "candidateHashesAllMatchSubmitted": true,
+  "protection": {
+    "items": {
+      "plugin/dsh-agent-team/src/attention.js": {
+        "before": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+        "after": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+        "actual": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/bridge.py": {
+        "before": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f",
+        "after": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f",
+        "actual": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/client.js": {
+        "before": "81d80858bfb345340de523868301e194266b299161a2cf5ccfadc62dc7581362",
+        "after": "81d80858bfb345340de523868301e194266b299161a2cf5ccfadc62dc7581362",
+        "actual": "81d80858bfb345340de523868301e194266b299161a2cf5ccfadc62dc7581362",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/core.js": {
+        "before": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842",
+        "after": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842",
+        "actual": "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/management.js": {
+        "before": "625db4f720c2518eda0cb2e6219c17638ae71dfb3f050200be34deff4156c2d3",
+        "after": "625db4f720c2518eda0cb2e6219c17638ae71dfb3f050200be34deff4156c2d3",
+        "actual": "625db4f720c2518eda0cb2e6219c17638ae71dfb3f050200be34deff4156c2d3",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/manager-store.js": {
+        "before": "0a4004664385a222f7bc9fafde45398fadb07f8e34ca193d0687c95c915ac130",
+        "after": "0a4004664385a222f7bc9fafde45398fadb07f8e34ca193d0687c95c915ac130",
+        "actual": "0a4004664385a222f7bc9fafde45398fadb07f8e34ca193d0687c95c915ac130",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/observe.js": {
+        "before": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+        "after": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+        "actual": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/overview.js": {
+        "before": "d5e2d3fbb1fe7e04ff5eaa87d95d79edd0a36f1b288d97b559b6b2fdef15a2d5",
+        "after": "d5e2d3fbb1fe7e04ff5eaa87d95d79edd0a36f1b288d97b559b6b2fdef15a2d5",
+        "actual": "d5e2d3fbb1fe7e04ff5eaa87d95d79edd0a36f1b288d97b559b6b2fdef15a2d5",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/p0-adapter.js": {
+        "before": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+        "after": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+        "actual": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/p0-api.js": {
+        "before": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+        "after": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+        "actual": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/p0-contract.js": {
+        "before": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+        "after": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+        "actual": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/p0-read.py": {
+        "before": "46b6d75030e4967a75b561810ef90465cb842d02c54bc768736124db5a337942",
+        "after": "46b6d75030e4967a75b561810ef90465cb842d02c54bc768736124db5a337942",
+        "actual": "46b6d75030e4967a75b561810ef90465cb842d02c54bc768736124db5a337942",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/p0-store.js": {
+        "before": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+        "after": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+        "actual": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/p0-store.py": {
+        "before": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+        "after": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+        "actual": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/__pycache__/bridge.cpython-312.pyc": {
+        "before": "d889a498afb81cc1894f4733f6885c10ad32b6b8e4839f8952485831db3dc874",
+        "after": "d889a498afb81cc1894f4733f6885c10ad32b6b8e4839f8952485831db3dc874",
+        "actual": "d889a498afb81cc1894f4733f6885c10ad32b6b8e4839f8952485831db3dc874",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/__pycache__/p0-store.cpython-312.pyc": {
+        "before": "dac91b9747b63accc1ebe86d84f1f691693b369cf56cacb36d88d785366b6f0e",
+        "after": "dac91b9747b63accc1ebe86d84f1f691693b369cf56cacb36d88d785366b6f0e",
+        "actual": "dac91b9747b63accc1ebe86d84f1f691693b369cf56cacb36d88d785366b6f0e",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/lib/client.js": {
+        "before": "57eae57ca51f28daf6e472eeab8f28e6091acd1efd7ddda4dbfec180eab81752",
+        "after": "57eae57ca51f28daf6e472eeab8f28e6091acd1efd7ddda4dbfec180eab81752",
+        "actual": "57eae57ca51f28daf6e472eeab8f28e6091acd1efd7ddda4dbfec180eab81752",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/test/fixtures/p0-contract/canonical-golden.json": {
+        "before": "5e688906fb5daf64203bb6efd91651e93cf287e01cbaa48851ce9988fe1a8ec5",
+        "after": "5e688906fb5daf64203bb6efd91651e93cf287e01cbaa48851ce9988fe1a8ec5",
+        "actual": "5e688906fb5daf64203bb6efd91651e93cf287e01cbaa48851ce9988fe1a8ec5",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/test/fixtures/p0-contract/errors.json": {
+        "before": "34055fee1cfea7db73969051d715c0da23ab504eb5d4b7e4320923ba5fa6edae",
+        "after": "34055fee1cfea7db73969051d715c0da23ab504eb5d4b7e4320923ba5fa6edae",
+        "actual": "34055fee1cfea7db73969051d715c0da23ab504eb5d4b7e4320923ba5fa6edae",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/test/fixtures/p0-contract/incomplete.json": {
+        "before": "0cdf7de52a55231db93febb5d5b056a66fb90727e6acaf3b4200efb2a41733de",
+        "after": "0cdf7de52a55231db93febb5d5b056a66fb90727e6acaf3b4200efb2a41733de",
+        "actual": "0cdf7de52a55231db93febb5d5b056a66fb90727e6acaf3b4200efb2a41733de",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/test/fixtures/p0-contract/manifest.json": {
+        "before": "f5bca69ccbdd913cc4c6d5e2982c653b7547e41bb8192d7d2df2331560a9df57",
+        "after": "f5bca69ccbdd913cc4c6d5e2982c653b7547e41bb8192d7d2df2331560a9df57",
+        "actual": "f5bca69ccbdd913cc4c6d5e2982c653b7547e41bb8192d7d2df2331560a9df57",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/test/fixtures/p0-contract/snapshot.json": {
+        "before": "23e82b9c716becb5f9eed1af9370f3863dc52c46a8365aae79751aea160bcd9a",
+        "after": "23e82b9c716becb5f9eed1af9370f3863dc52c46a8365aae79751aea160bcd9a",
+        "actual": "23e82b9c716becb5f9eed1af9370f3863dc52c46a8365aae79751aea160bcd9a",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/test/fixtures/p0-contract/valid-plan.json": {
+        "before": "5c037380ca8b41aaeddc1e3b2bf21fe3d0070c6b1e58ec1e6c64095701fcf15e",
+        "after": "5c037380ca8b41aaeddc1e3b2bf21fe3d0070c6b1e58ec1e6c64095701fcf15e",
+        "actual": "5c037380ca8b41aaeddc1e3b2bf21fe3d0070c6b1e58ec1e6c64095701fcf15e",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/index.js": {
+        "before": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a",
+        "after": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a",
+        "actual": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/model-dispatch-store.js": {
+        "before": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+        "after": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+        "actual": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/src/model-dispatch-api.js": {
+        "before": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+        "after": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+        "actual": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+        "beforeMatch": true,
+        "afterMatch": true
+      },
+      "plugin/dsh-agent-team/test/model-dispatch-store.test.js": {
+        "before": "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092",
+        "after": "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092",
+        "actual": "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092",
+        "beforeMatch": true,
+        "afterMatch": true
+      }
+    },
+    "beforeEqualsAfterKeySets": true,
+    "allBeforeAfterCurrentMatch": true,
+    "itemCount": 27,
+    "unchangedClaim": true
+  },
+  "r2OnlyThreeAuthorizedFilesDiffer": {
+    "src/model-dispatch-adapter.js": {
+      "r2": "34177cc6af98bde23901055e3522a93de1177bb42627ab75b71aced83b9b132e",
+      "actual": "dae7af23f84de41867e5a4d0c444318cd6518fccde6cf016c1b938633ce97d23"
+    },
+    "test/model-dispatch.test.js": {
+      "r2": "589edc9398581dd932e4abacbce50c6bffa2b09a43d8018dcd44a9fe70c49686",
+      "actual": "978d22821812d3fdf290f98ee4f12260eca3f6fc0d9c269b9834bc2c1d537221"
+    },
+    "test/model-dispatch-api.test.js": {
+      "r2": "bf8c91f66fbee9ddddbff366c7bf9096aa361f3453c73604cac5200f280a82f2",
+      "actual": "e6ed19fd911e4f3b5b578a4e5e433683d7c3b9775383544ecfafe2b4366bdb8a"
+    }
+  },
+  "fixtures": {
+    "plugin/dsh-agent-team/test/fixtures/p0-contract/incomplete.json": {
+      "expected": "0cdf7de52a55231db93febb5d5b056a66fb90727e6acaf3b4200efb2a41733de",
+      "actual": "0cdf7de52a55231db93febb5d5b056a66fb90727e6acaf3b4200efb2a41733de",
+      "match": true
+    },
+    "plugin/dsh-agent-team/test/fixtures/p0-contract/valid-plan.json": {
+      "expected": "5c037380ca8b41aaeddc1e3b2bf21fe3d0070c6b1e58ec1e6c64095701fcf15e",
+      "actual": "5c037380ca8b41aaeddc1e3b2bf21fe3d0070c6b1e58ec1e6c64095701fcf15e",
+      "match": true
+    },
+    "plugin/dsh-agent-team/test/fixtures/p0-contract/canonical-golden.json": {
+      "expected": "5e688906fb5daf64203bb6efd91651e93cf287e01cbaa48851ce9988fe1a8ec5",
+      "actual": "5e688906fb5daf64203bb6efd91651e93cf287e01cbaa48851ce9988fe1a8ec5",
+      "match": true
+    },
+    "plugin/dsh-agent-team/test/fixtures/p0-contract/errors.json": {
+      "expected": "34055fee1cfea7db73969051d715c0da23ab504eb5d4b7e4320923ba5fa6edae",
+      "actual": "34055fee1cfea7db73969051d715c0da23ab504eb5d4b7e4320923ba5fa6edae",
+      "match": true
+    },
+    "plugin/dsh-agent-team/test/fixtures/p0-contract/snapshot.json": {
+      "expected": "23e82b9c716becb5f9eed1af9370f3863dc52c46a8365aae79751aea160bcd9a",
+      "actual": "23e82b9c716becb5f9eed1af9370f3863dc52c46a8365aae79751aea160bcd9a",
+      "match": true
+    },
+    "plugin/dsh-agent-team/test/fixtures/p0-contract/manifest.json": {
+      "expected": "f5bca69ccbdd913cc4c6d5e2982c653b7547e41bb8192d7d2df2331560a9df57",
+      "actual": "f5bca69ccbdd913cc4c6d5e2982c653b7547e41bb8192d7d2df2331560a9df57",
+      "match": true
+    }
+  },
+  "contract": {
+    "path": "projects/workbench-p0/artifacts/model-dispatch-capability.md",
+    "actual": "ac0b286bd94b38b4c0fe1c146b2c16aed663868704384276ca5a175b81cb7d0e",
+    "expected": "ac0b286bd94b38b4c0fe1c146b2c16aed663868704384276ca5a175b81cb7d0e",
+    "match": true
+  },
+  "scopeNote": "Protection 27 items exclude the three authorized changed files (src/model-dispatch-adapter.js, test/model-dispatch.test.js, test/model-dispatch-api.test.js). It does not cover production SQLite bytes, package/README/reports, or test helpers; see model-dispatch-protection-scope-r2.md."
+}

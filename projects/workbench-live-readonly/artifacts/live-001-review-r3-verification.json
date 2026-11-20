@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "reviewRound": "r3",
+  "readOnly": true,
+  "method": "hashlib + tarfile in-memory; all 64-hex runs extracted from artifacts; no disk extraction",
+  "candidate": {
+    "path": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz",
+    "bytes": 150043,
+    "sha256": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+    "sha1": "F89C166601AA193C6ABC6F93EAFBC46E7F4C25AD",
+    "md5": "3E31F36F9663441E54CC4E0533FFEEC6",
+    "tarMemberCount": 23,
+    "fileCount": 23
+  },
+  "artifactHashRuns": {
+    "md": {
+      "runs": 12,
+      "lengths": [
+        40,
+        64
+      ],
+      "wrongFullValue": 0
+    },
+    "json": {
+      "runs": 39,
+      "lengths": [
+        40,
+        64
+      ],
+      "wrongFullValue": 0
+    },
+    "wrongFullValueTotal": 0,
+    "C47C419Occurrences": {
+      "md": 17,
+      "json": 6
+    },
+    "C47C419InsideHexRun": 0
+  },
+  "identityFields": {
+    "md D-1 command output": {
+      "line": 33,
+      "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+    },
+    "md D-1 triple table SHA256": {
+      "line": 42,
+      "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+    },
+    "md section4 table #1": {
+      "line": 336,
+      "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+    },
+    "md C-03 row": {
+      "line": 367,
+      "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+    },
+    "json candidatePackage.sha256": {
+      "line": 40,
+      "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+    },
+    "json C-03 note": {
+      "line": 897,
+      "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+    }
+  },
+  "identityAllEqualRecompute": true,
+  "statements": {
+    "md L48 false phrase absent in live prose": true,
+    "json localRecompute false phrase absent": true,
+    "md section7 F-1 false claim absent in live prose": true,
+    "md L48 replacement present": true,
+    "json localRecompute replacement present": true,
+    "md section7 F-1 replacement present": true
+  },
+  "regression": {
+    "F2 D-4 title 14 vs 23 net9": true,
+    "json counts 14/23/9": true,
+    "F3 A-4 baseline in md": true,
+    "json A-4 baselineRequirements": true,
+    "A-1 postInstallVerification": true,
+    "A-2 merge semantics": true,
+    "app.asar.unpacked 837 explained": true,
+    "pnpm integrity sha512 in md": true,
+    "notObserved 9 with reasons": true,
+    "project.json not rewritten claim": true
+  },
+  "setCompare": {
+    "identicalCount": 9,
+    "differentCount": 5,
+    "candidateOnlyCount": 9,
+    "installedOnlyCount": 0
+  },
+  "fileHashesMatch": "23/23",
+  "authorEvidence": {
+    "revision": "rev.3",
+    "schemaVersion": 3
+  },
+  "verdict": "approve"
+}

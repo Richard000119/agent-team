@@ -1,0 +1,26 @@
+{"start":"2026-11-20T05:24:23.408Z","finish":"2026-11-20T05:24:27.539Z","command":"node --test test/model-dispatch.test.js test/model-dispatch-store.test.js test/model-dispatch-api.test.js","exit":0,"signal":null}
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (24.1999ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (38.6043ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (15.5757ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (28.7104ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (530.6749ms)
+✔ durable unique reservation and request fingerprint survive reopening (27.8774ms)
+✔ independent processes reserve one child; killed reserved process never recreates (780.3867ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (1249.1805ms)
+✔ P1 different previews across processes share persistent identity occupancy (420.8563ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (28.7755ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (2.8715ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (1019.7045ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (1698.7137ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.5968ms)
+✔ source sampler waits for actual CLI project lock before reading (615.2653ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (2.779ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3858.2207
+

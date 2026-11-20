@@ -1,0 +1,9 @@
+﻿save 200
+cross-scope mission 403 null false
+cross-scope generation 403 null false
+cross-scope workspace 409 null false
+diagnostic p0-read 200 rootLeak false
+diagnostic p0-draft-get 200 rootLeak false
+diagnostic p0-export 200 rootLeak false
+exportErrors [{"code":"PATH_FORBIDDEN","message":"PATH_FORBIDDEN: regular file required","scope":"teams/teams.yaml"}]
+wrong-scope-currentRevision {"status":409,"body":{"ok":false,"contractVersion":1,"action":"p0-draft-save","requestId":"12d08176-1a45-44c3-b591-6856cb5ec37f","error":{"code":"REVISION_CONFLICT","message":"本地计划请求未完成，请保留输入并核对状态","fields":[],"currentRevision":987,"retryable":false},"notice":"本地输入应保留；未执行"}}

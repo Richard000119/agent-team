@@ -1,0 +1,5 @@
+{"at": "2026-11-19T14:43:32+08:00", "type": "project.created", "task_id": null, "detail": {"goal": "实现一个本地 Todo API，支持新增、查询、修改和删除，附设计、自动化测试与独立审查"}}
+{"at": "2026-11-19T14:43:32+08:00", "type": "task.created", "task_id": "PROD-001", "detail": {"team": "product", "role": "analyst"}}
+{"at": "2026-11-19T14:43:32+08:00", "type": "task.created", "task_id": "ENG-001", "detail": {"team": "engineering", "role": "architect"}}
+{"at": "2026-11-19T14:43:32+08:00", "type": "task.created", "task_id": "ENG-002", "detail": {"team": "engineering", "role": "developer"}}
+{"at": "2026-11-19T14:43:32+08:00", "type": "task.created", "task_id": "QA-001", "detail": {"team": "qa", "role": "reviewer"}}

@@ -1,0 +1,6 @@
+{
+  "mode": "sqlite-uri-ro",
+  "payloadPreviewHashBindingReferences": "PASS",
+  "db": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\p0-fixture-61Gbe8\\.agent-team-workbench-p0\\p0.sqlite3",
+  "fixtureOnly": true
+}

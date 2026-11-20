@@ -1,0 +1,40 @@
+{
+  "updated_at": "2026-11-19T14:43:21+08:00",
+  "tasks": [
+    {
+      "id": "PROD-001",
+      "title": "编写团队协作演示验收说明",
+      "team": "product",
+      "role": "analyst",
+      "assignee": "commander-product-analyst",
+      "status": "completed",
+      "depends_on": [],
+      "description": "编写团队协作演示验收说明",
+      "acceptance_criteria": [
+        "说明 Commander、Team Lead、Worker 和 Reviewer 的职责",
+        "定义可核查的成功标准",
+        "说明 MVP 使用限制"
+      ],
+      "artifacts": [
+        "artifacts/acceptance.md"
+      ],
+      "summary": "已编写四类角色职责、可核查验收标准及 MVP 限制，说明一层会话深度下由 Commander 创建直属成员，提交独立审核",
+      "review": {
+        "approved": true,
+        "reviewer": "independent-reviewer",
+        "feedback": "独立审核通过：验收文档第14-17行明确四角色职责，第25-32行A1-A6给出可核查条件及证据，第38-44行如实说明MVP限制；账本审核前为review，事件记录领取与提交。Reviewer会话a99e7ea1-7f16-48c1-b76c-41123ae0a615与Worker会话ad1dc449-cdec-4459-a855-76a8539b8f30独立且同属Commander。Worker命令轨迹搜索超时，采用项目账本/事件核验；未发现三条文档验收阻断问题。详见artifacts/review.md；项目最终完成仍待Commander复核。",
+        "at": "2026-11-19T14:43:21+08:00"
+      },
+      "created_at": "2026-11-19T14:36:33+08:00",
+      "updated_at": "2026-11-19T14:43:21+08:00",
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "independent-reviewer",
+          "feedback": "独立审核通过：验收文档第14-17行明确四角色职责，第25-32行A1-A6给出可核查条件及证据，第38-44行如实说明MVP限制；账本审核前为review，事件记录领取与提交。Reviewer会话a99e7ea1-7f16-48c1-b76c-41123ae0a615与Worker会话ad1dc449-cdec-4459-a855-76a8539b8f30独立且同属Commander。Worker命令轨迹搜索超时，采用项目账本/事件核验；未发现三条文档验收阻断问题。详见artifacts/review.md；项目最终完成仍待Commander复核。",
+          "at": "2026-11-19T14:43:21+08:00"
+        }
+      ]
+    }
+  ]
+}

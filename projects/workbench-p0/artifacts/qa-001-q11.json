@@ -1,0 +1,205 @@
+{
+  "name": "q11",
+  "at": "2026-11-20T08:40:04.417Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 597028,
+  "checks": [
+    {
+      "id": "Q11.tarball-size",
+      "ok": true,
+      "detail": 150043
+    },
+    {
+      "id": "Q11.tarball-sha256",
+      "ok": true,
+      "detail": "7ba63d5797dc213ea13581d272b6c72f2daa8f4c82ceac47d4195dbd56a57bc4"
+    },
+    {
+      "id": "Q11.old-tarball-distinct-and-superseded",
+      "ok": true,
+      "detail": {
+        "old": "f04ea69778841c71b8bdb6312daa08848e293ae194df20535424a859814ce683",
+        "size": 146792
+      }
+    },
+    {
+      "id": "Q11.manifest-final-identity-matches",
+      "ok": true,
+      "detail": "dsh-agent-team-0.5.1.tgz"
+    },
+    {
+      "id": "Q11.tar-list-23",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "count": 23
+      }
+    },
+    {
+      "id": "Q11.all-under-package",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.no-excluded-content",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.three-python-same-dir",
+      "ok": true,
+      "detail": [
+        "package/src/bridge.py",
+        "package/src/p0-read.py",
+        "package/src/p0-store.py"
+      ]
+    },
+    {
+      "id": "Q11.isolated-unpack",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "id": "Q11.unpack-23-files",
+      "ok": true,
+      "detail": 23
+    },
+    {
+      "id": "Q11.unpack-hashes-match-manifest",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.unpack-hashes-match-source-tree",
+      "ok": true,
+      "detail": {
+        "mismatch": []
+      }
+    },
+    {
+      "id": "Q11.static-imports-resolve-in-package",
+      "ok": true,
+      "detail": {
+        "problems": [],
+        "external": [
+          "@deepseek-ai/schemastery"
+        ]
+      }
+    },
+    {
+      "id": "Q11.external-imports-expected",
+      "ok": true,
+      "detail": [
+        "@deepseek-ai/schemastery"
+      ]
+    },
+    {
+      "id": "Q11.node-check-all-src",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.python-in-memory-compile",
+      "ok": true,
+      "detail": {
+        "code": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "id": "Q11.no-pyc-in-unpacked",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.workspace-pyc-untouched",
+      "ok": true,
+      "detail": {
+        "before": [
+          "bridge.cpython-312.pyc",
+          "p0-store.cpython-312.pyc"
+        ],
+        "after": [
+          "bridge.cpython-312.pyc",
+          "p0-store.cpython-312.pyc"
+        ]
+      }
+    },
+    {
+      "id": "Q11.bundle-byte-identical",
+      "ok": true,
+      "detail": {
+        "libBytes": 166677,
+        "expectedBytes": 166677,
+        "factory": 1
+      }
+    },
+    {
+      "id": "Q11.package-version-and-files",
+      "ok": true,
+      "detail": {
+        "version": "0.5.1",
+        "files": [
+          "src/*.js",
+          "src/*.py",
+          "lib/client.js",
+          "cordis.patch.yml",
+          "README.md",
+          "LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "Q11.index-version-constant",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-adapter-prompt",
+      "ok": true,
+      "detail": {
+        "hash": "sha256:08d36397e95403e7cfe097b27f269963f53e3239d3007ae63c537920b85d8819"
+      }
+    },
+    {
+      "id": "Q11.packaged-adapter-canonical",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-read",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-draft-sqlite-write",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-sqlite-roundtrip",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-sqlite-created",
+      "ok": true,
+      "detail": 98304
+    },
+    {
+      "id": "Q11.packaged-readonly-no-db-created",
+      "ok": true,
+      "detail": {
+        "binding": null,
+        "created": false
+      }
+    }
+  ],
+  "fail": 0,
+  "pass": 28,
+  "total": 28
+}

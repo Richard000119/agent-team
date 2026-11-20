@@ -1,0 +1,22 @@
+# 依赖目录（不入库，可用 npm/pnpm 还原）
+node_modules/
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# tracker 运行时锁文件（每次读写都会变）
+.agent-team.lock
+
+# 本地数据库 / 备份 / QA 夹具产物（体积大且可重建，保留在磁盘上）
+*.sqlite3
+*.sqlite3-*
+*.db
+*.backup
+projects/*/qa-fixtures/tmp/
+projects/*/qa-fixtures/*/tmp/
+
+# 日志与系统杂项
+*.log
+.DS_Store
+Thumbs.db

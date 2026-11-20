@@ -1,0 +1,114 @@
+{
+  "readOnlySource": true,
+  "extractedAt": "2026-11-20",
+  "files": [
+    {
+      "file": "dsh-api-session-controller/lib/index.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js",
+      "sha256": "88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-api-session-controller/lib/typert.host.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-api-session-controller/lib/typert.host.js",
+      "sha256": "97358184c74213271a39aeafb62741d6dd4cb837ff0c89aabf665996f3e42f2f",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/agent.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-api-session-controller/lib/types/agent.js",
+      "sha256": "8dc8c7d323c566d19717e004148f28b879886a8e8b9b40448cb6b1a342bf3d99",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/catalog.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-api-session-controller/lib/types/catalog.js",
+      "sha256": "3f71ebe196d6b6ec6930ed6af81fc00f065e795d5718690d7d2b76bfc98431af",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/commands.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-api-session-controller/lib/types/commands.js",
+      "sha256": "d70c565a805126daf4d157d9a152a4e2fa8b43b91a1da09b709d938ceae19903",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/model-selection-projection.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-api-session-controller/lib/types/model-selection-projection.js",
+      "sha256": "b299f5d7436dffce6ab0d45197b106ab689cf48ff94ae9a4a11ab902c86400e5",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-api-session-controller/package.json",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-api-session-controller/package.json",
+      "sha256": "a4c9b386c5f43d16f32aa7a4926a9cf32ac76d2fe68f33cc285b3af0e2a554a5",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-client-connection/README.zh.md",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-client-connection/README.zh.md",
+      "sha256": "d352865f0285408baab54d49d6b796fc0fe0d0d9da8c4b7883064a77715f2cdf",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-llm-pi-ai/lib/index.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib/index.js",
+      "sha256": "ba0972ebac5a1e1c3695b7889e9c88aee167f584aa20d3274bdadf123fcbc1fc",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-subagent/lib/typert.host.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-subagent/lib/typert.host.js",
+      "sha256": "58e34812ae72879e792ab3df02bc934a1b493a81f753a707e20704ae7f03fb45",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-subagent/lib/types/child-agent.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-subagent/lib/types/child-agent.js",
+      "sha256": "6fa8e9926e0c7802376b79e4ef6a7ef5afc9f33f8e72e6757e63666f9467cbb4",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-subagent/lib/types/index.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js",
+      "sha256": "e116c7cf57e9c4952a225ee2937faced2877af11fe2cf003ee519543561e8ad5",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-subagent/lib/types/manager.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-subagent/lib/types/manager.js",
+      "sha256": "3f7dd4199579b2555acf59482d84dc567cf69ad32271435996fd370a2d1ecdba",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-subagent/package.json",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-subagent/package.json",
+      "sha256": "16b4337a36f86a55f0fc921e98f9b667b849028990a9c30e89e6f2bdf5cd13e9",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-subagent-spawn-in-process/lib/index.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-subagent-spawn-in-process/lib/index.js",
+      "sha256": "249df2c7bdc046c1dd7149acbb40e604eabcba28a7e07ffa4226c2a03f0a3aaa",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-tool-subagent/lib/index.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-tool-subagent/lib/index.js",
+      "sha256": "de7b10aaf52b1b1616d13a831a9ece1f820b8a6302fe94667f31b6d641b2f46e",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-tool-subagent/lib/model-selection-settings.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-tool-subagent/lib/model-selection-settings.js",
+      "sha256": "c0fcbd2ff5efa182802c892209460b271489e3b363c6afd1b62321507657d2d8",
+      "byteIdentical": true
+    },
+    {
+      "file": "dsh-client-connection/lib/index.js",
+      "source": "C:/Users/Administrator/AppData/Local/Programs/DSH Desktop/resources/app.asar/node_modules/@deepseek-ai/dsh-client-connection/lib/index.js",
+      "sha256": "0ebcca7583e082716f79b0b55bc1749d48269cc8db2989b043b321b57abd3684",
+      "byteIdentical": true
+    }
+  ]
+}

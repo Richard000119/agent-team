@@ -1,0 +1,402 @@
+{
+    "at":  "2026-11-20T08:50:46.5576744Z",
+    "plugin_files":  [
+                         {
+                             "path":  "cordis.patch.yml",
+                             "bytes":  279,
+                             "sha256":  "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52",
+                             "mtime":  "2026-11-19T07:14:26.4530912Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.1.0.tgz",
+                             "bytes":  32505,
+                             "sha256":  "2f8669947c34bea490e5f81d933aaa1041d8759c304ceb10a27228fe56083498",
+                             "mtime":  "2026-11-19T07:28:26.4855326Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.1.1.tgz",
+                             "bytes":  32505,
+                             "sha256":  "cbcbca0d2b1b20fd67567287e6682f63a33b125349924a20110434cc67b98d66",
+                             "mtime":  "2026-11-19T07:29:07.5578834Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.1.2.tgz",
+                             "bytes":  32536,
+                             "sha256":  "3476726b5e44cfe0d49719a48c21afb973a66c67de4c7a6fb271b281d64d6846",
+                             "mtime":  "2026-11-19T07:37:29.1908736Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.2.0.tgz",
+                             "bytes":  35874,
+                             "sha256":  "d11a0befcbbf3ddda7305b2c1db9aa40307b34ca529e17ade4cb7261e45d0987",
+                             "mtime":  "2026-11-19T07:54:40.9166782Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.2.1.tgz",
+                             "bytes":  36075,
+                             "sha256":  "d503640788f891b5101b924af1affe69a3450cde1580bc4bd5562883a67e4384",
+                             "mtime":  "2026-11-19T07:56:35.9236967Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.3.0.tgz",
+                             "bytes":  47115,
+                             "sha256":  "f098c13134f13ff2f1af430327dc6bd9ba5269ed0e064eef8f6d3637a5931c8e",
+                             "mtime":  "2026-11-19T08:24:47.8981636Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.4.0.tgz",
+                             "bytes":  54817,
+                             "sha256":  "153908a458fc5cd72b9750fe6f49a7292ee438060f9baf6de1401f61bd67e9a3",
+                             "mtime":  "2026-11-19T09:18:58.9186861Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.5.0.tgz",
+                             "bytes":  68185,
+                             "sha256":  "4e654ebb972a95cece7bebbd426cd1238081806449621e22d4e402ee78efde2d",
+                             "mtime":  "2026-11-19T10:00:59.1657572Z"
+                         },
+                         {
+                             "path":  "dsh-agent-team-0.5.1.tgz",
+                             "bytes":  68195,
+                             "sha256":  "7483e976073489e7c03f7c99909b98068dff4069a707da48e0c3e8a5cd46857c",
+                             "mtime":  "2026-11-20T01:16:33.7815550Z"
+                         },
+                         {
+                             "path":  "LICENSE",
+                             "bytes":  1062,
+                             "sha256":  "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca",
+                             "mtime":  "2026-11-19T07:23:44.4462121Z"
+                         },
+                         {
+                             "path":  "package.json",
+                             "bytes":  957,
+                             "sha256":  "34f9786eae18b0afbfbe6988e677fb17e892d8c6d6c64f1fb754907752672c08",
+                             "mtime":  "2026-11-20T07:58:22.8010355Z"
+                         },
+                         {
+                             "path":  "README.md",
+                             "bytes":  9657,
+                             "sha256":  "81ee111fc477144a6da9d43dafc84eef8e46544ebdcaa146efd417815bd8a55f",
+                             "mtime":  "2026-11-20T08:03:20.3253028Z"
+                         },
+                         {
+                             "path":  "lib/client.js",
+                             "bytes":  182440,
+                             "sha256":  "b3651a08119959dd0ec18ba924ad0c7b39057c00192164b81f278737953c414b",
+                             "mtime":  "2026-11-20T07:40:04.9984455Z"
+                         },
+                         {
+                             "path":  "scripts/build.mjs",
+                             "bytes":  601,
+                             "sha256":  "c32f6103ac4749a682f215b44c7f051c133f3f2f928c11ebd6279ef885f20865",
+                             "mtime":  "2026-11-19T07:14:40.5146063Z"
+                         },
+                         {
+                             "path":  "src/attention.js",
+                             "bytes":  2187,
+                             "sha256":  "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+                             "mtime":  "2026-11-19T09:55:46.9771830Z"
+                         },
+                         {
+                             "path":  "src/bridge.py",
+                             "bytes":  8937,
+                             "sha256":  "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f",
+                             "mtime":  "2026-11-19T07:12:03.5051922Z"
+                         },
+                         {
+                             "path":  "src/client.js",
+                             "bytes":  182334,
+                             "sha256":  "4903fb251c33a0d19801029824ec1e6ae7b4be6d23bca9b5d5a083af49bcdfbf",
+                             "mtime":  "2026-11-20T07:38:57.0901271Z"
+                         },
+                         {
+                             "path":  "src/core.js",
+                             "bytes":  4418,
+                             "sha256":  "62e5e3eb45bd28ad9d43808a06f4db9e6b3be08951cd62209334c85e3c8d4842",
+                             "mtime":  "2026-11-19T07:35:48.8468864Z"
+                         },
+                         {
+                             "path":  "src/index.js",
+                             "bytes":  15123,
+                             "sha256":  "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a",
+                             "mtime":  "2026-11-20T05:21:44.0567874Z"
+                         },
+                         {
+                             "path":  "src/management.js",
+                             "bytes":  3955,
+                             "sha256":  "625db4f720c2518eda0cb2e6219c17638ae71dfb3f050200be34deff4156c2d3",
+                             "mtime":  "2026-11-19T09:55:48.5892584Z"
+                         },
+                         {
+                             "path":  "src/manager-store.js",
+                             "bytes":  3272,
+                             "sha256":  "0a4004664385a222f7bc9fafde45398fadb07f8e34ca193d0687c95c915ac130",
+                             "mtime":  "2026-11-19T09:59:27.7232960Z"
+                         },
+                         {
+                             "path":  "src/model-dispatch-adapter.js",
+                             "bytes":  13724,
+                             "sha256":  "dae7af23f84de41867e5a4d0c444318cd6518fccde6cf016c1b938633ce97d23",
+                             "mtime":  "2026-11-20T05:49:42.4711356Z"
+                         },
+                         {
+                             "path":  "src/model-dispatch-api.js",
+                             "bytes":  6033,
+                             "sha256":  "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+                             "mtime":  "2026-11-20T05:16:38.7423384Z"
+                         },
+                         {
+                             "path":  "src/model-dispatch-store.js",
+                             "bytes":  4799,
+                             "sha256":  "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+                             "mtime":  "2026-11-20T05:24:47.3497488Z"
+                         },
+                         {
+                             "path":  "src/observe.js",
+                             "bytes":  5993,
+                             "sha256":  "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+                             "mtime":  "2026-11-19T09:59:55.0975318Z"
+                         },
+                         {
+                             "path":  "src/overview.js",
+                             "bytes":  3604,
+                             "sha256":  "d5e2d3fbb1fe7e04ff5eaa87d95d79edd0a36f1b288d97b559b6b2fdef15a2d5",
+                             "mtime":  "2026-11-19T09:59:02.6677502Z"
+                         },
+                         {
+                             "path":  "src/p0-adapter.js",
+                             "bytes":  1437,
+                             "sha256":  "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+                             "mtime":  "2026-11-20T03:55:47.6850160Z"
+                         },
+                         {
+                             "path":  "src/p0-api.js",
+                             "bytes":  11199,
+                             "sha256":  "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+                             "mtime":  "2026-11-20T05:08:34.1761054Z"
+                         },
+                         {
+                             "path":  "src/p0-contract.js",
+                             "bytes":  11256,
+                             "sha256":  "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+                             "mtime":  "2026-11-20T03:49:40.3210785Z"
+                         },
+                         {
+                             "path":  "src/p0-read.py",
+                             "bytes":  8023,
+                             "sha256":  "46b6d75030e4967a75b561810ef90465cb842d02c54bc768736124db5a337942",
+                             "mtime":  "2026-11-20T03:50:26.4539918Z"
+                         },
+                         {
+                             "path":  "src/p0-store.js",
+                             "bytes":  2916,
+                             "sha256":  "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+                             "mtime":  "2026-11-20T03:57:54.4352657Z"
+                         },
+                         {
+                             "path":  "src/p0-store.py",
+                             "bytes":  48497,
+                             "sha256":  "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+                             "mtime":  "2026-11-20T04:06:19.0302989Z"
+                         },
+                         {
+                             "path":  "src/__pycache__/bridge.cpython-312.pyc",
+                             "bytes":  13993,
+                             "sha256":  "d889a498afb81cc1894f4733f6885c10ad32b6b8e4839f8952485831db3dc874",
+                             "mtime":  "2026-11-19T07:12:27.0497072Z"
+                         },
+                         {
+                             "path":  "src/__pycache__/p0-store.cpython-312.pyc",
+                             "bytes":  78215,
+                             "sha256":  "dac91b9747b63accc1ebe86d84f1f691693b369cf56cacb36d88d785366b6f0e",
+                             "mtime":  "2026-11-20T04:06:30.1661475Z"
+                         },
+                         {
+                             "path":  "test/client.test.js",
+                             "bytes":  2117,
+                             "sha256":  "5f8c91ae3c3bd32e19cdfd57eefa9a32da69f33e1a0f25886144c8146373f680",
+                             "mtime":  "2026-11-20T01:15:44.0130731Z"
+                         },
+                         {
+                             "path":  "test/console-navigation.test.js",
+                             "bytes":  2101,
+                             "sha256":  "f9bbcef4830ad48a6dc7ae42e11954c06d352fdc4b8ac62e5e2a9bf8877ab4af",
+                             "mtime":  "2026-11-19T09:12:25.4747557Z"
+                         },
+                         {
+                             "path":  "test/core.test.js",
+                             "bytes":  2136,
+                             "sha256":  "ed49ad0dc75ac8594dfe719d355c0a5d62283e3d99a17a3cc6973c90f30dd5bf",
+                             "mtime":  "2026-11-19T07:35:59.5746568Z"
+                         },
+                         {
+                             "path":  "test/host.test.js",
+                             "bytes":  6147,
+                             "sha256":  "34fb7e5fb851e2425eec982f46c0b67ccef7c0862e7432d93ef4354a7c1c8d4f",
+                             "mtime":  "2026-11-20T01:16:19.2221206Z"
+                         },
+                         {
+                             "path":  "test/management-rules.test.js",
+                             "bytes":  5896,
+                             "sha256":  "24b7d1602b3858671558b5bc85e5254254fab6be2711041b91ecbceb17e1b157",
+                             "mtime":  "2026-11-19T09:58:57.2070252Z"
+                         },
+                         {
+                             "path":  "test/management.test.js",
+                             "bytes":  2347,
+                             "sha256":  "23c94c17ee38833aad62d4233077a781e92742ac9ba5b1aa6db5557b7c3e668d",
+                             "mtime":  "2026-11-19T09:58:04.3070360Z"
+                         },
+                         {
+                             "path":  "test/manager-client.test.js",
+                             "bytes":  1794,
+                             "sha256":  "768ff2add707dea1108b5f6f2b487a39fcbab2f3f61ecc1d49d9e925ee75550d",
+                             "mtime":  "2026-11-19T08:23:33.9670749Z"
+                         },
+                         {
+                             "path":  "test/manager-store.test.js",
+                             "bytes":  1310,
+                             "sha256":  "9dc2ede1b667d4a89e93a0a6629c5e8065f078f603d70fcf8627f6bc562de576",
+                             "mtime":  "2026-11-19T09:56:23.9788166Z"
+                         },
+                         {
+                             "path":  "test/model-client.test.js",
+                             "bytes":  48761,
+                             "sha256":  "8ac4170564b772d81f277c5d038b26b0942841b14d061e0547d14cca8fcb790c",
+                             "mtime":  "2026-11-20T07:40:00.0700560Z"
+                         },
+                         {
+                             "path":  "test/model-dispatch-api.test.js",
+                             "bytes":  16922,
+                             "sha256":  "e6ed19fd911e4f3b5b578a4e5e433683d7c3b9775383544ecfafe2b4366bdb8a",
+                             "mtime":  "2026-11-20T05:51:10.1339886Z"
+                         },
+                         {
+                             "path":  "test/model-dispatch-store.test.js",
+                             "bytes":  7232,
+                             "sha256":  "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092",
+                             "mtime":  "2026-11-20T05:21:10.1706885Z"
+                         },
+                         {
+                             "path":  "test/model-dispatch.test.js",
+                             "bytes":  14094,
+                             "sha256":  "978d22821812d3fdf290f98ee4f12260eca3f6fc0d9c269b9834bc2c1d537221",
+                             "mtime":  "2026-11-20T05:51:40.5071895Z"
+                         },
+                         {
+                             "path":  "test/observe.test.js",
+                             "bytes":  2172,
+                             "sha256":  "6015205125590fdb76a22f099dc3ab9fac5b49e9f2378d13618b7fb2f2e8abeb",
+                             "mtime":  "2026-11-19T07:54:16.9033679Z"
+                         },
+                         {
+                             "path":  "test/p0-adapter.test.js",
+                             "bytes":  3126,
+                             "sha256":  "26b2774ef262634810aa9055a7f99711fad88818cce9d5cbdaabc6c0e5baa1fc",
+                             "mtime":  "2026-11-20T03:58:42.4420666Z"
+                         },
+                         {
+                             "path":  "test/p0-api.test.js",
+                             "bytes":  11468,
+                             "sha256":  "b62c321244fc609910aa331cb2a06f19524da3e8e3fc5ebac8c0c9b96522ef8f",
+                             "mtime":  "2026-11-20T05:10:42.2113177Z"
+                         },
+                         {
+                             "path":  "test/p0-client.test.js",
+                             "bytes":  19267,
+                             "sha256":  "c649424ccaeff47b9a26900fc1b4846323c455db27df59dbe0d7a75dc08aa40b",
+                             "mtime":  "2026-11-20T04:25:08.1184266Z"
+                         },
+                         {
+                             "path":  "test/p0-contract.test.js",
+                             "bytes":  2858,
+                             "sha256":  "fc9687db34bcf573a0f8622e496569a0c9d73d605b7290ec8c32be44f87db5dc",
+                             "mtime":  "2026-11-20T04:00:41.0384512Z"
+                         },
+                         {
+                             "path":  "test/p0-host.test.js",
+                             "bytes":  3521,
+                             "sha256":  "ef2bc7015f323fdda0902873c8fc6be27e24be767a60281457e3e786f15b488e",
+                             "mtime":  "2026-11-20T04:48:17.0363512Z"
+                         },
+                         {
+                             "path":  "test/p0-store.test.js",
+                             "bytes":  8790,
+                             "sha256":  "cecdd9d94b9bd44ad9a3b3658363482341be1a350924fb2807c72146e05ae491",
+                             "mtime":  "2026-11-20T04:05:37.5283844Z"
+                         },
+                         {
+                             "path":  "test/fixtures/p0-contract/canonical-golden.json",
+                             "bytes":  503,
+                             "sha256":  "5e688906fb5daf64203bb6efd91651e93cf287e01cbaa48851ce9988fe1a8ec5",
+                             "mtime":  "2026-11-20T04:13:48.6476542Z"
+                         },
+                         {
+                             "path":  "test/fixtures/p0-contract/errors.json",
+                             "bytes":  307,
+                             "sha256":  "34055fee1cfea7db73969051d715c0da23ab504eb5d4b7e4320923ba5fa6edae",
+                             "mtime":  "2026-11-20T04:13:48.6486554Z"
+                         },
+                         {
+                             "path":  "test/fixtures/p0-contract/incomplete.json",
+                             "bytes":  752,
+                             "sha256":  "0cdf7de52a55231db93febb5d5b056a66fb90727e6acaf3b4200efb2a41733de",
+                             "mtime":  "2026-11-20T04:13:48.6455039Z"
+                         },
+                         {
+                             "path":  "test/fixtures/p0-contract/manifest.json",
+                             "bytes":  2123,
+                             "sha256":  "f5bca69ccbdd913cc4c6d5e2982c653b7547e41bb8192d7d2df2331560a9df57",
+                             "mtime":  "2026-11-20T04:26:48.8969516Z"
+                         },
+                         {
+                             "path":  "test/fixtures/p0-contract/snapshot.json",
+                             "bytes":  18145,
+                             "sha256":  "23e82b9c716becb5f9eed1af9370f3863dc52c46a8365aae79751aea160bcd9a",
+                             "mtime":  "2026-11-20T04:13:48.8582215Z"
+                         },
+                         {
+                             "path":  "test/fixtures/p0-contract/valid-plan.json",
+                             "bytes":  29342,
+                             "sha256":  "5c037380ca8b41aaeddc1e3b2bf21fe3d0070c6b1e58ec1e6c64095701fcf15e",
+                             "mtime":  "2026-11-20T04:13:48.6466475Z"
+                         },
+                         {
+                             "path":  "test/helpers/p0-extra-cases.js",
+                             "bytes":  4102,
+                             "sha256":  "196058ea6fdd5854d7d4a36b27a507b79d949af69a28482ca0701b46eff1ea2a",
+                             "mtime":  "2026-11-20T04:04:26.9309532Z"
+                         },
+                         {
+                             "path":  "test/helpers/p0-fixture.js",
+                             "bytes":  6758,
+                             "sha256":  "ace2eb0072108326318095a707087f8107f126ab23d5d2fe3232273412c1e4c5",
+                             "mtime":  "2026-11-20T03:56:29.6182829Z"
+                         },
+                         {
+                             "path":  "test/helpers/p0-generate-fixtures.js",
+                             "bytes":  1508,
+                             "sha256":  "fb1561ca24d3d8ea02cf8f2eba65ae3db7776a40c014a8b49f35c1dcf2f8d473",
+                             "mtime":  "2026-11-20T03:56:55.9020992Z"
+                         },
+                         {
+                             "path":  "test/helpers/p0-probe.js",
+                             "bytes":  3628,
+                             "sha256":  "8188e723565977715c274324b7bbdb3656803c5486e65207175b1c0337397f59",
+                             "mtime":  "2026-11-20T04:05:15.3671411Z"
+                         },
+                         {
+                             "path":  "test/helpers/p0-process.js",
+                             "bytes":  266,
+                             "sha256":  "c41d8a7838125770093bccdd6d9897d40aea6fd780e232d0de4509f3d7b5d564",
+                             "mtime":  "2026-11-20T03:58:47.5575447Z"
+                         },
+                         {
+                             "path":  "test/p0-support/schema-stub.js",
+                             "bytes":  165,
+                             "sha256":  "7d07b5ceb22c1b8ae2eb9635ceb732786f950beb3525c4fc233a3d10cc68cdd7",
+                             "mtime":  "2026-11-20T04:47:53.1427555Z"
+                         }
+                     ],
+    "count":  66
+}

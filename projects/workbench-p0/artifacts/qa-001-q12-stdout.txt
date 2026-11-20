@@ -1,0 +1,23 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-12-backup.mjs
+EXIT=0
+
+PASS Q12.baseline-34-files :: 34
+PASS Q12.baseline-bundle-consistent :: {"lib":"c6ff4569458b9e059fa44a7860307d8a1a961561ec9384c1c27bcc4e851545ea","src":"4a469523c0ed4ce05e3001feb2bbd60e0c8429e380f2102b95fb375b70e1d717"}
+PASS Q12.baseline-package-version :: {"version":"0.5.1","files":["src/*.js","src/bridge.py","lib/client.js","cordis.patch.yml","README.md","LICENSE"]}
+PASS Q12.baseline-source-has-no-p0
+PASS Q12.baseline-tgz-matches-tree :: {"count":14,"mismatch":[]}
+PASS Q12.restore-copy-byte-identical :: []
+PASS Q12.r0-no-p0-entry :: {"capabilities":["observe","overview","attention","management-actions","project-context","execution-details"],"p0":null}
+PASS Q12.r0-p0-path-falls-to-legacy-reject :: {"status":400,"body":{"ok":false,"error":"不支持的操作"}}
+PASS Q12.active-library-prepared
+PASS Q12.r0-active-db-untouched :: {"before":"5ebf310126cd8d25510b6bb3d2876d60dc61b8916163c5f632310f5e204ab150","after":"5ebf310126cd8d25510b6bb3d2876d60dc61b8916163c5f632310f5e204ab150"}
+PASS Q12.r0-old-ledger-untouched :: {"diff":[]}
+PASS Q12.r0-export-and-diagnostics-preserved :: {"sha":"d1b5498252ae87b3fc18499da670924abcda910e741881f68efc0f4a8221f750","observedAtChanged":true}
+PASS Q12.backup-method-and-file :: {"method":"sqlite3.Connection.backup","bytes":176128,"sha":"386ad5554a4e135b2df8e36ea1a624b49eb80cc48f9db2d8048ff9bf8c9e9aa9"}
+PASS Q12.backup-integrity-fk :: {"integrity":"ok","fk":[]}
+PASS Q12.backup-schema-counts :: {"version":1,"counts":{"bindings":1,"identities":5,"references_store":2,"drafts":1,"draft_versions":5,"confirmations":1,"confirmation_events":1,"requests":6},"source":{"bindings":1,"identities":5,"references_store":2,"drafts":1,"draft_versions":5,"confirmations":1,"confirmation_events":1,"requests":6}}
+PASS Q12.backup-revisions-confirmations :: {"revisions":[["7f3fcdce-a8ba-497f-ad07-4f5256a591f8",5,2,"0d8d8125ed9546e170dfa34854cbe63088d30626dce84397e1211ace12ff573c"]],"confirmations":[{"id":"2ce5723a-60f3-4666-932d-e0a011847efd","planRevision":2,"payloadHash":"0d8d8125ed9546e170dfa34854cbe63088d30626dce84397e1211ace12ff573c","canonicalSha":"b77ebec5ee9b5a732704cd3c3bfda3921b0f3369a963fa27b47fd8dfc07a6fea"}]}
+PASS Q12.backup-restore-copy-consistent :: {"counts":{"bindings":1,"identities":5,"references_store":2,"drafts":1,"draft_versions":5,"confirmations":1,"confirmation_events":1,"requests":6},"revisions":[["7f3fcdce-a8ba-497f-ad07-4f5256a591f8",5,2,"0d8d8125ed9546e170dfa34854cbe63088d30626dce84397e1211ace12ff573c"]]}
+EVIDENCE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\qa-001-q12.json
+SUMMARY q12 checks=17 pass=17 fail=0

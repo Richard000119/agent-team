@@ -1,0 +1,86 @@
+{
+  "probe": "model-003 R3 captured UI bodies -> real backend",
+  "at": "2026-11-20T07:53:23.057Z",
+  "results": [
+    {
+      "id": "C1 the UI sent two prepares: the stale-token one first, then the refreshed one",
+      "ok": true,
+      "detail": [
+        "sha256:T1",
+        "sha256:T2"
+      ]
+    },
+    {
+      "id": "C2 the refreshed prepare used a fresh request id",
+      "ok": true,
+      "detail": {
+        "first": "e34c300a-61d5-4345-a59b-b47e8368f45a",
+        "second": "33e25532-898b-4625-bf2c-7a02b978593f"
+      }
+    },
+    {
+      "id": "C3 the refresh read the source itself (task-source was called twice)",
+      "ok": true,
+      "detail": {
+        "taskSourceCalls": 2
+      }
+    },
+    {
+      "id": "R1 the UI stale-token prepare body is REJECTED by the real api (409 SOURCE_OR_TEMPLATE_CHANGED)",
+      "ok": true,
+      "detail": {
+        "code": "SOURCE_OR_TEMPLATE_CHANGED"
+      }
+    },
+    {
+      "id": "R2 the UI refreshed prepare body is ACCEPTED by the real api",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "token": "sha256:T2"
+      }
+    },
+    {
+      "id": "R3 the UI-shaped confirm on the refreshed preview is accepted and creates exactly one dispatch",
+      "ok": true,
+      "detail": {
+        "status": "accepted",
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "R4 a same-id byte-identical confirm retry stays idempotent",
+      "ok": true,
+      "detail": {
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "R5 a second confirm intent returns the same dispatch and creates nothing",
+      "ok": true,
+      "detail": {
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "R6 status keeps hostRequestModel=null / verificationStatus=unavailable / supplierExecution=unknown",
+      "ok": true,
+      "detail": {
+        "childId": "d7742b48-cb55-4daa-a7bd-46c2e47f8773",
+        "createdAt": 1795161203044,
+        "dispatchId": "31f07e1f-09de-45fa-8676-a0be8d758d52",
+        "expected": {
+          "model": "MiniMax-M3",
+          "provider": "localhost"
+        },
+        "hostRequestModel": null,
+        "previewId": "060a119f-bed4-4ef9-aa09-3f665c89f106",
+        "status": "accepted",
+        "taskKey": "ffd188e4a536902e79fbae849c60b4ce41f15906d74272d7aaba539c861f2404",
+        "verificationStatus": "unavailable",
+        "supplierExecution": "unknown"
+      }
+    }
+  ],
+  "failed": []
+}

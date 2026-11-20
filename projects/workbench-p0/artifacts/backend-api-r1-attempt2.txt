@@ -1,0 +1,10 @@
+﻿✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (5094.709ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (1810.5537ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7299.4148

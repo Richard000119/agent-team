@@ -1,0 +1,32 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-13-model.mjs
+EXIT=0
+
+PASS MODEL.disabled-catalog :: {"status":"unavailable","groups":[],"failures":[],"reason":"DISABLED"}
+PASS MODEL.disabled-resolve-503 :: DISPATCH_DISABLED
+PASS MODEL.validate-choice-six-rejections :: [{"name":"inherit-mode","code":"CHOICE_REQUIRED"},{"name":"no-selection","code":"CHOICE_REQUIRED"},{"name":"unknown-key","code":"CHOICE_REQUIRED"},{"name":"missing-model","code":"CHOICE_REQUIRED"},{"name":"empty-provider","code":"CHOICE_REQUIRED"},{"name":"non-string-effort","code":"CHOICE_REQUIRED"}]
+PASS MODEL.validate-choice-explicit-ok
+PASS MODEL.catalog-allowed-intersection :: [{"provider":"qwen-token-plan-cn","model":"deepseek-v4.1-flash","reasoning":{"efforts":[{"id":"high","name":"high"}]}}]
+PASS MODEL.intersect-helper :: [{"provider":"qwen-token-plan-cn","model":"deepseek-v4.1-flash","reasoning":{"efforts":[{"id":"high","name":"high"}]}}]
+PASS MODEL.route-not-allowed-403 :: ROUTE_NOT_ALLOWED
+PASS MODEL.effort-not-allowed :: ROUTE_NOT_ALLOWED
+PASS MODEL.resolve-callconfig-cannot-substitute :: ROUTE_NOT_ALLOWED
+PASS MODEL.prompt-five-sections :: {"lines":6,"last":"所有专业执行由子Agent承担；不切换父会话模型，不读取或输出凭证。"}
+PASS MODEL.prompt-embeds-independent-canonical :: {"len":329}
+PASS MODEL.prompt-hash-independent :: {"promptHash":"sha256:5730e944cb851027ff14f2b5889da73d2ccda1a3add90aef9b6a1e04d33969aa"}
+PASS MODEL.template-version-frozen :: cli-worker-v1
+PASS MODEL.dispatch-simulated-single-activation :: {"activationCalls":1}
+PASS MODEL.store-prepare :: {"previewId":"da345bcb-7ba3-4863-b3d8-b919df3314c5"}
+PASS MODEL.store-reserve-unknown :: {"status":"unknown","hostRequestModel":null,"verificationStatus":"unavailable"}
+PASS MODEL.unknown-recovery-same-dispatch :: {"same":true}
+PASS MODEL.unknown-recovery-no-rebuild
+PASS MODEL.status-triple :: {"childId":"c1c2f29f-4316-4d22-b21e-c2bf8c5f8a5d","createdAt":1795164172294,"dispatchId":"1a17c9d3-e578-45f7-b71c-3c787813463b","expected":{"model":"deepseek-v4.1-flash","provider":"qwen-token-plan-cn"},"hostRequestModel":null,"previewId":"da345bcb-7ba3-4863-b3d8-b919df3314c5","status":"unknown","taskKey":"a795e5394f7a9f07365a5fce5ae610d032acb5b61724096c250db8b35b0cc1d3","verificationStatus":"unavailable","supplierExecution":"unknown"}
+PASS MODEL.confirm-recovers-without-redispatch :: {"dispatch":"1a17c9d3-e578-45f7-b71c-3c787813463b","activationCalls":1}
+PASS MODEL.frontend-model-path-isolated :: {"fnLen":1201,"legacyHits":[],"calls":7,"legacySurfaceStillPresent":["agent-message","agent-interrupt","management-dispatch","ensureSession"]}
+PASS MODEL.frontend-model-dispatch-route :: {"hasRoute":true,"hasComponent":true,"explicitChoice":true}
+PASS MODEL.frontend-no-inherit-fallback-mode
+PASS MODEL.bundle-matches-source :: {"lib":"b3651a08119959dd0ec18ba924ad0c7b39057c00192164b81f278737953c414b","src":"4903fb251c33a0d19801029824ec1e6ae7b4be6d23bca9b5d5a083af49bcdfbf"}
+PASS MODEL.source-hashes :: {"src":"4903fb251c33a0d19801029824ec1e6ae7b4be6d23bca9b5d5a083af49bcdfbf","lib":"b3651a08119959dd0ec18ba924ad0c7b39057c00192164b81f278737953c414b"}
+PASS MODEL.runtime-not-accepted :: {"runtimeDispatchAccepted":"not-run","hostRequestModel":null,"supplierExecution":"unknown","note":"no real Host/session/model created by QA"}
+EVIDENCE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\qa-001-model.json
+SUMMARY model checks=26 pass=26 fail=0

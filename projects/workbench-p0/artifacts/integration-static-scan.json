@@ -1,0 +1,246 @@
+{
+  "generated_at": "2026-11-20T07:58:14.283Z",
+  "task": "INTEGRATE-001",
+  "plugin_root": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+  "method": "static scan of import specifiers / new URL(...,import.meta.url) / Path(__file__).with_name(...) / package.json main+exports+dsh",
+  "js_files_scanned": [
+    "attention.js",
+    "client.js",
+    "core.js",
+    "index.js",
+    "management.js",
+    "manager-store.js",
+    "model-dispatch-adapter.js",
+    "model-dispatch-api.js",
+    "model-dispatch-store.js",
+    "observe.js",
+    "overview.js",
+    "p0-adapter.js",
+    "p0-api.js",
+    "p0-contract.js",
+    "p0-store.js"
+  ],
+  "py_files_scanned": [
+    "bridge.py",
+    "p0-read.py",
+    "p0-store.py"
+  ],
+  "runtime_necessary_files": [
+    "LICENSE",
+    "README.md",
+    "cordis.patch.yml",
+    "lib/client.js",
+    "package.json",
+    "src/attention.js",
+    "src/bridge.py",
+    "src/core.js",
+    "src/index.js",
+    "src/management.js",
+    "src/manager-store.js",
+    "src/model-dispatch-adapter.js",
+    "src/model-dispatch-api.js",
+    "src/model-dispatch-store.js",
+    "src/observe.js",
+    "src/overview.js",
+    "src/p0-api.js",
+    "src/p0-contract.js",
+    "src/p0-read.py",
+    "src/p0-store.js"
+  ],
+  "external_package_refs": [
+    "@deepseek-ai/schemastery"
+  ],
+  "findings": [
+    {
+      "file": "src/attention.js",
+      "kind": "relative_ref",
+      "spec": "./core.js",
+      "resolved": "src/core.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./model-dispatch-adapter.js",
+      "resolved": "src/model-dispatch-adapter.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./model-dispatch-store.js",
+      "resolved": "src/model-dispatch-store.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./model-dispatch-api.js",
+      "resolved": "src/model-dispatch-api.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./p0-api.js",
+      "resolved": "src/p0-api.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./p0-store.js",
+      "resolved": "src/p0-store.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./manager-store.js",
+      "resolved": "src/manager-store.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./attention.js",
+      "resolved": "src/attention.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./overview.js",
+      "resolved": "src/overview.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./observe.js",
+      "resolved": "src/observe.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./core.js",
+      "resolved": "src/core.js"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "relative_ref",
+      "spec": "./bridge.py",
+      "resolved": "src/bridge.py"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "external_ref",
+      "spec": "@deepseek-ai/schemastery"
+    },
+    {
+      "file": "src/index.js",
+      "kind": "import_meta_url_targets",
+      "targets": [
+        "./bridge.py"
+      ]
+    },
+    {
+      "file": "src/manager-store.js",
+      "kind": "relative_ref",
+      "spec": "./core.js",
+      "resolved": "src/core.js"
+    },
+    {
+      "file": "src/model-dispatch-adapter.js",
+      "kind": "relative_ref",
+      "spec": "./p0-contract.js",
+      "resolved": "src/p0-contract.js"
+    },
+    {
+      "file": "src/model-dispatch-api.js",
+      "kind": "relative_ref",
+      "spec": "./model-dispatch-adapter.js",
+      "resolved": "src/model-dispatch-adapter.js"
+    },
+    {
+      "file": "src/model-dispatch-store.js",
+      "kind": "relative_ref",
+      "spec": "./model-dispatch-adapter.js",
+      "resolved": "src/model-dispatch-adapter.js"
+    },
+    {
+      "file": "src/observe.js",
+      "kind": "relative_ref",
+      "spec": "./core.js",
+      "resolved": "src/core.js"
+    },
+    {
+      "file": "src/overview.js",
+      "kind": "relative_ref",
+      "spec": "./management.js",
+      "resolved": "src/management.js"
+    },
+    {
+      "file": "src/p0-adapter.js",
+      "kind": "relative_ref",
+      "spec": "./p0-store.js",
+      "resolved": "src/p0-store.js"
+    },
+    {
+      "file": "src/p0-api.js",
+      "kind": "relative_ref",
+      "spec": "./p0-contract.js",
+      "resolved": "src/p0-contract.js"
+    },
+    {
+      "file": "src/p0-store.js",
+      "kind": "relative_ref",
+      "spec": "./p0-contract.js",
+      "resolved": "src/p0-contract.js"
+    },
+    {
+      "file": "src/p0-store.py",
+      "kind": "py_sibling_ref",
+      "spec": "p0-read.py",
+      "resolved": "src/p0-read.py"
+    },
+    {
+      "file": "package.json",
+      "kind": "entry_or_export",
+      "spec": "./src/index.js",
+      "resolved": "src/index.js"
+    },
+    {
+      "file": "package.json",
+      "kind": "entry_or_export",
+      "spec": "./src/index.js",
+      "resolved": "src/index.js"
+    },
+    {
+      "file": "package.json",
+      "kind": "entry_or_export",
+      "spec": "./lib/client.js",
+      "resolved": "lib/client.js"
+    },
+    {
+      "file": "package.json",
+      "kind": "entry_or_export",
+      "spec": "./package.json",
+      "resolved": "package.json"
+    },
+    {
+      "file": "package.json",
+      "kind": "entry_or_export",
+      "spec": "./cordis.patch.yml",
+      "resolved": "cordis.patch.yml"
+    },
+    {
+      "file": "cordis.patch.yml",
+      "kind": "bundle_patch_present",
+      "bytes": 279
+    },
+    {
+      "file": "lib/client.js",
+      "kind": "prebuilt_client_bundle",
+      "bytes": 182440
+    }
+  ],
+  "exclusion_probes": {
+    "src_pycache_present": [
+      "__pycache__"
+    ],
+    "note": "src/__pycache__ exists in the WORKING TREE (pre-existing) but is NOT matched by a src/*.py or src/*.js glob; must be proven absent from the tarball."
+  },
+  "missing": []
+}

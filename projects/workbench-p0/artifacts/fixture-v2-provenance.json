@@ -1,0 +1,1 @@
+﻿{"readonlyOriginalIncidentDb": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\p0-fixture-61Gbe8", "checks": "PASS", "previewAndPayloadEqual": true, "referencesEqualRealFreezeResponses": true, "bindingEqual": true, "requestActions": ["p0-bind", "p0-draft-save", "p0-reference-freeze", "p0-reference-freeze", "p0-draft-save"], "manifestAllByteHashesEqual": true}

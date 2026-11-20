@@ -1,0 +1,24 @@
+﻿✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (1456.3065ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (2357.0768ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (5022.7294ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (1875.8501ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (266.6198ms)
+✔ complete four-task fixture validates; every field participates in preview hash (42.0305ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"8686f34da625185875bf28fa16bed4d3a7498eb6a8aa10c147d14127876c5b46","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (1459.6921ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (2738.5151ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (1181.7706ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (2494.0491ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (1888.7614ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (3798.672ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (1275.6582ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (2109.4112ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (8798.0742ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25159.8118

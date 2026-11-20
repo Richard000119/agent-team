@@ -1,0 +1,63 @@
+CWD=D:\技术研发部\agent-team\plugin\dsh-agent-team
+CMD=node --test test/model-dispatch.test.js test/model-dispatch-store.test.js test/model-dispatch-api.test.js test/model-client.test.js
+EXIT=0
+
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (18.7577ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (5.5084ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (5.4398ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (5.2976ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (2.9312ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (5.8835ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (6.0161ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (2.9522ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (4.4343ms)
+✔ 10 the two 409 codes are handled conservatively (7.5888ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (2.8571ms)
+✔ 12 control calls are zero and only the two allowed routes are used (3.3799ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (2.6918ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (4.2619ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (1.3954ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (1.958ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (3.95ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (5.004ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (7.1957ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (2.6097ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (2.4518ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (4.0818ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (2.9498ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (3.9192ms)
+✔ R1-F a double click on confirm produces exactly one request (3.9339ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (1.5443ms)
+✔ R3-A after a prepare 409 one click refreshes the source and re-prepares successfully (4.4455ms)
+✔ R3-B after a confirm 409 one click refreshes the source and re-prepares successfully (6.799ms)
+✔ R3-C after a binding change one click refreshes the source and re-prepares successfully (4.4876ms)
+✔ R3-D the re-prepare uses a fresh request id and never replays the rejected one (4.4598ms)
+✔ R3-E a failed source read sends no prepare at all (9.4933ms)
+✔ R3-F a refresh whose subject vanished sends no prepare and asks for a re-selection (3.1828ms)
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (38.908ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (44.6152ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (17.9269ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (44.8289ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (2639.7876ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (4929.5248ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (81.2242ms)
+✔ durable unique reservation and request fingerprint survive reopening (35.4118ms)
+✔ independent processes reserve one child; killed reserved process never recreates (3011.819ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (3655.474ms)
+✔ P1 different previews across processes share persistent identity occupancy (1168.6514ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (56.4734ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (4.0092ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (6430.0192ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (9102.118ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (1.0648ms)
+✔ source sampler waits for actual CLI project lock before reading (4520.2274ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (5.0267ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (58.7423ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22417.922

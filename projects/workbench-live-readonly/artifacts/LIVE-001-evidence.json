@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": 3,
+  "revision": "rev.3",
+  "revisionReason": "rev.1 REJECT -> rev.2 窄修（F-2/F-3/N-1..N-11 已落实并经 Reviewer 核验通过）；rev.2 仍被第二轮 REJECT（仅 F-1 未落实：6 处身份字段仍为错值 C，且新增 3 句不实陈述）；r3 仅收尾 F-1：6 处字段改为实算 D、3 句陈述改为真实、新增脚本化抽串-实算断言自检。详见 LIVE-001-host-inventory.md §8",
+  "task": "LIVE-001",
+  "title": "只读盘点宿主插件安装面与候选可用性差异",
+  "assignee": "LIVE-001-architect-031a87ba-a05f-4f96-8869-3db80f496096",
+  "dshSessionId": "031a87ba-a05f-4f96-8869-3db80f496096",
+  "rootSessionId": "session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9",
+  "cwd": "D:\\技术研发部\\agent-team",
+  "readOnly": true,
+  "executedAt": {
+    "rev1": {
+      "analysisStart": "2026-11-20T17:16:21+08:00",
+      "analysisEnd": "2026-11-20T17:20:53+08:00",
+      "artifactsWritten": "2026-11-20T17:23:33+08:00 / 2026-11-20T17:23:47+08:00",
+      "ledgerSubmitted": "2026-11-20T17:24:09+08:00"
+    },
+    "rev2": {
+      "start": "2026-11-20T17:36:51+08:00",
+      "note": "收到 REJECT 后正规 start-task 重启本任务，仅窄修"
+    },
+    "timezone": "China Standard Time",
+    "utcOffset": "+08:00"
+  },
+  "environment": {
+    "DSH_HOME": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness",
+    "DSH_PROFILE": "web",
+    "DSH_PROFILE_DIR": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web",
+    "DSH_SESSION_ID": "031a87ba-a05f-4f96-8869-3db80f496096",
+    "DSH_WEB_URL": "http://127.0.0.1:43129",
+    "platform": "Windows / PowerShell (pwsh)",
+    "filePolicy": "danger-full-access",
+    "approvalPrompts": "disabled"
+  },
+  "candidatePackage": {
+    "path": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz",
+    "exists": true,
+    "sizeBytes": 150043,
+    "sha256": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+    "sha1": "F89C166601AA193C6ABC6F93EAFBC46E7F4C25AD",
+    "md5": "3E31F36F9663441E54CC4E0533FFEEC6",
+    "sha256RecomputedLocally": true,
+    "sha256Provenance": {
+      "note": "rev.1 转录了上游指令串中的错值 …C47C419…（第49字符 C）。rev.2 复算与三方交叉核验确认正确值为 …C47D419…（第49字符 D），但未把 D 写回身份字段（证明与记录脱节），并新增了 3 句与实测不符的“逐字符相同”陈述。r3 已将 6 处身份字段全部改为实算 D，并清除那 3 句不实陈述。",
+      "localRecompute": "Get-FileHash 实算，0-based index 48 = 'D'；r3 已把本字段（以及 md 4 处、json C-03 note 共 6 处）改写为该实算值，并以抽串-实算四项比对断言相等（见 C-41）",
+      "upstreamCrossCheck": [
+        "workbench-p0/artifacts/integration-manifest.json L61",
+        "workbench-p0/artifacts/integration-finalize-log.mjs L48",
+        "workbench-p0/artifacts/integration-release-checklist.md L141",
+        "workbench-p0/artifacts/integration-utf8.txt L1028/L1467/L1480",
+        "workbench-p0/artifacts/qa-001-env.json L115",
+        "workbench-p0/artifacts/qa-001-q11.json L16",
+        "workbench-p0/artifacts/qa-001-q11-stdout.txt (PASS Q11.tarball-sha256)",
+        "workbench-p0/artifacts/qa-001-review-q11-stdout.txt L2 (PASS)",
+        "workbench-p0/artifacts/qa-001-review-postcheck-stdout.txt L6 (PASS POST.package-identity-still-unique)"
+      ],
+      "allUpstreamRecordsUseD": true,
+      "originalErrorSource": "上游（根会话）下发给本任务的候选 sha256 字面量本身把第49字符写成 C；本产物忠实转录该错误串而未做交叉校验，属流程缺陷，已通过补三元组+上游交叉引用自纠",
+      "r3Correction": {
+        "rev1IdentityField": "…C47C419…（错值，来自上游指令串）",
+        "rev2IdentityField": "…C47C419…（错值未改，但正文结论已写对）",
+        "rev3IdentityField": "…C47D419…（实算 D，已写回 6 处字段）",
+        "fieldsCorrected": [
+          "artifacts/LIVE-001-host-inventory.md L32 (D-1 命令输出块)",
+          "artifacts/LIVE-001-host-inventory.md L41 (D-1 身份锚 SHA256 行)",
+          "artifacts/LIVE-001-host-inventory.md L335 (§4 结论表 #1)",
+          "artifacts/LIVE-001-host-inventory.md L366 (§5 C-03 摘录)",
+          "artifacts/LIVE-001-evidence.json L41 (candidatePackage.sha256)",
+          "artifacts/LIVE-001-evidence.json L594 (commandLog C-03 note)"
+        ],
+        "falseStatementsRemoved": [
+          "md L48: “与本文档记录值逐字符相同” → 改为 r3 事实陈述",
+          "evidence.json sha256Provenance.localRecompute: “与本字段逐字符相同” → 改为 r3 事实陈述",
+          "md §7 F-1 行: “原产物记录的 …C47D419… 才是正确的” → 改为 rev.1=C / rev.2 脱节 / r3 改 D 的真实陈述"
+        ],
+        "rootCause": "rev.2 编辑时把 64 位完整哈希字面量凭记忆复述，未从计算结果回填；散文缩写 …C47D419… 正确但字段完整串仍为错值 C。r3 改为脚本从磁盘字节实算后回填，并从产物抽串断言相等。",
+        "selfCheckScript": "artifacts/LIVE-001-r3-fix-and-selfcheck.py",
+        "selfCheckResult": "SELF-CHECK RESULT: PASS (exit 0); 四项比对 sha256/sha1/md5/sizeBytes 全部 MATCH；完整错值串残留 = 0"
+      },
+      "retainedHistoricalReferences": [
+        "md L53（D-1 修订说明段，缩写 …C47C419…，标注为 rev.1 错误来源，保留）",
+        "md §7 F-1 行（L447，缩写 …C47C419…，标注为 rev.1 错值，保留）",
+        "json sha256Provenance.note（缩写 …C47C419…，标注为 rev.1 错值，保留）",
+        "另有 §8 变更表/本节的缩写引用：md 17 处、json 6 处，全部为省略号缩写，无一落在 64 位十六进制串内（断言见 §5 C-41b C 组）"
+      ]
+    },
+    "lastWriteTimeUtc": "2026-11-20T08:03:45Z",
+    "name": "dsh-agent-team",
+    "version": "0.5.1",
+    "type": "module",
+    "main": "./src/index.js",
+    "files": [
+      "src/*.js",
+      "src/*.py",
+      "lib/client.js",
+      "cordis.patch.yml",
+      "README.md",
+      "LICENSE"
+    ],
+    "tarEntryCount": 23,
+    "tarEntryCountNote": "rev.1 误记为 24；rev.2 经 tar -tzf 实列为 23 条（全部 package/…），与解包后 23 个文件一一对应",
+    "unpackedMirrorPath": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package",
+    "fileHashes": {
+      "cordis.patch.yml": "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52",
+      "LICENSE": "D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA",
+      "package.json": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+      "README.md": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+      "lib/client.js": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "src/attention.js": "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006",
+      "src/bridge.py": "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F",
+      "src/client.js": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "src/core.js": "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842",
+      "src/index.js": "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A",
+      "src/management.js": "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3",
+      "src/manager-store.js": "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130",
+      "src/model-dispatch-adapter.js": "DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23",
+      "src/model-dispatch-api.js": "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5",
+      "src/model-dispatch-store.js": "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3",
+      "src/observe.js": "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054",
+      "src/overview.js": "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5",
+      "src/p0-adapter.js": "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E",
+      "src/p0-api.js": "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18",
+      "src/p0-contract.js": "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0",
+      "src/p0-read.py": "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942",
+      "src/p0-store.js": "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA",
+      "src/p0-store.py": "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C"
+    }
+  },
+  "installedPluginSurface": {
+    "profileDir": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web",
+      "exists": true,
+      "source": "command-output"
+    },
+    "pluginInstallDir": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\node_modules",
+      "exists": true,
+      "linker": "pnpm hoisted",
+      "packageManager": "pnpm@10.34.5",
+      "source": "command-output"
+    },
+    "pluginManagerDir": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\.plugin-manager",
+      "exists": true,
+      "source": "command-output"
+    },
+    "dshMarketDir": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\.dsh-market",
+      "exists": true,
+      "source": "command-output"
+    },
+    "dshHomeDir": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness",
+      "exists": true,
+      "source": "command-output"
+    },
+    "appAsar": {
+      "path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+      "exists": true,
+      "isDirectory": false,
+      "sizeBytes": 369424689,
+      "lastWriteTimeUtc": "2026-10-20T11:15:50Z",
+      "unpackedNodeModulesOnDisk": false,
+      "unpackedNodeModulesPath": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar\\node_modules",
+      "openedOrUnpacked": false,
+      "note": "仅取 Get-Item 元数据；未打开、未解压、未读取内容。",
+      "appAsarUnpacked": {
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar.unpacked",
+        "exists": true,
+        "fileCount": 837,
+        "topLevel": [
+          "node_modules"
+        ],
+        "nodeModulesPackages": [
+          "@deepseek-ai",
+          "@img",
+          "@koromix",
+          "@vscode",
+          "node-addon-require-builtin-win32-x64-msvc",
+          "node-pty",
+          "pnpm",
+          "sherpa-onnx-node",
+          "sherpa-onnx-win-x64"
+        ],
+        "containsDshCoreBundles": false,
+        "dshCoreNameMatchCount": 0,
+        "correctionNote": "rev.1 表述『磁盘上没有解包副本可供只读遍历』不准确 —— unpacked 目录确实存在（837 文件），但仅含原生依赖/二进制，不含任何 dsh 核心 bundle，故内置 bundle 能力仍为 not-observed（结论不变）。",
+        "source": "command-output"
+      },
+      "builtinBundleCapabilityEnumeration": "not-observed：app.asar 本体不可只读枚举；app.asar.unpacked 仅含原生依赖，无 dsh 核心 bundle",
+      "source": "command-output"
+    },
+    "installedPlugins": [
+      {
+        "name": "dsh-agent-team",
+        "version": "0.5.1",
+        "installSource": "file:D:/技术研发部/agent-team/plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+        "installSourceSizeBytes": 68195,
+        "installSourceSha256": "7483E976073489E7C03F7C99909B98068DFF4069A707DA48E0C3E8A5CD46857C",
+        "fileCount": 14,
+        "bundleListed": true,
+        "marketDisabled": false,
+        "pluginManagerInstalled": false,
+        "guiWorkbenchRegistered": "local-dev/dsh-agent-team",
+        "runtimeActiveEvidence": "harness.log 中 12+ 条 'warn dsh-agent-team: team request failed: 不支持的操作'，末条 2026-11-19T10:04:05.916Z",
+        "source": "command-output"
+      },
+      {
+        "name": "dsh-dev-workbench",
+        "version": "0.1.0",
+        "installSource": "file:../../../../../../Documents/dsh-workbenches/dsh-dev-workbench/dsh-dev-workbench-0.1.0.tgz",
+        "bundleListed": true,
+        "marketDisabled": true,
+        "source": "command-output"
+      },
+      {
+        "name": "dshmarket",
+        "version": "1.65.1",
+        "installSource": "registry",
+        "bundleListed": true,
+        "peerMismatchWarning": true,
+        "source": "command-output"
+      },
+      {
+        "name": "dsh-better-sidebar",
+        "version": "0.32.1",
+        "installSource": "registry",
+        "bundleListed": true,
+        "generation": "dsh-better-sidebar+0.32.1+644c9ffcfa89",
+        "source": "command-output"
+      },
+      {
+        "name": "dsh-wsl-workspace",
+        "version": "0.7.13",
+        "installSource": "registry",
+        "bundleListed": true,
+        "generation": "dsh-wsl-workspace+0.7.13+e806fbe1ed4c",
+        "source": "command-output"
+      },
+      {
+        "name": "@xxxyz/dsh-mcp-manager",
+        "version": "3.0.1",
+        "installSource": "registry",
+        "bundleListed": true,
+        "generation": "xxxyz+dsh-mcp-manager+3.0.1+d8c33b83cbf3",
+        "source": "command-output"
+      },
+      {
+        "name": "@deepseek-ai/schemastery",
+        "version": "3.19.0",
+        "installSource": "registry",
+        "role": "dsh-agent-team runtime dependency",
+        "source": "command-output"
+      }
+    ],
+    "platformBuiltinBundlesDeclared": [
+      "@deepseek-ai/dsh-base",
+      "@deepseek-ai/dsh-web-app",
+      "dshmarket",
+      "@deepseek-ai/dsh-experimental-inspector-profile",
+      "@deepseek-ai/dsh-experimental-tool-worktree",
+      "@deepseek-ai/dsh-experimental-session-search",
+      "@deepseek-ai/dsh-experimental-session-titles-bundle",
+      "@deepseek-ai/dsh-experimental-ralph-bundle",
+      "@deepseek-ai/dsh-experimental-badge-skill-bundle",
+      "@deepseek-ai/dsh-experimental-plugin-market-bundle",
+      "dsh-dev-workbench",
+      "dsh-agent-team",
+      "@xxxyz/dsh-mcp-manager",
+      "dsh-better-sidebar",
+      "dsh-wsl-workspace"
+    ],
+    "generationRegistry": {
+      "desired": [
+        "dsh-better-sidebar+0.32.1+644c9ffcfa89",
+        "dsh-wsl-workspace+0.7.13+e806fbe1ed4c",
+        "xxxyz+dsh-mcp-manager+3.0.1+d8c33b83cbf3"
+      ],
+      "staging": [],
+      "trash": [],
+      "note": "dsh-agent-team 不在 generation 体系内，走 profile package.json 的 file: 依赖",
+      "source": "command-output"
+    }
+  },
+  "candidateVsInstalledDiff": {
+    "sameName": true,
+    "sameVersionField": true,
+    "sameVersionValue": "0.5.1",
+    "versionFieldCanDistinguish": false,
+    "byteIdentical": false,
+    "installedEqualsSourceTgzByteForByte": true,
+    "installedFileCount": 14,
+    "candidateFileCount": 23,
+    "netNewFileCount": 9,
+    "identicalFiles": [
+      "cordis.patch.yml",
+      "LICENSE",
+      "src/attention.js",
+      "src/bridge.py",
+      "src/core.js",
+      "src/management.js",
+      "src/manager-store.js",
+      "src/observe.js",
+      "src/overview.js"
+    ],
+    "differentFiles": [
+      {
+        "file": "package.json",
+        "installedSha256": "1C77D3D302D2496D88BDCEFEA6E71472C5782BF7A3B490E7F2374890A38A8782",
+        "candidateSha256": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+        "installedBytes": 962,
+        "candidateBytes": 957
+      },
+      {
+        "file": "README.md",
+        "installedSha256": "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E",
+        "candidateSha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+        "installedBytes": 2615,
+        "candidateBytes": 9657
+      },
+      {
+        "file": "lib/client.js",
+        "installedSha256": "C6FF4569458B9E059FA44A7860307D8A1A961561EC9384C1C27BCC4E851545EA",
+        "candidateSha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+        "installedBytes": 99271,
+        "candidateBytes": 182440
+      },
+      {
+        "file": "src/client.js",
+        "installedSha256": "4A469523C0ED4CE05E3001FEB2BBD60E0C8429E380F2102B95FB375B70E1D717",
+        "candidateSha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+        "installedBytes": 99165,
+        "candidateBytes": 182334
+      },
+      {
+        "file": "src/index.js",
+        "installedSha256": "126D4D82FEAA6963971B01D42217A8D82C8A385691FE1917226EDCF59FE434BF",
+        "candidateSha256": "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A",
+        "installedBytes": 10284,
+        "candidateBytes": 15123
+      }
+    ],
+    "candidateOnlyFiles": [
+      "src/model-dispatch-adapter.js",
+      "src/model-dispatch-api.js",
+      "src/model-dispatch-store.js",
+      "src/p0-adapter.js",
+      "src/p0-api.js",
+      "src/p0-contract.js",
+      "src/p0-read.py",
+      "src/p0-store.js",
+      "src/p0-store.py"
+    ],
+    "installedOnlyFiles": [],
+    "filesFieldDiff": {
+      "installed": [
+        "src/*.js",
+        "src/bridge.py",
+        "lib/client.js",
+        "cordis.patch.yml",
+        "README.md",
+        "LICENSE"
+      ],
+      "candidate": [
+        "src/*.js",
+        "src/*.py",
+        "lib/client.js",
+        "cordis.patch.yml",
+        "README.md",
+        "LICENSE"
+      ]
+    },
+    "source": "command-output"
+  },
+  "capabilityProbe": {
+    "installedDsHAgentTeam": {
+      "modelDispatchReferences": 0,
+      "modelDispatchSearchScope": "node_modules/dsh-agent-team/**/*.js",
+      "capabilities": [
+        "observe",
+        "overview",
+        "attention",
+        "management-actions",
+        "project-context",
+        "execution-details"
+      ],
+      "hasP0ContractV1": false,
+      "configKeys": [
+        "workspaceRoot",
+        "python"
+      ],
+      "hasDispatchDisabledGuard": false,
+      "source": "command-output"
+    },
+    "candidateDsHAgentTeam": {
+      "modelDispatchReferenceCount": 21,
+      "capabilities": [
+        "observe",
+        "overview",
+        "attention",
+        "management-actions",
+        "project-context",
+        "execution-details",
+        "p0-contract-v1"
+      ],
+      "configKeys": [
+        "workspaceRoot",
+        "python",
+        "modelDispatch"
+      ],
+      "modelDispatchSchema": {
+        "enabled": {
+          "type": "boolean",
+          "default": false
+        },
+        "allowedRoutes": {
+          "type": "array",
+          "default": []
+        },
+        "allowedRootSessionIds": {
+          "type": "array",
+          "default": []
+        },
+        "allowedWorkspaceIds": {
+          "type": "array",
+          "default": []
+        }
+      },
+      "guard": "if (settings.enabled !== true) return rejected('DISPATCH_DISABLED', 503)",
+      "source": "command-output"
+    },
+    "otherInstalledPluginsModelDispatchHits": {
+      "dshmarket": 0,
+      "dsh-dev-workbench": 0
+    },
+    "platformBuiltinBundleCapability": {
+      "observed": false,
+      "status": "not-observed",
+      "reason": "内置 bundle 位于 app.asar 归档内，磁盘上无解包副本，且禁止解压 app.asar；仅能间接引用 workbench-p0/artifacts/model-evidence/source-manifest.json 记录的 19 个只读提取文件哈希，其中无 model-dispatch / p0 命名文件",
+      "indirectEvidencePath": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\model-evidence\\source-manifest.json"
+    }
+  },
+  "hostConfigEntryPoints": [
+    {
+      "layer": "bundle-patch",
+      "path": "<plugin>/cordis.patch.yml",
+      "exists": true,
+      "installedAndCandidateIdentical": true,
+      "sha256": "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52",
+      "keys": [
+        "dsh-agent-team",
+        "config.workspaceRoot",
+        "config.python"
+      ],
+      "hasModelDispatchKey": false,
+      "source": "command-output"
+    },
+    {
+      "layer": "profile-patch",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\cordis.patch.yml",
+      "exists": true,
+      "lineCount": 1025,
+      "keys": [
+        "mcp-aidvertaiser",
+        "mcp-baota-mcp",
+        "preset-wsl-cordis",
+        "preset-wsl-minimal",
+        "preset-wsl-ptc",
+        "preset-wsl-standard",
+        "preset-redteam-worker*",
+        "redteam-worker*",
+        "subagent-model-selection-settings"
+      ],
+      "hasModelDispatchKey": false,
+      "modelDispatchSearchHits": 0,
+      "dshAgentTeamSearchHits": 0,
+      "containsSecrets": true,
+      "secretHandling": "仅记录存在性（2 处 MCP Bearer token），未抄录内容",
+      "source": "command-output"
+    },
+    {
+      "layer": "profile-root",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\cordis.yml",
+      "exists": true,
+      "keys": [],
+      "hasModelDispatchKey": false,
+      "content": "[] (空数组；注释说明由 bundle → cordis.patch.yml → --patch 叠加组装)",
+      "source": "command-output"
+    },
+    {
+      "layer": "host-desktop-source-patch",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-host-sources.patch.yml",
+      "exists": true,
+      "sizeBytes": 4466,
+      "keys": [
+        "dsh-desktop-log-bridge",
+        "dsh-desktop-client-ui",
+        "dsh-desktop-workbenches",
+        "dsh-desktop-onboarding",
+        "dsh-desktop-market-installer",
+        "ui-brand-official(disabled)",
+        "ui-settings-account(disabled)"
+      ],
+      "hasModelDispatchKey": false,
+      "source": "command-output"
+    },
+    {
+      "layer": "host-plugin-disabled-table",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-host-plugins.json",
+      "exists": true,
+      "keys": [
+        "version",
+        "disabled"
+      ],
+      "disabled": [],
+      "hasModelDispatchKey": false,
+      "source": "command-output"
+    },
+    {
+      "layer": "market-state",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\.dsh-market\\state.json",
+      "exists": true,
+      "keys": [
+        "disabled",
+        "groups",
+        "groupOrder",
+        "region",
+        "regionAuto"
+      ],
+      "disabled": [
+        "dsh-dev-workbench"
+      ],
+      "dshAgentTeamDisabled": false,
+      "hasModelDispatchKey": false,
+      "source": "command-output"
+    },
+    {
+      "layer": "profile-package-manifest",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\package.json",
+      "exists": true,
+      "keys": [
+        "dependencies",
+        "dsh.profile.bundles",
+        "dsh.profile.patchReload",
+        "dsh.desktop.generationProjection",
+        "pnpm.overrides"
+      ],
+      "patchReload": "live",
+      "hasModelDispatchKey": false,
+      "source": "command-output"
+    },
+    {
+      "layer": "desktop-storage",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\desktop-storage.json",
+      "exists": true,
+      "sizeBytes": 97398,
+      "relevantKeys": [
+        "dsh-agent-team.manager.v1",
+        "dsh.plugin-manager.install-registry"
+      ],
+      "installRegistry": {
+        "kind": "offered",
+        "registry": "https://registry.npmmirror.com/"
+      },
+      "modelDispatchOccurrences": 0,
+      "modelDashDispatchOccurrences": 0,
+      "p0Occurrences": 0,
+      "dshAgentTeamOccurrences": 6,
+      "hasModelDispatchKey": false,
+      "source": "command-output"
+    },
+    {
+      "layer": "credentials",
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\.credentials.yaml",
+      "exists": true,
+      "sizeBytes": 657,
+      "keyNamesOnly": [
+        "DEEPSEEK_API_KEY",
+        "GPT_API_KEY",
+        "LOCALHOST_API_KEY",
+        "MINIMAX_CN_API_KEY",
+        "QWEN_TOKEN_PLAN_CN_API_KEY",
+        "kind",
+        "payload",
+        "records",
+        "refs",
+        "secret",
+        "version"
+      ],
+      "valuesRecorded": false,
+      "source": "command-output"
+    }
+  ],
+  "modelDispatchHostState": {
+    "schemaDefaultInCandidateCode": {
+      "enabled": false,
+      "allowedRoutes": [],
+      "allowedRootSessionIds": [],
+      "allowedWorkspaceIds": [],
+      "source": "command-output",
+      "evidence": "candidate src/index.js line 19"
+    },
+    "hostConfigurationLayer": {
+      "status": "not-observed",
+      "meaning": "四个配置层（bundle patch / profile patch / cordis.yml / desktop-host-sources.patch.yml）检索 modelDispatch|model-dispatch 均为 0 命中",
+      "mustNotBeStatedAs": "宿主当前已禁用模型分派",
+      "accurateStatement": "宿主当前未配置 modelDispatch 键；若候选以默认 schema 装载，其分派端点将因 enabled !== true 返回 503 DISPATCH_DISABLED",
+      "source": "command-output"
+    },
+    "runtimeBehavior": {
+      "status": "not-observed",
+      "reason": "候选未安装；已装版本无 modelDispatch 代码；harness.log 全量 grep modelDispatch/DISPATCH_DISABLED/p0-* = 0 命中",
+      "source": "not-observed"
+    },
+    "similarButDistinctHostKey": {
+      "id": "subagent-model-selection-settings",
+      "name": "@deepseek-ai/dsh-tool-subagent/model-selection-settings",
+      "layer": "profile-patch",
+      "lineRange": "1017-1025",
+      "enabled": true,
+      "allowedModels": [
+        {
+          "provider": "localhost",
+          "model": "MiniMax-M3"
+        },
+        {
+          "provider": "qwen-token-plan-cn",
+          "model": "deepseek-v4.1-flash"
+        }
+      ],
+      "isModelDispatch": false,
+      "note": "这是宿主给 subagent 的模型白名单，键名与语义均不等于 modelDispatch，不能用来论证候选 modelDispatch 已启用",
+      "source": "command-output"
+    }
+  },
+  "runtimeObservability": {
+    "guiWorkbenchState": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-workbenches\\state.json",
+      "exists": true,
+      "added": [
+        "local-dev/dsh-dev-workbench",
+        "local-dev/dsh-agent-team"
+      ],
+      "pinned": [
+        "local-dev/dsh-dev-workbench",
+        "local-dev/dsh-agent-team"
+      ],
+      "candidateLoadedInGui": false,
+      "candidateLoadedInGuiNote": "已注册的 local-dev/dsh-agent-team 属于已装旧版；候选从未安装",
+      "source": "command-output"
+    },
+    "harnessLog": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log",
+      "exists": true,
+      "lineCount": 33916,
+      "dshAgentTeamLines": 12,
+      "lastDshAgentTeamLine": 19364,
+      "lastDshAgentTeamAt": "2026-11-19T10:04:05.916Z",
+      "lastDshAgentTeamMessage": "warn dsh-agent-team: team request failed: 不支持的操作",
+      "modelDispatchOrP0Hits": 0,
+      "source": "command-output"
+    },
+    "httpProbe": {
+      "url": "http://127.0.0.1:43129/api/plugins",
+      "method": "GET",
+      "statusCode": 401,
+      "statusText": "未经授权",
+      "note": "匿名只读 GET 被宿主鉴权拒绝；未携带任何令牌，未重试",
+      "source": "command-output"
+    },
+    "candidateHttpEndpointBehavior": {
+      "status": "not-observed",
+      "reason": "候选未安装 + API 401"
+    },
+    "candidateGuiRendering": {
+      "status": "not-observed",
+      "reason": "无浏览器自动化；候选未安装"
+    }
+  },
+  "runtimePrerequisites": [
+    {
+      "name": "config.workspaceRoot",
+      "value": "D:\\技术研发部\\agent-team",
+      "ready": true,
+      "source": "command-output"
+    },
+    {
+      "name": "config.python",
+      "value": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+      "ready": true,
+      "source": "command-output"
+    },
+    {
+      "name": "agent_team.py (tracker CLI)",
+      "path": "D:\\技术研发部\\agent-team\\agent_team.py",
+      "ready": true,
+      "source": "command-output"
+    },
+    {
+      "name": ".agent-team-workbench-p0/p0.sqlite3",
+      "path": "D:\\技术研发部\\agent-team\\.agent-team-workbench-p0\\p0.sqlite3",
+      "ready": false,
+      "exists": false,
+      "directoryAlsoMissing": true,
+      "requiredBaseline": {
+        "pragmaUserVersion": 1,
+        "contractVersion": 1,
+        "tables": [
+          "references_store",
+          "draft_versions",
+          "confirmations",
+          "confirmation_events",
+          "requests"
+        ],
+        "immutableTriggers": true
+      },
+      "cannotBeCreatedAsEmptyFile": true,
+      "reason": "候选 p0-store.py 读路径 connect(db, write=False)：库不存在时 return None（不隐式创建）；读路径以 ?mode=rw 打开；user_version 必须为 0 或 1，version==0 且有表 → SCHEMA_UNSUPPORTED，version==0 且无表在读路径 → SCHEMA_UNSUPPORTED。空库在读路径必然失败。",
+      "source": "command-output"
+    },
+    {
+      "name": "projects/<slug>/project.json",
+      "path": "D:\\技术研发部\\agent-team\\projects\\workbench-live-readonly\\project.json",
+      "ready": true,
+      "exists": true,
+      "requiresNoChange": true,
+      "note": "由 CLI 在建项目时创建（created_at 2026-11-20T17:15:08+08:00），早于本会话；候选仅从 project.json 取 created_at（model-dispatch-adapter.js L49/L50），版本 token 由 makeTaskVersionToken(snapshot) 运行期计算（L14），故 project.json 无需任何补齐",
+      "source": "command-output"
+    }
+  ],
+  "hostRecoveryHistory": {
+    "pluginRemovalsJson": {
+      "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\recovery\\plugin-removals.json",
+      "exists": true,
+      "removalCount": 5,
+      "removedPlugins": [
+        "@nanmicoder/dsh-agent-teams@0.1.15",
+        "@xxxyz/dsh-mcp-manager@2.2.7",
+        "@vectorize-io/hindsight-coding-agents@0.5.3",
+        "dsh-univer-office@0.2.14",
+        "dsh-redteam-mode@0.15.1"
+      ],
+      "dshAgentTeamPresent": false,
+      "source": "command-output"
+    }
+  },
+  "authorizationRequiredActions": [
+    {
+      "id": "A-1",
+      "action": "用 Plugin Manager installBundle 以绝对路径安装候选 tgz 并置 enabled:true",
+      "target": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz",
+      "impact": "覆盖 profile node_modules/dsh-agent-team（14→23 文件，净增 9）；lib/client.js 99271→182440 B、src/client.js 99165→182334 B、src/index.js 10284→15123 B、README.md 2615→9657 B；是否需重启取决于 installBundle 返回（applied / restart-required），restart-required 时必须重启；重启中断全部现有 DSH 会话",
+      "postInstallVerification": "必须对 node_modules/dsh-agent-team 全量 23 文件逐个复算 sha256，与候选集合逐项比对，须 23/23 全一致才算替换成功；重启后再验一次（防模块缓存）。不得以 application 状态或 version 字段作为判据",
+      "rollback": "备份现装目录（14 文件）并记录其 14 文件 hash 快照（回退后据此判定是否复原）；用旧 tgz plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz（sha256 7483E976…）重跑 installBundle 并重启；宿主 plugin-recovery / recovery/plugin-removals 机制为二次兜底；若走 pnpm 路径，回退须一并还原 profile package.json 的 dependencies 条目与 pnpm-lock.yaml 对应 lockfile 条目",
+      "risk": [
+        "两包 version 同为 0.5.1，任何按 name@version 判等的机制都会认为已是最新；回退/前滚必须靠 sha256",
+        "安装器可能因同名同版本而 no-op / 报 already installed / 只返回 applied 而未真正替换；判据只能是 23/23 文件 hash 后置校验",
+        "覆盖同路径旧 tgz 会与 pnpm-lock.yaml 记录的 integrity sha512-Q6dKF7fYPYw79a1Lwt3XhzIdzRDA9ynrqfzUXoe4Mg0IrpJIzZhkYSgavoRmSXv1yMNQbC6W4IsCZSYX1FEeUw== 冲突（tarball 指向 plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz），pnpm install 将报错或要求刷新 lockfile —— 须改用新文件名/新目录"
+      ],
+      "required": true
+    },
+    {
+      "id": "A-2",
+      "action": "在 profile patch 层注入 modelDispatch 配置（enabled:true + 非空 allowedRoutes）",
+      "impact": "持久化修改宿主 profile 启动期配置；allowedRoutes 需与宿主动态模型目录取交集否则仍无可选模型；宿主 subagent-model-selection-settings 的 allowedModels 可作映射来源但不等同 modelDispatch",
+      "patchMergeSemantics": "若 patch 层对同一 id 是替换而非深合并，会一并覆盖 bundle patch 注入的 workspaceRoot / python（候选 Config 中均为 required），导致插件加载即失败。故 config 覆盖必须同时带上 workspaceRoot 与 python，或先验证该 patch 层确为深合并语义",
+      "rollback": "删除/还原该段配置并重启 Harness；改前备份 cordis.patch.yml",
+      "boundaryConflict": true,
+      "boundaryConflictNote": "本任务禁止写任何配置文件，此动作必须由用户授权后执行或由用户直接提供配置值；本次未越界执行",
+      "required": true
+    },
+    {
+      "id": "A-3",
+      "action": "重启 DSH / Harness 使新插件与 patch 生效",
+      "impact": "中断当前全部会话与本项目全部 Agent 会话；须在 A-1/A-2 之后、且 Agent 产出已落盘后进行；是否需要重启以 installBundle 返回为准（restart-required 时必须重启）",
+      "rollback": "宿主 plugin-recovery 会记录加载失败并移除/回滚；仍失败则按 A-1 回退旧 tgz 再重启",
+      "required": true
+    },
+    {
+      "id": "A-4",
+      "action": "恢复 / 校验 P0 SQLite 基线（.agent-team-workbench-p0/p0.sqlite3）—— 不是新建空库，且不改写 project.json",
+      "impact": "在工作区新增 .agent-team-workbench-p0/ 目录与 p0.sqlite3 文件；SQLite 为 P0 草稿与绑定状态持久化载体；project.json 不受影响（候选仅取 created_at，版本 token 运行期计算），明确不修改",
+      "baselineRequirements": {
+        "pragmaUserVersion": 1,
+        "contractVersion": 1,
+        "tables": [
+          "references_store",
+          "draft_versions",
+          "confirmations",
+          "confirmation_events",
+          "requests"
+        ],
+        "immutableTriggers": true,
+        "mustNotMigrate": true
+      },
+      "actualOpenMode": "候选 p0-store.py connect(db, write=False) 使用 db.as_uri()+'?mode=rw'（uri=True）—— 读写模式，不是 mode=ro；候选 README L64 的『只读打开』不精确。库不存在时 return None，不隐式创建",
+      "emptyLibraryForbidden": "user_version 必须为 0 或 1；version==0 且库中已有表 → SCHEMA_UNSUPPORTED；version==0 且无表在读路径 → SCHEMA_UNSUPPORTED。故 0 字节/空表库在读路径必然失败，必须恢复具备 user_version=1 与完整表结构的基线库，或由候选/CLI 的写路径完成首次注册建库",
+      "rollback": "删除新建的 .agent-team-workbench-p0 目录；均位于工作区内，不触碰宿主安装；若从既有基线恢复，保留原基线副本以便再次恢复",
+      "required": true
+    },
+    {
+      "id": "A-5",
+      "action": "只读 GUI/HTTP 验收（携带宿主会话令牌或由用户在已登录浏览器手动回报）",
+      "impact": "取得会话令牌属读凭证范畴，需显式授权；替代方案为用户在浏览器手动打开并回报；不得为此启动替代 server 或另起 DSH 实例",
+      "statusInterpretation": "401 只证明匿名探测未被接受，不排除路由未注册或来源限制；不得把 401 当作插件已加载/未加载的证据",
+      "rollback": "纯观测，无写操作，无需回退",
+      "required": true
+    },
+    {
+      "id": "A-6",
+      "action": "（可选）把候选 tgz 以新文件名复制到 plugin/dsh-agent-team/ 作受控安装源",
+      "impact": "工作区新增 150043 B 文件；同名易混必须靠 sha256 区分；不得覆盖既有 plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz，否则破坏 A-1 回退路径",
+      "lockfileConflict": "覆盖同路径旧 tgz 会与 pnpm-lock.yaml 的 integrity sha512-Q6dKF7… 冲突，pnpm install 报错或要求刷新 lockfile；必须用新文件名/新目录，保持 lockfile 条目与磁盘文件一一对应",
+      "rollback": "删除新增副本",
+      "required": false
+    }
+  ],
+  "readOnlyBoundaryCompliance": {
+    "installedOrUninstalledPlugins": false,
+    "wroteConfigFiles": false,
+    "modifiedDshInstallDir": false,
+    "extractedAppAsar": false,
+    "openedAppAsar": false,
+    "startedOrRestartedDshOrServer": false,
+    "networkInstallRequests": false,
+    "modifiedUserProfile": false,
+    "readCredentialValues": false,
+    "credentialValueHandling": "仅提取 .credentials.yaml 键名与 profile patch 中 MCP token 的存在性，未记录任何值",
+    "writesOutsideArtifactsDir": [
+      {
+        "path": "%TEMP%\\live001-inspect-src-tgz",
+        "reason": "解包比对现装包的源 tgz（非 app.asar），比对后已 Remove-Item -Recurse -Force 删除并确认",
+        "deleted": true,
+        "flagged": true
+      }
+    ],
+    "artifactsWritten": [
+      "projects/workbench-live-readonly/artifacts/LIVE-001-host-inventory.md",
+      "projects/workbench-live-readonly/artifacts/LIVE-001-evidence.json"
+    ]
+  },
+  "notObserved": [
+    {
+      "item": "app.asar 内置 bundle 是否提供 modelDispatch / p0 能力",
+      "reason": "app.asar 本体不可只读枚举（未打开、未解压）；resources/app.asar.unpacked 虽存在（837 文件）但仅含原生依赖、无 dsh 核心 bundle"
+    },
+    {
+      "item": "宿主运行时 modelDispatch 实际生效值",
+      "reason": "配置层无该键（未观测到显式配置），且候选未安装，无法通过运行时代码路径确认"
+    },
+    {
+      "item": "候选包安装后的真实安装与激活结果",
+      "reason": "候选从未安装，且安装需用户授权"
+    },
+    {
+      "item": "候选包 GUI 是否加载并渲染 P0/模型分派界面",
+      "reason": "候选未安装；无浏览器自动化"
+    },
+    {
+      "item": "候选包 HTTP 分派端点真实响应",
+      "reason": "候选未安装；既有 URL 的 /api/plugins 匿名 GET 返回 401（401 只证明匿名探测未被接受，不构成插件已加载/未加载的证据）"
+    },
+    {
+      "item": "runtimeDispatchAccepted 真实分派链路",
+      "reason": "未观测；候选 README 自述该状态未验"
+    },
+    {
+      "item": "候选所需『模型分派冻结正文与版本 token』在 project.json 中的具体字段形态",
+      "reason": "按候选 README L65，projects/<slug>/（project.json、tasks.json、goal.md）共同构成冻结正文与版本 token 的来源，并非要求 project.json 承载特定字段；代码只取 project.json 的 created_at，token 运行期计算。故该『字段形态』问题不构成候选运行前置缺口，列为 not-observed 仅为说明范围"
+    },
+    {
+      "item": "安装器对同名同版本候选包的实际行为（no-op / already installed / 只回 applied）",
+      "reason": "未实测；本任务禁止安装。此为 A-1 必须加 23/23 文件 hash 后置校验的原因"
+    },
+    {
+      "item": "pnpm-lock.yaml 在换用候选 tgz 新路径后的实际解析结果",
+      "reason": "仅只读观察到既有 integrity 记录 sha512-Q6dKF7…，未实测安装"
+    }
+  ],
+  "commandLog": [
+    {
+      "id": "C-01",
+      "cmd": "Get-ChildItem env: | Where-Object Name -like 'DSH*'",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "DSH_HOME/DSH_PROFILE/DSH_PROFILE_DIR/DSH_SESSION_ID/DSH_WEB_URL"
+    },
+    {
+      "id": "C-02",
+      "cmd": ".\\team.cmd start-task workbench-live-readonly LIVE-001 --assignee LIVE-001-architect-031a87ba-a05f-4f96-8869-3db80f496096",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": 0,
+      "note": "已启动 LIVE-001（rev.1）"
+    },
+    {
+      "id": "C-03",
+      "cmd": "Get-FileHash <candidate tgz> -Algorithm SHA256",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4 / 150043 B（rev.2 由 C-41 复算确认：index 48 = 'D'）"
+    },
+    {
+      "id": "C-07",
+      "cmd": "tar -xzf <source tgz> -C %TEMP%\\live001-inspect-src-tgz; 逐文件 Get-FileHash 比对; Remove-Item -Recurse -Force",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": 0,
+      "note": "14/14 hash 相同; 临时目录已清理（rev.1 唯一的 artifacts 外写入）"
+    },
+    {
+      "id": "C-09",
+      "cmd": "Get-Content <profile>/node_modules/.modules.yaml -Raw",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "hoistedLocations 记录 dsh-agent-team 的 file: 来源"
+    },
+    {
+      "id": "C-11",
+      "cmd": "Select-String <profile>/cordis.patch.yml -Pattern 'modelDispatch|model-dispatch|p0-'",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "0 命中"
+    },
+    {
+      "id": "C-14",
+      "cmd": "Select-String <installed>/src/*.js -Pattern 'modelDispatch'",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "0 命中"
+    },
+    {
+      "id": "C-25",
+      "cmd": "Invoke-WebRequest http://127.0.0.1:43129/api/plugins -Method GET -TimeoutSec 8",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "httpStatus": 401,
+      "note": "未经授权；未重试；401 只证明匿名探测未被接受"
+    },
+    {
+      "id": "C-27",
+      "cmd": "Test-Path '...\\resources\\app.asar\\node_modules'",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "False — 归档内层路径在磁盘上不存在"
+    },
+    {
+      "id": "C-30",
+      "cmd": "Get-Content <DSH_HOME>/.credentials.yaml | 仅提取键名",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "仅键名，无值"
+    },
+    {
+      "id": "C-33",
+      "cmd": "Test-Path 'D:\\技术研发部\\agent-team\\.agent-team-workbench-p0'",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "note": "False"
+    },
+    {
+      "id": "C-41",
+      "cmd": "Get-FileHash <candidate tgz> -Algorithm SHA256 / SHA1 / MD5 + 逐字符 diff (index 48)",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "revision": "rev.2",
+      "note": "SHA256 …C47D419…；SHA1 F89C166601AA193C6ABC6F93EAFBC46E7F4C25AD；MD5 3E31F36F9663441E54CC4E0533FFEEC6；150043 B；实算 index 48 = 'D'"
+    },
+    {
+      "id": "C-42",
+      "cmd": "Get-ChildItem '...\\resources\\app.asar.unpacked' -Recurse -File + 顶层包名 + dsh 核心名匹配",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "revision": "rev.2",
+      "note": "EXISTS=True；837 文件；仅原生依赖；dsh 核心包名匹配 0"
+    },
+    {
+      "id": "C-43",
+      "cmd": "tar -tzf <candidate tgz> (只列清单)",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": 0,
+      "revision": "rev.2",
+      "note": "TAR ENTRY COUNT = 23（首版误记 24）；全部 package/…"
+    },
+    {
+      "id": "C-44",
+      "cmd": "Select-String <candidate>/src/p0-store.py -Pattern 'mode=|user_version|contractVersion|sqlite3.connect' + 读 L190-L219",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "revision": "rev.2",
+      "note": "L197 不存在且非写路径 → return None；L198 ?mode=rw；L200 user_version；L201 仅接受 0/1；L203/L204 version==0 → SCHEMA_UNSUPPORTED；L213 user_version=1"
+    },
+    {
+      "id": "C-45",
+      "cmd": "Select-String <candidate>/src/model-dispatch-adapter.js -Pattern 'project\\.json|created_at|makeTaskVersionToken|goal\\.md|tasks\\.json'",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "revision": "rev.2",
+      "note": "L14 makeTaskVersionToken 运行期计算；L45 读取 project.json/tasks.json/goal.md；L49/L50 仅需 created_at"
+    },
+    {
+      "id": "C-46",
+      "cmd": "Select-String <profile>/pnpm-lock.yaml -Pattern 'dsh-agent-team' -Context 0,4",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "revision": "rev.2",
+      "note": "L36 integrity sha512-Q6dKF7fYPYw79a1Lwt3XhzIdzRDA9ynrqfzUXoe4Mg0IrpJIzZhkYSgavoRmSXv1yMNQbC6W4IsCZSYX1FEeUw==；L37 version 0.5.1"
+    },
+    {
+      "id": "C-47",
+      "cmd": "Get-ChildItem <workbench-p0>/artifacts -Recurse -Include *.md,*.json,*.txt + grep 7BA63D57",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": "n/a(0)",
+      "revision": "rev.2",
+      "note": "上游 9 处记录全部为 …C47D419…（D），含 2 条 QA PASS 断言 → 三方一致"
+    },
+    {
+      "id": "C-48",
+      "cmd": "<DSH bundled python> -X utf8 agent_team.py start-task workbench-live-readonly LIVE-001 --assignee LIVE-001-architect-031a87ba-…",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "exitCode": 0,
+      "revision": "rev.2",
+      "note": "已启动 LIVE-001（rev.2 正规重启；参数含中文与 | 故直调随包 Python）"
+    }
+  ],
+  "deliverables": [
+    "projects/workbench-live-readonly/artifacts/LIVE-001-host-inventory.md",
+    "projects/workbench-live-readonly/artifacts/LIVE-001-evidence.json"
+  ]
+}

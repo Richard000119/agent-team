@@ -1,0 +1,212 @@
+{
+  "name": "q01-q10",
+  "at": "2026-11-20T08:33:07.379Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 590072,
+  "checks": [
+    {
+      "id": "Q01.entry-is-workspace-index",
+      "ok": true,
+      "detail": {
+        "imported": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\index.js",
+        "profileEnvPresent": true,
+        "profileEnvValue": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web"
+      }
+    },
+    {
+      "id": "Q01.not-profile-entry",
+      "ok": true,
+      "detail": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\index.js"
+    },
+    {
+      "id": "Q01.entry-sha-matches-manifest",
+      "ok": true,
+      "detail": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a"
+    },
+    {
+      "id": "Q01.stub-scope-is-schemastery-only",
+      "ok": true,
+      "detail": {
+        "stub": "file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/projects/workbench-p0/qa-fixtures/schema-stub.mjs",
+        "stubSha": "2e0bb063f7bff622ebf9519bbfef650ad185762749d137034526e312c8045905"
+      }
+    },
+    {
+      "id": "Q01.routes-registered",
+      "ok": true,
+      "detail": [
+        "/api/agent-team/model-dispatch",
+        "/api/agent-team"
+      ]
+    },
+    {
+      "id": "Q01.capabilities",
+      "ok": true,
+      "detail": [
+        "observe",
+        "overview",
+        "attention",
+        "management-actions",
+        "project-context",
+        "execution-details",
+        "p0-contract-v1"
+      ]
+    },
+    {
+      "id": "Q01.production-capabilities",
+      "ok": true,
+      "detail": {
+        "contractVersion": 1,
+        "read": true,
+        "drafts": true,
+        "confirm": false,
+        "execute": false,
+        "modelActual": "unknown"
+      }
+    },
+    {
+      "id": "Q01.version",
+      "ok": true,
+      "detail": "0.5.1"
+    },
+    {
+      "id": "Q10.p0-read",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.p0-bind",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.p0-draft-save",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.p0-draft-get",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.p0-reference-preview",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.p0-reference-freeze-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "CONFIRM_AUTHORITY_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "Q10.p0-reference-freeze-retry-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "CONFIRM_AUTHORITY_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "Q10.p0-plan-validate",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.p0-plan-confirm-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "CONFIRM_AUTHORITY_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "Q10.p0-plan-confirm-retry-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "CONFIRM_AUTHORITY_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "Q10.p0-plan-cancel-reject",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "code": "CONFIRMATION_STALE"
+      }
+    },
+    {
+      "id": "Q10.p0-request-get-404",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "code": "REQUEST_NOT_FOUND"
+      }
+    },
+    {
+      "id": "Q10.p0-request-get-saved",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.p0-export",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q10.unknown-p0-action-no-legacy",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "code": "INVALID_FIELD"
+      }
+    },
+    {
+      "id": "Q10.malformed-json",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "code": "INVALID_JSON"
+      }
+    },
+    {
+      "id": "Q10.forged-authority-body-rejected",
+      "ok": true,
+      "detail": {
+        "status": 400
+      }
+    },
+    {
+      "id": "Q10.zero-control-calls",
+      "ok": true,
+      "detail": {
+        "count": 0,
+        "calls": []
+      }
+    }
+  ],
+  "fail": 0,
+  "pass": 26,
+  "total": 26
+}

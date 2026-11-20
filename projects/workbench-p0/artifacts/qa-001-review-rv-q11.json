@@ -1,0 +1,186 @@
+{
+  "name": "rv-q11",
+  "at": "2026-11-20T08:54:27.620Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 609792,
+  "checks": [
+    {
+      "id": "Q11.tarball-150043",
+      "ok": true,
+      "detail": 150043
+    },
+    {
+      "id": "Q11.tarball-sha-7BA63D57",
+      "ok": true,
+      "detail": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+    },
+    {
+      "id": "Q11.superseded-old-distinct",
+      "ok": true,
+      "detail": {
+        "oldSize": 146792,
+        "oldSha": "F04EA69778841C71B8BDB6312DAA08848E293AE194DF20535424A859814CE683"
+      }
+    },
+    {
+      "id": "Q11.manifest-identity-matches",
+      "ok": true,
+      "detail": {
+        "bytes": 150043,
+        "count": 23
+      }
+    },
+    {
+      "id": "Q11.tar-list-23-under-package",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "count": 23,
+        "outside": []
+      }
+    },
+    {
+      "id": "Q11.no-excluded-content",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.three-python-same-src-dir",
+      "ok": true,
+      "detail": [
+        "package/src/bridge.py",
+        "package/src/p0-read.py",
+        "package/src/p0-store.py"
+      ]
+    },
+    {
+      "id": "Q11.isolated-unpack-exit0",
+      "ok": true,
+      "detail": {
+        "status": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "id": "Q11.unpack-23-files",
+      "ok": true,
+      "detail": 23
+    },
+    {
+      "id": "Q11.unpack-hashes-equal-manifest",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.unpack-equals-workspace-source-23",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.node-check-all-src-js",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.python-memory-compile-3",
+      "ok": true,
+      "detail": {
+        "code": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "id": "Q11.workspace-pyc-untouched",
+      "ok": true,
+      "detail": {
+        "before": [
+          "bridge.cpython-312.pyc",
+          "p0-store.cpython-312.pyc"
+        ],
+        "after": [
+          "bridge.cpython-312.pyc",
+          "p0-store.cpython-312.pyc"
+        ]
+      }
+    },
+    {
+      "id": "Q11.no-pyc-in-unpacked",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q11.bundle-recompute-byte-identical",
+      "ok": true,
+      "detail": {
+        "lib": 166677,
+        "expected": 166677,
+        "factory": 1
+      }
+    },
+    {
+      "id": "Q11.package-files-and-version",
+      "ok": true,
+      "detail": {
+        "version": "0.5.1",
+        "files": [
+          "src/*.js",
+          "src/*.py",
+          "lib/client.js",
+          "cordis.patch.yml",
+          "README.md",
+          "LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "Q11.index-version-constant",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-adapter-prompt-5lines-lf",
+      "ok": true,
+      "detail": {
+        "hash": "sha256:08d36397e95403e7cfe097b27f269963f53e3239d3007ae63c537920b85d8819",
+        "lines": 6
+      }
+    },
+    {
+      "id": "Q11.packaged-adapter-canonical",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-store-read",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-store-sqlite-write",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-store-sqlite-roundtrip",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-sqlite-file-created",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q11.packaged-readonly-no-db-created",
+      "ok": true,
+      "detail": {
+        "binding": null,
+        "created": false
+      }
+    }
+  ],
+  "pass": 25,
+  "fail": 0,
+  "total": 25
+}

@@ -1,0 +1,22 @@
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (30.1468ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (45.7352ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (18.4422ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (35.8006ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (744.5406ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (1264.9222ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (75.5881ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (4.5702ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (1404.8514ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (1612.48ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.5625ms)
+✔ source sampler waits for actual CLI project lock before reading (797.3211ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (2.9875ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (43.1348ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4518.2776

@@ -1,0 +1,33 @@
+✔ delivered client registers a workbench and renders its initial empty state (11.3547ms)
+✔ management console provides five working navigation pages without hidden polling (16.3312ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (10.9002ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (22.4445ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (4.5866ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (2.8485ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (6.894ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (3.0479ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends the same request id (3.3206ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (2.5963ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (3.0188ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (4.878ms)
+✔ 10 the two 409 codes are handled conservatively (5.1019ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (2.2583ms)
+✔ 12 control calls are zero and only the two allowed routes are used (2.244ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (1.1523ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (3.8618ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (2.6539ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (67.7075ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (5.4653ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (7.3788ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (34.9498ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (4.7274ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (4.1757ms)
+✔ delivered bundle is exactly generated from workspace source (1.3494ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1545.6511

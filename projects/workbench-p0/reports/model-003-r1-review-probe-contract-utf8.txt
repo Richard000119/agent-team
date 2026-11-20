@@ -1,0 +1,198 @@
+{
+  "probe": "model-003 R1 live UI bodies -> real backend",
+  "at": "2026-11-20T07:11:17.454Z",
+  "steps": {
+    "captured": {
+      "p0_read_keys": [
+        "action",
+        "contractVersion",
+        "missionIdentity",
+        "workspaceId",
+        "workspaceKey"
+      ],
+      "p0_read_body": {
+        "action": "p0-read",
+        "contractVersion": 1,
+        "workspaceId": "fixture-root",
+        "workspaceKey": null,
+        "missionIdentity": null
+      },
+      "prepare_keys": [
+        "action",
+        "choice",
+        "expectedTaskVersionToken",
+        "requestId",
+        "rootSessionId",
+        "taskRef",
+        "workspaceId"
+      ],
+      "prepare_requestId": "84b0bd9e-1163-4f0b-af4b-463f862f3be6",
+      "confirm_keys": [
+        "action",
+        "confirmed",
+        "previewHash",
+        "previewId",
+        "requestId"
+      ],
+      "confirm_requestId": "0f289023-126b-483d-8c80-2abad8bf1fd5",
+      "confirm_id_equals_prepare": false,
+      "taskRef_keys": [
+        "missionGeneration",
+        "missionId",
+        "taskEntityId",
+        "taskGeneration",
+        "taskId",
+        "workspaceId",
+        "workspaceKey"
+      ]
+    },
+    "real_p0": {
+      "live_status": 200,
+      "live_ok": true,
+      "v1_status": 400,
+      "v1_code": "INVALID_FIELD"
+    },
+    "real_prepare": {
+      "ok": true,
+      "status": null,
+      "code": null,
+      "hasPreview": true
+    },
+    "real_confirm": {
+      "ok": true,
+      "status": "accepted",
+      "code": null,
+      "dispatchId": "fc2c0033-2585-4434-9a54-3ee25af0472b"
+    }
+  },
+  "summary": {
+    "dispatch_calls": 1,
+    "failed": [],
+    "verdict": "ALL_PASS"
+  },
+  "results": [
+    {
+      "id": "L1 p0-read body carries workspaceId",
+      "ok": true,
+      "detail": {
+        "action": "p0-read",
+        "contractVersion": 1,
+        "workspaceId": "fixture-root",
+        "workspaceKey": null,
+        "missionIdentity": null
+      }
+    },
+    {
+      "id": "L2 prepare body is exactly 7 keys",
+      "ok": true,
+      "detail": [
+        "action",
+        "choice",
+        "expectedTaskVersionToken",
+        "requestId",
+        "rootSessionId",
+        "taskRef",
+        "workspaceId"
+      ]
+    },
+    {
+      "id": "L3 confirm body is exactly 5 keys",
+      "ok": true,
+      "detail": [
+        "action",
+        "confirmed",
+        "previewHash",
+        "previewId",
+        "requestId"
+      ]
+    },
+    {
+      "id": "L4 taskRef is exactly 7 keys",
+      "ok": true,
+      "detail": [
+        "missionGeneration",
+        "missionId",
+        "taskEntityId",
+        "taskGeneration",
+        "taskId",
+        "workspaceId",
+        "workspaceKey"
+      ]
+    },
+    {
+      "id": "L5 confirm requestId differs from prepare requestId",
+      "ok": true,
+      "detail": {
+        "prepare": "84b0bd9e-1163-4f0b-af4b-463f862f3be6",
+        "confirm": "0f289023-126b-483d-8c80-2abad8bf1fd5"
+      }
+    },
+    {
+      "id": "R1 real p0-api accepts the LIVE p0-read body",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "R2 real p0-api still rejects the v1 body (no workspaceId)",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "code": "INVALID_FIELD"
+      }
+    },
+    {
+      "id": "R3 real dispatch API accepts the LIVE prepare body",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "R4 real confirm with the LIVE confirm requestId is accepted (no REQUEST_ID_CONFLICT)",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "R5 same-id byte-identical confirm retry is idempotent (same dispatch, one create)",
+      "ok": true,
+      "detail": {
+        "same": true,
+        "calls": 1
+      }
+    },
+    {
+      "id": "R6 a second confirm intent returns the same dispatch and creates nothing",
+      "ok": true,
+      "detail": {
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "R7 reusing the prepare requestId on the real store is still 409 REQUEST_ID_CONFLICT",
+      "ok": true,
+      "detail": {
+        "code": "REQUEST_ID_CONFLICT",
+        "status": 409
+      }
+    },
+    {
+      "id": "R8 status keeps hostRequestModel null / verificationStatus unavailable / supplier unknown",
+      "ok": true,
+      "detail": {
+        "childId": "9aa184eb-134c-4028-a371-607c892720a0",
+        "createdAt": 1795158677494,
+        "dispatchId": "fc2c0033-2585-4434-9a54-3ee25af0472b",
+        "expected": {
+          "model": "MiniMax-M3",
+          "provider": "localhost"
+        },
+        "hostRequestModel": null,
+        "previewId": "9fe27025-3d27-4dd4-ba37-cc535abbcead",
+        "status": "accepted",
+        "taskKey": "9e13c04fc84cf0858f3c826d87bb2a78dd2922aa1510dbcd35b53f22e9b9d741",
+        "verificationStatus": "unavailable",
+        "supplierExecution": "unknown"
+      }
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{"start":"2026-11-20T05:24:27.540Z","finish":"2026-11-20T05:24:54.207Z","command":"node --test test/p0-api.test.js test/p0-host.test.js test/p0-store.test.js test/p0-contract.test.js test/p0-adapter.test.js","exit":0,"signal":null}
+✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (1122.0928ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (2132.3246ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (6104.825ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (408.2958ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (2522.2862ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (222.4725ms)
+✔ complete four-task fixture validates; every field participates in preview hash (42.4188ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (998.4893ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (2279.1954ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (1322.704ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (3013.7529ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (2421.2513ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (3583.2972ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (1413.7505ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (2322.63ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (9100.6113ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26344.6893
+

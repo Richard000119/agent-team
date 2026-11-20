@@ -1,0 +1,29 @@
+CWD=D:\技术研发部\agent-team\plugin\dsh-agent-team
+CMD=node --test test/p0-adapter.test.js test/p0-contract.test.js test/p0-store.test.js test/p0-api.test.js test/p0-host.test.js
+EXIT=0
+
+✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (5883.1227ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (9801.1111ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (28019.1106ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (1597.1974ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (5168.7526ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (1290.1873ms)
+✔ complete four-task fixture validates; every field participates in preview hash (53.5592ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (5372.7583ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (9755.5438ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (9376.2656ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (11101.7694ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (3848.0133ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (7171.0102ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (2866.3652ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (4045.389ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (16843.1924ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 67114.6988

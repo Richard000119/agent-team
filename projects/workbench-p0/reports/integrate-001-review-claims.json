@@ -1,0 +1,164 @@
+{
+  "task": "INTEGRATE-001",
+  "reviewer_probe": true,
+  "manifest_vs_independent_unpack": {
+    "declared_rows": 23,
+    "unpacked_files": 23,
+    "mismatches": [],
+    "extra_in_unpack": [],
+    "missing_from_unpack": [],
+    "all_identical": true
+  },
+  "tarball_identity_manifest_matches_probe": {
+    "bytes": true,
+    "sha256": true,
+    "shasum": true,
+    "integrity": true,
+    "entryCount": true,
+    "old_sha256": true,
+    "old_bytes": true
+  },
+  "readme_requirements": {
+    "passed": 24,
+    "total": 24,
+    "failures": []
+  },
+  "readme_affirmative_claims": {
+    "hits": [
+      {
+        "line": 29,
+        "text": "- 本节不声称模型分派「已上线」「已生效」「已证明」。模型分派相关能力见下方《模型分派（候选）》小节，其中的验收边界逐条列出。",
+        "negated": true
+      },
+      {
+        "line": 92,
+        "text": "- **`runtimeDispatchAccepted` 未验**：真实运行中「分派被接收并创建子会话」这一状态**没有**被验收过。候选实现中的 `accepted` 状态来自隔离测试与模拟后端，**不能**据此声称真实分派已生效。",
+        "negated": true
+      },
+      {
+        "line": 95,
+        "text": "- **不是模型分派已上线、已生效或已证明。** 它是随包发布的候选代码，安装与真实运行验收尚未进行。",
+        "negated": true
+      }
+    ],
+    "all_negated": true
+  },
+  "files_glob_coverage": {
+    "uncovered": [],
+    "all_covered": true
+  },
+  "artifact_existence": [
+    {
+      "file": "integration-manifest.json",
+      "exists": true
+    },
+    {
+      "file": "integration-release-checklist.md",
+      "exists": true
+    },
+    {
+      "file": "integration-utf8.txt",
+      "exists": true
+    },
+    {
+      "file": "integration-protection-before.json",
+      "exists": true
+    },
+    {
+      "file": "integration-protection-after.json",
+      "exists": true
+    },
+    {
+      "file": "integration-protection-diff.json",
+      "exists": true
+    },
+    {
+      "file": "integration-recoverable-package.json.before",
+      "exists": true
+    },
+    {
+      "file": "integration-recoverable-README.md.before",
+      "exists": true
+    },
+    {
+      "file": "integration-r3-freeze-check.json",
+      "exists": false
+    },
+    {
+      "file": "integration-static-scan.json",
+      "exists": true
+    },
+    {
+      "file": "integration-dryrun-analysis.json",
+      "exists": true
+    },
+    {
+      "file": "integration-unpacked-compare-final.json",
+      "exists": true
+    },
+    {
+      "file": "integration-smoke-unpacked-final.json",
+      "exists": true
+    },
+    {
+      "file": "integration-bundle-recompute-final.json",
+      "exists": true
+    },
+    {
+      "file": "integration-product-diff.json",
+      "exists": true
+    }
+  ],
+  "missing_referenced_artifacts": [
+    "integration-r3-freeze-check.json"
+  ],
+  "evidence_log": {
+    "exit_counts": {
+      "0": 33,
+      "1": 1
+    },
+    "total_steps": 34,
+    "pack_commands": [
+      "C:\\\\nvm4w\\\\nodejs\\\\npm.cmd pack --dry-run --json --ignore-scripts",
+      "C:\\\\nvm4w\\\\nodejs\\\\npm.cmd pack --ignore-scripts --pack-destination D:\\\\技术研发部\\\\agent-team\\\\projects\\\\workbench-p0\\\\artifacts\\\\release",
+      "C:\\\\nvm4w\\\\nodejs\\\\npm.cmd pack --dry-run --json --ignore-scripts",
+      "C:\\\\nvm4w\\\\nodejs\\\\npm.cmd pack --ignore-scripts --pack-destination D:\\\\技术研发部\\\\agent-team\\\\projects\\\\workbench-p0\\\\artifacts\\\\release\\\\r2-readme-repack"
+    ],
+    "pack_commands_without_ignore_scripts": [],
+    "forbidden_exec": {
+      "py_compile_or_compileall": false,
+      "npm_install_or_ci": false,
+      "node_scripts_build_executed": false
+    },
+    "tar_chdir_failure_present": true,
+    "retry_success_present": true
+  },
+  "checklist_claims": {
+    "exact_match_count_37_claimed": true,
+    "freeze_37_reconstructed": true,
+    "changed_2_claimed": true,
+    "changed_2_actual": true,
+    "pyc_2_pre_existing_claimed": true,
+    "pyc_2_actual": true,
+    "exclusion_violations_zero_claimed": true,
+    "exclusion_zero_actual": true
+  },
+  "version": {
+    "package_json": "0.5.1",
+    "src_index_js": "0.5.1"
+  },
+  "pyc_workspace_files": [
+    {
+      "name": "bridge.cpython-312.pyc",
+      "bytes": 13993,
+      "sha256": "D889A498AFB81CC1894F4733F6885C10AD32B6B8E4839F8952485831DB3DC874",
+      "mtime": "2026-11-19T07:12:27.050Z"
+    },
+    {
+      "name": "p0-store.cpython-312.pyc",
+      "bytes": 78215,
+      "sha256": "DAC91B9747B63ACCC1EBE86D84F1F691693B369CF56CACB36D88D785366B6F0E",
+      "mtime": "2026-11-20T04:06:30.166Z"
+    }
+  ]
+}

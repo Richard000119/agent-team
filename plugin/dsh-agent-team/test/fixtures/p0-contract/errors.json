@@ -1,0 +1,17 @@
+[
+  {
+    "path": "/tasks/1/dependencyRowIds",
+    "code": "DEPENDENCY_INVALID",
+    "message": "依赖存在循环",
+    "cyclePath": [
+      "row-1",
+      "row-2",
+      "row-1"
+    ]
+  },
+  {
+    "path": "/goalResolution",
+    "code": "GOAL_CONFLICT",
+    "message": "目标双源需明确选择"
+  }
+]

@@ -1,0 +1,636 @@
+{
+  "binding": {
+    "attestation": {
+      "authentication": "unverified",
+      "label": "fixture",
+      "statement": "仅隔离fixture登记"
+    },
+    "canonicalPath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\p0-fixture-61Gbe8",
+    "hostInstanceKey": null,
+    "hostMissingReason": "unconnected",
+    "pathAliases": [],
+    "projectId": "6f375834-86d6-4e60-81a1-0f93b9acfe42",
+    "registryWorkspaceId": "fixture-root",
+    "revision": 1,
+    "verifiedAt": "2026-11-20T04:13:47.027825+00:00",
+    "workspaceKey": "59bcd49c-9e29-4be1-9d10-35e416b4bf45"
+  },
+  "bindingCandidate": {
+    "missions": [
+      {
+        "slug": "crm-options",
+        "sourceHash": "17f6cf0168a3e22af5812732011804ba1b9e3c52ca63c56933004b761f96f559",
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "taskIds": [
+          "OLD-1"
+        ]
+      }
+    ]
+  },
+  "bindingCandidateHash": "49f209c1e7d7476c3ba10fe34c9cd0f5ef209a6d7cf02dfe0c1712ccec535073",
+  "missions": [
+    {
+      "slug": "crm-options",
+      "missionIdentity": {
+        "missionId": "de89f2db-e321-4c71-8369-7fdb6ea9a9e8",
+        "generation": "d3f984b0-294a-422f-b98a-a9c17b9e91a3"
+      },
+      "identityStatus": "registered",
+      "taskIdentities": [
+        {
+          "rawTaskId": "OLD-1",
+          "entityId": "2ef2d555-e001-4a38-bea5-2ecb10835abb",
+          "generation": "d3f984b0-294a-422f-b98a-a9c17b9e91a3",
+          "identityStatus": "registered"
+        }
+      ],
+      "legacy": {
+        "metadata": {
+          "slug": "crm-options",
+          "goal": "目标 中文\r\n|原值",
+          "created_at": "2026-01-01T00:00:00+00:00",
+          "status": "active",
+          "unknown": {
+            "keep": null
+          }
+        },
+        "tasks": [
+          {
+            "id": "OLD-1",
+            "title": " 旧任务 ",
+            "team": "engineering",
+            "role": "developer",
+            "status": "completed",
+            "depends_on": [],
+            "description": "中文\r\n|",
+            "acceptance_criteria": [
+              " 甲 "
+            ],
+            "artifacts": [],
+            "summary": "",
+            "review": {
+              "approved": true,
+              "at": "重复时间",
+              "feedback": " 管道|\n "
+            },
+            "review_history": [
+              {
+                "approved": true,
+                "at": "重复时间",
+                "feedback": " 管道|\n "
+              },
+              {
+                "approved": true,
+                "at": "重复时间",
+                "feedback": " 管道|\n "
+              }
+            ],
+            "unknown": [
+              "z",
+              "z",
+              null
+            ]
+          }
+        ],
+        "tasksDocument": {
+          "extension": {
+            "keep": " 顶层 "
+          },
+          "tasks": [
+            {
+              "id": "OLD-1",
+              "title": " 旧任务 ",
+              "team": "engineering",
+              "role": "developer",
+              "status": "completed",
+              "depends_on": [],
+              "description": "中文\r\n|",
+              "acceptance_criteria": [
+                " 甲 "
+              ],
+              "artifacts": [],
+              "summary": "",
+              "review": {
+                "approved": true,
+                "at": "重复时间",
+                "feedback": " 管道|\n "
+              },
+              "review_history": [
+                {
+                  "approved": true,
+                  "at": "重复时间",
+                  "feedback": " 管道|\n "
+                },
+                {
+                  "approved": true,
+                  "at": "重复时间",
+                  "feedback": " 管道|\n "
+                }
+              ],
+              "unknown": [
+                "z",
+                "z",
+                null
+              ]
+            }
+          ]
+        },
+        "goalText": "# 项目目标\n\n目标 中文\r\n|原值\n",
+        "events": [
+          {
+            "index": 5
+          },
+          {
+            "index": 6
+          },
+          {
+            "index": 7
+          },
+          {
+            "index": 8
+          },
+          {
+            "index": 9
+          },
+          {
+            "index": 10
+          },
+          {
+            "index": 11
+          },
+          {
+            "index": 12
+          },
+          {
+            "index": 13
+          },
+          {
+            "index": 14
+          },
+          {
+            "index": 15
+          },
+          {
+            "index": 16
+          },
+          {
+            "index": 17
+          },
+          {
+            "index": 18
+          },
+          {
+            "index": 19
+          },
+          {
+            "index": 20
+          },
+          {
+            "index": 21
+          },
+          {
+            "index": 22
+          },
+          {
+            "index": 23
+          },
+          {
+            "index": 24
+          },
+          {
+            "index": 25
+          },
+          {
+            "index": 26
+          },
+          {
+            "index": 27
+          },
+          {
+            "index": 28
+          },
+          {
+            "index": 29
+          },
+          {
+            "index": 30
+          },
+          {
+            "index": 31
+          },
+          {
+            "index": 32
+          },
+          {
+            "index": 33
+          },
+          {
+            "index": 34
+          },
+          {
+            "index": 35
+          },
+          {
+            "index": 36
+          },
+          {
+            "index": 37
+          },
+          {
+            "index": 38
+          },
+          {
+            "index": 39
+          },
+          {
+            "index": 40
+          },
+          {
+            "index": 41
+          },
+          {
+            "index": 42
+          },
+          {
+            "index": 43
+          },
+          {
+            "index": 44
+          },
+          {
+            "index": 45
+          },
+          {
+            "index": 46
+          },
+          {
+            "index": 47
+          },
+          {
+            "index": 48
+          },
+          {
+            "index": 49
+          },
+          {
+            "index": 50
+          },
+          {
+            "index": 51
+          },
+          {
+            "index": 52
+          },
+          {
+            "index": 53
+          },
+          {
+            "index": 54
+          },
+          {
+            "index": 55
+          },
+          {
+            "index": 56
+          },
+          {
+            "index": 57
+          },
+          {
+            "index": 58
+          },
+          {
+            "index": 59
+          },
+          {
+            "index": 60
+          },
+          {
+            "index": 61
+          },
+          {
+            "index": 62
+          },
+          {
+            "index": 63
+          },
+          {
+            "index": 64
+          },
+          {
+            "index": 65
+          },
+          {
+            "index": 66
+          },
+          {
+            "index": 67
+          },
+          {
+            "index": 68
+          },
+          {
+            "index": 69
+          },
+          {
+            "index": 70
+          },
+          {
+            "index": 71
+          },
+          {
+            "index": 72
+          },
+          {
+            "index": 73
+          },
+          {
+            "index": 74
+          },
+          {
+            "index": 75
+          },
+          {
+            "index": 76
+          },
+          {
+            "index": 77
+          },
+          {
+            "index": 78
+          },
+          {
+            "index": 79
+          },
+          {
+            "index": 80
+          },
+          {
+            "index": 81
+          },
+          {
+            "index": 82
+          },
+          {
+            "index": 83
+          },
+          {
+            "index": 84
+          },
+          {
+            "index": 85
+          },
+          {
+            "index": 86
+          },
+          {
+            "index": 87
+          },
+          {
+            "index": 88
+          },
+          {
+            "index": 89
+          },
+          {
+            "index": 90
+          },
+          {
+            "index": 91
+          },
+          {
+            "index": 92
+          },
+          {
+            "index": 93
+          },
+          {
+            "index": 94
+          },
+          {
+            "index": 95
+          },
+          {
+            "index": 96
+          },
+          {
+            "index": 97
+          },
+          {
+            "index": 98
+          },
+          {
+            "index": 99
+          },
+          {
+            "index": 100
+          },
+          {
+            "index": 101
+          },
+          {
+            "index": 102
+          },
+          {
+            "index": 103
+          },
+          {
+            "index": 104
+          }
+        ],
+        "decisions": {
+          "decisions": [
+            {
+              "text": " 决策|\r\n"
+            }
+          ]
+        },
+        "manualContext": {
+          "goal": " goal 中文\r\n| ",
+          "stack": " stack 中文\r\n| ",
+          "architecture": " architecture 中文\r\n| ",
+          "development": " development 中文\r\n| ",
+          "execution": " execution 中文\r\n| ",
+          "plan": " plan 中文\r\n| ",
+          "knownIssues": " knownIssues 中文\r\n| ",
+          "source": "manual",
+          "updatedAt": null,
+          "decisions": [
+            {
+              "text": "重复"
+            },
+            {
+              "text": "重复"
+            }
+          ]
+        }
+      },
+      "sources": {
+        "metadata": {
+          "locator": "projects/crm-options/project.json",
+          "text": "{\"slug\":\"crm-options\",\"goal\":\"目标 中文\\r\\n|原值\",\"created_at\":\"2026-01-01T00:00:00+00:00\",\"status\":\"active\",\"unknown\":{\"keep\":null}}",
+          "sha256": "17f6cf0168a3e22af5812732011804ba1b9e3c52ca63c56933004b761f96f559",
+          "hashMissingReason": null
+        },
+        "tasks": {
+          "locator": "projects/crm-options/tasks.json",
+          "text": "{\"extension\":{\"keep\":\" 顶层 \"},\"tasks\":[{\"id\":\"OLD-1\",\"title\":\" 旧任务 \",\"team\":\"engineering\",\"role\":\"developer\",\"status\":\"completed\",\"depends_on\":[],\"description\":\"中文\\r\\n|\",\"acceptance_criteria\":[\" 甲 \"],\"artifacts\":[],\"summary\":\"\",\"review\":{\"approved\":true,\"at\":\"重复时间\",\"feedback\":\" 管道|\\n \"},\"review_history\":[{\"approved\":true,\"at\":\"重复时间\",\"feedback\":\" 管道|\\n \"},{\"approved\":true,\"at\":\"重复时间\",\"feedback\":\" 管道|\\n \"}],\"unknown\":[\"z\",\"z\",null]}]}",
+          "sha256": "7de65d6e7630973a12c54381d153ab61238b81e298d9760ff1488076136362ac",
+          "hashMissingReason": null
+        },
+        "goal": {
+          "locator": "projects/crm-options/goal.md",
+          "text": "# 项目目标\n\n目标 中文\r\n|原值\n",
+          "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7",
+          "hashMissingReason": null
+        },
+        "events": {
+          "locator": "projects/crm-options/events.jsonl",
+          "text": "{\"index\":0}\n{\"index\":1}\n{\"index\":2}\n{\"index\":3}\n{\"index\":4}\n{\"index\":5}\n{\"index\":6}\n{\"index\":7}\n{\"index\":8}\n{\"index\":9}\n{\"index\":10}\n{\"index\":11}\n{\"index\":12}\n{\"index\":13}\n{\"index\":14}\n{\"index\":15}\n{\"index\":16}\n{\"index\":17}\n{\"index\":18}\n{\"index\":19}\n{\"index\":20}\n{\"index\":21}\n{\"index\":22}\n{\"index\":23}\n{\"index\":24}\n{\"index\":25}\n{\"index\":26}\n{\"index\":27}\n{\"index\":28}\n{\"index\":29}\n{\"index\":30}\n{\"index\":31}\n{\"index\":32}\n{\"index\":33}\n{\"index\":34}\n{\"index\":35}\n{\"index\":36}\n{\"index\":37}\n{\"index\":38}\n{\"index\":39}\n{\"index\":40}\n{\"index\":41}\n{\"index\":42}\n{\"index\":43}\n{\"index\":44}\n{\"index\":45}\n{\"index\":46}\n{\"index\":47}\n{\"index\":48}\n{\"index\":49}\n{\"index\":50}\n{\"index\":51}\n{\"index\":52}\n{\"index\":53}\n{\"index\":54}\n{\"index\":55}\n{\"index\":56}\n{\"index\":57}\n{\"index\":58}\n{\"index\":59}\n{\"index\":60}\n{\"index\":61}\n{\"index\":62}\n{\"index\":63}\n{\"index\":64}\n{\"index\":65}\n{\"index\":66}\n{\"index\":67}\n{\"index\":68}\n{\"index\":69}\n{\"index\":70}\n{\"index\":71}\n{\"index\":72}\n{\"index\":73}\n{\"index\":74}\n{\"index\":75}\n{\"index\":76}\n{\"index\":77}\n{\"index\":78}\n{\"index\":79}\n{\"index\":80}\n{\"index\":81}\n{\"index\":82}\n{\"index\":83}\n{\"index\":84}\n{\"index\":85}\n{\"index\":86}\n{\"index\":87}\n{\"index\":88}\n{\"index\":89}\n{\"index\":90}\n{\"index\":91}\n{\"index\":92}\n{\"index\":93}\n{\"index\":94}\n{\"index\":95}\n{\"index\":96}\n{\"index\":97}\n{\"index\":98}\n{\"index\":99}\n{\"index\":100}\n{\"index\":101}\n{\"index\":102}\n{\"index\":103}\n{\"index\":104}",
+          "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e",
+          "hashMissingReason": null
+        },
+        "decisions": {
+          "locator": "projects/crm-options/decisions.json",
+          "text": "{\"decisions\":[{\"text\":\" 决策|\\r\\n\"}]}",
+          "sha256": "96c7bb3ece404690d75eff8eb26aee5353adea289aa09b29961cfd39921a6806",
+          "hashMissingReason": null
+        }
+      },
+      "goalComparison": {
+        "equivalent": true,
+        "code": null,
+        "metadataHash": "4f1497f11bf689c683835cd69b0257312ce9372e2155554774b6272803e49ecb",
+        "bodyHash": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+      },
+      "overview": {
+        "completed": 1,
+        "total": 1,
+        "percentage": 100,
+        "completionLabel": "历史账本通过，版本绑定未核实",
+        "nextStep": "补背景"
+      },
+      "source": {
+        "system": "legacy-cli",
+        "locator": "projects/crm-options",
+        "sha256": "17f6cf0168a3e22af5812732011804ba1b9e3c52ca63c56933004b761f96f559",
+        "hashMissingReason": null
+      },
+      "observedAt": "2026-11-20T04:13:48.829870+00:00",
+      "coverage": {
+        "projects": "configured-root-direct-children",
+        "tasks": "all-valid-rows-per-project",
+        "events": {
+          "mode": "tail",
+          "limit": 100,
+          "returned": 100,
+          "total": null
+        },
+        "sessions": "not-requested"
+      },
+      "stale": false,
+      "errors": []
+    }
+  ],
+  "overview": {
+    "completed": 1,
+    "total": 1
+  },
+  "teams": {
+    "raw": "version: 1\nteams:\n  product:\n    name: 产品团队\n    lead_role: product_lead\n    member_roles: [analyst, researcher]\n  engineering:\n    name: 工程团队\n    lead_role: engineering_lead\n    member_roles: [architect, developer, reviewer]\n  qa:\n    name: 测试与质量团队\n    lead_role: qa_lead\n    member_roles: [test_engineer, security_reviewer]\n",
+    "parsed": {
+      "product": {
+        "name": "产品团队",
+        "lead_role": "product_lead",
+        "member_roles": [
+          "analyst",
+          "researcher"
+        ]
+      },
+      "engineering": {
+        "name": "工程团队",
+        "lead_role": "engineering_lead",
+        "member_roles": [
+          "architect",
+          "developer",
+          "reviewer"
+        ]
+      },
+      "qa": {
+        "name": "测试与质量团队",
+        "lead_role": "qa_lead",
+        "member_roles": [
+          "test_engineer",
+          "security_reviewer"
+        ]
+      }
+    },
+    "source": {
+      "locator": "teams/teams.yaml",
+      "text": "version: 1\nteams:\n  product:\n    name: 产品团队\n    lead_role: product_lead\n    member_roles: [analyst, researcher]\n  engineering:\n    name: 工程团队\n    lead_role: engineering_lead\n    member_roles: [architect, developer, reviewer]\n  qa:\n    name: 测试与质量团队\n    lead_role: qa_lead\n    member_roles: [test_engineer, security_reviewer]\n",
+      "sha256": "9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f",
+      "hashMissingReason": null
+    }
+  },
+  "manual": {
+    "context": {
+      "goal": " goal 中文\r\n| ",
+      "stack": " stack 中文\r\n| ",
+      "architecture": " architecture 中文\r\n| ",
+      "development": " development 中文\r\n| ",
+      "execution": " execution 中文\r\n| ",
+      "plan": " plan 中文\r\n| ",
+      "knownIssues": " knownIssues 中文\r\n| ",
+      "source": "manual",
+      "updatedAt": null,
+      "decisions": [
+        {
+          "text": "重复"
+        },
+        {
+          "text": "重复"
+        }
+      ]
+    },
+    "source": {
+      "locator": ".agent-team-manager/management.json",
+      "text": "{\"contexts\":{\"fixture-root\":{\"goal\":\" goal 中文\\r\\n| \",\"stack\":\" stack 中文\\r\\n| \",\"architecture\":\" architecture 中文\\r\\n| \",\"development\":\" development 中文\\r\\n| \",\"execution\":\" execution 中文\\r\\n| \",\"plan\":\" plan 中文\\r\\n| \",\"knownIssues\":\" knownIssues 中文\\r\\n| \",\"source\":\"manual\",\"updatedAt\":null,\"decisions\":[{\"text\":\"重复\"},{\"text\":\"重复\"}]}},\"commands\":[]}",
+      "sha256": "f249242f71c4b7f1cd546e728f9293720a87bc58d96b23c464e999f661ecaa0f",
+      "hashMissingReason": null
+    }
+  },
+  "source": {
+    "system": "legacy-cli",
+    "locator": ".",
+    "sha256": null,
+    "hashMissingReason": "multi-source-snapshot"
+  },
+  "observedAt": "2026-11-20T04:13:48.829870+00:00",
+  "coverage": {
+    "projects": "configured-root-direct-children",
+    "tasks": "all-valid-rows-per-project",
+    "events": {
+      "mode": "tail",
+      "limit": 100,
+      "returned": 0,
+      "total": null
+    },
+    "sessions": "not-requested"
+  },
+  "stale": false,
+  "partial": false,
+  "errors": [],
+  "capabilities": {
+    "contractVersion": 1,
+    "read": true,
+    "drafts": true,
+    "confirm": false,
+    "execute": false,
+    "modelActual": "unknown",
+    "confirmCapability": {
+      "available": false,
+      "reason": "ACTOR_AUTHORITY_UNCONNECTED"
+    }
+  },
+  "identityLimitation": "相同字节离线复制或重建不可可靠自动检测；已知复制或重建必须重新绑定。"
+}

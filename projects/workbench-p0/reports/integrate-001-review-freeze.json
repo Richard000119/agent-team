@@ -1,0 +1,202 @@
+{
+  "r3": {
+    "tracked": 37,
+    "exact_match": 35,
+    "mismatches": [
+      {
+        "rel": "README.md",
+        "exists": true,
+        "bytes": 9657,
+        "sha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+        "declared_sha256": "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E",
+        "declared_bytes": 2615,
+        "anchor_sha256": "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E",
+        "anchor_bytes": 2615,
+        "ok": false,
+        "changed_vs_anchor": true
+      },
+      {
+        "rel": "package.json",
+        "exists": true,
+        "bytes": 957,
+        "sha256": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+        "declared_sha256": "1C77D3D302D2496D88BDCEFEA6E71472C5782BF7A3B490E7F2374890A38A8782",
+        "declared_bytes": 962,
+        "anchor_sha256": "1C77D3D302D2496D88BDCEFEA6E71472C5782BF7A3B490E7F2374890A38A8782",
+        "anchor_bytes": 962,
+        "ok": false,
+        "changed_vs_anchor": true
+      }
+    ],
+    "mismatches_explained_by_integrate_write_domain": true,
+    "unexpected_mismatches": [],
+    "changed_vs_anchor": [
+      "README.md",
+      "lib/client.js",
+      "package.json",
+      "src/client.js",
+      "test/model-client.test.js"
+    ],
+    "changed_authorized_declared": [
+      "lib/client.js",
+      "src/client.js",
+      "test/model-client.test.js"
+    ],
+    "changed_is_exactly_model003_plus_integrate": true,
+    "model003_changed_is_exactly3": true,
+    "critical": {
+      "src/client.js": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib/client.js": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "test/model-client.test.js": "8AC4170564B772D81F277C5D038B26B0942841B14D061E0547D14CCA8FCB790C"
+    },
+    "critical_all_match_declared": true,
+    "anchor_is_r3_delivered_state": true,
+    "note": "Anchor rows are R3 delivered values. Pre-INTEGRATE the tree matched 37/37; INTEGRATE then authorised package.json files[] + README append, so final tree matches 35/37 with the 2 deltas confined to the write domain.",
+    "freeze_pre_edit": {
+      "checked": 37,
+      "exact": 37,
+      "mismatches": [],
+      "note": "Reconstructs the author freeze step: protection-before snapshot (15:57:25) vs R3 rows. This is the source of the checklist \"37/37\" claim; its standalone JSON output was not saved."
+    }
+  },
+  "protection": {
+    "before_files": 57,
+    "after_files": 57,
+    "before_protected_dirs": [
+      "src",
+      "lib",
+      "test",
+      "scripts"
+    ],
+    "before_protected_files": [
+      "cordis.patch.yml",
+      "LICENSE",
+      "package.json",
+      "README.md"
+    ],
+    "rows_in_before_not_after": [],
+    "rows_in_after_not_before": [],
+    "after_all_match_current": true,
+    "after_mismatches": [],
+    "changed_now_vs_before": [
+      "README.md",
+      "package.json"
+    ],
+    "changed_writable": [
+      "README.md",
+      "package.json"
+    ],
+    "changed_non_writable": [],
+    "changed_count": 2,
+    "before_readme_matches_r3_anchor": true,
+    "before_package_matches_r3_anchor": true,
+    "declared_count": 57
+  },
+  "product": {
+    "package_json": {
+      "key_diffs": [
+        {
+          "key": "files",
+          "before": [
+            "src/*.js",
+            "src/bridge.py",
+            "lib/client.js",
+            "cordis.patch.yml",
+            "README.md",
+            "LICENSE"
+          ],
+          "after": [
+            "src/*.js",
+            "src/*.py",
+            "lib/client.js",
+            "cordis.patch.yml",
+            "README.md",
+            "LICENSE"
+          ]
+        }
+      ],
+      "only_files_array_changed": true,
+      "line_diffs": [
+        {
+          "line": 10,
+          "before": "  \"files\": [\"src/*.js\", \"src/bridge.py\", \"lib/client.js\", \"cordis.patch.yml\", \"README.md\", \"LICENSE\"],",
+          "after": "  \"files\": [\"src/*.js\", \"src/*.py\", \"lib/client.js\", \"cordis.patch.yml\", \"README.md\", \"LICENSE\"],"
+        }
+      ],
+      "version_before": "0.5.1",
+      "version_after": "0.5.1",
+      "version_in_src_index_js": "0.5.1",
+      "version_consistent": true,
+      "files_after": [
+        "src/*.js",
+        "src/*.py",
+        "lib/client.js",
+        "cordis.patch.yml",
+        "README.md",
+        "LICENSE"
+      ]
+    },
+    "readme": {
+      "original_bytes": 2615,
+      "current_bytes": 9657,
+      "original_sha256": "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E",
+      "current_sha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+      "byte_exact_prefix": true,
+      "line_exact_prefix": true,
+      "original_line_count": 18,
+      "current_line_count": 102,
+      "appended_bytes": 7042
+    },
+    "package_json_sha256_now": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+    "package_json_bytes_now": 957,
+    "readme_sha256_now": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+    "readme_bytes_now": 9657
+  },
+  "src_inventory": {
+    "files": [
+      "attention.js",
+      "bridge.py",
+      "client.js",
+      "core.js",
+      "index.js",
+      "management.js",
+      "manager-store.js",
+      "model-dispatch-adapter.js",
+      "model-dispatch-api.js",
+      "model-dispatch-store.js",
+      "observe.js",
+      "overview.js",
+      "p0-adapter.js",
+      "p0-api.js",
+      "p0-contract.js",
+      "p0-read.py",
+      "p0-store.js",
+      "p0-store.py"
+    ],
+    "js_count": 15,
+    "py_count": 3,
+    "py_files": [
+      "bridge.py",
+      "p0-read.py",
+      "p0-store.py"
+    ]
+  },
+  "pycache_workspace": {
+    "dir": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\__pycache__",
+    "exists": true,
+    "files": [
+      {
+        "name": "bridge.cpython-312.pyc",
+        "bytes": 13993,
+        "sha256": "D889A498AFB81CC1894F4733F6885C10AD32B6B8E4839F8952485831DB3DC874",
+        "mtime": "2026-11-19T07:12:27.050Z"
+      },
+      {
+        "name": "p0-store.cpython-312.pyc",
+        "bytes": 78215,
+        "sha256": "DAC91B9747B63ACCC1EBE86D84F1F691693B369CF56CACB36D88D785366B6F0E",
+        "mtime": "2026-11-20T04:06:30.166Z"
+      }
+    ]
+  }
+}

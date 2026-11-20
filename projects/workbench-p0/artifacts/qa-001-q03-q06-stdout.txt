@@ -1,0 +1,49 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-03-06-tx.mjs
+EXIT=0
+
+PASS Q03.setup-draft
+PASS Q03.distinct-python-pids :: {"pidA":568808,"pidB":593256,"innerA":568808,"innerB":593256}
+PASS Q03.clock-barrier-overlap :: {"a":[1795163828.9254851,1795163829.003355],"b":[1795163828.9254851,1795163829.0620315],"startMs":1795163828925}
+PASS Q03.exactly-one-success-one-conflict :: [true,false,null,"REVISION_CONFLICT"]
+PASS Q03.third-process-reads-single-version :: {"revision":["8e75b38e-f915-47dc-b737-973c6b3bc263",2,1,"350c086229650f520fc3e915248a26f31aed2940075f333ce6009e176538e038"],"versions":2,"requests":3}
+PASS Q03.winner-payload-and-hash :: {"payloadHash":"350c086229650f520fc3e915248a26f31aed2940075f333ce6009e176538e038"}
+PASS Q03.integrity-fk :: {"integrity":"ok","fk":[]}
+PASS Q04.first-save :: {"ok":true,"revision":3,"replayed":false}
+PASS Q04.same-id-same-body-replay :: {"replayed":true,"currentRevision":3}
+PASS Q04.same-id-different-body-409 :: {"code":"REQUEST_ID_CONFLICT","message":"REQUEST_ID_CONFLICT","fields":[],"currentRevision":null,"retryable":false}
+PASS Q04.rejected-body-not-persisted :: {"revision":3}
+PASS Q04.stale-revision-409-preserves-input :: {"currentRevision":3}
+PASS Q04.killed-after-commit-integrity :: {"revision":["8e75b38e-f915-47dc-b737-973c6b3bc263",4,3,"350c086229650f520fc3e915248a26f31aed2940075f333ce6009e176538e038"],"killedPid":595272,"exit":null}
+PASS Q04.lost-response-recovered-by-original-id :: {"currentRevision":4}
+PASS Q04.retry-original-id-replays :: {"replayed":true,"currentRevision":4}
+PASS Q04.stale-after-commit-409 :: REVISION_CONFLICT
+PASS Q04.confirm-first
+PASS Q04.confirm-same-id-replayed :: {"replayed":true,"currentRevision":5}
+PASS Q04.confirm-new-id-single-record :: {"sameId":true,"before":1,"after":1}
+PASS Q04.confirm-same-id-different-intent-409 :: REQUEST_ID_CONFLICT
+PASS Q05.kill-begin.integrity :: {"integrity":"ok","fk":[],"pid":595020,"code":null,"signal":"SIGKILL"}
+PASS Q05.kill-begin.rollback :: {"revision":4,"requestCode":"REQUEST_NOT_FOUND","versions":9}
+PASS Q05.kill-begin.locks-released-write-ok
+PASS Q05.kill-before-commit.integrity :: {"integrity":"ok","fk":[],"pid":595096,"code":null,"signal":"SIGKILL"}
+PASS Q05.kill-before-commit.rollback :: {"revision":5,"requestCode":"REQUEST_NOT_FOUND","versions":10}
+PASS Q05.kill-before-commit.locks-released-write-ok
+PASS Q05.kill-after-commit.integrity :: {"integrity":"ok","fk":[],"pid":579860,"code":null,"signal":"SIGKILL"}
+PASS Q05.kill-after-commit.exactly-once :: {"revision":7,"request":true,"versions":12}
+PASS Q05.kill-after-commit.locks-released-write-ok
+PASS Q06.corrupt-db-503 :: {"status":503,"code":"STORAGE_CORRUPT"}
+PASS Q06.corrupt-db-not-rebuilt :: {"bytes":29}
+PASS Q06.higher-schema-prepared :: 
+PASS Q06.higher-schema-503 :: {"status":503,"code":"SCHEMA_UNSUPPORTED"}
+PASS Q06.higher-schema-preserved :: {"user_version":2,"second":2,"drafts":1}
+PASS Q06.busy-503-unknown :: {"status":503,"code":"STORAGE_BUSY","waitedMs":5615}
+PASS Q06.busy-no-partial-write :: {"revision":1}
+PASS Q06.busy-original-id-retry-ok
+PASS Q06.full-no-fake-success :: {"code":"STORAGE_UNAVAILABLE","status":503,"revision":2}
+PASS Q06.ioerr-no-fake-success :: {"code":"STORAGE_UNAVAILABLE","status":503,"revision":2}
+PASS Q06.readback-fail-unknown :: {"code":"STORAGE_RESULT_UNKNOWN","status":503}
+PASS Q06.readback-fail-committed-data-present :: {"revision":3}
+PASS Q06.readonly-attribute-observed :: {"code":"STORAGE_UNAVAILABLE","status":503,"threw":null}
+PASS Q06.readonly-data-intact :: {"revision":1}
+EVIDENCE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\qa-001-q03-q06.json
+SUMMARY q03-q06 checks=43 pass=43 fail=0

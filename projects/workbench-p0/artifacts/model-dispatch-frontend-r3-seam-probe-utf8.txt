@@ -1,0 +1,130 @@
+{
+  "probe": "model-003 R3 real seam probe (real store + real api, bodies produced by the CURRENT UI)",
+  "executed_by": "author (self-check)",
+  "independent_review": "pending — a new independent r3 probe is to be issued by reviewer 7fdf6822-221b-4b67-bf1a-5c89949371f7",
+  "note": "No body is hard-coded: every body that reaches the real backend is the one the current src/client.js actually emitted.",
+  "at": "2026-11-20T07:41:06.127Z",
+  "total": 17,
+  "passed": 17,
+  "failed": [],
+  "all_passed": true,
+  "results": [
+    {
+      "id": "S1 the first prepare carries the token the client held and is rejected by the real rule",
+      "ok": true,
+      "detail": {
+        "token": "sha256:T1"
+      }
+    },
+    {
+      "id": "S2 one click re-read the source before preparing (no manual 读取任务来源)",
+      "ok": true,
+      "detail": {
+        "before": 1,
+        "after": 2
+      }
+    },
+    {
+      "id": "S3 the re-prepare is a NEW intent with a fresh request id",
+      "ok": true,
+      "detail": {
+        "ids": [
+          "9018e170-d700-470b-b282-e3171567e9df",
+          "4ec27520-5f82-4d8b-b9ec-d59588234ce4"
+        ]
+      }
+    },
+    {
+      "id": "S4 the re-prepare carries the REFRESHED token, not the rejected one",
+      "ok": true,
+      "detail": {
+        "token": "sha256:T2"
+      }
+    },
+    {
+      "id": "S5 the UI's FIRST body (old token) is rejected by the real api with 409",
+      "ok": true,
+      "detail": {
+        "code": "SOURCE_OR_TEMPLATE_CHANGED"
+      }
+    },
+    {
+      "id": "S6 the UI's REFRESHED body is ACCEPTED by the real api",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "token": "sha256:T2"
+      }
+    },
+    {
+      "id": "S7 the real api accepts the confirm of the refreshed preview and creates exactly one dispatch",
+      "ok": true,
+      "detail": {
+        "status": "accepted",
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "S8 the same-id byte-identical confirm retry stays idempotent (no second create)",
+      "ok": true,
+      "detail": {
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "S9 the confirm is rejected after the source changed (real token rule on confirm)",
+      "ok": true,
+      "detail": {
+        "confirms": 1
+      }
+    },
+    {
+      "id": "S10 the page states the preview expired",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "S11 one click re-prepared after the confirm 409",
+      "ok": true,
+      "detail": {
+        "prepares": 2
+      }
+    },
+    {
+      "id": "S12 the re-prepare carries the refreshed token",
+      "ok": true,
+      "detail": {
+        "token": "sha256:T3"
+      }
+    },
+    {
+      "id": "S13 the page is no longer stale after the successful re-prepare",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "S14 a failed source read sends NO prepare",
+      "ok": true,
+      "detail": {
+        "prepares": 1
+      }
+    },
+    {
+      "id": "S15 the page stays stale and asks for a re-prepare",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "S16 a changed task identity sends NO prepare (no silent dispatch to another task)",
+      "ok": true,
+      "detail": {
+        "prepares": 1
+      }
+    },
+    {
+      "id": "S17 the operator is told to re-select the task",
+      "ok": true,
+      "detail": {}
+    }
+  ]
+}

@@ -1,0 +1,564 @@
+{
+  "name": "q02-q07-q09",
+  "at": "2026-11-20T08:35:18.587Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 593864,
+  "checks": [
+    {
+      "id": "Q02.mission-raw-present",
+      "ok": true,
+      "detail": [
+        "qa-conflict",
+        "qa-raw"
+      ]
+    },
+    {
+      "id": "Q02.metadata-unknown-null",
+      "ok": true,
+      "detail": {
+        "slug": "qa-raw",
+        "goal": "目标 中文\r\n|原值",
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "status": "active",
+        "unknown": {
+          "keep": null
+        },
+        "topExtension": "顶层扩展"
+      }
+    },
+    {
+      "id": "Q02.tasks-top-extension",
+      "ok": true,
+      "detail": {
+        "keep": " 顶层 "
+      }
+    },
+    {
+      "id": "Q02.title-original-bytes",
+      "ok": true,
+      "detail": " 旧任务 "
+    },
+    {
+      "id": "Q02.review-history-duplicates",
+      "ok": true,
+      "detail": [
+        {
+          "approved": true,
+          "at": "重复时间",
+          "feedback": " 管道|\n "
+        },
+        {
+          "approved": true,
+          "at": "重复时间",
+          "feedback": " 管道|\n "
+        }
+      ]
+    },
+    {
+      "id": "Q02.unknown-array-order",
+      "ok": true,
+      "detail": [
+        "z",
+        "z",
+        null
+      ]
+    },
+    {
+      "id": "Q02.depends-array-order",
+      "ok": true,
+      "detail": [
+        "OLD-3",
+        "OLD-1"
+      ]
+    },
+    {
+      "id": "Q02.acceptance-array-order",
+      "ok": true,
+      "detail": [
+        "b",
+        "a"
+      ]
+    },
+    {
+      "id": "Q02.null-vs-missing",
+      "ok": true,
+      "detail": {
+        "review": null,
+        "hasCreatedAt": false
+      }
+    },
+    {
+      "id": "Q02.source-hashes-independent",
+      "ok": true,
+      "detail": {
+        "metadata": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210",
+        "tasks": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf",
+        "goal": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7",
+        "events": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e",
+        "decisions": "858e8d0bd731a368668a1b703c646508fdfb25cbc02e8a2a464592265f252777"
+      }
+    },
+    {
+      "id": "Q02.goal-dual-source",
+      "ok": true,
+      "detail": {
+        "equivalent": true,
+        "code": null,
+        "metadataHash": "4f1497f11bf689c683835cd69b0257312ce9372e2155554774b6272803e49ecb",
+        "bodyHash": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+      }
+    },
+    {
+      "id": "Q02.goal-conflict-detected",
+      "ok": true,
+      "detail": {
+        "equivalent": false,
+        "code": "GOAL_CONFLICT",
+        "metadataHash": "b7bb4cd8ff5c017f4f377c6c5bdae7758f9d8240259648b11fa3caae02ca9768",
+        "bodyHash": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+      }
+    },
+    {
+      "id": "Q02.events-tail-100-total-unknown",
+      "ok": true,
+      "detail": {
+        "len": 100,
+        "first": {
+          "index": 5
+        },
+        "coverage": {
+          "mode": "tail",
+          "limit": 100,
+          "returned": 100,
+          "total": null
+        }
+      }
+    },
+    {
+      "id": "Q02.manual-seven-values",
+      "ok": true,
+      "detail": {
+        "goal": " goal 中文\r\n| 1",
+        "stack": " stack 中文\r\n| 2",
+        "architecture": " architecture 中文\r\n| 3",
+        "development": " development 中文\r\n| 4",
+        "execution": " execution 中文\r\n| 5",
+        "plan": " plan 中文\r\n| 6",
+        "knownIssues": " knownIssues 中文\r\n| 7",
+        "source": "manual",
+        "updatedAt": null,
+        "decisions": [
+          {
+            "text": "重复"
+          },
+          {
+            "text": "重复"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q02.manual-decisions-duplicates",
+      "ok": true,
+      "detail": [
+        {
+          "text": "重复"
+        },
+        {
+          "text": "重复"
+        }
+      ]
+    },
+    {
+      "id": "Q02.identity-registered-after-bind",
+      "ok": true,
+      "detail": {
+        "status": "registered",
+        "tasks": [
+          {
+            "rawTaskId": "OLD-1",
+            "entityId": "5651c3e6-daaa-498c-b6d0-065687afe9a5",
+            "generation": "5abbe1ee-21e2-4850-a4bb-60d30b327f0a",
+            "identityStatus": "registered"
+          },
+          {
+            "rawTaskId": "OLD-2",
+            "entityId": "86cf80f8-6a6c-4e2a-8e0e-464ea432515f",
+            "generation": "5abbe1ee-21e2-4850-a4bb-60d30b327f0a",
+            "identityStatus": "registered"
+          },
+          {
+            "rawTaskId": "OLD-3",
+            "entityId": "b0e06b75-9dc8-4d0d-b155-518f49a80cf7",
+            "generation": "5abbe1ee-21e2-4850-a4bb-60d30b327f0a",
+            "identityStatus": "registered"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q02.bad-group-isolated",
+      "ok": true,
+      "detail": {
+        "partial": false
+      }
+    },
+    {
+      "id": "Q02.op-save",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-preview-background",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-freeze-background",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-preview-team_compat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-freeze-team_compat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-save-plan",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-validate",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q02.op-confirm",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-cancel",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-export",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-request-get",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.business-bytes-unchanged",
+      "ok": true,
+      "detail": {
+        "diff": []
+      }
+    },
+    {
+      "id": "Q02.bad-group-does-not-clear",
+      "ok": true,
+      "detail": {
+        "errors": [
+          {
+            "scope": "projects/broken-group",
+            "code": "SOURCE_INVALID",
+            "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+          }
+        ],
+        "tasks": 3
+      }
+    },
+    {
+      "id": "Q02.copy-detected-not-silent",
+      "ok": true,
+      "detail": {
+        "status": "identity_conflict",
+        "errors": [
+          "IDENTITY_RECONCILIATION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "id": "Q02.restore-requires-manual",
+      "ok": true,
+      "detail": "IDENTITY_RECONCILIATION_REQUIRED"
+    },
+    {
+      "id": "Q02.move-requires-manual",
+      "ok": true,
+      "detail": "IDENTITY_RECONCILIATION_REQUIRED"
+    },
+    {
+      "id": "Q07.save-base",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q07.freeze-background",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q07.freeze-team_compat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q07.save-full",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q07.validate-valid",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q07.preview-canonical-and-hash",
+      "ok": true,
+      "detail": {
+        "canonicalLen": 6572,
+        "payloadHash": "2b452ae656d7a7cb9b520b48ad3e57d2907f9e0860786a2dfb4731ab64deb55a"
+      }
+    },
+    {
+      "id": "Q07.preview-full-payload-equality",
+      "ok": true,
+      "detail": "payload deep equal"
+    },
+    {
+      "id": "Q07.four-task-order-and-dag",
+      "ok": true,
+      "detail": [
+        [
+          "row-a",
+          []
+        ],
+        [
+          "row-b",
+          [
+            "row-a"
+          ]
+        ],
+        [
+          "row-c",
+          [
+            "row-b"
+          ]
+        ],
+        [
+          "row-d",
+          [
+            "row-a",
+            "row-b",
+            "row-c"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "Q07.14-entries-present",
+      "ok": true,
+      "detail": {
+        "values": [
+          "qa-raw",
+          "目标-14-甲",
+          "范围-乙",
+          "排除-丙",
+          "P2",
+          0,
+          2,
+          1,
+          1,
+          0,
+          4,
+          0,
+          "候选-辰",
+          "标准-午"
+        ]
+      }
+    },
+    {
+      "id": "Q07.extra-task-fields",
+      "ok": true,
+      "detail": [
+        "acceptance",
+        "baselineBackgroundRefIds",
+        "candidate",
+        "dependencyRowIds",
+        "description",
+        "expectedModel",
+        "requiredDeliverables",
+        "reviewer",
+        "roleKey",
+        "rowId",
+        "teamRefId",
+        "title"
+      ]
+    },
+    {
+      "id": "Q07.background-gaps-persisted",
+      "ok": true,
+      "detail": {
+        "authorizedSources": [
+          {
+            "collectedAt": null,
+            "content": "补充-壬",
+            "locator": "projects/qa-raw/material.txt",
+            "missingReason": null,
+            "scope": "project-file",
+            "sha256": null
+          }
+        ],
+        "content": "背景正文-癸",
+        "gaps": [
+          "缺口-子",
+          "缺口-丑"
+        ],
+        "goal": "背景-辛"
+      }
+    },
+    {
+      "id": "Q07.refs-sorted-by-refid",
+      "ok": true,
+      "detail": [
+        "a4920979-5a74-4816-a6e1-cfcced03ccdb",
+        "c0cf0e58-0fb1-46ba-85c3-efac31d0237a"
+      ]
+    },
+    {
+      "id": "Q07.source-guards-complete",
+      "ok": true,
+      "detail": {
+        "bindingRevision": 1,
+        "metadataHash": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210",
+        "goalHash": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7",
+        "tasksHash": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf",
+        "teamsHash": "9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f",
+        "manualHash": "41e8d69e0944d985fa40815b2f62b5f2434fe374874208950e331075eee2ca54"
+      }
+    },
+    {
+      "id": "Q07.restart-recover-payload",
+      "ok": true,
+      "detail": {
+        "revision": 4
+      }
+    },
+    {
+      "id": "Q07.restart-export-preview",
+      "ok": true,
+      "detail": {
+        "exportSha": "05eb6bbcee3decdc0c512b5980b9a1962c3412e8ddcc70c782fea10e81568393"
+      }
+    },
+    {
+      "id": "Q07.confirm-complete-preview",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q09.production-capabilities",
+      "ok": true,
+      "detail": {
+        "contractVersion": 1,
+        "read": true,
+        "drafts": true,
+        "confirm": false,
+        "execute": false,
+        "modelActual": "unknown"
+      }
+    },
+    {
+      "id": "Q09.production-save-draft-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q09.production-preview-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q09.production-freeze-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "CONFIRM_AUTHORITY_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "Q09.forged-injected-authority-ignored",
+      "ok": true,
+      "detail": "CONFIRM_AUTHORITY_UNAVAILABLE"
+    },
+    {
+      "id": "Q09.invalid-actor-503",
+      "ok": true,
+      "detail": "CONFIRM_AUTHORITY_UNAVAILABLE"
+    },
+    {
+      "id": "Q09.production-confirm-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "CONFIRM_AUTHORITY_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "Q09.read-capability-declares-no-authority",
+      "ok": true,
+      "detail": {
+        "contractVersion": 1,
+        "read": true,
+        "drafts": true,
+        "confirm": false,
+        "execute": false,
+        "modelActual": "unknown",
+        "confirmCapability": {
+          "available": false,
+          "reason": "ACTOR_AUTHORITY_UNCONNECTED"
+        }
+      }
+    },
+    {
+      "id": "Q09.fixture-freeze-background",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q09.fixture-freeze-team_compat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q09.fixture-confirm-success",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "id": "Q09.production-still-503-after-fixture",
+      "ok": true,
+      "detail": {
+        "status": 503
+      }
+    }
+  ],
+  "fail": 0,
+  "pass": 61,
+  "total": 61
+}

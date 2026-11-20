@@ -1,0 +1,25 @@
+﻿✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (34.0944ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (47.5651ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (19.3917ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (45.1876ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (770.1107ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (1288.0966ms)
+✔ durable unique reservation and request fingerprint survive reopening (37.251ms)
+✔ independent processes reserve one child; killed reserved process never recreates (1119.826ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (1268.963ms)
+✔ P1 different previews across processes share persistent identity occupancy (544.5883ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (36.512ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (3.1266ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (1475.377ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (1707.7005ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.6245ms)
+✔ source sampler waits for actual CLI project lock before reading (788.8681ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (5.0649ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4815.3147

@@ -1,0 +1,67 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-02-07-09-modules.mjs
+EXIT=0
+
+PASS Q02.mission-raw-present :: ["qa-conflict","qa-raw"]
+PASS Q02.metadata-unknown-null :: {"slug":"qa-raw","goal":"目标 中文\r\n|原值","created_at":"2026-01-01T00:00:00+00:00","status":"active","unknown":{"keep":null},"topExtension":"顶层扩展"}
+PASS Q02.tasks-top-extension :: {"keep":" 顶层 "}
+PASS Q02.title-original-bytes ::  旧任务 
+PASS Q02.review-history-duplicates :: [{"approved":true,"at":"重复时间","feedback":" 管道|\n "},{"approved":true,"at":"重复时间","feedback":" 管道|\n "}]
+PASS Q02.unknown-array-order :: ["z","z",null]
+PASS Q02.depends-array-order :: ["OLD-3","OLD-1"]
+PASS Q02.acceptance-array-order :: ["b","a"]
+PASS Q02.null-vs-missing :: {"review":null,"hasCreatedAt":false}
+PASS Q02.source-hashes-independent :: {"metadata":"6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210","tasks":"763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf","goal":"454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7","events":"3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e","decisions":"858e8d0bd731a368668a1b703c646508fdfb25cbc02e8a2a464592265f252777"}
+PASS Q02.goal-dual-source :: {"equivalent":true,"code":null,"metadataHash":"4f1497f11bf689c683835cd69b0257312ce9372e2155554774b6272803e49ecb","bodyHash":"454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"}
+PASS Q02.goal-conflict-detected :: {"equivalent":false,"code":"GOAL_CONFLICT","metadataHash":"b7bb4cd8ff5c017f4f377c6c5bdae7758f9d8240259648b11fa3caae02ca9768","bodyHash":"58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"}
+PASS Q02.events-tail-100-total-unknown :: {"len":100,"first":{"index":5},"coverage":{"mode":"tail","limit":100,"returned":100,"total":null}}
+PASS Q02.manual-seven-values :: {"goal":" goal 中文\r\n| 1","stack":" stack 中文\r\n| 2","architecture":" architecture 中文\r\n| 3","development":" development 中文\r\n| 4","execution":" execution 中文\r\n| 5","plan":" plan 中文\r\n| 6","knownIssues":" knownIssues 中文\r\n| 7","source":"manual","updatedAt":null,"decisions":[{"text":"重复"},{"text":"重复"}]}
+PASS Q02.manual-decisions-duplicates :: [{"text":"重复"},{"text":"重复"}]
+PASS Q02.identity-registered-after-bind :: {"status":"registered","tasks":[{"rawTaskId":"OLD-1","entityId":"5651c3e6-daaa-498c-b6d0-065687afe9a5","generation":"5abbe1ee-21e2-4850-a4bb-60d30b327f0a","identityStatus":"registered"},{"rawTaskId":"OLD-2","entityId":"86cf80f8-6a6c-4e2a-8e0e-464ea432515f","generation":"5abbe1ee-21e2-4850-a4bb-60d30b327f0a","identityStatus":"registered"},{"rawTaskId":"OLD-3","entityId":"b0e06b75-9dc8-4d0d-b155-518f49a80cf7","generation":"5abbe1ee-21e2-4850-a4bb-60d30b327f0a","identityStatus":"registered"}]}
+PASS Q02.bad-group-isolated :: {"partial":false}
+PASS Q02.op-save
+PASS Q02.op-preview-background
+PASS Q02.op-freeze-background
+PASS Q02.op-preview-team_compat
+PASS Q02.op-freeze-team_compat
+PASS Q02.op-save-plan
+PASS Q02.op-validate :: []
+PASS Q02.op-confirm
+PASS Q02.op-cancel
+PASS Q02.op-export
+PASS Q02.op-request-get
+PASS Q02.business-bytes-unchanged :: {"diff":[]}
+PASS Q02.bad-group-does-not-clear :: {"errors":[{"scope":"projects/broken-group","code":"SOURCE_INVALID","message":"Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"}],"tasks":3}
+PASS Q02.copy-detected-not-silent :: {"status":"identity_conflict","errors":["IDENTITY_RECONCILIATION_REQUIRED"]}
+PASS Q02.restore-requires-manual :: IDENTITY_RECONCILIATION_REQUIRED
+PASS Q02.move-requires-manual :: IDENTITY_RECONCILIATION_REQUIRED
+PASS Q07.save-base
+PASS Q07.freeze-background
+PASS Q07.freeze-team_compat
+PASS Q07.save-full
+PASS Q07.validate-valid :: []
+PASS Q07.preview-canonical-and-hash :: {"canonicalLen":6572,"payloadHash":"2b452ae656d7a7cb9b520b48ad3e57d2907f9e0860786a2dfb4731ab64deb55a"}
+PASS Q07.preview-full-payload-equality :: payload deep equal
+PASS Q07.four-task-order-and-dag :: [["row-a",[]],["row-b",["row-a"]],["row-c",["row-b"]],["row-d",["row-a","row-b","row-c"]]]
+PASS Q07.14-entries-present :: {"values":["qa-raw","目标-14-甲","范围-乙","排除-丙","P2",0,2,1,1,0,4,0,"候选-辰","标准-午"]}
+PASS Q07.extra-task-fields :: ["acceptance","baselineBackgroundRefIds","candidate","dependencyRowIds","description","expectedModel","requiredDeliverables","reviewer","roleKey","rowId","teamRefId","title"]
+PASS Q07.background-gaps-persisted :: {"authorizedSources":[{"collectedAt":null,"content":"补充-壬","locator":"projects/qa-raw/material.txt","missingReason":null,"scope":"project-file","sha256":null}],"content":"背景正文-癸","gaps":["缺口-子","缺口-丑"],"goal":"背景-辛"}
+PASS Q07.refs-sorted-by-refid :: ["a4920979-5a74-4816-a6e1-cfcced03ccdb","c0cf0e58-0fb1-46ba-85c3-efac31d0237a"]
+PASS Q07.source-guards-complete :: {"bindingRevision":1,"metadataHash":"6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210","goalHash":"454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7","tasksHash":"763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf","teamsHash":"9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f","manualHash":"41e8d69e0944d985fa40815b2f62b5f2434fe374874208950e331075eee2ca54"}
+PASS Q07.restart-recover-payload :: {"revision":4}
+PASS Q07.restart-export-preview :: {"exportSha":"05eb6bbcee3decdc0c512b5980b9a1962c3412e8ddcc70c782fea10e81568393"}
+PASS Q07.confirm-complete-preview
+PASS Q09.production-capabilities :: {"contractVersion":1,"read":true,"drafts":true,"confirm":false,"execute":false,"modelActual":"unknown"}
+PASS Q09.production-save-draft-ok
+PASS Q09.production-preview-ok
+PASS Q09.production-freeze-503 :: {"status":503,"code":"CONFIRM_AUTHORITY_UNAVAILABLE"}
+PASS Q09.forged-injected-authority-ignored :: CONFIRM_AUTHORITY_UNAVAILABLE
+PASS Q09.invalid-actor-503 :: CONFIRM_AUTHORITY_UNAVAILABLE
+PASS Q09.production-confirm-503 :: {"status":503,"code":"CONFIRM_AUTHORITY_UNAVAILABLE"}
+PASS Q09.read-capability-declares-no-authority :: {"contractVersion":1,"read":true,"drafts":true,"confirm":false,"execute":false,"modelActual":"unknown","confirmCapability":{"available":false,"reason":"ACTOR_AUTHORITY_UNCONNECTED"}}
+PASS Q09.fixture-freeze-background
+PASS Q09.fixture-freeze-team_compat
+PASS Q09.fixture-confirm-success :: {"status":200}
+PASS Q09.production-still-503-after-fixture :: {"status":503}
+EVIDENCE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\qa-001-q02-q07-q09.json
+SUMMARY q02-q07-q09 checks=61 pass=61 fail=0

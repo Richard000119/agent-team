@@ -1,0 +1,3 @@
+﻿PRE_REFRESH unknown requestId=3824841d-9e24-46bf-a923-4c94259f9be0 localInput=present
+POST_REFRESH mission disappeared localInputLost=true pendingRequestIdLost=true
+REPRODUCED F1: refresh silently drops unresolved request and unsaved payload; controls=0

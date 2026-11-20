@@ -1,0 +1,179 @@
+{
+  "probe": "model-003 adversarial ui",
+  "at": "2026-11-20T06:38:51.635Z",
+  "results": [
+    {
+      "id": "A1 initial selection empty, confirm+prepare disabled, inherit-unavailable copy",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "A2 every sent body is explicit-only, never inherit/fallback",
+      "ok": true,
+      "detail": {
+        "selections": [
+          {
+            "provider": "localhost",
+            "model": "MiniMax-M3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A3 CHOICE_REQUIRED is shown and never silently retried with a fallback model",
+      "ok": true,
+      "detail": {
+        "prepareCount": 1
+      }
+    },
+    {
+      "id": "A4 DISPATCH_DISABLED shows code/reason, no force-enable, no models",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "B1 unknown prepare keeps requestId+payload and retries byte-identically",
+      "ok": true,
+      "detail": {
+        "calls": 2,
+        "same": true
+      }
+    },
+    {
+      "id": "C1 unknown confirm retries the exact same body/dispatch handle page",
+      "ok": true,
+      "detail": {
+        "confirmCount": 2
+      }
+    },
+    {
+      "id": "C2 confirmed accepted shows 已接收, hostRequestModel=null, supplier unknown, never verified",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "C3 unknown dispatch keeps the handle, status uses the same dispatchId, no second create",
+      "ok": true,
+      "detail": {
+        "statusIds": [
+          "dispatch-u1"
+        ],
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "D1 changing the model while a confirm is pending drops the unknown-result handle",
+      "ok": true,
+      "detail": {
+        "before": true,
+        "after": false
+      }
+    },
+    {
+      "id": "D2 a second create attempt is allowed after the unknown handle was dropped (server 409 is the only guard)",
+      "ok": true,
+      "detail": {
+        "confirmCount": 2
+      }
+    },
+    {
+      "id": "E1 after a source re-read changes the resolved task, the old preview stays confirmable",
+      "ok": true,
+      "detail": {
+        "showsTaskB": true,
+        "stillPreview": true,
+        "confirmEnabled": true,
+        "firstPreviewText": true
+      }
+    },
+    {
+      "id": "E2 the confirm then dispatches the OLD preview (old task) while the page shows the new task binding",
+      "ok": true,
+      "detail": {
+        "confirmPreviewId": "preview-1",
+        "dispatchedTaskRef": "MODEL-003"
+      }
+    },
+    {
+      "id": "F1 409 SOURCE_OR_TEMPLATE_CHANGED on prepare marks the preview stale and disables confirm",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "F2 409 PENDING_DISPATCH_EXISTS shows the existing dispatchId and does not re-confirm",
+      "ok": true,
+      "detail": {
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "G1 403/503 codes are shown verbatim with no bypass entry",
+      "ok": true,
+      "detail": {
+        "catalogOwner": true,
+        "services": true,
+        "confirmOwner": true
+      }
+    },
+    {
+      "id": "H1 only the two exact routes are used, zero host control calls",
+      "ok": true,
+      "detail": {
+        "urls": [
+          "/api/agent-team",
+          "/api/agent-team/model-dispatch"
+        ],
+        "controlCalls": 0
+      }
+    },
+    {
+      "id": "H2 full frozen prompt text and every frozen identifier are visible",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "H3 unregistered identity disables prepare and invents no taskRef",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "I1 two immediate confirm clicks send two requests with the same body (server idempotency is the only protection)",
+      "ok": true,
+      "detail": {
+        "confirmCount": 2
+      }
+    },
+    {
+      "id": "D3 changing the task binding while a confirm is pending drops the unknown-result handle",
+      "ok": true,
+      "detail": {
+        "hasSelect": true,
+        "before": true,
+        "after": false
+      }
+    },
+    {
+      "id": "D4 remount on workspace/root change keeps no unknown dispatch handle and shows no warning",
+      "ok": true,
+      "detail": {
+        "hadHandle": true,
+        "freshHasHandle": false
+      }
+    },
+    {
+      "id": "D5 only missions[0] is used; no mission selector and no project slug is shown",
+      "ok": true,
+      "detail": {
+        "preparedTask": "MODEL-003",
+        "offered": [],
+        "showsSlugs": false
+      }
+    },
+    {
+      "id": "D6 an unregistered first mission disables dispatch even though a later mission is registered",
+      "ok": true,
+      "detail": {}
+    }
+  ],
+  "failed": []
+}

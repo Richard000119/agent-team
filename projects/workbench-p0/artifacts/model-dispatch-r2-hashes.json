@@ -1,0 +1,9 @@
+{
+  "src/model-dispatch-adapter.js": "34177cc6af98bde23901055e3522a93de1177bb42627ab75b71aced83b9b132e",
+  "src/model-dispatch-store.js": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+  "src/model-dispatch-api.js": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+  "test/model-dispatch.test.js": "589edc9398581dd932e4abacbce50c6bffa2b09a43d8018dcd44a9fe70c49686",
+  "test/model-dispatch-store.test.js": "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092",
+  "test/model-dispatch-api.test.js": "bf8c91f66fbee9ddddbff366c7bf9096aa361f3453c73604cac5200f280a82f2",
+  "src/index.js": "5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a"
+}

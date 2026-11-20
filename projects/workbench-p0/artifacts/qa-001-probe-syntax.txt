@@ -1,0 +1,15 @@
+CWD=D:\技术研发部\agent-team\projects\workbench-p0\qa-fixtures
+NODE=v24.17.0  PYTHON=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe
+node --check qa-00-env.mjs exit=0 bom=False 
+node --check qa-01-10-index.mjs exit=0 bom=False 
+node --check qa-02-07-09-modules.mjs exit=0 bom=False 
+node --check qa-03-06-tx.mjs exit=0 bom=False 
+node --check qa-08-canonical-confirm.mjs exit=0 bom=False 
+node --check qa-11-package.mjs exit=0 bom=False 
+node --check qa-12-backup.mjs exit=0 bom=False 
+node --check qa-13-model.mjs exit=0 bom=False 
+node --check qa-support.mjs exit=0 bom=False 
+node --check schema-stub.mjs exit=0 bom=False 
+py-compile qa-cas-child.py exit=0 OK
+py-compile qa-p0-python.py exit=0 OK
+BAD=0

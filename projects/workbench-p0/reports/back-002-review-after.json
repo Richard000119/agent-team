@@ -1,0 +1,50 @@
+﻿[
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\index.js",
+        "Hash":  "8686F34DA625185875BF28FA16BED4D3A7498EB6A8AA10C147D14127876C5B46"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-api.js",
+        "Hash":  "E3FA067B1162E914B237D6E6CCFE0DA43AEF6C871D55317B292DB0D6D446C325"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\p0-api.test.js",
+        "Hash":  "127D97923BDFDD55206DAD223EF295F6FB7038FC215281EDB6F24DD7A1135121"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\p0-host.test.js",
+        "Hash":  "EF2BC7015F323FDDA0902873C8FC6BE27E24BE767A60281457E3E786F15B488E"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\p0-support\\schema-stub.js",
+        "Hash":  "7D07B5CEB22C1B8AE2EB9635CEB732786F950BEB3525C4FC233A3D10CC68CDD7"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\incomplete.json",
+        "Hash":  "0CDF7DE52A55231DB93FEBB5D5B056A66FB90727E6ACAF3B4200EFB2A41733DE"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\valid-plan.json",
+        "Hash":  "5C037380CA8B41AAEDDC1E3B2BF21FE3D0070C6B1E58EC1E6C64095701FCF15E"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\canonical-golden.json",
+        "Hash":  "5E688906FB5DAF64203BB6EFD91651E93CF287E01CBAA48851CE9988FE1A8EC5"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\errors.json",
+        "Hash":  "34055FEE1CFEA7DB73969051D715C0DA23AB504EB5D4B7E4320923BA5FA6EDAE"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\snapshot.json",
+        "Hash":  "23E82B9C716BECB5F9EED1AF9370F3863DC52C46A8365AAE79751AEA160BCD9A"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\manifest.json",
+        "Hash":  "F5BCA69CCBDD913CC4C6D5E2982C653B7547E41BB8192D7D2DF2331560A9DF57"
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\backend-api-implementation.md",
+        "Hash":  "64F4AD002C3BFE174A8ED675E3C7717D2CD2E892E98AB12D62B70F5A942DE3B6"
+    }
+]

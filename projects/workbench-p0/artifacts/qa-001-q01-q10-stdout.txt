@@ -1,0 +1,32 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-01-10-index.mjs
+EXIT=0
+
+PASS Q01.entry-is-workspace-index :: {"imported":"D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\index.js","profileEnvPresent":true,"profileEnvValue":"C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web"}
+PASS Q01.not-profile-entry :: D:\技术研发部\agent-team\plugin\dsh-agent-team\src\index.js
+PASS Q01.entry-sha-matches-manifest :: 5970ed5085d018a89edbd795f1f8d21935cffa5d1476bbc20017d8c4c9aa842a
+PASS Q01.stub-scope-is-schemastery-only :: {"stub":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/projects/workbench-p0/qa-fixtures/schema-stub.mjs","stubSha":"2e0bb063f7bff622ebf9519bbfef650ad185762749d137034526e312c8045905"}
+PASS Q01.routes-registered :: ["/api/agent-team/model-dispatch","/api/agent-team"]
+PASS Q01.capabilities :: ["observe","overview","attention","management-actions","project-context","execution-details","p0-contract-v1"]
+PASS Q01.production-capabilities :: {"contractVersion":1,"read":true,"drafts":true,"confirm":false,"execute":false,"modelActual":"unknown"}
+PASS Q01.version :: 0.5.1
+PASS Q10.p0-read :: {"status":200}
+PASS Q10.p0-bind :: {"status":200}
+PASS Q10.p0-draft-save :: {"status":200}
+PASS Q10.p0-draft-get :: {"status":200}
+PASS Q10.p0-reference-preview :: {"status":200}
+PASS Q10.p0-reference-freeze-503 :: {"status":503,"code":"CONFIRM_AUTHORITY_UNAVAILABLE"}
+PASS Q10.p0-reference-freeze-retry-503 :: {"status":503,"code":"CONFIRM_AUTHORITY_UNAVAILABLE"}
+PASS Q10.p0-plan-validate :: {"status":200}
+PASS Q10.p0-plan-confirm-503 :: {"status":503,"code":"CONFIRM_AUTHORITY_UNAVAILABLE"}
+PASS Q10.p0-plan-confirm-retry-503 :: {"status":503,"code":"CONFIRM_AUTHORITY_UNAVAILABLE"}
+PASS Q10.p0-plan-cancel-reject :: {"status":409,"code":"CONFIRMATION_STALE"}
+PASS Q10.p0-request-get-404 :: {"status":404,"code":"REQUEST_NOT_FOUND"}
+PASS Q10.p0-request-get-saved :: {"status":200}
+PASS Q10.p0-export :: {"status":200}
+PASS Q10.unknown-p0-action-no-legacy :: {"status":400,"code":"INVALID_FIELD"}
+PASS Q10.malformed-json :: {"status":400,"code":"INVALID_JSON"}
+PASS Q10.forged-authority-body-rejected :: {"status":400}
+PASS Q10.zero-control-calls :: {"count":0,"calls":[]}
+EVIDENCE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\qa-001-q01-q10.json
+SUMMARY q01-q10 checks=26 pass=26 fail=0

@@ -1,0 +1,366 @@
+{
+  "generated_at": "2026-11-20T08:04:21.006Z",
+  "task": "INTEGRATE-001",
+  "plugin_root": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+  "unpacked_root": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package",
+  "unpacked_file_count": 23,
+  "rows": [
+    {
+      "path": "LICENSE",
+      "unpacked_bytes": 1062,
+      "unpacked_sha256": "D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA",
+      "source_exists": true,
+      "source_bytes": 1062,
+      "source_sha256": "D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "README.md",
+      "unpacked_bytes": 9657,
+      "unpacked_sha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+      "source_exists": true,
+      "source_bytes": 9657,
+      "source_sha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "cordis.patch.yml",
+      "unpacked_bytes": 279,
+      "unpacked_sha256": "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52",
+      "source_exists": true,
+      "source_bytes": 279,
+      "source_sha256": "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "lib/client.js",
+      "unpacked_bytes": 182440,
+      "unpacked_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "source_exists": true,
+      "source_bytes": 182440,
+      "source_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "package.json",
+      "unpacked_bytes": 957,
+      "unpacked_sha256": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+      "source_exists": true,
+      "source_bytes": 957,
+      "source_sha256": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/attention.js",
+      "unpacked_bytes": 2187,
+      "unpacked_sha256": "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006",
+      "source_exists": true,
+      "source_bytes": 2187,
+      "source_sha256": "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/bridge.py",
+      "unpacked_bytes": 8937,
+      "unpacked_sha256": "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F",
+      "source_exists": true,
+      "source_bytes": 8937,
+      "source_sha256": "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/client.js",
+      "unpacked_bytes": 182334,
+      "unpacked_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "source_exists": true,
+      "source_bytes": 182334,
+      "source_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/core.js",
+      "unpacked_bytes": 4418,
+      "unpacked_sha256": "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842",
+      "source_exists": true,
+      "source_bytes": 4418,
+      "source_sha256": "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/index.js",
+      "unpacked_bytes": 15123,
+      "unpacked_sha256": "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A",
+      "source_exists": true,
+      "source_bytes": 15123,
+      "source_sha256": "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/management.js",
+      "unpacked_bytes": 3955,
+      "unpacked_sha256": "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3",
+      "source_exists": true,
+      "source_bytes": 3955,
+      "source_sha256": "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/manager-store.js",
+      "unpacked_bytes": 3272,
+      "unpacked_sha256": "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130",
+      "source_exists": true,
+      "source_bytes": 3272,
+      "source_sha256": "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/model-dispatch-adapter.js",
+      "unpacked_bytes": 13724,
+      "unpacked_sha256": "DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23",
+      "source_exists": true,
+      "source_bytes": 13724,
+      "source_sha256": "DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/model-dispatch-api.js",
+      "unpacked_bytes": 6033,
+      "unpacked_sha256": "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5",
+      "source_exists": true,
+      "source_bytes": 6033,
+      "source_sha256": "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/model-dispatch-store.js",
+      "unpacked_bytes": 4799,
+      "unpacked_sha256": "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3",
+      "source_exists": true,
+      "source_bytes": 4799,
+      "source_sha256": "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/observe.js",
+      "unpacked_bytes": 5993,
+      "unpacked_sha256": "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054",
+      "source_exists": true,
+      "source_bytes": 5993,
+      "source_sha256": "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/overview.js",
+      "unpacked_bytes": 3604,
+      "unpacked_sha256": "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5",
+      "source_exists": true,
+      "source_bytes": 3604,
+      "source_sha256": "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/p0-adapter.js",
+      "unpacked_bytes": 1437,
+      "unpacked_sha256": "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E",
+      "source_exists": true,
+      "source_bytes": 1437,
+      "source_sha256": "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/p0-api.js",
+      "unpacked_bytes": 11199,
+      "unpacked_sha256": "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18",
+      "source_exists": true,
+      "source_bytes": 11199,
+      "source_sha256": "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/p0-contract.js",
+      "unpacked_bytes": 11256,
+      "unpacked_sha256": "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0",
+      "source_exists": true,
+      "source_bytes": 11256,
+      "source_sha256": "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/p0-read.py",
+      "unpacked_bytes": 8023,
+      "unpacked_sha256": "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942",
+      "source_exists": true,
+      "source_bytes": 8023,
+      "source_sha256": "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/p0-store.js",
+      "unpacked_bytes": 2916,
+      "unpacked_sha256": "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA",
+      "source_exists": true,
+      "source_bytes": 2916,
+      "source_sha256": "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    },
+    {
+      "path": "src/p0-store.py",
+      "unpacked_bytes": 48497,
+      "unpacked_sha256": "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C",
+      "source_exists": true,
+      "source_bytes": 48497,
+      "source_sha256": "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C",
+      "bytes_match": true,
+      "sha256_match": true,
+      "identical": true
+    }
+  ],
+  "all_files_identical_to_source": true,
+  "all_source_files_present": true,
+  "plugin_files_not_shipped": [
+    "dsh-agent-team-0.1.0.tgz",
+    "dsh-agent-team-0.1.1.tgz",
+    "dsh-agent-team-0.1.2.tgz",
+    "dsh-agent-team-0.2.0.tgz",
+    "dsh-agent-team-0.2.1.tgz",
+    "dsh-agent-team-0.3.0.tgz",
+    "dsh-agent-team-0.4.0.tgz",
+    "dsh-agent-team-0.5.0.tgz",
+    "dsh-agent-team-0.5.1.tgz",
+    "scripts/build.mjs",
+    "src/__pycache__/bridge.cpython-312.pyc",
+    "src/__pycache__/p0-store.cpython-312.pyc",
+    "test/client.test.js",
+    "test/console-navigation.test.js",
+    "test/core.test.js",
+    "test/fixtures/p0-contract/canonical-golden.json",
+    "test/fixtures/p0-contract/errors.json",
+    "test/fixtures/p0-contract/incomplete.json",
+    "test/fixtures/p0-contract/manifest.json",
+    "test/fixtures/p0-contract/snapshot.json",
+    "test/fixtures/p0-contract/valid-plan.json",
+    "test/helpers/p0-extra-cases.js",
+    "test/helpers/p0-fixture.js",
+    "test/helpers/p0-generate-fixtures.js",
+    "test/helpers/p0-probe.js",
+    "test/helpers/p0-process.js",
+    "test/host.test.js",
+    "test/management-rules.test.js",
+    "test/management.test.js",
+    "test/manager-client.test.js",
+    "test/manager-store.test.js",
+    "test/model-client.test.js",
+    "test/model-dispatch-api.test.js",
+    "test/model-dispatch-store.test.js",
+    "test/model-dispatch.test.js",
+    "test/observe.test.js",
+    "test/p0-adapter.test.js",
+    "test/p0-api.test.js",
+    "test/p0-client.test.js",
+    "test/p0-contract.test.js",
+    "test/p0-host.test.js",
+    "test/p0-store.test.js",
+    "test/p0-support/schema-stub.js"
+  ],
+  "not_shipped_expected_categories": {
+    "note": "test/, scripts/, node_modules/, *.tgz and src/__pycache__ are intentionally NOT packaged (they are not runtime-necessary and the brief forbids them in the tarball)."
+  },
+  "exclusions": [
+    {
+      "id": "test-dir",
+      "description": "test/ directory or any test file",
+      "hits": []
+    },
+    {
+      "id": "node_modules",
+      "description": "node_modules/",
+      "hits": []
+    },
+    {
+      "id": "projects-dir",
+      "description": "projects/",
+      "hits": []
+    },
+    {
+      "id": "reports-dir",
+      "description": "reports/",
+      "hits": []
+    },
+    {
+      "id": "artifacts-dir",
+      "description": "artifacts/",
+      "hits": []
+    },
+    {
+      "id": "probe-mjs",
+      "description": "probe / diagnostic *.mjs",
+      "hits": []
+    },
+    {
+      "id": "pycache",
+      "description": "__pycache__/ directory",
+      "hits": []
+    },
+    {
+      "id": "pyc",
+      "description": "*.pyc byte-code",
+      "hits": []
+    },
+    {
+      "id": "tgz",
+      "description": "*.tgz tarball",
+      "hits": []
+    },
+    {
+      "id": "scripts-dir",
+      "description": "scripts/ (build tool)",
+      "hits": []
+    }
+  ],
+  "exclusion_violations": [],
+  "verdict": "PASS: every unpacked file is byte-identical to the plugin source and no excluded path is present"
+}

@@ -1,0 +1,60 @@
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (23.2039ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (75.608ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (12.883ms)
+✔ durable unique reservation and request fingerprint survive reopening (23.7009ms)
+✔ independent processes reserve one child; killed reserved process never recreates (774.7538ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (966.4087ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (2.9056ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (972.3026ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (1571.2857ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.636ms)
+✔ source sampler waits for actual CLI project lock before reading (680.4927ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (3.1317ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3764.0326
+
+
+{
+  "startedAt": "2026-11-20T05:07:47.624Z",
+  "finishedAt": "2026-11-20T05:07:52.638Z",
+  "command": "node --test test/model-dispatch.test.js test/model-dispatch-store.test.js test/model-dispatch-api.test.js",
+  "exit": 0,
+  "signal": null,
+  "checks": [
+    {
+      "file": "src/model-dispatch-adapter.js",
+      "exit": 0
+    },
+    {
+      "file": "src/model-dispatch-store.js",
+      "exit": 0
+    },
+    {
+      "file": "src/model-dispatch-api.js",
+      "exit": 0
+    }
+  ],
+  "before": {
+    "src/model-dispatch-adapter.js": "34520193e63bc802e725eaad3bfda0a645334a79f1ed4ebc002cf329562e3cb3",
+    "src/model-dispatch-store.js": "6f89fcd1978ac1a2bc2334ffd7df4832339db886fbdb6bdafa485d22115dce6b",
+    "src/model-dispatch-api.js": "5e08208da16c01141e096a16bfeb573715ea5c496d78a226ab9007ca9d6d57cc",
+    "test/model-dispatch.test.js": "589edc9398581dd932e4abacbce50c6bffa2b09a43d8018dcd44a9fe70c49686",
+    "test/model-dispatch-store.test.js": "02109b99e0aa420100f5ebcc8370cb31834785ae8ed3989e085a160f143975f9",
+    "test/model-dispatch-api.test.js": "f85a3ef9974dbf109231e2ffc97fe7aaa1ded76eb8b51f0ee30b177888a2d1df"
+  },
+  "after": {
+    "src/model-dispatch-adapter.js": "34520193e63bc802e725eaad3bfda0a645334a79f1ed4ebc002cf329562e3cb3",
+    "src/model-dispatch-store.js": "6f89fcd1978ac1a2bc2334ffd7df4832339db886fbdb6bdafa485d22115dce6b",
+    "src/model-dispatch-api.js": "5e08208da16c01141e096a16bfeb573715ea5c496d78a226ab9007ca9d6d57cc",
+    "test/model-dispatch.test.js": "589edc9398581dd932e4abacbce50c6bffa2b09a43d8018dcd44a9fe70c49686",
+    "test/model-dispatch-store.test.js": "02109b99e0aa420100f5ebcc8370cb31834785ae8ed3989e085a160f143975f9",
+    "test/model-dispatch-api.test.js": "f85a3ef9974dbf109231e2ffc97fe7aaa1ded76eb8b51f0ee30b177888a2d1df"
+  },
+  "unchanged": true
+}

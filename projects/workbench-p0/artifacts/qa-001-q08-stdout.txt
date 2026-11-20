@@ -1,0 +1,37 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-08-canonical-confirm.mjs
+EXIT=0
+
+PASS Q08.canonical-cross-language-golden :: [{"i":0,"ok":true,"jsCandLen":127,"pyLen":127},{"i":1,"ok":true,"jsCandLen":33,"pyLen":33},{"i":2,"ok":true,"jsCandLen":90,"pyLen":90},{"i":3,"ok":true,"jsCandLen":75,"pyLen":75},{"i":4,"ok":true,"jsCandLen":64,"pyLen":64},{"i":5,"ok":true,"jsCandLen":26,"pyLen":26},{"i":6,"ok":true,"jsCandLen":4,"pyLen":4},{"i":7,"ok":true,"jsCandLen":4,"pyLen":4},{"i":8,"ok":true,"jsCandLen":3,"pyLen":3}]
+PASS Q08.canonical-key-order-codepoint :: {"A":5,"Z":4,"a":3,"ä":2,"😀":1}
+PASS Q08.canonical-array-order-preserved
+PASS Q08.canonical-js-rejects-non-json :: {"rejected":5}
+PASS Q08.canonical-python-rejects-float :: {"code":1,"stdout":""}
+PASS Q08.valid-plan :: []
+PASS Q08.confirm-success
+PASS Q08.confirmation-canonical-immutable :: {"canonicalLen":5005}
+PASS Q08.confirmation-snapshot-equals-preview :: {"guards":{"bindingRevision":1,"goalHash":"454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7","manualHash":"41e8d69e0944d985fa40815b2f62b5f2434fe374874208950e331075eee2ca54","metadataHash":"6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210","tasksHash":"763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf","teamsHash":"9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f"},"refs":2}
+PASS Q08.draft-effective-confirmation :: {"status":"confirmed"}
+PASS Q08.same-payload-revision-only :: {"revision":6,"planRevision":2}
+PASS Q08.invalidate-mission-goal :: {"planRevision":3,"expected":3,"effective":null,"histKinds":[null,"confirmed","invalidated"]}
+PASS Q08.invalidate-background-content :: {"planRevision":4,"expected":4,"effective":null,"histKinds":[null,"confirmed","invalidated"]}
+PASS Q08.invalidate-task-title :: {"planRevision":5,"expected":5,"effective":null,"histKinds":[null,"confirmed","invalidated"]}
+PASS Q08.invalidate-task-candidate :: {"planRevision":6,"expected":6,"effective":null,"histKinds":[null,"confirmed","invalidated"]}
+PASS Q08.invalidate-task-dependency :: {"planRevision":7,"expected":7,"effective":null,"histKinds":[null,"confirmed","invalidated"]}
+PASS Q08.old-payload-hash-409 :: CONFIRMATION_STALE
+PASS Q08.stale-plan-revision-409 :: CONFIRMATION_STALE
+PASS Q08.stale-expected-revision-409 :: {"code":"REVISION_CONFLICT","currentRevision":11}
+PASS Q08.reconfirm-new-snapshot
+PASS Q08.cancel-keeps-history :: {"status":"draft"}
+PASS Q08.reject-empty-deliverables :: {"valid":false,"code":"PLAN_INCOMPLETE","errors":["PLAN_INCOMPLETE"]}
+PASS Q08.reject-empty-acceptance :: {"valid":false,"code":"PLAN_INCOMPLETE","errors":["PLAN_INCOMPLETE"]}
+PASS Q08.reject-self-cycle :: {"valid":false,"code":"DEPENDENCY_INVALID","errors":["DEPENDENCY_INVALID","DEPENDENCY_INVALID"]}
+PASS Q08.reject-dangling-dependency :: {"valid":false,"code":"DEPENDENCY_INVALID","errors":["DEPENDENCY_INVALID"]}
+PASS Q08.reject-same-worker-reviewer :: {"valid":false,"code":"PLAN_INCOMPLETE","errors":["PLAN_INCOMPLETE"]}
+PASS Q08.reject-illegal-priority-at-save :: {"code":"INVALID_FIELD","status":400}
+PASS Q08.pre-guard-confirm
+PASS Q08.source-guard-change-validate-409 :: SOURCE_CHANGED
+PASS Q08.source-guard-change-confirm-409 :: SOURCE_CHANGED
+PASS Q08.source-guard-change-marks-stale :: {"stale":true,"effective":null}
+EVIDENCE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\qa-001-q08.json
+SUMMARY q08 checks=31 pass=31 fail=0

@@ -1,0 +1,185 @@
+{
+  "updated_at": "2026-11-20T11:17:44+08:00",
+  "tasks": [
+    {
+      "id": "PROD-001",
+      "title": "产品需求与功能边界分析",
+      "team": "product",
+      "role": "analyst",
+      "assignee": "PROD-001-analyst-90211e34",
+      "status": "completed",
+      "depends_on": [],
+      "description": "产品需求与功能边界分析",
+      "acceptance_criteria": [
+        "逐项覆盖六项用户反馈及桌面文档关键设计"
+      ],
+      "artifacts": [
+        "artifacts/requirements.md"
+      ],
+      "summary": "六项反馈及六项补充设计可追溯;能力边界及验收用例齐备;只设计不开发;请求独立审核",
+      "review": {
+        "approved": true,
+        "reviewer": "PROD-001-reviewer-af6ff4d5",
+        "feedback": "独立核对requirements全文与原始输入、brief第4-5节并抽查CLI及插件源码：六原反馈与六补充设计独立可追溯；当前/待开发/宿主依赖、观察/控制及证据级别明确；对象语义、三阶段、交付独立审核、正反AC和只设计范围完整。通过需求设计审核，未执行GUI或未来AC，C不代表部署可用；模型回执、成果版本及迁移问题由后续ENG/UX/QA继续核实。详见reports/product-PROD-001-review.md。",
+        "at": "2026-11-20T09:55:50+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "PROD-001-reviewer-af6ff4d5",
+          "feedback": "独立核对requirements全文与原始输入、brief第4-5节并抽查CLI及插件源码：六原反馈与六补充设计独立可追溯；当前/待开发/宿主依赖、观察/控制及证据级别明确；对象语义、三阶段、交付独立审核、正反AC和只设计范围完整。通过需求设计审核，未执行GUI或未来AC，C不代表部署可用；模型回执、成果版本及迁移问题由后续ENG/UX/QA继续核实。详见reports/product-PROD-001-review.md。",
+          "at": "2026-11-20T09:55:50+08:00"
+        }
+      ],
+      "created_at": "2026-11-20T09:41:33+08:00",
+      "updated_at": "2026-11-20T09:55:50+08:00"
+    },
+    {
+      "id": "ENG-001",
+      "title": "核心对象与关联数据模型",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "ENG-001-architect-4680d67e-4f71-47dd-a075-04fd570add22",
+      "status": "completed",
+      "depends_on": [
+        "PROD-001"
+      ],
+      "description": "核心对象与关联数据模型",
+      "acceptance_criteria": [
+        "定义Project、Mission、Task、Team、Assignment、Session、Knowledge、Deliverable、Review、Decision、Activity、Change；明确权威数据源、标识关联、状态迁移与幂等；给出ER图与v0.5.1兼容迁移映射"
+      ],
+      "artifacts": [
+        "artifacts/data-model.md"
+      ],
+      "summary": "十二对象ER及权威源状态幂等恢复完整;逐字段v0.5.1兼容回退;设计示例与真实证据分离;请求独立审核",
+      "review": {
+        "approved": true,
+        "reviewer": "ENG-001-reviewer-7dfb9c38-a16c-445c-97c0-2275ba4ea72f",
+        "feedback": "独立全文核对模型及已审需求、强制brief4-5并抽查真实v0.5.1源码：12对象/ER、字段权威、真实Assignment/Session、知识接收与成果版本审核、状态门、幂等unknown恢复、逐字段兼容回退及UX索引满足设计标准。session_trace证实与Worker不同且均Commander直属；PROD审核09:55:50早于ENG领取09:57:37。模型SHA256 F452D8037376F31A9695122C02A0133D4360B7F9A828143D2559FF298AD1387B。approve仅设计审核；场景非真实迁移测试，未跑整套基线/GUI/宿主投递。风险与后继门见reports/engineering-ENG-001-review.md。",
+        "at": "2026-11-20T10:09:21+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "ENG-001-reviewer-7dfb9c38-a16c-445c-97c0-2275ba4ea72f",
+          "feedback": "独立全文核对模型及已审需求、强制brief4-5并抽查真实v0.5.1源码：12对象/ER、字段权威、真实Assignment/Session、知识接收与成果版本审核、状态门、幂等unknown恢复、逐字段兼容回退及UX索引满足设计标准。session_trace证实与Worker不同且均Commander直属；PROD审核09:55:50早于ENG领取09:57:37。模型SHA256 F452D8037376F31A9695122C02A0133D4360B7F9A828143D2559FF298AD1387B。approve仅设计审核；场景非真实迁移测试，未跑整套基线/GUI/宿主投递。风险与后继门见reports/engineering-ENG-001-review.md。",
+          "at": "2026-11-20T10:09:21+08:00"
+        }
+      ],
+      "created_at": "2026-11-20T09:41:53+08:00",
+      "updated_at": "2026-11-20T10:09:21+08:00"
+    },
+    {
+      "id": "UX-001",
+      "title": "小白使用流程与页面交互方案",
+      "team": "product",
+      "role": "researcher",
+      "assignee": "UX-001-researcher-6f6c8f8a-2e15-4cea-a41e-f8258ecfcfff",
+      "status": "completed",
+      "depends_on": [
+        "ENG-001"
+      ],
+      "description": "小白使用流程与页面交互方案",
+      "acceptance_criteria": [
+        "覆盖首次使用、调研、任务组结构化创建、团队配置、任务验收；明确草稿确认执行三阶段及错误恢复；提供关键页面线框和文案，会话放入高级执行详情"
+      ],
+      "artifacts": [
+        "artifacts/interaction.md"
+      ],
+      "summary": "九页线框与字段模型对齐;十二操作三阶段恢复;十八设计走查含退回复审;非GUI测试;请求独立审核",
+      "review": {
+        "approved": true,
+        "reviewer": "UX-001-reviewer-473d1c72",
+        "feedback": "独立核实上游PROD/ENG审核均早于UX领取；session_trace确认Reviewer与Worker为不同Commander直属会话；完整审阅interaction.md 383行及模型/requirements/brief标准。九页P01-P09线框、中文文案、结构化任务组、准备确认执行三阶段、版本提交独立审核退回返工复审、字段状态一致、未知能力门控、会话高级详情、O01-O12契约和W01-W18设计走查/反例均满足。interaction SHA256 BF223B69F765E9FE0633B56ABEC595436FF6C55AFFEBF596DBDDFB6B6EF9D0C2。PASS仅设计审核；未执行GUI、原型、插件API、宿主投递或未来AC测试。详见reports/product-UX-001-review.md。",
+        "at": "2026-11-20T10:23:42+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "UX-001-reviewer-473d1c72",
+          "feedback": "独立核实上游PROD/ENG审核均早于UX领取；session_trace确认Reviewer与Worker为不同Commander直属会话；完整审阅interaction.md 383行及模型/requirements/brief标准。九页P01-P09线框、中文文案、结构化任务组、准备确认执行三阶段、版本提交独立审核退回返工复审、字段状态一致、未知能力门控、会话高级详情、O01-O12契约和W01-W18设计走查/反例均满足。interaction SHA256 BF223B69F765E9FE0633B56ABEC595436FF6C55AFFEBF596DBDDFB6B6EF9D0C2。PASS仅设计审核；未执行GUI、原型、插件API、宿主投递或未来AC测试。详见reports/product-UX-001-review.md。",
+          "at": "2026-11-20T10:23:42+08:00"
+        }
+      ],
+      "created_at": "2026-11-20T09:41:53+08:00",
+      "updated_at": "2026-11-20T10:23:42+08:00"
+    },
+    {
+      "id": "QA-001",
+      "title": "渐进迁移及工作台试用验收报告",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": "QA-001-test_engineer-90357e9e-3d5a-49b8-9ef9-8ee79b54ba93",
+      "status": "completed",
+      "depends_on": [
+        "UX-001"
+      ],
+      "description": "渐进迁移及工作台试用验收报告",
+      "acceptance_criteria": [
+        "按P0至P3给出工作包依赖和验收标准；实际核查本任务组账本产物会话与审核，记录工具证据；区分CLI代码验证与未进行的GUI操作，不虚构能力"
+      ],
+      "artifacts": [
+        "artifacts/migration-and-trial.md"
+      ],
+      "summary": "十个P0至P3工作包含DAG兼容验收回退及人工门;真实CLI桥快照谱系hash双门和UI拒审返工核查;28项VM重跑通过非浏览器;明确未执行宿主及迁移;请求独立审核",
+      "review": {
+        "approved": true,
+        "reviewer": "QA-001-reviewer-d9fa9cf9-5ae1-4615-8719-2ac289fb4a44",
+        "feedback": "独立核实真实Reviewer与QA Worker为不同Commander直属会话，报告SHA256 6D85977A0F25F656C1293AB05B5031E587028A063EE87421C28FB3E1B6E928A7匹配。QA领取10:52:47晚于UX10:23:42和UI10:50:57；五任务提交审核链、UI拒审原Worker返工复审、最新双hash与历史快照均相符。十个P0至P3工作包具备依赖实作边界角色输入输出兼容验收回退估算及人工门，六反馈六补充追溯完整。28项VM及23项历史基线未冒充浏览器，磁盘一致未冒充加载，迁移及宿主能力未执行边界诚实。通过设计与有限试用证据审核，非上线或迁移验收；详见reports/qa-QA-001-review.md。Commander另行核实最终快照及归档，本Reviewer不finish。",
+        "at": "2026-11-20T11:17:44+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "QA-001-reviewer-d9fa9cf9-5ae1-4615-8719-2ac289fb4a44",
+          "feedback": "独立核实真实Reviewer与QA Worker为不同Commander直属会话，报告SHA256 6D85977A0F25F656C1293AB05B5031E587028A063EE87421C28FB3E1B6E928A7匹配。QA领取10:52:47晚于UX10:23:42和UI10:50:57；五任务提交审核链、UI拒审原Worker返工复审、最新双hash与历史快照均相符。十个P0至P3工作包具备依赖实作边界角色输入输出兼容验收回退估算及人工门，六反馈六补充追溯完整。28项VM及23项历史基线未冒充浏览器，磁盘一致未冒充加载，迁移及宿主能力未执行边界诚实。通过设计与有限试用证据审核，非上线或迁移验收；详见reports/qa-QA-001-review.md。Commander另行核实最终快照及归档，本Reviewer不finish。",
+          "at": "2026-11-20T11:17:44+08:00"
+        }
+      ],
+      "created_at": "2026-11-20T09:41:53+08:00",
+      "updated_at": "2026-11-20T11:17:44+08:00"
+    },
+    {
+      "id": "UI-001",
+      "title": "关键页面可交互高保真原型",
+      "team": "product",
+      "role": "researcher",
+      "assignee": "UI-001-researcher-87f51141",
+      "status": "completed",
+      "depends_on": [
+        "UX-001"
+      ],
+      "description": "关键页面可交互高保真原型",
+      "acceptance_criteria": [
+        "交付可本地打开的HTML原型覆盖概览任务组任务管理团队交付物；明确演示数据和未接入操作；体现结构化表单引导状态和窄屏布局"
+      ],
+      "artifacts": [
+        "artifacts/prototype.html",
+        "artifacts/prototype-notes.md"
+      ],
+      "summary": "修复UI-R1十四字段当前值确认预览及B摘要同步;25项回归和完整字段探针通过;无真实浏览器视觉验收;请求原Reviewer复审",
+      "review": {
+        "approved": true,
+        "reviewer": "UI-001-reviewer-a0a7b2e2",
+        "feedback": "复审实算HTML C2F2DE5D03A0428C8B745BD9B1700459D38ADA40763E0596D9D88AAF84CA573A及notes8AB5B34057B5A829448D3A6A2D2955DEFBD97BC95320806518338A60D86E5EF3匹配；同独立Reviewer重跑25基线并更新旧缺陷为修复正断言，新增14字段当前值完整预览、B摘要同步、14字段保存恢复、逐字段撤确认等3项回归共28项通过，Node内置vm替身DOM非浏览器。UI-R1关闭，通过本地HTML设计原型审核；非视觉/产品上线/宿主端到端通过。首次拒审和未执行/非阻断风险保留于reports/product-UI-001-review.md及ui-review-test.txt。不启动QA。",
+        "at": "2026-11-20T10:50:57+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "UI-001-reviewer-a0a7b2e2",
+          "feedback": "独立session_trace及双hash匹配；最终版Node内置vm替身DOM重跑25项基础检查通过，非浏览器视觉测试。实测硬缺口UI-R1：步骤4未显示编辑后的B任务标题与任务验收仍可确认；preview还遗漏slug、priority、constraints，不满足当前计划可读核对。请原Worker补全14字段当前值预览及一致任务摘要，回归保存恢复、校验、确认失效与无网络，更新notes并新hash重提。详见reports/product-UI-001-review.md及reports/ui-review-test.txt。QA继续等待正式复审。",
+          "at": "2026-11-20T10:44:44+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "UI-001-reviewer-a0a7b2e2",
+          "feedback": "复审实算HTML C2F2DE5D03A0428C8B745BD9B1700459D38ADA40763E0596D9D88AAF84CA573A及notes8AB5B34057B5A829448D3A6A2D2955DEFBD97BC95320806518338A60D86E5EF3匹配；同独立Reviewer重跑25基线并更新旧缺陷为修复正断言，新增14字段当前值完整预览、B摘要同步、14字段保存恢复、逐字段撤确认等3项回归共28项通过，Node内置vm替身DOM非浏览器。UI-R1关闭，通过本地HTML设计原型审核；非视觉/产品上线/宿主端到端通过。首次拒审和未执行/非阻断风险保留于reports/product-UI-001-review.md及ui-review-test.txt。不启动QA。",
+          "at": "2026-11-20T10:50:57+08:00"
+        }
+      ],
+      "created_at": "2026-11-20T09:43:29+08:00",
+      "updated_at": "2026-11-20T10:50:57+08:00"
+    }
+  ]
+}

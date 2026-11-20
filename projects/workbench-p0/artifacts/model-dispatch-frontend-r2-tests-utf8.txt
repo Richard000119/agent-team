@@ -1,0 +1,56 @@
+MODEL-003 R2 — client test matrix (node --test)
+command: node --test test/model-client.test.js test/client.test.js test/p0-client.test.js test/manager-client.test.js test/console-navigation.test.js
+cwd: plugin/dsh-agent-team
+run_at: 2026-11-20T15:21:44.9364386+08:00
+note: 36 -> 40 tests; 4 new R2 regression tests (R2-A/R2-B/R2-C/R2-D). Executed by the AUTHOR: a self-check, not an independent re-review.
+================================================================
+✔ delivered client registers a workbench and renders its initial empty state (15.7481ms)
+✔ management console provides five working navigation pages without hidden polling (11.4579ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (11.6666ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (17.7811ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (5.3461ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (2.5597ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (4.7371ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (2.9732ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (4.3554ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (5.2811ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (3.093ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (4.5081ms)
+✔ 10 the two 409 codes are handled conservatively (8.6955ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (3.4606ms)
+✔ 12 control calls are zero and only the two allowed routes are used (3.0993ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (1.2355ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (4.7662ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (1.6274ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (0.982ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (2.3184ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (2.6189ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (2.7849ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (1.9278ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (2.8762ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (3.8064ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (1.5601ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (2.3427ms)
+✔ R1-F a double click on confirm produces exactly one request (3.0378ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (1.1872ms)
+✔ R2-A after a prepare 409 the preview can be re-prepared in place and confirm stays blocked while stale (2.9437ms)
+✔ R2-B after a confirm 409 the preview can be re-prepared in place and confirm stays blocked while stale (5.8545ms)
+✔ R2-C after a binding change the preview can be re-prepared in place and confirm stays blocked while stale (3.2269ms)
+✔ R2-D the re-prepare uses a fresh request id and never replays the rejected one (2.3665ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (79.6728ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (8.7433ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (8.7415ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (46.3675ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (6.4571ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (8.7484ms)
+✔ delivered bundle is exactly generated from workspace source (1.5589ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1314.7831
+
+exit_code=0

@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-11-20T08:02:53.938Z",
+  "task": "INTEGRATE-001",
+  "method": "in-memory recomputation of the scripts/build.mjs wrapper transform; build NOT executed",
+  "transform_source": "scripts/build.mjs (read-only reference)",
+  "targets": {
+    "plugin_working_tree": {
+      "base": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+      "src_client_js_bytes": 166571,
+      "src_client_js_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib_client_js_bytes": 182440,
+      "lib_client_js_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "recomputed_bytes": 182440,
+      "recomputed_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "byte_identical_to_packaged_lib": true,
+      "factory_occurrences_in_packaged_lib": 1,
+      "factory_occurrences_expected": 1,
+      "export_function_buildClient_removed_in_recompute": true
+    },
+    "unpacked_release_copy": {
+      "base": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package",
+      "src_client_js_bytes": 166571,
+      "src_client_js_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib_client_js_bytes": 182440,
+      "lib_client_js_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "recomputed_bytes": 182440,
+      "recomputed_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "byte_identical_to_packaged_lib": true,
+      "factory_occurrences_in_packaged_lib": 1,
+      "factory_occurrences_expected": 1,
+      "export_function_buildClient_removed_in_recompute": true
+    }
+  },
+  "verdict": "PASS: lib/client.js is byte-identical to the in-memory recomputation of wrapper(src/client.js) in BOTH the working tree and the packaged copy",
+  "cross_check": {
+    "plugin_lib_equals_unpacked_lib": true,
+    "sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B"
+  }
+}

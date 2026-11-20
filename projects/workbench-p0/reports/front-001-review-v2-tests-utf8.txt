@@ -1,0 +1,18 @@
+﻿✔ delivered client registers a workbench and renders its initial empty state (8.6636ms)
+✔ management console provides five working navigation pages without hidden polling (14.6469ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (10.7865ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (53.2262ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (4.7636ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (5.8013ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (29.8337ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (3.5191ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (3.7754ms)
+✔ delivered bundle is exactly generated from workspace source (0.7628ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 833.0977

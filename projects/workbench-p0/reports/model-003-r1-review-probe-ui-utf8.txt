@@ -1,0 +1,236 @@
+{
+  "probe": "model-003 R1 adversarial ui (positive safety)",
+  "at": "2026-11-20T07:12:42.500Z",
+  "results": [
+    {
+      "id": "A1 p0-read carries workspaceId and the real-rule stub accepts it",
+      "ok": true,
+      "detail": {
+        "read": {
+          "action": "p0-read",
+          "contractVersion": 1,
+          "workspaceId": "fixture-root",
+          "workspaceKey": null,
+          "missionIdentity": null
+        },
+        "prepare": 1
+      }
+    },
+    {
+      "id": "A2 prepare 7 keys / confirm 5 keys / taskRef 7 keys from the live run",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "A3 confirm uses its own requestId, never the prepare id",
+      "ok": true,
+      "detail": {
+        "prepare": "98748a2b-68af-4786-b5c0-f084f540e2fc",
+        "confirm": "18e02935-a3df-44ca-a5c1-7591b985460d"
+      }
+    },
+    {
+      "id": "B1 unknown confirm keeps the handle and the same-id retry is byte-identical",
+      "ok": true,
+      "detail": {
+        "banner": true,
+        "restored": true,
+        "same": true
+      }
+    },
+    {
+      "id": "B2 the restored retry creates exactly one request (no rebuild, no new id)",
+      "ok": true,
+      "detail": {
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "C1 route buttons and the task selector are disabled while a request is unresolved",
+      "ok": true,
+      "detail": {
+        "routeDisabled": true,
+        "taskDisabled": true
+      }
+    },
+    {
+      "id": "C2 a forced pickRoute does not change the selection and states the reason",
+      "ok": true,
+      "detail": {
+        "selectionChanged": false
+      }
+    },
+    {
+      "id": "D1 a successful prepare stores nothing; an unresolved confirm stores one subject-keyed record",
+      "ok": true,
+      "detail": {
+        "beforePending": 0,
+        "keys": [
+          "dsh-agent-team.model-dispatch.op.fixture-root|root-session-1|MODEL-003"
+        ]
+      }
+    },
+    {
+      "id": "D2 localStorage contains no frozen prompt text and no prompt-hash key",
+      "ok": true,
+      "detail": {
+        "sample": "{\"action\":\"confirm\",\"requestId\":\"0be37d6a-8c6e-4b02-9234-c38f006605d2\",\"previewId\":\"preview-1\",\"dispatchId\":null,\"taskId\":\"MODEL-003\",\"workspaceId\":\"fixture-root\",\"rootSessionId\":\"root-session-1\",\"createdAt\":1795158762428,\"body\":{\"action\":\""
+      }
+    },
+    {
+      "id": "D3 accepted persists only the dispatch handle and offers status, not a retry",
+      "ok": true,
+      "detail": {
+        "stored": {
+          "dispatchId": "dispatch-a1",
+          "hasBody": false
+        }
+      }
+    },
+    {
+      "id": "E1 a record with a mismatched inner workspaceId is ignored, not shown as an operation",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "F1 a handle without its body offers status only and sends no create request",
+      "ok": true,
+      "detail": {
+        "msg": true,
+        "noRetry": true,
+        "hasStatus": true,
+        "confirmCount": 0,
+        "statusIds": [
+          "dispatch-only"
+        ]
+      }
+    },
+    {
+      "id": "G1 a re-read that changes the resolved task invalidates the old preview (no confirm possible)",
+      "ok": true,
+      "detail": {
+        "previewBefore": true,
+        "stale": true,
+        "confirmDisabled": true,
+        "ackCleared": true,
+        "noConfirmSent": true
+      }
+    },
+    {
+      "id": "G2 observation: prepare stays disabled after invalidation until the model is re-picked",
+      "ok": true,
+      "detail": {
+        "prepareDisabled": true,
+        "repickClearsStale": false
+      }
+    },
+    {
+      "id": "H1 with the first mission unregistered the registered mission is selectable and prepares",
+      "ok": true,
+      "detail": {
+        "options": [
+          "aaa-first · unregistered",
+          "zzz-second · registered"
+        ],
+        "prepareCount": 1,
+        "sentRef": {
+          "workspaceId": "fixture-root",
+          "workspaceKey": "wk-1",
+          "missionId": "mission-2",
+          "missionGeneration": "mission-gen-2",
+          "taskEntityId": "task-entity-Z",
+          "taskGeneration": "task-gen-9",
+          "taskId": "MODEL-009"
+        }
+      }
+    },
+    {
+      "id": "I1 two immediate confirm clicks produce exactly one request",
+      "ok": true,
+      "detail": {
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "J1 a response that lands after a view switch is stored once and stays queryable",
+      "ok": true,
+      "detail": {
+        "stored": {
+          "action": "confirm",
+          "dispatchId": "dispatch-late"
+        },
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "K1 another workspace sees no handle; returning to the original workspace recovers it",
+      "ok": true,
+      "detail": {
+        "leaked": false,
+        "recovered": true
+      }
+    },
+    {
+      "id": "L1 explicit-only and zero control calls with only the two exact routes",
+      "ok": true,
+      "detail": {
+        "urls": [
+          "/api/agent-team",
+          "/api/agent-team/model-dispatch"
+        ]
+      }
+    },
+    {
+      "id": "L2 full prompt text visible; three state layers separated; no verified wording",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "M1 after 409 SOURCE_OR_TEMPLATE_CHANGED the page marks the preview stale",
+      "ok": true,
+      "detail": {
+        "staleShown": true
+      }
+    },
+    {
+      "id": "M2 DEFECT OBSERVED: the required re-prepare action is unreachable (prepare button disabled while stale)",
+      "ok": true,
+      "detail": {
+        "prepareDisabled": true,
+        "preparedAfter409": false
+      }
+    },
+    {
+      "id": "M3 workaround only: re-picking the model clears the stale flag (undisclosed in the UI copy)",
+      "ok": true,
+      "detail": {
+        "repick": true
+      }
+    },
+    {
+      "id": "M4 DEFECT OBSERVED: the confirm-side 409 also leaves the re-prepare button disabled",
+      "ok": true,
+      "detail": {
+        "confirmStaleShown": true,
+        "prepareDisabled2": true
+      }
+    },
+    {
+      "id": "M5 observation: after accepted the confirm button stays enabled (a second intent is server-idempotent)",
+      "ok": true,
+      "detail": {
+        "acceptedConfirmEnabled": true
+      }
+    },
+    {
+      "id": "N1 observation: an auto-selected task change hides the banner but the handle is recovered by selecting the task",
+      "ok": true,
+      "detail": {
+        "shownBefore": true,
+        "shownAfter": false,
+        "backForOriginalTask": true
+      }
+    }
+  ],
+  "failed": []
+}

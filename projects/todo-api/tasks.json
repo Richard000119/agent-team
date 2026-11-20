@@ -1,0 +1,94 @@
+{
+  "updated_at": "2026-11-19T14:43:32+08:00",
+  "tasks": [
+    {
+      "id": "PROD-001",
+      "title": "整理需求和验收标准",
+      "team": "product",
+      "role": "analyst",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [],
+      "description": "明确 Todo API 的资源、字段和验收标准",
+      "acceptance_criteria": [
+        "输出需求说明",
+        "定义基本 CRUD 行为"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-19T14:43:32+08:00",
+      "updated_at": "2026-11-19T14:43:32+08:00"
+    },
+    {
+      "id": "ENG-001",
+      "title": "设计 API 契约",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "PROD-001"
+      ],
+      "description": "设计 REST API 路由、数据模型和错误格式",
+      "acceptance_criteria": [
+        "列出 CRUD 路由",
+        "定义请求与响应",
+        "说明错误处理"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-19T14:43:32+08:00",
+      "updated_at": "2026-11-19T14:43:32+08:00"
+    },
+    {
+      "id": "ENG-002",
+      "title": "实现 API 与自动化测试",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "ENG-001"
+      ],
+      "description": "实现 Todo API 并添加自动化测试",
+      "acceptance_criteria": [
+        "代码可运行",
+        "覆盖 CRUD",
+        "测试通过"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-19T14:43:32+08:00",
+      "updated_at": "2026-11-19T14:43:32+08:00"
+    },
+    {
+      "id": "QA-001",
+      "title": "独立审查实现和测试证据",
+      "team": "qa",
+      "role": "reviewer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "ENG-002"
+      ],
+      "description": "检查实现是否符合需求与 API 契约",
+      "acceptance_criteria": [
+        "审查关键代码",
+        "核实测试结果",
+        "列出风险或明确通过"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-19T14:43:32+08:00",
+      "updated_at": "2026-11-19T14:43:32+08:00"
+    }
+  ]
+}

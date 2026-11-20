@@ -1,0 +1,98 @@
+{
+  "task": "INTEGRATE-001",
+  "reviewer_probe": true,
+  "packageRoot": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integrate-001-review-unpacked\\package",
+  "total": 17,
+  "passed": 17,
+  "failed": 0,
+  "results": [
+    {
+      "name": "canonical: package === independent on nested snapshot",
+      "pass": true,
+      "detail": "equal"
+    },
+    {
+      "name": "canonical: code-point key order (A<Z<a<ä)",
+      "pass": true,
+      "detail": "{\"A\":2,\"Z\":4,\"a\":1,\"ä\":3}"
+    },
+    {
+      "name": "canonical: rejects non-safe number / undefined / class instance",
+      "pass": true,
+      "detail": "3/3 rejected"
+    },
+    {
+      "name": "adapter.canonical is p0-contract.canonicalize",
+      "pass": true,
+      "detail": "same function"
+    },
+    {
+      "name": "TEMPLATE_VERSION + 5-segment template + payload rule",
+      "pass": true,
+      "detail": "5 lines + trailing LF, exact"
+    },
+    {
+      "name": "makePrompt: promptText === independent reconstruction (byte-exact)",
+      "pass": true,
+      "detail": "bytes=1243"
+    },
+    {
+      "name": "makePrompt: promptHash / taskVersionToken / templateHash independently recomputed",
+      "pass": true,
+      "detail": "sha256:6c19333a36e5ffd3495817b5a067564d2906b6141b78bec271cf272569f2b85d"
+    },
+    {
+      "name": "makePrompt: unknown task -> TASK_BINDING_UNAVAILABLE 409",
+      "pass": true,
+      "detail": "409"
+    },
+    {
+      "name": "makePrompt: unknown template version -> SOURCE_OR_TEMPLATE_CHANGED 409",
+      "pass": true,
+      "detail": "409"
+    },
+    {
+      "name": "validateChoice: explicit-only rejects inherit/empty/unknown-key/missing-model",
+      "pass": true,
+      "detail": "6/6 rejected, explicit accepted"
+    },
+    {
+      "name": "makePrompt: no \"inherit/fallback parent model\" wording in prompt body",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "bundle: lib/client.js === wrapper(src/client.js) byte-exact (worktree + unpacked)",
+      "pass": true,
+      "detail": "bytes=182440"
+    },
+    {
+      "name": "adapter(enabled:false).catalog -> unavailable/DISABLED",
+      "pass": true,
+      "detail": "unavailable/DISABLED"
+    },
+    {
+      "name": "adapter: disabled resolveSelection -> DISPATCH_DISABLED 503",
+      "pass": true,
+      "detail": "503"
+    },
+    {
+      "name": "adapter: selection must be explicit-shaped (inherit rejected 400)",
+      "pass": true,
+      "detail": "400"
+    },
+    {
+      "name": "adapter: empty allowlist -> empty intersection even when enabled",
+      "pass": true,
+      "detail": "ready + 0 allowed"
+    },
+    {
+      "name": "adapter: allowed route intersected; disallowed route -> ROUTE_NOT_ALLOWED 403",
+      "pass": true,
+      "detail": "1 allowed / 1 denied"
+    }
+  ],
+  "promptHash": "sha256:6c19333a36e5ffd3495817b5a067564d2906b6141b78bec271cf272569f2b85d",
+  "taskVersionToken": "sha256:159e32790182444a7f5fb1028488500f0f4b51b53fd686a2a4562d2f91869fcf",
+  "templateHash": "sha256:b14e36113dc78cc7785a7e8320c7d38c5afd05a8a894172d0cbeb1a1f5bd52a8"
+}

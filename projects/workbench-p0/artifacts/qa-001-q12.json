@@ -1,0 +1,202 @@
+{
+  "name": "q12",
+  "at": "2026-11-20T08:41:32.110Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 581664,
+  "checks": [
+    {
+      "id": "Q12.baseline-34-files",
+      "ok": true,
+      "detail": 34
+    },
+    {
+      "id": "Q12.baseline-bundle-consistent",
+      "ok": true,
+      "detail": {
+        "lib": "c6ff4569458b9e059fa44a7860307d8a1a961561ec9384c1c27bcc4e851545ea",
+        "src": "4a469523c0ed4ce05e3001feb2bbd60e0c8429e380f2102b95fb375b70e1d717"
+      }
+    },
+    {
+      "id": "Q12.baseline-package-version",
+      "ok": true,
+      "detail": {
+        "version": "0.5.1",
+        "files": [
+          "src/*.js",
+          "src/bridge.py",
+          "lib/client.js",
+          "cordis.patch.yml",
+          "README.md",
+          "LICENSE"
+        ]
+      }
+    },
+    {
+      "id": "Q12.baseline-source-has-no-p0",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q12.baseline-tgz-matches-tree",
+      "ok": true,
+      "detail": {
+        "count": 14,
+        "mismatch": []
+      }
+    },
+    {
+      "id": "Q12.restore-copy-byte-identical",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q12.r0-no-p0-entry",
+      "ok": true,
+      "detail": {
+        "capabilities": [
+          "observe",
+          "overview",
+          "attention",
+          "management-actions",
+          "project-context",
+          "execution-details"
+        ],
+        "p0": null
+      }
+    },
+    {
+      "id": "Q12.r0-p0-path-falls-to-legacy-reject",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": {
+          "ok": false,
+          "error": "不支持的操作"
+        }
+      }
+    },
+    {
+      "id": "Q12.active-library-prepared",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q12.r0-active-db-untouched",
+      "ok": true,
+      "detail": {
+        "before": "5ebf310126cd8d25510b6bb3d2876d60dc61b8916163c5f632310f5e204ab150",
+        "after": "5ebf310126cd8d25510b6bb3d2876d60dc61b8916163c5f632310f5e204ab150"
+      }
+    },
+    {
+      "id": "Q12.r0-old-ledger-untouched",
+      "ok": true,
+      "detail": {
+        "diff": []
+      }
+    },
+    {
+      "id": "Q12.r0-export-and-diagnostics-preserved",
+      "ok": true,
+      "detail": {
+        "sha": "d1b5498252ae87b3fc18499da670924abcda910e741881f68efc0f4a8221f750",
+        "observedAtChanged": true
+      }
+    },
+    {
+      "id": "Q12.backup-method-and-file",
+      "ok": true,
+      "detail": {
+        "method": "sqlite3.Connection.backup",
+        "bytes": 176128,
+        "sha": "386ad5554a4e135b2df8e36ea1a624b49eb80cc48f9db2d8048ff9bf8c9e9aa9"
+      }
+    },
+    {
+      "id": "Q12.backup-integrity-fk",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": []
+      }
+    },
+    {
+      "id": "Q12.backup-schema-counts",
+      "ok": true,
+      "detail": {
+        "version": 1,
+        "counts": {
+          "bindings": 1,
+          "identities": 5,
+          "references_store": 2,
+          "drafts": 1,
+          "draft_versions": 5,
+          "confirmations": 1,
+          "confirmation_events": 1,
+          "requests": 6
+        },
+        "source": {
+          "bindings": 1,
+          "identities": 5,
+          "references_store": 2,
+          "drafts": 1,
+          "draft_versions": 5,
+          "confirmations": 1,
+          "confirmation_events": 1,
+          "requests": 6
+        }
+      }
+    },
+    {
+      "id": "Q12.backup-revisions-confirmations",
+      "ok": true,
+      "detail": {
+        "revisions": [
+          [
+            "7f3fcdce-a8ba-497f-ad07-4f5256a591f8",
+            5,
+            2,
+            "0d8d8125ed9546e170dfa34854cbe63088d30626dce84397e1211ace12ff573c"
+          ]
+        ],
+        "confirmations": [
+          {
+            "id": "2ce5723a-60f3-4666-932d-e0a011847efd",
+            "planRevision": 2,
+            "payloadHash": "0d8d8125ed9546e170dfa34854cbe63088d30626dce84397e1211ace12ff573c",
+            "canonicalSha": "b77ebec5ee9b5a732704cd3c3bfda3921b0f3369a963fa27b47fd8dfc07a6fea"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q12.backup-restore-copy-consistent",
+      "ok": true,
+      "detail": {
+        "counts": {
+          "bindings": 1,
+          "identities": 5,
+          "references_store": 2,
+          "drafts": 1,
+          "draft_versions": 5,
+          "confirmations": 1,
+          "confirmation_events": 1,
+          "requests": 6
+        },
+        "revisions": [
+          [
+            "7f3fcdce-a8ba-497f-ad07-4f5256a591f8",
+            5,
+            2,
+            "0d8d8125ed9546e170dfa34854cbe63088d30626dce84397e1211ace12ff573c"
+          ]
+        ]
+      }
+    }
+  ],
+  "fail": 0,
+  "pass": 17,
+  "total": 17
+}

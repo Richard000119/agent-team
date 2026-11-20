@@ -1,0 +1,146 @@
+{
+  "probe": "model-003-r3 hashes + r2 artifact restoration audit",
+  "at": "2026-11-20T07:53:44.877Z",
+  "incident": {
+    "original_observed": {
+      "bytes": 6341,
+      "mtime": "2026-11-20T15:26:53+08:00",
+      "source": "reviewer observation before R3"
+    },
+    "current_restored": {
+      "bytes": 11975,
+      "mtime": "from filesystem",
+      "sha256": "6E6C1519668626B98C1013F8B13A976149C1426B5545EC281379D67E591DBE2A",
+      "generated_at": "2026-11-20T07:42:24.310Z"
+    },
+    "after_matches_reviewer_rows": true,
+    "before_matches_r1_after_block": true,
+    "extra_fields_introduced": [
+      "after_source",
+      "evidence_attribution"
+    ],
+    "bundle_flag_is_literal": true,
+    "notes": "rows were re-derived from the reviewer log; the original bytes were not preserved, so this file is a reconstruction, not the delivered R2 artifact"
+  },
+  "prior_evidence": [
+    {
+      "rel": "projects/workbench-p0/reports/model-003-review.md",
+      "bytes": 24003,
+      "sha256": "3203C06DE4FC341A4E81A48E51BFB6467DF8E2A880379A62E1BD92D8BF41C104",
+      "matches_recorded": true
+    },
+    {
+      "rel": "projects/workbench-p0/reports/model-003-r1-review.md",
+      "bytes": 18760,
+      "sha256": "24AA8DFD999FA7D6DE4C7CEFCBC46DD23E323B4A6CDA43B0B005037F5AA42423",
+      "matches_recorded": true
+    },
+    {
+      "rel": "projects/workbench-p0/reports/model-003-r2-review.md",
+      "bytes": 12920,
+      "sha256": "65C939C7C94E67AAEC0D118D9BC6C537478AB07DF13FFD57A6229CA0494CDFDC",
+      "matches_recorded": true
+    }
+  ],
+  "results": [
+    {
+      "id": "H1 the reviewer R2 log still carries its own 37 rows",
+      "ok": true,
+      "detail": {
+        "rows": 37,
+        "at": "2026-11-20T07:30:37.498Z"
+      }
+    },
+    {
+      "id": "H2 exactly the three authorized paths changed vs the reviewer R2 anchor",
+      "ok": true,
+      "detail": {
+        "changed": [
+          "src/client.js",
+          "lib/client.js",
+          "test/model-client.test.js"
+        ]
+      }
+    },
+    {
+      "id": "H3 all 34 protected objects are byte-identical to the reviewer R2 anchor",
+      "ok": true,
+      "detail": {
+        "protected_unchanged": 34
+      }
+    },
+    {
+      "id": "H4 the author R3 hash file matches the reviewer-recomputed tree (37/37)",
+      "ok": true,
+      "detail": {
+        "tracked": 37,
+        "shape": "rows[]",
+        "reported_changed": [
+          "lib/client.js",
+          "src/client.js",
+          "test/model-client.test.js"
+        ],
+        "reported_unauthorized": []
+      }
+    },
+    {
+      "id": "H5 lib/client.js equals the in-memory build transform of src/client.js",
+      "ok": true,
+      "detail": {
+        "src_sha": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+        "lib_sha": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+        "expected_sha": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+        "factory_occurrences": 1
+      }
+    },
+    {
+      "id": "H6 manifest is F5BCA69… / 2123 B",
+      "ok": true,
+      "detail": {
+        "sha256": "F5BCA69CCBDD913CC4C6D5E2982C653B7547E41BB8192D7D2DF2331560A9DF57",
+        "bytes": 2123
+      }
+    },
+    {
+      "id": "H7 the restored R2 file carries the reviewer R2 rows",
+      "ok": true,
+      "detail": {
+        "bytes": 11975,
+        "original_observed_bytes": 6341
+      }
+    },
+    {
+      "id": "H8 the restored R2 file is NOT the delivered artifact (size/hash differ; generated_at is the restore time)",
+      "ok": true,
+      "detail": {
+        "bytes": 11975,
+        "generated_at": "2026-11-20T07:42:24.310Z"
+      }
+    },
+    {
+      "id": "H9 the restored file declares its reconstruction source in-band",
+      "ok": true,
+      "detail": {
+        "after_source": "reports/model-003-r2-review-hashes-utf8.txt — the REVIEWER's own independent has"
+      }
+    },
+    {
+      "id": "H10 the reviewer v1/R1/R2 reports are byte-identical to the recorded hashes",
+      "ok": true,
+      "detail": [
+        true,
+        true,
+        true
+      ]
+    }
+  ],
+  "summary": {
+    "failed": [],
+    "changed_vs_r2": [
+      "src/client.js",
+      "lib/client.js",
+      "test/model-client.test.js"
+    ],
+    "restored_r2_bytes": 11975
+  }
+}

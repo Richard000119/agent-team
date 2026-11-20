@@ -1,0 +1,52 @@
+import {canonical,sha256,fail,validateChoice} from './model-dispatch-adapter.js'
+const fields={catalog:['workspaceId','rootSessionId'],'task-source':['workspaceId','rootSessionId','taskRef'],prepare:['workspaceId','rootSessionId','taskRef','expectedTaskVersionToken','choice','requestId'],confirm:['previewId','previewHash','requestId','confirmed'],status:['dispatchId']}
+export function createModelDispatchApi({store,adapter,authorize,resolveContext,resolveDispatchPrompt,observeChild,now=Date.now,ttlMs=300000,dispatchTimeoutMs=30000}){
+ async function context(input){if(!authorize||!(await authorize(input)))fail('OWNER_REQUIRED',403);
+return resolveContext(input)}
+ async function source(input,c){return resolveDispatchPrompt({...c,taskRef:input.taskRef,templateVersion:'cli-worker-v1'})}
+ const publicPreview=p=>{const {contextFingerprint,binding,...rest}=p;
+return {...rest,targetBinding:{workspaceId:p.workspaceId,rootSessionId:p.rootSessionId,taskRef:p.taskRef}}};
+
+ const fingerprint=x=>sha256(canonical(x));
+
+ return {async request(input){try{if(typeof input!=='object'||Array.isArray(input))fail('INVALID_ACTION');
+if(JSON.stringify(input).length>65536)fail('INVALID_ACTION');
+if(!input||!fields[input.action])fail('INVALID_ACTION');
+if(Object.keys(input).some(k=>k!=='action'&&!fields[input.action].includes(k)))fail('UNKNOWN_FIELD');
+for(const k of fields[input.action])if(!(k in input))fail('MISSING_FIELD');
+if(input.action==='catalog'){const c=await context(input);
+return {ok:true,data:{...await adapter.catalog(),binding:{workspaceId:input.workspaceId,rootSessionId:input.rootSessionId},price:'unknown',supplierExecution:'unknown'}}}if(input.action==='task-source'){const c=await context(input),s=await source(input,c);
+return {ok:true,data:{taskVersionToken:s.taskVersionToken,templateVersion:s.templateVersion,sourceEvidence:s.sourceEvidence}}}if(input.action==='prepare'){if(typeof input.requestId!=='string'||!input.requestId)fail('REQUEST_ID_REQUIRED');
+const requested=validateChoice(input.choice),c=await context(input);
+const selection=await adapter.resolveSelection(requested);
+if(c.parentPolicy&&!c.parentPolicy.some(r=>r.provider===selection.provider&&r.model===selection.model))fail('ROUTE_NOT_ALLOWED',403);
+const s=await source(input,c);
+if(s.taskVersionToken!==input.expectedTaskVersionToken)fail('SOURCE_OR_TEMPLATE_CHANGED',409);
+const catalogHash=adapter.catalog?sha256(JSON.stringify(await adapter.catalog())):null;
+const preview={catalogHash,workspaceId:input.workspaceId,rootSessionId:input.rootSessionId,taskRef:input.taskRef,selectionResolved:selection,selectionSource:'explicit',...s,contextFingerprint:c.fingerprint,binding:{workspaceId:input.workspaceId,rootSessionId:input.rootSessionId},expiresAt:now()+ttlMs};
+return {ok:true,data:publicPreview(store.prepare(input.requestId,fingerprint(input),preview))}}if(input.action==='confirm'){if(input.confirmed!==true)fail('CONFIRM_REQUIRED');
+const p=store.get(input.previewId);
+if(!p)fail('PREVIEW_NOT_FOUND',404);
+if(p.previewHash!==input.previewHash)fail('PREVIEW_CHANGED',409);
+const c=await context(p);
+if(c.fingerprint!==p.contextFingerprint)fail('POLICY_OR_PARENT_CHANGED',409);
+const s=await source(p,c);
+for(const k of ['taskVersionToken','templateVersion','templateHash','promptText','promptHash'])if(s[k]!==p[k])fail('SOURCE_OR_TEMPLATE_CHANGED',409);
+if(now()>p.expiresAt)fail('PREVIEW_EXPIRED',409);
+if(p.promptHash!==`sha256:${sha256(Buffer.from(p.promptText,'utf8'))}`)fail('SOURCE_OR_TEMPLATE_CHANGED',409);
+if(adapter.catalog&&sha256(JSON.stringify(await adapter.catalog()))!==p.catalogHash)fail('SOURCE_OR_TEMPLATE_CHANGED',409);
+const currentSelection=await adapter.resolveSelection(p.selectionResolved);
+if(canonical(currentSelection)!==canonical(p.selectionResolved))fail('SOURCE_OR_TEMPLATE_CHANGED',409);
+const {dispatch,created}=store.reserve(p.previewId,input.requestId,fingerprint(input));
+if(!created)return {ok:true,data:store.get(dispatch.dispatchId)};
+try{let timer;
+const result=await Promise.race([adapter.dispatch({parent:c.parent,cwd:c.cwd,prompt:p.promptText,selection:p.selectionResolved,childId:dispatch.childId,maxDepth:c.maxDepth}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('unknown')),dispatchTimeoutMs)})]).finally(()=>clearTimeout(timer));
+if(result.childId!==dispatch.childId)return {ok:true,data:store.update(dispatch.dispatchId,{status:'unknown',reason:'CHILD_BINDING_MISMATCH'})};
+return {ok:true,data:store.update(dispatch.dispatchId,{status:'accepted',childSessionId:result.childId,initialMessageId:result.messageId??null,submittedWatermark:result.submittedWatermark??null})}}catch{return {ok:true,data:store.update(dispatch.dispatchId,{status:'unknown',reason:'HOST_RESULT_UNKNOWN'})}}}const d=store.get(input.dispatchId);
+if(!d||!d.previewId)fail('DISPATCH_NOT_FOUND',404);
+const p=store.get(d.previewId);
+await context(p);
+if(observeChild){const observation=await observeChild(d);
+if(observation?.childSessionId===d.childId&&d.submittedWatermark!==null&&observation.requestSeq>d.submittedWatermark&&observation.headerSeq>=observation.requestSeq&&observation.route&&canonical(observation.route)===canonical(d.expected))return {ok:true,data:store.update(d.dispatchId,{hostRequestModel:{...observation.route,evidence:'child-request-header'},supplierExecution:'unknown'})}}return {ok:true,data:d}}catch(e){const codes=new Set(['INVALID_ACTION','UNKNOWN_FIELD','MISSING_FIELD','OWNER_REQUIRED','REQUEST_ID_REQUIRED','CHOICE_REQUIRED','SOURCE_OR_TEMPLATE_CHANGED','POLICY_OR_PARENT_CHANGED','CONFIRM_REQUIRED','PREVIEW_NOT_FOUND','PREVIEW_CHANGED','PREVIEW_EXPIRED','DISPATCH_NOT_FOUND','REQUEST_ID_CONFLICT','DISPATCH_DISABLED','ROUTE_NOT_ALLOWED','TASK_BINDING_UNAVAILABLE','PARENT_NOT_LIVE','BACKEND_UNAVAILABLE','DEPTH_UNAVAILABLE']);
+return {ok:false,status:codes.has(e.code)?e.status??400:503,error:{code:codes.has(e.code)?e.code:'DISPATCH_UNAVAILABLE',message:'模型分派暂不可用；没有自动换模',retryable:false}}}}}
+}

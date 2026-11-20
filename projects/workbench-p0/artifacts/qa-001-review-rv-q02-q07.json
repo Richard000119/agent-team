@@ -1,0 +1,445 @@
+{
+  "name": "rv-q02-q07",
+  "at": "2026-11-20T08:52:43.892Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 604924,
+  "checks": [
+    {
+      "id": "Q02.mission-present",
+      "ok": true,
+      "detail": [
+        "qa-raw"
+      ]
+    },
+    {
+      "id": "Q02.metadata-unknown-null",
+      "ok": true,
+      "detail": {
+        "slug": "qa-raw",
+        "goal": "复核目标 中文\r\n|原值",
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "status": "active",
+        "unknown": {
+          "keep": null
+        },
+        "topExtension": "顶层扩展"
+      }
+    },
+    {
+      "id": "Q02.tasks-top-extension",
+      "ok": true,
+      "detail": {
+        "keep": " 顶层 "
+      }
+    },
+    {
+      "id": "Q02.title-whitespace-preserved",
+      "ok": true,
+      "detail": " 旧任务 "
+    },
+    {
+      "id": "Q02.review-history-duplicate-order",
+      "ok": true,
+      "detail": [
+        {
+          "approved": true,
+          "at": "重复时间",
+          "feedback": " 管道|\n "
+        },
+        {
+          "approved": true,
+          "at": "重复时间",
+          "feedback": " 管道|\n "
+        }
+      ]
+    },
+    {
+      "id": "Q02.unknown-array-order",
+      "ok": true,
+      "detail": [
+        "z",
+        "z",
+        null
+      ]
+    },
+    {
+      "id": "Q02.depends-array-order",
+      "ok": true,
+      "detail": [
+        "OLD-3",
+        "OLD-1"
+      ]
+    },
+    {
+      "id": "Q02.acceptance-array-order",
+      "ok": true,
+      "detail": [
+        "b",
+        "a"
+      ]
+    },
+    {
+      "id": "Q02.null-vs-missing",
+      "ok": true,
+      "detail": {
+        "review": null,
+        "hasCreatedAt": false
+      }
+    },
+    {
+      "id": "Q02.source-hashes-match-disk",
+      "ok": true,
+      "detail": {
+        "metadata": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396",
+        "tasks": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663",
+        "goal": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85",
+        "events": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e",
+        "decisions": "858e8d0bd731a368668a1b703c646508fdfb25cbc02e8a2a464592265f252777"
+      }
+    },
+    {
+      "id": "Q02.goal-dual-source-equivalent",
+      "ok": true,
+      "detail": {
+        "equivalent": true,
+        "code": null,
+        "metadataHash": "40e1f2e15bde829a8f44bd23993d2c8602d58c97b1fdd47753871c93a08dd022",
+        "bodyHash": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+      }
+    },
+    {
+      "id": "Q02.events-tail-100-total-unknown",
+      "ok": true,
+      "detail": {
+        "len": 100,
+        "coverage": {
+          "mode": "tail",
+          "limit": 100,
+          "returned": 100,
+          "total": null
+        }
+      }
+    },
+    {
+      "id": "Q02.manual-seven-values-exact",
+      "ok": true,
+      "detail": {
+        "goal": " goal 中文\r\n| 1",
+        "stack": " stack 中文\r\n| 2",
+        "architecture": " architecture 中文\r\n| 3",
+        "development": " development 中文\r\n| 4",
+        "execution": " execution 中文\r\n| 5",
+        "plan": " plan 中文\r\n| 6",
+        "knownIssues": " knownIssues 中文\r\n| 7",
+        "source": "manual",
+        "updatedAt": null,
+        "decisions": [
+          {
+            "text": "重复"
+          },
+          {
+            "text": "重复"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q02.manual-decisions-duplicate-order",
+      "ok": true,
+      "detail": [
+        {
+          "text": "重复"
+        },
+        {
+          "text": "重复"
+        }
+      ]
+    },
+    {
+      "id": "Q02.identity-registered-after-bind",
+      "ok": true,
+      "detail": {
+        "status": "registered",
+        "tasks": [
+          {
+            "rawTaskId": "OLD-1",
+            "entityId": "aaf01a8f-323e-4d30-893c-c85f89da7cc7",
+            "generation": "2804ae8f-dbff-4c52-ae7f-ee4ae02933c3",
+            "identityStatus": "registered"
+          },
+          {
+            "rawTaskId": "OLD-2",
+            "entityId": "b870ed08-a57c-427b-87d6-6e3fd2adf582",
+            "generation": "2804ae8f-dbff-4c52-ae7f-ee4ae02933c3",
+            "identityStatus": "registered"
+          },
+          {
+            "rawTaskId": "OLD-3",
+            "entityId": "87475ef2-b0b8-4595-a494-ba31d978c453",
+            "generation": "2804ae8f-dbff-4c52-ae7f-ee4ae02933c3",
+            "identityStatus": "registered"
+          }
+        ]
+      }
+    },
+    {
+      "id": "Q02.no-bad-group-initially",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "id": "Q02.op-save",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-preview-background",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-freeze-background",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-preview-team_compat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-freeze-team_compat",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-save-plan",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-validate",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q02.op-confirm",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-cancel",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-export-content-sha",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.op-request-get-original-id",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q02.business-9-files-byte-unchanged",
+      "ok": true,
+      "detail": {
+        "diff": [],
+        "keys": 9
+      }
+    },
+    {
+      "id": "Q02.broken-sibling-isolated",
+      "ok": true,
+      "detail": {
+        "errors": [
+          {
+            "scope": "projects/broken-group",
+            "code": "SOURCE_INVALID",
+            "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+          }
+        ],
+        "tasks": 3
+      }
+    },
+    {
+      "id": "Q02.goal-conflict-detected",
+      "ok": true,
+      "detail": {
+        "equivalent": false,
+        "code": "GOAL_CONFLICT",
+        "metadataHash": "40e1f2e15bde829a8f44bd23993d2c8602d58c97b1fdd47753871c93a08dd022",
+        "bodyHash": "7435970bdc7bbaf88fa5a936449a0dba7fa0964615ed9fc9b7447661433bda39"
+      }
+    },
+    {
+      "id": "Q02.copied-db-detected-manual",
+      "ok": true,
+      "detail": {
+        "status": "identity_conflict",
+        "errors": [
+          "IDENTITY_RECONCILIATION_REQUIRED"
+        ]
+      }
+    },
+    {
+      "id": "Q07.save-full-plan",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q07.valid-plan",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q07.preview-canonical-my-encoder",
+      "ok": true,
+      "detail": {
+        "len": 6668
+      }
+    },
+    {
+      "id": "Q07.preview-full-payload-equality",
+      "ok": true,
+      "detail": "deep equal"
+    },
+    {
+      "id": "Q07.four-task-order-dag",
+      "ok": true,
+      "detail": [
+        [
+          "row-a",
+          []
+        ],
+        [
+          "row-b",
+          [
+            "row-a"
+          ]
+        ],
+        [
+          "row-c",
+          [
+            "row-b"
+          ]
+        ],
+        [
+          "row-d",
+          [
+            "row-a",
+            "row-b",
+            "row-c"
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "Q07.14-entries-all-exact",
+      "ok": true,
+      "detail": {
+        "vals14": [
+          "qa-raw",
+          "目标-14-甲",
+          "范围-乙",
+          "排除-丙",
+          "P2",
+          0,
+          2,
+          1,
+          1,
+          0,
+          4,
+          0,
+          "候选-辰",
+          "标准-row-a"
+        ]
+      }
+    },
+    {
+      "id": "Q07.extra-task-fields-present",
+      "ok": true,
+      "detail": [
+        "acceptance",
+        "baselineBackgroundRefIds",
+        "candidate",
+        "dependencyRowIds",
+        "description",
+        "expectedModel",
+        "requiredDeliverables",
+        "reviewer",
+        "roleKey",
+        "rowId",
+        "teamRefId",
+        "title"
+      ]
+    },
+    {
+      "id": "Q07.background-gaps-persisted",
+      "ok": true,
+      "detail": {
+        "authorizedSources": [
+          {
+            "collectedAt": null,
+            "content": "补充-壬",
+            "locator": "projects/qa-raw/material.txt",
+            "missingReason": null,
+            "scope": "project-file",
+            "sha256": null
+          }
+        ],
+        "content": "背景正文-癸",
+        "gaps": [
+          "缺口-子",
+          "缺口-丑"
+        ],
+        "goal": "背景-辛"
+      }
+    },
+    {
+      "id": "Q07.resolved-refs-sorted",
+      "ok": true,
+      "detail": [
+        "17a32530-4699-4a20-b53f-52ec0e8c61fb",
+        "2a0188a3-511c-4cf3-ba90-157f1cd99427"
+      ]
+    },
+    {
+      "id": "Q07.source-guards-6-keys",
+      "ok": true,
+      "detail": {
+        "bindingRevision": 1,
+        "metadataHash": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396",
+        "goalHash": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85",
+        "tasksHash": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663",
+        "teamsHash": "9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f",
+        "manualHash": "45182933e4c0c5ae1d872fba63d8ab7575a7e54e0df44a98430248a0397fef90"
+      }
+    },
+    {
+      "id": "Q07.new-store-instance-recovers-payload",
+      "ok": true,
+      "detail": {
+        "revision": 4
+      }
+    },
+    {
+      "id": "Q07.new-instance-export-preview",
+      "ok": true,
+      "detail": {
+        "sha": "8df0c937618c6f42ae3cc042bdd6f47361a63cff3ee78dba0f8149fc1e87183d"
+      }
+    },
+    {
+      "id": "Q07.confirm-snapshot-equals-full-preview",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "pass": 44,
+  "fail": 0,
+  "total": 44
+}

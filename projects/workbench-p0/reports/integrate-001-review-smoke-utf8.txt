@@ -1,0 +1,18 @@
+PASS canonical: package === independent on nested snapshot
+PASS canonical: code-point key order (A<Z<a<ä)
+PASS canonical: rejects non-safe number / undefined / class instance
+PASS adapter.canonical is p0-contract.canonicalize
+PASS TEMPLATE_VERSION + 5-segment template + payload rule
+PASS makePrompt: promptText === independent reconstruction (byte-exact)
+PASS makePrompt: promptHash / taskVersionToken / templateHash independently recomputed
+PASS makePrompt: unknown task -> TASK_BINDING_UNAVAILABLE 409
+PASS makePrompt: unknown template version -> SOURCE_OR_TEMPLATE_CHANGED 409
+PASS validateChoice: explicit-only rejects inherit/empty/unknown-key/missing-model
+PASS makePrompt: no "inherit/fallback parent model" wording in prompt body
+PASS bundle: lib/client.js === wrapper(src/client.js) byte-exact (worktree + unpacked)
+PASS adapter(enabled:false).catalog -> unavailable/DISABLED
+PASS adapter: disabled resolveSelection -> DISPATCH_DISABLED 503
+PASS adapter: selection must be explicit-shaped (inherit rejected 400)
+PASS adapter: empty allowlist -> empty intersection even when enabled
+PASS adapter: allowed route intersected; disallowed route -> ROUTE_NOT_ALLOWED 403
+TOTAL 17/17

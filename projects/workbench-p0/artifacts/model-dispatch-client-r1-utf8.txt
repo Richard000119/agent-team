@@ -1,0 +1,20 @@
+{"start":"2026-11-20T05:24:54.208Z","finish":"2026-11-20T05:24:55.196Z","command":"node --test test/client.test.js test/manager-client.test.js test/p0-client.test.js test/console-navigation.test.js","exit":0,"signal":null}
+✔ delivered client registers a workbench and renders its initial empty state (9.3744ms)
+✔ management console provides five working navigation pages without hidden polling (11.003ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (8.8924ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (45.1438ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (4.3442ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (4.3877ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (25.2015ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (2.9881ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (3.2736ms)
+✔ delivered bundle is exactly generated from workspace source (0.7595ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 722.5026
+

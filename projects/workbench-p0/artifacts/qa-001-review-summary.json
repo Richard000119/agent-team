@@ -1,0 +1,233 @@
+{
+  "reviewer_session": "12b8b8c9-89d7-47fa-abe1-92c338e81465",
+  "reviewer_label": "QA-001-reviewer-12b8b8c9-89d7-47fa-abe1-92c338e81465",
+  "verdict": "APPROVE",
+  "scope": "candidate source + unique candidate package + this Q01-Q12/model evidence only; NOT full P0/install/GUI/HTTP/Host Schema/deploy/real owner/supplier",
+  "at": "2026-11-20T16:58:59+08:00",
+  "checks": {
+    "q01-q09-q10": {
+      "pass": 40,
+      "fail": 0,
+      "total": 40,
+      "pid": 596280,
+      "at": "2026-11-20T08:52:09.619Z"
+    },
+    "q02-q07": {
+      "pass": 44,
+      "fail": 0,
+      "total": 44,
+      "pid": 604924,
+      "at": "2026-11-20T08:52:43.892Z"
+    },
+    "q03-q04-q05": {
+      "pass": 33,
+      "fail": 0,
+      "total": 33,
+      "pid": 592832,
+      "at": "2026-11-20T08:53:21.205Z"
+    },
+    "q08": {
+      "pass": 32,
+      "fail": 0,
+      "total": 32,
+      "pid": 582516,
+      "at": "2026-11-20T08:53:54.135Z"
+    },
+    "q11": {
+      "pass": 25,
+      "fail": 0,
+      "total": 25,
+      "pid": 609792,
+      "at": "2026-11-20T08:54:27.620Z"
+    },
+    "q12": {
+      "pass": 17,
+      "fail": 0,
+      "total": 17,
+      "pid": 610760,
+      "at": "2026-11-20T08:54:51.728Z"
+    },
+    "postcheck": {
+      "pass": 16,
+      "fail": 0,
+      "total": 16,
+      "pid": 611172,
+      "at": "2026-11-20T08:57:39.330Z"
+    }
+  },
+  "totalChecks": 207,
+  "totalFail": 0,
+  "tests": {
+    "p0_5files": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0
+    },
+    "model_4files": {
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0
+    },
+    "full_suite": {
+      "tests": 97,
+      "pass": 97,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "composition": "92 workspace/candidate + 5 old-profile host.test.js"
+    },
+    "host_l4": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skip": 0,
+      "exit": 0,
+      "note": "DSH_PROFILE_DIR branch, L4 not candidate"
+    }
+  },
+  "package": {
+    "path": "projects/workbench-p0/artifacts/release/r2-readme-repack/dsh-agent-team-0.5.1.tgz",
+    "bytes": 150043,
+    "sha256": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+    "members": 23,
+    "superseded": {
+      "bytes": 146792,
+      "sha256": "F04EA69778841C71B8BDB6312DAA08848E293AE194DF20535424A859814CE683"
+    }
+  },
+  "r3": {
+    "rows": 37,
+    "current_matches": 35,
+    "current_diffs": [
+      "README.md",
+      "package.json"
+    ],
+    "key3": {
+      "src/client.js": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib/client.js": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "test/model-client.test.js": "8AC4170564B772D81F277C5D038B26B0942841B14D061E0547D14CCA8FCB790C"
+    }
+  },
+  "protection": {
+    "plugin_non_tgz_changed": 0,
+    "plugin_non_tgz_added": 0,
+    "plugin_non_tgz_removed": 0,
+    "env66_drift": 0,
+    "author_evidence_unchanged": 20,
+    "author_report_bytes": 29263,
+    "final_package_unchanged": true,
+    "active_ledger_change": "legal CLI submit then review-task (QA-001 review -> completed)"
+  },
+  "findings": [
+    {
+      "id": "F-QA-1",
+      "severity": "non-blocking",
+      "summary": "QA report says host.test.js has 4 tests / old-profile 1 / 97=96+1; actual 5 tests and 97=92 candidate + 5 old-profile. Underlying 16/51/97 pass verified independently."
+    }
+  ],
+  "upstream_carried": [
+    "F1 missing integration-r3-freeze-check.json",
+    "F2 37/37 is pre-write snapshot (final 35/37+2 authorized)",
+    "F3 log unauthorized_changed=undefined cosmetic",
+    "F4 README read-only wording vs mode=rw"
+  ],
+  "notRun": [
+    "real GUI/browser",
+    "real HTTP",
+    "real Host Schema",
+    "install/deploy/server",
+    "real owner/non-owner",
+    "real subagent creation",
+    "real model/supplier execution",
+    "paid probe",
+    "real disk full",
+    "real ACL denial",
+    "power loss"
+  ],
+  "notReRun": [
+    "Q06",
+    "MODEL 26-item author suite (evidence reviewed; 4-file 51/51 run)"
+  ],
+  "evidenceFiles": {
+    "qa-001-review-postcheck-stdout.txt": {
+      "bytes": 4886,
+      "sha256": "7b4599f984e03e4fd890e271dbe048a2aeaaeff9fa4ba449cf204c39923679a2"
+    },
+    "qa-001-review-protection-before.json": {
+      "bytes": 23193,
+      "sha256": "23c23ff83801cc223b1f2f9fee41b953c4581584074884e6c9c3e40d2a7bc6cc"
+    },
+    "qa-001-review-q01-q09-q10-stdout.txt": {
+      "bytes": 7106,
+      "sha256": "2167b68581b1ca48d4c19e971f90ef8dd4ede6a4a75c5dbbf6533b23347ec389"
+    },
+    "qa-001-review-q02-q07-stdout.txt": {
+      "bytes": 10400,
+      "sha256": "0f417afa38781b5a65c4377f5021452733c37e39572f14fdf683da5afcc981be"
+    },
+    "qa-001-review-q03-q05-stdout.txt": {
+      "bytes": 6370,
+      "sha256": "b96e0f2c4aec05b81306f8005872fa68d90da03aec5586cf1e8a5f0f6a55959e"
+    },
+    "qa-001-review-q08-stdout.txt": {
+      "bytes": 5930,
+      "sha256": "9db0ad5b2341b53f20ae9b82618e30b91a15ecd40c37944607cb6e45d82cb295"
+    },
+    "qa-001-review-q11-stdout.txt": {
+      "bytes": 3700,
+      "sha256": "e697ea465afcceff4130f8310aafa5a857f74514f9034aea7bfed9ba07963a76"
+    },
+    "qa-001-review-q12-stdout.txt": {
+      "bytes": 4882,
+      "sha256": "5f4c88dde984b1195e23064a61ba320a831b18a30a36e8d6340cdbb876f558b4"
+    },
+    "qa-001-review-rv-postcheck.json": {
+      "bytes": 4398,
+      "sha256": "960b33faf74217347976d026a1f8b5d56148bf942f812191be50d6b7abd1dbba"
+    },
+    "qa-001-review-rv-q01-q09-q10.json": {
+      "bytes": 6917,
+      "sha256": "2e7f7ac2911181f0428a0dec1eae4bb4cb56627353cc2832a1006e6ba14db39a"
+    },
+    "qa-001-review-rv-q02-q07.json": {
+      "bytes": 10154,
+      "sha256": "1e49f00df2fb4d305e760aa81f71c300cd21c3ebe5c4345eaa69c33e8cd0ff45"
+    },
+    "qa-001-review-rv-q03-q04-q05.json": {
+      "bytes": 6307,
+      "sha256": "30f58c24d2308ce5d98baed8dd23cee133b149e7530ea38fdeea5b226541acd1"
+    },
+    "qa-001-review-rv-q08.json": {
+      "bytes": 6473,
+      "sha256": "174ac69ca6e75cfbaa8c6cc57e78193fb252d6adfa694a822ac3a0f36555ebe3"
+    },
+    "qa-001-review-rv-q11.json": {
+      "bytes": 3871,
+      "sha256": "18d947d6c5a022d42933b10ea4e46428db0dcce77267afdc11841e904b1e8639"
+    },
+    "qa-001-review-rv-q12.json": {
+      "bytes": 4657,
+      "sha256": "8834f4559f2d9ae86441a57ef67a4cb719197d00fc5972a7a8b8422d832a08b8"
+    },
+    "qa-001-review-tests-full-suite.txt": {
+      "bytes": 19624,
+      "sha256": "634b0e72c5b05496f96df2e48d7611301a1c36cdf33f761c12cadc68e723fa0c"
+    },
+    "qa-001-review-tests-host-l4.txt": {
+      "bytes": 1104,
+      "sha256": "19892ee264a3253ba1aef62c28a1ebf253956f59d8aa2a98874f85e3d5958d62"
+    },
+    "qa-001-review-tests-model-4files.txt": {
+      "bytes": 9818,
+      "sha256": "53a981d63bb4d06201a4c205431596c8f04459e0fc236bb3426ab4404810dbc3"
+    },
+    "qa-001-review-tests-p0-5files.txt": {
+      "bytes": 4256,
+      "sha256": "f65d92613352ab2f34ad70ddd10a76ef833fcc8b91fda631512c990426e839f9"
+    }
+  }
+}

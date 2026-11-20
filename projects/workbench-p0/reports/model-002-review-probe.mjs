@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {makePrompt,canonical,PROMPT_TEMPLATE,TEMPLATE_VERSION} from '../../../plugin/dsh-agent-team/src/model-dispatch-adapter.js';
+const taskRef={workspaceId:'fixture-root',workspaceKey:'wk',missionId:'m',missionGeneration:'mg',taskEntityId:'t',taskGeneration:'tg',taskId:'T'};
+const snapshot={schema:'cli-model-source-v1',binding:{workspaceId:'fixture-root',workspaceKey:'wk',canonicalRoot:'C:\\isolated-business-workspace',missionId:'m',missionGeneration:'mg',taskEntityId:'t',taskGeneration:'tg',taskId:'T',bindingRevision:1},project:{goal:'完整目标'},tasks:{tasks:[{id:'T',description:'完整😀\r\n正文'}]},goalText:'完整目标\r\n'};
+const rootSessionId='root-fixture',workspacePath=snapshot.binding.canonicalRoot;
+const got=makePrompt({snapshot,taskRef,rootSessionId,workspacePath});
+const expected=PROMPT_TEMPLATE.replace('{{taskSource}}',()=>canonical({taskRef,rootSessionId,workspacePath,project:snapshot.project,task:snapshot.tasks.tasks[0],goalText:snapshot.goalText}));
+const line=JSON.parse(got.promptText.split('\n')[2]);
+console.log('TEMPLATE_VERSION',TEMPLATE_VERSION);
+console.log('CONTRACT_TEMPLATE_BYTES_EQUAL',Buffer.from(got.promptText).equals(Buffer.from(expected)));
+console.log('ACTUAL_PAYLOAD_KEYS',Object.keys(line).join(','));
+console.log('ACTUAL_WORKSPACE',line.workspace,'EXPECTED_WORKSPACE_PATH',workspacePath);
+console.log('WORKSPACE_PATH_PARAMETER_INFLUENCES_BYTES',got.promptText!==makePrompt({snapshot,taskRef,rootSessionId,workspacePath:'different-path'}).promptText);
+assert.equal(TEMPLATE_VERSION,'cli-worker-v1');assert.notEqual(got.promptText,expected);assert.equal(line.workspace,'bound-workspace');assert.equal(line.workspacePath,undefined);
+console.log('REPRODUCED_FIXED_TEMPLATE_CONTRACT_DRIFT');

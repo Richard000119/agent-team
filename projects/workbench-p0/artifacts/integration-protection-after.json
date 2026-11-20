@@ -1,0 +1,420 @@
+{
+  "generated_at": "2026-11-20T08:05:00.528Z",
+  "task": "INTEGRATE-001",
+  "tool": "artifacts/integration-protection-hash.mjs (author self-check; independent review pending)",
+  "plugin_root": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+  "protected_dirs": [
+    "src",
+    "lib",
+    "test",
+    "scripts"
+  ],
+  "protected_files": [
+    "cordis.patch.yml",
+    "LICENSE",
+    "package.json",
+    "README.md"
+  ],
+  "file_count": 57,
+  "rows": [
+    {
+      "rel": "LICENSE",
+      "bytes": 1062,
+      "sha256": "D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA",
+      "mtime": "2026-11-19T07:23:44.446Z",
+      "protected": true
+    },
+    {
+      "rel": "README.md",
+      "bytes": 9657,
+      "sha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+      "mtime": "2026-11-20T08:03:20.325Z",
+      "protected": true
+    },
+    {
+      "rel": "cordis.patch.yml",
+      "bytes": 279,
+      "sha256": "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52",
+      "mtime": "2026-11-19T07:14:26.453Z",
+      "protected": true
+    },
+    {
+      "rel": "lib/client.js",
+      "bytes": 182440,
+      "sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "mtime": "2026-11-20T07:40:04.998Z",
+      "protected": true
+    },
+    {
+      "rel": "package.json",
+      "bytes": 957,
+      "sha256": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+      "mtime": "2026-11-20T07:58:22.801Z",
+      "protected": true
+    },
+    {
+      "rel": "scripts/build.mjs",
+      "bytes": 601,
+      "sha256": "C32F6103AC4749A682F215B44C7F051C133F3F2F928C11EBD6279EF885F20865",
+      "mtime": "2026-11-19T07:14:40.515Z",
+      "protected": true
+    },
+    {
+      "rel": "src/__pycache__/bridge.cpython-312.pyc",
+      "bytes": 13993,
+      "sha256": "D889A498AFB81CC1894F4733F6885C10AD32B6B8E4839F8952485831DB3DC874",
+      "mtime": "2026-11-19T07:12:27.050Z",
+      "protected": true
+    },
+    {
+      "rel": "src/__pycache__/p0-store.cpython-312.pyc",
+      "bytes": 78215,
+      "sha256": "DAC91B9747B63ACCC1EBE86D84F1F691693B369CF56CACB36D88D785366B6F0E",
+      "mtime": "2026-11-20T04:06:30.166Z",
+      "protected": true
+    },
+    {
+      "rel": "src/attention.js",
+      "bytes": 2187,
+      "sha256": "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006",
+      "mtime": "2026-11-19T09:55:46.977Z",
+      "protected": true
+    },
+    {
+      "rel": "src/bridge.py",
+      "bytes": 8937,
+      "sha256": "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F",
+      "mtime": "2026-11-19T07:12:03.505Z",
+      "protected": true
+    },
+    {
+      "rel": "src/client.js",
+      "bytes": 182334,
+      "sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "mtime": "2026-11-20T07:38:57.090Z",
+      "protected": true
+    },
+    {
+      "rel": "src/core.js",
+      "bytes": 4418,
+      "sha256": "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842",
+      "mtime": "2026-11-19T07:35:48.847Z",
+      "protected": true
+    },
+    {
+      "rel": "src/index.js",
+      "bytes": 15123,
+      "sha256": "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A",
+      "mtime": "2026-11-20T05:21:44.057Z",
+      "protected": true
+    },
+    {
+      "rel": "src/management.js",
+      "bytes": 3955,
+      "sha256": "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3",
+      "mtime": "2026-11-19T09:55:48.589Z",
+      "protected": true
+    },
+    {
+      "rel": "src/manager-store.js",
+      "bytes": 3272,
+      "sha256": "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130",
+      "mtime": "2026-11-19T09:59:27.723Z",
+      "protected": true
+    },
+    {
+      "rel": "src/model-dispatch-adapter.js",
+      "bytes": 13724,
+      "sha256": "DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23",
+      "mtime": "2026-11-20T05:49:42.471Z",
+      "protected": true
+    },
+    {
+      "rel": "src/model-dispatch-api.js",
+      "bytes": 6033,
+      "sha256": "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5",
+      "mtime": "2026-11-20T05:16:38.742Z",
+      "protected": true
+    },
+    {
+      "rel": "src/model-dispatch-store.js",
+      "bytes": 4799,
+      "sha256": "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3",
+      "mtime": "2026-11-20T05:24:47.350Z",
+      "protected": true
+    },
+    {
+      "rel": "src/observe.js",
+      "bytes": 5993,
+      "sha256": "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054",
+      "mtime": "2026-11-19T09:59:55.098Z",
+      "protected": true
+    },
+    {
+      "rel": "src/overview.js",
+      "bytes": 3604,
+      "sha256": "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5",
+      "mtime": "2026-11-19T09:59:02.668Z",
+      "protected": true
+    },
+    {
+      "rel": "src/p0-adapter.js",
+      "bytes": 1437,
+      "sha256": "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E",
+      "mtime": "2026-11-20T03:55:47.685Z",
+      "protected": true
+    },
+    {
+      "rel": "src/p0-api.js",
+      "bytes": 11199,
+      "sha256": "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18",
+      "mtime": "2026-11-20T05:08:34.176Z",
+      "protected": true
+    },
+    {
+      "rel": "src/p0-contract.js",
+      "bytes": 11256,
+      "sha256": "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0",
+      "mtime": "2026-11-20T03:49:40.321Z",
+      "protected": true
+    },
+    {
+      "rel": "src/p0-read.py",
+      "bytes": 8023,
+      "sha256": "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942",
+      "mtime": "2026-11-20T03:50:26.454Z",
+      "protected": true
+    },
+    {
+      "rel": "src/p0-store.js",
+      "bytes": 2916,
+      "sha256": "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA",
+      "mtime": "2026-11-20T03:57:54.435Z",
+      "protected": true
+    },
+    {
+      "rel": "src/p0-store.py",
+      "bytes": 48497,
+      "sha256": "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C",
+      "mtime": "2026-11-20T04:06:19.030Z",
+      "protected": true
+    },
+    {
+      "rel": "test/client.test.js",
+      "bytes": 2117,
+      "sha256": "5F8C91AE3C3BD32E19CDFD57EEFA9A32DA69F33E1A0F25886144C8146373F680",
+      "mtime": "2026-11-20T01:15:44.013Z",
+      "protected": true
+    },
+    {
+      "rel": "test/console-navigation.test.js",
+      "bytes": 2101,
+      "sha256": "F9BBCEF4830AD48A6DC7AE42E11954C06D352FDC4B8AC62E5E2A9BF8877AB4AF",
+      "mtime": "2026-11-19T09:12:25.475Z",
+      "protected": true
+    },
+    {
+      "rel": "test/core.test.js",
+      "bytes": 2136,
+      "sha256": "ED49AD0DC75AC8594DFE719D355C0A5D62283E3D99A17A3CC6973C90F30DD5BF",
+      "mtime": "2026-11-19T07:35:59.575Z",
+      "protected": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/canonical-golden.json",
+      "bytes": 503,
+      "sha256": "5E688906FB5DAF64203BB6EFD91651E93CF287E01CBAA48851CE9988FE1A8EC5",
+      "mtime": "2026-11-20T04:13:48.648Z",
+      "protected": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/errors.json",
+      "bytes": 307,
+      "sha256": "34055FEE1CFEA7DB73969051D715C0DA23AB504EB5D4B7E4320923BA5FA6EDAE",
+      "mtime": "2026-11-20T04:13:48.649Z",
+      "protected": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/incomplete.json",
+      "bytes": 752,
+      "sha256": "0CDF7DE52A55231DB93FEBB5D5B056A66FB90727E6ACAF3B4200EFB2A41733DE",
+      "mtime": "2026-11-20T04:13:48.646Z",
+      "protected": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/manifest.json",
+      "bytes": 2123,
+      "sha256": "F5BCA69CCBDD913CC4C6D5E2982C653B7547E41BB8192D7D2DF2331560A9DF57",
+      "mtime": "2026-11-20T04:26:48.897Z",
+      "protected": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/snapshot.json",
+      "bytes": 18145,
+      "sha256": "23E82B9C716BECB5F9EED1AF9370F3863DC52C46A8365AAE79751AEA160BCD9A",
+      "mtime": "2026-11-20T04:13:48.858Z",
+      "protected": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/valid-plan.json",
+      "bytes": 29342,
+      "sha256": "5C037380CA8B41AAEDDC1E3B2BF21FE3D0070C6B1E58EC1E6C64095701FCF15E",
+      "mtime": "2026-11-20T04:13:48.647Z",
+      "protected": true
+    },
+    {
+      "rel": "test/helpers/p0-extra-cases.js",
+      "bytes": 4102,
+      "sha256": "196058EA6FDD5854D7D4A36B27A507B79D949AF69A28482CA0701B46EFF1EA2A",
+      "mtime": "2026-11-20T04:04:26.931Z",
+      "protected": true
+    },
+    {
+      "rel": "test/helpers/p0-fixture.js",
+      "bytes": 6758,
+      "sha256": "ACE2EB0072108326318095A707087F8107F126AB23D5D2FE3232273412C1E4C5",
+      "mtime": "2026-11-20T03:56:29.618Z",
+      "protected": true
+    },
+    {
+      "rel": "test/helpers/p0-generate-fixtures.js",
+      "bytes": 1508,
+      "sha256": "FB1561CA24D3D8EA02CF8F2EBA65AE3DB7776A40C014A8B49F35C1DCF2F8D473",
+      "mtime": "2026-11-20T03:56:55.902Z",
+      "protected": true
+    },
+    {
+      "rel": "test/helpers/p0-probe.js",
+      "bytes": 3628,
+      "sha256": "8188E723565977715C274324B7BBDB3656803C5486E65207175B1C0337397F59",
+      "mtime": "2026-11-20T04:05:15.367Z",
+      "protected": true
+    },
+    {
+      "rel": "test/helpers/p0-process.js",
+      "bytes": 266,
+      "sha256": "C41D8A7838125770093BCCDD6D9897D40AEA6FD780E232D0DE4509F3D7B5D564",
+      "mtime": "2026-11-20T03:58:47.558Z",
+      "protected": true
+    },
+    {
+      "rel": "test/host.test.js",
+      "bytes": 6147,
+      "sha256": "34FB7E5FB851E2425EEC982F46C0B67CCEF7C0862E7432D93EF4354A7C1C8D4F",
+      "mtime": "2026-11-20T01:16:19.222Z",
+      "protected": true
+    },
+    {
+      "rel": "test/management-rules.test.js",
+      "bytes": 5896,
+      "sha256": "24B7D1602B3858671558B5BC85E5254254FAB6BE2711041B91ECBCEB17E1B157",
+      "mtime": "2026-11-19T09:58:57.207Z",
+      "protected": true
+    },
+    {
+      "rel": "test/management.test.js",
+      "bytes": 2347,
+      "sha256": "23C94C17EE38833AAD62D4233077A781E92742AC9BA5B1AA6DB5557B7C3E668D",
+      "mtime": "2026-11-19T09:58:04.307Z",
+      "protected": true
+    },
+    {
+      "rel": "test/manager-client.test.js",
+      "bytes": 1794,
+      "sha256": "768FF2ADD707DEA1108B5F6F2B487A39FCBAB2F3F61ECC1D49D9E925EE75550D",
+      "mtime": "2026-11-19T08:23:33.967Z",
+      "protected": true
+    },
+    {
+      "rel": "test/manager-store.test.js",
+      "bytes": 1310,
+      "sha256": "9DC2EDE1B667D4A89E93A0A6629C5E8065F078F603D70FCF8627F6BC562DE576",
+      "mtime": "2026-11-19T09:56:23.979Z",
+      "protected": true
+    },
+    {
+      "rel": "test/model-client.test.js",
+      "bytes": 48761,
+      "sha256": "8AC4170564B772D81F277C5D038B26B0942841B14D061E0547D14CCA8FCB790C",
+      "mtime": "2026-11-20T07:40:00.070Z",
+      "protected": true
+    },
+    {
+      "rel": "test/model-dispatch-api.test.js",
+      "bytes": 16922,
+      "sha256": "E6ED19FD911E4F3B5B578A4E5E433683D7C3B9775383544ECFAFE2B4366BDB8A",
+      "mtime": "2026-11-20T05:51:10.134Z",
+      "protected": true
+    },
+    {
+      "rel": "test/model-dispatch-store.test.js",
+      "bytes": 7232,
+      "sha256": "7A190348130ADC75EABE6768B55B9C43546461836EAFEB087C82BB9FD00DC092",
+      "mtime": "2026-11-20T05:21:10.171Z",
+      "protected": true
+    },
+    {
+      "rel": "test/model-dispatch.test.js",
+      "bytes": 14094,
+      "sha256": "978D22821812D3FDF290F98EE4F12260ECA3F6FC0D9C269B9834BC2C1D537221",
+      "mtime": "2026-11-20T05:51:40.507Z",
+      "protected": true
+    },
+    {
+      "rel": "test/observe.test.js",
+      "bytes": 2172,
+      "sha256": "6015205125590FDB76A22F099DC3AB9FAC5B49E9F2378D13618B7FB2F2E8ABEB",
+      "mtime": "2026-11-19T07:54:16.903Z",
+      "protected": true
+    },
+    {
+      "rel": "test/p0-adapter.test.js",
+      "bytes": 3126,
+      "sha256": "26B2774EF262634810AA9055A7F99711FAD88818CCE9D5CBDAABC6C0E5BAA1FC",
+      "mtime": "2026-11-20T03:58:42.442Z",
+      "protected": true
+    },
+    {
+      "rel": "test/p0-api.test.js",
+      "bytes": 11468,
+      "sha256": "B62C321244FC609910AA331CB2A06F19524DA3E8E3FC5EBAC8C0C9B96522EF8F",
+      "mtime": "2026-11-20T05:10:42.211Z",
+      "protected": true
+    },
+    {
+      "rel": "test/p0-client.test.js",
+      "bytes": 19267,
+      "sha256": "C649424CCAEFF47B9A26900FC1B4846323C455DB27DF59DBE0D7A75DC08AA40B",
+      "mtime": "2026-11-20T04:25:08.118Z",
+      "protected": true
+    },
+    {
+      "rel": "test/p0-contract.test.js",
+      "bytes": 2858,
+      "sha256": "FC9687DB34BCF573A0F8622E496569A0C9D73D605B7290EC8C32BE44F87DB5DC",
+      "mtime": "2026-11-20T04:00:41.038Z",
+      "protected": true
+    },
+    {
+      "rel": "test/p0-host.test.js",
+      "bytes": 3521,
+      "sha256": "EF2BC7015F323FDDA0902873C8FC6BE27E24BE767A60281457E3E786F15B488E",
+      "mtime": "2026-11-20T04:48:17.036Z",
+      "protected": true
+    },
+    {
+      "rel": "test/p0-store.test.js",
+      "bytes": 8790,
+      "sha256": "CECDD9D94B9BD44AD9A3B3658363482341BE1A350924FB2807C72146E05AE491",
+      "mtime": "2026-11-20T04:05:37.528Z",
+      "protected": true
+    },
+    {
+      "rel": "test/p0-support/schema-stub.js",
+      "bytes": 165,
+      "sha256": "7D07B5CEB22C1B8AE2EB9635CEB732786F950BEB3525C4FC233A3D10CC68CDD7",
+      "mtime": "2026-11-20T04:47:53.143Z",
+      "protected": true
+    }
+  ]
+}

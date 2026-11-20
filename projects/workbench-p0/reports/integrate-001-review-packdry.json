@@ -1,0 +1,145 @@
+{
+  "task": "INTEGRATE-001",
+  "reviewer_probe": true,
+  "command": "npm.cmd pack --dry-run --json --ignore-scripts --pack-destination <exclusive dir>",
+  "exit": 0,
+  "archive_identity": {
+    "size": 150043,
+    "unpackedSize": 532102,
+    "shasum": "f89c166601aa193c6abc6f93eafbc46e7f4c25ad",
+    "integrity": "sha512-prQ6lwD2Y1IdGOuql8AzykZiuh0Bd7ChEaIsN7pxTXKe6YcEMaeFj/Knemg86FoPg3VtigD6dpKbgl55ipPn5A==",
+    "entryCount": 23,
+    "candidate_size": 150043,
+    "candidate_shasum": "f89c166601aa193c6abc6f93eafbc46e7f4c25ad",
+    "candidate_integrity": "sha512-prQ6lwD2Y1IdGOuql8AzykZiuh0Bd7ChEaIsN7pxTXKe6YcEMaeFj/Knemg86FoPg3VtigD6dpKbgl55ipPn5A==",
+    "candidate_entryCount": 23,
+    "matches_candidate": true
+  },
+  "files": {
+    "count": 23,
+    "path_match_tar": true,
+    "only_in_dry_run": [],
+    "only_in_tar": [],
+    "size_mismatch": [],
+    "list": [
+      {
+        "path": "LICENSE",
+        "size": 1062,
+        "src_sha256": "D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA"
+      },
+      {
+        "path": "README.md",
+        "size": 9657,
+        "src_sha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F"
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 279,
+        "src_sha256": "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52"
+      },
+      {
+        "path": "lib/client.js",
+        "size": 182440,
+        "src_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B"
+      },
+      {
+        "path": "package.json",
+        "size": 957,
+        "src_sha256": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08"
+      },
+      {
+        "path": "src/attention.js",
+        "size": 2187,
+        "src_sha256": "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006"
+      },
+      {
+        "path": "src/bridge.py",
+        "size": 8937,
+        "src_sha256": "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F"
+      },
+      {
+        "path": "src/client.js",
+        "size": 182334,
+        "src_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF"
+      },
+      {
+        "path": "src/core.js",
+        "size": 4418,
+        "src_sha256": "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842"
+      },
+      {
+        "path": "src/index.js",
+        "size": 15123,
+        "src_sha256": "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A"
+      },
+      {
+        "path": "src/management.js",
+        "size": 3955,
+        "src_sha256": "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3"
+      },
+      {
+        "path": "src/manager-store.js",
+        "size": 3272,
+        "src_sha256": "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130"
+      },
+      {
+        "path": "src/model-dispatch-adapter.js",
+        "size": 13724,
+        "src_sha256": "DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23"
+      },
+      {
+        "path": "src/model-dispatch-api.js",
+        "size": 6033,
+        "src_sha256": "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5"
+      },
+      {
+        "path": "src/model-dispatch-store.js",
+        "size": 4799,
+        "src_sha256": "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3"
+      },
+      {
+        "path": "src/observe.js",
+        "size": 5993,
+        "src_sha256": "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054"
+      },
+      {
+        "path": "src/overview.js",
+        "size": 3604,
+        "src_sha256": "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5"
+      },
+      {
+        "path": "src/p0-adapter.js",
+        "size": 1437,
+        "src_sha256": "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E"
+      },
+      {
+        "path": "src/p0-api.js",
+        "size": 11199,
+        "src_sha256": "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18"
+      },
+      {
+        "path": "src/p0-contract.js",
+        "size": 11256,
+        "src_sha256": "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0"
+      },
+      {
+        "path": "src/p0-read.py",
+        "size": 8023,
+        "src_sha256": "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942"
+      },
+      {
+        "path": "src/p0-store.js",
+        "size": 2916,
+        "src_sha256": "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA"
+      },
+      {
+        "path": "src/p0-store.py",
+        "size": 48497,
+        "src_sha256": "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C"
+      }
+    ]
+  },
+  "dest_entries_after": 0,
+  "prepack_not_run": true,
+  "note": "Same size/shasum/integrity/entryCount as the delivered candidate means the dry-run archive is byte-identical (sha1 over the whole tarball)."
+}

@@ -1,0 +1,20 @@
+﻿✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (1225.7092ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (2472.5395ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (196.6039ms)
+✔ complete four-task fixture validates; every field participates in preview hash (48.9248ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (2636.8688ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (1373.3921ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (3055.8407ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (2137.5757ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (4248.755ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (1277.4457ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (3724.4415ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (10930.0904ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30056.3235

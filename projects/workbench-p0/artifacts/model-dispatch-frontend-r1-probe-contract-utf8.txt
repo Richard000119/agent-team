@@ -1,0 +1,467 @@
+{
+  "probe": "model-003-r1 real API seam",
+  "at": "2026-11-20T07:04:27.654Z",
+  "steps": {
+    "real_p0_api": {
+      "ui_body": {
+        "action": "p0-read",
+        "contractVersion": 1,
+        "workspaceId": "fixture-root",
+        "workspaceKey": null,
+        "missionIdentity": null
+      },
+      "ui_status": 200,
+      "ui_ok": true,
+      "ui_code": null,
+      "legacy_without_workspaceId_status": 400,
+      "legacy_code": "INVALID_FIELD"
+    },
+    "prepare": {
+      "ok": true,
+      "code": null,
+      "previewId": "2a0c5621-1291-411d-b4c4-45f2885edffe",
+      "previewHash": "facdcd5fc78c2faadd5376bb5c0e41600e602e13000d81f5d2620054d24cfd72"
+    },
+    "confirm": {
+      "ok": true,
+      "code": null,
+      "dispatchId": "ea26c839-70f6-4798-b7b7-267249401f99",
+      "childId": "c83a1cba-b1d2-45ca-bff0-0831cfafc7e4",
+      "dispatchStatus": "accepted",
+      "hostRequestModel": null,
+      "verificationStatus": "unavailable",
+      "prepare_requestId": "e62c01ee-3c1e-4789-9e5a-3a2414c3245e",
+      "confirm_requestId": "e9b8df40-3c35-4d93-86a3-a3d46ebfe1b2",
+      "ids_differ": true,
+      "dispatch_calls": 1
+    },
+    "reuse_prepare_id": {
+      "ok": false,
+      "status": 409,
+      "code": "REQUEST_ID_CONFLICT"
+    },
+    "ui_shaped": {
+      "prepare_ok": true,
+      "confirm_ok": true,
+      "confirm_code": null,
+      "childId": "164bda2a-5340-4d90-9e4a-6c80a4282cf0",
+      "dispatch_calls": 1,
+      "p0_read_body_keys": [
+        "action",
+        "contractVersion",
+        "workspaceId",
+        "workspaceKey",
+        "missionIdentity"
+      ],
+      "capture_note": "bodies are the exact shapes src/client.js emits; the p0-read shape is asserted by A1"
+    },
+    "live_capture": {
+      "p0_read_body_keys": [
+        "action",
+        "contractVersion",
+        "missionIdentity",
+        "workspaceId",
+        "workspaceKey"
+      ],
+      "p0_read_body": {
+        "action": "p0-read",
+        "contractVersion": 1,
+        "workspaceId": "fixture-root",
+        "workspaceKey": null,
+        "missionIdentity": null
+      },
+      "p0_read_on_real_p0": {
+        "status": 200,
+        "ok": true,
+        "code": null
+      },
+      "p0_read_candidate_body_rejected": false,
+      "task_source_body_keys": [
+        "action",
+        "rootSessionId",
+        "taskRef",
+        "workspaceId"
+      ],
+      "prepare_body_keys": [
+        "action",
+        "choice",
+        "expectedTaskVersionToken",
+        "requestId",
+        "rootSessionId",
+        "taskRef",
+        "workspaceId"
+      ],
+      "confirm_body_keys": [
+        "action",
+        "confirmed",
+        "previewHash",
+        "previewId",
+        "requestId"
+      ],
+      "prepare_requestId_equals_confirm_requestId": false,
+      "ui_shaped_prepare_on_real_api": {
+        "ok": true
+      },
+      "ui_shaped_confirm_code": null,
+      "dispatch_calls": 1
+    }
+  },
+  "results": [
+    {
+      "id": "A1 the UI p0-read body is accepted by the real p0-api",
+      "ok": true,
+      "detail": {
+        "ui_body": {
+          "action": "p0-read",
+          "contractVersion": 1,
+          "workspaceId": "fixture-root",
+          "workspaceKey": null,
+          "missionIdentity": null
+        },
+        "ui_status": 200,
+        "ui_ok": true,
+        "ui_code": null,
+        "legacy_without_workspaceId_status": 400,
+        "legacy_code": "INVALID_FIELD"
+      }
+    },
+    {
+      "id": "A2 the real p0-api rejects the missing-workspaceId body (proves the gap was real)",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "code": "INVALID_FIELD"
+      }
+    },
+    {
+      "id": "B1 the real API accepts the 7-key prepare body the UI sends",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "code": null,
+        "previewId": "2a0c5621-1291-411d-b4c4-45f2885edffe",
+        "previewHash": "facdcd5fc78c2faadd5376bb5c0e41600e602e13000d81f5d2620054d24cfd72"
+      }
+    },
+    {
+      "id": "B2 prepare and confirm use different request ids",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "code": null,
+        "dispatchId": "ea26c839-70f6-4798-b7b7-267249401f99",
+        "childId": "c83a1cba-b1d2-45ca-bff0-0831cfafc7e4",
+        "dispatchStatus": "accepted",
+        "hostRequestModel": null,
+        "verificationStatus": "unavailable",
+        "prepare_requestId": "e62c01ee-3c1e-4789-9e5a-3a2414c3245e",
+        "confirm_requestId": "e9b8df40-3c35-4d93-86a3-a3d46ebfe1b2",
+        "ids_differ": true,
+        "dispatch_calls": 1
+      }
+    },
+    {
+      "id": "B3 the real API accepts the confirm body (not REQUEST_ID_CONFLICT)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "code": null,
+        "dispatchId": "ea26c839-70f6-4798-b7b7-267249401f99",
+        "childId": "c83a1cba-b1d2-45ca-bff0-0831cfafc7e4",
+        "dispatchStatus": "accepted",
+        "hostRequestModel": null,
+        "verificationStatus": "unavailable",
+        "prepare_requestId": "e62c01ee-3c1e-4789-9e5a-3a2414c3245e",
+        "confirm_requestId": "e9b8df40-3c35-4d93-86a3-a3d46ebfe1b2",
+        "ids_differ": true,
+        "dispatch_calls": 1
+      }
+    },
+    {
+      "id": "B4 the real API created exactly one dispatch and one child",
+      "ok": true,
+      "detail": {
+        "dispatch_calls": 1
+      }
+    },
+    {
+      "id": "B5 accepted still carries no host request model evidence",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "code": null,
+        "dispatchId": "ea26c839-70f6-4798-b7b7-267249401f99",
+        "childId": "c83a1cba-b1d2-45ca-bff0-0831cfafc7e4",
+        "dispatchStatus": "accepted",
+        "hostRequestModel": null,
+        "verificationStatus": "unavailable",
+        "prepare_requestId": "e62c01ee-3c1e-4789-9e5a-3a2414c3245e",
+        "confirm_requestId": "e9b8df40-3c35-4d93-86a3-a3d46ebfe1b2",
+        "ids_differ": true,
+        "dispatch_calls": 1
+      }
+    },
+    {
+      "id": "C1 a retried confirm with the same id and byte-identical body is idempotent",
+      "ok": true,
+      "detail": {
+        "dispatch_calls": 1,
+        "same": true
+      }
+    },
+    {
+      "id": "C2 reusing the prepare request id for confirm is a real 409 REQUEST_ID_CONFLICT (the v1 bug)",
+      "ok": true,
+      "detail": {
+        "ok": false,
+        "status": 409,
+        "code": "REQUEST_ID_CONFLICT"
+      }
+    },
+    {
+      "id": "D1 the UI-shaped prepare+confirm succeed on the real API with one dispatch",
+      "ok": true,
+      "detail": {
+        "prepare_ok": true,
+        "confirm_ok": true,
+        "confirm_code": null,
+        "childId": "164bda2a-5340-4d90-9e4a-6c80a4282cf0",
+        "dispatch_calls": 1,
+        "p0_read_body_keys": [
+          "action",
+          "contractVersion",
+          "workspaceId",
+          "workspaceKey",
+          "missionIdentity"
+        ],
+        "capture_note": "bodies are the exact shapes src/client.js emits; the p0-read shape is asserted by A1"
+      }
+    },
+    {
+      "id": "E1 the LIVE captured p0-read body is accepted by the REAL p0-api (p0_read_candidate_body_rejected=false)",
+      "ok": true,
+      "detail": {
+        "p0_read_body_keys": [
+          "action",
+          "contractVersion",
+          "missionIdentity",
+          "workspaceId",
+          "workspaceKey"
+        ],
+        "p0_read_body": {
+          "action": "p0-read",
+          "contractVersion": 1,
+          "workspaceId": "fixture-root",
+          "workspaceKey": null,
+          "missionIdentity": null
+        },
+        "p0_read_on_real_p0": {
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        "p0_read_candidate_body_rejected": false,
+        "task_source_body_keys": [
+          "action",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "prepare_body_keys": [
+          "action",
+          "choice",
+          "expectedTaskVersionToken",
+          "requestId",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "confirm_body_keys": [
+          "action",
+          "confirmed",
+          "previewHash",
+          "previewId",
+          "requestId"
+        ],
+        "prepare_requestId_equals_confirm_requestId": false,
+        "ui_shaped_prepare_on_real_api": {
+          "ok": true
+        },
+        "ui_shaped_confirm_code": null,
+        "dispatch_calls": 1
+      }
+    },
+    {
+      "id": "E2 the LIVE captured prepare body is accepted by the REAL dispatch API",
+      "ok": true,
+      "detail": {
+        "p0_read_body_keys": [
+          "action",
+          "contractVersion",
+          "missionIdentity",
+          "workspaceId",
+          "workspaceKey"
+        ],
+        "p0_read_body": {
+          "action": "p0-read",
+          "contractVersion": 1,
+          "workspaceId": "fixture-root",
+          "workspaceKey": null,
+          "missionIdentity": null
+        },
+        "p0_read_on_real_p0": {
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        "p0_read_candidate_body_rejected": false,
+        "task_source_body_keys": [
+          "action",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "prepare_body_keys": [
+          "action",
+          "choice",
+          "expectedTaskVersionToken",
+          "requestId",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "confirm_body_keys": [
+          "action",
+          "confirmed",
+          "previewHash",
+          "previewId",
+          "requestId"
+        ],
+        "prepare_requestId_equals_confirm_requestId": false,
+        "ui_shaped_prepare_on_real_api": {
+          "ok": true
+        },
+        "ui_shaped_confirm_code": null,
+        "dispatch_calls": 1
+      }
+    },
+    {
+      "id": "E3 the LIVE captured confirm body uses its own request id (not the prepare id)",
+      "ok": true,
+      "detail": {
+        "p0_read_body_keys": [
+          "action",
+          "contractVersion",
+          "missionIdentity",
+          "workspaceId",
+          "workspaceKey"
+        ],
+        "p0_read_body": {
+          "action": "p0-read",
+          "contractVersion": 1,
+          "workspaceId": "fixture-root",
+          "workspaceKey": null,
+          "missionIdentity": null
+        },
+        "p0_read_on_real_p0": {
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        "p0_read_candidate_body_rejected": false,
+        "task_source_body_keys": [
+          "action",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "prepare_body_keys": [
+          "action",
+          "choice",
+          "expectedTaskVersionToken",
+          "requestId",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "confirm_body_keys": [
+          "action",
+          "confirmed",
+          "previewHash",
+          "previewId",
+          "requestId"
+        ],
+        "prepare_requestId_equals_confirm_requestId": false,
+        "ui_shaped_prepare_on_real_api": {
+          "ok": true
+        },
+        "ui_shaped_confirm_code": null,
+        "dispatch_calls": 1
+      }
+    },
+    {
+      "id": "E4 the LIVE captured confirm body is accepted by the REAL dispatch API (ui_shaped_confirm_code=null/accepted)",
+      "ok": true,
+      "detail": {
+        "p0_read_body_keys": [
+          "action",
+          "contractVersion",
+          "missionIdentity",
+          "workspaceId",
+          "workspaceKey"
+        ],
+        "p0_read_body": {
+          "action": "p0-read",
+          "contractVersion": 1,
+          "workspaceId": "fixture-root",
+          "workspaceKey": null,
+          "missionIdentity": null
+        },
+        "p0_read_on_real_p0": {
+          "status": 200,
+          "ok": true,
+          "code": null
+        },
+        "p0_read_candidate_body_rejected": false,
+        "task_source_body_keys": [
+          "action",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "prepare_body_keys": [
+          "action",
+          "choice",
+          "expectedTaskVersionToken",
+          "requestId",
+          "rootSessionId",
+          "taskRef",
+          "workspaceId"
+        ],
+        "confirm_body_keys": [
+          "action",
+          "confirmed",
+          "previewHash",
+          "previewId",
+          "requestId"
+        ],
+        "prepare_requestId_equals_confirm_requestId": false,
+        "ui_shaped_prepare_on_real_api": {
+          "ok": true
+        },
+        "ui_shaped_confirm_code": null,
+        "dispatch_calls": 1
+      }
+    }
+  ],
+  "summary": {
+    "total": 14,
+    "failed": [],
+    "p0_read_accepted_by_real_api": true,
+    "confirm_independent_id_accepted": true,
+    "reuse_prepare_id_is_409": true,
+    "live_p0_read_candidate_body_rejected": false,
+    "live_ui_shaped_confirm_code": null,
+    "all_passed": true
+  }
+}

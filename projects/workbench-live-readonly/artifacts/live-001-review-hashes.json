@@ -1,0 +1,190 @@
+{
+    "candidateSha256":  "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+    "candidateBytes":  150043,
+    "candidateFileCount":  23,
+    "installedFileCount":  14,
+    "identicalFiles":  [
+                           "cordis.patch.yml",
+                           "LICENSE",
+                           "src/attention.js",
+                           "src/bridge.py",
+                           "src/core.js",
+                           "src/management.js",
+                           "src/manager-store.js",
+                           "src/observe.js",
+                           "src/overview.js"
+                       ],
+    "differentFiles":  [
+                           "lib/client.js",
+                           "package.json",
+                           "README.md",
+                           "src/client.js",
+                           "src/index.js"
+                       ],
+    "installedOnlyFiles":  [
+
+                           ],
+    "candidateOnlyFiles":  [
+                               "src/model-dispatch-adapter.js",
+                               "src/model-dispatch-api.js",
+                               "src/model-dispatch-store.js",
+                               "src/p0-adapter.js",
+                               "src/p0-api.js",
+                               "src/p0-contract.js",
+                               "src/p0-read.py",
+                               "src/p0-store.js",
+                               "src/p0-store.py"
+                           ],
+    "installedHashes":  {
+                            "package.json":  {
+                                                 "bytes":  962,
+                                                 "sha256":  "1C77D3D302D2496D88BDCEFEA6E71472C5782BF7A3B490E7F2374890A38A8782"
+                                             },
+                            "src/bridge.py":  {
+                                                  "bytes":  8937,
+                                                  "sha256":  "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F"
+                                              },
+                            "README.md":  {
+                                              "bytes":  2615,
+                                              "sha256":  "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E"
+                                          },
+                            "src/client.js":  {
+                                                  "bytes":  99165,
+                                                  "sha256":  "4A469523C0ED4CE05E3001FEB2BBD60E0C8429E380F2102B95FB375B70E1D717"
+                                              },
+                            "src/observe.js":  {
+                                                   "bytes":  5993,
+                                                   "sha256":  "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054"
+                                               },
+                            "src/core.js":  {
+                                                "bytes":  4418,
+                                                "sha256":  "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842"
+                                            },
+                            "src/management.js":  {
+                                                      "bytes":  3955,
+                                                      "sha256":  "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3"
+                                                  },
+                            "src/overview.js":  {
+                                                    "bytes":  3604,
+                                                    "sha256":  "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5"
+                                                },
+                            "lib/client.js":  {
+                                                  "bytes":  99271,
+                                                  "sha256":  "C6FF4569458B9E059FA44A7860307D8A1A961561EC9384C1C27BCC4E851545EA"
+                                              },
+                            "src/index.js":  {
+                                                 "bytes":  10284,
+                                                 "sha256":  "126D4D82FEAA6963971B01D42217A8D82C8A385691FE1917226EDCF59FE434BF"
+                                             },
+                            "cordis.patch.yml":  {
+                                                     "bytes":  279,
+                                                     "sha256":  "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52"
+                                                 },
+                            "src/manager-store.js":  {
+                                                         "bytes":  3272,
+                                                         "sha256":  "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130"
+                                                     },
+                            "src/attention.js":  {
+                                                     "bytes":  2187,
+                                                     "sha256":  "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006"
+                                                 },
+                            "LICENSE":  {
+                                            "bytes":  1062,
+                                            "sha256":  "D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA"
+                                        }
+                        },
+    "candidateHashes":  {
+                            "package.json":  {
+                                                 "bytes":  957,
+                                                 "sha256":  "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08"
+                                             },
+                            "src/p0-store.py":  {
+                                                    "bytes":  48497,
+                                                    "sha256":  "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C"
+                                                },
+                            "src/bridge.py":  {
+                                                  "bytes":  8937,
+                                                  "sha256":  "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F"
+                                              },
+                            "src/model-dispatch-api.js":  {
+                                                              "bytes":  6033,
+                                                              "sha256":  "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5"
+                                                          },
+                            "README.md":  {
+                                              "bytes":  9657,
+                                              "sha256":  "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F"
+                                          },
+                            "src/model-dispatch-store.js":  {
+                                                                "bytes":  4799,
+                                                                "sha256":  "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3"
+                                                            },
+                            "src/model-dispatch-adapter.js":  {
+                                                                  "bytes":  13724,
+                                                                  "sha256":  "DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23"
+                                                              },
+                            "src/client.js":  {
+                                                  "bytes":  182334,
+                                                  "sha256":  "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF"
+                                              },
+                            "src/observe.js":  {
+                                                   "bytes":  5993,
+                                                   "sha256":  "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054"
+                                               },
+                            "src/core.js":  {
+                                                "bytes":  4418,
+                                                "sha256":  "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842"
+                                            },
+                            "src/management.js":  {
+                                                      "bytes":  3955,
+                                                      "sha256":  "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3"
+                                                  },
+                            "src/p0-api.js":  {
+                                                  "bytes":  11199,
+                                                  "sha256":  "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18"
+                                              },
+                            "src/overview.js":  {
+                                                    "bytes":  3604,
+                                                    "sha256":  "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5"
+                                                },
+                            "src/p0-read.py":  {
+                                                   "bytes":  8023,
+                                                   "sha256":  "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942"
+                                               },
+                            "src/p0-store.js":  {
+                                                    "bytes":  2916,
+                                                    "sha256":  "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA"
+                                                },
+                            "src/p0-contract.js":  {
+                                                       "bytes":  11256,
+                                                       "sha256":  "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0"
+                                                   },
+                            "lib/client.js":  {
+                                                  "bytes":  182440,
+                                                  "sha256":  "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B"
+                                              },
+                            "src/index.js":  {
+                                                 "bytes":  15123,
+                                                 "sha256":  "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A"
+                                             },
+                            "cordis.patch.yml":  {
+                                                     "bytes":  279,
+                                                     "sha256":  "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52"
+                                                 },
+                            "src/p0-adapter.js":  {
+                                                      "bytes":  1437,
+                                                      "sha256":  "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E"
+                                                  },
+                            "src/manager-store.js":  {
+                                                         "bytes":  3272,
+                                                         "sha256":  "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130"
+                                                     },
+                            "src/attention.js":  {
+                                                     "bytes":  2187,
+                                                     "sha256":  "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006"
+                                                 },
+                            "LICENSE":  {
+                                            "bytes":  1062,
+                                            "sha256":  "D96A090086530D8084EBB62DE11B080FA06166F3E5A78385097E4F26761227CA"
+                                        }
+                        }
+}

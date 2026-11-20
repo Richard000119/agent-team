@@ -1,0 +1,324 @@
+{
+  "probe": "model-003-r2 hash + bundle verification",
+  "at": "2026-11-20T07:30:37.498Z",
+  "rows": [
+    {
+      "rel": "src/model-dispatch-adapter.js",
+      "bytes": 13724,
+      "sha256": "DAE7AF23F84DE41867E5A4D0C444318CD6518FCCDE6CF016C1B938633CE97D23",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/model-dispatch-store.js",
+      "bytes": 4799,
+      "sha256": "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/model-dispatch-api.js",
+      "bytes": 6033,
+      "sha256": "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/model-dispatch.test.js",
+      "bytes": 14094,
+      "sha256": "978D22821812D3FDF290F98EE4F12260ECA3F6FC0D9C269B9834BC2C1D537221",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/model-dispatch-store.test.js",
+      "bytes": 7232,
+      "sha256": "7A190348130ADC75EABE6768B55B9C43546461836EAFEB087C82BB9FD00DC092",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/model-dispatch-api.test.js",
+      "bytes": 16922,
+      "sha256": "E6ED19FD911E4F3B5B578A4E5E433683D7C3B9775383544ECFAFE2B4366BDB8A",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/index.js",
+      "bytes": 15123,
+      "sha256": "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/client.js",
+      "bytes": 176011,
+      "sha256": "4B8D9ED5DE7540F52FC4788EA2BB93AD1DA637CA9C63FCBD5317FE5B7B5C9817",
+      "matches_author_record": true,
+      "same_as_r1": false
+    },
+    {
+      "rel": "lib/client.js",
+      "bytes": 176117,
+      "sha256": "8F466D6CC9648A71A80C2CA7BA6186D4C043E7B9D774C35DF46BF7052B810826",
+      "matches_author_record": true,
+      "same_as_r1": false
+    },
+    {
+      "rel": "test/p0-client.test.js",
+      "bytes": 19267,
+      "sha256": "C649424CCAEFF47B9A26900FC1B4846323C455DB27DF59DBE0D7A75DC08AA40B",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/client.test.js",
+      "bytes": 2117,
+      "sha256": "5F8C91AE3C3BD32E19CDFD57EEFA9A32DA69F33E1A0F25886144C8146373F680",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/manager-client.test.js",
+      "bytes": 1794,
+      "sha256": "768FF2ADD707DEA1108B5F6F2B487A39FCBAB2F3F61ECC1D49D9E925EE75550D",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/console-navigation.test.js",
+      "bytes": 2101,
+      "sha256": "F9BBCEF4830AD48A6DC7AE42E11954C06D352FDC4B8AC62E5E2A9BF8877AB4AF",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/p0-store.py",
+      "bytes": 48497,
+      "sha256": "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/p0-read.py",
+      "bytes": 8023,
+      "sha256": "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/bridge.py",
+      "bytes": 8937,
+      "sha256": "D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/p0-api.js",
+      "bytes": 11199,
+      "sha256": "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/p0-adapter.js",
+      "bytes": 1437,
+      "sha256": "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/p0-store.js",
+      "bytes": 2916,
+      "sha256": "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/p0-contract.js",
+      "bytes": 11256,
+      "sha256": "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/core.js",
+      "bytes": 4418,
+      "sha256": "62E5E3EB45BD28AD9D43808A06F4DB9E6B3BE08951CD62209334C85E3C8D4842",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/overview.js",
+      "bytes": 3604,
+      "sha256": "D5E2D3FBB1FE7E04FF5EAA87D95D79EDD0A36F1B288D97B559B6B2FDEF15A2D5",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/management.js",
+      "bytes": 3955,
+      "sha256": "625DB4F720C2518EDA0CB2E6219C17638AE71DFB3F050200BE34DEFF4156C2D3",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/manager-store.js",
+      "bytes": 3272,
+      "sha256": "0A4004664385A222F7BC9FAFDE45398FADB07F8E34CA193D0687C95C915AC130",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/observe.js",
+      "bytes": 5993,
+      "sha256": "C7E9466FF30BD11879F2A77F40E1A89D2058FFDB9CBA6A8074603D8F1C11C054",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "src/attention.js",
+      "bytes": 2187,
+      "sha256": "004162E23A7739E2B85089AF4FE1222F88307B6EB8C9B441E846B3B3F168B006",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/manifest.json",
+      "bytes": 2123,
+      "sha256": "F5BCA69CCBDD913CC4C6D5E2982C653B7547E41BB8192D7D2DF2331560A9DF57",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/valid-plan.json",
+      "bytes": 29342,
+      "sha256": "5C037380CA8B41AAEDDC1E3B2BF21FE3D0070C6B1E58EC1E6C64095701FCF15E",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/snapshot.json",
+      "bytes": 18145,
+      "sha256": "23E82B9C716BECB5F9EED1AF9370F3863DC52C46A8365AAE79751AEA160BCD9A",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/canonical-golden.json",
+      "bytes": 503,
+      "sha256": "5E688906FB5DAF64203BB6EFD91651E93CF287E01CBAA48851CE9988FE1A8EC5",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/errors.json",
+      "bytes": 307,
+      "sha256": "34055FEE1CFEA7DB73969051D715C0DA23AB504EB5D4B7E4320923BA5FA6EDAE",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/fixtures/p0-contract/incomplete.json",
+      "bytes": 752,
+      "sha256": "0CDF7DE52A55231DB93FEBB5D5B056A66FB90727E6ACAF3B4200EFB2A41733DE",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "package.json",
+      "bytes": 962,
+      "sha256": "1C77D3D302D2496D88BDCEFEA6E71472C5782BF7A3B490E7F2374890A38A8782",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "README.md",
+      "bytes": 2615,
+      "sha256": "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "cordis.patch.yml",
+      "bytes": 279,
+      "sha256": "4935A63F27D9D03A5277CAFC44F8E61E7857B0932F5D950C631D4450BD85BC52",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "scripts/build.mjs",
+      "bytes": 601,
+      "sha256": "C32F6103AC4749A682F215B44C7F051C133F3F2F928C11EBD6279EF885F20865",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    {
+      "rel": "test/model-client.test.js",
+      "bytes": 44228,
+      "sha256": "80823678FCE5884876057A39D52697B5C57549D1B247C79FB0BD420EFC7E237A",
+      "matches_author_record": true,
+      "same_as_r1": false
+    }
+  ],
+  "summary": {
+    "objects": 37,
+    "mismatch": 0,
+    "changed_vs_r1": [
+      "src/client.js",
+      "lib/client.js",
+      "test/model-client.test.js"
+    ],
+    "protected_unchanged": 34,
+    "manifest": {
+      "rel": "test/fixtures/p0-contract/manifest.json",
+      "bytes": 2123,
+      "sha256": "F5BCA69CCBDD913CC4C6D5E2982C653B7547E41BB8192D7D2DF2331560A9DF57",
+      "matches_author_record": true,
+      "same_as_r1": true
+    },
+    "bundle": {
+      "src_sha": "4B8D9ED5DE7540F52FC4788EA2BB93AD1DA637CA9C63FCBD5317FE5B7B5C9817",
+      "lib_sha": "8F466D6CC9648A71A80C2CA7BA6186D4C043E7B9D774C35DF46BF7052B810826",
+      "expected_sha": "8F466D6CC9648A71A80C2CA7BA6186D4C043E7B9D774C35DF46BF7052B810826",
+      "lib_equals_expected": true,
+      "factory_occurrences": 1,
+      "src_bytes": 176011,
+      "lib_bytes": 176117
+    },
+    "prior_evidence": [
+      {
+        "rel": "projects/workbench-p0/reports/model-003-review.md",
+        "bytes": 24003,
+        "sha256": "3203C06DE4FC341A4E81A48E51BFB6467DF8E2A880379A62E1BD92D8BF41C104"
+      },
+      {
+        "rel": "projects/workbench-p0/reports/model-003-review-probe-contract-utf8.txt",
+        "bytes": 3119,
+        "sha256": "B9408F344475DB7148E2A6A0A5970A5CB5DA319B43F33D5727BAC26369B5E549"
+      },
+      {
+        "rel": "projects/workbench-p0/reports/model-003-review-probe-ui-utf8.txt",
+        "bytes": 4658,
+        "sha256": "5AD2537D6A5ED090F62FEEE4C4DCAE40F9450EC7B3DE6A6C834E7F0879117C32"
+      },
+      {
+        "rel": "projects/workbench-p0/reports/model-003-r1-review.md",
+        "bytes": 18760,
+        "sha256": "24AA8DFD999FA7D6DE4C7CEFCBC46DD23E323B4A6CDA43B0B005037F5AA42423"
+      },
+      {
+        "rel": "projects/workbench-p0/reports/model-003-r1-review-probe-contract.mjs",
+        "bytes": 14416,
+        "sha256": "6380DEF685032D56A0EC17EE2C88C433409892540F19D803FA2B6AA870E4011F"
+      },
+      {
+        "rel": "projects/workbench-p0/reports/model-003-r1-review-probe-ui.mjs",
+        "bytes": 27151,
+        "sha256": "642F676ACCD8A7F66B55BC1071782157D1395C816482B4F33336352225B90907"
+      }
+    ],
+    "verdict": "PASS"
+  }
+}

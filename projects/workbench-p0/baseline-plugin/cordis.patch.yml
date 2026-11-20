@@ -1,0 +1,6 @@
+- insert:
+    - id: dsh-agent-team
+      name: dsh-agent-team
+      config:
+        workspaceRoot: 'D:\技术研发部\agent-team'
+        python: 'C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe'

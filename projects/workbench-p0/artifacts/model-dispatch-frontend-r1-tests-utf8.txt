@@ -1,0 +1,51 @@
+MODEL-003 R1 — client test matrix (node --test)
+command: node --test test/model-client.test.js test/client.test.js test/p0-client.test.js test/manager-client.test.js test/console-navigation.test.js
+cwd: plugin/dsh-agent-team
+run_at: 2026-11-20T15:03:28.0666481+08:00
+================================================================
+✔ delivered client registers a workbench and renders its initial empty state (12.5092ms)
+✔ management console provides five working navigation pages without hidden polling (13.1388ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (12.4375ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (13.9909ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (3.7709ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (2.395ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (4.634ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (2.2898ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (4.7038ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (2.6797ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (3.2213ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (3.3753ms)
+✔ 10 the two 409 codes are handled conservatively (5.5991ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (4.3458ms)
+✔ 12 control calls are zero and only the two allowed routes are used (2.0366ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (0.9642ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (2.0016ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (1.3829ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (0.9602ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (3.7939ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (3.8063ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (1.7151ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (1.5618ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (2.4113ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (2.2084ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (1.2164ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (1.3263ms)
+✔ R1-F a double click on confirm produces exactly one request (3.903ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (1.0334ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (68.9493ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (6.8225ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (7.6279ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (35.3025ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (3.7701ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (6.1715ms)
+✔ delivered bundle is exactly generated from workspace source (1.228ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1234.1538
+
+exit_code=0

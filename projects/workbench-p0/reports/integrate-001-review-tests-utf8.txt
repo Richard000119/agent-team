@@ -1,0 +1,28 @@
+== node --check on unpacked candidate (15 files) ==
+attention.js exit=0 
+client.js exit=0 
+core.js exit=0 
+index.js exit=0 
+management.js exit=0 
+manager-store.js exit=0 
+model-dispatch-adapter.js exit=0 
+model-dispatch-api.js exit=0 
+model-dispatch-store.js exit=0 
+observe.js exit=0 
+overview.js exit=0 
+p0-adapter.js exit=0 
+p0-api.js exit=0 
+p0-contract.js exit=0 
+p0-store.js exit=0 
+node_check_pass=15 fail=0
+== python in-memory compile (bundled 3.12.14) ==
+bridge.py exit=0 OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\integrate-001-review-unpacked\package\src\bridge.py chars=8937
+p0-read.py exit=0 OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\integrate-001-review-unpacked\package\src\p0-read.py chars=7911
+p0-store.py exit=0 OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\integrate-001-review-unpacked\package\src\p0-store.py chars=47905
+python_compile_pass=3 fail=0
+== pyc / __pycache__ scan ==
+unpacked_pyc_or_pycache_count=0
+workspace_src_pyc_entries=3
+  D:\技术研发部\agent-team\plugin\dsh-agent-team\src\__pycache__ mtime=2026-11-20T04:06:30.1671409Z bytes=1
+  D:\技术研发部\agent-team\plugin\dsh-agent-team\src\__pycache__\bridge.cpython-312.pyc mtime=2026-11-19T07:12:27.0497072Z bytes=13993
+  D:\技术研发部\agent-team\plugin\dsh-agent-team\src\__pycache__\p0-store.cpython-312.pyc mtime=2026-11-20T04:06:30.1661475Z bytes=78215

@@ -1,0 +1,25 @@
+﻿✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (1093.6198ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (2041.4469ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (6117.4978ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (413.6376ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (1929.0337ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (211.707ms)
+✔ complete four-task fixture validates; every field participates in preview hash (45.5292ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"8686f34da625185875bf28fa16bed4d3a7498eb6a8aa10c147d14127876c5b46","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (971.1765ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (2088.7633ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (1266.4504ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (3063.2591ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (1843.5877ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (3650.3569ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (1098.479ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (2303.4332ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (9416.2024ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25655.6999

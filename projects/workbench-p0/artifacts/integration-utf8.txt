@@ -1,0 +1,1504 @@
+# INTEGRATE-001 证据日志（integration-utf8.txt）
+
+任务：INTEGRATE-001 · 集成发布清单与候选构建核验
+执行角色：developer（Worker）
+模型路由：localhost/MiniMax-M3（根显式指定；无 advertised effort，未附 effort；未使用 fallback 路由）
+
+## 身份说明
+
+- 账本 assignee 标签：`INTEGRATE-001-release-worker-session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9`
+- 作者真实 session：`debe2859-941e-4f8c-954b-3043a67501b5`
+- **账本标签 ≠ 作者 session**：标签由根以根的完整 session id 预置，领取后保持稳定，未手改账本、未重复 start-task。
+- **作者 ≠ 后续 Reviewer**：独立 Reviewer 由根在本任务正式提交后创建，属另一会话。
+
+## 本日志的读法
+
+- 每一条 `## STEP` 记录包含：`cwd`、完整 `command`、`argv`、`spawned_via`/`spawn_argv`、`started_at`/`ended_at`、`exit_code`、`signal`、`error`、stdout/stderr 的**逐字原文**与字节数。
+- 所有 exit code 均记录在案；**唯一非零 exit** 是第 11 步（索引 10）`UNPACK to isolated dir`：`tar.exe: could not chdir to ...\\unpacked-0.5.1`，原因是目标目录尚未创建。**原始报错原文保留**；随后用 Node `mkdirSync` 创建目标目录后重试（第 12 步 / 索引 11，exit 0）成功。
+- 日志含**两轮打包**：
+  - 第 1 轮（步骤 1–12 / 索引 0–11）：README 发布说明写入**之前**完成，tarball 内为旧 README（2615 B），**已作废**，且**未被覆盖**（sha256/mtime 至今不变）。
+  - 第 2 轮（步骤 20–34 / 索引 19–33）：README 写入**之后**，落到独立的新 release 子目录 `release\\r2-readme-repack`，是**最终候选**。
+- 所有 `npm pack` 调用（dry-run 与正式）**均**带 `--ignore-scripts`，且 cwd = `D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team`，`--pack-destination` 一律为**工作区绝对路径**。
+- 编码：UTF-8 无 BOM（本文件由 Node 以 `writeFileSync(..., 'utf8')` 写入；从未使用 PowerShell `>` 重定向）。
+- 本日志为**只读证据**，不含任何凭证。
+
+---
+
+==============================================================================
+## STEP PRE-PACK HASH BASELINE (src/client.js, lib/client.js) via node -e
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "node -e const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js','src/p0-read.py','src/p0-store.py','src/bridge.py','package.json']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"
+argv         : ["node","-e","const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js','src/p0-read.py','src/p0-store.py','src/bridge.py','package.json']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"]
+started_at   : 2026-11-20T07:58:52.986Z
+ended_at     : 2026-11-20T07:58:53.227Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 510
+stderr_bytes : 0
+--- stdout (verbatim) ---
+src/client.js 182334 4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF
+lib/client.js 182440 B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B
+src/p0-read.py 8023 46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942
+src/p0-store.py 48497 0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C
+src/bridge.py 8937 D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F
+package.json 957 34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08
+
+--- stderr (verbatim) ---
+
+--- end PRE-PACK HASH BASELINE (src/client.js, lib/client.js) via node -e (exit=0) ---
+
+==============================================================================
+
+==============================================================================
+
+==============================================================================
+## STEP PACK DRY-RUN (npm.cmd pack --dry-run --json --ignore-scripts)
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "C:\\nvm4w\\nodejs\\npm.cmd pack --dry-run --json --ignore-scripts"
+argv         : ["C:\\nvm4w\\nodejs\\npm.cmd","pack","--dry-run","--json","--ignore-scripts"]
+spawned_via  : cmd.exe /d /s /c (shim: C:\nvm4w\nodejs\npm.cmd)
+spawn_argv   : ["C:\\Windows\\system32\\cmd.exe","/d","/c","C:\\nvm4w\\nodejs\\npm.cmd pack --dry-run --json --ignore-scripts"]
+started_at   : 2026-11-20T07:59:33.428Z
+ended_at     : 2026-11-20T07:59:43.508Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 2612
+stderr_bytes : 107
+--- stdout (verbatim) ---
+[
+  {
+    "id": "dsh-agent-team@0.5.1",
+    "name": "dsh-agent-team",
+    "version": "0.5.1",
+    "size": 146792,
+    "unpackedSize": 525060,
+    "shasum": "7f61f5282b43134428a09684e72f6faf47a9a717",
+    "integrity": "sha512-HZzjjfUybQ6YSXpeDB66Mpm+ViOpNDfFWf5OADq1JnCCWauq/1U/pLi8dRdqvT9p5Dy0MhTlM9tgaiYmsYw99A==",
+    "filename": "dsh-agent-team-0.5.1.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1062,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 2615,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 279,
+        "mode": 420
+      },
+      {
+        "path": "lib/client.js",
+        "size": 182440,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 957,
+        "mode": 420
+      },
+      {
+        "path": "src/attention.js",
+        "size": 2187,
+        "mode": 420
+      },
+      {
+        "path": "src/bridge.py",
+        "size": 8937,
+        "mode": 420
+      },
+      {
+        "path": "src/client.js",
+        "size": 182334,
+        "mode": 420
+      },
+      {
+        "path": "src/core.js",
+        "size": 4418,
+        "mode": 420
+      },
+      {
+        "path": "src/index.js",
+        "size": 15123,
+        "mode": 420
+      },
+      {
+        "path": "src/management.js",
+        "size": 3955,
+        "mode": 420
+      },
+      {
+        "path": "src/manager-store.js",
+        "size": 3272,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-adapter.js",
+        "size": 13724,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-api.js",
+        "size": 6033,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-store.js",
+        "size": 4799,
+        "mode": 420
+      },
+      {
+        "path": "src/observe.js",
+        "size": 5993,
+        "mode": 420
+      },
+      {
+        "path": "src/overview.js",
+        "size": 3604,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-adapter.js",
+        "size": 1437,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-api.js",
+        "size": 11199,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-contract.js",
+        "size": 11256,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-read.py",
+        "size": 8023,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.js",
+        "size": 2916,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.py",
+        "size": 48497,
+        "mode": 420
+      }
+    ],
+    "entryCount": 23,
+    "bundled": []
+  }
+]
+
+--- stderr (verbatim) ---
+npm warn Unknown env config "side-effects-cache". This will stop working in the next major version of npm.
+
+--- end PACK DRY-RUN (npm.cmd pack --dry-run --json --ignore-scripts) (exit=0) ---
+
+==============================================================================
+## STEP POST-DRY-RUN HASH CHECK (src/client.js, lib/client.js unchanged => prepack did NOT run)
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "node -e const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"
+argv         : ["node","-e","const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"]
+started_at   : 2026-11-20T08:00:38.507Z
+ended_at     : 2026-11-20T08:00:38.759Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 172
+stderr_bytes : 0
+--- stdout (verbatim) ---
+src/client.js 182334 4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF
+lib/client.js 182440 B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B
+
+--- stderr (verbatim) ---
+
+--- end POST-DRY-RUN HASH CHECK (src/client.js, lib/client.js unchanged => prepack did NOT run) (exit=0) ---
+
+==============================================================================
+
+==============================================================================
+## STEP PRE-PACK LISTING: release destination dir (must be EMPTY => no same-named tarball overwritten)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node -e const{readdirSync,statSync}=require('fs');const p='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';console.log('dest_abs='+p);console.log('is_dir='+statSync(p).isDirectory());const e=readdirSync(p);console.log('entries='+e.length);e.forEach(x=>console.log('  '+x));"
+argv         : ["node","-e","const{readdirSync,statSync}=require('fs');const p='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';console.log('dest_abs='+p);console.log('is_dir='+statSync(p).isDirectory());const e=readdirSync(p);console.log('entries='+e.length);e.forEach(x=>console.log('  '+x));"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readdirSync,statSync}=require('fs');const p='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';console.log('dest_abs='+p);console.log('is_dir='+statSync(p).isDirectory());const e=readdirSync(p);console.log('entries='+e.length);e.forEach(x=>console.log('  '+x));"]
+started_at   : 2026-11-20T08:00:51.692Z
+ended_at     : 2026-11-20T08:00:51.902Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 101
+stderr_bytes : 0
+--- stdout (verbatim) ---
+dest_abs=D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release
+is_dir=true
+entries=0
+
+--- stderr (verbatim) ---
+
+--- end PRE-PACK LISTING: release destination dir (must be EMPTY => no same-named tarball overwritten) (exit=0) ---
+
+==============================================================================
+## STEP PRE-PACK LISTING: plugin dir *.tgz (pre-existing tarballs; must stay untouched)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node -e const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const p='D:/技术研发部/agent-team/plugin/dsh-agent-team';for(const n of readdirSync(p).filter(x=>x.endsWith('.tgz')).sort()){const s=statSync(p+'/'+n);console.log(n,s.size,s.mtime.toISOString())}"
+argv         : ["node","-e","const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const p='D:/技术研发部/agent-team/plugin/dsh-agent-team';for(const n of readdirSync(p).filter(x=>x.endsWith('.tgz')).sort()){const s=statSync(p+'/'+n);console.log(n,s.size,s.mtime.toISOString())}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const p='D:/技术研发部/agent-team/plugin/dsh-agent-team';for(const n of readdirSync(p).filter(x=>x.endsWith('.tgz')).sort()){const s=statSync(p+'/'+n);console.log(n,s.size,s.mtime.toISOString())}"]
+started_at   : 2026-11-20T08:00:52.244Z
+ended_at     : 2026-11-20T08:00:52.456Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 504
+stderr_bytes : 0
+--- stdout (verbatim) ---
+dsh-agent-team-0.1.0.tgz 32505 2026-11-19T07:28:26.486Z
+dsh-agent-team-0.1.1.tgz 32505 2026-11-19T07:29:07.558Z
+dsh-agent-team-0.1.2.tgz 32536 2026-11-19T07:37:29.191Z
+dsh-agent-team-0.2.0.tgz 35874 2026-11-19T07:54:40.917Z
+dsh-agent-team-0.2.1.tgz 36075 2026-11-19T07:56:35.924Z
+dsh-agent-team-0.3.0.tgz 47115 2026-11-19T08:24:47.898Z
+dsh-agent-team-0.4.0.tgz 54817 2026-11-19T09:18:58.919Z
+dsh-agent-team-0.5.0.tgz 68185 2026-11-19T10:00:59.166Z
+dsh-agent-team-0.5.1.tgz 68195 2026-11-20T01:16:33.782Z
+
+--- stderr (verbatim) ---
+
+--- end PRE-PACK LISTING: plugin dir *.tgz (pre-existing tarballs; must stay untouched) (exit=0) ---
+
+==============================================================================
+## STEP REAL PACK (npm.cmd pack --ignore-scripts --pack-destination <ABSOLUTE workspace path>)
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "C:\\nvm4w\\nodejs\\npm.cmd pack --ignore-scripts --pack-destination D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release"
+argv         : ["C:\\nvm4w\\nodejs\\npm.cmd","pack","--ignore-scripts","--pack-destination","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release"]
+spawned_via  : cmd.exe /d /s /c (shim: C:\nvm4w\nodejs\npm.cmd)
+spawn_argv   : ["C:\\Windows\\system32\\cmd.exe","/d","/c","C:\\nvm4w\\nodejs\\npm.cmd pack --ignore-scripts --pack-destination D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release"]
+started_at   : 2026-11-20T08:00:57.809Z
+ended_at     : 2026-11-20T08:00:58.718Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 25
+stderr_bytes : 1330
+--- stdout (verbatim) ---
+dsh-agent-team-0.5.1.tgz
+
+--- stderr (verbatim) ---
+npm warn Unknown env config "side-effects-cache". This will stop working in the next major version of npm.
+npm notice
+npm notice package: dsh-agent-team@0.5.1
+npm notice Tarball Contents
+npm notice 1.1kB LICENSE
+npm notice 2.6kB README.md
+npm notice 279B cordis.patch.yml
+npm notice 182.4kB lib/client.js
+npm notice 957B package.json
+npm notice 2.2kB src/attention.js
+npm notice 8.9kB src/bridge.py
+npm notice 182.3kB src/client.js
+npm notice 4.4kB src/core.js
+npm notice 15.1kB src/index.js
+npm notice 4.0kB src/management.js
+npm notice 3.3kB src/manager-store.js
+npm notice 13.7kB src/model-dispatch-adapter.js
+npm notice 6.0kB src/model-dispatch-api.js
+npm notice 4.8kB src/model-dispatch-store.js
+npm notice 6.0kB src/observe.js
+npm notice 3.6kB src/overview.js
+npm notice 1.4kB src/p0-adapter.js
+npm notice 11.2kB src/p0-api.js
+npm notice 11.3kB src/p0-contract.js
+npm notice 8.0kB src/p0-read.py
+npm notice 2.9kB src/p0-store.js
+npm notice 48.5kB src/p0-store.py
+npm notice Tarball Details
+npm notice name: dsh-agent-team
+npm notice version: 0.5.1
+npm notice filename: dsh-agent-team-0.5.1.tgz
+npm notice package size: 146.8 kB
+npm notice unpacked size: 525.1 kB
+npm notice shasum: 7f61f5282b43134428a09684e72f6faf47a9a717
+npm notice integrity: sha512-HZzjjfUybQ6YS[...]9tgaiYmsYw99A==
+npm notice total files: 23
+npm notice
+
+--- end REAL PACK (npm.cmd pack --ignore-scripts --pack-destination <ABSOLUTE workspace path>) (exit=0) ---
+
+==============================================================================
+## STEP POST-PACK HASH CHECK (src/client.js, lib/client.js unchanged => prepack did NOT run)
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "node -e const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"
+argv         : ["node","-e","const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"]
+started_at   : 2026-11-20T08:01:06.435Z
+ended_at     : 2026-11-20T08:01:06.690Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 172
+stderr_bytes : 0
+--- stdout (verbatim) ---
+src/client.js 182334 4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF
+lib/client.js 182440 B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B
+
+--- stderr (verbatim) ---
+
+--- end POST-PACK HASH CHECK (src/client.js, lib/client.js unchanged => prepack did NOT run) (exit=0) ---
+
+==============================================================================
+## STEP POST-PACK LISTING: release destination (tarball must be here)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node -e const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const p='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';for(const n of readdirSync(p).sort()){const f=p+'/'+n,s=statSync(f);console.log('abs='+f);console.log('  size='+s.size);console.log('  mtime='+s.mtime.toISOString());console.log('  sha256='+createHash('sha256').update(require('fs').readFileSync(f)).digest('hex').toUpperCase())}"
+argv         : ["node","-e","const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const p='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';for(const n of readdirSync(p).sort()){const f=p+'/'+n,s=statSync(f);console.log('abs='+f);console.log('  size='+s.size);console.log('  mtime='+s.mtime.toISOString());console.log('  sha256='+createHash('sha256').update(require('fs').readFileSync(f)).digest('hex').toUpperCase())}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const p='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';for(const n of readdirSync(p).sort()){const f=p+'/'+n,s=statSync(f);console.log('abs='+f);console.log('  size='+s.size);console.log('  mtime='+s.mtime.toISOString());console.log('  sha256='+createHash('sha256').update(require('fs').readFileSync(f)).digest('hex').toUpperCase())}"]
+started_at   : 2026-11-20T08:01:07.127Z
+ended_at     : 2026-11-20T08:01:07.361Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 220
+stderr_bytes : 0
+--- stdout (verbatim) ---
+abs=D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/dsh-agent-team-0.5.1.tgz
+  size=146792
+  mtime=2026-11-20T08:00:58.698Z
+  sha256=F04EA69778841C71B8BDB6312DAA08848E293AE194DF20535424A859814CE683
+
+--- stderr (verbatim) ---
+
+--- end POST-PACK LISTING: release destination (tarball must be here) (exit=0) ---
+
+==============================================================================
+## STEP POST-PACK LISTING: plugin dir *.tgz (must be byte-identical to the PRE-PACK listing => untouched)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node -e const{readdirSync,statSync}=require('fs');const p='D:/技术研发部/agent-team/plugin/dsh-agent-team';for(const n of readdirSync(p).filter(x=>x.endsWith('.tgz')).sort()){const s=statSync(p+'/'+n);console.log(n,s.size,s.mtime.toISOString())}"
+argv         : ["node","-e","const{readdirSync,statSync}=require('fs');const p='D:/技术研发部/agent-team/plugin/dsh-agent-team';for(const n of readdirSync(p).filter(x=>x.endsWith('.tgz')).sort()){const s=statSync(p+'/'+n);console.log(n,s.size,s.mtime.toISOString())}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readdirSync,statSync}=require('fs');const p='D:/技术研发部/agent-team/plugin/dsh-agent-team';for(const n of readdirSync(p).filter(x=>x.endsWith('.tgz')).sort()){const s=statSync(p+'/'+n);console.log(n,s.size,s.mtime.toISOString())}"]
+started_at   : 2026-11-20T08:01:07.739Z
+ended_at     : 2026-11-20T08:01:07.976Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 504
+stderr_bytes : 0
+--- stdout (verbatim) ---
+dsh-agent-team-0.1.0.tgz 32505 2026-11-19T07:28:26.486Z
+dsh-agent-team-0.1.1.tgz 32505 2026-11-19T07:29:07.558Z
+dsh-agent-team-0.1.2.tgz 32536 2026-11-19T07:37:29.191Z
+dsh-agent-team-0.2.0.tgz 35874 2026-11-19T07:54:40.917Z
+dsh-agent-team-0.2.1.tgz 36075 2026-11-19T07:56:35.924Z
+dsh-agent-team-0.3.0.tgz 47115 2026-11-19T08:24:47.898Z
+dsh-agent-team-0.4.0.tgz 54817 2026-11-19T09:18:58.919Z
+dsh-agent-team-0.5.0.tgz 68185 2026-11-19T10:00:59.166Z
+dsh-agent-team-0.5.1.tgz 68195 2026-11-20T01:16:33.782Z
+
+--- stderr (verbatim) ---
+
+--- end POST-PACK LISTING: plugin dir *.tgz (must be byte-identical to the PRE-PACK listing => untouched) (exit=0) ---
+
+==============================================================================
+## STEP TARBALL LISTING (tar -tzf) — actual archive member list
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "tar.exe -tzf D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz"
+argv         : ["tar.exe","-tzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz"]
+spawned_via  : direct spawn
+spawn_argv   : ["tar.exe","-tzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz"]
+started_at   : 2026-11-20T08:01:16.707Z
+ended_at     : 2026-11-20T08:01:16.846Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 568
+stderr_bytes : 0
+--- stdout (verbatim) ---
+package/LICENSE
+package/src/attention.js
+package/lib/client.js
+package/src/client.js
+package/src/core.js
+package/src/index.js
+package/src/management.js
+package/src/manager-store.js
+package/src/model-dispatch-adapter.js
+package/src/model-dispatch-api.js
+package/src/model-dispatch-store.js
+package/src/observe.js
+package/src/overview.js
+package/src/p0-adapter.js
+package/src/p0-api.js
+package/src/p0-contract.js
+package/src/p0-store.js
+package/package.json
+package/README.md
+package/src/bridge.py
+package/src/p0-read.py
+package/src/p0-store.py
+package/cordis.patch.yml
+
+--- stderr (verbatim) ---
+
+--- end TARBALL LISTING (tar -tzf) — actual archive member list (exit=0) ---
+
+==============================================================================
+## STEP UNPACK to isolated dir (tar -xzf -C)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "tar.exe -xzf D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz -C D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1"
+argv         : ["tar.exe","-xzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz","-C","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1"]
+spawned_via  : direct spawn
+spawn_argv   : ["tar.exe","-xzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz","-C","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1"]
+started_at   : 2026-11-20T08:01:22.923Z
+ended_at     : 2026-11-20T08:01:23.084Z
+exit_code    : 1
+signal       : none
+error        : none
+stdout_bytes : 0
+stderr_bytes : 116
+--- stdout (verbatim) ---
+
+--- stderr (verbatim) ---
+tar.exe: could not chdir to 'D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\unpacked-0.5.1'
+
+
+--- end UNPACK to isolated dir (tar -xzf -C) (exit=1) ---
+
+==============================================================================
+## STEP UNPACK to isolated dir (tar -xzf -C) — retry after creating the target dir
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "tar.exe -xzf D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz -C D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1"
+argv         : ["tar.exe","-xzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz","-C","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1"]
+spawned_via  : direct spawn
+spawn_argv   : ["tar.exe","-xzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\dsh-agent-team-0.5.1.tgz","-C","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1"]
+started_at   : 2026-11-20T08:01:29.348Z
+ended_at     : 2026-11-20T08:01:29.467Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 0
+stderr_bytes : 0
+--- stdout (verbatim) ---
+
+--- stderr (verbatim) ---
+
+--- end UNPACK to isolated dir (tar -xzf -C) — retry after creating the target dir (exit=0) ---
+
+==============================================================================
+## STEP SMOKE TEST on unpacked copy (node --check all src/*.js + adapter makePrompt/canonical + explicit-only + python trio)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.json"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.json"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.json"]
+started_at   : 2026-11-20T08:02:09.991Z
+ended_at     : 2026-11-20T08:02:13.313Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 3070
+stderr_bytes : 0
+--- stdout (verbatim) ---
+PASS node --check src/attention.js
+PASS node --check src/client.js
+PASS node --check src/core.js
+PASS node --check src/index.js
+PASS node --check src/management.js
+PASS node --check src/manager-store.js
+PASS node --check src/model-dispatch-adapter.js
+PASS node --check src/model-dispatch-api.js
+PASS node --check src/model-dispatch-store.js
+PASS node --check src/observe.js
+PASS node --check src/overview.js
+PASS node --check src/p0-adapter.js
+PASS node --check src/p0-api.js
+PASS node --check src/p0-contract.js
+PASS node --check src/p0-store.js
+PASS import src/model-dispatch-adapter.js from unpacked copy
+PASS import src/p0-contract.js from unpacked copy
+PASS adapter re-exports canonical === p0-contract.canonicalize
+PASS PROMPT_TEMPLATE has exactly five non-empty segments :: segments=5
+PASS independent canonical(payload) === packaged canonical(payload)
+PASS makePrompt promptText is byte-exact vs independently rebuilt template+canonical
+PASS promptHash === sha256(promptText) recomputed independently :: sha256:60ca89049262bc768c847d55b84df0ce44e82fc8f8a7a20a724675d7f96b2407
+PASS taskVersionToken === sha256(canonical(snapshot)) recomputed independently :: sha256:263ab07a81c2272c338f677b5fb3c66384486f1f6da7da2fcaad8029db0b2f44
+PASS templateHash === sha256(TEMPLATE_VERSION+template+PROMPT_PAYLOAD_RULE) recomputed independently :: sha256:b14e36113dc78cc7785a7e8320c7d38c5afd05a8a894172d0cbeb1a1f5bd52a8 vs sha256:b14e36113dc78cc7785a7e8320c7d38c5afd05a8a894172d0cbeb1a1f5bd52a8
+PASS templateVersion is cli-worker-v1 :: cli-worker-v1
+PASS PROMPT_PAYLOAD_RULE names canonical({...}) with taskRef/rootSessionId/workspacePath/project/task/goalText :: canonical({taskRef,rootSessionId,workspacePath:authorizedWorkspace.canonicalRoot,project:snapshot.project,task:snapshot.tasks.tasks.find(t=>t.id===taskRef.taskId),goalText:snapshot.goalText})
+PASS prompt body carries the canonical payload, not the raw {{taskSource}} marker
+PASS prompt body does not leak any credential-looking key
+PASS validateChoice rejects mode=inherit (explicit-only) :: code=CHOICE_REQUIRED status=400
+PASS validateChoice rejects an empty choice (no implicit fallback) :: code=CHOICE_REQUIRED status=400
+PASS validateChoice rejects an unknown key :: code=CHOICE_REQUIRED status=400
+PASS validateChoice rejects a missing model :: code=CHOICE_REQUIRED status=400
+PASS validateChoice accepts mode=explicit with provider+model
+PASS adapter with enabled=false reports catalog status=unavailable reason=DISABLED :: {"status":"unavailable","groups":[],"failures":[],"reason":"DISABLED"}
+PASS packaged src/bridge.py exists in the unpacked copy
+PASS packaged src/p0-read.py exists in the unpacked copy
+PASS packaged src/p0-store.py exists in the unpacked copy
+PASS src/p0-store.py loads its sibling p0-read.py via Path(__file__).with_name(...) => same directory required
+PASS unpacked src/ contains NO __pycache__ directory
+PASS unpacked src/ contains NO *.pyc files
+WROTE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\integration-smoke-unpacked.json
+SUMMARY total=40 pass=40 fail=0
+
+--- stderr (verbatim) ---
+
+--- end SMOKE TEST on unpacked copy (node --check all src/*.js + adapter makePrompt/canonical + explicit-only + python trio) (exit=0) ---
+
+==============================================================================
+## STEP PYTHON IN-MEMORY COMPILE (no .pyc written) :: bridge.py
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe -X utf8 -c import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src)) D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\bridge.py"
+argv         : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\bridge.py"]
+spawned_via  : direct spawn
+spawn_argv   : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\bridge.py"]
+started_at   : 2026-11-20T08:02:21.703Z
+ended_at     : 2026-11-20T08:02:21.820Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 115
+stderr_bytes : 0
+--- stdout (verbatim) ---
+OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\unpacked-0.5.1\package\src\bridge.py 8937
+
+--- stderr (verbatim) ---
+
+--- end PYTHON IN-MEMORY COMPILE (no .pyc written) :: bridge.py (exit=0) ---
+
+==============================================================================
+## STEP PYTHON IN-MEMORY COMPILE (no .pyc written) :: p0-read.py
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe -X utf8 -c import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src)) D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\p0-read.py"
+argv         : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\p0-read.py"]
+spawned_via  : direct spawn
+spawn_argv   : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\p0-read.py"]
+started_at   : 2026-11-20T08:02:22.167Z
+ended_at     : 2026-11-20T08:02:22.275Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 116
+stderr_bytes : 0
+--- stdout (verbatim) ---
+OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\unpacked-0.5.1\package\src\p0-read.py 7911
+
+--- stderr (verbatim) ---
+
+--- end PYTHON IN-MEMORY COMPILE (no .pyc written) :: p0-read.py (exit=0) ---
+
+==============================================================================
+## STEP PYTHON IN-MEMORY COMPILE (no .pyc written) :: p0-store.py
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe -X utf8 -c import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src)) D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\p0-store.py"
+argv         : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\p0-store.py"]
+spawned_via  : direct spawn
+spawn_argv   : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,len(src))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package\\src\\p0-store.py"]
+started_at   : 2026-11-20T08:02:22.621Z
+ended_at     : 2026-11-20T08:02:22.745Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 118
+stderr_bytes : 0
+--- stdout (verbatim) ---
+OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\unpacked-0.5.1\package\src\p0-store.py 47905
+
+--- stderr (verbatim) ---
+
+--- end PYTHON IN-MEMORY COMPILE (no .pyc written) :: p0-store.py (exit=0) ---
+
+==============================================================================
+## STEP PYC / __pycache__ SCAN (unpacked copy must be clean; workspace src/__pycache__ must be UNCHANGED pre-existing)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node -e const{readdirSync,statSync,existsSync}=require('fs');const{join,relative}=require('path');function walk(d,o=[]){for(const e of readdirSync(d,{withFileTypes:true})){const p=join(d,e.name);if(e.isDirectory())walk(p,o);else if(e.isFile())o.push(p)}return o}const roots={'unpacked':'D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/unpacked-0.5.1','plugin_src':'D:/技术研发部/agent-team/plugin/dsh-agent-team/src','release_dir':'D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release'};for(const[k,r]of Object.entries(roots)){const all=walk(r);const pyc=all.filter(p=>p.endsWith('.pyc'));const pc=all.filter(p=>p.includes('__pycache__'));console.log('['+k+'] root='+r);console.log('  total_files='+all.length);console.log('  pyc_count='+pyc.length);pyc.forEach(p=>{const s=statSync(p);console.log('    PYC '+relative(r,p)+' '+s.size+'B mtime='+s.mtime.toISOString())});console.log('  pycache_file_count='+pc.length)}"
+argv         : ["node","-e","const{readdirSync,statSync,existsSync}=require('fs');const{join,relative}=require('path');function walk(d,o=[]){for(const e of readdirSync(d,{withFileTypes:true})){const p=join(d,e.name);if(e.isDirectory())walk(p,o);else if(e.isFile())o.push(p)}return o}const roots={'unpacked':'D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/unpacked-0.5.1','plugin_src':'D:/技术研发部/agent-team/plugin/dsh-agent-team/src','release_dir':'D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release'};for(const[k,r]of Object.entries(roots)){const all=walk(r);const pyc=all.filter(p=>p.endsWith('.pyc'));const pc=all.filter(p=>p.includes('__pycache__'));console.log('['+k+'] root='+r);console.log('  total_files='+all.length);console.log('  pyc_count='+pyc.length);pyc.forEach(p=>{const s=statSync(p);console.log('    PYC '+relative(r,p)+' '+s.size+'B mtime='+s.mtime.toISOString())});console.log('  pycache_file_count='+pc.length)}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readdirSync,statSync,existsSync}=require('fs');const{join,relative}=require('path');function walk(d,o=[]){for(const e of readdirSync(d,{withFileTypes:true})){const p=join(d,e.name);if(e.isDirectory())walk(p,o);else if(e.isFile())o.push(p)}return o}const roots={'unpacked':'D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/unpacked-0.5.1','plugin_src':'D:/技术研发部/agent-team/plugin/dsh-agent-team/src','release_dir':'D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release'};for(const[k,r]of Object.entries(roots)){const all=walk(r);const pyc=all.filter(p=>p.endsWith('.pyc'));const pc=all.filter(p=>p.includes('__pycache__'));console.log('['+k+'] root='+r);console.log('  total_files='+all.length);console.log('  pyc_count='+pyc.length);pyc.forEach(p=>{const s=statSync(p);console.log('    PYC '+relative(r,p)+' '+s.size+'B mtime='+s.mtime.toISOString())});console.log('  pycache_file_count='+pc.length)}"]
+started_at   : 2026-11-20T08:02:29.441Z
+ended_at     : 2026-11-20T08:02:29.667Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 590
+stderr_bytes : 0
+--- stdout (verbatim) ---
+[unpacked] root=D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/unpacked-0.5.1
+  total_files=23
+  pyc_count=0
+  pycache_file_count=0
+[plugin_src] root=D:/技术研发部/agent-team/plugin/dsh-agent-team/src
+  total_files=20
+  pyc_count=2
+    PYC __pycache__\bridge.cpython-312.pyc 13993B mtime=2026-11-19T07:12:27.050Z
+    PYC __pycache__\p0-store.cpython-312.pyc 78215B mtime=2026-11-20T04:06:30.166Z
+  pycache_file_count=2
+[release_dir] root=D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release
+  total_files=24
+  pyc_count=0
+  pycache_file_count=0
+
+--- stderr (verbatim) ---
+
+--- end PYC / __pycache__ SCAN (unpacked copy must be clean; workspace src/__pycache__ must be UNCHANGED pre-existing) (exit=0) ---
+
+==============================================================================
+
+==============================================================================
+## STEP BUNDLE IN-MEMORY RECOMPUTE (lib == wrapper(src); build NOT executed)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-bundle-recompute.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-bundle-recompute.json"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-bundle-recompute.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-bundle-recompute.json"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-bundle-recompute.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-bundle-recompute.json"]
+started_at   : 2026-11-20T08:02:53.736Z
+ended_at     : 2026-11-20T08:02:53.955Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 2028
+stderr_bytes : 0
+--- stdout (verbatim) ---
+{
+  "generated_at": "2026-11-20T08:02:53.938Z",
+  "task": "INTEGRATE-001",
+  "method": "in-memory recomputation of the scripts/build.mjs wrapper transform; build NOT executed",
+  "transform_source": "scripts/build.mjs (read-only reference)",
+  "targets": {
+    "plugin_working_tree": {
+      "base": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+      "src_client_js_bytes": 166571,
+      "src_client_js_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib_client_js_bytes": 182440,
+      "lib_client_js_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "recomputed_bytes": 182440,
+      "recomputed_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "byte_identical_to_packaged_lib": true,
+      "factory_occurrences_in_packaged_lib": 1,
+      "factory_occurrences_expected": 1,
+      "export_function_buildClient_removed_in_recompute": true
+    },
+    "unpacked_release_copy": {
+      "base": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package",
+      "src_client_js_bytes": 166571,
+      "src_client_js_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib_client_js_bytes": 182440,
+      "lib_client_js_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "recomputed_bytes": 182440,
+      "recomputed_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "byte_identical_to_packaged_lib": true,
+      "factory_occurrences_in_packaged_lib": 1,
+      "factory_occurrences_expected": 1,
+      "export_function_buildClient_removed_in_recompute": true
+    }
+  },
+  "verdict": "PASS: lib/client.js is byte-identical to the in-memory recomputation of wrapper(src/client.js) in BOTH the working tree and the packaged copy",
+  "cross_check": {
+    "plugin_lib_equals_unpacked_lib": true,
+    "sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B"
+  }
+}
+
+--- stderr (verbatim) ---
+
+--- end BUNDLE IN-MEMORY RECOMPUTE (lib == wrapper(src); build NOT executed) (exit=0) ---
+
+==============================================================================
+## STEP README CHANGED AFTER FIRST PACK -> a SECOND independent release subdirectory is required (no overwrite of the existing same-named tarball)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node -e const{readdirSync,mkdirSync,statSync}=require('fs');const r='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';console.log('release_root='+r);for(const n of readdirSync(r).sort())console.log('  existing: '+n+(statSync(r+'/'+n).isDirectory()?'/':''));const sub=r+'/r2-readme-repack';mkdirSync(sub,{recursive:true});console.log('new_abs_dest='+sub);console.log('new_dest_entries='+readdirSync(sub).length);"
+argv         : ["node","-e","const{readdirSync,mkdirSync,statSync}=require('fs');const r='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';console.log('release_root='+r);for(const n of readdirSync(r).sort())console.log('  existing: '+n+(statSync(r+'/'+n).isDirectory()?'/':''));const sub=r+'/r2-readme-repack';mkdirSync(sub,{recursive:true});console.log('new_abs_dest='+sub);console.log('new_dest_entries='+readdirSync(sub).length);"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readdirSync,mkdirSync,statSync}=require('fs');const r='D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release';console.log('release_root='+r);for(const n of readdirSync(r).sort())console.log('  existing: '+n+(statSync(r+'/'+n).isDirectory()?'/':''));const sub=r+'/r2-readme-repack';mkdirSync(sub,{recursive:true});console.log('new_abs_dest='+sub);console.log('new_dest_entries='+readdirSync(sub).length);"]
+started_at   : 2026-11-20T08:03:27.209Z
+ended_at     : 2026-11-20T08:03:27.429Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 267
+stderr_bytes : 0
+--- stdout (verbatim) ---
+release_root=D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release
+  existing: dsh-agent-team-0.5.1.tgz
+  existing: unpacked-0.5.1/
+new_abs_dest=D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/r2-readme-repack
+new_dest_entries=0
+
+--- stderr (verbatim) ---
+
+--- end README CHANGED AFTER FIRST PACK -> a SECOND independent release subdirectory is required (no overwrite of the existing same-named tarball) (exit=0) ---
+
+==============================================================================
+## STEP PACK DRY-RUN #2 (npm.cmd pack --dry-run --json --ignore-scripts) — after README release-notes update
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "C:\\nvm4w\\nodejs\\npm.cmd pack --dry-run --json --ignore-scripts"
+argv         : ["C:\\nvm4w\\nodejs\\npm.cmd","pack","--dry-run","--json","--ignore-scripts"]
+spawned_via  : cmd.exe /d /s /c (shim: C:\nvm4w\nodejs\npm.cmd)
+spawn_argv   : ["C:\\Windows\\system32\\cmd.exe","/d","/c","C:\\nvm4w\\nodejs\\npm.cmd pack --dry-run --json --ignore-scripts"]
+started_at   : 2026-11-20T08:03:32.861Z
+ended_at     : 2026-11-20T08:03:34.040Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 2612
+stderr_bytes : 107
+--- stdout (verbatim) ---
+[
+  {
+    "id": "dsh-agent-team@0.5.1",
+    "name": "dsh-agent-team",
+    "version": "0.5.1",
+    "size": 150043,
+    "unpackedSize": 532102,
+    "shasum": "f89c166601aa193c6abc6f93eafbc46e7f4c25ad",
+    "integrity": "sha512-prQ6lwD2Y1IdGOuql8AzykZiuh0Bd7ChEaIsN7pxTXKe6YcEMaeFj/Knemg86FoPg3VtigD6dpKbgl55ipPn5A==",
+    "filename": "dsh-agent-team-0.5.1.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1062,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 9657,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 279,
+        "mode": 420
+      },
+      {
+        "path": "lib/client.js",
+        "size": 182440,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 957,
+        "mode": 420
+      },
+      {
+        "path": "src/attention.js",
+        "size": 2187,
+        "mode": 420
+      },
+      {
+        "path": "src/bridge.py",
+        "size": 8937,
+        "mode": 420
+      },
+      {
+        "path": "src/client.js",
+        "size": 182334,
+        "mode": 420
+      },
+      {
+        "path": "src/core.js",
+        "size": 4418,
+        "mode": 420
+      },
+      {
+        "path": "src/index.js",
+        "size": 15123,
+        "mode": 420
+      },
+      {
+        "path": "src/management.js",
+        "size": 3955,
+        "mode": 420
+      },
+      {
+        "path": "src/manager-store.js",
+        "size": 3272,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-adapter.js",
+        "size": 13724,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-api.js",
+        "size": 6033,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-store.js",
+        "size": 4799,
+        "mode": 420
+      },
+      {
+        "path": "src/observe.js",
+        "size": 5993,
+        "mode": 420
+      },
+      {
+        "path": "src/overview.js",
+        "size": 3604,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-adapter.js",
+        "size": 1437,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-api.js",
+        "size": 11199,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-contract.js",
+        "size": 11256,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-read.py",
+        "size": 8023,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.js",
+        "size": 2916,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.py",
+        "size": 48497,
+        "mode": 420
+      }
+    ],
+    "entryCount": 23,
+    "bundled": []
+  }
+]
+
+--- stderr (verbatim) ---
+npm warn Unknown env config "side-effects-cache". This will stop working in the next major version of npm.
+
+--- end PACK DRY-RUN #2 (npm.cmd pack --dry-run --json --ignore-scripts) — after README release-notes update (exit=0) ---
+
+==============================================================================
+## STEP REAL PACK #2 (npm.cmd pack --ignore-scripts --pack-destination <ABSOLUTE new subdirectory>)
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "C:\\nvm4w\\nodejs\\npm.cmd pack --ignore-scripts --pack-destination D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack"
+argv         : ["C:\\nvm4w\\nodejs\\npm.cmd","pack","--ignore-scripts","--pack-destination","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack"]
+spawned_via  : cmd.exe /d /s /c (shim: C:\nvm4w\nodejs\npm.cmd)
+spawn_argv   : ["C:\\Windows\\system32\\cmd.exe","/d","/c","C:\\nvm4w\\nodejs\\npm.cmd pack --ignore-scripts --pack-destination D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack"]
+started_at   : 2026-11-20T08:03:41.266Z
+ended_at     : 2026-11-20T08:03:45.166Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 25
+stderr_bytes : 1330
+--- stdout (verbatim) ---
+dsh-agent-team-0.5.1.tgz
+
+--- stderr (verbatim) ---
+npm warn Unknown env config "side-effects-cache". This will stop working in the next major version of npm.
+npm notice
+npm notice package: dsh-agent-team@0.5.1
+npm notice Tarball Contents
+npm notice 1.1kB LICENSE
+npm notice 9.7kB README.md
+npm notice 279B cordis.patch.yml
+npm notice 182.4kB lib/client.js
+npm notice 957B package.json
+npm notice 2.2kB src/attention.js
+npm notice 8.9kB src/bridge.py
+npm notice 182.3kB src/client.js
+npm notice 4.4kB src/core.js
+npm notice 15.1kB src/index.js
+npm notice 4.0kB src/management.js
+npm notice 3.3kB src/manager-store.js
+npm notice 13.7kB src/model-dispatch-adapter.js
+npm notice 6.0kB src/model-dispatch-api.js
+npm notice 4.8kB src/model-dispatch-store.js
+npm notice 6.0kB src/observe.js
+npm notice 3.6kB src/overview.js
+npm notice 1.4kB src/p0-adapter.js
+npm notice 11.2kB src/p0-api.js
+npm notice 11.3kB src/p0-contract.js
+npm notice 8.0kB src/p0-read.py
+npm notice 2.9kB src/p0-store.js
+npm notice 48.5kB src/p0-store.py
+npm notice Tarball Details
+npm notice name: dsh-agent-team
+npm notice version: 0.5.1
+npm notice filename: dsh-agent-team-0.5.1.tgz
+npm notice package size: 150.0 kB
+npm notice unpacked size: 532.1 kB
+npm notice shasum: f89c166601aa193c6abc6f93eafbc46e7f4c25ad
+npm notice integrity: sha512-prQ6lwD2Y1IdG[...]pKbgl55ipPn5A==
+npm notice total files: 23
+npm notice
+
+--- end REAL PACK #2 (npm.cmd pack --ignore-scripts --pack-destination <ABSOLUTE new subdirectory>) (exit=0) ---
+
+==============================================================================
+## STEP POST-PACK #2 HASH CHECK (src/client.js, lib/client.js unchanged => prepack did NOT run)
+==============================================================================
+cwd          : D:\技术研发部\agent-team\plugin\dsh-agent-team
+command      : "node -e const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js','src/p0-read.py','src/p0-store.py','src/bridge.py']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"
+argv         : ["node","-e","const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js','src/p0-read.py','src/p0-store.py','src/bridge.py']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readFileSync}=require('fs');const{createHash}=require('crypto');for(const p of ['src/client.js','lib/client.js','src/p0-read.py','src/p0-store.py','src/bridge.py']){const b=readFileSync(p);console.log(p,b.length,createHash('sha256').update(b).digest('hex').toUpperCase())}"]
+started_at   : 2026-11-20T08:03:56.529Z
+ended_at     : 2026-11-20T08:03:57.327Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 428
+stderr_bytes : 0
+--- stdout (verbatim) ---
+src/client.js 182334 4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF
+lib/client.js 182440 B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B
+src/p0-read.py 8023 46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942
+src/p0-store.py 48497 0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C
+src/bridge.py 8937 D73800FB3FBA93375BA9B08229DD379157E8C2AA95DEA466A943649AA32E301F
+
+--- stderr (verbatim) ---
+
+--- end POST-PACK #2 HASH CHECK (src/client.js, lib/client.js unchanged => prepack did NOT run) (exit=0) ---
+
+==============================================================================
+## STEP POST-PACK #2 LISTING: both release dirs (tarball locations, absolute paths, sha256)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node -e const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const fs=require('fs');for(const r of ['D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release','D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/r2-readme-repack']){console.log('['+r+']');for(const n of readdirSync(r).sort()){const f=r+'/'+n,s=statSync(f);if(s.isDirectory()){console.log('  DIR  '+f);continue}console.log('  FILE '+f);console.log('    size='+s.size+' mtime='+s.mtime.toISOString());console.log('    sha256='+createHash('sha256').update(fs.readFileSync(f)).digest('hex').toUpperCase())}}"
+argv         : ["node","-e","const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const fs=require('fs');for(const r of ['D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release','D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/r2-readme-repack']){console.log('['+r+']');for(const n of readdirSync(r).sort()){const f=r+'/'+n,s=statSync(f);if(s.isDirectory()){console.log('  DIR  '+f);continue}console.log('  FILE '+f);console.log('    size='+s.size+' mtime='+s.mtime.toISOString());console.log('    sha256='+createHash('sha256').update(fs.readFileSync(f)).digest('hex').toUpperCase())}}"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","-e","const{readdirSync,statSync}=require('fs');const{createHash}=require('crypto');const fs=require('fs');for(const r of ['D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release','D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/r2-readme-repack']){console.log('['+r+']');for(const n of readdirSync(r).sort()){const f=r+'/'+n,s=statSync(f);if(s.isDirectory()){console.log('  DIR  '+f);continue}console.log('  FILE '+f);console.log('    size='+s.size+' mtime='+s.mtime.toISOString());console.log('    sha256='+createHash('sha256').update(fs.readFileSync(f)).digest('hex').toUpperCase())}}"]
+started_at   : 2026-11-20T08:03:59.163Z
+ended_at     : 2026-11-20T08:03:59.508Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 814
+stderr_bytes : 0
+--- stdout (verbatim) ---
+[D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release]
+  FILE D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/dsh-agent-team-0.5.1.tgz
+    size=146792 mtime=2026-11-20T08:00:58.698Z
+    sha256=F04EA69778841C71B8BDB6312DAA08848E293AE194DF20535424A859814CE683
+  DIR  D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/r2-readme-repack
+  DIR  D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/unpacked-0.5.1
+[D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/r2-readme-repack]
+  FILE D:/技术研发部/agent-team/projects/workbench-p0/artifacts/release/r2-readme-repack/dsh-agent-team-0.5.1.tgz
+    size=150043 mtime=2026-11-20T08:03:45.113Z
+    sha256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4
+
+--- stderr (verbatim) ---
+
+--- end POST-PACK #2 LISTING: both release dirs (tarball locations, absolute paths, sha256) (exit=0) ---
+
+==============================================================================
+## STEP TARBALL LISTING #2 (tar -tzf) — final candidate archive members
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "tar.exe -tzf D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz"
+argv         : ["tar.exe","-tzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz"]
+spawned_via  : direct spawn
+spawn_argv   : ["tar.exe","-tzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz"]
+started_at   : 2026-11-20T08:04:06.539Z
+ended_at     : 2026-11-20T08:04:06.712Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 568
+stderr_bytes : 0
+--- stdout (verbatim) ---
+package/LICENSE
+package/src/attention.js
+package/lib/client.js
+package/src/client.js
+package/src/core.js
+package/src/index.js
+package/src/management.js
+package/src/manager-store.js
+package/src/model-dispatch-adapter.js
+package/src/model-dispatch-api.js
+package/src/model-dispatch-store.js
+package/src/observe.js
+package/src/overview.js
+package/src/p0-adapter.js
+package/src/p0-api.js
+package/src/p0-contract.js
+package/src/p0-store.js
+package/package.json
+package/README.md
+package/src/bridge.py
+package/src/p0-read.py
+package/src/p0-store.py
+package/cordis.patch.yml
+
+--- stderr (verbatim) ---
+
+--- end TARBALL LISTING #2 (tar -tzf) — final candidate archive members (exit=0) ---
+
+==============================================================================
+## STEP UNPACK #2 to isolated dir (tar -xzf -C)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "tar.exe -xzf D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz -C D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1"
+argv         : ["tar.exe","-xzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz","-C","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1"]
+spawned_via  : direct spawn
+spawn_argv   : ["tar.exe","-xzf","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz","-C","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1"]
+started_at   : 2026-11-20T08:04:07.123Z
+ended_at     : 2026-11-20T08:04:07.281Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 0
+stderr_bytes : 0
+--- stdout (verbatim) ---
+
+--- stderr (verbatim) ---
+
+--- end UNPACK #2 to isolated dir (tar -xzf -C) (exit=0) ---
+
+==============================================================================
+## STEP COMPARE #2 (final tarball unpacked vs plugin source, per-file sha256/bytes + exclusion scan)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-compare-unpacked.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-unpacked-compare-final.json D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-compare-unpacked.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-unpacked-compare-final.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-compare-unpacked.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-unpacked-compare-final.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"]
+started_at   : 2026-11-20T08:04:20.455Z
+ended_at     : 2026-11-20T08:04:21.017Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 1146
+stderr_bytes : 0
+--- stdout (verbatim) ---
+verdict=PASS: every unpacked file is byte-identical to the plugin source and no excluded path is present
+unpacked_files=23
+all_identical=true all_source_present=true
+violations=[]
+  OK  LICENSE 1062B D96A09008653
+  OK  README.md 9657B 81EE111FC477
+  OK  cordis.patch.yml 279B 4935A63F27D9
+  OK  lib/client.js 182440B B3651A081199
+  OK  package.json 957B 34F9786EAE18
+  OK  src/attention.js 2187B 004162E23A77
+  OK  src/bridge.py 8937B D73800FB3FBA
+  OK  src/client.js 182334B 4903FB251C33
+  OK  src/core.js 4418B 62E5E3EB45BD
+  OK  src/index.js 15123B 5970ED5085D0
+  OK  src/management.js 3955B 625DB4F720C2
+  OK  src/manager-store.js 3272B 0A4004664385
+  OK  src/model-dispatch-adapter.js 13724B DAE7AF23F84D
+  OK  src/model-dispatch-api.js 6033B 097D3A248D9E
+  OK  src/model-dispatch-store.js 4799B E6B53D160A92
+  OK  src/observe.js 5993B C7E9466FF30B
+  OK  src/overview.js 3604B D5E2D3FBB1FE
+  OK  src/p0-adapter.js 1437B 50365EF930D0
+  OK  src/p0-api.js 11199B 467D94E1F7D5
+  OK  src/p0-contract.js 11256B 5F69652D6FD5
+  OK  src/p0-read.py 8023B 46B6D75030E4
+  OK  src/p0-store.js 2916B 15C9281BB83E
+  OK  src/p0-store.py 48497B 0B9C45E1E98C
+
+--- stderr (verbatim) ---
+
+--- end COMPARE #2 (final tarball unpacked vs plugin source, per-file sha256/bytes + exclusion scan) (exit=0) ---
+
+==============================================================================
+## STEP SMOKE TEST #2 on final unpacked copy
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-smoke-unpacked-final.json D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-smoke-unpacked-final.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-smoke-unpacked.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-smoke-unpacked-final.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"]
+started_at   : 2026-11-20T08:04:26.139Z
+ended_at     : 2026-11-20T08:04:29.662Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 3076
+stderr_bytes : 0
+--- stdout (verbatim) ---
+PASS node --check src/attention.js
+PASS node --check src/client.js
+PASS node --check src/core.js
+PASS node --check src/index.js
+PASS node --check src/management.js
+PASS node --check src/manager-store.js
+PASS node --check src/model-dispatch-adapter.js
+PASS node --check src/model-dispatch-api.js
+PASS node --check src/model-dispatch-store.js
+PASS node --check src/observe.js
+PASS node --check src/overview.js
+PASS node --check src/p0-adapter.js
+PASS node --check src/p0-api.js
+PASS node --check src/p0-contract.js
+PASS node --check src/p0-store.js
+PASS import src/model-dispatch-adapter.js from unpacked copy
+PASS import src/p0-contract.js from unpacked copy
+PASS adapter re-exports canonical === p0-contract.canonicalize
+PASS PROMPT_TEMPLATE has exactly five non-empty segments :: segments=5
+PASS independent canonical(payload) === packaged canonical(payload)
+PASS makePrompt promptText is byte-exact vs independently rebuilt template+canonical
+PASS promptHash === sha256(promptText) recomputed independently :: sha256:60ca89049262bc768c847d55b84df0ce44e82fc8f8a7a20a724675d7f96b2407
+PASS taskVersionToken === sha256(canonical(snapshot)) recomputed independently :: sha256:263ab07a81c2272c338f677b5fb3c66384486f1f6da7da2fcaad8029db0b2f44
+PASS templateHash === sha256(TEMPLATE_VERSION+template+PROMPT_PAYLOAD_RULE) recomputed independently :: sha256:b14e36113dc78cc7785a7e8320c7d38c5afd05a8a894172d0cbeb1a1f5bd52a8 vs sha256:b14e36113dc78cc7785a7e8320c7d38c5afd05a8a894172d0cbeb1a1f5bd52a8
+PASS templateVersion is cli-worker-v1 :: cli-worker-v1
+PASS PROMPT_PAYLOAD_RULE names canonical({...}) with taskRef/rootSessionId/workspacePath/project/task/goalText :: canonical({taskRef,rootSessionId,workspacePath:authorizedWorkspace.canonicalRoot,project:snapshot.project,task:snapshot.tasks.tasks.find(t=>t.id===taskRef.taskId),goalText:snapshot.goalText})
+PASS prompt body carries the canonical payload, not the raw {{taskSource}} marker
+PASS prompt body does not leak any credential-looking key
+PASS validateChoice rejects mode=inherit (explicit-only) :: code=CHOICE_REQUIRED status=400
+PASS validateChoice rejects an empty choice (no implicit fallback) :: code=CHOICE_REQUIRED status=400
+PASS validateChoice rejects an unknown key :: code=CHOICE_REQUIRED status=400
+PASS validateChoice rejects a missing model :: code=CHOICE_REQUIRED status=400
+PASS validateChoice accepts mode=explicit with provider+model
+PASS adapter with enabled=false reports catalog status=unavailable reason=DISABLED :: {"status":"unavailable","groups":[],"failures":[],"reason":"DISABLED"}
+PASS packaged src/bridge.py exists in the unpacked copy
+PASS packaged src/p0-read.py exists in the unpacked copy
+PASS packaged src/p0-store.py exists in the unpacked copy
+PASS src/p0-store.py loads its sibling p0-read.py via Path(__file__).with_name(...) => same directory required
+PASS unpacked src/ contains NO __pycache__ directory
+PASS unpacked src/ contains NO *.pyc files
+WROTE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\integration-smoke-unpacked-final.json
+SUMMARY total=40 pass=40 fail=0
+
+--- stderr (verbatim) ---
+
+--- end SMOKE TEST #2 on final unpacked copy (exit=0) ---
+
+==============================================================================
+## STEP BUNDLE IN-MEMORY RECOMPUTE #2 (final copy; build NOT executed)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-bundle-recompute.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-bundle-recompute-final.json D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-bundle-recompute.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-bundle-recompute-final.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-bundle-recompute.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-bundle-recompute-final.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package"]
+started_at   : 2026-11-20T08:04:35.341Z
+ended_at     : 2026-11-20T08:04:35.659Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 2046
+stderr_bytes : 0
+--- stdout (verbatim) ---
+{
+  "generated_at": "2026-11-20T08:04:35.638Z",
+  "task": "INTEGRATE-001",
+  "method": "in-memory recomputation of the scripts/build.mjs wrapper transform; build NOT executed",
+  "transform_source": "scripts/build.mjs (read-only reference)",
+  "targets": {
+    "plugin_working_tree": {
+      "base": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+      "src_client_js_bytes": 166571,
+      "src_client_js_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib_client_js_bytes": 182440,
+      "lib_client_js_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "recomputed_bytes": 182440,
+      "recomputed_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "byte_identical_to_packaged_lib": true,
+      "factory_occurrences_in_packaged_lib": 1,
+      "factory_occurrences_expected": 1,
+      "export_function_buildClient_removed_in_recompute": true
+    },
+    "unpacked_release_copy": {
+      "base": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package",
+      "src_client_js_bytes": 166571,
+      "src_client_js_sha256": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+      "lib_client_js_bytes": 182440,
+      "lib_client_js_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "recomputed_bytes": 182440,
+      "recomputed_sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+      "byte_identical_to_packaged_lib": true,
+      "factory_occurrences_in_packaged_lib": 1,
+      "factory_occurrences_expected": 1,
+      "export_function_buildClient_removed_in_recompute": true
+    }
+  },
+  "verdict": "PASS: lib/client.js is byte-identical to the in-memory recomputation of wrapper(src/client.js) in BOTH the working tree and the packaged copy",
+  "cross_check": {
+    "plugin_lib_equals_unpacked_lib": true,
+    "sha256": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B"
+  }
+}
+
+--- stderr (verbatim) ---
+
+--- end BUNDLE IN-MEMORY RECOMPUTE #2 (final copy; build NOT executed) (exit=0) ---
+
+==============================================================================
+## STEP PYTHON IN-MEMORY COMPILE (final copy, no .pyc) :: bridge.py
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe -X utf8 -c import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src))) D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\bridge.py"
+argv         : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src)))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\bridge.py"]
+spawned_via  : direct spawn
+spawn_argv   : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src)))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\bridge.py"]
+started_at   : 2026-11-20T08:04:41.377Z
+ended_at     : 2026-11-20T08:04:41.568Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 138
+stderr_bytes : 0
+--- stdout (verbatim) ---
+OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\unpacked-0.5.1\package\src\bridge.py chars=8937
+
+--- stderr (verbatim) ---
+
+--- end PYTHON IN-MEMORY COMPILE (final copy, no .pyc) :: bridge.py (exit=0) ---
+
+==============================================================================
+## STEP PYTHON IN-MEMORY COMPILE (final copy, no .pyc) :: p0-read.py
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe -X utf8 -c import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src))) D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\p0-read.py"
+argv         : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src)))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\p0-read.py"]
+spawned_via  : direct spawn
+spawn_argv   : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src)))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\p0-read.py"]
+started_at   : 2026-11-20T08:04:41.934Z
+ended_at     : 2026-11-20T08:04:42.052Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 139
+stderr_bytes : 0
+--- stdout (verbatim) ---
+OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\unpacked-0.5.1\package\src\p0-read.py chars=7911
+
+--- stderr (verbatim) ---
+
+--- end PYTHON IN-MEMORY COMPILE (final copy, no .pyc) :: p0-read.py (exit=0) ---
+
+==============================================================================
+## STEP PYTHON IN-MEMORY COMPILE (final copy, no .pyc) :: p0-store.py
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe -X utf8 -c import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src))) D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\p0-store.py"
+argv         : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src)))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\p0-store.py"]
+spawned_via  : direct spawn
+spawn_argv   : ["C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe","-X","utf8","-c","import sys;p=sys.argv[1];src=open(p,encoding='utf-8').read();compile(src,p,'exec');print('OK',p,'chars='+str(len(src)))","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\unpacked-0.5.1\\package\\src\\p0-store.py"]
+started_at   : 2026-11-20T08:04:42.407Z
+ended_at     : 2026-11-20T08:04:42.533Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 141
+stderr_bytes : 0
+--- stdout (verbatim) ---
+OK D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\unpacked-0.5.1\package\src\p0-store.py chars=47905
+
+--- stderr (verbatim) ---
+
+--- end PYTHON IN-MEMORY COMPILE (final copy, no .pyc) :: p0-store.py (exit=0) ---
+
+==============================================================================
+
+==============================================================================
+## STEP PROTECTION DIFF (before vs after pack: only package.json + README.md may differ)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-protection-diff.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-before.json D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-after.json D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-diff.json"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-protection-diff.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-before.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-after.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-diff.json"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-protection-diff.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-before.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-after.json","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-diff.json"]
+started_at   : 2026-11-20T08:05:12.638Z
+ended_at     : 2026-11-20T08:05:12.965Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 175
+stderr_bytes : 0
+--- stdout (verbatim) ---
+verdict=PASS: no protected path changed; only the two writable product paths changed
+changed=2 ["README.md","package.json"]
+unauthorized_changed=undefined
+added=[]
+removed=[]
+
+--- stderr (verbatim) ---
+
+--- end PROTECTION DIFF (before vs after pack: only package.json + README.md may differ) (exit=0) ---
+
+==============================================================================
+## STEP PRODUCT DIFF (package.json changed only in iles; README original content preserved as exact prefix)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-product-diff.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-product-diff.json"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-product-diff.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-product-diff.json"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-product-diff.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-product-diff.json"]
+started_at   : 2026-11-20T08:05:25.612Z
+ended_at     : 2026-11-20T08:05:25.844Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 1692
+stderr_bytes : 0
+--- stdout (verbatim) ---
+{
+  "generated_at": "2026-11-20T08:05:25.830Z",
+  "task": "INTEGRATE-001",
+  "package_json": {
+    "key_changes": [
+      {
+        "key": "files",
+        "before": [
+          "src/*.js",
+          "src/bridge.py",
+          "lib/client.js",
+          "cordis.patch.yml",
+          "README.md",
+          "LICENSE"
+        ],
+        "after": [
+          "src/*.js",
+          "src/*.py",
+          "lib/client.js",
+          "cordis.patch.yml",
+          "README.md",
+          "LICENSE"
+        ]
+      }
+    ],
+    "only_files_array_changed": true,
+    "version_before": "0.5.1",
+    "version_after": "0.5.1",
+    "version_unchanged": true,
+    "files_before": [
+      "src/*.js",
+      "src/bridge.py",
+      "lib/client.js",
+      "cordis.patch.yml",
+      "README.md",
+      "LICENSE"
+    ],
+    "files_after": [
+      "src/*.js",
+      "src/*.py",
+      "lib/client.js",
+      "cordis.patch.yml",
+      "README.md",
+      "LICENSE"
+    ],
+    "files_added": [
+      "src/*.py"
+    ],
+    "files_removed": [
+      "src/bridge.py"
+    ],
+    "rationale": "src/*.py covers all three packaged Python resources (src/bridge.py, src/p0-read.py, src/p0-store.py) in the same src/ directory, which is required because src/p0-store.py loads its sibling via Path(__file__).with_name(\"p0-read.py\")."
+  },
+  "readme": {
+    "original_content_is_exact_prefix": true,
+    "original_line_count": 17,
+    "new_line_count": 101,
+    "appended_line_count": 84,
+    "note": "The release-notes section is APPENDED; the pre-existing 17 lines were not rewritten."
+  },
+  "verdict": "PASS: package.json changed only in `files`; version still 0.5.1; README original content preserved as an exact prefix"
+}
+
+--- stderr (verbatim) ---
+
+--- end PRODUCT DIFF (package.json changed only in iles; README original content preserved as exact prefix) (exit=0) ---
+
+==============================================================================
+## STEP BUILD integration-manifest.json (path + bytes + sha256 per packaged file, plus explicit exclusion list)
+==============================================================================
+cwd          : D:\技术研发部\agent-team
+command      : "node projects\\workbench-p0\\artifacts\\integration-build-manifest.mjs D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-manifest.json"
+argv         : ["node","projects\\workbench-p0\\artifacts\\integration-build-manifest.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-manifest.json"]
+spawned_via  : direct spawn
+spawn_argv   : ["node","projects\\workbench-p0\\artifacts\\integration-build-manifest.mjs","D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-manifest.json"]
+started_at   : 2026-11-20T08:06:03.925Z
+ended_at     : 2026-11-20T08:06:04.242Z
+exit_code    : 0
+signal       : none
+error        : none
+stdout_bytes : 387
+stderr_bytes : 0
+--- stdout (verbatim) ---
+WROTE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\integration-manifest.json
+packaged_files=23
+version=0.5.1 matches_index=true
+tarball=D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\dsh-agent-team-0.5.1.tgz
+tarball_sha256=7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4
+exclusion_violations=0
+all_identical=true
+
+--- stderr (verbatim) ---
+
+--- end BUILD integration-manifest.json (path + bytes + sha256 per packaged file, plus explicit exclusion list) (exit=0) ---
+
+==============================================================================
+## STEP SUMMARY (INTEGRATE-001) — final state
+==============================================================================
+final_candidate_tarball_abs : D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\dsh-agent-team-0.5.1.tgz
+final_candidate_tarball_bytes : 150043
+final_candidate_tarball_sha256 : 7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4
+npm_shasum : f89c166601aa193c6abc6f93eafbc46e7f4c25ad
+npm_integrity : sha512-prQ6lwD2Y1IdGOuql8AzykZiuh0Bd7ChEaIsN7pxTXKe6YcEMaeFj/Knemg86FoPg3VtigD6dpKbgl55ipPn5A==
+unpacked_copy_abs : D:\技术研发部\agent-team\projects\workbench-p0\artifacts\release\r2-readme-repack\unpacked-0.5.1\package
+packaged_file_count : 23
+version : 0.5.1 (matches src/index.js)
+--- results ---
+r3_freeze_check : PASS (37/37 tracked files byte-identical; src/client.js 4903FB25..., lib/client.js B3651A08..., test/model-client.test.js 8AC41705...)
+pack_dry_run : exit 0
+real_pack : exit 0
+prepack_never_ran : PASS (src/lib sha256 identical before and after both packs)
+unpacked_vs_source : PASS (23/23 byte-identical)
+exclusion_violations : 0 (test/, node_modules/, projects/, reports/, artifacts/, probe *.mjs, __pycache__/, *.pyc, *.tgz, scripts/ all absent)
+node_check_src_js : 15/15 PASS
+smoke_test : 40/40 PASS
+python_in_memory_compile : 3/3 PASS (DSH bundled Python 3.12.14, zero .pyc written)
+bundle_in_memory_recompute : PASS (lib == wrapper(src) byte-identical in tree AND unpacked copy; factory_occurrences=1; build NOT executed)
+pyc_in_final_unpacked : 0
+pyc_in_release_dir : 0
+protection_diff : changed=2 (package.json, README.md only); unauthorized_changed=0; added=0; removed=0
+product_diff : PASS (package.json: only the `files` array; version still 0.5.1 | README: original 17 lines preserved as an exact prefix, 84 lines appended)
+--- status ---
+CANDIDATE — NOT installed, NOT deployed, NOT GUI-verified, NOT HTTP/Schema-verified, no real paid/business model probe.
+runtimeDispatchAccepted = unverified; hostRequestModel = null; verificationStatus = unavailable; supplierExecution = unknown.
+--- end SUMMARY (INTEGRATE-001) ---

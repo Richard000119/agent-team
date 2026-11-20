@@ -1,0 +1,134 @@
+﻿[
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\model-dispatch-adapter.js",
+        "Hash":  "34177CC6AF98BDE23901055E3522A93DE1177BB42627AB75B71ACED83B9B132E",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\model-dispatch-store.js",
+        "Hash":  "E6B53D160A920F2CFAF675D669488C88D516233227E4BB05505B32BF549028D3",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\model-dispatch-api.js",
+        "Hash":  "097D3A248D9EAEBE5D25FAA672EA4C9D938382C37DBA22DAD8023803668C1BA5",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\model-dispatch.test.js",
+        "Hash":  "589EDC9398581DD932E4ABACBCE50C6BFFA2B09A43D8018DCD44A9FE70C49686",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\model-dispatch-store.test.js",
+        "Hash":  "7A190348130ADC75EABE6768B55B9C43546461836EAFEB087C82BB9FD00DC092",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\model-dispatch-api.test.js",
+        "Hash":  "BF8C91F66FBEE9DDDDBFF366C7BF9096AA361F3453C73604CAC5200F280A82F2",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\index.js",
+        "Hash":  "5970ED5085D018A89EDBD795F1F8D21935CFFA5D1476BBC20017D8C4C9AA842A",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-api.js",
+        "Hash":  "467D94E1F7D5557C5E365B73A113291B08EC0F15729164C2F203B0C88C917E18",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-adapter.js",
+        "Hash":  "50365EF930D0263EBFB059848DD42E250E16B5ED3088F84E6A1C2A2E0F292F7E",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-store.js",
+        "Hash":  "15C9281BB83EE2157C426898206ECACF81AB0DAD8293F6AADEF720D31A64EBEA",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-store.py",
+        "Hash":  "0B9C45E1E98C03FFD9761CE2668F96B667D26D2E4ED605564B73050A2804A00C",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-read.py",
+        "Hash":  "46B6D75030E4967A75B561810EF90465CB842D02C54BC768736124DB5A337942",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-contract.js",
+        "Hash":  "5F69652D6FD54DD3B19EB1D0D0EDBCB25C70CFC18AA9F7EC64AB8F28EADB64F0",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\client.js",
+        "Hash":  "81D80858BFB345340DE523868301E194266B299161A2CF5CCFADC62DC7581362",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\lib\\client.js",
+        "Hash":  "57EAE57CA51F28DAF6E472EEAB8F28E6091ACD1EFD7DDDA4DBFEC180EAB81752",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\incomplete.json",
+        "Hash":  "0CDF7DE52A55231DB93FEBB5D5B056A66FB90727E6ACAF3B4200EFB2A41733DE",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\valid-plan.json",
+        "Hash":  "5C037380CA8B41AAEDDC1E3B2BF21FE3D0070C6B1E58EC1E6C64095701FCF15E",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\canonical-golden.json",
+        "Hash":  "5E688906FB5DAF64203BB6EFD91651E93CF287E01CBAA48851CE9988FE1A8EC5",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\errors.json",
+        "Hash":  "34055FEE1CFEA7DB73969051D715C0DA23AB504EB5D4B7E4320923BA5FA6EDAE",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\snapshot.json",
+        "Hash":  "23E82B9C716BECB5F9EED1AF9370F3863DC52C46A8365AAE79751AEA160BCD9A",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\fixtures\\p0-contract\\manifest.json",
+        "Hash":  "F5BCA69CCBDD913CC4C6D5E2982C653B7547E41BB8192D7D2DF2331560A9DF57",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    },
+    {
+        "Path":  "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\model-dispatch-capability.md",
+        "Hash":  "AC0B286BD94B38B4C0FE1C146B2C16AED663868704384276CA5A175B81CB7D0E",
+        "ReviewBeforeMatch":  true,
+        "HistoricalProtectedMatch":  null
+    }
+]

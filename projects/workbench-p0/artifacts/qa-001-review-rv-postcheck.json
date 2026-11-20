@@ -1,0 +1,182 @@
+{
+  "name": "rv-postcheck",
+  "at": "2026-11-20T08:57:39.330Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 611172,
+  "checks": [
+    {
+      "id": "POST.plugin-source-unchanged",
+      "ok": true,
+      "detail": {
+        "count": 57,
+        "changed": [],
+        "added": [],
+        "removed": []
+      }
+    },
+    {
+      "id": "POST.env-66-product-manifest-exact",
+      "ok": true,
+      "detail": {
+        "checked": 66,
+        "drift": []
+      }
+    },
+    {
+      "id": "POST.r3-37-rows-35-match-2-authorized",
+      "ok": true,
+      "detail": {
+        "rows": 37,
+        "matches": 35,
+        "diffs": [
+          {
+            "path": "README.md",
+            "want": "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E",
+            "got": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F",
+            "bytes": 2615
+          },
+          {
+            "path": "package.json",
+            "want": "1C77D3D302D2496D88BDCEFEA6E71472C5782BF7A3B490E7F2374890A38A8782",
+            "got": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08",
+            "bytes": 962
+          }
+        ]
+      }
+    },
+    {
+      "id": "POST.r3-key3-exact",
+      "ok": true,
+      "detail": {
+        "src/client.js": "4903FB251C33A0D19801029824EC1E6AE7B4BE6D23BCA9B5D5A083AF49BCDFBF",
+        "lib/client.js": "B3651A08119959DD0EC18BA924AD0C7B39057C00192164B81F278737953C414B",
+        "test/model-client.test.js": "8AC4170564B772D81F277C5D038B26B0942841B14D061E0547D14CCA8FCB790C"
+      }
+    },
+    {
+      "id": "POST.package-json-only-files-diff",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "POST.package-identity-still-unique",
+      "ok": true,
+      "detail": {
+        "size": 150043,
+        "sha": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+      }
+    },
+    {
+      "id": "POST.author-evidence-unchanged",
+      "ok": true,
+      "detail": {
+        "checked": 20,
+        "evDrift": []
+      }
+    },
+    {
+      "id": "POST.author-report-present",
+      "ok": true,
+      "detail": 29263
+    },
+    {
+      "id": "POST.ledger-QA-in-review",
+      "ok": true,
+      "detail": {
+        "status": "review",
+        "review": null,
+        "history": 0,
+        "assignee": "QA-001-test-engineer-21c9d69a-05d4-45e1-a765-350a1ac1ed81"
+      }
+    },
+    {
+      "id": "POST.ledger-other-8-approved",
+      "ok": true,
+      "detail": [
+        [
+          "ARCH-001",
+          "completed",
+          true
+        ],
+        [
+          "BACK-001",
+          "completed",
+          true
+        ],
+        [
+          "BACK-002",
+          "completed",
+          true
+        ],
+        [
+          "FRONT-001",
+          "completed",
+          true
+        ],
+        [
+          "INTEGRATE-001",
+          "completed",
+          true
+        ],
+        [
+          "MODEL-001",
+          "completed",
+          true
+        ],
+        [
+          "MODEL-002",
+          "completed",
+          true
+        ],
+        [
+          "MODEL-003",
+          "completed",
+          true
+        ]
+      ]
+    },
+    {
+      "id": "POST.ledger-QA-13-artifacts-exist",
+      "ok": true,
+      "detail": 13
+    },
+    {
+      "id": "POST.ledger-updated-at-submit",
+      "ok": true,
+      "detail": "2026-11-20T16:46:20+08:00"
+    },
+    {
+      "id": "POST.events-QA-start-then-submit-no-review",
+      "ok": true,
+      "detail": [
+        "task.created",
+        "task.started",
+        "task.submitted"
+      ]
+    },
+    {
+      "id": "POST.ledger-hash-moved-from-env-snapshot-is-cli",
+      "ok": true,
+      "detail": {
+        "envLedger": "620f47ded127bff2db32aa74f8267a1e1b9134c7c37e88678d86471312a89505",
+        "nowLedger": "2ef47f06ea1841f1a738541177d6b6e4a5c8fd13409b7d17c137c9cbb3bcd385",
+        "envEvents": "2516a026692b8d449d475f1da4faf262d487cd2a780eacf68e6486e98c251dfb",
+        "nowEvents": "fd916320a1359d7cb41af914d349cd82beac55264180f9e0eafcc46aa917a1ba"
+      }
+    },
+    {
+      "id": "POST.review-report-not-yet-written",
+      "ok": true,
+      "detail": false
+    },
+    {
+      "id": "POST.declared-superseded-package-intact",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "pass": 16,
+  "fail": 0,
+  "total": 16
+}

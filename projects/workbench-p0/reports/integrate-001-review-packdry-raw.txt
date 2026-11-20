@@ -1,0 +1,131 @@
+[
+  {
+    "id": "dsh-agent-team@0.5.1",
+    "name": "dsh-agent-team",
+    "version": "0.5.1",
+    "size": 150043,
+    "unpackedSize": 532102,
+    "shasum": "f89c166601aa193c6abc6f93eafbc46e7f4c25ad",
+    "integrity": "sha512-prQ6lwD2Y1IdGOuql8AzykZiuh0Bd7ChEaIsN7pxTXKe6YcEMaeFj/Knemg86FoPg3VtigD6dpKbgl55ipPn5A==",
+    "filename": "dsh-agent-team-0.5.1.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1062,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 9657,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 279,
+        "mode": 420
+      },
+      {
+        "path": "lib/client.js",
+        "size": 182440,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 957,
+        "mode": 420
+      },
+      {
+        "path": "src/attention.js",
+        "size": 2187,
+        "mode": 420
+      },
+      {
+        "path": "src/bridge.py",
+        "size": 8937,
+        "mode": 420
+      },
+      {
+        "path": "src/client.js",
+        "size": 182334,
+        "mode": 420
+      },
+      {
+        "path": "src/core.js",
+        "size": 4418,
+        "mode": 420
+      },
+      {
+        "path": "src/index.js",
+        "size": 15123,
+        "mode": 420
+      },
+      {
+        "path": "src/management.js",
+        "size": 3955,
+        "mode": 420
+      },
+      {
+        "path": "src/manager-store.js",
+        "size": 3272,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-adapter.js",
+        "size": 13724,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-api.js",
+        "size": 6033,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-store.js",
+        "size": 4799,
+        "mode": 420
+      },
+      {
+        "path": "src/observe.js",
+        "size": 5993,
+        "mode": 420
+      },
+      {
+        "path": "src/overview.js",
+        "size": 3604,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-adapter.js",
+        "size": 1437,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-api.js",
+        "size": 11199,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-contract.js",
+        "size": 11256,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-read.py",
+        "size": 8023,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.js",
+        "size": 2916,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.py",
+        "size": 48497,
+        "mode": 420
+      }
+    ],
+    "entryCount": 23,
+    "bundled": []
+  }
+]

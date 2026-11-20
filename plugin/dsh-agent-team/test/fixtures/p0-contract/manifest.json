@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "version": "p0-contract-fixtures-v2-incident-rebaseline",
+  "fixtureOnly": true,
+  "incidentSource": {
+    "kind": "post-incident-current-five-json",
+    "statement": "当前五JSON在误运行generator后经项目裁决作为显式新版本基线；不是原提交恢复，不拼UUID，不运行generator生成本版本。",
+    "incidentReport": "projects/workbench-p0/reports/back-001-fixture-incident.md",
+    "recoveryAssessment": "projects/workbench-p0/artifacts/fixture-recovery-assessment.md",
+    "oldHashes": {
+      "valid-plan.json": "AE983A9A22B0F0D6364342CA5081F91B90249333CDD75478CF21338DC1E36657",
+      "snapshot.json": "FDB7F80CA7B163A22AFDE02403CDDF2997C00EA6422E45360267B001AB982372",
+      "incomplete.json": null,
+      "canonical-golden.json": null,
+      "errors.json": null
+    },
+    "oldHashStatus": "valid-plan and snapshot were cited by earlier frontend review; no original byte copies available; remaining original hashes unknown"
+  },
+  "files": {
+    "incomplete.json": {"path":"incomplete.json","sha256":"0CDF7DE52A55231DB93FEBB5D5B056A66FB90727E6ACAF3B4200EFB2A41733DE","bytes":752},
+    "valid-plan.json": {"path":"valid-plan.json","sha256":"5C037380CA8B41AAEDDC1E3B2BF21FE3D0070C6B1E58EC1E6C64095701FCF15E","bytes":29342},
+    "canonical-golden.json": {"path":"canonical-golden.json","sha256":"5E688906FB5DAF64203BB6EFD91651E93CF287E01CBAA48851CE9988FE1A8EC5","bytes":503},
+    "errors.json": {"path":"errors.json","sha256":"34055FEE1CFEA7DB73969051D715C0DA23AB504EB5D4B7E4320923BA5FA6EDAE","bytes":307},
+    "snapshot.json": {"path":"snapshot.json","sha256":"23E82B9C716BECB5F9EED1AF9370F3863DC52C46A8365AAE79751AEA160BCD9A","bytes":18145}
+  },
+  "source": {"generator":"not run for v2 manifest; five files retained byte-for-byte from incident current state","encoding":"UTF-8","canonicalVerification":"fixture-v2-verify.mjs and fixture-v2-verify-output.json"},
+  "qualification":"The prior 12-pass output is retained as historical contaminated evidence and has no v2 qualification. Candidate tests must be rerun against this v2 manifest without generator."
+}

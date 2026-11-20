@@ -1,0 +1,27 @@
+﻿[
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "E3FA067B1162E914B237D6E6CCFE0DA43AEF6C871D55317B292DB0D6D446C325",
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\p0-api.js"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "8686F34DA625185875BF28FA16BED4D3A7498EB6A8AA10C147D14127876C5B46",
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\index.js"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "127D97923BDFDD55206DAD223EF295F6FB7038FC215281EDB6F24DD7A1135121",
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\p0-api.test.js"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "EF2BC7015F323FDDA0902873C8FC6BE27E24BE767A60281457E3E786F15B488E",
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\p0-host.test.js"
+    },
+    {
+        "Algorithm":  "SHA256",
+        "Hash":  "7D07B5CEB22C1B8AE2EB9635CEB732786F950BEB3525C4FC233A3D10CC68CDD7",
+        "Path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\p0-support\\schema-stub.js"
+    }
+]

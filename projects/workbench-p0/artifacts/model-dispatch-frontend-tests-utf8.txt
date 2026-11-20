@@ -1,0 +1,44 @@
+MODEL-003 模型分派前端 —— 真实测试证据（UTF-8）
+工作区根：D:\技术研发部\agent-team\plugin\dsh-agent-team
+命令（在 plugin/dsh-agent-team 下执行）：
+  node scripts/build.mjs                                  # 仅执行一次
+  node --test test/model-client.test.js test/client.test.js test/p0-client.test.js test/manager-client.test.js test/console-navigation.test.js
+build exit code：0
+test exit code：0
+执行时间：2026-11-20T14:31:12+08:00
+说明：未运行 generator；未运行 BACK/MODEL 后端套件（本次未改后端文件，零漂移已核）。
+失败调查：本轮所有非零退出均已调查；最终 exit=0，无失败、无跳过、无删除。
+✔ delivered client registers a workbench and renders its initial empty state (12.8657ms)
+✔ management console provides five working navigation pages without hidden polling (12.2036ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (10.7075ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (12.1684ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (2.8643ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (2.006ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (3.7315ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (2.085ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends the same request id (3.8627ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (2.1088ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (2.5779ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (2.3179ms)
+✔ 10 the two 409 codes are handled conservatively (4.5831ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (3.6394ms)
+✔ 12 control calls are zero and only the two allowed routes are used (2.0199ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (1.0167ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (1.6324ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (1.555ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (59.7888ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (7.2029ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (5.8914ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (32.0722ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (4.0248ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (5.178ms)
+✔ delivered bundle is exactly generated from workspace source (1.533ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1083.4896
+

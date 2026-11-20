@@ -1,0 +1,120 @@
+{
+  "probe": "model-003 real-contract compatibility",
+  "at": "2026-11-20T06:37:27.540Z",
+  "steps": {
+    "real_p0_api": {
+      "candidate_body": {
+        "action": "p0-read",
+        "contractVersion": 1,
+        "workspaceKey": null,
+        "missionIdentity": null
+      },
+      "candidate_http_status": 400,
+      "candidate_ok": false,
+      "candidate_error_code": "INVALID_FIELD",
+      "candidate_error_fields": [
+        {
+          "path": "/workspaceId",
+          "code": "INVALID_FIELD",
+          "message": "请核对该字段"
+        }
+      ],
+      "with_workspaceId_http_status": 200,
+      "with_workspaceId_ok": true,
+      "verdict": "CANDIDATE_BODY_REJECTED_BY_REAL_API"
+    },
+    "real_dispatch_api": {
+      "prepare_http_ok": true,
+      "prepare_preview_fields": {
+        "previewId": true,
+        "previewHash": true,
+        "promptHash": "sha256:1d351f5240443f8aaf3dac85358d73ae06c46ac5d71d4dc34c7713a872aba272"
+      },
+      "confirm_same_request_id_as_prepare": {
+        "ok": false,
+        "status": 409,
+        "code": "REQUEST_ID_CONFLICT"
+      },
+      "confirm_fresh_request_id": {
+        "ok": true,
+        "status": "accepted",
+        "childId": true
+      },
+      "confirm_fresh_retry_same_body": {
+        "ok": true,
+        "same_dispatch": true
+      },
+      "dispatch_calls": 1,
+      "status_after": {
+        "hostRequestModel": null,
+        "verificationStatus": "unavailable",
+        "supplierExecution": "unknown"
+      },
+      "verdict": "PREPARE_ID_REUSE_IS_409_ON_REAL_STORE"
+    },
+    "ui_payloads": {
+      "p0_read_body_keys": [
+        "action",
+        "contractVersion",
+        "missionIdentity",
+        "workspaceKey"
+      ],
+      "p0_read_body": {
+        "action": "p0-read",
+        "contractVersion": 1,
+        "workspaceKey": null,
+        "missionIdentity": null
+      },
+      "prepare_body_keys": [
+        "action",
+        "choice",
+        "expectedTaskVersionToken",
+        "requestId",
+        "rootSessionId",
+        "taskRef",
+        "workspaceId"
+      ],
+      "prepare_requestId": "c9bd30d0-0f2e-4461-8ef9-df058908444f",
+      "confirm_body_keys": [
+        "action",
+        "confirmed",
+        "previewHash",
+        "previewId",
+        "requestId"
+      ],
+      "confirm_requestId_equals_prepare": true,
+      "taskRef_keys": [
+        "missionGeneration",
+        "missionId",
+        "taskEntityId",
+        "taskGeneration",
+        "taskId",
+        "workspaceId",
+        "workspaceKey"
+      ]
+    },
+    "ui_bodies_on_real_backend": {
+      "ui_prepare_on_real_api": {
+        "ok": true,
+        "status": null,
+        "code": null
+      },
+      "ui_shaped_confirm_on_real_api": {
+        "ok": false,
+        "status": 409,
+        "code": "REQUEST_ID_CONFLICT"
+      }
+    },
+    "ui_read_body_on_real_p0": {
+      "status": 400,
+      "ok": false,
+      "code": "INVALID_FIELD"
+    }
+  },
+  "summary": {
+    "p0_read_candidate_body_rejected": true,
+    "confirm_id_reuse_rejected": true,
+    "ui_read_body_rejected_by_real_p0": true,
+    "ui_shaped_confirm_code": "REQUEST_ID_CONFLICT"
+  }
+}

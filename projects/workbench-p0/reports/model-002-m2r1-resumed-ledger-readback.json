@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "assignee": "MODEL-002-developer-dispatch-worker",
+  "review": {
+    "approved": true,
+    "reviewer": "MODEL-002-reviewer-m2r1-resumed-bfabdcc5-9996-431c-85fe-ba30736942f0",
+    "feedback": "独立续审（新Reviewer bfabdcc5，不冒充原c6ed）M2-R1通过。合同SHA256 AC0B286BD94B38B4C0FE1C146B2C16AED663868704384276CA5A175B81CB7D0E未变；七候选hash全匹配，对照R2冻结仅adapter/model-dispatch.test/model-dispatch-api.test三授权文件变更，27项保护before/after/当前27/27一致，manifest与五fixture仍为已审v2值。独立oracle：从capability.md:108原文解析五段，用自写code point canonical编码独立拼装，实现PROMPT_TEMPLATE字节相等(154)，作者测试oracle硬编码合同五段且不引用实现常量；六组对抗payload（中文/全角空格/CRLF/tab/emoji与私用区排序/盘符+UNC原值/深嵌套）promptText逐字节相等，promptHash/taskVersionToken复算一致，workspacePath为canonicalRoot原值无bound-workspace占位。templateHash=sha256(version+template+PROMPT_PAYLOAD_RULE)可复算，随payload不变、随规则变，不属恒定占位；confirm逐项比较promptText/promptHash/templateHash。resolver以realpath(root)与verifiedRoot/authorizedWorkspace双向核对后传参。独立探针77PASS/0FAIL：旧reserved(unknown/accepted)关库重开且now置于旧expiresAt后，同requestId与新requestId均恢复原dispatchId/childId、0投递、旧promptText与旧templateHash不变；旧未reserved在当前模板下confirm 409 SOURCE_OR_TEMPLATE_CHANGED、零reservation零投递。独立跑受影响两测试exit0 14pass/0fail/0skip(4518ms)，node --check三文件exit0。approve仅限窄M2-R1实现：runtimeDispatchAccepted仍无验收，真实owner/nonowner、动态目录、Host Schema、GUI/部署、真实child request/供应商执行未验；production hostRequestModel=null、verificationStatus=unavailable不变；schema1拒迁、accepted不解锁、同任务占用保守限制不变；templateHash仅覆盖规则文本为披露残余。不finish项目、不启动MODEL003，原正式REJECT与作者证据保留。",
+    "at": "2026-11-20T14:24:10+08:00"
+  },
+  "historyLen": 2,
+  "history": [
+    {
+      "approved": false,
+      "reviewer": "MODEL-002-reviewer-c6eddbf3-7820-4d79-a23b-46314278e7e5",
+      "at": "2026-11-20T13:47:27+08:00"
+    },
+    {
+      "approved": true,
+      "reviewer": "MODEL-002-reviewer-m2r1-resumed-bfabdcc5-9996-431c-85fe-ba30736942f0",
+      "at": "2026-11-20T14:24:10+08:00"
+    }
+  ],
+  "updated_at": "2026-11-20T14:24:10+08:00",
+  "artifacts": [
+    "artifacts/model-dispatch-m2r1-implementation.md",
+    "artifacts/model-dispatch-m2r1-hashes.json",
+    "artifacts/model-dispatch-m2r1-utf8.txt",
+    "artifacts/model-dispatch-m2r1-protection.json",
+    "artifacts/model-dispatch-implementation.md",
+    "artifacts/model-dispatch-protection-scope-r2.md",
+    "reports/model-002-review.md",
+    "reports/model-002-r2-preaudit.md"
+  ]
+}

@@ -1,0 +1,275 @@
+{
+  "generatedAt": "2026-11-20T08:44:44.752Z",
+  "task": "QA-001",
+  "project": "workbench-p0",
+  "session": "21c9d69a-05d4-45e1-a765-350a1ac1ed81",
+  "assignee": "QA-001-test-engineer-21c9d69a-05d4-45e1-a765-350a1ac1ed81",
+  "environment": {
+    "node": "v24.17.0",
+    "pythonPath": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+    "python": [
+      "3.12.14",
+      "3.53.1"
+    ],
+    "timeZone": "Asia/Shanghai",
+    "platform": "win32"
+  },
+  "candidate": {
+    "path": "projects/workbench-p0/artifacts/release/r2-readme-repack/dsh-agent-team-0.5.1.tgz",
+    "sha256": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4"
+  },
+  "superseded": {
+    "path": "projects/workbench-p0/artifacts/release/dsh-agent-team-0.5.1.tgz",
+    "sha256": "F04EA69778841C71B8BDB6312DAA08848E293AE194DF20535424A859814CE683"
+  },
+  "suites": {
+    "q01-q10": {
+      "pass": 26,
+      "fail": 0,
+      "total": 26,
+      "at": "2026-11-20T08:33:07.379Z",
+      "pid": 590072,
+      "failing": []
+    },
+    "q02-q07-q09": {
+      "pass": 61,
+      "fail": 0,
+      "total": 61,
+      "at": "2026-11-20T08:35:18.587Z",
+      "pid": 593864,
+      "failing": []
+    },
+    "q03-q06": {
+      "pass": 43,
+      "fail": 0,
+      "total": 43,
+      "at": "2026-11-20T08:37:33.776Z",
+      "pid": 594768,
+      "failing": []
+    },
+    "q08": {
+      "pass": 31,
+      "fail": 0,
+      "total": 31,
+      "at": "2026-11-20T08:38:54.480Z",
+      "pid": 596340,
+      "failing": []
+    },
+    "q11": {
+      "pass": 28,
+      "fail": 0,
+      "total": 28,
+      "at": "2026-11-20T08:40:04.417Z",
+      "pid": 597028,
+      "failing": []
+    },
+    "q12": {
+      "pass": 17,
+      "fail": 0,
+      "total": 17,
+      "at": "2026-11-20T08:41:32.110Z",
+      "pid": 581664,
+      "failing": []
+    },
+    "model": {
+      "pass": 26,
+      "fail": 0,
+      "total": 26,
+      "at": "2026-11-20T08:42:52.435Z",
+      "pid": 591504,
+      "failing": []
+    }
+  },
+  "totalChecks": 232,
+  "totalFail": 0,
+  "tests": {
+    "p0-5files": {
+      "command": "node --test test/p0-adapter.test.js test/p0-contract.test.js test/p0-store.test.js test/p0-api.test.js test/p0-host.test.js",
+      "cwd": "D:/技术研发部/agent-team/plugin/dsh-agent-team",
+      "log": "artifacts/qa-001-tests-p0-5files-utf8.txt",
+      "logSha256": "8a5a223b4f37ff64dc7568f18c8fbb59a64fd1fcd4cca26f06e786efce94228b",
+      "exit": 0,
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 67114.6988
+    },
+    "model-4files": {
+      "command": "node --test test/model-dispatch.test.js test/model-dispatch-store.test.js test/model-dispatch-api.test.js test/model-client.test.js",
+      "cwd": "D:/技术研发部/agent-team/plugin/dsh-agent-team",
+      "log": "artifacts/qa-001-tests-model-4files-utf8.txt",
+      "logSha256": "91e677dfbf792c8497721c0dc1bf0ff90842d4b324eae3b81bc98f3d1e02008e",
+      "exit": 0,
+      "tests": 51,
+      "pass": 51,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 22417.922
+    },
+    "full-suite": {
+      "command": "node --test test/*.test.js",
+      "cwd": "D:/技术研发部/agent-team/plugin/dsh-agent-team",
+      "log": "artifacts/qa-001-tests-full-suite-utf8.txt",
+      "logSha256": "08a0047c3a763fdf9437d45a1dfd9cd99961f8cefd374e847477a15092849911",
+      "exit": 0,
+      "tests": 97,
+      "pass": 97,
+      "fail": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "durationMs": 39778.7197
+    }
+  },
+  "artifacts": {
+    "qa-001-env-stdout.txt": {
+      "bytes": 954,
+      "sha256": "367963bdb582ec2bd1f082f2a9f5c1fcfafcabc9c2b88edead51bae6cad361f7"
+    },
+    "qa-001-env.json": {
+      "bytes": 17733,
+      "sha256": "a989c86eb3010a50402c2026d6151d3d0b82ae4bd38a40b95ed3bad4547beab9"
+    },
+    "qa-001-model-stdout.txt": {
+      "bytes": 3507,
+      "sha256": "eaee41389d724f70909bf969f419d483ddd0c4e801cfa16068ccfc21f3e67074"
+    },
+    "qa-001-model.json": {
+      "bytes": 6192,
+      "sha256": "d791a81787dbfa7ace970301e54dc478c0d2e60944218b886184798f5c1b885b"
+    },
+    "qa-001-probe-syntax.txt": {
+      "bytes": 793,
+      "sha256": "48ac54ce39fd8dbc0a6074d387d30a8c54ecb80db52f3e3ffcb255196b18f55b"
+    },
+    "qa-001-q01-q10-stdout.txt": {
+      "bytes": 2441,
+      "sha256": "9d78ed25f19d4433697305ab950e357c2f06d88d1356991b9f28086885774a5e"
+    },
+    "qa-001-q01-q10.json": {
+      "bytes": 4531,
+      "sha256": "7bbc4ff595370eb0923f44931d52684d2f252a4f055ba311d2d92641946925a4"
+    },
+    "qa-001-q02-q07-q09-stdout.txt": {
+      "bytes": 6672,
+      "sha256": "08683699b137d6feab742f610871452164f1b588465ad31767bfa51b3238609f"
+    },
+    "qa-001-q02-q07-q09.json": {
+      "bytes": 12637,
+      "sha256": "59331ab9c7ed70941b0a571844c74d6d92203ec52ae4e60d6a10f6aaa3744aa3"
+    },
+    "qa-001-q03-q06-stdout.txt": {
+      "bytes": 3753,
+      "sha256": "b59c6d745ea40f5cffd46ba0fbd2b22b2539406cf377743e5490b5baee2fab13"
+    },
+    "qa-001-q03-q06.json": {
+      "bytes": 7459,
+      "sha256": "b4e51974b689d7db5c1ae6b8e52ec78926eef1d4c4828396d21394fcb291c127"
+    },
+    "qa-001-q08-stdout.txt": {
+      "bytes": 3502,
+      "sha256": "31bf048ef25f0b4bef223e14e5d0d39c290535aa4bfb784eace2619cb95b48e1"
+    },
+    "qa-001-q08.json": {
+      "bytes": 6923,
+      "sha256": "5c1b8a230597d5c6a71c16016c209c5b68caf4795991cf4ce28857adb719d727"
+    },
+    "qa-001-q11-stdout.txt": {
+      "bytes": 2099,
+      "sha256": "bd761b5f92c7668d75caff87bf933b4548a6cc7dd17d4c184adc947f41dfb29a"
+    },
+    "qa-001-q11.json": {
+      "bytes": 4204,
+      "sha256": "95a4489a28516e553bc58d1daf33f2086729709a71c2573bb4a29ec64c8dfd6f"
+    },
+    "qa-001-q12-stdout.txt": {
+      "bytes": 2723,
+      "sha256": "b181cb4b31b99170630e7eea4fb00342204a7fdcca8f88486f7e69b7cd6c2587"
+    },
+    "qa-001-q12.json": {
+      "bytes": 4836,
+      "sha256": "48a2427a53980fa2677db4fd4548f2390227b860cb94c138578c21460cc1d11d"
+    },
+    "qa-001-tests-full-suite-utf8.txt": {
+      "bytes": 10116,
+      "sha256": "08a0047c3a763fdf9437d45a1dfd9cd99961f8cefd374e847477a15092849911"
+    },
+    "qa-001-tests-model-4files-utf8.txt": {
+      "bytes": 5222,
+      "sha256": "91e677dfbf792c8497721c0dc1bf0ff90842d4b324eae3b81bc98f3d1e02008e"
+    },
+    "qa-001-tests-p0-5files-utf8.txt": {
+      "bytes": 2372,
+      "sha256": "8a5a223b4f37ff64dc7568f18c8fbb59a64fd1fcd4cca26f06e786efce94228b"
+    }
+  },
+  "scripts": {
+    "qa-00-env.mjs": {
+      "bytes": 4715,
+      "sha256": "690cacbd1d0813198d56e460d1f01ddfe8b0600518048b34ebcaf184bf82005c"
+    },
+    "qa-01-10-index.mjs": {
+      "bytes": 9362,
+      "sha256": "0bc185f19909df9f71c18f22fd48d5c829f46802e515345e4ed7354a03c6e4f0"
+    },
+    "qa-02-07-09-modules.mjs": {
+      "bytes": 26089,
+      "sha256": "737ad97edb5f6b1c14840c6551814add0d42b7ede575421664f87d9698b1af46"
+    },
+    "qa-03-06-tx.mjs": {
+      "bytes": 18484,
+      "sha256": "06a5f22a7836feeea987d05171c72542ea06d9532c611a0302c0bcd72a8fecc7"
+    },
+    "qa-08-canonical-confirm.mjs": {
+      "bytes": 13978,
+      "sha256": "d7204b707a0b7b564a7622b22c11fb61481f579cc6f57e2f7456d4989778505c"
+    },
+    "qa-11-package.mjs": {
+      "bytes": 10311,
+      "sha256": "f5a316f28b9968c44002307e25a3d36f60761206cf2448e33d2dc20eef7849b5"
+    },
+    "qa-12-backup.mjs": {
+      "bytes": 10939,
+      "sha256": "f6fb464fa15409de8faf3af053b7da7eeca38685e250d3ec45b511c8f461453a"
+    },
+    "qa-13-model.mjs": {
+      "bytes": 11744,
+      "sha256": "5e2c34af5c41c92dfd65ea5262cca888b882d8391ea446c008933d889a2d6684"
+    },
+    "qa-99-summary.mjs": {
+      "bytes": 3805,
+      "sha256": "2a848b4a0eb9e3085251561f6d686c5cd966451fac54c8f7c55580360a976a36"
+    },
+    "qa-cas-child.py": {
+      "bytes": 1922,
+      "sha256": "2df2f4b5ca689fc3020efddf6bfa52d72e95b7f8d15ebbaf0ebbd706445edd7c"
+    },
+    "qa-p0-python.py": {
+      "bytes": 8063,
+      "sha256": "f4c2a438b0c0ce91a687808c292fbdaa013e5f1f2db7e18db27f3110e0cba506"
+    },
+    "qa-support.mjs": {
+      "bytes": 14753,
+      "sha256": "4f502866d21275cd6fbac5b1362f2f45df7dc5649414819329c148ea3f346a6b"
+    },
+    "schema-stub.mjs": {
+      "bytes": 668,
+      "sha256": "2e0bb063f7bff622ebf9519bbfef650ad185762749d137034526e312c8045905"
+    }
+  },
+  "boundaries": {
+    "gui": "not-run",
+    "http": "not-run",
+    "hostSchema": "not-run",
+    "deployment": "not-run",
+    "install": "not-run",
+    "runtimeDispatchAccepted": "not-run",
+    "supplierExecution": "unknown",
+    "actualModel": "unknown",
+    "realDiskFull": "not-run",
+    "realAclDenial": "not-run",
+    "realPaidProbe": "not-run"
+  }
+}

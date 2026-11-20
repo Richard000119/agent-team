@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-11-20T08:00:32.978Z",
+  "task": "INTEGRATE-001",
+  "source": "npm.cmd pack --dry-run --json --ignore-scripts",
+  "step_label": "PACK DRY-RUN (npm.cmd pack --dry-run --json --ignore-scripts)",
+  "package_id": "dsh-agent-team@0.5.1",
+  "name": "dsh-agent-team",
+  "version": "0.5.1",
+  "filename": "dsh-agent-team-0.5.1.tgz",
+  "size": 146792,
+  "unpackedSize": 525060,
+  "shasum": "7f61f5282b43134428a09684e72f6faf47a9a717",
+  "integrity": "sha512-HZzjjfUybQ6YSXpeDB66Mpm+ViOpNDfFWf5OADq1JnCCWauq/1U/pLi8dRdqvT9p5Dy0MhTlM9tgaiYmsYw99A==",
+  "entryCount": 23,
+  "bundled": [],
+  "entry_count_matches": true,
+  "file_paths": [
+    "LICENSE",
+    "README.md",
+    "cordis.patch.yml",
+    "lib/client.js",
+    "package.json",
+    "src/attention.js",
+    "src/bridge.py",
+    "src/client.js",
+    "src/core.js",
+    "src/index.js",
+    "src/management.js",
+    "src/manager-store.js",
+    "src/model-dispatch-adapter.js",
+    "src/model-dispatch-api.js",
+    "src/model-dispatch-store.js",
+    "src/observe.js",
+    "src/overview.js",
+    "src/p0-adapter.js",
+    "src/p0-api.js",
+    "src/p0-contract.js",
+    "src/p0-read.py",
+    "src/p0-store.js",
+    "src/p0-store.py"
+  ],
+  "missing_required": [],
+  "exclusions": [
+    {
+      "id": "test-dir",
+      "description": "test/ directory and test files",
+      "hits": []
+    },
+    {
+      "id": "node_modules",
+      "description": "node_modules/",
+      "hits": []
+    },
+    {
+      "id": "projects-dir",
+      "description": "projects/",
+      "hits": []
+    },
+    {
+      "id": "reports-dir",
+      "description": "reports/",
+      "hits": []
+    },
+    {
+      "id": "artifacts-dir",
+      "description": "artifacts/",
+      "hits": []
+    },
+    {
+      "id": "probe-mjs",
+      "description": "probe / diagnostic *.mjs scripts",
+      "hits": []
+    },
+    {
+      "id": "pycache",
+      "description": "__pycache__/ directories",
+      "hits": []
+    },
+    {
+      "id": "pyc",
+      "description": "*.pyc byte-code files",
+      "hits": []
+    },
+    {
+      "id": "tgz",
+      "description": "*.tgz tarballs",
+      "hits": []
+    },
+    {
+      "id": "scripts-dir",
+      "description": "scripts/ (build tool, not runtime)",
+      "hits": []
+    },
+    {
+      "id": "py-not-in-src",
+      "description": "*.py outside src/",
+      "hits": []
+    }
+  ],
+  "exclusion_violations": [],
+  "verdict": "PASS: dry-run file list contains every runtime-necessary file and no excluded path"
+}

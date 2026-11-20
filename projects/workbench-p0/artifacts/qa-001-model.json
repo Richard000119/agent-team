@@ -1,0 +1,257 @@
+{
+  "name": "model",
+  "at": "2026-11-20T08:42:52.435Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 591504,
+  "checks": [
+    {
+      "id": "MODEL.disabled-catalog",
+      "ok": true,
+      "detail": {
+        "status": "unavailable",
+        "groups": [],
+        "failures": [],
+        "reason": "DISABLED"
+      }
+    },
+    {
+      "id": "MODEL.disabled-resolve-503",
+      "ok": true,
+      "detail": "DISPATCH_DISABLED"
+    },
+    {
+      "id": "MODEL.validate-choice-six-rejections",
+      "ok": true,
+      "detail": [
+        {
+          "name": "inherit-mode",
+          "code": "CHOICE_REQUIRED"
+        },
+        {
+          "name": "no-selection",
+          "code": "CHOICE_REQUIRED"
+        },
+        {
+          "name": "unknown-key",
+          "code": "CHOICE_REQUIRED"
+        },
+        {
+          "name": "missing-model",
+          "code": "CHOICE_REQUIRED"
+        },
+        {
+          "name": "empty-provider",
+          "code": "CHOICE_REQUIRED"
+        },
+        {
+          "name": "non-string-effort",
+          "code": "CHOICE_REQUIRED"
+        }
+      ]
+    },
+    {
+      "id": "MODEL.validate-choice-explicit-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "MODEL.catalog-allowed-intersection",
+      "ok": true,
+      "detail": [
+        {
+          "provider": "qwen-token-plan-cn",
+          "model": "deepseek-v4.1-flash",
+          "reasoning": {
+            "efforts": [
+              {
+                "id": "high",
+                "name": "high"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "MODEL.intersect-helper",
+      "ok": true,
+      "detail": [
+        {
+          "provider": "qwen-token-plan-cn",
+          "model": "deepseek-v4.1-flash",
+          "reasoning": {
+            "efforts": [
+              {
+                "id": "high",
+                "name": "high"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "MODEL.route-not-allowed-403",
+      "ok": true,
+      "detail": "ROUTE_NOT_ALLOWED"
+    },
+    {
+      "id": "MODEL.effort-not-allowed",
+      "ok": true,
+      "detail": "ROUTE_NOT_ALLOWED"
+    },
+    {
+      "id": "MODEL.resolve-callconfig-cannot-substitute",
+      "ok": true,
+      "detail": "ROUTE_NOT_ALLOWED"
+    },
+    {
+      "id": "MODEL.prompt-five-sections",
+      "ok": true,
+      "detail": {
+        "lines": 6,
+        "last": "所有专业执行由子Agent承担；不切换父会话模型，不读取或输出凭证。"
+      }
+    },
+    {
+      "id": "MODEL.prompt-embeds-independent-canonical",
+      "ok": true,
+      "detail": {
+        "len": 329
+      }
+    },
+    {
+      "id": "MODEL.prompt-hash-independent",
+      "ok": true,
+      "detail": {
+        "promptHash": "sha256:5730e944cb851027ff14f2b5889da73d2ccda1a3add90aef9b6a1e04d33969aa"
+      }
+    },
+    {
+      "id": "MODEL.template-version-frozen",
+      "ok": true,
+      "detail": "cli-worker-v1"
+    },
+    {
+      "id": "MODEL.dispatch-simulated-single-activation",
+      "ok": true,
+      "detail": {
+        "activationCalls": 1
+      }
+    },
+    {
+      "id": "MODEL.store-prepare",
+      "ok": true,
+      "detail": {
+        "previewId": "da345bcb-7ba3-4863-b3d8-b919df3314c5"
+      }
+    },
+    {
+      "id": "MODEL.store-reserve-unknown",
+      "ok": true,
+      "detail": {
+        "status": "unknown",
+        "hostRequestModel": null,
+        "verificationStatus": "unavailable"
+      }
+    },
+    {
+      "id": "MODEL.unknown-recovery-same-dispatch",
+      "ok": true,
+      "detail": {
+        "same": true
+      }
+    },
+    {
+      "id": "MODEL.unknown-recovery-no-rebuild",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "MODEL.status-triple",
+      "ok": true,
+      "detail": {
+        "childId": "c1c2f29f-4316-4d22-b21e-c2bf8c5f8a5d",
+        "createdAt": 1795164172294,
+        "dispatchId": "1a17c9d3-e578-45f7-b71c-3c787813463b",
+        "expected": {
+          "model": "deepseek-v4.1-flash",
+          "provider": "qwen-token-plan-cn"
+        },
+        "hostRequestModel": null,
+        "previewId": "da345bcb-7ba3-4863-b3d8-b919df3314c5",
+        "status": "unknown",
+        "taskKey": "a795e5394f7a9f07365a5fce5ae610d032acb5b61724096c250db8b35b0cc1d3",
+        "verificationStatus": "unavailable",
+        "supplierExecution": "unknown"
+      }
+    },
+    {
+      "id": "MODEL.confirm-recovers-without-redispatch",
+      "ok": true,
+      "detail": {
+        "dispatch": "1a17c9d3-e578-45f7-b71c-3c787813463b",
+        "activationCalls": 1
+      }
+    },
+    {
+      "id": "MODEL.frontend-model-path-isolated",
+      "ok": true,
+      "detail": {
+        "fnLen": 1201,
+        "legacyHits": [],
+        "calls": 7,
+        "legacySurfaceStillPresent": [
+          "agent-message",
+          "agent-interrupt",
+          "management-dispatch",
+          "ensureSession"
+        ]
+      }
+    },
+    {
+      "id": "MODEL.frontend-model-dispatch-route",
+      "ok": true,
+      "detail": {
+        "hasRoute": true,
+        "hasComponent": true,
+        "explicitChoice": true
+      }
+    },
+    {
+      "id": "MODEL.frontend-no-inherit-fallback-mode",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "MODEL.bundle-matches-source",
+      "ok": true,
+      "detail": {
+        "lib": "b3651a08119959dd0ec18ba924ad0c7b39057c00192164b81f278737953c414b",
+        "src": "4903fb251c33a0d19801029824ec1e6ae7b4be6d23bca9b5d5a083af49bcdfbf"
+      }
+    },
+    {
+      "id": "MODEL.source-hashes",
+      "ok": true,
+      "detail": {
+        "src": "4903fb251c33a0d19801029824ec1e6ae7b4be6d23bca9b5d5a083af49bcdfbf",
+        "lib": "b3651a08119959dd0ec18ba924ad0c7b39057c00192164b81f278737953c414b"
+      }
+    },
+    {
+      "id": "MODEL.runtime-not-accepted",
+      "ok": true,
+      "detail": {
+        "runtimeDispatchAccepted": "not-run",
+        "hostRequestModel": null,
+        "supplierExecution": "unknown",
+        "note": "no real Host/session/model created by QA"
+      }
+    }
+  ],
+  "fail": 0,
+  "pass": 26,
+  "total": 26
+}

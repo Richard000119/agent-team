@@ -1,0 +1,78 @@
+PASS contract line with template rule found :: line 108
+PASS array literal bounds located :: 287..604
+PASS contract array has five elements :: n=5
+PASS contract sections 1/2/4/5 parsed as strings
+PASS contract section 3 is the canonical payload expression
+PASS implementation PROMPT_TEMPLATE bytes equal contract-derived template :: {"same":true,"implLen":154,"expLen":154}
+PASS implementation template version is cli-worker-v1 :: cli-worker-v1
+PASS payload rule mentions taskRef
+PASS payload rule mentions rootSessionId
+PASS payload rule mentions workspacePath
+PASS payload rule mentions canonicalRoot
+PASS payload rule mentions project
+PASS payload rule mentions goalText
+PASS payload rule has no placeholder workspace literal
+PASS [ascii-basic] promptText byte-equal to contract oracle :: len impl=294 exp=294
+PASS [ascii-basic] promptHash = sha256(UTF8 text)
+PASS [ascii-basic] encoded payload keeps workspacePath原值
+PASS [ascii-basic] taskVersionToken = sha256(UTF8 canonical snapshot)
+PASS [ascii-basic] templateHash covers version+template+payload rule
+PASS [cjk-fullwidth-spaces] promptText byte-equal to contract oracle :: len impl=366 exp=366
+PASS [cjk-fullwidth-spaces] promptHash = sha256(UTF8 text)
+PASS [cjk-fullwidth-spaces] encoded payload keeps workspacePath原值
+PASS [cjk-fullwidth-spaces] taskVersionToken = sha256(UTF8 canonical snapshot)
+PASS [cjk-fullwidth-spaces] templateHash covers version+template+payload rule
+PASS [emoji-and-private-use-ordering] promptText byte-equal to contract oracle :: len impl=327 exp=327
+PASS [emoji-and-private-use-ordering] promptHash = sha256(UTF8 text)
+PASS [emoji-and-private-use-ordering] encoded payload keeps workspacePath原值
+PASS [emoji-and-private-use-ordering] taskVersionToken = sha256(UTF8 canonical snapshot)
+PASS [emoji-and-private-use-ordering] templateHash covers version+template+payload rule
+PASS [crlf-tabs-quotes-backslash] promptText byte-equal to contract oracle :: len impl=330 exp=330
+PASS [crlf-tabs-quotes-backslash] promptHash = sha256(UTF8 text)
+PASS [crlf-tabs-quotes-backslash] encoded payload keeps workspacePath原值
+PASS [crlf-tabs-quotes-backslash] taskVersionToken = sha256(UTF8 canonical snapshot)
+PASS [crlf-tabs-quotes-backslash] templateHash covers version+template+payload rule
+PASS [windows-and-unc-paths] promptText byte-equal to contract oracle :: len impl=271 exp=271
+PASS [windows-and-unc-paths] promptHash = sha256(UTF8 text)
+PASS [windows-and-unc-paths] encoded payload keeps workspacePath原值
+PASS [windows-and-unc-paths] taskVersionToken = sha256(UTF8 canonical snapshot)
+PASS [windows-and-unc-paths] templateHash covers version+template+payload rule
+PASS [deep-nesting-empty-arrays] promptText byte-equal to contract oracle :: len impl=318 exp=318
+PASS [deep-nesting-empty-arrays] promptHash = sha256(UTF8 text)
+PASS [deep-nesting-empty-arrays] encoded payload keeps workspacePath原值
+PASS [deep-nesting-empty-arrays] taskVersionToken = sha256(UTF8 canonical snapshot)
+PASS [deep-nesting-empty-arrays] templateHash covers version+template+payload rule
+PASS templateHash stable across payload values
+PASS templateHash differs from version+template only (rule included)
+PASS templateHash differs from bare version constant
+PASS payload {{taskSource}} literal is not re-expanded
+PASS [reserved/unknown] same requestId restores original dispatch
+PASS [reserved/unknown] restored status is persisted unknown
+PASS [reserved/unknown] new requestId restores original dispatch
+PASS [reserved/unknown] no re-delivery to Host
+PASS [reserved/unknown] persisted promptText/templateHash unchanged
+PASS [unreserved/unknown] changed template/source returns 409 :: {"ok":false,"status":409,"error":{"code":"SOURCE_OR_TEMPLATE_CHANGED","message":"Model dispatch request rejected"}}
+PASS [unreserved/unknown] no reservation or delivery on 409
+PASS [reserved/accepted] same requestId restores original dispatch
+PASS [reserved/accepted] restored status is persisted accepted
+PASS [reserved/accepted] new requestId restores original dispatch
+PASS [reserved/accepted] no re-delivery to Host
+PASS [reserved/accepted] persisted promptText/templateHash unchanged
+PASS [unreserved/accepted] changed template/source returns 409 :: {"ok":false,"status":409,"error":{"code":"SOURCE_OR_TEMPLATE_CHANGED","message":"Model dispatch request rejected"}}
+PASS [unreserved/accepted] no reservation or delivery on 409
+PASS author test sections 1/2/4/5 found
+PASS author test section 1 equals contract
+PASS author test section 2 equals contract
+PASS author test section 4 equals contract
+PASS author test section 5 equals contract
+PASS author test payload rule equals implementation rule string
+PASS author test imports makePrompt from implementation (oracle only supplies expected bytes)
+PASS author test does not reference PROMPT_TEMPLATE/PROMPT_PAYLOAD_RULE constants
+PASS canonical vector 0 encodable and non-empty
+PASS canonical vector 1 encodable and non-empty
+PASS canonical vector 2 encodable and non-empty
+PASS my encoder matches documented canonical example :: {"a":"😀\r\n|","z":{"a":1}}
+PASS resolver passes workspacePath:canonicalRoot
+PASS resolver canonicalRoot comes from realpath(root) cross-checked with verifiedRoot/authorizedWorkspace
+PASS makePrompt still rejects wrong templateVersion with 409
+PROBE_FAILURES=0

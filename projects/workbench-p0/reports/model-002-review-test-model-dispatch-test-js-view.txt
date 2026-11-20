@@ -1,0 +1,129 @@
+﻿import test from 'node:test'
+import assert from 'node:assert/strict'
+import {canonical,validateChoice,intersectRoutes,createModelDispatchAdapter,buildTaskSnapshot,makePrompt} from '../src/model-dispatch-adapter.js'
+test('explicit-only no inherited route, intersection and full UTF8 prompt',async()=>{for(const x of [null,{}, {mode:'inherit'},{mode:'explicit',selection:{provider:'p'}}])assert.throws(()=>validateChoice(x));
+assert.equal(canonical({z:{a:1},a:'😀\r\n|'}),'{"a":"😀\\r\\n|","z":{"a":1}}');
+assert.deepEqual(intersectRoutes([{id:'p',models:[{id:'m'},{id:'x'}]}],[{provider:'p',model:'m'}]).map(x=>x.model),['m']);
+let sent;
+const adapter=createModelDispatchAdapter({enabled:true,allowedRoutes:[{provider:'p',model:'m'}],catalog:async()=>[{id:'p',models:[{id:'m'}]}],resolveCallConfig:async x=>x,startActivation:async x=>(sent=x,{childId:x.childId})});
+await assert.rejects(adapter.resolveSelection({provider:'p',model:'m',reasoningEffort:'bad'}));
+const snapshot=buildTaskSnapshot({workspaceId:'w',workspaceKey:'wk',canonicalRoot:'temp',missionId:'m',missionGeneration:'g',taskEntityId:'t',taskGeneration:'g',taskId:'T',bindingRevision:1,project:{unknown:'全量'},tasks:{tasks:[{id:'T',description:'完整\r\n😀'}]},goalText:'目标'});
+const p=makePrompt({snapshot,taskRef:{taskId:'T'},rootSessionId:'r',workspacePath:'temp'});
+await adapter.dispatch({parent:{id:'r'},cwd:'temp',prompt:p.promptText,selection:{provider:'p',model:'m'},childId:'child',maxDepth:1});
+assert.equal(sent.provider,'spawn');
+assert.deepEqual(sent.request.agentOptions,{provider:'p',model:'m'});
+assert.equal(Buffer.from(sent.request.prompt[0].text).toString('hex'),Buffer.from(p.promptText).toString('hex'));
+assert.match(p.promptText,/完整/);
+})
+
+test('canonical-v1 numeric bounds, full task token and trusted locked CLI source',async()=>{
+ const {fixture,python}=await import('./helpers/p0-fixture.js');
+const {createCliPromptResolver}=await import('../src/model-dispatch-adapter.js');
+const {writeFile,readFile}=await import('node:fs/promises');
+const {join}=await import('node:path');
+const {DatabaseSync}=await import('node:sqlite');
+const f=await fixture();
+const db=new DatabaseSync(join(f.root,'.agent-team-workbench-p0','p0.sqlite3'));
+const m=db.prepare("select * from identities where kind='mission'").get(),a=db.prepare("select * from identities where kind='task'").get();
+const taskRef={workspaceId:'fixture-root',workspaceKey:f.scope.workspaceKey,missionId:m.entity_id,missionGeneration:m.generation,taskEntityId:a.entity_id,taskGeneration:a.generation,taskId:'OLD-1'};
+const resolver=createCliPromptResolver({python,root:f.root,workspaceId:'fixture-root'});
+const args={taskRef,rootSessionId:'root',verifiedRoot:f.root,authorizedWorkspace:{root:f.root}};
+const one=await resolver(args);
+assert.match(one.promptText,/旧任务/);
+const path=join(f.root,'projects','crm-options','tasks.json'),tasks=JSON.parse(await readFile(path,'utf8'));
+tasks.tasks.push({...tasks.tasks[0],id:'OTHER'});
+await writeFile(path,JSON.stringify(tasks));
+const two=await resolver(args);
+assert.notEqual(one.taskVersionToken,two.taskVersionToken);
+db.prepare('update identities set active=0 where entity_id=?').run(a.entity_id);
+await assert.rejects(resolver(args),e=>e.code==='TASK_BINDING_UNAVAILABLE');
+db.close();
+for(const n of [1.5,Number.MAX_SAFE_INTEGER+1,Infinity,NaN])assert.throws(()=>canonical({n}));
+assert.equal(canonical({n:Number.MAX_SAFE_INTEGER}),'{'+'"n":9007199254740991}');
+
+})
+
+test('mapping changes inside real CLI lock are rejected without binding revision change',async()=>{
+ const {fixture,python}=await import('./helpers/p0-fixture.js');
+const {createCliPromptResolver}=await import('../src/model-dispatch-adapter.js');
+const {readFile,writeFile}=await import('node:fs/promises');
+const {join}=await import('node:path');
+const {DatabaseSync}=await import('node:sqlite');
+for(const mutation of ["active=0","generation='replacement'"]){const f=await fixture();
+const db=new DatabaseSync(join(f.root,'.agent-team-workbench-p0','p0.sqlite3'));
+const m=db.prepare("select * from identities where kind='mission'").get(),a=db.prepare("select * from identities where kind='task'").get();
+db.close();
+const tracker=join(f.root,'agent_team.py');
+const code=await readFile(tracker,'utf8');
+await writeFile(tracker,code+'\n_original_lock=project_lock\n@contextmanager\ndef project_lock(project,timeout=15.0):\n import sqlite3\n with _original_lock(project,timeout):\n  c=sqlite3.connect(str(ROOT/".agent-team-workbench-p0"/"p0.sqlite3"))\n  c.execute('+JSON.stringify("UPDATE identities SET "+mutation+" WHERE kind='task'")+')\n  c.commit();
+c.close()\n  yield\n');
+const resolver=createCliPromptResolver({python,root:f.root,workspaceId:'fixture-root'});
+await assert.rejects(resolver({taskRef:{workspaceId:'fixture-root',workspaceKey:f.scope.workspaceKey,missionId:m.entity_id,missionGeneration:m.generation,taskEntityId:a.entity_id,taskGeneration:a.generation,taskId:'OLD-1'},rootSessionId:'root',verifiedRoot:f.root,authorizedWorkspace:{root:f.root}}),e=>e.code==='TASK_BINDING_UNAVAILABLE')}
+})
+
+test('normalized effort freezes into exact agentOptions and catalog strips secret fields',async()=>{let sent;
+const adapter=createModelDispatchAdapter({enabled:true,catalog:async()=>({groups:[{id:'p',name:'P',apiKey:'SECRET',models:[{id:'m',name:'M',baseURL:'SECRET',reasoning:{efforts:[{id:'low',name:'Low'}],defaultEffort:'low'}}]}],failures:[{message:'SECRET'}]}),allowedRoutes:[{provider:'p',model:'m'}],resolveCallConfig:async r=>({...r,reasoningEffort:'low',apiKey:'SECRET'}),startActivation:async spec=>(sent=spec,{childId:spec.childId})});
+const normalized=await adapter.resolveSelection({provider:'p',model:'m'});
+assert.deepEqual(normalized,{provider:'p',model:'m',reasoningEffort:'low'});
+await adapter.dispatch({parent:{id:'r'},cwd:'bound',prompt:'全文',selection:normalized,childId:'child',maxDepth:1});
+assert.deepEqual(sent.request.agentOptions,normalized);
+assert.doesNotMatch(JSON.stringify(await adapter.catalog()),/SECRET/);
+assert.equal((await createModelDispatchAdapter({}).catalog()).status,'unavailable')})
+
+test('source sampler waits for actual CLI project lock before reading',async()=>{
+ const {fixture,python}=await import('./helpers/p0-fixture.js');
+const {createCliPromptResolver}=await import('../src/model-dispatch-adapter.js');
+const {spawn}=await import('node:child_process');
+const {join}=await import('node:path');
+const {DatabaseSync}=await import('node:sqlite');
+const f=await fixture();
+const db=new DatabaseSync(join(f.root,'.agent-team-workbench-p0','p0.sqlite3'));
+const m=db.prepare("select * from identities where kind='mission'").get(),a=db.prepare("select * from identities where kind='task'").get();
+db.close();
+const taskRef={workspaceId:'fixture-root',workspaceKey:f.scope.workspaceKey,missionId:m.entity_id,missionGeneration:m.generation,taskEntityId:a.entity_id,taskGeneration:a.generation,taskId:'OLD-1'};
+const program='import importlib.util,sys\nfrom pathlib import Path\ns=importlib.util.spec_from_file_location("tracker",Path(sys.argv[1])/"agent_team.py");
+m=importlib.util.module_from_spec(s);
+s.loader.exec_module(m)\nwith m.project_lock(Path(sys.argv[1])/"projects/crm-options"):\n print("LOCKED",flush=True)\n sys.stdin.readline()';
+const holder=spawn(python,['-X','utf8','-c',program,f.root],{stdio:['pipe','pipe','pipe'],env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'}});
+holder.stderr.resume();
+await new Promise((r,j)=>{holder.stdout.once('data',r);
+holder.once('error',j)});
+let complete=false;
+const promise=createCliPromptResolver({python,root:f.root,workspaceId:'fixture-root'})({taskRef,rootSessionId:'r',verifiedRoot:f.root,authorizedWorkspace:{root:f.root}}).then(x=>{complete=true;
+return x});
+await new Promise(r=>setTimeout(r,150));
+assert.equal(complete,false);
+holder.stdin.end('\n');
+const result=await promise;
+assert.ok(result.taskVersionToken);
+if(holder.exitCode===null)await new Promise(r=>holder.once('close',r));
+
+})
+
+test('public Host context requires live parent registry membership backend depth and policy binding',async()=>{
+ const {createHostDispatchContext}=await import('../src/model-dispatch-adapter.js');
+const {mkdtemp}=await import('node:fs/promises');
+const {tmpdir}=await import('node:os');
+const {join}=await import('node:path');
+const root=await mkdtemp(join(tmpdir(),'model-host-'));
+const parent={id:'r',session:{header:{cwd:root}},options:{provider:'parent-p',model:'parent-m',reasoningEffort:'high'}};
+let backend={capabilities:{agentOptions:true,depthLimit:true},prepareContinuable(){}},maxDepth=1,policy=null,live=parent;
+const ctx={agents:{get:()=>live},workspaceRegistry:{get:()=>({path:root,sessionIds:['r']})},sessionProjections:{stateOf:()=>policy},subagents:{getProvider:name=>name==='spawn'?backend:null,resolveMaxDepth:()=>maxDepth}};
+const options={ctx,enabled:true,allowedRootSessionIds:['r'],allowedWorkspaceIds:['w'],resolveAuthorizedWorkspace:async()=>({root}),ownerEvidence:{kind:'host-owner-route',scope:'owner',sourceVersion:'fixture',sourceHash:'fixture'}};
+const resolveContext=createHostDispatchContext(options),input={workspaceId:'w',rootSessionId:'r'};
+const one=await resolveContext(input);
+assert.equal(one.parent,parent);
+policy=[{provider:'p',model:'m'}];
+assert.notEqual((await resolveContext(input)).fingerprint,one.fingerprint);
+maxDepth=0;
+await assert.rejects(resolveContext(input));
+maxDepth=1;
+backend={capabilities:{agentOptions:false,depthLimit:true}};
+await assert.rejects(resolveContext(input));
+live=null;
+await assert.rejects(resolveContext(input));
+await assert.rejects(createHostDispatchContext({...options,enabled:false})(input));
+await assert.rejects(resolveContext({...input,workspaceId:'other'}));
+
+})
+

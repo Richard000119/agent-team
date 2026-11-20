@@ -1,0 +1,68 @@
+{
+  "probe": "model-003 R2 real-backend re-prepare effectiveness",
+  "at": "2026-11-20T07:30:55.554Z",
+  "results": [
+    {
+      "id": "B1 prepare with the current token succeeds and freezes prompt A",
+      "ok": true,
+      "detail": {
+        "token": "sha256:T1"
+      }
+    },
+    {
+      "id": "B2 after the source change the old preview confirm is 409 SOURCE_OR_TEMPLATE_CHANGED",
+      "ok": true,
+      "detail": {
+        "code": "SOURCE_OR_TEMPLATE_CHANGED",
+        "dispatchCalls": 0
+      }
+    },
+    {
+      "id": "B3 the UI in-place re-prepare (old token, new requestId) is rejected again with the SAME 409 on the real api",
+      "ok": true,
+      "detail": {
+        "code": "SOURCE_OR_TEMPLATE_CHANGED"
+      }
+    },
+    {
+      "id": "B4 re-prepare succeeds only after the source token is refreshed",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "token": "sha256:T2"
+      }
+    },
+    {
+      "id": "B5 the refreshed preview has a new previewId and freezes the new prompt",
+      "ok": true,
+      "detail": {
+        "old": "b3f7e2a3-6f01-4bc0-b637-a98be6beac23",
+        "fresh": "a6e87829-c600-49af-a8df-cc64dd85ce26"
+      }
+    },
+    {
+      "id": "B6 the fresh preview confirms (accepted) and creates exactly one dispatch",
+      "ok": true,
+      "detail": {
+        "status": "accepted",
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "B7 the old preview never revives (still 409, no second create)",
+      "ok": true,
+      "detail": {
+        "code": "SOURCE_OR_TEMPLATE_CHANGED",
+        "dispatchCalls": 1
+      }
+    },
+    {
+      "id": "B8 same-id byte-identical confirm retry is idempotent (one create)",
+      "ok": true,
+      "detail": {
+        "dispatchCalls": 1
+      }
+    }
+  ],
+  "failed": []
+}

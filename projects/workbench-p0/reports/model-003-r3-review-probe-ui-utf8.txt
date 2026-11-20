@@ -1,0 +1,135 @@
+{
+  "probe": "model-003 R3 ui (strict real-token stub)",
+  "at": "2026-11-20T07:53:36.592Z",
+  "results": [
+    {
+      "id": "A1 confirm 409 marks stale and blocks confirm; the action is now \"刷新来源并重新准备\"",
+      "ok": true,
+      "detail": {
+        "stale": true,
+        "confirmBlocked": true,
+        "label": "刷新来源并重新准备"
+      }
+    },
+    {
+      "id": "A2 one click performed the read-first refresh (p0-read + task-source) then exactly one prepare",
+      "ok": true,
+      "detail": {
+        "reads": 1,
+        "sources": 1,
+        "prepares": 1
+      }
+    },
+    {
+      "id": "A3 the re-prepare carried the REFRESHED token and a fresh request id",
+      "ok": true,
+      "detail": {
+        "token": "sha256:T2",
+        "freshId": true
+      }
+    },
+    {
+      "id": "A4 stale cleared, confirm works again and lands on the NEW preview",
+      "ok": true,
+      "detail": {
+        "confirmed": [
+          "preview-1",
+          "preview-2"
+        ]
+      }
+    },
+    {
+      "id": "B1 a prepare 409 is recovered by ONE click with the refreshed token",
+      "ok": true,
+      "detail": {
+        "token": "sha256:T2",
+        "prepares": 2
+      }
+    },
+    {
+      "id": "C1 a binding change invalidates the preview and blocks confirm",
+      "ok": true,
+      "detail": {
+        "stale": true,
+        "blocked": true
+      }
+    },
+    {
+      "id": "C2 one click recovers after a binding change, without any manual 读取任务来源",
+      "ok": true,
+      "detail": {
+        "gen": "task-gen-2",
+        "token": "sha256:T2"
+      }
+    },
+    {
+      "id": "D1 a failed refresh sends NO prepare and keeps the page stale with a reason",
+      "ok": true,
+      "detail": {
+        "prepares": 1,
+        "before": 1
+      }
+    },
+    {
+      "id": "E1 a refresh whose subject vanished sends NO prepare and asks for a re-selection",
+      "ok": true,
+      "detail": {
+        "prepares": 1,
+        "before": 1
+      }
+    },
+    {
+      "id": "F1 two immediate clicks on the refresh action send exactly one prepare",
+      "ok": true,
+      "detail": {
+        "prepares": 1
+      }
+    },
+    {
+      "id": "G1 a manual source read alone does not clear the server stale flag",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "H1 an unknown confirm keeps the handle and its same-id retry is byte-identical",
+      "ok": true,
+      "detail": {
+        "banner": true,
+        "same": true
+      }
+    },
+    {
+      "id": "I1 a normal prepare sends no extra p0-read/task-source",
+      "ok": true,
+      "detail": {
+        "reads": 0,
+        "sources": 0
+      }
+    },
+    {
+      "id": "J1 explicit-only, two exact routes, zero control calls",
+      "ok": true,
+      "detail": {
+        "urls": [
+          "/api/agent-team",
+          "/api/agent-team/model-dispatch"
+        ]
+      }
+    },
+    {
+      "id": "J2 full prompt visible, hostRequestModel null wording, supplier unknown, no verified",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "K1 a client-side stale clears together with its stale notice (U14 cleanup)",
+      "ok": true,
+      "detail": {
+        "stale": true,
+        "noticeGone": true,
+        "confirmUsable": true
+      }
+    }
+  ],
+  "failed": []
+}

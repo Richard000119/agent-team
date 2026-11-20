@@ -1,0 +1,299 @@
+{
+  "name": "rv-q03-q04-q05",
+  "at": "2026-11-20T08:53:21.205Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 592832,
+  "checks": [
+    {
+      "id": "Q03.setup-save-rev1",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q03.both-children-exit-0",
+      "ok": true,
+      "detail": {
+        "a": {
+          "code": 0,
+          "err": ""
+        },
+        "b": {
+          "code": 0,
+          "err": ""
+        }
+      }
+    },
+    {
+      "id": "Q03.distinct-os-processes",
+      "ok": true,
+      "detail": {
+        "pidA": 608748,
+        "pidB": 608272,
+        "innerA": 608748,
+        "innerB": 608272
+      }
+    },
+    {
+      "id": "Q03.clock-barrier-overlap",
+      "ok": true,
+      "detail": {
+        "a": [
+          1795164790.4200554,
+          1795164790.49888
+        ],
+        "b": [
+          1795164790.4200554,
+          1795164790.4624178
+        ],
+        "startMs": 1795164790420
+      }
+    },
+    {
+      "id": "Q03.exactly-one-success-one-409",
+      "ok": true,
+      "detail": [
+        false,
+        true,
+        "REVISION_CONFLICT",
+        null
+      ]
+    },
+    {
+      "id": "Q03.third-process-read-single-revision",
+      "ok": true,
+      "detail": {
+        "revision": [
+          "0819cd8f-8028-4aaa-8e83-74c2abb321e9",
+          2,
+          1,
+          "6276ccacbdf55debdefba0f221c5c49e1b18fb2a935d98a8c436d41e1cfbc785"
+        ],
+        "versions": 2,
+        "requests": 3,
+        "beforeVersions": 1,
+        "beforeRequests": 2
+      }
+    },
+    {
+      "id": "Q03.winner-payload-and-hash",
+      "ok": true,
+      "detail": {
+        "hash": "6276ccacbdf55debdefba0f221c5c49e1b18fb2a935d98a8c436d41e1cfbc785"
+      }
+    },
+    {
+      "id": "Q04.first-save-rev3",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "revision": 3,
+        "replayed": false
+      }
+    },
+    {
+      "id": "Q04.same-id-same-body-replayed",
+      "ok": true,
+      "detail": {
+        "replayed": true,
+        "currentRevision": 3
+      }
+    },
+    {
+      "id": "Q04.same-id-different-body-409",
+      "ok": true,
+      "detail": {
+        "code": "REQUEST_ID_CONFLICT",
+        "message": "REQUEST_ID_CONFLICT",
+        "fields": [],
+        "currentRevision": null,
+        "retryable": false
+      }
+    },
+    {
+      "id": "Q04.rejected-body-not-persisted",
+      "ok": true,
+      "detail": {
+        "revision": 3
+      }
+    },
+    {
+      "id": "Q04.stale-revision-409-preserves-input",
+      "ok": true,
+      "detail": {
+        "currentRevision": 3
+      }
+    },
+    {
+      "id": "Q04.killed-after-commit-integrity-and-rev4",
+      "ok": true,
+      "detail": {
+        "revision": [
+          "0819cd8f-8028-4aaa-8e83-74c2abb321e9",
+          4,
+          3,
+          "6276ccacbdf55debdefba0f221c5c49e1b18fb2a935d98a8c436d41e1cfbc785"
+        ],
+        "pid": 606236,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q04.kill-was-real-sigkill",
+      "ok": true,
+      "detail": {
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q04.lost-response-recovered-original-id",
+      "ok": true,
+      "detail": {
+        "currentRevision": 4
+      }
+    },
+    {
+      "id": "Q04.original-id-retry-replays",
+      "ok": true,
+      "detail": {
+        "replayed": true
+      }
+    },
+    {
+      "id": "Q04.new-id-old-revision-409",
+      "ok": true,
+      "detail": "REVISION_CONFLICT"
+    },
+    {
+      "id": "Q04.confirm-first-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q04.confirm-same-id-replayed",
+      "ok": true,
+      "detail": {
+        "replayed": true,
+        "currentRevision": 5
+      }
+    },
+    {
+      "id": "Q04.confirm-new-id-single-record",
+      "ok": true,
+      "detail": {
+        "sameId": true,
+        "before": 1,
+        "after": 1
+      }
+    },
+    {
+      "id": "Q04.confirm-same-id-different-intent-409",
+      "ok": true,
+      "detail": "REQUEST_ID_CONFLICT"
+    },
+    {
+      "id": "Q05.kill-begin.integrity-ok-fk-empty",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": [],
+        "pid": 608680,
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-begin.external-sigkill",
+      "ok": true,
+      "detail": {
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-begin.rolled-back-no-request",
+      "ok": true,
+      "detail": {
+        "revision": 4,
+        "requestCode": "REQUEST_NOT_FOUND",
+        "versions": 9
+      }
+    },
+    {
+      "id": "Q05.kill-begin.locks-released-next-write-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q05.kill-before-commit.integrity-ok-fk-empty",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": [],
+        "pid": 569484,
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-before-commit.external-sigkill",
+      "ok": true,
+      "detail": {
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-before-commit.rolled-back-no-request",
+      "ok": true,
+      "detail": {
+        "revision": 5,
+        "requestCode": "REQUEST_NOT_FOUND",
+        "versions": 10
+      }
+    },
+    {
+      "id": "Q05.kill-before-commit.locks-released-next-write-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q05.kill-after-commit.integrity-ok-fk-empty",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": [],
+        "pid": 604044,
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-after-commit.external-sigkill",
+      "ok": true,
+      "detail": {
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-after-commit.exactly-once-recovered",
+      "ok": true,
+      "detail": {
+        "revision": 7,
+        "request": true,
+        "versions": 12,
+        "beforeVersions": 11
+      }
+    },
+    {
+      "id": "Q05.kill-after-commit.locks-released-next-write-ok",
+      "ok": true,
+      "detail": null
+    }
+  ],
+  "pass": 33,
+  "fail": 0,
+  "total": 33
+}

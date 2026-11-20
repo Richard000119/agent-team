@@ -1,0 +1,26 @@
+src/model-dispatch-adapter.js check exit=0
+test/model-dispatch.test.js check exit=0
+test/model-dispatch-api.test.js check exit=0
+focused tests exit=0
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (26.1555ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (41.9372ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (14.4601ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (25.695ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (497.0924ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (1038.5039ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (66.1223ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (2.9827ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (1054.8942ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (1461.6984ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.5142ms)
+✔ source sampler waits for actual CLI project lock before reading (769.4911ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (3.7231ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (44.7074ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3810.0665

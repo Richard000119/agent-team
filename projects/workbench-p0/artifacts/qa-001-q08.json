@@ -1,0 +1,331 @@
+{
+  "name": "q08",
+  "at": "2026-11-20T08:38:54.480Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 596340,
+  "checks": [
+    {
+      "id": "Q08.canonical-cross-language-golden",
+      "ok": true,
+      "detail": [
+        {
+          "i": 0,
+          "ok": true,
+          "jsCandLen": 127,
+          "pyLen": 127
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "jsCandLen": 33,
+          "pyLen": 33
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "jsCandLen": 90,
+          "pyLen": 90
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "jsCandLen": 75,
+          "pyLen": 75
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "jsCandLen": 64,
+          "pyLen": 64
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "jsCandLen": 26,
+          "pyLen": 26
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "jsCandLen": 4,
+          "pyLen": 4
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "jsCandLen": 4,
+          "pyLen": 4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "jsCandLen": 3,
+          "pyLen": 3
+        }
+      ]
+    },
+    {
+      "id": "Q08.canonical-key-order-codepoint",
+      "ok": true,
+      "detail": "{\"A\":5,\"Z\":4,\"a\":3,\"ä\":2,\"😀\":1}"
+    },
+    {
+      "id": "Q08.canonical-array-order-preserved",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.canonical-js-rejects-non-json",
+      "ok": true,
+      "detail": {
+        "rejected": 5
+      }
+    },
+    {
+      "id": "Q08.canonical-python-rejects-float",
+      "ok": true,
+      "detail": {
+        "code": 1,
+        "stdout": ""
+      }
+    },
+    {
+      "id": "Q08.valid-plan",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q08.confirm-success",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.confirmation-canonical-immutable",
+      "ok": true,
+      "detail": {
+        "canonicalLen": 5005
+      }
+    },
+    {
+      "id": "Q08.confirmation-snapshot-equals-preview",
+      "ok": true,
+      "detail": {
+        "guards": {
+          "bindingRevision": 1,
+          "goalHash": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7",
+          "manualHash": "41e8d69e0944d985fa40815b2f62b5f2434fe374874208950e331075eee2ca54",
+          "metadataHash": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210",
+          "tasksHash": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf",
+          "teamsHash": "9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f"
+        },
+        "refs": 2
+      }
+    },
+    {
+      "id": "Q08.draft-effective-confirmation",
+      "ok": true,
+      "detail": {
+        "status": "confirmed"
+      }
+    },
+    {
+      "id": "Q08.same-payload-revision-only",
+      "ok": true,
+      "detail": {
+        "revision": 6,
+        "planRevision": 2
+      }
+    },
+    {
+      "id": "Q08.invalidate-mission-goal",
+      "ok": true,
+      "detail": {
+        "planRevision": 3,
+        "expected": 3,
+        "effective": null,
+        "histKinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-background-content",
+      "ok": true,
+      "detail": {
+        "planRevision": 4,
+        "expected": 4,
+        "effective": null,
+        "histKinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-task-title",
+      "ok": true,
+      "detail": {
+        "planRevision": 5,
+        "expected": 5,
+        "effective": null,
+        "histKinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-task-candidate",
+      "ok": true,
+      "detail": {
+        "planRevision": 6,
+        "expected": 6,
+        "effective": null,
+        "histKinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-task-dependency",
+      "ok": true,
+      "detail": {
+        "planRevision": 7,
+        "expected": 7,
+        "effective": null,
+        "histKinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.old-payload-hash-409",
+      "ok": true,
+      "detail": "CONFIRMATION_STALE"
+    },
+    {
+      "id": "Q08.stale-plan-revision-409",
+      "ok": true,
+      "detail": "CONFIRMATION_STALE"
+    },
+    {
+      "id": "Q08.stale-expected-revision-409",
+      "ok": true,
+      "detail": {
+        "code": "REVISION_CONFLICT",
+        "currentRevision": 11
+      }
+    },
+    {
+      "id": "Q08.reconfirm-new-snapshot",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.cancel-keeps-history",
+      "ok": true,
+      "detail": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "Q08.reject-empty-deliverables",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "PLAN_INCOMPLETE",
+        "errors": [
+          "PLAN_INCOMPLETE"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-empty-acceptance",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "PLAN_INCOMPLETE",
+        "errors": [
+          "PLAN_INCOMPLETE"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-self-cycle",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "DEPENDENCY_INVALID",
+        "errors": [
+          "DEPENDENCY_INVALID",
+          "DEPENDENCY_INVALID"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-dangling-dependency",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "DEPENDENCY_INVALID",
+        "errors": [
+          "DEPENDENCY_INVALID"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-same-worker-reviewer",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "PLAN_INCOMPLETE",
+        "errors": [
+          "PLAN_INCOMPLETE"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-illegal-priority-at-save",
+      "ok": true,
+      "detail": {
+        "code": "INVALID_FIELD",
+        "status": 400
+      }
+    },
+    {
+      "id": "Q08.pre-guard-confirm",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.source-guard-change-validate-409",
+      "ok": true,
+      "detail": "SOURCE_CHANGED"
+    },
+    {
+      "id": "Q08.source-guard-change-confirm-409",
+      "ok": true,
+      "detail": "SOURCE_CHANGED"
+    },
+    {
+      "id": "Q08.source-guard-change-marks-stale",
+      "ok": true,
+      "detail": {
+        "stale": true,
+        "effective": null
+      }
+    }
+  ],
+  "fail": 0,
+  "pass": 31,
+  "total": 31
+}

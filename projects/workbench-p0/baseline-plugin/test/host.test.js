@@ -1,0 +1,84 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile,mkdtemp,rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+// Import installed host entry: its actual Schemastery dependency resolves in profile.
+const profile = process.env.DSH_PROFILE_DIR
+if (profile) {
+ const host = await import(pathToFileURL(resolve(profile,'node_modules/dsh-agent-team/src/index.js')))
+ const root = resolve('../..')
+ const row = {id:'workspace-test',title:'Team',path:root,sessionIds:['root','cold']}
+ const other = {id:'other',title:'Other project',path:'C:/Windows',sessionIds:['foreign']}
+ let route
+ let delivered = 0
+ const ctx = {
+  connection:{fetch:{register:r=>{route=r}}},
+  workspaceRegistry:{get:id=>id===row.id?row:id===other.id?other:undefined,list:()=>[row,other]},
+  sessions:{get:id=>id==='root'?{header:{cwd:root},snapshotEvents:()=>[{type:'turn/start'}]}:undefined},
+  sessionPersistence:{stat:async id=>({header:{cwd:id==='foreign'?'C:/Windows':root}})},
+  subagents:{listDescendants:async()=>[{kind:'child',id:'child',parentId:'root',mode:'continuable',label:'Worker',activity:'inactive'}],prompt:async()=>{delivered++;return {messageId:'msg-1'}},interruptByParent:()=>{}},
+  logger:{warn:()=>{}}
+ }
+ host.apply(ctx,{workspaceRoot:root,python:process.env.TEAM_TEST_PYTHON})
+ const post = body=>route.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({workspaceId:row.id,...body})}))
+ test('installed host registers route and snapshots real workspace through bridge',async()=>{
+  assert.equal(route.path,'/api/agent-team')
+  const get = await (await route.fetch(new Request('http://test/api/agent-team'))).json()
+  assert.equal(get.defaultWorkspaceId,row.id)
+  const r = await post({action:'snapshot'}); assert.equal(r.status,200)
+  const result = await r.json(); assert.equal(result.ok,true)
+  assert.equal(result.projects.find(p=>p.slug==='team-smoke').metadata.status,'completed')
+ })
+ test('all registered workspace projects are observable but tracker writes stay scoped',async()=>{
+  const data=await (await route.fetch(new Request('http://test/api/agent-team'))).json()
+  assert.equal(data.workspaces.length,2)
+  assert.equal(data.workspaces.find(w=>w.id==='other').tracker,false)
+  const observed=await (await post({action:'observe'})).json()
+  assert.equal(observed.summary.sessions,2)
+  const otherResult=await (await post({action:'snapshot',workspaceId:'other'})).json()
+  assert.equal(otherResult.tracker,false)
+  assert.equal((await post({action:'command',workspaceId:'other',argv:['create-project','x']})).status,403)
+ })
+ test('management overview is available without selecting a workspace',async()=>{
+  const meta=await (await route.fetch(new Request('http://test/api/agent-team'))).json()
+  assert.ok(meta.capabilities.includes('overview'));assert.equal(meta.version,'0.5.1')
+  const response=await route.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({action:'overview'})}))
+  assert.equal(response.status,200)
+  const data=await response.json();assert.equal(data.projects.length,2)
+  assert.equal(data.projects.find(p=>p.id===row.id).summary.sessions,2)
+ })
+ test('host only controls catalogued child and deduplicates requests',async()=>{
+  const agents = await (await post({action:'agents',rootSessionId:'root'})).json()
+  assert.equal(agents.agents[0].activity,'inactive'); assert.equal(agents.root.activity,'running')
+  const body={action:'agent-message',parentSessionId:'root',childSessionId:'child',requestId:'r-1',text:'work',delivery:'queue'}
+  assert.equal((await post(body)).status,200);assert.equal((await post(body)).status,200);assert.equal(delivered,1)
+  assert.equal((await post({...body,childSessionId:'unknown'})).status,403)
+  assert.equal((await post({action:'agents',rootSessionId:'foreign'})).status,403)
+  assert.equal((await post({action:'snapshot',workspaceId:'unknown'})).status,403)
+ })
+ test('management dispatch confirms scope and persists idempotent receipt independently of outcome',async()=>{
+  const sandbox=await mkdtemp(resolve(tmpdir(),'team-host-actions-'))
+  try{
+   let localRoute;let count=0
+   const workspace={id:'isolated',path:sandbox,title:'Isolated',sessionIds:['root']}
+   host.apply({...ctx,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{count++;return {messageId:'accepted'}}}},{workspaceRoot:sandbox,python:process.env.TEAM_TEST_PYTHON})
+   const call=body=>localRoute.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({workspaceId:workspace.id,...body})}))
+   const decision=await (await call({action:'attention',operation:'create',kind:'blocked',title:'Missing context',detail:'Need API contract',priority:'P0'})).json()
+   const body={action:'management-dispatch',decisionId:decision.item.id,managementAction:'provide-context',rootSessionId:'root',parentSessionId:'root',childSessionId:'child',text:'Use reviewed API contract',requestId:'persistent-1',confirmed:true}
+   assert.equal((await call({...body,confirmed:false})).status,400)
+   assert.equal((await call({...body,childSessionId:'outside'})).status,403)
+   const first=await (await call(body)).json();const again=await (await call(body)).json()
+   assert.equal(first.command.id,again.command.id);assert.equal(count,1)
+   assert.equal(first.command.status,'accepted');assert.equal(first.command.outcome.status,'unverified')
+   assert.equal((await call({...body,text:'Different payload'})).status,409)
+   assert.equal(decision.item.status,'open')
+   assert.equal((await call({action:'context-save',context:{goal:'Test project'}})).status,200)
+   assert.equal((await (await call({action:'context'})).json()).context.goal,'Test project')
+  }finally{await rm(sandbox,{recursive:true,force:true})}
+ })
+} else {
+ test('installed host smoke requires DSH_PROFILE_DIR',{skip:true},()=>{})
+}

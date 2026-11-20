@@ -1,0 +1,366 @@
+{
+  "name": "q03-q06",
+  "at": "2026-11-20T08:37:33.776Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 594768,
+  "checks": [
+    {
+      "id": "Q03.setup-draft",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q03.distinct-python-pids",
+      "ok": true,
+      "detail": {
+        "pidA": 568808,
+        "pidB": 593256,
+        "innerA": 568808,
+        "innerB": 593256
+      }
+    },
+    {
+      "id": "Q03.clock-barrier-overlap",
+      "ok": true,
+      "detail": {
+        "a": [
+          1795163828.9254851,
+          1795163829.003355
+        ],
+        "b": [
+          1795163828.9254851,
+          1795163829.0620315
+        ],
+        "startMs": 1795163828925
+      }
+    },
+    {
+      "id": "Q03.exactly-one-success-one-conflict",
+      "ok": true,
+      "detail": [
+        true,
+        false,
+        null,
+        "REVISION_CONFLICT"
+      ]
+    },
+    {
+      "id": "Q03.third-process-reads-single-version",
+      "ok": true,
+      "detail": {
+        "revision": [
+          "8e75b38e-f915-47dc-b737-973c6b3bc263",
+          2,
+          1,
+          "350c086229650f520fc3e915248a26f31aed2940075f333ce6009e176538e038"
+        ],
+        "versions": 2,
+        "requests": 3
+      }
+    },
+    {
+      "id": "Q03.winner-payload-and-hash",
+      "ok": true,
+      "detail": {
+        "payloadHash": "350c086229650f520fc3e915248a26f31aed2940075f333ce6009e176538e038"
+      }
+    },
+    {
+      "id": "Q03.integrity-fk",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": []
+      }
+    },
+    {
+      "id": "Q04.first-save",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "revision": 3,
+        "replayed": false
+      }
+    },
+    {
+      "id": "Q04.same-id-same-body-replay",
+      "ok": true,
+      "detail": {
+        "replayed": true,
+        "currentRevision": 3
+      }
+    },
+    {
+      "id": "Q04.same-id-different-body-409",
+      "ok": true,
+      "detail": {
+        "code": "REQUEST_ID_CONFLICT",
+        "message": "REQUEST_ID_CONFLICT",
+        "fields": [],
+        "currentRevision": null,
+        "retryable": false
+      }
+    },
+    {
+      "id": "Q04.rejected-body-not-persisted",
+      "ok": true,
+      "detail": {
+        "revision": 3
+      }
+    },
+    {
+      "id": "Q04.stale-revision-409-preserves-input",
+      "ok": true,
+      "detail": {
+        "currentRevision": 3
+      }
+    },
+    {
+      "id": "Q04.killed-after-commit-integrity",
+      "ok": true,
+      "detail": {
+        "revision": [
+          "8e75b38e-f915-47dc-b737-973c6b3bc263",
+          4,
+          3,
+          "350c086229650f520fc3e915248a26f31aed2940075f333ce6009e176538e038"
+        ],
+        "killedPid": 595272,
+        "exit": null
+      }
+    },
+    {
+      "id": "Q04.lost-response-recovered-by-original-id",
+      "ok": true,
+      "detail": {
+        "currentRevision": 4
+      }
+    },
+    {
+      "id": "Q04.retry-original-id-replays",
+      "ok": true,
+      "detail": {
+        "replayed": true,
+        "currentRevision": 4
+      }
+    },
+    {
+      "id": "Q04.stale-after-commit-409",
+      "ok": true,
+      "detail": "REVISION_CONFLICT"
+    },
+    {
+      "id": "Q04.confirm-first",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q04.confirm-same-id-replayed",
+      "ok": true,
+      "detail": {
+        "replayed": true,
+        "currentRevision": 5
+      }
+    },
+    {
+      "id": "Q04.confirm-new-id-single-record",
+      "ok": true,
+      "detail": {
+        "sameId": true,
+        "before": 1,
+        "after": 1
+      }
+    },
+    {
+      "id": "Q04.confirm-same-id-different-intent-409",
+      "ok": true,
+      "detail": "REQUEST_ID_CONFLICT"
+    },
+    {
+      "id": "Q05.kill-begin.integrity",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": [],
+        "pid": 595020,
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-begin.rollback",
+      "ok": true,
+      "detail": {
+        "revision": 4,
+        "requestCode": "REQUEST_NOT_FOUND",
+        "versions": 9
+      }
+    },
+    {
+      "id": "Q05.kill-begin.locks-released-write-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q05.kill-before-commit.integrity",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": [],
+        "pid": 595096,
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-before-commit.rollback",
+      "ok": true,
+      "detail": {
+        "revision": 5,
+        "requestCode": "REQUEST_NOT_FOUND",
+        "versions": 10
+      }
+    },
+    {
+      "id": "Q05.kill-before-commit.locks-released-write-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q05.kill-after-commit.integrity",
+      "ok": true,
+      "detail": {
+        "integrity": "ok",
+        "fk": [],
+        "pid": 579860,
+        "code": null,
+        "signal": "SIGKILL"
+      }
+    },
+    {
+      "id": "Q05.kill-after-commit.exactly-once",
+      "ok": true,
+      "detail": {
+        "revision": 7,
+        "request": true,
+        "versions": 12
+      }
+    },
+    {
+      "id": "Q05.kill-after-commit.locks-released-write-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q06.corrupt-db-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "STORAGE_CORRUPT"
+      }
+    },
+    {
+      "id": "Q06.corrupt-db-not-rebuilt",
+      "ok": true,
+      "detail": {
+        "bytes": 29
+      }
+    },
+    {
+      "id": "Q06.higher-schema-prepared",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "Q06.higher-schema-503",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "SCHEMA_UNSUPPORTED"
+      }
+    },
+    {
+      "id": "Q06.higher-schema-preserved",
+      "ok": true,
+      "detail": {
+        "user_version": 2,
+        "second": 2,
+        "drafts": 1
+      }
+    },
+    {
+      "id": "Q06.busy-503-unknown",
+      "ok": true,
+      "detail": {
+        "status": 503,
+        "code": "STORAGE_BUSY",
+        "waitedMs": 5615
+      }
+    },
+    {
+      "id": "Q06.busy-no-partial-write",
+      "ok": true,
+      "detail": {
+        "revision": 1
+      }
+    },
+    {
+      "id": "Q06.busy-original-id-retry-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q06.full-no-fake-success",
+      "ok": true,
+      "detail": {
+        "code": "STORAGE_UNAVAILABLE",
+        "status": 503,
+        "revision": 2
+      }
+    },
+    {
+      "id": "Q06.ioerr-no-fake-success",
+      "ok": true,
+      "detail": {
+        "code": "STORAGE_UNAVAILABLE",
+        "status": 503,
+        "revision": 2
+      }
+    },
+    {
+      "id": "Q06.readback-fail-unknown",
+      "ok": true,
+      "detail": {
+        "code": "STORAGE_RESULT_UNKNOWN",
+        "status": 503
+      }
+    },
+    {
+      "id": "Q06.readback-fail-committed-data-present",
+      "ok": true,
+      "detail": {
+        "revision": 3
+      }
+    },
+    {
+      "id": "Q06.readonly-attribute-observed",
+      "ok": true,
+      "detail": {
+        "code": "STORAGE_UNAVAILABLE",
+        "status": 503,
+        "threw": null
+      }
+    },
+    {
+      "id": "Q06.readonly-data-intact",
+      "ok": true,
+      "detail": {
+        "revision": 1
+      }
+    }
+  ],
+  "fail": 0,
+  "pass": 43,
+  "total": 43
+}

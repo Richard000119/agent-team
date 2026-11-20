@@ -1,0 +1,31 @@
+﻿✔ delivered client registers a workbench and renders its initial empty state (12.3993ms)
+✔ management console provides five working navigation pages without hidden polling (16.096ms)
+✔ only registered configured workspace is authorized (11.2527ms)
+✔ body validation bounds and rejects malformed or nonobject requests (34.5415ms)
+✔ activity uses session evidence and distinguishes idle from inactive (0.5891ms)
+✔ installed host registers route and snapshots real workspace through bridge (299.6113ms)
+✔ all registered workspace projects are observable but tracker writes stay scoped (7.1279ms)
+✔ management overview is available without selecting a workspace (235.5485ms)
+✔ host only controls catalogued child and deduplicates requests (8.7019ms)
+✔ management dispatch confirms scope and persists idempotent receipt independently of outcome (47.7308ms)
+✔ priority is rule based, manual legal overrides survive, no automatic P0 (1.5985ms)
+✔ health preserves unknown dimensions and derives only visible ledger/observation facts (0.8621ms)
+✔ execution uses own actual calls, correlates results and never guesses phases from prose (1.9791ms)
+✔ parallel calls remain calling until every actual call completes; own turns reset pending state (0.5468ms)
+✔ overview decorates every attention and resolved item, limits recent, exposes health and execution (2.4335ms)
+✔ existing observation cache invalidates on seq/status without host mutation (1.1283ms)
+✔ explicit decisions persist, resolve once, and remain scoped to workspace (61.3229ms)
+✔ overview keeps explicit decisions separate from tool suggestions and isolates failed projects (1.5065ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (18.0124ms)
+✔ management context and commands remain independent, scoped and durable (53.9786ms)
+✔ observation counts own visible messages and tools, preserves recent activity (1.5832ms)
+✔ unchanged loaded sessions reuse observation while running status invalidates cache (1.2652ms)
+✔ workspace observation never loads cold sessions and excludes unrelated ids (0.5822ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1105.6011

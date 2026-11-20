@@ -1,0 +1,10 @@
+﻿save 200
+cross-scope mission 403 null false
+cross-scope generation 403 null false
+cross-scope workspace 409 null false
+diagnostic p0-read 200 rootLeak false
+diagnostic p0-draft-get 200 rootLeak false
+diagnostic p0-export 200 rootLeak false
+exportErrors [{"code":"PATH_FORBIDDEN","message":"PATH_FORBIDDEN: regular file required","scope":"teams/teams.yaml"},{"code":"SOURCE_INVALID","message":"[WinError 2] 系统找不到指定的文件。: 'C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Temp\\\\p0-fixture-fiyZ0u\\\\projects\\\\broken-group\\\\project.json'","scope":"projects/broken-group"}]
+parsedExportRootLeak false
+wrong-scope-currentRevision {"status":409,"body":{"ok":false,"contractVersion":1,"action":"p0-draft-save","requestId":"2091fb18-c7e5-4fa9-961e-e69240449037","error":{"code":"REVISION_CONFLICT","message":"本地计划请求未完成，请保留输入并核对状态","fields":[],"currentRevision":987,"retryable":false},"notice":"本地输入应保留；未执行"}}

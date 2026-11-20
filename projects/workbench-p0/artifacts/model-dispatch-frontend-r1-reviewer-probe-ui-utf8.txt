@@ -1,0 +1,200 @@
+{
+  "probe": "model-003 adversarial ui — R1 COPY, RUN BY THE AUTHOR. Script source: the independent Reviewer. Execution: author self-check, NOT an independent re-review.",
+  "script_source": "independent reviewer (reports/model-003-review-probe-ui.mjs, unchanged)",
+  "executed_by": "author (self-check)",
+  "independent_review": "pending — a new independent r1 probe is to be issued by reviewer 7fdf6822-221b-4b67-bf1a-5c89949371f7",
+  "note": "Defect-presence assertions D1/D3/D4/E1/E2/D5/D6/I1 are expected to flip red after the rework; the flipped scenarios are listed below.",
+  "at": "2026-11-20T07:16:29.445Z",
+  "results": [
+    {
+      "id": "A1 initial selection empty, confirm+prepare disabled, inherit-unavailable copy",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "A2 every sent body is explicit-only, never inherit/fallback",
+      "ok": true,
+      "detail": {
+        "selections": [
+          {
+            "provider": "localhost",
+            "model": "MiniMax-M3"
+          }
+        ]
+      }
+    },
+    {
+      "id": "A3 CHOICE_REQUIRED is shown and never silently retried with a fallback model",
+      "ok": true,
+      "detail": {
+        "prepareCount": 1
+      }
+    },
+    {
+      "id": "A4 DISPATCH_DISABLED shows code/reason, no force-enable, no models",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "B1 unknown prepare keeps requestId+payload and retries byte-identically",
+      "ok": true,
+      "detail": {
+        "calls": 2,
+        "same": true
+      }
+    },
+    {
+      "id": "C1 unknown confirm retries the exact same body/dispatch handle page",
+      "ok": true,
+      "detail": {
+        "confirmCount": 2
+      }
+    },
+    {
+      "id": "C2 confirmed accepted shows 已接收, hostRequestModel=null, supplier unknown, never verified",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "C3 unknown dispatch keeps the handle, status uses the same dispatchId, no second create",
+      "ok": true,
+      "detail": {
+        "statusIds": [
+          "dispatch-u1"
+        ],
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "D1 changing the model while a confirm is pending drops the unknown-result handle",
+      "ok": false,
+      "detail": {
+        "before": true,
+        "after": true
+      }
+    },
+    {
+      "id": "D [scenario aborted after a flipped expectation]",
+      "ok": false,
+      "detail": {
+        "error": "no enabled checkbox"
+      }
+    },
+    {
+      "id": "E1 after a source re-read changes the resolved task, the old preview stays confirmable",
+      "ok": false,
+      "detail": {
+        "showsTaskB": true,
+        "stillPreview": true,
+        "confirmEnabled": false,
+        "firstPreviewText": true
+      }
+    },
+    {
+      "id": "E2 the confirm then dispatches the OLD preview (old task) while the page shows the new task binding",
+      "ok": false,
+      "detail": {
+        "confirmPreviewId": null,
+        "dispatchedTaskRef": "MODEL-003"
+      }
+    },
+    {
+      "id": "F1 409 SOURCE_OR_TEMPLATE_CHANGED on prepare marks the preview stale and disables confirm",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "F2 409 PENDING_DISPATCH_EXISTS shows the existing dispatchId and does not re-confirm",
+      "ok": true,
+      "detail": {
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "G1 403/503 codes are shown verbatim with no bypass entry",
+      "ok": true,
+      "detail": {
+        "catalogOwner": true,
+        "services": true,
+        "confirmOwner": true
+      }
+    },
+    {
+      "id": "H1 only the two exact routes are used, zero host control calls",
+      "ok": true,
+      "detail": {
+        "urls": [
+          "/api/agent-team",
+          "/api/agent-team/model-dispatch"
+        ],
+        "controlCalls": 0
+      }
+    },
+    {
+      "id": "H2 full frozen prompt text and every frozen identifier are visible",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "H3 unregistered identity disables prepare and invents no taskRef",
+      "ok": true,
+      "detail": {}
+    },
+    {
+      "id": "I1 two immediate confirm clicks send two requests with the same body (server idempotency is the only protection)",
+      "ok": false,
+      "detail": {
+        "confirmCount": 1
+      }
+    },
+    {
+      "id": "D3 changing the task binding while a confirm is pending drops the unknown-result handle",
+      "ok": true,
+      "detail": {
+        "hasSelect": true,
+        "before": true,
+        "after": false
+      }
+    },
+    {
+      "id": "D4 remount on workspace/root change keeps no unknown dispatch handle and shows no warning",
+      "ok": true,
+      "detail": {
+        "hadHandle": true,
+        "freshHasHandle": false
+      }
+    },
+    {
+      "id": "D5 only missions[0] is used; no mission selector and no project slug is shown",
+      "ok": false,
+      "detail": {
+        "preparedTask": "MODEL-003",
+        "offered": [
+          "aaa-first-project · registered",
+          "zzz-second-project · registered"
+        ],
+        "showsSlugs": true
+      }
+    },
+    {
+      "id": "D6 an unregistered first mission disables dispatch even though a later mission is registered",
+      "ok": false,
+      "detail": {}
+    }
+  ],
+  "failed": [
+    "D1 changing the model while a confirm is pending drops the unknown-result handle",
+    "D [scenario aborted after a flipped expectation]",
+    "E1 after a source re-read changes the resolved task, the old preview stays confirmable",
+    "E2 the confirm then dispatches the OLD preview (old task) while the page shows the new task binding",
+    "I1 two immediate confirm clicks send two requests with the same body (server idempotency is the only protection)",
+    "D5 only missions[0] is used; no mission selector and no project slug is shown",
+    "D6 an unregistered first mission disables dispatch even though a later mission is registered"
+  ],
+  "flipped": [
+    {
+      "scenario": "D",
+      "error": "no enabled checkbox"
+    }
+  ]
+}

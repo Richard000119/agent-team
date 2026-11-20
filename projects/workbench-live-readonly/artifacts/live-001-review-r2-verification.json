@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "reviewer": "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "reviewedTask": "LIVE-001",
+  "reviewRound": "r2",
+  "reviewerSessionId": "f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+  "readOnly": true,
+  "method": "python hashlib + tarfile in-memory; no extraction to disk; no plugin/config/asar writes",
+  "candidate": {
+    "path": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz",
+    "bytes": 150043,
+    "sha256": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+    "sha1": "F89C166601AA193C6ABC6F93EAFBC46E7F4C25AD",
+    "md5": "3E31F36F9663441E54CC4E0533FFEEC6",
+    "tarMemberCount": 23,
+    "fileCount": 23
+  },
+  "installedSourceTgz": {
+    "path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.1.tgz",
+    "bytes": 68195,
+    "sha256": "7483E976073489E7C03F7C99909B98068DFF4069A707DA48E0C3E8A5CD46857C",
+    "sha1": "B7F926A1A6137D51E54C50BD65C3A15EC0E11D42",
+    "md5": "9394BF564DDBAA0D3B26D77B11C3EA7B"
+  },
+  "installed": {
+    "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\node_modules\\dsh-agent-team",
+    "fileCount": 14
+  },
+  "setCompare": {
+    "identical": [
+      "LICENSE",
+      "cordis.patch.yml",
+      "src/attention.js",
+      "src/bridge.py",
+      "src/core.js",
+      "src/management.js",
+      "src/manager-store.js",
+      "src/observe.js",
+      "src/overview.js"
+    ],
+    "different": [
+      "README.md",
+      "lib/client.js",
+      "package.json",
+      "src/client.js",
+      "src/index.js"
+    ],
+    "candidateOnly": [
+      "src/model-dispatch-adapter.js",
+      "src/model-dispatch-api.js",
+      "src/model-dispatch-store.js",
+      "src/p0-adapter.js",
+      "src/p0-api.js",
+      "src/p0-contract.js",
+      "src/p0-read.py",
+      "src/p0-store.js",
+      "src/p0-store.py"
+    ],
+    "installedOnly": [],
+    "identicalCount": 9,
+    "differentCount": 5,
+    "candidateOnlyCount": 9,
+    "installedOnlyCount": 0,
+    "netNew": 9
+  },
+  "artifactScan": {
+    "md": {
+      "hashStringHits": [
+        {
+          "line": 32,
+          "index48": "C",
+          "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4"
+        },
+        {
+          "line": 41,
+          "index48": "C",
+          "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4"
+        },
+        {
+          "line": 335,
+          "index48": "C",
+          "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4"
+        },
+        {
+          "line": 366,
+          "index48": "C",
+          "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4"
+        }
+      ],
+      "C47C419Count": 5,
+      "C47D419Count": 9
+    },
+    "evidenceJson": {
+      "hashStringHits": [
+        {
+          "line": 41,
+          "index48": "C",
+          "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4"
+        },
+        {
+          "line": 594,
+          "index48": "C",
+          "value": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4"
+        }
+      ],
+      "C47C419Count": 3,
+      "C47D419Count": 3
+    }
+  },
+  "authorEvidence": {
+    "revision": "rev.2",
+    "candidatePackageSha256": "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4",
+    "candidateFileCount": 23,
+    "tarEntryCount": 23,
+    "notObservedCount": 9,
+    "fileHashesClaimCount": 23,
+    "fileHashesMatchingMyRecompute": 23,
+    "sha256ProvenanceNote": "rev.1 首版误写为 …C47C419…（第49字符 C）。经 rev.2 复算与三方交叉核验，正确值为 …C47D419…（第49字符 D）。",
+    "sha256ProvenanceLocalRecompute": "Get-FileHash 实算，0-based index 48 = 'D'，与本字段逐字符相同"
+  },
+  "findings": [
+    {
+      "id": "F1-R2",
+      "severity": "major",
+      "field": "LIVE-001-host-inventory.md L32/L41/L335/L366, LIVE-001-evidence.json candidatePackage.sha256 (L41) and commandLog C-03 note (L594)",
+      "summary": "recorded sha256 still ends C47C419 (index 48 = C); actual = C47D419 (index 48 = D)",
+      "status": "unresolved"
+    },
+    {
+      "id": "F1-R2-b",
+      "severity": "major",
+      "field": "inventory L48 and evidence sha256Provenance.localRecompute; section 7 F-1 self-report",
+      "summary": "artifact claims the recorded value matches recomputation and that the original already held D; both statements are false as written",
+      "status": "unresolved"
+    },
+    {
+      "id": "F2-R2",
+      "severity": "none",
+      "summary": "counts corrected to 23 files / 23 tar members / net +9, independently confirmed",
+      "status": "resolved"
+    },
+    {
+      "id": "F3-R2",
+      "severity": "none",
+      "summary": "project.json attribution withdrawn; A-4 rewritten as SQLite baseline; p0-store.py code claims verified",
+      "status": "resolved"
+    }
+  ],
+  "note": "Generated by reviewer for round r2. No author artifacts modified."
+}

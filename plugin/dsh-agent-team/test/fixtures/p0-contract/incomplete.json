@@ -1,0 +1,36 @@
+{
+  "mission": {
+    "slug": "crm-options",
+    "goal": "目标 中文\r\n|原值",
+    "scope": "范围 |比较",
+    "exclusions": "不执行\n保留",
+    "priority": "P1",
+    "knowledgeVersionIds": [],
+    "teamVersionIds": [],
+    "expectedDeliverables": [
+      "报告 |甲"
+    ],
+    "acceptance": [
+      "标准\r\n乙"
+    ],
+    "constraints": [
+      "仅授权资料"
+    ]
+  },
+  "background": {
+    "goal": "背景目标",
+    "authorizedSources": [],
+    "content": "背景\n正文|😀",
+    "gaps": [
+      "缺口待说明"
+    ]
+  },
+  "backgroundRefIds": [],
+  "teamCompatibilityRefIds": [],
+  "goalResolution": null,
+  "tasks": [],
+  "progressPolicy": {
+    "denominator": "all_legacy_tasks",
+    "emptyPercentage": null
+  }
+}

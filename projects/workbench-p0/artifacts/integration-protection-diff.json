@@ -1,0 +1,57 @@
+{
+  "generated_at": "2026-11-20T08:05:12.954Z",
+  "task": "INTEGRATE-001",
+  "before_file": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-before.json",
+  "after_file": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\integration-protection-after.json",
+  "files_before": 57,
+  "files_after": 57,
+  "changed": [
+    {
+      "rel": "README.md",
+      "writable": true,
+      "before_bytes": 2615,
+      "after_bytes": 9657,
+      "before_sha256": "22C519EC6ECDD01D67E3610B8089BC997B5AE0D3056AF3A3C15BB46B42FB442E",
+      "after_sha256": "81EE111FC477144A6DA9D43DAFC84EEF8E46544EBDCAA146EFD417815BD8A55F"
+    },
+    {
+      "rel": "package.json",
+      "writable": true,
+      "before_bytes": 962,
+      "after_bytes": 957,
+      "before_sha256": "1C77D3D302D2496D88BDCEFEA6E71472C5782BF7A3B490E7F2374890A38A8782",
+      "after_sha256": "34F9786EAE18B0AFBFBE6988E677FB17E892D8C6D6C64F1FB754907752672C08"
+    }
+  ],
+  "changed_count": 2,
+  "writable_changed": [
+    "README.md",
+    "package.json"
+  ],
+  "unauthorized_changed": [],
+  "unauthorized_changed_count": 0,
+  "added": [],
+  "added_non_pycache": [],
+  "removed": [],
+  "removed_non_pycache": [],
+  "package_json_files_array_before": [
+    "src/*.js",
+    "src/bridge.py",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "package_json_files_array_after": [
+    "src/*.js",
+    "src/*.py",
+    "lib/client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "package_json_changed": true,
+  "readme_changed": true,
+  "note": "package.json: ONLY the `files` array changed (src/bridge.py -> src/*.py). The version stays 0.5.1. README.md: the release-notes section was appended; the pre-existing 17 lines are unchanged (verified separately by prefix comparison).",
+  "verdict": "PASS: no protected path changed; only the two writable product paths changed"
+}

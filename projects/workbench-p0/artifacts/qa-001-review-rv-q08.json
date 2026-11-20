@@ -1,0 +1,330 @@
+{
+  "name": "rv-q08",
+  "at": "2026-11-20T08:53:54.135Z",
+  "node": "v24.17.0",
+  "python": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\office-runtime\\primary-runtime\\dependencies\\python\\python.exe",
+  "pid": 582516,
+  "checks": [
+    {
+      "id": "Q08.canonical-3-way-golden",
+      "ok": true,
+      "detail": [
+        {
+          "i": 0,
+          "ok": true,
+          "mineLen": 127,
+          "pyLen": 127
+        },
+        {
+          "i": 1,
+          "ok": true,
+          "mineLen": 33,
+          "pyLen": 33
+        },
+        {
+          "i": 2,
+          "ok": true,
+          "mineLen": 90,
+          "pyLen": 90
+        },
+        {
+          "i": 3,
+          "ok": true,
+          "mineLen": 75,
+          "pyLen": 75
+        },
+        {
+          "i": 4,
+          "ok": true,
+          "mineLen": 64,
+          "pyLen": 64
+        },
+        {
+          "i": 5,
+          "ok": true,
+          "mineLen": 26,
+          "pyLen": 26
+        },
+        {
+          "i": 6,
+          "ok": true,
+          "mineLen": 4,
+          "pyLen": 4
+        },
+        {
+          "i": 7,
+          "ok": true,
+          "mineLen": 4,
+          "pyLen": 4
+        },
+        {
+          "i": 8,
+          "ok": true,
+          "mineLen": 3,
+          "pyLen": 3
+        }
+      ]
+    },
+    {
+      "id": "Q08.canonical-codepoint-key-order",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.canonical-array-order",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.canonical-js-rejects-5-non-json",
+      "ok": true,
+      "detail": {
+        "rejected": 5
+      }
+    },
+    {
+      "id": "Q08.canonical-python-rejects-float",
+      "ok": true,
+      "detail": {
+        "code": 1,
+        "stdout": ""
+      }
+    },
+    {
+      "id": "Q08.valid-plan",
+      "ok": true,
+      "detail": []
+    },
+    {
+      "id": "Q08.validate-canonical-my-encoder",
+      "ok": true,
+      "detail": {
+        "len": 4989
+      }
+    },
+    {
+      "id": "Q08.confirm-success-local-only-not-executed",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.confirmation-canonical-immutable",
+      "ok": true,
+      "detail": {
+        "len": 4989
+      }
+    },
+    {
+      "id": "Q08.confirmation-snapshot-equals-preview",
+      "ok": true,
+      "detail": {
+        "refs": 2
+      }
+    },
+    {
+      "id": "Q08.draft-effective-confirmation",
+      "ok": true,
+      "detail": {
+        "status": "confirmed"
+      }
+    },
+    {
+      "id": "Q08.same-payload-revision-only",
+      "ok": true,
+      "detail": {
+        "revision": 6,
+        "planRevision": 2
+      }
+    },
+    {
+      "id": "Q08.invalidate-mission-goal",
+      "ok": true,
+      "detail": {
+        "planRevision": 3,
+        "expected": 3,
+        "effective": null,
+        "kinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-background-content",
+      "ok": true,
+      "detail": {
+        "planRevision": 4,
+        "expected": 4,
+        "effective": null,
+        "kinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-task-title",
+      "ok": true,
+      "detail": {
+        "planRevision": 5,
+        "expected": 5,
+        "effective": null,
+        "kinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-task-candidate",
+      "ok": true,
+      "detail": {
+        "planRevision": 6,
+        "expected": 6,
+        "effective": null,
+        "kinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.invalidate-task-dependency",
+      "ok": true,
+      "detail": {
+        "planRevision": 7,
+        "expected": 7,
+        "effective": null,
+        "kinds": [
+          null,
+          "confirmed",
+          "invalidated"
+        ]
+      }
+    },
+    {
+      "id": "Q08.old-hash-409-confirmation-stale",
+      "ok": true,
+      "detail": "CONFIRMATION_STALE"
+    },
+    {
+      "id": "Q08.stale-plan-revision-409",
+      "ok": true,
+      "detail": "CONFIRMATION_STALE"
+    },
+    {
+      "id": "Q08.stale-expected-revision-409-current",
+      "ok": true,
+      "detail": {
+        "code": "REVISION_CONFLICT",
+        "currentRevision": 11
+      }
+    },
+    {
+      "id": "Q08.reconfirm-new-snapshot",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.cancel-keeps-history",
+      "ok": true,
+      "detail": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "Q08.reject-empty-deliverables",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "PLAN_INCOMPLETE",
+        "errors": [
+          "PLAN_INCOMPLETE"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-empty-acceptance",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "PLAN_INCOMPLETE",
+        "errors": [
+          "PLAN_INCOMPLETE"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-self-cycle",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "DEPENDENCY_INVALID",
+        "errors": [
+          "DEPENDENCY_INVALID",
+          "DEPENDENCY_INVALID"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-dangling-dependency",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "DEPENDENCY_INVALID",
+        "errors": [
+          "DEPENDENCY_INVALID"
+        ]
+      }
+    },
+    {
+      "id": "Q08.reject-same-worker-reviewer",
+      "ok": true,
+      "detail": {
+        "valid": false,
+        "code": "PLAN_INCOMPLETE",
+        "errors": [
+          "PLAN_INCOMPLETE"
+        ]
+      }
+    },
+    {
+      "id": "Q08.illegal-priority-rejected-at-save",
+      "ok": true,
+      "detail": {
+        "code": "INVALID_FIELD",
+        "status": 400
+      }
+    },
+    {
+      "id": "Q08.pre-guard-confirm-ok",
+      "ok": true,
+      "detail": null
+    },
+    {
+      "id": "Q08.source-guard-change-validate-409",
+      "ok": true,
+      "detail": "SOURCE_CHANGED"
+    },
+    {
+      "id": "Q08.source-guard-change-confirm-409",
+      "ok": true,
+      "detail": "SOURCE_CHANGED"
+    },
+    {
+      "id": "Q08.source-guard-change-draft-stale",
+      "ok": true,
+      "detail": {
+        "stale": true,
+        "effective": null
+      }
+    }
+  ],
+  "pass": 32,
+  "fail": 0,
+  "total": 32
+}

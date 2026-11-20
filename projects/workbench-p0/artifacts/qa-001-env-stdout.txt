@@ -1,0 +1,11 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-00-env.mjs
+EXIT=0
+
+PASS ENV.packaged-23-sources-match-manifest :: {"drift":[],"checked":23}
+PASS ENV.no-product-file-mtime-after-session-start :: {"maxMtime":"2026-11-20T08:03:20.325Z","sessionStart":"2026-11-20T08:26:00.000Z","files":[]}
+PASS ENV.critical-anchors-match-intended :: {"bad":[]}
+PASS ENV.qa-assignee-is-real-session :: {"assignee":"QA-001-test-engineer-21c9d69a-05d4-45e1-a765-350a1ac1ed81","session":"21c9d69a-05d4-45e1-a765-350a1ac1ed81"}
+PASS ENV.qa-in-progress :: in_progress
+PASS ENV.other-tasks-completed :: [["ARCH-001","completed",true],["BACK-001","completed",true],["BACK-002","completed",true],["FRONT-001","completed",true],["INTEGRATE-001","completed",true],["MODEL-001","completed",true],["MODEL-002","completed",true],["MODEL-003","completed",true]]
+EVIDENCE D:\技术研发部\agent-team\projects\workbench-p0\artifacts\qa-001-env.json

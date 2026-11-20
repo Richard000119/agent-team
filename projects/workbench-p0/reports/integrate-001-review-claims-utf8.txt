@@ -1,0 +1,16 @@
+== manifest vs my unpack ==
+PASS rows=23 unpacked=23 mismatches=0
+== tarball identity (manifest vs my hash) == PASS {"bytes":true,"sha256":true,"shasum":true,"integrity":true,"entryCount":true,"old_sha256":true,"old_bytes":true}
+== README requirements == 24/24
+== README affirmative claims all negated == PASS
+  L29 negated=true: - 本节不声称模型分派「已上线」「已生效」「已证明」。模型分派相关能力见下方《模型分派（候选）》小节，其中的验收边界逐条列出。
+  L92 negated=true: - **`runtimeDispatchAccepted` 未验**：真实运行中「分派被接收并创建子会话」这一状态**没有**被验收过。候选实现中的 `accepted` 状态来自
+  L95 negated=true: - **不是模型分派已上线、已生效或已证明。** 它是随包发布的候选代码，安装与真实运行验收尚未进行。
+== files globs cover all 23 == PASS
+== missing referenced artifacts == integration-r3-freeze-check.json
+== evidence log == steps=34 exits={"0":33,"1":1}
+  pack_commands=4 without_ignore_scripts=0
+  forbidden_exec={"py_compile_or_compileall":false,"npm_install_or_ci":false,"node_scripts_build_executed":false} tar_fail_logged=true retry_ok=true
+== checklist claims == {"exact_match_count_37_claimed":true,"freeze_37_reconstructed":true,"changed_2_claimed":true,"changed_2_actual":true,"pyc_2_pre_existing_claimed":true,"pyc_2_actual":true,"exclusion_violations_zero_claimed":true,"exclusion_zero_actual":true}
+== version == pkg=0.5.1 index=0.5.1
+== workspace pyc == [{"name":"bridge.cpython-312.pyc","mtime":"2026-11-19T07:12:27.050Z"},{"name":"p0-store.cpython-312.pyc","mtime":"2026-11-20T04:06:30.166Z"}]

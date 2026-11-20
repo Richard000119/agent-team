@@ -1,0 +1,122 @@
+{
+  "probe": "model-003 R2 in-place re-prepare reachability vs real token rule",
+  "at": "2026-11-20T07:32:01.677Z",
+  "results": [
+    {
+      "id": "U1 confirm-side 409 marks the preview stale and blocks confirm",
+      "ok": true,
+      "detail": {
+        "staleAfterConfirm": true,
+        "confirmDisabled": true
+      }
+    },
+    {
+      "id": "U2 the page offers an in-place re-prepare action",
+      "ok": true,
+      "detail": {
+        "label": "重新准备冻结预览"
+      }
+    },
+    {
+      "id": "U3 DEFECT: the in-place re-prepare re-sends the old token and is rejected again; the page stays stale",
+      "ok": true,
+      "detail": {
+        "prepareCalls": 2,
+        "stillStale": true,
+        "confirmStillDisabled": true,
+        "tokenSent": "sha256:T1"
+      }
+    },
+    {
+      "id": "U4 a source re-read alone does not silently clear the server-driven stale flag",
+      "ok": true,
+      "detail": {
+        "staleSurvivesRefresh": true
+      }
+    },
+    {
+      "id": "U5 re-prepare succeeds ONLY after the source refresh; stale clears and a NEW preview is frozen",
+      "ok": true,
+      "detail": {
+        "recovered": true,
+        "newPreview": true,
+        "prepareCount": 3
+      }
+    },
+    {
+      "id": "U6 the confirm uses the new preview id and a fresh confirm request id",
+      "ok": true,
+      "detail": {
+        "previewId": "preview-2"
+      }
+    },
+    {
+      "id": "U7 the old preview never revives (it was replaced; only the new one is confirmable)",
+      "ok": true,
+      "detail": {
+        "confirmed": [
+          "preview-1",
+          "preview-2"
+        ]
+      }
+    },
+    {
+      "id": "U8 DEFECT: after a prepare 409 the in-place re-prepare also fails until the source is re-read",
+      "ok": true,
+      "detail": {
+        "stale": true,
+        "prepareCount": 2,
+        "tokenSent": "sha256:T1"
+      }
+    },
+    {
+      "id": "U9 after the source refresh the prepare-side recovery completes",
+      "ok": true,
+      "detail": {
+        "prepareCount": 3
+      }
+    },
+    {
+      "id": "U10 a binding change invalidates the preview and blocks confirm",
+      "ok": true,
+      "detail": {
+        "bindingStale": true,
+        "confirmDisabled": true
+      }
+    },
+    {
+      "id": "U11 DEFECT: the binding-change path also needs the source refresh before re-prepare can succeed",
+      "ok": true,
+      "detail": {
+        "prepareCount": 2,
+        "tokenSent": "sha256:T1"
+      }
+    },
+    {
+      "id": "U12 after the refresh the binding-change recovery completes with the new task generation",
+      "ok": true,
+      "detail": {
+        "gen": "task-gen-2"
+      }
+    },
+    {
+      "id": "U13 a client-side binding stale clears when the identity matches the frozen preview again",
+      "ok": true,
+      "detail": {
+        "stale1": true,
+        "blocked": true,
+        "staleBannerGone": true,
+        "confirmEnabledAfterTick": true,
+        "prepareCount": 1
+      }
+    },
+    {
+      "id": "U14 observation: after the client-side stale is cleared the old \"绑定已变化\" notice text is still shown",
+      "ok": true,
+      "detail": {
+        "staleNoticeLeftBehind": true
+      }
+    }
+  ],
+  "failed": []
+}

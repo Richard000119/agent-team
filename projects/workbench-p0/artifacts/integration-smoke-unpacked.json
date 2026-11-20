@@ -1,0 +1,212 @@
+{
+  "generated_at": "2026-11-20T08:02:13.300Z",
+  "task": "INTEGRATE-001",
+  "unpacked_root": "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\unpacked-0.5.1\\package",
+  "node_version": "v24.13.0",
+  "checks_total": 40,
+  "checks_passed": 40,
+  "checks_failed": 0,
+  "results": [
+    {
+      "name": "node --check src/attention.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/client.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/core.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/index.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/management.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/manager-store.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/model-dispatch-adapter.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/model-dispatch-api.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/model-dispatch-store.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/observe.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/overview.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/p0-adapter.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/p0-api.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/p0-contract.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "node --check src/p0-store.js",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "import src/model-dispatch-adapter.js from unpacked copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "import src/p0-contract.js from unpacked copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "adapter re-exports canonical === p0-contract.canonicalize",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "PROMPT_TEMPLATE has exactly five non-empty segments",
+      "ok": true,
+      "detail": "segments=5"
+    },
+    {
+      "name": "independent canonical(payload) === packaged canonical(payload)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "makePrompt promptText is byte-exact vs independently rebuilt template+canonical",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "promptHash === sha256(promptText) recomputed independently",
+      "ok": true,
+      "detail": "sha256:60ca89049262bc768c847d55b84df0ce44e82fc8f8a7a20a724675d7f96b2407"
+    },
+    {
+      "name": "taskVersionToken === sha256(canonical(snapshot)) recomputed independently",
+      "ok": true,
+      "detail": "sha256:263ab07a81c2272c338f677b5fb3c66384486f1f6da7da2fcaad8029db0b2f44"
+    },
+    {
+      "name": "templateHash === sha256(TEMPLATE_VERSION+template+PROMPT_PAYLOAD_RULE) recomputed independently",
+      "ok": true,
+      "detail": "sha256:b14e36113dc78cc7785a7e8320c7d38c5afd05a8a894172d0cbeb1a1f5bd52a8 vs sha256:b14e36113dc78cc7785a7e8320c7d38c5afd05a8a894172d0cbeb1a1f5bd52a8"
+    },
+    {
+      "name": "templateVersion is cli-worker-v1",
+      "ok": true,
+      "detail": "cli-worker-v1"
+    },
+    {
+      "name": "PROMPT_PAYLOAD_RULE names canonical({...}) with taskRef/rootSessionId/workspacePath/project/task/goalText",
+      "ok": true,
+      "detail": "canonical({taskRef,rootSessionId,workspacePath:authorizedWorkspace.canonicalRoot,project:snapshot.project,task:snapshot.tasks.tasks.find(t=>t.id===taskRef.taskId),goalText:snapshot.goalText})"
+    },
+    {
+      "name": "prompt body carries the canonical payload, not the raw {{taskSource}} marker",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "prompt body does not leak any credential-looking key",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "validateChoice rejects mode=inherit (explicit-only)",
+      "ok": true,
+      "detail": "code=CHOICE_REQUIRED status=400"
+    },
+    {
+      "name": "validateChoice rejects an empty choice (no implicit fallback)",
+      "ok": true,
+      "detail": "code=CHOICE_REQUIRED status=400"
+    },
+    {
+      "name": "validateChoice rejects an unknown key",
+      "ok": true,
+      "detail": "code=CHOICE_REQUIRED status=400"
+    },
+    {
+      "name": "validateChoice rejects a missing model",
+      "ok": true,
+      "detail": "code=CHOICE_REQUIRED status=400"
+    },
+    {
+      "name": "validateChoice accepts mode=explicit with provider+model",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "adapter with enabled=false reports catalog status=unavailable reason=DISABLED",
+      "ok": true,
+      "detail": "{\"status\":\"unavailable\",\"groups\":[],\"failures\":[],\"reason\":\"DISABLED\"}"
+    },
+    {
+      "name": "packaged src/bridge.py exists in the unpacked copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "packaged src/p0-read.py exists in the unpacked copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "packaged src/p0-store.py exists in the unpacked copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "src/p0-store.py loads its sibling p0-read.py via Path(__file__).with_name(...) => same directory required",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unpacked src/ contains NO __pycache__ directory",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "unpacked src/ contains NO *.pyc files",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "verdict": "PASS"
+}

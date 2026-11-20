@@ -1,0 +1,232 @@
+{
+    "appAsar":  {
+                    "innerNodeModulesExists":  false,
+                    "bytes":  369424689,
+                    "asarUnpackedFileCount":  837,
+                    "isContainer":  false,
+                    "asarUnpackedContent":  "native dependencies only (no dsh core bundles)",
+                    "asarUnpackedExists":  true
+                },
+    "verdict":  "reject",
+    "candidateOnlyFiles":  [
+                               "src/model-dispatch-adapter.js",
+                               "src/model-dispatch-api.js",
+                               "src/model-dispatch-store.js",
+                               "src/p0-adapter.js",
+                               "src/p0-api.js",
+                               "src/p0-contract.js",
+                               "src/p0-read.py",
+                               "src/p0-store.js",
+                               "src/p0-store.py"
+                           ],
+    "configLayers":  [
+                         {
+                             "dshAgentTeamHits":  0,
+                             "path":  "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\cordis.patch.yml",
+                             "lastWriteTimeUtc":  "2026-11-20 09:04:54Z",
+                             "modelDispatchHits":  0,
+                             "layer":  "profile-patch",
+                             "lines":  1025
+                         },
+                         {
+                             "path":  "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\cordis.yml",
+                             "layer":  "profile-root",
+                             "content":  "[]",
+                             "bytes":  223
+                         },
+                         {
+                             "path":  "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\desktop-host-sources.patch.yml",
+                             "layer":  "host-sources-patch",
+                             "bytes":  4466,
+                             "modelDispatchHits":  0
+                         },
+                         {
+                             "modelDispatchHits":  [
+                                                       0,
+                                                       0,
+                                                       0
+                                                   ],
+                             "layer":  "resources-dsh-desktop-patches",
+                             "files":  [
+                                           "dsh-desktop.patch.yml",
+                                           "dsh-desktop-safe.patch.yml",
+                                           "dsh-desktop-market.patch.yml"
+                                       ]
+                         },
+                         {
+                             "layer":  "host-plugins",
+                             "content":  "{\"version\":1,\"disabled\":[]}"
+                         },
+                         {
+                             "layer":  "market-state",
+                             "content":  "{\"disabled\":[\"dsh-dev-workbench\"],...}"
+                         },
+                         {
+                             "bytesAtReviewRead":  98104,
+                             "dashOccurrences":  0,
+                             "modelDispatchOccurrences":  0,
+                             "dshAgentTeamOccurrences":  6,
+                             "layer":  "desktop-storage",
+                             "p0Occurrences":  0
+                         }
+                     ],
+    "pnpmLockIntegrity":  "sha512-Q6dKF7fYPYw79a1Lwt3XhzIdzRDA9ynrqfzUXoe4Mg0IrpJIzZhkYSgavoRmSXv1yMNQbC6W4IsCZSYX1FEeUw==",
+    "authorRecordedCandidateSha256":  "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47C4195DBD56A57BC4",
+    "readOnly":  true,
+    "identicalFiles":  [
+                           "cordis.patch.yml",
+                           "LICENSE",
+                           "src/attention.js",
+                           "src/bridge.py",
+                           "src/core.js",
+                           "src/management.js",
+                           "src/manager-store.js",
+                           "src/observe.js",
+                           "src/overview.js"
+                       ],
+    "installedOnlyFiles":  [
+
+                           ],
+    "findings":  [
+                     {
+                         "summary":  "author-recorded candidate sha256 differs at index 48 (C vs D); actual ends C47D419...",
+                         "id":  "F-1",
+                         "fix":  "replace digest in both artifacts and C-03",
+                         "severity":  "major"
+                     },
+                     {
+                         "summary":  "candidate file count recorded 24, actual 23 files and 23 tar entries; net increase 9 not 10",
+                         "id":  "F-2",
+                         "fix":  "24 to 23; 10 to 9",
+                         "severity":  "major"
+                     },
+                     {
+                         "summary":  "D-9/A-4 misread README L65: projects/\u003cslug\u003e/ is the source of frozen text and version token; project.json only supplies created_at; token computed at runtime",
+                         "id":  "F-3",
+                         "fix":  "withdraw project.json rewrite; A-4 should restore P0 SQLite baseline",
+                         "severity":  "major"
+                     },
+                     {
+                         "summary":  "A-1 lacks post-install hash postcondition and same-name-same-version installer risk plus pnpm lock integrity collision",
+                         "id":  "F-4",
+                         "fix":  "add postcondition and risks",
+                         "severity":  "minor"
+                     },
+                     {
+                         "summary":  "A-2 lacks patch merge semantics and may drop workspaceRoot/python",
+                         "id":  "F-5",
+                         "fix":  "include full config or verify merge",
+                         "severity":  "minor"
+                     },
+                     {
+                         "summary":  "app.asar.unpacked exists (837 native files); statement no unpacked copy on disk is imprecise",
+                         "id":  "F-6",
+                         "fix":  "reword; not-observed conclusion stands",
+                         "severity":  "minor"
+                     },
+                     {
+                         "summary":  "execution window end 17:20:53 vs artifact mtimes 17:23:33/17:23:47",
+                         "id":  "F-7",
+                         "fix":  "align window",
+                         "severity":  "info"
+                     },
+                     {
+                         "summary":  "dynamic values (desktop-storage bytes, harness.log lines) change while host runs",
+                         "id":  "F-8",
+                         "fix":  "label snapshot time",
+                         "severity":  "info"
+                     }
+                 ],
+    "p0":  {
+               "sqliteExists":  false,
+               "dirExists":  false
+           },
+    "reviewer":  "LIVE-001-reviewer-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+    "projectJson":  {
+                        "fields":  [
+                                       "slug",
+                                       "goal",
+                                       "status",
+                                       "created_at"
+                                   ],
+                        "rewritten":  false
+                    },
+    "note":  "Independent reviewer recomputation. No author artifact text copied. All temp dirs were under %TEMP% and deleted.",
+    "candidate":  {
+                      "tarEntryCount":  23,
+                      "sha256":  "7BA63D5797DC213EA13581D272B6C72F2DAA8F4C82CEAC47D4195DBD56A57BC4",
+                      "path":  "D:\\技术研发部\\agent-team\\projects\\workbench-p0\\artifacts\\release\\r2-readme-repack\\dsh-agent-team-0.5.1.tgz",
+                      "bytes":  150043,
+                      "fileCount":  23
+                  },
+    "authorHashMatchesActual":  false,
+    "harnessLog":  {
+                       "linesAtRead":  34070,
+                       "lastFailLine":  19364,
+                       "dispatchOrP0Hits":  0,
+                       "path":  "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log",
+                       "liveFile":  true,
+                       "teamRequestFailedLines":  18,
+                       "lastFailAt":  "2026-11-19T10:04:05.916Z"
+                   },
+    "hostFileMtimes":  {
+                           "installedPluginDir":  "2026-11-20 01:16:37Z",
+                           "profilePackageJson":  "2026-11-20 01:16:37Z",
+                           "pnpmLock":  "2026-11-20 01:16:37Z",
+                           "hostSourcesPatch":  "2026-11-11 08:06:36Z",
+                           "cordisPatch":  "2026-11-20 09:04:54Z",
+                           "hostPluginsJson":  "2026-10-09 02:55:50Z"
+                       },
+    "installedSourceTgz":  {
+                               "path":  "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.1.tgz",
+                               "sha256":  "7483E976073489E7C03F7C99909B98068DFF4069A707DA48E0C3E8A5CD46857C",
+                               "bytes":  68195
+                           },
+    "installedFileCount":  14,
+    "snapshotAt":  "2026-11-20T17:36:06+08:00",
+    "reviewedTask":  "LIVE-001",
+    "subagentModelSelectionSettings":  {
+                                           "id":  "subagent-model-selection-settings",
+                                           "name":  "@deepseek-ai/dsh-tool-subagent/model-selection-settings",
+                                           "allowedModels":  [
+                                                                 {
+                                                                     "model":  "MiniMax-M3",
+                                                                     "provider":  "localhost"
+                                                                 },
+                                                                 {
+                                                                     "model":  "deepseek-v4.1-flash",
+                                                                     "provider":  "qwen-token-plan-cn"
+                                                                 }
+                                                             ],
+                                           "isModelDispatch":  false,
+                                           "enabled":  true,
+                                           "lines":  "1016-1025"
+                                       },
+    "reviewerSessionId":  "f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+    "differentFiles":  [
+                           "lib/client.js",
+                           "package.json",
+                           "README.md",
+                           "src/client.js",
+                           "src/index.js"
+                       ],
+    "tempExtractions":  [
+                            {
+                                "path":  "%TEMP%\\live001-review-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+                                "purpose":  "candidate tgz 23-file hash recompute",
+                                "deleted":  true
+                            },
+                            {
+                                "path":  "%TEMP%\\live001-review-src-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+                                "purpose":  "first attempt, wrong relative-path math, not used",
+                                "deleted":  true
+                            },
+                            {
+                                "path":  "%TEMP%\\live001-review-src2-f0e2914f-c636-40b0-a8bc-36f63bf6f8d9",
+                                "purpose":  "installed-source tgz 14/14 compare",
+                                "deleted":  true
+                            }
+                        ],
+    "cwd":  "D:\\技术研发部\\agent-team",
+    "schemaVersion":  1
+}

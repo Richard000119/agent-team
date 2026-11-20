@@ -1,0 +1,22 @@
+CWD=D:\技术研发部\agent-team
+CMD=node projects/workbench-p0/qa-fixtures/qa-99-summary.mjs
+EXIT=0
+
+{
+  "totalChecks": 232,
+  "totalFail": 0,
+  "suites": {
+    "q01-q10": "26/26",
+    "q02-q07-q09": "61/61",
+    "q03-q06": "43/43",
+    "q08": "31/31",
+    "q11": "28/28",
+    "q12": "17/17",
+    "model": "26/26"
+  },
+  "tests": {
+    "p0-5files": "16/16 exit=0 skip=0",
+    "model-4files": "51/51 exit=0 skip=0",
+    "full-suite": "97/97 exit=0 skip=0"
+  }
+}
