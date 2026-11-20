@@ -1,0 +1,6 @@
+{
+  "slug": "workbench-v07",
+  "goal": "把管理命令从已接收升级为可验证结局：投递前订阅事件、按 requestId 到 turn 归因、暴露 Agent 真实模型路线，并打包 0.5.2 候选（不安装）",
+  "status": "active",
+  "created_at": "2026-11-20T23:15:45+08:00"
+}

@@ -4,6 +4,7 @@ import {createModelDispatchApi} from './model-dispatch-api.js'
 import { createP0Api } from './p0-api.js'
 import { p0Store } from './p0-store.js'
 import { managerStore } from './manager-store.js'
+import { createCommandOutcomes } from './command-outcome.js'
 import { createHash } from 'node:crypto'
 import { attentionStore } from './attention.js'
 import { managementOverview } from './overview.js'
@@ -26,7 +27,7 @@ export function apply(ctx, config) {
   let calls = 0
   const pendingIds = new Map()
   const version='0.5.1'
-  const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1']
+  const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome']
   // Production authority is deliberately unconnected; no HTTP/config switch enables it.
   const plans=p0Store({root:config.workspaceRoot,python:config.python})
   const p0=createP0Api({resolveAuthorizedWorkspace:id=>resolveWorkspace(ctx.workspaceRegistry,id,config.workspaceRoot),store:plans,readSources:async workspaceId=>{
@@ -35,6 +36,11 @@ export function apply(ctx, config) {
     return result.data
   }})
   const metadata=managerStore(config.workspaceRoot)
+  // Outcome attribution is subscribed in apply(), never in a request handler:
+  // `agent/inbox/claimed` is a live-only dispatch (dsh-agent-loop/lib/index.js:103-111)
+  // with no persistence, so a subscription created after delivery can never see it.
+  const outcomes=createCommandOutcomes({root:config.workspaceRoot})
+  try { outcomes.installSubscription(ctx) } catch(error){ ctx.logger?.warn?.('command outcome subscription unavailable: %s',error.message) }
   const store=attentionStore(config.workspaceRoot)
   let overviewFlight
   async function workspacesList(){
@@ -64,6 +70,22 @@ export function apply(ctx, config) {
     if (header.origin === 'subagent' || header.parentSession) throw fail('请选择主会话，而不是成员会话')
     return {session,header}
   }
+  // Real per-agent model route, read from the live Agent's own options
+  // (dsh-agent-loop/lib/index.js:774 stores `this.options`; :1180-1185 reads
+  // provider/model/reasoningEffort). A missing live agent or incomplete options
+  // yields null — the parent's route is never substituted.
+  function agentRoute(id) {
+    let options
+    try { options = ctx.agents?.get?.(id)?.options } catch { return null }
+    if (!options || typeof options !== 'object' || Array.isArray(options)) return null
+    const provider = typeof options.provider === 'string' ? options.provider.trim() : ''
+    const model = typeof options.model === 'string' ? options.model.trim() : ''
+    if (!provider || !model) return null
+    const route = {provider, model}
+    const effort = typeof options.reasoningEffort === 'string' ? options.reasoningEffort.trim() : ''
+    if (effort) route.reasoningEffort = effort
+    return route
+  }
   async function getAgents(rootSessionId, workspace) {
     const {session,header} = await authorizeRoot(rootSessionId,workspace)
     const rows = await ctx.subagents.listDescendants(rootSessionId)
@@ -72,7 +94,7 @@ export function apply(ctx, config) {
       if (row.kind !== 'child') { diagnostics.push(row); continue }
       const live = ctx.sessions.get(row.id)
       const view = sessionView(live)
-      agents.push({...row,...view,activity:live ? view.activity : row.activity === 'running' ? 'running':'inactive'})
+      agents.push({...row,...view,activity:live ? view.activity : row.activity === 'running' ? 'running':'inactive',route:agentRoute(row.id)})
     }
     return {ok:true, agents, diagnostics, root:{id:rootSessionId,title:header.title ?? 'Commander',...sessionView(session)}}
   }
@@ -112,13 +134,57 @@ export function apply(ctx, config) {
     const fingerprint=createHash('sha256').update(JSON.stringify({decisionId:decision.id,action:body.managementAction,target,text:message})).digest('hex')
     const reserved=await metadata.reserve({workspaceId:workspace.id,decisionId:decision.id,action:body.managementAction,target,text:message,requestId,fingerprint})
     if(reserved.existing)return {ok:true,command:reserved.command,notice:'已存在同一命令；不会重复下发。submitted表示结果尚未确认。'}
+    // Register the outcome BEFORE control() delivers the prompt. `agent/inbox/spliced`
+    // and `agent/inbox/claimed` are live-only edges, so a reducer that learns the
+    // requestId after delivery can never attribute a turn to this command.
+    // The order is asserted by test/command-outcome.test.js.
+    try {
+      outcomes.register({
+        requestId,
+        commandId:reserved.command.id,
+        workspaceId:workspace.id,
+        parentSessionId:target.parentSessionId,
+        childSessionId:target.childSessionId,
+        textHash:createHash('sha256').update(message).digest('hex')
+      })
+    } catch(error){ ctx.logger?.warn?.('command outcome register failed: %s',error.message) }
     try{
       const receipt=await control({...body,...target,action:'agent-message'},workspace)
       const command=await metadata.finish(reserved.command.id,{status:'accepted',receipt:{accepted:receipt.accepted===true,recordedAt:new Date().toISOString()}})
-      return {ok:true,command}
+      return {ok:true,command,outcome:outcomes.describe({workspaceId:workspace.id,requestId})}
     }catch(error){
       const command=await metadata.finish(reserved.command.id,{status:'unknown',error:error.message})
-      return {ok:true,command,notice:'下发结果未确认，请核查目标会话；不会自动重发。'}
+      return {ok:true,command,notice:'下发结果未确认，请核查目标会话；不会自动重发。',outcome:outcomes.describe({workspaceId:workspace.id,requestId})}
+    }
+  }
+  // Read-only outcome view. The ledger record keeps `outcome.status:'unverified'`
+  // (an accepted command is not a completed one) and the reducer verdict is
+  // returned beside it, so an inferred result is never written into the ledger.
+  async function commandOutcome(body, workspace) {
+    const limit = Math.min(Math.max(Number.isInteger(body.limit) ? body.limit : 20, 1), 100)
+    const commands = (await metadata.commands()).filter(row => row.workspaceId === workspace.id)
+    let selected
+    if (body.commandId !== undefined && body.commandId !== null) {
+      const id = text(body.commandId, 'commandId', 200)
+      const command = commands.find(row => row.id === id)
+      if (!command) throw fail('管理命令不存在', 404)
+      selected = [command]
+    } else selected = commands.slice(-limit).reverse()
+    return {
+      ok: true,
+      workspaceId: workspace.id,
+      readOnly: true,
+      subscription: outcomes.subscription(),
+      stats: outcomes.stats(),
+      commands: selected.map(command => ({
+        commandId: command.id,
+        requestId: command.requestId,
+        commandStatus: command.status,
+        ledgerOutcome: command.outcome ?? null,
+        resolved: outcomes.describe({workspaceId: workspace.id, requestId: command.requestId})
+      })),
+      records: outcomes.list({workspaceId: workspace.id, limit}),
+      errors: outcomes.errors()
     }
   }
   // The official Connection exact-route registry enforces owner before this handler.
@@ -197,6 +263,7 @@ export function apply(ctx, config) {
         }
         if (body.action === 'agents') return Response.json(await getAgents(text(body.rootSessionId,'rootSessionId',200),selected),{headers})
         const workspace = await resolveWorkspace(ctx.workspaceRegistry,body.workspaceId,config.workspaceRoot)
+        if (body.action === 'command-outcome') return Response.json(await commandOutcome(body,workspace),{headers})
         if (body.action === 'agent-message' || body.action === 'agent-interrupt') return Response.json(await control(body,workspace),{headers})
         if (!['snapshot','command','artifact'].includes(body.action)) throw fail('不支持的操作')
         if (calls>=4) throw fail('工作区请求较多，请稍后再试',429)

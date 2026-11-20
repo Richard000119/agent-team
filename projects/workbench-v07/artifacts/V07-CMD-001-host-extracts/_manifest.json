@@ -1,0 +1,11 @@
+{
+  "archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+  "archiveBytes": 369424689,
+  "archiveMtime": 1792494950.0,
+  "files": [
+    {
+      "path": "node_modules/@deepseek-ai/dsh-session/lib/index.js",
+      "bytes": 94982
+    }
+  ]
+}

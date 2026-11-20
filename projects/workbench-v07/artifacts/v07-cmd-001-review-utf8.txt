@@ -1,0 +1,289 @@
+
+===== 0. environment and read-only guards =====
+repo        = D:\技术研发部\agent-team
+plugin      = D:\技术研发部\agent-team\plugin\dsh-agent-team
+module      = D:\技术研发部\agent-team\plugin\dsh-agent-team\src\command-outcome.js
+node        = v24.17.0
+time        = 2026-11-20T15:44:34.166Z
+src/index.js sha256 at probe start = d4d80c6bdb94cc38cbba505231b8f95f41a1507031107c3211ab7c2007d8dbc7
+src/command-outcome.js sha256 at probe start = a9cdc6714441cd81a2f7220fd5e54c501f3580be93ac5a8663b36edb9bcffa7b
+
+===== 1. reason -> verdict mapping (reviewer recomputation) =====
+PASS C01 seven declared kinds map exactly as claimed :: 7 kinds
+PASS C02 unknown / malformed reason never succeeds
+PASS C03 no reason kind other than completed maps to succeeded
+
+===== 2. full chain attribution (registered -> spliced -> claimed -> turn/end) =====
+PASS C04 rpcId chain settles to succeeded with turn evidence :: settled/succeeded/completed/turn=2
+PASS C05 chain works when claimed carries no rpcId (message-id binding only)
+
+===== 3. unknown is the floor (never success without matching claimed turn/end) =====
+PASS C06 accepted but never delivered/claimed stays unknown through every stage :: unknown/awaiting -> unknown/delivered -> unknown/timeout -> unknown/claimed
+PASS C07 wrong turn, wrong session and malformed turn never settle a claimed record
+PASS C08 a command registered after the edges never correlates (live-only proof)
+
+===== 4. ignored host edges =====
+PASS C09 subagent/end, subagent/start, command/done, command/run, inserted/discarded never settle
+
+===== 5. idempotency of repeated host events =====
+PASS C10 replaying the whole chain 3x changes no byte and inflates no counter :: applied=3 stable over 3 replays
+
+===== 6. one turn claiming several commands (host-level turn granularity) =====
+PASS C11 two commands claimed in the same turn share the single turn/end verdict :: both settle from one turn/end; documented as turn-level (not per-command) granularity
+PASS C12 a turn/end only settles the commands claimed in exactly that turn
+
+===== 7. truncated is never success on any code path =====
+PASS C13 max-tokens driven through the chain -> truncated, and a forged stored outcome cannot upgrade it :: max-tokens => truncated; stored outcome ignored
+PASS C14 forked and unknown kinds stay unknown even when settled
+
+===== 8. persistence: path, atomic write, corruption, bound, restart =====
+PASS C15 installSubscription alone creates no data file (apply() has no I/O side-effect) :: outcomes.json still ENOENT
+PASS C16 storage path is <workspaceRoot>/.agent-team-manager/outcomes.json (inside the workspace) :: .agent-team-manager/outcomes.json
+PASS C17 write is temp-file + rename and leaves no .tmp behind :: file=1151B, tmp leftovers=0
+PASS C18 full chain survives a restart with evidence and verdict :: reopened store reports succeeded with evidence
+PASS C19 corrupt file degrades to empty table with a read error and never throws :: read error recorded, next write repairs the file
+PASS C20 record table is bounded and errors are capped at 20 :: limit=3 keeps newest 3; errors capped at 20
+PASS C21 same requestId twice is one record and one registration count
+
+===== 9. subscription degradation and truthfulness of subscription.available =====
+PASS C22 no ctx.on -> available:false, explicit reason, every record unknown :: 宿主未提供 ctx.on：无法订阅 session/event 与 agent/inbox/claimed，所有结局只能停在 unknown
+PASS C23 throwing ctx.on is contained and reported, not propagated :: 订阅注册失败：INACTIVE_EFFECT
+PASS C24 working ctx.on -> available:true and events are applied
+PASS C25 NOTE: a previously settled record loaded from disk still reports its real verdict when ctx.on is absent :: settled facts are not erased by a later unavailable subscription (documented in implementation.md §6.5)
+
+===== 10. host API quotes (extracts are byte-identical to app.asar, re-verified by reviewer) =====
+PASS C26 host source: dispatch shifts thisArg :: cordis/src/events.ts:166
+PASS C27 host source: dispatch shifts event name :: cordis/src/events.ts:167
+PASS C28 host source: ctx.on signature :: cordis/src/events.ts:288
+PASS C29 host source: session/event args = (session, event) :: dsh-session/lib/types/index.js:714
+PASS C30 host source: dispatch args = [carrier, name, session, event] :: dsh-session/lib/types/index.js:716
+PASS C31 host source: event shape {type,seq,time,data} :: dsh-session/lib/types/index.js:396
+PASS C32 host source: prompt() resolves {messageId} :: dsh-subagent/lib/types/index.js:329
+PASS C33 host source: source.rpcId = request.requestId :: dsh-subagent/lib/types/index.js:312
+PASS C34 host source: spliced is a persisted session append :: dsh-agent-loop/lib/index.js:204
+PASS C35 host source: claimed payload {message,turn} :: dsh-agent-loop/lib/index.js:106
+PASS C36 host source: agent is fused into the claimed payload :: dsh-agent/lib/types/dispatch.js:42
+PASS C37 host source: agent events dispatch with carrier + name :: dsh-agent/lib/types/dispatch.js:49
+PASS C38 host source: live Agent keeps its own options :: dsh-agent-loop/lib/index.js:774
+PASS C39 host source: turn/start appended :: dsh-agent-loop/lib/index.js:945
+PASS C40 host source: turn/end appended with reason :: dsh-agent-loop/lib/index.js:1029
+PASS C41 host source: blocked constructor :: dsh-agent-loop/lib/index.js:961
+PASS C42 host source: aborted constructor :: dsh-agent-loop/lib/index.js:1014
+PASS C43 host source: error constructor :: dsh-agent-loop/lib/index.js:1020
+PASS C44 host source: max-tokens constructor :: dsh-agent-loop/lib/index.js:1163
+PASS C45 host source: interrupted closer :: dsh-session/lib/index.js:908
+PASS C46 host source: forked closer :: dsh-session/lib/index.js:935
+PASS C47 host source: untagged listener admits scoped dispatch :: dsh-scope/lib/index.js:332
+PASS C48 host source: only createScope writes the scope tag :: dsh-scope/lib/index.js:299
+PASS C49 host source: plugin fiber ctx is a plain parent.extend :: cordis/lib/index.js:1054
+PASS C50 scope admission: neither plugin manager nor cordis plugin loader creates a scope
+
+===== 11. ORDERING FALSIFICATION: move outcomes.register() after control() in a temp copy =====
+PASS C51 mutation pattern located exactly once in a disposable copy :: 11 lines moved
+--- control (temp copy, unmutated, register BEFORE control) stdout tail ---
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to \\?\C:\Users\ADMINI~1\package.json.
+(Use `DSH Desktop --trace-warnings ...` to show where the warning was created)
+✔ management dispatch registers before delivery: events fired inside prompt() still attribute (76.623ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 756.428
+--- control exit=0 ---
+PASS C52 control: the authoring test passes in the disposable copy before mutation :: pass 1 / fail 0
+PASS C53 mutation applied: register() now runs after control() :: control@9782 < register@9925
+--- mutated (register after control) stdout tail ---
+✖ management dispatch registers before delivery: events fired inside prompt() still attribute (74.4158ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 546.5444
+
+✖ failing tests:
+
+test at test\command-outcome.test.js:488:1
+✖ management dispatch registers before delivery: events fired inside prompt() still attribute (74.4158ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'registered'
+  - 'claimed'
+  
+      at TestContext.<anonymous> (file:///C:/Users/ADMINI%7E1/AppData/Local/Temp/v07-review-mut-gAVoYm/test/command-outcome.test.js:505:12)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'registered',
+    expected: 'claimed',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+--- mutated exit=1 ---
+PASS C54 FALSIFICATION: the same test FAILS when register() is moved after control() :: exit=1, fail 1
+
+===== 12. repo untouched by this probe =====
+PASS C55 submitted src files unchanged by the probe (hashes identical to start) :: index.js=d4d80c6bdb94cc38… command-outcome.js=a9cdc6714441cd81…
+
+===== SUMMARY =====
+checks=55 pass=55 fail=0
+
+
+########## APPENDIX A: reviewer independent recomputation log (read-only, captured 2026-11-20T15:44:42.451Z)
+
+review log generated at 2026-11-20T23:41:49.6163312+08:00
+node v24.17.0
+python Python 3.12.14
+cwd = D:\技术研发部\agent-team
+
+== A1. scope: diff vs baseline 2c0c7d2 (plugin only) ==
+PS> git diff --name-status 2c0c7d2 -- plugin/dsh-agent-team
+M	plugin/dsh-agent-team/src/index.js
+PS> git diff --numstat 2c0c7d2 -- plugin/dsh-agent-team
+71	4	plugin/dsh-agent-team/src/index.js
+PS> git status --porcelain -- plugin/dsh-agent-team
+ M plugin/dsh-agent-team/src/index.js
+?? plugin/dsh-agent-team/src/command-outcome.js
+?? plugin/dsh-agent-team/test/command-outcome.test.js
+
+== A2. files the author claims are untouched (empty output expected) ==
+PS> git diff --stat 2c0c7d2 -- src/client.js src/evidence-index.js src/management.js src/overview.js lib package.json scripts/build.mjs cordis.patch.yml
+
+
+== A3. mtimes and package version (no rebuild) ==
+plugin\dsh-agent-team\lib\client.js | 2026-11-20 15:40:04
+plugin\dsh-agent-team\src\client.js | 2026-11-20 15:38:57
+package.json version = 0.5.1
+
+== A4. test dir diff ==
+
+?? plugin/dsh-agent-team/test/command-outcome.test.js
+
+== A5. whole repo status ==
+ M plugin/dsh-agent-team/src/index.js
+?? plugin/dsh-agent-team/src/command-outcome.js
+?? plugin/dsh-agent-team/test/command-outcome.test.js
+?? projects/workbench-v07/
+
+== A7. author extract manifest vs actual file count ==
+actual_files=16
+manifest_files=1
+{
+  "archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+  "archiveBytes": 369424689,
+  "archiveMtime": 1792494950.0,
+  "files": [
+    {
+      "path": "node_modules/@deepseek-ai/dsh-session/lib/index.js",
+      "bytes": 94982
+    }
+  ]
+}
+
+== A6. host extracts: fresh re-extraction from app.asar + SHA-256 comparison ==
+PS> python -X utf8 projects\workbench-v07\tools\asar_extract.py $TEMP\v07-review-asar-evidence '<network of 16 paths>'
+extracted 16 files to C:\Users\ADMINI~1\AppData\Local\Temp\v07-review-asar-evidence
+  node_modules/@deepseek-ai/cordis-plugin-loader/lib/index.js (26732 bytes)
+  node_modules/@deepseek-ai/cordis/lib/index.js (60361 bytes)
+  node_modules/@deepseek-ai/cordis/src/context.ts (6153 bytes)
+  node_modules/@deepseek-ai/cordis/src/events.ts (14917 bytes)
+  node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js (74599 bytes)
+  node_modules/@deepseek-ai/dsh-agent/lib/index.js (28257 bytes)
+  node_modules/@deepseek-ai/dsh-agent/lib/types/dispatch.js (4736 bytes)
+  node_modules/@deepseek-ai/dsh-agent/lib/types/index.js (22357 bytes)
+  node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js (148875 bytes)
+  node_modules/@deepseek-ai/dsh-plugin-manager/lib/index.js (105339 bytes)
+  node_modules/@deepseek-ai/dsh-scope/lib/index.js (12151 bytes)
+  node_modules/@deepseek-ai/dsh-session/lib/index.js (94982 bytes)
+  node_modules/@deepseek-ai/dsh-session/lib/types/index.js (61624 bytes)
+  node_modules/@deepseek-ai/dsh-subagent/lib/index.js (141871 bytes)
+  node_modules/@deepseek-ai/dsh-subagent/lib/types/index.js (27298 bytes)
+  node_modules/@deepseek-ai/dsh-subagent/lib/types/lifecycle.js (5144 bytes)
+extract_exit=0
+@deepseek-ai\cordis\lib\index.js | equal=True | sha256=6A9394C0877FF45218818C6E815EDD038F8057E1A1DEB390A8D43EC81C57691E
+@deepseek-ai\cordis\src\context.ts | equal=True | sha256=96B388162D6013C1898DE61E35F28917ABB93809DE24174980F2A1A348D0B115
+@deepseek-ai\cordis\src\events.ts | equal=True | sha256=9AFF93DCFCAD98AEBB692C19C36D3BF034A96F9085BC66900A997CDA3F79E6FE
+@deepseek-ai\cordis-plugin-loader\lib\index.js | equal=True | sha256=1A138CC6DC6FCF4DE51419ABDB0A16154820B2DE71D370A53213FC86E9530371
+@deepseek-ai\dsh-agent\lib\index.js | equal=True | sha256=7B59CF82C2784C25BDCE4E3E24E5E5303B02B9F1003EFACF50255492D17BAF8B
+@deepseek-ai\dsh-agent\lib\types\dispatch.js | equal=True | sha256=F29567A8EB2F04AAF34523E597D52E46F0FB5BED273DB4BF7FA25BC38E2877DA
+@deepseek-ai\dsh-agent\lib\types\index.js | equal=True | sha256=CC5DE4B13B26BC1C5383C7C9300A074F267B69FE129A0BF74D1FD4AB695F1C52
+@deepseek-ai\dsh-agent-loop\lib\index.js | equal=True | sha256=CF57E3ECD487AC5C2553455AAA5CEF2C6FB41E6BD61BE5AA455675D1D7193033
+@deepseek-ai\dsh-api-session-controller\lib\index.js | equal=True | sha256=88C5320DFCD5DBAF20D6490C53A4F5913517D7BB5FB1CE07417E85EB813D1C31
+@deepseek-ai\dsh-plugin-manager\lib\index.js | equal=True | sha256=F9F468097F3761B02DE4C17FD7A9C8F62BF9260D218FE99FCD77D66EB99B763E
+@deepseek-ai\dsh-scope\lib\index.js | equal=True | sha256=2829DF71D76E08941457D4DD173EAC60783E55354921137C8B75E8B5C0D2ECCA
+@deepseek-ai\dsh-session\lib\index.js | equal=True | sha256=2F5DD07CB5C744A29ABBB8003A8A4CEFD9E582C6E2538074CA299A0DDD02A3BF
+@deepseek-ai\dsh-session\lib\types\index.js | equal=True | sha256=59CCED30C7EE65813C62F4858C2FC15C8C636DF96507B60C15543468178B72F2
+@deepseek-ai\dsh-subagent\lib\index.js | equal=True | sha256=9A9572E70FFFDB100DEB63326167F32BBF63016CE49C0017495DABCB95B44168
+@deepseek-ai\dsh-subagent\lib\types\index.js | equal=True | sha256=E116C7CF57E9C4952A225EE2937FACED2877AF11FE2CF003EE519543561E8AD5
+@deepseek-ai\dsh-subagent\lib\types\lifecycle.js | equal=True | sha256=82CBD9E9FCD5D401A9979AACFE13CA13D6CA16F126E0F27CD20789FC8F268043
+files=16 mismatches=0
+
+== A8. independent rerun: node --test test\command-outcome.test.js (at 2026-11-20T23:42:06.2545570+08:00) ==
+✔ seven TurnEndReason kinds map to an explicit verdict and never silently succeed (2.2368ms)
+✔ spliced -> claimed -> turn/end closes the chain to succeeded with evidence (0.9136ms)
+✔ claimed is matched by message id when the claim payload carries no rpcId (0.2071ms)
+✔ a message with neither rpcId nor a known message id is never attributed (0.1912ms)
+✔ a command registered after delivery never correlates: live-only edges are unforgeable (0.2577ms)
+✔ accepted-but-unclaimed stays unknown and times out to claim-timeout, never success (0.2468ms)
+✔ a turn/end for a different turn or a different session is ignored (0.3047ms)
+✔ every reason kind driven through the real chain lands on its verdict (0.6965ms)
+✔ subagent/end and command/done never settle a claimed command (0.2685ms)
+✔ redelivering the same events changes nothing and does not inflate counters (0.2579ms)
+✔ same requestId registered twice is one record and one count (13.5098ms)
+✔ outcomes survive a restart with their evidence and derived verdict (21.9232ms)
+✔ a corrupt store file degrades to an empty table and records the error (14.3494ms)
+✔ the table is bounded: oldest settled records evicted first (25.7684ms)
+✔ no ctx.on means every outcome is unknown with a stated reason (4.5787ms)
+✔ a throwing ctx.on is caught and reported, not propagated (1.6741ms)
+✔ apply() installs both live subscriptions before any request and advertises the surface (34.8491ms)
+✔ management dispatch registers before delivery: events fired inside prompt() still attribute (38.4052ms)
+✔ an unclaimed dispatch reports unknown through the endpoint and never success (35.4257ms)
+✔ command-outcome is read-only, workspace-authorized and lists recent rows newest first (59.9559ms)
+✔ without ctx.on the host still answers and marks every outcome unknown (35.7444ms)
+✔ agents expose their own model route and never inherit the parent route (5.7674ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 696.6549
+exit=0 elapsed_seconds=1.1125281
+
+== A9. independent rerun: node --test test\*.test.js (at 2026-11-20T23:42:07.3994259+08:00) ==
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (3237.7989ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (10927.2929ms)
+ℹ tests 137
+ℹ suites 0
+ℹ pass 137
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44275.9184
+exit=0 elapsed_seconds=44.8170061
+
+== A10. independent rerun: 21 pre-existing test files (baseline) (at 2026-11-20T23:42:57.8932561+08:00) ==
+filecount=21
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (3484.001ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (10895.4697ms)
+ℹ tests 115
+ℹ suites 0
+ℹ pass 115
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44870.2634
+exit=0 elapsed_seconds=45.4857684
+
+== A11. log end 2026-11-20T23:43:43.4107930+08:00 ==
