@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-20T23:46:02+08:00",
+  "updated_at": "2026-11-21T00:12:44+08:00",
   "tasks": [
     {
       "id": "V07-CMD-001",
@@ -43,8 +43,8 @@
       "title": "处理记录展示命令结局与 Agent 模型路线",
       "team": "engineering",
       "role": "developer",
-      "assignee": null,
-      "status": "pending",
+      "assignee": "V07-CMD-002-developer-lane2",
+      "status": "completed",
       "depends_on": [
         "V07-CMD-001"
       ],
@@ -55,12 +55,27 @@
         "Agent 团队显示真实 provider/model，缺失显示未观测",
         "运行 build 生成 lib/client.js 并保持既有客户端测试通过"
       ],
-      "artifacts": [],
-      "summary": "",
-      "review": null,
-      "review_history": [],
+      "artifacts": [
+        "artifacts/V07-CMD-002-implementation.md",
+        "artifacts/V07-CMD-002-tests-utf8.txt"
+      ],
+      "summary": "前端车道完成：处理记录页与事项详情命令区块新增运行时结局徽章（succeeded=成功/interrupted=中断/failed=失败/truncated=截断/unknown=未验证/pending=待定，六类独立配色）；显示 turn、reasonKind（evidence.reasonKind）、claimedAt（times.claimedAt，缺失写未观测）、settledAt 与记录状态；unknown 必须显示后端原因码（awaiting-claim/delivered-not-claimed/claim-timeout/claimed-without-terminal-event/subscription-unavailable）或如实写未观测到运行时记录；subscription.available=false 时记录区顶部显示结局归因不可用（含 reason），并说明未验证≠未执行；保留 accepted=已接收（不代表完成）与账本 unverified，用账本口径/运行时观测两条并列文案区分，绝不把 unknown 或 truncated 渲染成成功。结局读取按页触发（仅 records/decisions），跟随既有 overview 刷新节奏，不新增定时器；按 commandId→requestId 对齐 commands[].resolved 与 records[]，最多 8 个工作区×limit=100；全失败显示结局读取失败并保留账本内容，部分工作区失败只降级该工作区。Agent 团队每成员显示自身 route（provider/model[/effort]），null 显示未观测，不借用父会话或兄弟模型。仅改 src/client.js（+190/−5）、lib/client.js（构建产物）、新增 test/command-outcome-client.test.js；服务端与其他文件零改动，既有断言 0 行改动。node --check exit 0；node scripts/build.mjs exit 0（唯一交付构建）；新测试 9 pass/0 fail/0 skip exit 0；全量 146 pass/0 fail/0 skip exit 0（基线 137+9）；lib 与 src 构建结果逐字节一致 byte-equal:true。未做：真机 GUI 视觉验收（禁止重启/装插件）、真实事件点火属 V07-CMD-001、pending 仅前向兼容且不由 unknown 推断、>100 条或 >8 工作区显示未观测。",
+      "review": {
+        "approved": true,
+        "reviewer": "V07-CMD-002-reviewer-lane2r",
+        "feedback": "APPROVE（无阻断）。独立复核结论：\n1) 范围：git diff 81e4d13 仅 src/client.js、lib/client.js 各 +190/-5（numstat 一致）+ 新增 test/command-outcome-client.test.js；src 其余文件、服务端 index.js/command-outcome.js/evidence-index.js/management.js/overview.js/core.js/manager-store.js、package.json、scripts/build.mjs、cordis.patch.yml、README 全部零 diff；test 跟踪文件 0 行改动；manager-store 的 outcome.status=unverified 未被改。\n2) 字段：客户端消费的 resolved.outcome/reason/basis/reasonMapped/turn/state、resolved.times.claimedAt/settledAt、resolved.evidence.reasonKind、subscription.{available,reason}、stats 均为 describe()（command-outcome.js:565-601）与 commandOutcome()（index.js:163-189）真实产物，未消费任务书里不存在的 status。\n3) 原因码：客户端 12 键与后端 5 个非终态码 + REASON_OUTCOME 7 个 kind 一一对应，无前端自编；not-registered 仅 deriveOutcome(null) 基值、describe() 无记录返回 null，不可达。\n4) 结局：unknown 渲染未验证、truncated 渲染截断，仅 succeeded 渲染成功；账本 unverified 独立成行；pending 仅前向兼容且未从 unknown 推断（outcomeKey 回退 unknown）。\n5) 路线：memberRoute 只读 member.route，缺失显示未观测；后端 agentRoute 只读成员自身 options；变异测试（借 parent-provider/parent-model）使测试 6 在 test:399 失败，证伪有效。\n6) 构建：内存重建 196651B sha256 93764dff… 与 lib/client.js 逐字节一致 byte-equal=true（未运行仓库 build，仓库 src/lib 哈希审计前后不变）。\n7) 测试：独立复跑新测试 9 pass/0 fail/exit 0，全量 TEAM_TEST_PYTHON=随包 Python 146 pass/0 fail/exit 0（基线 137+9）。\n8) 降级：整体失败、部分工作区失败、订阅不可用均有测试；能力缺失、>8 工作区、>100 条仅有静态证据。\n非阻断建议：\na) 实现与文档不符：visibility 处理（client.js:327）只 abort overview flight，outcomeFlight 仅在卸载（:271）和下一次读取（:300）时中止；请补隐藏时 abort，或把 §5「页面卸载/隐藏时中止」改为准确表述并补 hidden 测试。\nb) 「不新增定时器」宜写作「不新增轮询定时器」：每次结局请求仍复用 api() 的 30s 请求级 setTimeout（finally 清理），非轮询。\nc) 建议补测：能力缺失不发请求、9 个工作区只发 8 次、>100 条截断、delivered-not-claimed/claim-timeout/subscription-unavailable 文案。\nd) 作者证据「既有 21 个测试文件」应为 22 个（0 行改动结论不受影响）。\ne) 订阅不可用文案重复（reason 已含 subscription-unavailable 又追加「事件订阅不可用」）；渲染期写 outcomeReader.current 属风格项，可移到 useCallback/effect。\n未核实：真机 GUI 视觉与移动端布局、真实宿主 route/订阅可达性（V07-CMD-001 已知边界）、真实事件点火与长跑轮询；作者已如实标注，不阻断。",
+        "at": "2026-11-21T00:12:44+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "V07-CMD-002-reviewer-lane2r",
+          "feedback": "APPROVE（无阻断）。独立复核结论：\n1) 范围：git diff 81e4d13 仅 src/client.js、lib/client.js 各 +190/-5（numstat 一致）+ 新增 test/command-outcome-client.test.js；src 其余文件、服务端 index.js/command-outcome.js/evidence-index.js/management.js/overview.js/core.js/manager-store.js、package.json、scripts/build.mjs、cordis.patch.yml、README 全部零 diff；test 跟踪文件 0 行改动；manager-store 的 outcome.status=unverified 未被改。\n2) 字段：客户端消费的 resolved.outcome/reason/basis/reasonMapped/turn/state、resolved.times.claimedAt/settledAt、resolved.evidence.reasonKind、subscription.{available,reason}、stats 均为 describe()（command-outcome.js:565-601）与 commandOutcome()（index.js:163-189）真实产物，未消费任务书里不存在的 status。\n3) 原因码：客户端 12 键与后端 5 个非终态码 + REASON_OUTCOME 7 个 kind 一一对应，无前端自编；not-registered 仅 deriveOutcome(null) 基值、describe() 无记录返回 null，不可达。\n4) 结局：unknown 渲染未验证、truncated 渲染截断，仅 succeeded 渲染成功；账本 unverified 独立成行；pending 仅前向兼容且未从 unknown 推断（outcomeKey 回退 unknown）。\n5) 路线：memberRoute 只读 member.route，缺失显示未观测；后端 agentRoute 只读成员自身 options；变异测试（借 parent-provider/parent-model）使测试 6 在 test:399 失败，证伪有效。\n6) 构建：内存重建 196651B sha256 93764dff… 与 lib/client.js 逐字节一致 byte-equal=true（未运行仓库 build，仓库 src/lib 哈希审计前后不变）。\n7) 测试：独立复跑新测试 9 pass/0 fail/exit 0，全量 TEAM_TEST_PYTHON=随包 Python 146 pass/0 fail/exit 0（基线 137+9）。\n8) 降级：整体失败、部分工作区失败、订阅不可用均有测试；能力缺失、>8 工作区、>100 条仅有静态证据。\n非阻断建议：\na) 实现与文档不符：visibility 处理（client.js:327）只 abort overview flight，outcomeFlight 仅在卸载（:271）和下一次读取（:300）时中止；请补隐藏时 abort，或把 §5「页面卸载/隐藏时中止」改为准确表述并补 hidden 测试。\nb) 「不新增定时器」宜写作「不新增轮询定时器」：每次结局请求仍复用 api() 的 30s 请求级 setTimeout（finally 清理），非轮询。\nc) 建议补测：能力缺失不发请求、9 个工作区只发 8 次、>100 条截断、delivered-not-claimed/claim-timeout/subscription-unavailable 文案。\nd) 作者证据「既有 21 个测试文件」应为 22 个（0 行改动结论不受影响）。\ne) 订阅不可用文案重复（reason 已含 subscription-unavailable 又追加「事件订阅不可用」）；渲染期写 outcomeReader.current 属风格项，可移到 useCallback/effect。\n未核实：真机 GUI 视觉与移动端布局、真实宿主 route/订阅可达性（V07-CMD-001 已知边界）、真实事件点火与长跑轮询；作者已如实标注，不阻断。",
+          "at": "2026-11-21T00:12:44+08:00"
+        }
+      ],
       "created_at": "2026-11-20T23:15:54+08:00",
-      "updated_at": "2026-11-20T23:15:54+08:00"
+      "updated_at": "2026-11-21T00:12:44+08:00"
     },
     {
       "id": "V07-PKG-001",

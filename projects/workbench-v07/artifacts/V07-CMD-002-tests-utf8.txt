@@ -1,0 +1,279 @@
+V07-CMD-002 处理记录命令结局与 Agent 模型路线 —— 原文测试输出
+生成时间（本机 +08:00）：2026-11-21T00:01:21+08:00
+工作目录：D:\技术研发部\agent-team\plugin\dsh-agent-team
+node：v24.17.0
+TEAM_TEST_PYTHON=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe
+随包 Python 存在：True
+说明：以下各段均为原样命令输出；[exit code: N] 是该命令的真实退出码。
+
+==============================================================================
+0. 环境与改动范围（只读 git）
+==============================================================================
+lib/client.js 最后写入时间：2026-11-20 23:59:50
+test/command-outcome-client.test.js 最后写入时间：2026-11-20 23:59:42
+
+PS> git status --short
+ M plugin/dsh-agent-team/lib/client.js
+ M plugin/dsh-agent-team/src/client.js
+ M projects/workbench-v07/events.jsonl
+ M projects/workbench-v07/tasks.json
+?? plugin/dsh-agent-team/test/command-outcome-client.test.js
+?? projects/workbench-v07/artifacts/V07-CMD-002-implementation.md
+?? projects/workbench-v07/artifacts/V07-CMD-002-tests-utf8.txt
+
+[exit code: 0]
+
+PS> git diff --numstat -- plugin/dsh-agent-team
+190	5	plugin/dsh-agent-team/lib/client.js
+190	5	plugin/dsh-agent-team/src/client.js
+
+[exit code: 0]
+
+（既有测试文件不在上一个 numstat 中：它们零改动；新测试为未跟踪文件。）
+
+==============================================================================
+1. 语法检查
+==============================================================================
+PS> node --check src\client.js
+(no output)
+
+[exit code: 0]
+
+PS> node --check test\command-outcome-client.test.js
+(no output)
+
+[exit code: 0]
+
+==============================================================================
+2. 构建产物（src/client.js 定稿后执行一次）
+==============================================================================
+PS> node scripts\build.mjs
+Built dsh-agent-team client
+
+[exit code: 0]
+
+注：src/client.js 最终定稿（含多工作区部分失败降级）后执行这一次；证据采集时未再运行，
+    lib/client.js 的 mtime 见第 0 节。第 5 节的只读字节比对重新证明 lib/client.js 与当前
+    src/client.js 的构建结果逐字节一致。
+
+==============================================================================
+3. 本任务新增测试 test\command-outcome-client.test.js
+==============================================================================
+PS> node --test test\command-outcome-client.test.js
+✔ 1 the records page shows a distinct runtime verdict badge and evidence beside the unverified ledger row (53.0105ms)
+✔ 2 a failed outcome read degrades to the ledger view and never invents success (3.511ms)
+✔ 3 every documented verdict keeps its own label and colour, and none defaults to 成功 (5.5577ms)
+✔ 4 an available subscription shows the real reason code without the unavailable banner (3.5433ms)
+✔ 5 rows join by requestId when the response row carries no commandId, and a missing record stays unobserved (2.3435ms)
+✔ 6 the Agent team shows each member's own route and never substitutes the parent model (5.1619ms)
+✔ 7 the per-item command block on the decisions page shows the same verdict badges (5.9765ms)
+✔ 8 one unreadable workspace degrades only its own rows and never invents success (11.8486ms)
+✔ 9 the delivered bundle is exactly generated from the workspace source (2.3173ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 545.0949
+
+[exit code: 0]
+
+==============================================================================
+4. 全量测试 test\*.test.js（TEAM_TEST_PYTHON=随包 Python）
+==============================================================================
+PS> node --test test\*.test.js
+✔ delivered client registers a workbench and renders its initial empty state (18.1458ms)
+✔ 1 the records page shows a distinct runtime verdict badge and evidence beside the unverified ledger row (40.6453ms)
+✔ 2 a failed outcome read degrades to the ledger view and never invents success (5.0321ms)
+✔ 3 every documented verdict keeps its own label and colour, and none defaults to 成功 (6.4491ms)
+✔ 4 an available subscription shows the real reason code without the unavailable banner (3.334ms)
+✔ 5 rows join by requestId when the response row carries no commandId, and a missing record stays unobserved (4.6529ms)
+✔ 6 the Agent team shows each member's own route and never substitutes the parent model (7.6903ms)
+✔ 7 the per-item command block on the decisions page shows the same verdict badges (7.144ms)
+✔ 8 one unreadable workspace degrades only its own rows and never invents success (5.7401ms)
+✔ 9 the delivered bundle is exactly generated from the workspace source (2.5763ms)
+✔ seven TurnEndReason kinds map to an explicit verdict and never silently succeed (3.1096ms)
+✔ spliced -> claimed -> turn/end closes the chain to succeeded with evidence (1.1022ms)
+✔ claimed is matched by message id when the claim payload carries no rpcId (0.3907ms)
+✔ a message with neither rpcId nor a known message id is never attributed (0.2292ms)
+✔ a command registered after delivery never correlates: live-only edges are unforgeable (0.3683ms)
+✔ accepted-but-unclaimed stays unknown and times out to claim-timeout, never success (0.305ms)
+✔ a turn/end for a different turn or a different session is ignored (0.3132ms)
+✔ every reason kind driven through the real chain lands on its verdict (0.3929ms)
+✔ subagent/end and command/done never settle a claimed command (0.2793ms)
+✔ redelivering the same events changes nothing and does not inflate counters (0.4372ms)
+✔ same requestId registered twice is one record and one count (17.8362ms)
+✔ outcomes survive a restart with their evidence and derived verdict (42.5598ms)
+✔ a corrupt store file degrades to an empty table and records the error (25.4787ms)
+✔ the table is bounded: oldest settled records evicted first (31.2018ms)
+✔ no ctx.on means every outcome is unknown with a stated reason (7.0136ms)
+✔ a throwing ctx.on is caught and reported, not propagated (2.2628ms)
+✔ apply() installs both live subscriptions before any request and advertises the surface (57.3999ms)
+✔ management dispatch registers before delivery: events fired inside prompt() still attribute (136.3332ms)
+✔ an unclaimed dispatch reports unknown through the endpoint and never success (54.8366ms)
+✔ command-outcome is read-only, workspace-authorized and lists recent rows newest first (191.8291ms)
+✔ without ctx.on the host still answers and marks every outcome unknown (56.6595ms)
+✔ agents expose their own model route and never inherit the parent route (9.3986ms)
+✔ management console provides five working navigation pages without hidden polling (20.6314ms)
+✔ only registered configured workspace is authorized (10.915ms)
+✔ body validation bounds and rejects malformed or nonobject requests (53.0961ms)
+✔ activity uses session evidence and distinguishes idle from inactive (0.3645ms)
+✔ 正常产物：size、sha256、mtime 与手动实算一致，且不修改产物 (71.7913ms)
+✔ 缺失声明标 missing，且不影响同任务其他产物 (12.3929ms)
+✔ 绝对路径、父级越界与符号链接逃逸判 invalid-path (8.1886ms)
+✔ 超过 8 MiB 标 too-large 且 sha256=null，边界值仍计算 (35.5428ms)
+✔ artifacts 为空数组标 no-declared-artifacts，不计入缺失 (9.391ms)
+✔ readEvidenceIndex 读取项目账本，并拒绝越界 slug 与未知项目 (18.4503ms)
+✔ POST evidence 路由：tracker 工作区返回证据，非 tracker 明确拒绝 (61.926ms)
+✔ v0.5 回归锁：evidence 缺席（undefined/null）时 delivery 与旧实现完全一致 (3.7119ms)
+✔ 全部产物 ok 且有声明 → observed，reason 回溯 evidence-index 与计数 (70.9144ms)
+✔ 一个缺失 + 一个 ok → attention，reason 写明 missing 计数 (22.9184ms)
+✔ 全部任务未声明产物 → unknown；未声明不等同缺失 (23.8067ms)
+✔ 产物声明格式无效（artifacts 非数组）不计缺失，reason 明确披露 (20.9609ms)
+✔ too-large 按 ok-but-unverified 计入 observed，并在 reason 披露未做哈希校验 (14.2866ms)
+✔ unreadable → attention，且不被当成 missing (0.4893ms)
+✔ 越界（invalid-path）→ attention (9.4869ms)
+✔ overview 为 tracker 项目按 slug 读取证据并接入 delivery (13.4027ms)
+✔ 证据不可得（项目不存在 / 账本不完整）→ overview 不失败，delivery 明确为不可得且不伪造 0 (8.5807ms)
+✔ 非 tracker 工作区不读证据索引（无额外 IO）；部分项目失败仍报具体缺陷 (99.3146ms)
+✔ installed host registers route and snapshots real workspace through bridge (436.0981ms)
+✔ all registered workspace projects are observable but tracker writes stay scoped (8.7622ms)
+✔ management overview is available without selecting a workspace (482.2725ms)
+✔ host only controls catalogued child and deduplicates requests (6.4725ms)
+✔ management dispatch confirms scope and persists idempotent receipt independently of outcome (110.7133ms)
+✔ priority is rule based, manual legal overrides survive, no automatic P0 (2.2575ms)
+✔ health preserves unknown dimensions and derives only visible ledger/observation facts (0.5488ms)
+✔ execution uses own actual calls, correlates results and never guesses phases from prose (0.7489ms)
+✔ parallel calls remain calling until every actual call completes; own turns reset pending state (0.1435ms)
+✔ overview decorates every attention and resolved item, limits recent, exposes health and execution (0.9117ms)
+✔ existing observation cache invalidates on seq/status without host mutation (0.3528ms)
+✔ explicit decisions persist, resolve once, and remain scoped to workspace (134.4742ms)
+✔ overview keeps explicit decisions separate from tool suggestions and isolates failed projects (4.1104ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (17.3439ms)
+✔ management context and commands remain independent, scoped and durable (163.8886ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (20.8108ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (7.1031ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (3.176ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (7.8ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (4.0204ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (4.7429ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (6.3893ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (5.5376ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (6.3492ms)
+✔ 10 the two 409 codes are handled conservatively (11.9145ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (6.5328ms)
+✔ 12 control calls are zero and only the two allowed routes are used (4.007ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (1.8793ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (6.2277ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (1.8693ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (1.3877ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (5.5129ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (5.4962ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (6.3928ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (4.6321ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (4.0853ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (3.0835ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (2.2687ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (5.3515ms)
+✔ R1-F a double click on confirm produces exactly one request (4.1187ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (2.9936ms)
+✔ R3-A after a prepare 409 one click refreshes the source and re-prepares successfully (5.3777ms)
+✔ R3-B after a confirm 409 one click refreshes the source and re-prepares successfully (6.8315ms)
+✔ R3-C after a binding change one click refreshes the source and re-prepares successfully (3.8145ms)
+✔ R3-D the re-prepare uses a fresh request id and never replays the rejected one (4.8727ms)
+✔ R3-E a failed source read sends no prepare at all (6.4755ms)
+✔ R3-F a refresh whose subject vanished sends no prepare and asks for a re-selection (2.554ms)
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (46.5896ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (53.8992ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (23.197ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (51.7832ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (1674.643ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (5719.8374ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (136.2101ms)
+✔ durable unique reservation and request fingerprint survive reopening (95.7858ms)
+✔ independent processes reserve one child; killed reserved process never recreates (3183.0573ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (3914.1041ms)
+✔ P1 different previews across processes share persistent identity occupancy (1361.1309ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (46.8336ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (3.5818ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (6307.5094ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (5591.4936ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.8217ms)
+✔ source sampler waits for actual CLI project lock before reading (2012.8716ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (7.7172ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (73.0578ms)
+✔ observation counts own visible messages and tools, preserves recent activity (4.1634ms)
+✔ unchanged loaded sessions reuse observation while running status invalidates cache (1.0956ms)
+✔ workspace observation never loads cold sessions and excludes unrelated ids (1.3927ms)
+✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (5491.8137ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (6653.8351ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (16910.9836ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (818.795ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (4512.0564ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (87.6886ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (10.8944ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (9.3405ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (53.5195ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (7.257ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (10.2703ms)
+✔ delivered bundle is exactly generated from workspace source (1.913ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (1140.0099ms)
+✔ complete four-task fixture validates; every field participates in preview hash (62.9209ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"d4d80c6bdb94cc38cbba505231b8f95f41a1507031107c3211ab7c2007d8dbc7","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (4307.2981ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (8516.5255ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (3083.3727ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (5362.6314ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (4111.3703ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (6749.6324ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (2409.3991ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (3895.3221ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (12085.7474ms)
+ℹ tests 146
+ℹ suites 0
+ℹ pass 146
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53010.1718
+
+[exit code: 0]
+
+==============================================================================
+5. 只读复核：lib/client.js 与 src/client.js 逐字节构建一致
+==============================================================================
+PS> node <build-consistency-probe.mjs>
+byte-equal: true
+src/client.js bytes: 196545 sha256: 0bbb662bf059643a044c0cb7cee0d54a4799ec82755514b7e377bda718d73d29
+lib/client.js bytes: 196651 sha256: 93764dffc0b86759ce13089ed8af8ee3e873fd6464e55c4ed76314bc7035622c
+
+[exit code: 0]
+
+（该探针只读两个文件并在内存中重建期望产物，不写任何文件。）
+
+==============================================================================
+6. 既有断言改动：必须为 0
+==============================================================================
+PS> git diff --numstat -- plugin/dsh-agent-team/test
+(no output)
+
+[exit code: 0]
+
+PS> git status --short -- plugin/dsh-agent-team/test
+?? plugin/dsh-agent-team/test/command-outcome-client.test.js
+
+[exit code: 0]
+
+说明：既有 21 个测试文件 0 行改动；唯一新增文件是本任务新增的 command-outcome-client.test.js。
+
+==============================================================================
+7. 结论
+==============================================================================
+新增测试 test\command-outcome-client.test.js：9 pass / 0 fail / 0 skip，exit 0。
+全量测试：146 pass / 0 fail / 0 skip，exit 0（既有基线 137 + 本任务 9）。
+node --check src\client.js exit 0；node scripts\build.mjs exit 0；构建一致性 byte-equal: true。
+既有断言改动：0 行。
+

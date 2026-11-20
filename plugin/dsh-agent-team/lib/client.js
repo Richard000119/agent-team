@@ -53,6 +53,73 @@ const timeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().ti
 const requestId = () => globalThis.crypto?.randomUUID?.() || `atw-${Date.now()}-${Math.random().toString(36).slice(2)}`
 const date = value => { if (!value) return '暂无时间'; const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString() }
 const activityLabel = value => ({ running: '运行中', idle: '空闲', inactive: '非运行（不代表完成）', unknown: '状态未知' }[value] || '状态未知')
+// Runtime command outcomes (V07-CMD-002). These are WITNESSED verdicts from the
+// read-only `action:command-outcome` route (src/command-outcome.js:565-601,
+// describe()), never ledger claims: the ledger record keeps
+// `outcome.status:'unverified'` forever (src/manager-store.js:17). `unknown` is a
+// first-class value and is never rendered as success; `truncated` really was cut
+// off and is never folded into success either. `pending` is only a forward-
+// compatible label for a host that reports an open turn — it is never inferred.
+const OUTCOME_BADGES = Object.freeze({
+  succeeded: ['成功', 'atw-outcome-succeeded'],
+  interrupted: ['中断', 'atw-outcome-interrupted'],
+  failed: ['失败', 'atw-outcome-failed'],
+  truncated: ['截断', 'atw-outcome-truncated'],
+  unknown: ['未验证', 'atw-outcome-unknown'],
+  pending: ['待定', 'atw-outcome-pending'],
+})
+// Reason codes are the backend's: four non-terminal codes plus
+// `subscription-unavailable` from deriveOutcome(), and the turn/end reason kinds.
+const OUTCOME_REASON_TEXT = Object.freeze({
+  'awaiting-claim': '指令尚未被成员领取，没有可归因的 turn',
+  'delivered-not-claimed': '已投递到成员收件箱，但成员尚未领取',
+  'claim-timeout': '超过领取时限仍未被领取',
+  'claimed-without-terminal-event': '成员已领取，但未观测到该 turn 的结束事件',
+  'subscription-unavailable': '宿主未提供事件订阅，结局归因不可用',
+  completed: '宿主报告 turn 正常结束（completed）',
+  aborted: '宿主报告 turn 被中止（aborted）',
+  interrupted: '宿主报告 turn 被中断（interrupted）',
+  error: '宿主报告 turn 以错误结束（error）',
+  blocked: '宿主报告 turn 被阻塞（blocked）',
+  'max-tokens': '宿主报告 token 上限截断，工作被截断（max-tokens）',
+  forked: '宿主报告 turn 以 fork 结束，无完成含义（forked）',
+})
+const outcomeKey = value => typeof value === 'string' && Object.hasOwn(OUTCOME_BADGES, value) ? value : 'unknown'
+// Fold one or more read-only `command-outcome` responses into lookups. Ledger
+// commands are per workspace (src/index.js:163-189), so the page may read several;
+// `requestId` is the durable join key and `commandId` the ledger join key. A
+// response row without `resolved` (no runtime record) stays absent so the UI can
+// say "未观测到运行时记录" instead of inventing a verdict.
+function mergeCommandOutcomes(responses, at) {
+  const byCommandId = new Map(), byRequestId = new Map(), errors = []
+  let subscription = null, stats = null, observed = 0
+  for (const response of array(responses)) {
+    if (!response || typeof response !== 'object') continue
+    const found = response.subscription && typeof response.subscription === 'object' ? response.subscription : null
+    // One shared store backs every workspace; if any read reports the subscription
+    // as unavailable the page must say so rather than imply "no outcome = no run".
+    if (found && (!subscription || (found.available === false && subscription.available !== false))) subscription = found
+    if (!stats && response.stats && typeof response.stats === 'object') stats = response.stats
+    for (const error of array(response.errors)) errors.push(error)
+    for (const row of array(response.commands)) {
+      const resolved = row && typeof row === 'object' && row.resolved && typeof row.resolved === 'object' ? row.resolved : null
+      if (!resolved) continue
+      const commandId = typeof row.commandId === 'string' && row.commandId ? row.commandId : (typeof resolved.commandId === 'string' && resolved.commandId ? resolved.commandId : null)
+      const record = commandId ? { ...resolved, commandId } : resolved
+      if (commandId) byCommandId.set(commandId, record)
+      if (typeof record.requestId === 'string' && record.requestId) byRequestId.set(record.requestId, record)
+      observed++
+    }
+    // `records` also carries verdicts for commands outside the bounded ledger slice;
+    // it must never overwrite a `commands[].resolved` verdict that was already read.
+    for (const record of array(response.records)) {
+      if (!record || typeof record !== 'object') continue
+      if (typeof record.commandId === 'string' && record.commandId && !byCommandId.has(record.commandId)) byCommandId.set(record.commandId, record)
+      if (typeof record.requestId === 'string' && record.requestId && !byRequestId.has(record.requestId)) byRequestId.set(record.requestId, record)
+    }
+  }
+  return { at, byCommandId, byRequestId, subscription, stats, observed, errors }
+}
 async function api(body, signal) {
   const controller = new AbortController()
   const abort = () => controller.abort()
@@ -95,6 +162,17 @@ const MANAGER_CSS = `
 .atw .atw-manager-badges{display:flex;gap:4px;flex-wrap:wrap;min-width:150px}.atw .atw-mini-badge{font-size:11px;padding:2px 5px;border-radius:4px;background:var(--atw-bg);border:1px solid var(--atw-line);white-space:nowrap}.atw .atw-manager{width:100%;max-width:none;margin:0;padding:0;display:flex;flex:1;min-width:0;min-height:0;height:100%;overflow:hidden}.atw .atw-manager-nav{width:195px;flex:0 0 195px;padding:18px 12px;background:var(--atw-card);border-right:1px solid var(--atw-line);display:flex;flex-direction:column;gap:5px}.atw .atw-manager-nav-title{padding:2px 9px 14px}.atw .atw-manager-nav button{width:100%;text-align:left;background:transparent;border-color:transparent}.atw .atw-manager-nav button[aria-current=page],.atw .atw-manager-mobile-nav button[aria-current=page]{background:color-mix(in srgb,var(--atw-accent) 10%,var(--atw-card));color:var(--atw-accent);font-weight:650}.atw .atw-manager-nav-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--atw-line);overflow-wrap:anywhere}.atw .atw-manager-content{flex:1;min-width:0;padding:22px;overflow:auto}.atw .atw-manager-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.atw .atw-manager-top h2{font-size:20px}.atw .atw-manager-top p{margin-top:3px}.atw .atw-manager .atw-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px}.atw .atw-manager .atw-stat{border-radius:6px;padding:11px 14px}.atw .atw-manager .atw-stat b{font-size:23px}.atw .atw-manager-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px;margin-bottom:18px}.atw .atw-manager-pane{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:6px;padding:14px;min-width:0}.atw .atw-manager-pane>h3{margin-bottom:10px}.atw .atw-priority{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--atw-line)}.atw .atw-priority:first-of-type{border-top:0}.atw .atw-priority p{grid-column:1/-1}.atw .atw-manager-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atw .atw-manager-count{padding:9px;border:1px solid var(--atw-line);border-radius:5px}.atw .atw-manager-count b{display:block;font-size:19px}.atw .atw-manager-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.atw .atw-manager-tools input{flex:1;min-width:170px}.atw .atw-table-wrap{overflow:auto;border:1px solid var(--atw-line);border-radius:6px;background:var(--atw-card)}.atw .atw-table{width:100%;border-collapse:collapse;text-align:left}.atw .atw-table th,.atw .atw-table td{padding:9px 10px;border-bottom:1px solid var(--atw-line);vertical-align:top}.atw .atw-table th{font-size:11px;color:var(--atw-muted);font-weight:600;white-space:nowrap}.atw .atw-table tr:last-child td{border-bottom:0}.atw .atw-link{border:0!important;padding:0!important;background:transparent!important;color:var(--atw-accent)!important;text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-clip{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-decision-layout{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(0,1.5fr);border:1px solid var(--atw-line);background:var(--atw-card);border-radius:6px;min-height:330px}.atw .atw-decision-list{border-right:1px solid var(--atw-line);overflow:auto;max-height:65vh}.atw .atw-decision-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--atw-line);border-radius:0;background:transparent;padding:12px}.atw .atw-decision-row[aria-current=true]{background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw .atw-decision-detail{padding:18px;min-width:0}.atw .atw-decision-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.atw .atw-decision-detail form{margin-top:14px}.atw .atw-manager-mobile-nav{display:none}.atw .atw-session-row{padding:12px 0;border-top:1px solid var(--atw-line)}.atw .atw-session-row:first-child{border-top:0}.atw .atw-manager .atw-tabs{overflow:auto}.atw .atw-manager .atw-tab{white-space:nowrap}
 @container (max-width:850px){.atw .atw-manager-nav{width:160px;flex-basis:160px}.atw .atw-manager-content{padding:15px}.atw .atw-manager-grid{grid-template-columns:1fr}}
 @container (max-width:650px){.atw .atw-manager{display:block;overflow:auto}.atw .atw-manager-nav{display:none}.atw .atw-manager-mobile-nav{display:flex;gap:4px;overflow:auto;padding:7px;border-bottom:1px solid var(--atw-line);background:var(--atw-card)}.atw .atw-manager-mobile-nav button{white-space:nowrap}.atw .atw-decision-layout{grid-template-columns:1fr}.atw .atw-decision-list{max-height:220px;border-right:0;border-bottom:1px solid var(--atw-line)}.atw .atw-manager .atw-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.atw .atw-manager-content{padding:12px}}
+.atw .atw-banner.atw-warning{border-color:#d3a13f;background:#fff8e7;color:#7a5200}
+.atw .atw-outcome-badge{display:inline-block;font-size:11px;font-weight:700;line-height:1.6;padding:1px 8px;border-radius:999px;border:1px solid var(--atw-line);background:var(--atw-bg);white-space:nowrap;letter-spacing:.2px}
+.atw .atw-outcome-succeeded{color:#0b6b3a;background:#e5f6ec;border-color:#8ec9a6}
+.atw .atw-outcome-interrupted{color:#7a4a00;background:#fdf1dc;border-color:#e3b871}
+.atw .atw-outcome-failed{color:#9c1c1c;background:#fdeaea;border-color:#ecaaaa}
+.atw .atw-outcome-truncated{color:#5d2a8a;background:#f3e9fc;border-color:#c4a4e6}
+.atw .atw-outcome-unknown{color:#45525c;background:#eef1f4;border-color:#c0cad1}
+.atw .atw-outcome-pending{color:#14506e;background:#e6f1f9;border-color:#a3c6df}
+.atw .atw-outcome-evidence{overflow-wrap:anywhere}
+.atw .atw-agent-route{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.atw .atw-agent-route code{font-size:12px;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
 `
 const CSS = `
 .atw{--atw-text:var(--dsw-alias-label-primary,#172c3b);--atw-muted:var(--dsw-alias-label-secondary,#647681);--atw-bg:var(--dsw-alias-bg-base,#f3f6f8);--atw-card:var(--dsw-alias-bg-layer-1,#fff);--atw-line:var(--dsw-alias-border-l2,#dce5ea);--atw-accent:var(--dsw-alias-state-business-primary,#087f8c);display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;height:100%;width:100%;overflow:hidden;color:var(--atw-text);background:var(--atw-bg);font:13px/1.55 var(--dsw-font-family,system-ui,sans-serif);isolation:isolate;position:relative;container-type:inline-size}
@@ -174,8 +252,14 @@ function buildClient(React) {
     const [responses, setResponses] = useState({})
     const [managementForms, setManagementForms] = useState({})
     const [executionSelection, setExecutionSelection] = useState(null)
+    // Runtime outcome observations are kept apart from the ledger snapshot so a
+    // failed read can never erase or upgrade a ledger row.
+    const [outcomeData, setOutcomeData] = useState(null)
+    const [outcomeError, setOutcomeError] = useState('')
     const dispatchFlight = useRef(false)
     const managementRequests = useRef(new Map())
+    const outcomeFlight = useRef(null)
+    const outcomeReader = useRef(null)
     const [form, setForm] = useState({ workspaceId: '', kind: 'decision', title: '', detail: '' })
     const [mutationError, setMutationError] = useState('')
     const [busy, setBusy] = useState(false)
@@ -185,7 +269,7 @@ function buildClient(React) {
     const alive = useRef(true)
     const state = useRef({ active, enabled })
     state.current = { active, enabled }
-    useEffect(() => { alive.current = true; return () => { alive.current = false; flight.current?.abort() } }, [])
+    useEffect(() => { alive.current = true; return () => { alive.current = false; flight.current?.abort(); outcomeFlight.current?.abort() } }, [])
     const refresh = useCallback(async () => {
       if (!state.current.active || !state.current.enabled || globalThis.document?.hidden || flight.current) return
       const controller = new AbortController()
@@ -207,6 +291,38 @@ function buildClient(React) {
         }
       }
     }, [])
+    // Read the runtime verdict only beside the ledger rows it belongs to. This adds
+    // no timer of its own: the page effect below rides the existing overview refresh
+    // rhythm (and opening the page with data already loaded) and is the only caller.
+    outcomeReader.current = async commands => {
+      const workspaceIds = [...new Set(array(commands).map(row => row?.workspaceId).filter(id => typeof id === 'string' && id))].slice(0, 8)
+      if (!workspaceIds.length) { setOutcomeData(null); setOutcomeError(''); return }
+      if (!capabilities?.includes('command-outcome')) { setOutcomeData(null); setOutcomeError('后端未提供 command-outcome 能力'); return }
+      outcomeFlight.current?.abort()
+      const controller = new AbortController()
+      outcomeFlight.current = controller
+      try {
+        // One workspace may be gone or unauthorized while the others are readable.
+        // A per-workspace failure is reported, never allowed to fabricate a verdict.
+        const settled = await Promise.all(workspaceIds.map(workspaceId => api({ action: 'command-outcome', workspaceId, limit: 100 }, controller.signal)
+          .then(data => ({ data, error: null }))
+          .catch(error => ({ data: null, error }))))
+        if (!alive.current || controller.signal.aborted) return
+        const responses = settled.filter(row => row.data).map(row => row.data)
+        const failures = settled.filter(row => !row.data).map(row => row.error?.message || String(row.error))
+        if (!responses.length) { setOutcomeData(null); setOutcomeError(failures.join('；') || '结局读取失败'); return }
+        setOutcomeData(mergeCommandOutcomes(responses, new Date().toISOString()))
+        setOutcomeError(failures.length ? failures.join('；') : '')
+      } catch (err) {
+        // A failed read degrades to the ledger view. It never breaks the page and
+        // never becomes a success verdict.
+        if (!alive.current || controller.signal.aborted) return
+        setOutcomeData(null)
+        setOutcomeError(err?.message || String(err))
+      } finally {
+        if (outcomeFlight.current === controller) outcomeFlight.current = null
+      }
+    }
     useEffect(() => {
       if (!active || !enabled) return
       const visibility = () => { if (globalThis.document?.hidden) { flight.current?.abort(); flight.current = null; setLoading(false) } else refresh() }
@@ -224,6 +340,16 @@ function buildClient(React) {
       const timer = setInterval(refresh, 5000)
       return () => clearInterval(timer)
     }, [active, enabled, auto, refresh])
+    // Runtime outcomes are read for the pages that actually render Command rows
+    // (records and the per-item command block in decisions). `data` identity changes
+    // once per overview refresh, so this follows the existing rhythm exactly.
+    useEffect(() => {
+      if (!active || !enabled) return
+      if (!['records', 'decisions'].includes(managerPage)) return
+      const rows = array(data?.commands)
+      if (!rows.length) { setOutcomeData(null); setOutcomeError(''); return }
+      outcomeReader.current?.(rows)
+    }, [active, enabled, managerPage, data])
     async function submit(body, success) {
       if (mutation.current || !writable) return
       mutation.current = true; setBusy(true); setMutationError(''); setNotice('')
@@ -263,15 +389,57 @@ function buildClient(React) {
     const topAttention = attention.slice().sort((a, b) => priorityRank(a) - priorityRank(b) || String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''))).slice(0, 5)
     const priorityBadge = item => h('span', { className: 'atw-mini-badge', style: { fontWeight: 700, color: ['P0', 'P1'].includes(item.priority) ? 'var(--dsw-alias-state-error-primary,#c34141)' : undefined } }, /^P[0-3]$/.test(item.priority) ? item.priority : '优先级未知')
     const commands = array(data?.commands)
+    // Ledger rows join to runtime observations by commandId, then by requestId.
+    // There is no fallback to another command's or another agent's values.
+    function observedOutcome(command) {
+      if (!outcomeData) return null
+      const byCommand = command?.id ? outcomeData.byCommandId.get(command.id) : null
+      if (byCommand) return byCommand
+      return command?.requestId ? outcomeData.byRequestId.get(command.requestId) || null : null
+    }
+    const subscription = outcomeData?.subscription || null
+    function outcomeBadge(value, extra) {
+      const key = outcomeKey(value)
+      const [label, className] = OUTCOME_BADGES[key]
+      return h('span', { className: `atw-outcome-badge ${className}`, 'data-outcome': key, title: extra || label }, label)
+    }
+    // Reason + evidence shown under every Command. `unknown` is explicit about WHY:
+    // the backend reason code (awaiting-claim / delivered-not-claimed /
+    // claim-timeout / claimed-without-terminal-event / subscription-unavailable), or
+    // the honest client-side statement that no runtime record was returned at all.
+    function commandRuntime(command) {
+      const observed = observedOutcome(command)
+      const key = outcomeKey(observed?.outcome)
+      const reason = observed && typeof observed.reason === 'string' && observed.reason ? observed.reason : null
+      const explanation = reason ? OUTCOME_REASON_TEXT[reason] : null
+      const unmapped = !!observed && observed.basis === 'turn/end' && observed.reasonMapped === false
+      let reasonText
+      if (!outcomeData) reasonText = outcomeError ? `结局读取失败：${outcomeError}` : '尚未读取运行时结局'
+      else if (!observed) reasonText = '未观测到运行时记录（可能未登记，或超出本次读取范围）'
+      else reasonText = `原因：${reason || '未观测'}${explanation ? ` · ${explanation}` : unmapped ? ' · 宿主报告了未映射的结束原因，按未验证处理' : ''}${key === 'unknown' && subscription?.available === false ? ' · 事件订阅不可用，无法归因' : ''}`
+      const turn = observed && Number.isInteger(observed.turn) ? String(observed.turn) : '未观测'
+      const reasonKind = observed?.evidence?.reasonKind || (observed?.basis === 'turn/end' ? observed?.reason : null) || '未观测'
+      const claimedAt = observed?.times?.claimedAt ? date(observed.times.claimedAt) : '未观测'
+      const settledAt = observed?.times?.settledAt ? date(observed.times.settledAt) : '未观测'
+      const recordState = observed?.state || '未观测'
+      return {
+        key,
+        reasonText,
+        evidence: `证据：turn=${turn} · reasonKind=${reasonKind} · claimedAt=${claimedAt} · settledAt=${settledAt} · 记录状态=${recordState}`,
+      }
+    }
     function commandRecord(command) {
+      const runtime = commandRuntime(command)
       return h('article', { key: command.id, className: 'atw-member atw-attention-item' },
-        h('h3', null, `Command · ${{ 'provide-context': '提供上下文', 'request-rework': '要求返工' }[command.action] || command.action || '管理动作'}`),
+        h('div', { className: 'atw-row' }, h('h3', { className: 'atw-spacer' }, `Command · ${{ 'provide-context': '提供上下文', 'request-rework': '要求返工' }[command.action] || command.action || '管理动作'}`), h('span', { className: 'atw-muted' }, '运行时观测'), outcomeBadge(runtime.key)),
         h('p', { className: 'atw-muted' }, `${title(command.workspaceId)} · ${date(command.createdAt)} · ${command.id || '未知 ID'}`),
         h('p', null, `Decision：${command.decisionId || '未知'} · Command：${{ submitted: '已提交', accepted: '已接收（不代表完成）', failed: '投递失败', unknown: '结果未知' }[command.status] || '结果未知'}`),
         h('pre', null, asText(command.target)), h('p', { style: { whiteSpace: 'pre-wrap' } }, command.text || ''),
         command.receipt ? h('details', null, h('summary', null, '接收回执'), h('pre', null, asText(command.receipt))) : null,
         command.error ? h('p', { className: 'atw-danger' }, asText(command.error)) : null,
-        h('p', null, `Outcome：未核实 · ${command.outcome?.note || '尚无执行结果证据，接收回执不代表执行完成。'}`))
+        h('p', null, `账本口径：Outcome 未核实（unverified） · ${command.outcome?.note || '尚无执行结果证据，接收回执不代表执行完成。'}`),
+        h('p', { className: 'atw-outcome-evidence' }, `运行时观测：${runtime.reasonText}`),
+        h('p', { className: 'atw-muted atw-outcome-evidence' }, runtime.evidence))
     }
     function managementForm(item) {
       const key = attentionKey(item), project = projects.find(row => row.id === item.workspaceId)
@@ -386,7 +554,12 @@ function buildClient(React) {
          h('div', { className: 'atw-manager-pane' }, h('h3', null, '最新活动'), h('p', { className: 'atw-muted' }, '仅展示会话最新内存文本与时间，不是完整活动历史。'),
            ...sessionRows.filter(row => row.lastEventTime || row.lastText).sort((a, b) => new Date(b.lastEventTime || 0).getTime() - new Date(a.lastEventTime || 0).getTime()).slice(0, 12).map(row => h('article', { className: 'atw-session-row', key: `${row.workspaceId}:${row.id}` }, h('button', { className: 'atw-link', title: row.title || row.id, onClick: () => setExecutionSelection({ workspaceId: row.workspaceId, id: row.id }) }, row.title || row.id), h('p', { className: 'atw-muted' }, `${row.projectTitle} · ${date(row.lastEventTime)}${row.stale ? ' · 数据已过期' : ''}`), h('p', { className: 'atw-clip', title: asText(row.lastText) }, row.lastText || '无文本事件'))), !sessionRows.some(row => row.lastEventTime || row.lastText) ? h('p', { className: 'atw-empty' }, '尚无可展示的最新会话活动。进入项目可查看观察覆盖情况。') : null))) : null,
        managerPage === 'records' ? h('section', { className: 'atw-manager-section' }, h('h3', null, `最近处理记录 · ${resolved.length}`),
-         h('p', { className: 'atw-muted' }, 'Decision 为人工处理意见；Command 为指定成员投递记录；Outcome 仅以真实执行证据为准，accepted 不代表完成。'),
+         h('p', { className: 'atw-muted' }, 'Decision 为人工处理意见；Command 为指定成员投递记录；Outcome 仅以真实执行证据为准，accepted 不代表完成。账本口径（unverified）与运行时观测是两件事。'),
+         // Attribution unavailable is stated up front: "no outcome" must never be
+         // read as "the command did not run".
+         subscription && subscription.available === false ? h('div', { role: 'alert', className: 'atw-banner atw-warning' }, `结局归因不可用：${subscription.reason || '宿主未提供事件订阅'}。运行时结局只能停在“未验证”，这不代表命令没有执行；账本口径仍是“未核实”。`) : null,
+         outcomeError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, outcomeData ? `部分工作区结局读取失败：${outcomeError}。已读取的结局照常显示，失败部分不推断成功或完成。` : `结局读取失败：${outcomeError}。下列 Command 只显示账本口径与投递状态，不推断成功或完成。`) : null,
+         outcomeData ? h('p', { className: 'atw-muted' }, `运行时结局读取于 ${date(outcomeData.at)} · 会话事件 ${outcomeData.stats?.sessionEvents ?? '未知'} · 领取事件 ${outcomeData.stats?.claimedEvents ?? '未知'} · 归因命中 ${outcomeData.stats?.applied ?? '未知'}。账本未核实不等于未执行。`) : null,
           ...commands.map(commandRecord),
          ...resolved.map(item => h('article', { className: 'atw-member atw-attention-item', key: attentionKey(item) }, h('h3', null, `Decision · ${item.title || '未命名事项'}`), h('p', { className: 'atw-muted' }, `${title(item.workspaceId)} · ${date(item.resolvedAt)} · ${item.id}`), h('p', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, asText(item.response) || '暂无回复'), item.detail ? h('details', null, h('summary', null, '原始事项说明'), h('pre', null, asText(item.detail))) : null)),
          !resolved.length ? h('div', { className: 'atw-empty' }, h('h3', null, '尚无已解决事项'), h('p', { className: 'atw-muted' }, '在决策中心提交回复并解决正式事项后，处理意见会保留在这里。此处不推测其他活动历史。')) : null) : null)))
@@ -1406,6 +1579,18 @@ function buildClient(React) {
           return h('section', { key: status, className: 'atw-column', 'aria-label': label }, h('div', { className: 'atw-column-title' }, h('i', { className: `atw-dot ${status}` }), label, h('span', { className: 'atw-muted' }, rows.length)), ...rows.map(task => h('button', { key: task.id, className: 'atw-card', type: 'button', onClick: () => open('task', { taskId: task.id }) }, h('span', { className: 'atw-id atw-muted' }, task.id), h('h3', null, task.title), h('div', { className: 'atw-row' }, h('span', { className: 'atw-pill' }, task.team), h('span', { className: 'atw-muted' }, task.role)), array(task.depends_on).length ? h('p', { className: 'atw-muted', style: { marginTop: 8 } }, `依赖 ${task.depends_on.join(', ')}`) : null)), !rows.length ? h('p', { className: 'atw-muted', style: { textAlign: 'center', padding: 14 } }, '暂无任务') : null)
         })))
     }
+    // Only the member's OWN route, exactly as getAgents reports it
+    // (src/index.js:73-99). A missing route stays "未观测": the parent's or a
+    // sibling's model is never substituted and no default model is invented.
+    function memberRoute(member) {
+      const route = member?.route
+      const provider = route && typeof route === 'object' && typeof route.provider === 'string' ? route.provider.trim() : ''
+      const model = route && typeof route === 'object' && typeof route.model === 'string' ? route.model.trim() : ''
+      if (!provider || !model) return h('span', null, '未观测')
+      const effort = typeof route.reasoningEffort === 'string' && route.reasoningEffort.trim() ? route.reasoningEffort.trim() : null
+      const label = `${provider} / ${model}${effort ? ` / effort=${effort}` : ''}`
+      return h('code', { title: label }, label)
+    }
     function renderAgents() {
       const members = array(agentData?.agents)
       return h(React.Fragment, null,
@@ -1415,7 +1600,7 @@ function buildClient(React) {
         rootId ? h('div', { className: 'atw-banner' }, h('div', { className: 'atw-row' }, h('strong', null, agentData?.root?.title || 'Commander'), h('span', { className: 'atw-pill' }, activityLabel(agentData?.root?.activity))), h('div', { className: 'atw-id' }, rootId), h('div', { className: 'atw-row', style: { marginTop: 10 } }, button('发送任务分组执行指令', () => prepareSend(), !project || !workspace?.tracker, 'atw-primary'), ownCurrent?.id === rootId && conversation ? button(showConversation ? '收起当前会话' : '显示当前会话', () => setShowConversation(old => !old)) : owned(rootId) ? button('恢复本工作台会话', restoreCommander, !workspace?.tracker) : null)) : empty('尚无 Commander。你仍可以查看项目和任务；按需创建会话，或选择现有根会话。'),
         agentError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, agentError) : null,
         ...array(agentData?.diagnostics).map((item, index) => h('div', { className: 'atw-banner atw-muted', key: index }, asText(item))),
-        h('div', { className: 'atw-grid' }, ...members.map(member => h('article', { className: 'atw-member', key: member.id }, h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${member.activity}` }), h('h3', null, member.label || member.id)), h('p', null, activityLabel(member.activity)), h('div', { className: 'atw-id atw-muted' }, member.id), h('div', { className: 'atw-muted' }, `模式：${member.mode || '未知'} · ${date(member.lastEventTime)}`), h('pre', null, member.lastText || '暂无文本事件'), h('div', { className: 'atw-row' }, button('发消息…', () => open('message', { member }), !workspace?.tracker), button('中断…', () => open('interrupt', { member }), !workspace?.tracker, 'atw-danger'))))),
+        h('div', { className: 'atw-grid' }, ...members.map(member => h('article', { className: 'atw-member', key: member.id }, h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${member.activity}` }), h('h3', null, member.label || member.id)), h('p', null, activityLabel(member.activity)), h('div', { className: 'atw-id atw-muted' }, member.id), h('div', { className: 'atw-muted' }, `模式：${member.mode || '未知'} · ${date(member.lastEventTime)}`), h('p', { className: 'atw-agent-route' }, h('span', { className: 'atw-muted' }, '模型路线：'), memberRoute(member)), h('pre', null, member.lastText || '暂无文本事件'), h('div', { className: 'atw-row' }, button('发消息…', () => open('message', { member }), !workspace?.tracker), button('中断…', () => open('interrupt', { member }), !workspace?.tracker, 'atw-danger'))))),
         rootId && !members.length && !agentError ? empty(loading ? '正在读取真实成员状态…' : '未发现成员。这里不会把任务角色虚构为 Agent。') : null,
         showConversation && ownCurrent?.id === rootId && conversation ? h('div', { className: 'atw-conversation' }, conversation) : null)
     }
