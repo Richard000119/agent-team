@@ -1,4 +1,4 @@
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, rename, copyFile, constants as fsConstants } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID, createHash } from 'node:crypto'
 import { fail, text, sessionView } from './core.js'
@@ -58,10 +58,30 @@ const CUSTOM_ROLE_MAX = 12
 const REQUEST_LIMIT = 200
 const HISTORY_LIMIT = 500
 const VIEW_HISTORY = 50
+// Receipts written by this format carry an explicit `receiptVersion`. A receipt
+// from an older format (a v1 file, or a file whose receipts predate versioning)
+// is NEVER replayed: it is refused with 409, so a caller can never receive a
+// stale response shape after the v1 -> v2 migration.
+const RECEIPT_VERSION = 2
+// A damaged file is copied aside before any write. `copyFile` never overwrites an
+// existing backup, so a same-millisecond name collision walks these suffixes.
+const CORRUPT_BACKUP_ATTEMPTS = 20
 
 function now() { return new Date().toISOString() }
 function charLength(value) { return [...value].length }
 function cloneRoles(roles) { return roles.map(role => ({ key: role.key, label: role.label, order: role.order })) }
+
+// Read-only catalog for the (next) UI layer: the built-in templates with their
+// role sets. `custom` is not listed because its roles come from the caller. Every
+// call returns fresh clones, so a consumer that mutates the response can never
+// alter the module-level templates, and nothing here is ever persisted.
+export function templateCatalog() {
+  return Object.values(ORG_TEMPLATES).map(template => ({
+    id: template.id,
+    label: template.label,
+    roles: cloneRoles(template.roles),
+  }))
+}
 
 function defaultProfile() {
   const template = ORG_TEMPLATES.dev
@@ -207,6 +227,30 @@ function normalizeProject(value, migrated) {
   return project
 }
 
+// A receipt is only replayable when it was written by the current response
+// format. A legacy receipt keeps its fingerprint as evidence (so the requestId is
+// still refused instead of being executed a second time) but loses its stored
+// response: that payload was produced by an older shape and must never be
+// returned again.
+function normalizeReceipt(receipt) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) return null
+  if (typeof receipt.fingerprint !== 'string') return null
+  const version = Number.isInteger(receipt.receiptVersion) ? receipt.receiptVersion : 1
+  const entry = {
+    fingerprint: receipt.fingerprint,
+    at: typeof receipt.at === 'string' ? receipt.at : null,
+    receiptVersion: version,
+  }
+  if (version === RECEIPT_VERSION && receipt.response && typeof receipt.response === 'object' && !Array.isArray(receipt.response)) {
+    entry.response = receipt.response
+  }
+  return entry
+}
+
+function declaresProfile(value) {
+  return !!value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, 'profile')
+}
+
 // Returns null when the stored document cannot be understood as an org model;
 // the caller then answers with an empty model plus an explicit error string
 // instead of throwing at the user.
@@ -214,8 +258,13 @@ function normalizeModel(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
   const projects = raw.projects
   if (!projects || typeof projects !== 'object' || Array.isArray(projects)) return null
-  const storedVersion = Number.isInteger(raw.version) ? raw.version : 1
-  const migrated = storedVersion < 2
+  const storedVersion = Number.isInteger(raw.version) ? raw.version : null
+  // v2 is recognised by shape FIRST: a project that carries an explicit `profile`
+  // field is v2 even when `version` was lost, because treating it as v1 would
+  // reset a custom profile to the dev default and silently drop its bindings on
+  // the next write. `version >= 2` is only the fallback.
+  const explicitV2 = Object.keys(projects).some(id => declaresProfile(projects[id]))
+  const migrated = !(explicitV2 || (storedVersion !== null && storedVersion >= 2))
   const model = emptyModel()
   model.overallCommander = normalizeBinding(raw.overallCommander)
   for (const id of Object.keys(projects)) {
@@ -232,17 +281,10 @@ function normalizeModel(raw) {
   const requests = raw.requests
   if (requests && typeof requests === 'object' && !Array.isArray(requests)) {
     for (const key of Object.keys(requests)) {
-      const receipt = requests[key]
-      if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) continue
-      if (typeof receipt.fingerprint !== 'string') continue
-      if (!receipt.response || typeof receipt.response !== 'object' || Array.isArray(receipt.response)) continue
+      const receipt = normalizeReceipt(requests[key])
+      if (!receipt) continue
       Object.defineProperty(model.requests, key, {
-        value: {
-          fingerprint: receipt.fingerprint,
-          at: typeof receipt.at === 'string' ? receipt.at : null,
-          response: receipt.response,
-        },
-        enumerable: true, writable: true, configurable: true,
+        value: receipt, enumerable: true, writable: true, configurable: true,
       })
     }
   }
@@ -252,25 +294,65 @@ function normalizeModel(raw) {
 // Persistence: config.workspaceRoot/.agent-team-manager/org.json, same directory
 // and atomic temp-file+rename style as manager-store. A damaged document is
 // reported as a degraded empty model (with an error string), never thrown.
+// A write that read a damaged document first copies the original beside it as
+// `org.json.corrupt-<UTC timestamp>` and then continues from the empty model; if
+// that backup cannot be created the write is refused (409) and the original file
+// is left exactly as it was, so damage is never silently overwritten.
 export function orgStore(root) {
   const dir = join(root, '.agent-team-manager')
   const path = join(dir, 'org.json')
   let chain = Promise.resolve()
   async function read() {
+    let raw
     try {
-      const raw = JSON.parse(await readFile(path, 'utf8'))
-      const normalized = normalizeModel(raw)
-      if (!normalized) throw new Error('缺少 projects 对象')
-      return { data: normalized.model, error: null, migrated: normalized.migrated }
+      raw = JSON.parse(await readFile(path, 'utf8'))
     } catch (error) {
-      if (error.code === 'ENOENT') return { data: emptyModel(), error: null, migrated: false }
-      return { data: emptyModel(), error: `组织数据文件无法读取，已按空组织模型降级：${error.message}`, migrated: false }
+      if (error.code === 'ENOENT') return { data: emptyModel(), error: null, migrated: false, corrupt: false }
+      return {
+        data: emptyModel(),
+        error: `组织数据文件无法读取，已按空组织模型降级：${error.message}`,
+        migrated: false,
+        corrupt: true,
+      }
     }
+    const normalized = normalizeModel(raw)
+    if (!normalized) {
+      return {
+        data: emptyModel(),
+        error: '组织数据文件缺少 projects 对象，已按空组织模型降级。',
+        migrated: false,
+        corrupt: true,
+      }
+    }
+    return { data: normalized.model, error: null, migrated: normalized.migrated, corrupt: false }
+  }
+  // Backup name is a filesystem-safe UTC timestamp (colons/dots -> '-'); the copy
+  // never replaces an existing backup, so repeated damage keeps every generation.
+  async function backupCorrupt() {
+    const stamp = now().replace(/[:.]/g, '-')
+    const base = join(dir, `org.json.corrupt-${stamp}`)
+    for (let attempt = 0; attempt < CORRUPT_BACKUP_ATTEMPTS; attempt++) {
+      const target = attempt === 0 ? base : `${base}-${attempt}`
+      try {
+        await copyFile(path, target, fsConstants.COPYFILE_EXCL)
+        return target
+      } catch (error) {
+        if (error.code === 'EEXIST') continue
+        throw fail(`组织数据文件已损坏，且无法备份原文件（${error.code ?? error.message}）；为避免覆盖原内容，本次写入已拒绝。请先人工修复或备份该文件后重试。`, 409)
+      }
+    }
+    throw fail(`组织数据文件已损坏，且无法创建备份文件名（已尝试 ${CORRUPT_BACKUP_ATTEMPTS} 个候选）；为避免覆盖原内容，本次写入已拒绝。`, 409)
   }
   function mutate(fn) {
     const result = chain.then(async () => {
-      const { data, error, migrated } = await read()
-      const value = await fn(data, error, migrated)
+      const { data, error, migrated, corrupt } = await read()
+      let readError = error
+      let backupPath = null
+      if (corrupt) {
+        backupPath = await backupCorrupt()
+        readError = `${error}；写入前已备份损坏文件为 ${backupPath}，并以空组织模型继续本次写入。`
+      }
+      const value = await fn(data, readError, migrated, { corrupt, backupPath })
       await mkdir(dir, { recursive: true })
       const temp = join(dir, `org-${randomUUID()}.tmp`)
       await writeFile(temp, JSON.stringify(data, null, 2), 'utf8')
@@ -398,7 +480,7 @@ export function createOrgModel({ root, service }) {
 
   function remember(data, requestId, fingerprint, response) {
     Object.defineProperty(data.requests, requestId, {
-      value: { fingerprint, at: now(), response },
+      value: { fingerprint, at: now(), receiptVersion: RECEIPT_VERSION, response },
       enumerable: true, writable: true, configurable: true,
     })
     const keys = Object.keys(data.requests)
@@ -406,10 +488,19 @@ export function createOrgModel({ root, service }) {
   }
 
   // Same requestId with the same payload returns the stored response verbatim;
-  // a different payload under an already used requestId is a conflict.
+  // a different payload under an already used requestId is a conflict. A receipt
+  // from an older format is refused instead of replayed: its stored response was
+  // produced by an older shape (v1 has no `profile`), which must never reach a
+  // caller after the migration.
   function replay(data, requestId, fingerprint) {
     if (!Object.hasOwn(data.requests, requestId)) return null
     const receipt = data.requests[requestId]
+    if (receipt.receiptVersion !== RECEIPT_VERSION) {
+      throw fail(`requestId「${requestId}」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。`, 409)
+    }
+    if (!receipt.response || typeof receipt.response !== 'object' || Array.isArray(receipt.response)) {
+      throw fail(`requestId「${requestId}」的回执不完整（迁移后旧回执已失效）；请更换新的 requestId 后重试。`, 409)
+    }
     if (receipt.fingerprint !== fingerprint) {
       throw fail('同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。', 409)
     }
@@ -425,7 +516,7 @@ export function createOrgModel({ root, service }) {
     }
   }
 
-  async function viewFor(data, workspace, readError, migrated) {
+  async function viewFor(data, workspace, readError, migrated, backupPath = null) {
     const project = projectOf(data, workspace.id)
     const roles = {}
     for (const role of project.profile.roles) roles[role.key] = await describe(project.roles[role.key])
@@ -450,7 +541,9 @@ export function createOrgModel({ root, service }) {
     }
     if (readError) {
       result.error = readError
-      result.errors = [{ error: readError }]
+      const entry = { error: readError }
+      if (backupPath) entry.backupPath = backupPath
+      result.errors = [entry]
     }
     return result
   }
@@ -458,7 +551,13 @@ export function createOrgModel({ root, service }) {
   async function view(workspaceId) {
     const workspace = await workspaceOf(workspaceId)
     const { data, error, migrated } = await store.read()
-    return viewFor(data, workspace, error, migrated)
+    const result = await viewFor(data, workspace, error, migrated)
+    // Static, read-only catalog of the built-in templates for the UI layer. Only
+    // the read action carries it: write responses stay lean, and an idempotency
+    // receipt never embeds static metadata. Fresh clones every call, so mutating
+    // the response can never alter the model that is written back.
+    result.templates = templateCatalog()
+    return result
   }
 
   function requireWrite(body) {
@@ -490,7 +589,7 @@ export function createOrgModel({ root, service }) {
       sessionId: input.sessionId,
       declaredBy: input.declaredBy,
     })
-    return store.mutate(async (data, readError, migrated) => {
+    return store.mutate(async (data, readError, migrated, context) => {
       const replayed = replay(data, input.requestId, fingerprint)
       if (replayed) return replayed
       const workspace = await workspaceOf(input.workspaceId)
@@ -570,7 +669,7 @@ export function createOrgModel({ root, service }) {
           changed = true
         }
       }
-      const viewResult = await viewFor(data, workspace, readError, migrated)
+      const viewResult = await viewFor(data, workspace, readError, migrated, context?.backupPath ?? null)
       const response = { ...viewResult, changed, entry, notice }
       remember(data, input.requestId, fingerprint, response)
       return response
@@ -587,7 +686,7 @@ export function createOrgModel({ root, service }) {
       sessionId: input.sessionId,
       declaredBy: input.declaredBy,
     })
-    return store.mutate(async (data, readError, migrated) => {
+    return store.mutate(async (data, readError, migrated, context) => {
       const replayed = replay(data, input.requestId, fingerprint)
       if (replayed) return replayed
       const workspace = await workspaceOf(input.workspaceId)
@@ -639,27 +738,30 @@ export function createOrgModel({ root, service }) {
           }
         }
       } else {
+        // Symmetric with org-bind: a project that was never persisted cannot
+        // prove the role belongs to its profile, and a role outside the current
+        // profile is refused. Only "this slot is legitimately empty" is an
+        // idempotent no-op.
         if (!Object.hasOwn(data.projects, workspace.id)) {
-          notice = `当前没有绑定角色「${input.role}」，无需解绑。`
+          throw fail(`项目「${workspace.id}」尚未落盘（还没有已建立的组织模型），无法校验角色「${input.role}」是否属于当前模板；请先绑定项目指挥官并完成一次写入后再解绑。`, 409)
+        }
+        const project = data.projects[workspace.id]
+        const profileRole = requireProfileRole(project, input.role)
+        const current = project.roles[input.role]
+        if (!current) {
+          notice = `当前没有绑定${profileRole.label}，无需解绑。`
+        } else if (current.sessionId !== input.sessionId) {
+          throw fail(`提供的 sessionId 不是当前绑定的${profileRole.label}；请核对后再解绑。`, 409)
         } else {
-          const project = data.projects[workspace.id]
-          const profileRole = requireProfileRole(project, input.role)
-          const current = project.roles[input.role]
-          if (!current) {
-            notice = `当前没有绑定${profileRole.label}，无需解绑。`
-          } else if (current.sessionId !== input.sessionId) {
-            throw fail(`提供的 sessionId 不是当前绑定的${profileRole.label}；请核对后再解绑。`, 409)
-          } else {
-            project.roles[input.role] = null
-            entry = appendHistory(project, {
-              at: now(), action: 'unbind', kind: 'role', role: input.role,
-              sessionId: input.sessionId, declaredBy: input.declaredBy,
-            })
-            changed = true
-          }
+          project.roles[input.role] = null
+          entry = appendHistory(project, {
+            at: now(), action: 'unbind', kind: 'role', role: input.role,
+            sessionId: input.sessionId, declaredBy: input.declaredBy,
+          })
+          changed = true
         }
       }
-      const viewResult = await viewFor(data, workspace, readError, migrated)
+      const viewResult = await viewFor(data, workspace, readError, migrated, context?.backupPath ?? null)
       const response = { ...viewResult, changed, entry, notice }
       remember(data, input.requestId, fingerprint, response)
       return response
@@ -687,7 +789,7 @@ export function createOrgModel({ root, service }) {
       roles: next.roles.map(role => ({ key: role.key, label: role.label, order: role.order })),
       declaredBy,
     })
-    return store.mutate(async (data, readError, migrated) => {
+    return store.mutate(async (data, readError, migrated, context) => {
       const replayed = replay(data, requestId, fingerprint)
       if (replayed) return replayed
       const workspace = await workspaceOf(workspaceId)
@@ -725,7 +827,7 @@ export function createOrgModel({ root, service }) {
           notice = `已切换为「${next.label}」。`
         }
       }
-      const viewResult = await viewFor(data, workspace, readError, migrated)
+      const viewResult = await viewFor(data, workspace, readError, migrated, context?.backupPath ?? null)
       const response = { ...viewResult, changed, entry, unbound, notice }
       remember(data, requestId, fingerprint, response)
       return response

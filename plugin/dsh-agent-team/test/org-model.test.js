@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, writeFile, stat, rm } from 'node:fs/promises'
+import { mkdtemp, mkdir, readFile, writeFile, stat, rm, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createOrgModel, ORG_ROLES, ORG_TEMPLATES } from '../src/org-model.js'
@@ -536,5 +536,326 @@ test('switching to a custom template keeps a binding whose key survives', async 
     assert.deepEqual(switched.unbound, [])
     assert.equal(switched.org.project.history.filter(row => row.action === 'unbind').length, 0)
     assert.ok(switched.org.project.history.some(row => row.action === 'profile' && row.profileId === 'custom'))
+  } finally { await host.cleanup() }
+})
+
+// --- V08-ORG-002 data-integrity hardening -----------------------------------
+// §5.1 A v1 receipt stored the v1 response shape (org.version:1, no
+// project.profile). After the v1 -> v2 migration such a payload must never reach
+// a caller again: the requestId is refused instead of replayed.
+function v1WithLegacyReceipt(host, receipt) {
+  return {
+    version: 1,
+    overallCommander: null,
+    projects: {
+      [host.workspace.id]: {
+        commander: { sessionId: 'commander-1', declaredAt: '2026-01-01T00:00:00.000Z', declaredBy: 'legacy', source: 'manual' },
+        roles: Object.fromEntries(ORG_ROLES.map(role => [role, null])),
+        history: [],
+      },
+    },
+    history: [],
+    requests: { 'legacy-c-1': receipt },
+  }
+}
+
+test('a migrated v1 file refuses its old receipts with 409 while a new requestId works', async () => {
+  const host = await setup()
+  try {
+    host.addSession({ id: 'commander-1' })
+    await mkdir(join(host.root, '.agent-team-manager'), { recursive: true })
+    const v1 = v1WithLegacyReceipt(host, {
+      fingerprint: 'legacy-fingerprint',
+      at: '2026-01-01T00:00:00.000Z',
+      response: {
+        ok: true,
+        workspaceId: host.workspace.id,
+        org: {
+          version: 1,
+          overallCommander: null,
+          project: {
+            workspaceId: host.workspace.id,
+            commander: { sessionId: 'commander-1' },
+            roles: {},
+            history: [],
+            historyCount: 0,
+          },
+          history: [],
+        },
+        errors: [],
+      },
+    })
+    await writeFile(orgPath(host), JSON.stringify(v1, null, 2), 'utf8')
+
+    const view = await host.call({ action: 'org' })
+    assert.equal(view.org.version, 2)
+    assert.equal(view.org.migratedFromV1, true)
+
+    const payload = { action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: 'legacy-c-1' }
+    await assert.rejects(host.call(payload), error => {
+      assert.equal(error.status, 409, error.message)
+      assert.match(error.message, /迁移后旧回执已失效/)
+      return true
+    })
+    // Also as another action, so the refusal is attached to the requestId rather
+    // than to one action's payload check.
+    await assert.rejects(host.call({ ...payload, action: 'org-unbind' }), error => {
+      assert.equal(error.status, 409, error.message)
+      assert.match(error.message, /旧回执已失效/)
+      return true
+    })
+
+    const fresh = await host.call({ ...payload, requestId: 'fresh-1' })
+    assert.equal(fresh.ok, true)
+    assert.equal(fresh.org.version, 2)
+    assert.equal(fresh.org.project.profile.id, 'dev')
+    assert.equal(fresh.org.migratedFromV1, true)
+
+    const onDisk = await readOrg(host)
+    assert.equal(onDisk.version, 2)
+    // The legacy envelope is kept as evidence but its v1 payload is dropped, so the
+    // old shape cannot come back after the file has been rewritten.
+    assert.equal(onDisk.requests['legacy-c-1'].receiptVersion, 1)
+    assert.equal('response' in onDisk.requests['legacy-c-1'], false)
+
+    await assert.rejects(host.call(payload), error => {
+      assert.equal(error.status, 409, error.message)
+      assert.match(error.message, /旧回执已失效/)
+      return true
+    })
+    const still = await host.call({ action: 'org' })
+    assert.equal(still.org.project.commander.sessionId, 'commander-1')
+
+    // A v2 file whose receipts predate receiptVersioning is refused the same way.
+    await writeFile(orgPath(host), JSON.stringify({
+      version: 2,
+      overallCommander: null,
+      projects: {
+        [host.workspace.id]: {
+          profile: { id: 'dev', label: '开发项目', source: 'default', roles: ORG_TEMPLATES.dev.roles },
+          commander: null,
+          roles: {},
+          history: [],
+        },
+      },
+      history: [],
+      requests: { 'legacy-c-1': { fingerprint: 'f', at: null, response: { ok: true, org: { version: 2 } } } },
+    }), 'utf8')
+    await assert.rejects(host.call(payload), error => {
+      assert.equal(error.status, 409, error.message)
+      assert.match(error.message, /旧回执已失效/)
+      return true
+    })
+  } finally { await host.cleanup() }
+})
+
+// §5.3 A v2-shaped file whose `version` was lost must stay v2: resetting it to the
+// dev default would drop a custom profile and its bindings on the next write.
+test('a version-less file whose project has a profile keeps the custom profile and its bindings through a write', async () => {
+  const host = await setup()
+  try {
+    host.addSession({ id: 'commander-1' })
+    host.addSession({ id: 'child-alpha', parentSession: 'commander-1', origin: 'subagent' })
+    host.addSession({ id: 'child-beta', parentSession: 'commander-1', origin: 'subagent' })
+    await mkdir(join(host.root, '.agent-team-manager'), { recursive: true })
+    const binding = id => ({ sessionId: id, declaredAt: '2026-01-01T00:00:00.000Z', declaredBy: 'operator', source: 'manual' })
+    const shapeV2 = {
+      // `version` was lost; the explicit `profile` of the project identifies v2.
+      overallCommander: null,
+      projects: {
+        [host.workspace.id]: {
+          profile: {
+            id: 'custom',
+            label: '自定义项目',
+            source: 'custom',
+            roles: [{ key: 'alpha', label: '甲', order: 1 }, { key: 'beta', label: '乙', order: 2 }],
+          },
+          commander: binding('commander-1'),
+          roles: { alpha: binding('child-alpha'), beta: null },
+          history: [],
+        },
+      },
+      history: [],
+      requests: {},
+    }
+    await writeFile(orgPath(host), JSON.stringify(shapeV2, null, 2), 'utf8')
+    const before = await readFile(orgPath(host), 'utf8')
+
+    const view = await host.call({ action: 'org' })
+    assert.equal(view.org.version, 2)
+    assert.equal(view.org.migratedFromV1, false, 'a profile-bearing project must not be treated as v1')
+    assert.equal(view.org.project.profile.id, 'custom')
+    assert.equal(view.org.project.profile.source, 'custom')
+    assert.deepEqual(view.org.project.profile.roles.map(role => role.key), ['alpha', 'beta'])
+    assert.equal(view.org.project.roles.alpha.sessionId, 'child-alpha')
+    assert.equal(view.org.project.history.filter(row => row.action === 'migrate').length, 0)
+    assert.equal(await readFile(orgPath(host), 'utf8'), before, 'a read must not rewrite the file')
+
+    const bound = await host.call({
+      action: 'org-bind', kind: 'role', role: 'beta', sessionId: 'child-beta', confirmed: true, requestId: host.nextId(),
+    })
+    assert.equal(bound.changed, true)
+    assert.equal(bound.org.project.profile.id, 'custom')
+    assert.equal(bound.org.project.roles.alpha.sessionId, 'child-alpha')
+    assert.equal(bound.org.project.roles.beta.sessionId, 'child-beta')
+
+    const onDisk = await readOrg(host)
+    assert.equal(onDisk.version, 2)
+    assert.equal(onDisk.projects[host.workspace.id].profile.id, 'custom')
+    assert.deepEqual(onDisk.projects[host.workspace.id].profile.roles.map(role => role.key), ['alpha', 'beta'])
+    assert.equal(onDisk.projects[host.workspace.id].roles.alpha.sessionId, 'child-alpha', 'the pre-existing binding must survive the write')
+    assert.equal(onDisk.projects[host.workspace.id].roles.beta.sessionId, 'child-beta')
+  } finally { await host.cleanup() }
+})
+
+// §5.4 A write that read a damaged file must not overwrite it in place.
+test('a write over a corrupt file backs the original up, reports it, and recovers an empty model', async () => {
+  const host = await setup()
+  try {
+    host.addSession({ id: 'commander-1' })
+    const dir = join(host.root, '.agent-team-manager')
+    await mkdir(dir, { recursive: true })
+    const corrupt = '{ "version": 2, "projects": { this is not json'
+    await writeFile(orgPath(host), corrupt, 'utf8')
+
+    const bound = await host.call({
+      action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId(),
+    })
+    assert.equal(bound.ok, true)
+    assert.equal(bound.changed, true)
+    assert.equal(bound.org.version, 2)
+    assert.equal(bound.org.project.commander.sessionId, 'commander-1')
+    assert.equal(bound.errors.length, 1)
+    assert.match(bound.errors[0].error, /降级/)
+    assert.match(bound.errors[0].error, /已备份/)
+    assert.match(bound.errors[0].error, /org\.json\.corrupt-/)
+    assert.equal(typeof bound.errors[0].backupPath, 'string')
+
+    const backups = (await readdir(dir)).filter(name => name.startsWith('org.json.corrupt-'))
+    assert.equal(backups.length, 1)
+    assert.match(backups[0], /^org\.json\.corrupt-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/)
+    assert.equal(bound.errors[0].backupPath, join(dir, backups[0]))
+    assert.equal(await readFile(join(dir, backups[0]), 'utf8'), corrupt, 'the original bytes must be recoverable from the backup')
+
+    const onDisk = await readOrg(host)
+    assert.equal(onDisk.version, 2)
+    assert.equal(onDisk.projects[host.workspace.id].commander.sessionId, 'commander-1')
+
+    // The recovered document is a normal v2 file: no second backup, no errors.
+    const second = await host.call({
+      action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId(),
+    })
+    assert.equal(second.changed, false)
+    assert.deepEqual(second.errors, [])
+    assert.equal((await readdir(dir)).filter(name => name.startsWith('org.json.corrupt-')).length, 1)
+  } finally { await host.cleanup() }
+})
+
+test('when the corrupt file cannot be backed up the write is refused with 409 and the original is untouched', async () => {
+  const host = await setup()
+  try {
+    host.addSession({ id: 'commander-1' })
+    const dir = join(host.root, '.agent-team-manager')
+    // Windows keeps a directory's read-only bit advisory (verified: creating a file
+    // inside a 0o555 directory succeeds), so a chmod'd directory cannot simulate a
+    // failed backup here. A directory in the org.json slot is a real, deterministic
+    // unreadable source: copyFile then fails with EPERM instead of making a backup.
+    await mkdir(join(dir, 'org.json'), { recursive: true })
+    await writeFile(join(dir, 'org.json', 'keep.txt'), 'original-content', 'utf8')
+
+    await assert.rejects(host.call({
+      action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId(),
+    }), error => {
+      assert.equal(error.status, 409, error.message)
+      assert.match(error.message, /备份/)
+      assert.match(error.message, /本次写入已拒绝/)
+      return true
+    })
+    assert.equal(await readFile(join(dir, 'org.json', 'keep.txt'), 'utf8'), 'original-content')
+    assert.equal((await stat(join(dir, 'org.json'))).isDirectory(), true)
+    assert.deepEqual(await readdir(dir), ['org.json'], 'no backup and no temp file may appear when the backup fails')
+  } finally { await host.cleanup() }
+})
+
+// §5.2 unbind must be as strict as bind; only a truly empty slot is a no-op.
+test('org-unbind refuses an unpersisted project and an unknown role with 409 while a genuine no-op stays idempotent', async () => {
+  const host = await setup()
+  try {
+    host.addSession({ id: 'commander-1' })
+    host.addSession({ id: 'child-1', parentSession: 'commander-1', origin: 'subagent' })
+
+    await assert.rejects(host.call({
+      action: 'org-unbind', kind: 'role', role: 'analyst', sessionId: 'child-1', confirmed: true, requestId: host.nextId(),
+    }), error => {
+      assert.equal(error.status, 409, error.message)
+      assert.match(error.message, /尚未落盘|未建立/)
+      assert.match(error.message, /analyst/)
+      return true
+    })
+    await assert.rejects(host.call({
+      action: 'org-unbind', kind: 'role', role: 'not-a-role', sessionId: 'child-1', confirmed: true, requestId: host.nextId(),
+    }), error => error.status === 409)
+    await assert.rejects(readFile(orgPath(host), 'utf8'), error => error.code === 'ENOENT', 'a refused unbind must not create org.json')
+
+    await host.call({ action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId() })
+
+    const noop = await host.call({
+      action: 'org-unbind', kind: 'role', role: 'analyst', sessionId: 'child-1', confirmed: true, requestId: host.nextId(),
+    })
+    assert.equal(noop.ok, true)
+    assert.equal(noop.changed, false)
+    assert.match(noop.notice, /无需解绑/)
+
+    await host.call({ action: 'org-profile', profileId: 'marketing', confirmed: true, requestId: host.nextId() })
+    await assert.rejects(host.call({
+      action: 'org-unbind', kind: 'role', role: 'architect', sessionId: 'child-1', confirmed: true, requestId: host.nextId(),
+    }), error => {
+      assert.equal(error.status, 409, error.message)
+      assert.match(error.message, /不属于当前项目模板/)
+      assert.match(error.message, /market-research/)
+      return true
+    })
+  } finally { await host.cleanup() }
+})
+
+// §5.6 The read view exposes the built-in templates for the next UI layer, as a
+// read-only copy: mutating it can never alter the server catalog or the file.
+test('the org response carries a read-only template catalog that is never written back', async () => {
+  const host = await setup()
+  try {
+    const catalog = () => Object.values(ORG_TEMPLATES).map(template => ({
+      id: template.id,
+      label: template.label,
+      roles: template.roles.map(role => ({ key: role.key, label: role.label, order: role.order })),
+    }))
+    const expected = catalog()
+    const view = await host.call({ action: 'org' })
+    assert.deepEqual(view.templates, expected)
+    assert.deepEqual(view.templates.map(template => template.id), ['dev', 'marketing', 'business-analysis'])
+    assert.deepEqual(view.templates.map(template => template.label), ['开发项目', '市场营销项目', '业务分析项目'])
+    assert.notEqual(view.templates[0].roles, ORG_TEMPLATES.dev.roles)
+    assert.deepEqual(view.templates[0].roles[0], { key: 'analyst', label: '项目分析', order: 1 })
+
+    // A consumer that mutates the response must not reach the server-side catalog.
+    view.templates[0].label = '被改坏的模板'
+    view.templates[0].roles[0].label = '被改坏的角色'
+    view.templates[0].roles.push({ key: 'extra', label: '多余', order: 99 })
+    view.templates.length = 1
+
+    const again = await host.call({ action: 'org' })
+    assert.deepEqual(again.templates, expected)
+    assert.equal(ORG_TEMPLATES.dev.label, '开发项目')
+    assert.deepEqual(ORG_TEMPLATES.dev.roles.map(role => role.key), ['analyst', 'architect', 'frontend', 'backend', 'test', 'audit'])
+
+    host.addSession({ id: 'commander-1' })
+    const bound = await host.call({
+      action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId(),
+    })
+    // The catalog is static metadata of the read view: it is absent from the model
+    // on disk and from write responses (so an idempotency receipt never embeds it).
+    assert.equal('templates' in await readOrg(host), false)
+    assert.equal('templates' in bound, false)
+    const after = await host.call({ action: 'org' })
+    assert.deepEqual(after.templates, expected)
   } finally { await host.cleanup() }
 })

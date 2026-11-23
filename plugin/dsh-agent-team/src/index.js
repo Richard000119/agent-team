@@ -47,9 +47,10 @@ export function apply(ctx, config) {
     return result.data
   }})
   const metadata=managerStore(config.workspaceRoot)
-  // Explicit organization bindings (overall commander / project commander / six
-  // project roles). Host services go through hostService so an undeclared cordis
-  // service is reached via ctx.get instead of throwing on property access.
+  // Explicit organization bindings (overall commander / project commander / the
+  // roles of the project's selected profile). The role set comes from the profile,
+  // never from a fixed list. Host services go through hostService so an undeclared
+  // cordis service is reached via ctx.get instead of throwing on property access.
   const org=createOrgModel({root:config.workspaceRoot,service:name=>hostService(ctx,name)})
   // Outcome attribution is subscribed in apply(), never in a request handler:
   // `agent/inbox/claimed` is a live-only dispatch (dsh-agent-loop/lib/index.js:103-111)

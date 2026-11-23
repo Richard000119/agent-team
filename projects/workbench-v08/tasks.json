@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-23T16:21:05+08:00",
+  "updated_at": "2026-11-23T16:43:07+08:00",
   "tasks": [
     {
       "id": "V08-ORG-001",
@@ -36,6 +36,45 @@
       ],
       "created_at": "2026-11-23T15:49:52+08:00",
       "updated_at": "2026-11-23T16:21:05+08:00"
+    },
+    {
+      "id": "V08-ORG-002",
+      "title": "组织模型数据完整性加固",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "V08-ORG-002-developer-org",
+      "status": "completed",
+      "depends_on": [
+        "V08-ORG-001"
+      ],
+      "description": "组织模型数据完整性加固",
+      "acceptance_criteria": [
+        "v1→v2 迁移后旧 requestId 不再返回 v1 结构；回执带版本标记",
+        "v2 判定依据 profile 字段而非 version 缺失；自定义绑定不被误迁丢失",
+        "损坏文件写入前备份或拒写；unbind 未知角色与 bind 对称返回 409",
+        "新增测试覆盖以上，全量测试保持通过"
+      ],
+      "artifacts": [
+        "artifacts/V08-ORG-002-hardening.md",
+        "artifacts/V08-ORG-002-tests-utf8.txt"
+      ],
+      "summary": "六条全部落实。1) 回执加 receiptVersion:2；v1/旧版回执重放一律 409「迁移后旧回执已失效」，旧 response 载荷落盘时丢弃、不再可达；迁移后不再返回 org.version:1，新 requestId 正常。2) v2 判定改为形状优先：任一 projects[*] 有 profile 即判 v2（version>=2 仅兜底）；缺 version 的 custom 文件读回 custom profile/source，写后 version:2 且原绑定不丢。3) 写前读到损坏文件先备份为同目录 org.json.corrupt-<UTC>（COPYFILE_EXCL 不覆盖旧备份），响应 errors 说明「已备份损坏文件为 X」并附 backupPath；备份失败 409、抛错在临时文件创建之前，原文件与目录内容不变。4) org-unbind 与 bind 对称：项目未落盘、role 不在当前 profile 均 409 并给可用角色；仅真正空槽位仍幂等 no-op；被拒的 unbind 不创建 org.json。5) index.js:50 注释改为「角色集来自项目所选模板，不是固定清单」（仅注释变化）。6) action:'org' 响应新增只读 templates（dev/marketing/business-analysis，每次深拷贝，不入库、写响应不带）。测试：node --check 两源文件 exit 0；test/org-model.test.js 22/22；全量 node --test test/*.test.js 173/173 全绿（基线 167→173，新增 6 条）。既有 16 条用例逐字未改（test 文件唯一删除行是 import 增 readdir）。另用真实 src/index.js 路由 + Schema stub 做临时工作区探针，确认 409/200 状态码与备份字节一致。",
+      "review": {
+        "approved": true,
+        "reviewer": "V08-ORG-002-reviewer-org",
+        "feedback": "独立窄幅复审（V08-ORG-002-reviewer-org）结论：APPROVE，无阻断项。六条全部落实，未发现回归。\n\n【范围】git diff 1b91a05 仅 3 个文件：src/index.js +4/−3（7 条变更内容行全部是注释，非注释变更 0）、src/org-model.js +150/−48、test/org-model.test.js +322/−1（唯一删除行是 import 增 readdir）；其余插件文件零 diff。既有 16 条测试逐字未改：基线前 540 行与当前前 540 行仅 import 行不同，差异 0；第 541 行起为新增测试。\n\n【六条逐一】1) §5.1：用真实 v1 文件（含 o-1/c-1/r-1 回执）重放 → 409「迁移后旧回执已失效」，响应无 org 视图；落盘后旧回执只剩 {fingerprint,at,receiptVersion:1}（response 已丢弃），从磁盘重建模型后仍 409；新 requestId → 200 且 org.version=2、project.profile=dev；新回执 receiptVersion=2、同载荷重放幂等、异载荷 409；v2 文件中无版本回执 409、version:2 但缺 response 409。2) §5.3：缺 version 的 custom 文件读回 custom/custom、roles=[alpha,beta]、alpha 绑定在、migratedFromV1=false、无 migrate、读不写盘；写 beta 后落盘 version=2 且 alpha/beta 都在；真 v1 仍迁移且 migrate 恰 1 次；version:1+profile 混合按 v2。3) §5.4：损坏写 → 200 + errors[0].backupPath，备份命名 .corrupt-<UTC>、字节与原文件一致（sha256 相同）；第二次写不再备份；固定同毫秒两次损坏 → base 与 base-1 两份（COPYFILE_EXCL 不覆盖）；20 候选名占满 → 409 且原文件不变、无 .tmp；备份失败（org.json 为目录）→ 409「本次写入已拒绝」，原目录与 keep.txt 不变、无备份/临时文件；读路径不备份不写盘。4) §5.2：未落盘项目 unbind → 409（含「尚未落盘」）且不创建 org.json；未知/不属于当前 profile 的 role → 409 + 可用角色；空槽位仍 200 no-op；sessionId 不匹配仍 409；与 bind 对称。5) §5.6 注释：仅注释。6) §5.6 templates：读响应含 dev/marketing/business-analysis 深等目录；篡改响应后再次请求不受影响（每次新副本）；写响应与回执重放均无 templates；org.json 无 templates。\n\n【测试】独立复跑 2026-11-23 16:34:54–16:35:30（node v24.17.0，环境按要求）：node --check 两文件 exit 0；test/org-model.test.js 22/22；全量 173/173、0 fail、0 skip。独立探针 84 条断言全过（artifacts/v08-org-002-review-probe.mjs / v08-org-002-review-utf8.txt，16:41:32 运行）。\n\n【回归】迁移/读不写盘/幂等/并发/profile 切换/写响应无 templates 均保持；被拒的旧回执不写盘；损坏恢复后正常写不再备份。\n\n【非阻断建议】①被业务校验拒绝的损坏写也会留下 .corrupt-* 备份，但异常路径不返回 backupPath（静默累积），建议校验通过后再备份或在拒绝文案附路径；②旧回执 409 优先于载荷校验，无错误码区分；③空 projects + 缺 version 仍标 migratedFromV1=true（语义噪声）；④混合形状按整份 v2 读、v1 形状项目不写 migrate 记录（仅手改文件）；⑤畸形 profile（如 null）静默回落 dev/default，建议 warn；⑥备份无自动清理/上限，建议文档说明。\n\n【边界】未装插件（已安装副本仍是 0.5.6 的 b6287b2e…，无 org-model.js）、未重启（主进程 13:32:45 启动）、未 npm install（无 node_modules/package-lock）、工作区无 .agent-team-manager、只写临时目录。观察（未归因）：profiles/web/cordis.patch.yml mtime 16:31:24，同秒 .dsh-market 日志有 dsh-dev-workbench toggle（与本任务代码无关；文件内 dsh-agent-team 行无 org 相关新键）。\n\n报告：projects/workbench-v08/reports/v08-org-002-review.md",
+        "at": "2026-11-23T16:43:07+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "V08-ORG-002-reviewer-org",
+          "feedback": "独立窄幅复审（V08-ORG-002-reviewer-org）结论：APPROVE，无阻断项。六条全部落实，未发现回归。\n\n【范围】git diff 1b91a05 仅 3 个文件：src/index.js +4/−3（7 条变更内容行全部是注释，非注释变更 0）、src/org-model.js +150/−48、test/org-model.test.js +322/−1（唯一删除行是 import 增 readdir）；其余插件文件零 diff。既有 16 条测试逐字未改：基线前 540 行与当前前 540 行仅 import 行不同，差异 0；第 541 行起为新增测试。\n\n【六条逐一】1) §5.1：用真实 v1 文件（含 o-1/c-1/r-1 回执）重放 → 409「迁移后旧回执已失效」，响应无 org 视图；落盘后旧回执只剩 {fingerprint,at,receiptVersion:1}（response 已丢弃），从磁盘重建模型后仍 409；新 requestId → 200 且 org.version=2、project.profile=dev；新回执 receiptVersion=2、同载荷重放幂等、异载荷 409；v2 文件中无版本回执 409、version:2 但缺 response 409。2) §5.3：缺 version 的 custom 文件读回 custom/custom、roles=[alpha,beta]、alpha 绑定在、migratedFromV1=false、无 migrate、读不写盘；写 beta 后落盘 version=2 且 alpha/beta 都在；真 v1 仍迁移且 migrate 恰 1 次；version:1+profile 混合按 v2。3) §5.4：损坏写 → 200 + errors[0].backupPath，备份命名 .corrupt-<UTC>、字节与原文件一致（sha256 相同）；第二次写不再备份；固定同毫秒两次损坏 → base 与 base-1 两份（COPYFILE_EXCL 不覆盖）；20 候选名占满 → 409 且原文件不变、无 .tmp；备份失败（org.json 为目录）→ 409「本次写入已拒绝」，原目录与 keep.txt 不变、无备份/临时文件；读路径不备份不写盘。4) §5.2：未落盘项目 unbind → 409（含「尚未落盘」）且不创建 org.json；未知/不属于当前 profile 的 role → 409 + 可用角色；空槽位仍 200 no-op；sessionId 不匹配仍 409；与 bind 对称。5) §5.6 注释：仅注释。6) §5.6 templates：读响应含 dev/marketing/business-analysis 深等目录；篡改响应后再次请求不受影响（每次新副本）；写响应与回执重放均无 templates；org.json 无 templates。\n\n【测试】独立复跑 2026-11-23 16:34:54–16:35:30（node v24.17.0，环境按要求）：node --check 两文件 exit 0；test/org-model.test.js 22/22；全量 173/173、0 fail、0 skip。独立探针 84 条断言全过（artifacts/v08-org-002-review-probe.mjs / v08-org-002-review-utf8.txt，16:41:32 运行）。\n\n【回归】迁移/读不写盘/幂等/并发/profile 切换/写响应无 templates 均保持；被拒的旧回执不写盘；损坏恢复后正常写不再备份。\n\n【非阻断建议】①被业务校验拒绝的损坏写也会留下 .corrupt-* 备份，但异常路径不返回 backupPath（静默累积），建议校验通过后再备份或在拒绝文案附路径；②旧回执 409 优先于载荷校验，无错误码区分；③空 projects + 缺 version 仍标 migratedFromV1=true（语义噪声）；④混合形状按整份 v2 读、v1 形状项目不写 migrate 记录（仅手改文件）；⑤畸形 profile（如 null）静默回落 dev/default，建议 warn；⑥备份无自动清理/上限，建议文档说明。\n\n【边界】未装插件（已安装副本仍是 0.5.6 的 b6287b2e…，无 org-model.js）、未重启（主进程 13:32:45 启动）、未 npm install（无 node_modules/package-lock）、工作区无 .agent-team-manager、只写临时目录。观察（未归因）：profiles/web/cordis.patch.yml mtime 16:31:24，同秒 .dsh-market 日志有 dsh-dev-workbench toggle（与本任务代码无关；文件内 dsh-agent-team 行无 org 相关新键）。\n\n报告：projects/workbench-v08/reports/v08-org-002-review.md",
+          "at": "2026-11-23T16:43:07+08:00"
+        }
+      ],
+      "created_at": "2026-11-23T16:21:33+08:00",
+      "updated_at": "2026-11-23T16:43:07+08:00"
     }
   ]
 }

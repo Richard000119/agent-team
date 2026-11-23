@@ -1,0 +1,277 @@
+# V08-ORG-002 验证原始输出（UTF-8：组织模型数据完整性加固）
+生成时间: 2026-11-23T16:29:16.7968813+08:00
+工作目录: D:\技术研发部\agent-team\plugin\dsh-agent-team
+TEAM_TEST_PYTHON=C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe
+DSH_PROFILE_DIR=C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web
+WORKBENCH_WORKSPACE_ID=b97b1daf-a1ab-43a4-a607-0c9572b4a241
+
+===== node --check src/org-model.js =====
+exit code: 0
+
+===== node --check src/index.js =====
+exit code: 0
+
+===== node --test test/org-model.test.js =====
+✔ the dev template is the default and its six roles bind and read back (66.5432ms)
+✔ rejects an unknown workspace and a session outside the workspace (1.6305ms)
+✔ rejects a child as commander, a non-child as role, and a role before any commander (8.9153ms)
+✔ rejects one session occupying two roles of the same project (16.3235ms)
+✔ rebind records history and unbind clears the slot (25.0129ms)
+✔ rebinding the project commander clears the roles of the previous commander (16.8619ms)
+✔ switching to marketing changes the slots and unbinds removed roles with history (45.9769ms)
+✔ custom profiles validate key, label, count and duplicate rules (8.4276ms)
+✔ binding a role key outside the current profile is rejected with 409 (22.5615ms)
+✔ a v1 org.json migrates to v2 exactly once and only when written (11.3078ms)
+✔ an unselected project profile reads as dev with source default, not a user choice (13.9976ms)
+✔ requestId replay returns the same result and a different payload conflicts (29.9462ms)
+✔ damaged org.json degrades to an empty model with an error instead of throwing (4.2893ms)
+✔ the read action never writes org.json (8.4115ms)
+✔ the org model reaches host services only through the inject-safe getter (17.1586ms)
+✔ switching to a custom template keeps a binding whose key survives (17.8643ms)
+✔ a migrated v1 file refuses its old receipts with 409 while a new requestId works (13.3517ms)
+✔ a version-less file whose project has a profile keeps the custom profile and its bindings through a write (9.8908ms)
+✔ a write over a corrupt file backs the original up, reports it, and recovers an empty model (13.7116ms)
+✔ when the corrupt file cannot be backed up the write is refused with 409 and the original is untouched (3.6067ms)
+✔ org-unbind refuses an unpersisted project and an unknown role with 409 while a genuine no-op stays idempotent (24.439ms)
+✔ the org response carries a read-only template catalog that is never written back (9.148ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 613.9544
+
+===== node --test test/*.test.js =====
+✔ delivered client registers a workbench and renders its initial empty state (9.7733ms)
+✔ 1 the records page shows a distinct runtime verdict badge and evidence beside the unverified ledger row (25.6923ms)
+✔ 2 a failed outcome read degrades to the ledger view and never invents success (2.5898ms)
+✔ 3 every documented verdict keeps its own label and colour, and none defaults to 成功 (3.6623ms)
+✔ 4 an available subscription shows the real reason code without the unavailable banner (2.0474ms)
+✔ 5 rows join by requestId when the response row carries no commandId, and a missing record stays unobserved (2.485ms)
+✔ 6 the Agent team shows each member's own route and never substitutes the parent model (4.3131ms)
+✔ 7 the per-item command block on the decisions page shows the same verdict badges (3.3378ms)
+✔ 8 one unreadable workspace degrades only its own rows and never invents success (4.5059ms)
+✔ 9 the delivered bundle is exactly generated from the workspace source (1.3088ms)
+✔ seven TurnEndReason kinds map to an explicit verdict and never silently succeed (2.04ms)
+✔ spliced -> claimed -> turn/end closes the chain to succeeded with evidence (0.8289ms)
+✔ claimed is matched by message id when the claim payload carries no rpcId (0.1739ms)
+✔ a message with neither rpcId nor a known message id is never attributed (0.1379ms)
+✔ a command registered after delivery never correlates: live-only edges are unforgeable (0.1934ms)
+✔ accepted-but-unclaimed stays unknown and times out to claim-timeout, never success (0.1791ms)
+✔ a turn/end for a different turn or a different session is ignored (0.2179ms)
+✔ every reason kind driven through the real chain lands on its verdict (0.4257ms)
+✔ subagent/end and command/done never settle a claimed command (0.2873ms)
+✔ redelivering the same events changes nothing and does not inflate counters (0.2313ms)
+✔ same requestId registered twice is one record and one count (10.6083ms)
+✔ outcomes survive a restart with their evidence and derived verdict (15.5732ms)
+✔ a corrupt store file degrades to an empty table and records the error (11.1992ms)
+✔ the table is bounded: oldest settled records evicted first (12.9424ms)
+✔ no ctx.on means every outcome is unknown with a stated reason (2.8286ms)
+✔ a throwing ctx.on is caught and reported, not propagated (0.7239ms)
+✔ apply() installs both live subscriptions before any request and advertises the surface (34.438ms)
+✔ management dispatch registers before delivery: events fired inside prompt() still attribute (54.9032ms)
+✔ an unclaimed dispatch reports unknown through the endpoint and never success (31.9875ms)
+✔ command-outcome is read-only, workspace-authorized and lists recent rows newest first (85.4486ms)
+✔ without ctx.on the host still answers and marks every outcome unknown (29.8708ms)
+✔ agents expose their own model route and never inherit the parent route (4.4607ms)
+✔ management console provides five working navigation pages without hidden polling (12.3182ms)
+✔ only registered configured workspace is authorized (6.6109ms)
+✔ body validation bounds and rejects malformed or nonobject requests (36.9596ms)
+✔ activity uses session evidence and distinguishes idle from inactive (0.3339ms)
+✔ 正常产物：size、sha256、mtime 与手动实算一致，且不修改产物 (14.9468ms)
+✔ 缺失声明标 missing，且不影响同任务其他产物 (5.5669ms)
+✔ 绝对路径、父级越界与符号链接逃逸判 invalid-path (4.7273ms)
+✔ 超过 8 MiB 标 too-large 且 sha256=null，边界值仍计算 (21.0199ms)
+✔ artifacts 为空数组标 no-declared-artifacts，不计入缺失 (3.3005ms)
+✔ readEvidenceIndex 读取项目账本，并拒绝越界 slug 与未知项目 (7.6123ms)
+✔ POST evidence 路由：tracker 工作区返回证据，非 tracker 明确拒绝 (44.8182ms)
+✔ v0.5 回归锁：evidence 缺席（undefined/null）时 delivery 与旧实现完全一致 (2.2108ms)
+✔ 全部产物 ok 且有声明 → observed，reason 回溯 evidence-index 与计数 (12.9265ms)
+✔ 一个缺失 + 一个 ok → attention，reason 写明 missing 计数 (19.055ms)
+✔ 全部任务未声明产物 → unknown；未声明不等同缺失 (4.8313ms)
+✔ 产物声明格式无效（artifacts 非数组）不计缺失，reason 明确披露 (4.8853ms)
+✔ too-large 按 ok-but-unverified 计入 observed，并在 reason 披露未做哈希校验 (13.0772ms)
+✔ unreadable → attention，且不被当成 missing (0.2532ms)
+✔ 越界（invalid-path）→ attention (4.5247ms)
+✔ overview 为 tracker 项目按 slug 读取证据并接入 delivery (6.2493ms)
+✔ 证据不可得（项目不存在 / 账本不完整）→ overview 不失败，delivery 明确为不可得且不伪造 0 (4.7117ms)
+✔ 非 tracker 工作区不读证据索引（无额外 IO）；部分项目失败仍报具体缺陷 (50.444ms)
+✔ undeclared service access throws exactly like cordis (harness sanity) (2.6229ms)
+✔ model-dispatch catalog answers 200 through the inject guard (41.7385ms)
+✔ model-dispatch keeps the explicit owner gate (3.5292ms)
+✔ p0-read reaches the real store and reports the registered binding (315.7211ms)
+✔ empty allowlists open dispatch to any registered workspace (4.7244ms)
+✔ installed host registers route and snapshots real workspace through bridge (197.8731ms)
+✔ all registered workspace projects are observable but tracker writes stay scoped (2.9029ms)
+✔ management overview is available without selecting a workspace (209.0009ms)
+✔ host only controls catalogued child and deduplicates requests (3.2859ms)
+✔ management dispatch confirms scope and persists idempotent receipt independently of outcome (45.1917ms)
+✔ priority is rule based, manual legal overrides survive, no automatic P0 (1.3456ms)
+✔ health preserves unknown dimensions and derives only visible ledger/observation facts (0.6037ms)
+✔ execution uses own actual calls, correlates results and never guesses phases from prose (0.8151ms)
+✔ parallel calls remain calling until every actual call completes; own turns reset pending state (0.1773ms)
+✔ overview decorates every attention and resolved item, limits recent, exposes health and execution (1.0942ms)
+✔ existing observation cache invalidates on seq/status without host mutation (0.397ms)
+✔ explicit decisions persist, resolve once, and remain scoped to workspace (36.704ms)
+✔ overview keeps explicit decisions separate from tool suggestions and isolates failed projects (1.4292ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (12.7346ms)
+✔ management context and commands remain independent, scoped and durable (42.1759ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (11.9642ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (2.8711ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (2.8277ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (4.6366ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (2.4823ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (4.1933ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (3.7036ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (2.4033ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (2.8522ms)
+✔ 10 the two 409 codes are handled conservatively (4.7534ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (2.6575ms)
+✔ 12 control calls are zero and only the two allowed routes are used (2.8712ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (1.2813ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (2.3598ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (1.0741ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (0.8858ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (2.1663ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (1.7773ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (2.5001ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (1.5148ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (1.6287ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (1.8119ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (1.674ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (1.0627ms)
+✔ R1-F a double click on confirm produces exactly one request (2.1061ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (0.8651ms)
+✔ R3-A after a prepare 409 one click refreshes the source and re-prepares successfully (2.2499ms)
+✔ R3-B after a confirm 409 one click refreshes the source and re-prepares successfully (3.2024ms)
+✔ R3-C after a binding change one click refreshes the source and re-prepares successfully (2.4297ms)
+✔ R3-D the re-prepare uses a fresh request id and never replays the rejected one (2.0877ms)
+✔ R3-E a failed source read sends no prepare at all (4.1532ms)
+✔ R3-F a refresh whose subject vanished sends no prepare and asks for a re-selection (1.7779ms)
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (28.6989ms)
+✔ timeout persists unknown through restart and wrong child header never verifies (38.6556ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (14.5908ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (68.4341ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (484.5947ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (989.1197ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (68.0212ms)
+✔ durable unique reservation and request fingerprint survive reopening (26.7415ms)
+✔ independent processes reserve one child; killed reserved process never recreates (1023.7949ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (1177.3416ms)
+✔ P1 different previews across processes share persistent identity occupancy (489.1121ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (35.285ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (3.2393ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (1041.845ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (1393.3911ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.6107ms)
+✔ source sampler waits for actual CLI project lock before reading (676.3861ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (4.3435ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (50.2231ms)
+✔ observation counts own visible messages and tools, preserves recent activity (2.2434ms)
+✔ unchanged loaded sessions reuse observation while running status invalidates cache (0.5694ms)
+✔ workspace observation never loads cold sessions and excludes unrelated ids (0.4183ms)
+✔ the dev template is the default and its six roles bind and read back (159.0332ms)
+✔ rejects an unknown workspace and a session outside the workspace (1.7731ms)
+✔ rejects a child as commander, a non-child as role, and a role before any commander (13.0644ms)
+✔ rejects one session occupying two roles of the same project (25.9438ms)
+✔ rebind records history and unbind clears the slot (33.4472ms)
+✔ rebinding the project commander clears the roles of the previous commander (127.7761ms)
+✔ switching to marketing changes the slots and unbinds removed roles with history (68.3125ms)
+✔ custom profiles validate key, label, count and duplicate rules (12.6331ms)
+✔ binding a role key outside the current profile is rejected with 409 (82.9112ms)
+✔ a v1 org.json migrates to v2 exactly once and only when written (16.3014ms)
+✔ an unselected project profile reads as dev with source default, not a user choice (16.4544ms)
+✔ requestId replay returns the same result and a different payload conflicts (38.1601ms)
+✔ damaged org.json degrades to an empty model with an error instead of throwing (15.8472ms)
+✔ the read action never writes org.json (88.7493ms)
+✔ the org model reaches host services only through the inject-safe getter (80.4266ms)
+✔ switching to a custom template keeps a binding whose key survives (28.0373ms)
+✔ a migrated v1 file refuses its old receipts with 409 while a new requestId works (21.7879ms)
+✔ a version-less file whose project has a profile keeps the custom profile and its bindings through a write (19.5023ms)
+✔ a write over a corrupt file backs the original up, reports it, and recovers an empty model (77.8465ms)
+✔ when the corrupt file cannot be backed up the write is refused with 409 and the original is untouched (6.2157ms)
+✔ org-unbind refuses an unpersisted project and an unknown role with 409 while a genuine no-op stays idempotent (36.0072ms)
+✔ the org response carries a read-only template catalog that is never written back (13.262ms)
+✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (1128.1586ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (1784.0609ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (4743.7512ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (313.2901ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (1550.7709ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (93.5489ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (8.6649ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (6.6118ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (44.3486ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (6.2602ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (4.9621ms)
+✔ delivered bundle is exactly generated from workspace source (1.4004ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (153.2829ms)
+✔ complete four-task fixture validates; every field participates in preview hash (62.4551ms)
+{"entry":"file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"6e803c3c941d3afa4778f711edadbe6d600d1a15c664f2d4aa0be177107e77b4","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (888.9059ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (1858.3173ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (943.9845ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (2020.7078ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (1518.8801ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (3092.8465ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (962.5535ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (1882.748ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (8292.7172ms)
+ℹ tests 173
+ℹ suites 0
+ℹ pass 173
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 24448.9268
+===== 路由级探针：真实 src/index.js 路由 + Schema stub（临时工作区，验证 HTTP 状态码与备份）=
+{
+  "workspaceRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-002-route-y1ClIA",
+  "report": [
+    {
+      "step": "org read",
+      "status": 200,
+      "templates": [
+        "dev",
+        "marketing",
+        "business-analysis"
+      ],
+      "orgVersion": 2,
+      "profile": "dev"
+    },
+    {
+      "step": "unbind on unpersisted project",
+      "status": 409,
+      "message": "项目「probe-ws」尚未落盘（还没有已建立的组织模型），无法校验角色「analyst」是否属于当前模板；请先绑定项目指挥官并完成一次写入后再解绑。"
+    },
+    {
+      "step": "replay a v1 receipt after migration",
+      "status": 409,
+      "message": "requestId「legacy-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。"
+    },
+    {
+      "step": "write over a corrupt file",
+      "status": 200,
+      "changed": true,
+      "errors": [
+        {
+          "error": "组织数据文件无法读取，已按空组织模型降级：Expected property name or '}' in JSON at position 2 (line 1 column 3)；写入前已备份损坏文件为 C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-002-route-y1ClIA\\.agent-team-manager\\org.json.corrupt-2026-11-23T08-30-40-758Z，并以空组织模型继续本次写入。",
+          "backupPath": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-002-route-y1ClIA\\.agent-team-manager\\org.json.corrupt-2026-11-23T08-30-40-758Z"
+        }
+      ],
+      "backups": [
+        "org.json.corrupt-2026-11-23T08-30-40-758Z"
+      ],
+      "backupBytesEqual": true
+    },
+    {
+      "step": "org read after recovery",
+      "status": 200,
+      "commander": "cmdr-1",
+      "errors": 0,
+      "migratedFromV1": false
+    }
+  ]
+}

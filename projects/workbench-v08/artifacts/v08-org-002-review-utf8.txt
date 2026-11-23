@@ -1,0 +1,133 @@
+V08-ORG-002 v2-hardening independent review probe
+started_at: 2026-11-23T08:41:32.679Z
+cwd: D:\技术研发部\agent-team
+root: D:\技术研发部\agent-team\
+node: v24.17.0
+TEAM_TEST_PYTHON: C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe
+v1 fixture: D:\技术研发部\agent-team\projects\workbench-v08\artifacts\v08-org-001-review-v1-real.json
+      S0 org-model exports: ["ORG_KINDS","ORG_PROFILE_IDS","ORG_ROLES","ORG_ROLE_LABELS","ORG_TEMPLATES","buildProfile","createOrgModel","orgStore","sameProfile","templateCatalog"]
+
+================ S1. §5.1 回执版本化：迁移后旧回执 409、新 requestId 正常、旧响应不可达 ================
+      S1 真实 v1 fixture sha256: 463c1fd30234bf9a59ab31608a7f89588cc22c63916db46b34cd73e9e2a40fbc
+PASS  [S1] 迁移读取仍正常（version=2、migratedFromV1=true、dev/default）
+PASS  [S1a] 真实 v1 回执 o-1 重放 → 409 且文案含「迁移后旧回执已失效」  || error status=409 message=requestId「o-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+      S1a 409 error: requestId「o-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+PASS  [S1a2] 拒绝响应里没有任何 org 视图（不可能出现 org.version:1）
+PASS  [S1b] 同一旧 requestId 换 org-unbind 仍 409 旧回执（拒绝优先于业务校验）  || error status=409 message=requestId「o-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+      S1b 409 error: requestId「o-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+PASS  [S1c] 旧 requestId 换 org-profile 仍 409 旧回执  || error status=409 message=requestId「c-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+      S1c 409 error: requestId「c-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+PASS  [S1d] 旧 requestId r-1（原为角色绑定）重放仍 409  || error status=409 message=requestId「r-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+      S1d 409 error: requestId「r-1」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+PASS  [S1e] 被拒的旧回执没有改变任何绑定/状态，也没有写盘
+      S1f 新 requestId 写响应: {"orgVersion":2,"profile":"dev","hasTemplates":false}
+PASS  [S1f] 新 requestId 正常执行返回 v2 形状（org.version=2、project.profile=dev）
+PASS  [S1f2] 新响应 JSON 里不含 "version":1 的旧形状
+      S1g 落盘 requests 摘要: {"o-1":{"receiptVersion":1,"hasResponse":false},"c-1":{"receiptVersion":1,"hasResponse":false},"r-1":{"receiptVersion":1,"hasResponse":false},"fresh-1":{"receiptVersion":2,"hasResponse":true}}
+PASS  [S1g] 落盘后旧回执（o-1/c-1/r-1）只保留 fingerprint/at/receiptVersion:1，response 被丢弃
+PASS  [S1g2] 新回执带 receiptVersion:2 且保留 response
+PASS  [S1h] 从磁盘重建模型后旧 requestId 仍 409（旧 response 确实不可达）
+PASS  [S1i] 新回执同 requestId 同载荷重放返回首次响应（幂等未回退）
+PASS  [S1j] 新回执同 requestId 不同载荷 → 409  || error status=409 message=同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。
+PASS  [S1k] 新回执落盘 receiptVersion=2 且有 response
+PASS  [S1l] v2 文件里无 receiptVersion 的回执 → 409 旧回执  || error status=409 message=requestId「v2-unversioned」的回执来自旧版组织模型（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+PASS  [S1m] receiptVersion:2 但缺 response 的回执 → 409 回执不完整  || error status=409 message=requestId「v2-incomplete」的回执不完整（迁移后旧回执已失效）；请更换新的 requestId 后重试。
+PASS  [S1n] 两次拒绝都没有写盘（文件字节不变）
+      S1n receiptVersion:2 回执重放: error status=409 message=同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。
+PASS  [S1o] receiptVersion:2 的旧条目仍按指纹比较：不同载荷 → 409
+
+================ S2. §5.3 v2 判定形状优先：缺 version 的 custom 文件不丢 profile/绑定 ================
+      S2 缺 version + profile 读取: {"migratedFromV1":false,"profile":"custom","source":"custom","roles":["alpha","beta"],"alpha":"a-1","migrate":0}
+PASS  [S2] 缺 version 但含 profile → migratedFromV1=false、custom/custom、alpha 绑定保留、无 migrate
+PASS  [S2b] 读取不写盘（字节不变）
+PASS  [S2c] 写 beta 成功且 alpha 仍在视图
+      S2d 写后落盘: {"version":2,"profile":"custom","roles":["alpha","beta"],"alpha":"a-1"}
+PASS  [S2d] 写后落盘 version=2、profile custom、alpha 与原绑定都在
+PASS  [S2e] 真 v1（无任何 profile）仍迁移：migratedFromV1=true、dev/default、analyst 保留、migrate 一次
+      S2f version:1 + profile 混合形状: {"migratedFromV1":false,"profile":"custom"}
+PASS  [S2f] version:1 但含 profile → 按 v2 处理（不重置 profile、无 migrate）
+
+================ S3. §5.4 损坏文件写前备份 / 备份失败 409 / 原文件不变 ================
+PASS  [S3a] 损坏文件读取仍 200 + error + 空模型（既有行为不变）
+PASS  [S3a2] 读响应不冒充已备份（errors[0] 无 backupPath）
+PASS  [S3b] 读路径不备份、不写盘
+      S3c 损坏文件写入响应: {"ok":true,"changed":true,"errors":[{"error":"组织数据文件无法读取，已按空组织模型降级：Expected property name or '}' in JSON at position 30 (line 1 column 31)；写入前已备份损坏文件为 C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-002-probe-f21lpx\\.agent-team-manager\\org.json.corrupt-2026-11-23T08-41-32-779Z，并以空组织模型继续本次写入。","backupPath":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-002-probe-f21lpx\\.agent-team-manager\\org.json.corrupt-2026-11-23T08-41-32-779Z"}]}
+PASS  [S3c] 损坏文件写 → 200、成功恢复 v2、errors 含备份路径
+PASS  [S3d] 同目录恰好 1 个 org.json.corrupt-<UTC> 备份，命名合规
+PASS  [S3e] 备份字节与原损坏文件完全一致（可恢复）  || backup_sha=1bdcd7df5cf1 original_sha=1bdcd7df5cf1
+PASS  [S3f] backupPath 指向真实备份文件
+PASS  [S3g] 恢复后的 org.json 是正常 v2 文档（含新绑定）
+PASS  [S3h] 恢复正常后的第二次写：errors=[]、不新增备份、无残留 .tmp
+PASS  [S3i] 损坏恢复那次写的回执可按幂等重放（receiptVersion=2 正常路径）
+      S3j 第二次损坏后的备份: ["org.json.corrupt-2026-11-23T08-41-32-779Z","org.json.corrupt-2026-11-23T08-41-32-798Z"]
+PASS  [S3j] 再次损坏写 → 新增一份备份（共 2 份）且旧备份内容不变
+PASS  [S3j2] 两份备份内容分别是两次损坏的原始字节（互不覆盖）
+PASS  [S3k] 备份失败（org.json 是目录）→ 409 且文案含「备份」「本次写入已拒绝」  || error status=409 message=组织数据文件已损坏，且无法备份原文件（EPERM）；为避免覆盖原内容，本次写入已拒绝。请先人工修复或备份该文件后重试。
+      S3k 409 error: 组织数据文件已损坏，且无法备份原文件（EPERM）；为避免覆盖原内容，本次写入已拒绝。请先人工修复或备份该文件后重试。
+PASS  [S3k2] 文案同时含「本次写入已拒绝」
+PASS  [S3l] 原目录结构不变：只有 org.json，没有备份/临时文件
+PASS  [S3m] org.json 仍是目录，keep.txt 内容不变
+PASS  [S3n] 损坏文件上非法角色绑定 → 409（业务拒绝）  || error status=409 message=角色「not-a-role」不属于当前项目模板「开发项目」；当前可用角色：analyst（项目分析）、architect（项目架构）、frontend（前端开发）、backend（后端开发）、test（测试）、audit（审计）。
+      S3n error: 角色「not-a-role」不属于当前项目模板「开发项目」；当前可用角色：analyst（项目分析）、architect（项目架构）、frontend（前端开发）、backend（后端开发）、test（测试）、audit（审计）。
+PASS  [S3o] 业务拒绝时备份已生成但原文件字节不变（备份先于业务校验）
+      S3p 同毫秒两次备份的文件名: ["org.json.corrupt-2026-11-23T08-30-40-758Z","org.json.corrupt-2026-11-23T08-30-40-758Z-1"]
+PASS  [S3p] 固定同毫秒的两次损坏写 → 两份备份（base 与 base-1），不覆盖
+PASS  [S3p2] 两份备份内容分别为两次损坏的原始字节
+PASS  [S3p3] 两次写都成功恢复为 v2 文档
+PASS  [S3q] 20 个候选备份名全被占用 → 409 拒绝写（不覆盖、不丢弃）  || error status=409 message=组织数据文件已损坏，且无法创建备份文件名（已尝试 20 个候选）；为避免覆盖原内容，本次写入已拒绝。
+PASS  [S3q2] 原文件字节不变，且没有新增备份/临时文件
+      S3q 409 error: 组织数据文件已损坏，且无法创建备份文件名（已尝试 20 个候选）；为避免覆盖原内容，本次写入已拒绝。
+      S3r 并发下备份数量: ["org.json.corrupt-2026-11-23T08-41-32-842Z"]
+PASS  [S3r] 并发两次写损坏文件：两次都成功、只产生 1 份备份（串行链）
+PASS  [S3r2] 两份绑定都落盘（无丢失更新）
+
+================ S4. §5.2 unbind 与 bind 对称 ================
+PASS  [S4a] 未落盘项目 unbind 合法 role → 409 且文案含「尚未落盘」  || error status=409 message=项目「ws-unbind」尚未落盘（还没有已建立的组织模型），无法校验角色「analyst」是否属于当前模板；请先绑定项目指挥官并完成一次写入后再解绑。
+PASS  [S4b] 未落盘项目 unbind 未知 role → 409  || error status=409 message=项目「ws-unbind」尚未落盘（还没有已建立的组织模型），无法校验角色「no-such-role」是否属于当前模板；请先绑定项目指挥官并完成一次写入后再解绑。
+PASS  [S4c] 被拒的 unbind 不创建 org.json
+      S4 空槽位 unbind: {"changed":false,"notice":"当前没有绑定项目分析，无需解绑。"}
+PASS  [S4d] 已落盘 + 合法 role 的空槽位仍是 no-op 200（幂等保留）
+PASS  [S4e] 绑定 architect 成功（前置条件）
+PASS  [S4f] unbind 合法 role 但 sessionId 不匹配 → 409（既有行为）  || error status=409 message=提供的 sessionId 不是当前绑定的项目架构；请核对后再解绑。
+PASS  [S4g] unbind 匹配的绑定 → 200 changed=true（既有行为）
+PASS  [S4h] 已落盘项目中不属当前 profile 的 role unbind → 409 + 可用角色清单  || error status=409 message=角色「architect」不属于当前项目模板「市场营销项目」；当前可用角色：market-research（市场调研）、audience（受众分析）、content（内容策划）、channel（渠道投放）、analytics（数据分析）、conversion（转化优化）。
+PASS  [S4i] 对照：同一 role 的 bind 也是 409（bind/unbind 对称）  || error status=409 message=角色「architect」不属于当前项目模板「市场营销项目」；当前可用角色：market-research（市场调研）、audience（受众分析）、content（内容策划）、channel（渠道投放）、analytics（数据分析）、conversion（转化优化）。
+PASS  [S4j] kind=commander 解绑已绑定的指挥官正常（未被本轮改动影响）
+
+================ S5. §5.6 index.js 注释（代码零改动由 shell 审计；此处仅记录运行时无变化） ================
+PASS  [S5] org 读接口行为不受注释改动影响（200 + 原有字段）
+PASS  [S5b] 写操作前置校验未变（缺 confirmed → 400）
+
+================ S6. §5.6 templates 目录：只读深拷贝、仅读响应、不落库 ================
+      S6 templates ids: ["dev","marketing","business-analysis"]
+PASS  [S6] templates 含 dev/marketing/business-analysis，内容与内置模板深等
+PASS  [S6b] templates 与模块级 ORG_TEMPLATES 不是同一引用
+PASS  [S6c] 篡改响应后再次请求：templates 仍与原始目录深等，ORG_TEMPLATES 未被污染
+PASS  [S6d] 每次请求都是新对象（无共享引用）
+PASS  [S6e] 写响应（bind/unbind/profile）都不含 templates
+PASS  [S6f] 回执重放返回同一写响应且不含 templates（幂等回执不嵌入静态元数据）
+PASS  [S6g] org.json 顶层与项目层都没有 templates（不落库）
+PASS  [S6h] templateCatalog() 导出存在且每次返回新副本
+PASS  [S6i] 带 templates 的读响应仍不写盘（内容与 mtime 不变）
+
+================ REG. 回归抽查（只查本轮改动可能影响的既有语义） ================
+PASS  [REG1] v1 读迁移不变：migrate 1 条、读不写盘
+PASS  [REG2] 首次写落 v2 且 migrate 只出现一次
+PASS  [REG3] 并发 5 次同 requestId 返回同一响应
+PASS  [REG4] 并发下角色 history 只写一次（receiptVersion=2 回执被复用）
+PASS  [REG5] 切 marketing 仍解绑被移除角色并写 profile-changed
+      REG6 全部回执版本: {"req-1":2,"reg-concurrent":2,"req-2":2}
+PASS  [REG6] bind/unbind/profile 三类写的新回执都带 receiptVersion:2 且保留 response
+
+================ RT. 路由层（workspace src/index.js + test-only Schema stub）关键状态码 ================
+PASS  [RT0] index.js 仍注册 /api/agent-team
+PASS  [RT1] POST org → 200 且含 templates 三模板
+PASS  [RT2] 未落盘项目 unbind → 409（状态码经路由透出）
+PASS  [RT3] 路由层损坏写 → 200 + errors[0].backupPath，备份字节一致
+PASS  [RT4] 路由层旧回执重放 → 409，错误文案含旧回执失效，响应无 org 视图
+PASS  [RT5] 路由层新 requestId 正常 → 200 且 org.version=2
+PASS  [RT6] 路由层备份失败 → 409 且原目录未被改动
+
+================ SUMMARY ================
+finished_at: 2026-11-23T08:41:33.063Z
+cases=84 pass=84 fail=0
