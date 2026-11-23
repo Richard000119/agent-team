@@ -17,6 +17,15 @@ export async function resolveWorkspace(registry, id, configuredRoot) {
   if (!workspace || !samePath(await realpath(workspace.path), root)) throw fail('本版仅管理已授权的当前工作区；请切换回团队项目目录。', 403)
   return { id: workspace.id, title: workspace.title, path: root }
 }
+// Any workspace the host has registered. Used by the control plane (agent
+// listing, message/interrupt delivery, model dispatch): those actions belong to
+// the workspace the operator selected, not only to the configured tracker root.
+// Task-ledger operations keep using resolveWorkspace above.
+export async function resolveAnyWorkspace(registry, id) {
+  const workspace = registry.get(text(id, 'workspaceId', 200))
+  if (!workspace) throw fail('未知工作区；请先在 DSH 中打开该工作区。', 403)
+  return { id: workspace.id, title: workspace.title, path: await realpath(workspace.path) }
+}
 export async function readBody(request) {
   const reader = request.body?.getReader()
   if (!reader) throw fail('需要 JSON 请求正文')

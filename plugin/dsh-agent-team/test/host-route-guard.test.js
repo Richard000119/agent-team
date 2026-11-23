@@ -49,7 +49,7 @@ function guardedContext(services, injectList) {
   })
 }
 
-function makeHost({ injectList = declaredInject, workspaceId = 'ws-1', rootSessionId = 'root-1' } = {}) {
+function makeHost({ injectList = declaredInject, workspaceId = 'ws-1', rootSessionId = 'root-1', allowAll = false } = {}) {
   const routes = new Map()
   const catalogCalls = { count: 0 }
   const workspace = { id: workspaceId, title: 'Team', path: ROOT, sessionIds: [rootSessionId] }
@@ -94,8 +94,8 @@ function makeHost({ injectList = declaredInject, workspaceId = 'ws-1', rootSessi
         { provider: 'localhost', model: 'MiniMax-M3' },
         { provider: 'qwen-token-plan-cn', model: 'deepseek-v4.1-flash' },
       ],
-      allowedRootSessionIds: [rootSessionId],
-      allowedWorkspaceIds: [workspaceId],
+      allowedRootSessionIds: allowAll ? [] : [rootSessionId],
+      allowedWorkspaceIds: allowAll ? [] : [workspaceId],
     },
   })
   return { routes, services, catalogCalls, workspaceId, rootSessionId }
@@ -151,4 +151,14 @@ test('p0-read reaches the real store and reports the registered binding', { skip
   assert.equal(body.data.binding?.workspaceKey?.length, 36, 'binding must be registered')
   assert.equal(body.data.binding?.registryWorkspaceId, BOUND_WORKSPACE)
   assert.deepEqual(body.data.errors ?? [], [])
+})
+
+test('empty allowlists open dispatch to any registered workspace', { skip }, async () => {
+  const host = makeHost({ workspaceId: 'ws-other', rootSessionId: 'root-other', allowAll: true })
+  const route = host.routes.get('/api/agent-team/model-dispatch')
+  const response = await post(route, { action: 'catalog', workspaceId: 'ws-other', rootSessionId: 'root-other' })
+  const body = await response.json()
+  assert.equal(response.status, 200, JSON.stringify(body))
+  assert.equal(body.ok, true)
+  assert.equal(body.data.status, 'ready')
 })

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-23T12:41:22+08:00",
+  "updated_at": "2026-11-23T13:40:41+08:00",
   "tasks": [
     {
       "id": "V08-INSTALL-001",
@@ -106,6 +106,29 @@
       "review_history": [],
       "created_at": "2026-11-23T12:41:22+08:00",
       "updated_at": "2026-11-23T12:41:22+08:00"
+    },
+    {
+      "id": "V08-WS-001",
+      "title": "控制面开放到所有工作区并发布 0.5.6",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "commander-ws-round",
+      "status": "review",
+      "depends_on": [],
+      "description": "控制面开放到所有工作区并发布 0.5.6",
+      "acceptance_criteria": [
+        "控制动作对任意已注册工作区可用，账本动作仍限团队工作区",
+        "空允许清单语义为不限，非空仍拒绝；测试覆盖两者",
+        "打包安装 0.5.6 并全量测试通过"
+      ],
+      "artifacts": [
+        "artifacts/multi-workspace-control-plane.md"
+      ],
+      "summary": "新增 resolveAnyWorkspace；agent-message/agent-interrupt/command-outcome 与模型分派授权改用任意已注册工作区；账本类动作保持严格团队工作区限制。适配器新增 scopeAllowed：空允许清单=不限（宿主仍校验会话归属/活性/cwd），非空按清单拒绝；profile 配置改为空清单以动态覆盖以后所有工作区。自测：host-route-guard 5/5（含空清单开放用例），全量 151 pass/0 fail；两条既有测试按新策略更新（非账本工作区 command-outcome 403→200、拒绝用例改用非空清单）。发布 0.5.6：176074 B / sha256 79807F83…CC3E / 25 文件，安装 exit 0、落地 25/25。未做：未重启、GUI 未实测；模型选择与下发任务的界面整合未做。",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-23T13:40:41+08:00",
+      "updated_at": "2026-11-23T13:40:41+08:00"
     }
   ]
 }

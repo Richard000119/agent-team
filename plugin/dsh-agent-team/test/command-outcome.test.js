@@ -583,7 +583,8 @@ test('command-outcome is read-only, workspace-authorized and lists recent rows n
     assert.deepEqual(after.body.commands.map(row=>row.ledgerOutcome.status),['unverified','unverified'])
 
     assert.equal((await host.post({action:'command-outcome',commandId:'missing'})).status,404)
-    assert.equal((await host.post({action:'command-outcome',workspaceId:'ws-other'})).status,403)
+    // Control-plane reads are open to any registered workspace; only unknown ids are rejected.
+  assert.equal((await host.post({action:'command-outcome',workspaceId:'ws-other'})).status,200)
     assert.equal((await host.post({action:'command-outcome',workspaceId:'nope'})).status,403)
   }finally{await rm(root,{recursive:true,force:true})}
 })

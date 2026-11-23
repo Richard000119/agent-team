@@ -14,7 +14,7 @@ import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
 import { realpath } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
-import { fail, text, readBody, samePath, resolveWorkspace, runBridge, sessionView } from './core.js'
+import { fail, text, readBody, samePath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView } from './core.js'
 
 export const name = 'dsh-agent-team'
 export const inject = ['connection', 'workspaceRegistry', 'sessions', 'sessionPersistence', 'subagents']
@@ -36,7 +36,7 @@ export function apply(ctx, config) {
   const headers = {'cache-control':'no-store'}
   let calls = 0
   const pendingIds = new Map()
-  const version='0.5.5'
+  const version='0.5.6'
   const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome']
   // Production authority is deliberately unconnected; no HTTP/config switch enables it.
   const plans=p0Store({root:config.workspaceRoot,python:config.python})
@@ -218,7 +218,7 @@ export function apply(ctx, config) {
       const services={agents:hostService(ctx,'agents'),sessionController:hostService(ctx,'sessionController'),llm:hostService(ctx,'llm'),sessionProjections:hostService(ctx,'sessionProjections')}
       if(!services.agents?.get)return rejected('MODEL_SERVICES_UNAVAILABLE',503)
       try{
-        const scope={ctx,allowedRoutes:settings.allowedRoutes??[],allowedRootSessionIds:settings.allowedRootSessionIds??[],allowedWorkspaceIds:settings.allowedWorkspaceIds??[],resolveAuthorizedWorkspace:async id=>{const w=await resolveWorkspace(ctx.workspaceRegistry,id,config.workspaceRoot);return {...w,root:w.path}}}
+        const scope={ctx,allowedRoutes:settings.allowedRoutes??[],allowedRootSessionIds:settings.allowedRootSessionIds??[],allowedWorkspaceIds:settings.allowedWorkspaceIds??[],resolveAuthorizedWorkspace:async id=>{const w=await resolveAnyWorkspace(ctx.workspaceRegistry,id);return {...w,root:w.path}}}
         const readAuth=createHostReadAuth(scope)
         // Check visible scope before opening storage on fresh requests. Confirm/status
         // authorize the stored preview before returning any persistent handle.
@@ -279,7 +279,11 @@ export function apply(ctx, config) {
           }
         }
         if (body.action === 'agents') return Response.json(await getAgents(text(body.rootSessionId,'rootSessionId',200),selected),{headers})
-        const workspace = await resolveWorkspace(ctx.workspaceRegistry,body.workspaceId,config.workspaceRoot)
+        // Control plane (delivery / interruption / outcome view) belongs to the
+        // workspace the operator selected; the task ledger stays tracker-only.
+        const workspace = ['agent-message','agent-interrupt','command-outcome'].includes(body.action)
+          ? await resolveAnyWorkspace(ctx.workspaceRegistry,body.workspaceId)
+          : await resolveWorkspace(ctx.workspaceRegistry,body.workspaceId,config.workspaceRoot)
         if (body.action === 'command-outcome') return Response.json(await commandOutcome(body,workspace),{headers})
         if (body.action === 'agent-message' || body.action === 'agent-interrupt') return Response.json(await control(body,workspace),{headers})
         if (!['snapshot','command','artifact'].includes(body.action)) throw fail('不支持的操作')
