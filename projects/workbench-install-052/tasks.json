@@ -1,0 +1,52 @@
+{
+  "updated_at": "2026-11-23T09:00:38+08:00",
+  "tasks": [
+    {
+      "id": "V08-INSTALL-001",
+      "title": "备份并安装 0.5.2 候选、落地复核",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "commander-install-20261123",
+      "status": "review",
+      "depends_on": [],
+      "description": "备份并安装 0.5.2 候选、落地复核",
+      "acceptance_criteria": [
+        "六项备份齐全且可还原",
+        "安装后落地目录 25/25 逐文件 sha256 与候选一致",
+        "记录重启前后状态，不以 version 或界面状态作为判据"
+      ],
+      "artifacts": [
+        "artifacts/install-record.md",
+        "artifacts/install-stdout.txt"
+      ],
+      "summary": "按 V07 安装前条件完成文件级替换（未重启）：六项备份齐全并逐项记 hash；用 dsh.cmd plugin --profile web add 指向新路径 0.5.2.tgz（exit 0，pnpm 10.34.5，仅既有 peer 警告）；落地目录 25/25 逐文件 sha256 与候选 D01237BF… 完全一致，无多余无缺失；profile package.json 与 pnpm-lock 的 importer/packages 条目均指向新路径且 integrity 与候选一致；旧 0.5.1.tgz 68195B 原样保留作回退锚点。未做：未重启、未做运行时证据、未独立复审。重启后须重做 25/25 并检查 command-outcome 的 subscription.available 与 stats.claimedEvents。",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-23T08:59:09+08:00",
+      "updated_at": "2026-11-23T09:00:38+08:00"
+    },
+    {
+      "id": "V08-INSTALL-002",
+      "title": "重启后复核落地与结局归因可达性",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "V08-INSTALL-001"
+      ],
+      "description": "重启后复核落地与结局归因可达性",
+      "acceptance_criteria": [
+        "重启后落地目录 25/25 逐文件 sha256 与候选一致",
+        "记录 command-outcome 的 subscription.available 与 stats.claimedEvents 实测值",
+        "GUI/HTTP 只读观测并如实区分已验证与未验证"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-23T09:00:36+08:00",
+      "updated_at": "2026-11-23T09:00:36+08:00"
+    }
+  ]
+}

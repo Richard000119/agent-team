@@ -20,3 +20,6 @@ projects/*/qa-fixtures/*/tmp/
 *.log
 .DS_Store
 Thumbs.db
+
+# 安装备份含宿主状态与旧包副本，仅留磁盘不入库
+projects/workbench-install-052/artifacts/backup-*/
