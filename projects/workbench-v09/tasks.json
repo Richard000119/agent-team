@@ -1,0 +1,26 @@
+{
+  "updated_at": "2026-11-23T16:48:28+08:00",
+  "tasks": [
+    {
+      "id": "V09-AUDIT-001",
+      "title": "阶段一：现状核验与契约冻结",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "V09-AUDIT-001-architect-audit",
+      "status": "in_progress",
+      "depends_on": [],
+      "description": "阶段一：现状核验与契约冻结",
+      "acceptance_criteria": [
+        "区分源码存在/包已构建/宿主已加载/真实可用四态，给出证据",
+        "产出统一术语与对象关系（Project/Workspace/Mission/Plan/Role/Assignment/Attempt/Submission/Review/Command）",
+        "产出数据权威表与不做清单、验收用例；不改代码不投递不部署"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-23T16:47:52+08:00",
+      "updated_at": "2026-11-23T16:48:28+08:00"
+    }
+  ]
+}
