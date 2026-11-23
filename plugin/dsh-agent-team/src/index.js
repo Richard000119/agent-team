@@ -38,7 +38,7 @@ export function apply(ctx, config) {
   let calls = 0
   const pendingIds = new Map()
   const version='0.5.6'
-  const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome','org-model']
+  const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome','org-model','org-dispatch']
   // Production authority is deliberately unconnected; no HTTP/config switch enables it.
   const plans=p0Store({root:config.workspaceRoot,python:config.python})
   const p0=createP0Api({resolveAuthorizedWorkspace:id=>resolveWorkspace(ctx.workspaceRegistry,id,config.workspaceRoot),store:plans,readSources:async workspaceId=>{
@@ -47,16 +47,18 @@ export function apply(ctx, config) {
     return result.data
   }})
   const metadata=managerStore(config.workspaceRoot)
+  // Outcome attribution is subscribed in apply(), never in a request handler:
+  // `agent/inbox/claimed` is a live-only dispatch (dsh-agent-loop/lib/index.js:103-111)
+  // with no persistence, so a subscription created after delivery can never see it.
+  // It is created before the org model because `org-dispatch` must register the
+  // attribution BEFORE the prompt is delivered, and the org model owns that order.
+  const outcomes=createCommandOutcomes({root:config.workspaceRoot})
+  try { outcomes.installSubscription(ctx) } catch(error){ ctx.logger?.warn?.('command outcome subscription unavailable: %s',error.message) }
   // Explicit organization bindings (overall commander / project commander / the
   // roles of the project's selected profile). The role set comes from the profile,
   // never from a fixed list. Host services go through hostService so an undeclared
   // cordis service is reached via ctx.get instead of throwing on property access.
-  const org=createOrgModel({root:config.workspaceRoot,service:name=>hostService(ctx,name)})
-  // Outcome attribution is subscribed in apply(), never in a request handler:
-  // `agent/inbox/claimed` is a live-only dispatch (dsh-agent-loop/lib/index.js:103-111)
-  // with no persistence, so a subscription created after delivery can never see it.
-  const outcomes=createCommandOutcomes({root:config.workspaceRoot})
-  try { outcomes.installSubscription(ctx) } catch(error){ ctx.logger?.warn?.('command outcome subscription unavailable: %s',error.message) }
+  const org=createOrgModel({root:config.workspaceRoot,service:name=>hostService(ctx,name),outcomes})
   const store=attentionStore(config.workspaceRoot)
   let overviewFlight
   async function workspacesList(){
@@ -260,10 +262,10 @@ export function apply(ctx, config) {
         const registered = ctx.workspaceRegistry.get(text(body.workspaceId,'workspaceId',200))
         if (!registered) throw fail('未知工作区',403)
         // Organization surface: explicit project profile + session bindings
-        // consumed by later command-addressing work. Read-only `org`;
-        // `org-bind` / `org-unbind` / `org-profile` require confirmed:true plus
-        // an idempotent requestId.
-        if (['org','org-bind','org-unbind','org-profile'].includes(body.action)) return Response.json(await org.request(body),{headers})
+        // consumed by command addressing. Read-only `org`; `org-bind` /
+        // `org-unbind` / `org-profile` / `org-dispatch` require confirmed:true
+        // plus an idempotent requestId.
+        if (['org','org-bind','org-unbind','org-profile','org-dispatch'].includes(body.action)) return Response.json(await org.request(body),{headers})
         if(body.action==='management-dispatch')return Response.json(await dispatch(body,registered),{headers})
          if(body.action==='context')return Response.json({ok:true,context:await metadata.context(registered.id)},{headers})
          if(['context-save','context-decision'].includes(body.action)){

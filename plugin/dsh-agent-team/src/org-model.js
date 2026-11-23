@@ -101,7 +101,11 @@ function emptyProject() {
   return { profile, commander: null, roles: roleSlots(profile), history: [] }
 }
 function emptyModel() {
-  return { version: 2, overallCommander: null, projects: {}, history: [], requests: {} }
+  // `dispatches` is the durable idempotency ledger of command delivery, keyed by
+  // requestId. It is deliberately separate from `requests` (the binding/profile
+  // receipts): a dispatch receipt answers a delivery call, never a binding call,
+  // so the two vocabularies must not overwrite each other.
+  return { version: 2, overallCommander: null, projects: {}, history: [], requests: {}, dispatches: {} }
 }
 
 function buildCustomProfile(rolesValue) {
@@ -251,6 +255,21 @@ function declaresProfile(value) {
   return !!value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, 'profile')
 }
 
+// A dispatch receipt is replayable only while it still carries both halves of
+// the idempotency contract: the payload fingerprint it was accepted under and
+// the response that fingerprint produced. A malformed entry is dropped (the
+// requestId is then simply unused again) instead of being guessed at.
+function normalizeDispatchReceipt(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  if (typeof value.fingerprint !== 'string' || !value.fingerprint) return null
+  if (!value.response || typeof value.response !== 'object' || Array.isArray(value.response)) return null
+  return {
+    fingerprint: value.fingerprint,
+    at: typeof value.at === 'string' ? value.at : null,
+    response: value.response,
+  }
+}
+
 // Returns null when the stored document cannot be understood as an org model;
 // the caller then answers with an empty model plus an explicit error string
 // instead of throwing at the user.
@@ -284,6 +303,16 @@ function normalizeModel(raw) {
       const receipt = normalizeReceipt(requests[key])
       if (!receipt) continue
       Object.defineProperty(model.requests, key, {
+        value: receipt, enumerable: true, writable: true, configurable: true,
+      })
+    }
+  }
+  const dispatches = raw.dispatches
+  if (dispatches && typeof dispatches === 'object' && !Array.isArray(dispatches)) {
+    for (const key of Object.keys(dispatches)) {
+      const receipt = normalizeDispatchReceipt(dispatches[key])
+      if (!receipt) continue
+      Object.defineProperty(model.dispatches, key, {
         value: receipt, enumerable: true, writable: true, configurable: true,
       })
     }
@@ -369,7 +398,7 @@ function fingerprintOf(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex')
 }
 
-export function createOrgModel({ root, service }) {
+export function createOrgModel({ root, service, outcomes }) {
   const store = orgStore(root)
   const lookup = name => {
     try {
@@ -381,6 +410,23 @@ export function createOrgModel({ root, service }) {
   const agents = () => lookup('agents')
   const sessions = () => lookup('sessions')
   const persistence = () => lookup('sessionPersistence')
+  // Two host channels exist and they are not interchangeable (see
+  // artifacts/V08-ORG-003-dispatch.md §0):
+  //   - `sessionController.prompt({sessionId,...})` resumes and prompts ANY
+  //     ordinary session, including a root/main session that has no parent;
+  //   - `subagents.prompt({parentSessionId,childSessionId,...})` only accepts a
+  //     direct continuation child of a live parent Agent.
+  // `sessionController` is not in this plugin's `inject` list, so it is reached
+  // through the service getter; a host without the controller degrades to
+  // `delivery.available:false` instead of throwing at the caller.
+  const mainPrompt = () => {
+    const value = lookup('sessionController')
+    return typeof value?.prompt === 'function' ? value : undefined
+  }
+  const childPrompt = () => {
+    const value = lookup('subagents')
+    return typeof value?.prompt === 'function' ? value : undefined
+  }
 
   async function workspaceOf(value) {
     const workspaceId = text(value, 'workspaceId', 200)
@@ -427,7 +473,75 @@ export function createOrgModel({ root, service }) {
     if (header.origin === 'subagent') throw fail(`${label}必须是主会话，不能是子代理会话。`, 403)
   }
 
-  async function describe(binding) {
+  // Deliverability is derived from the SAME rule the write path enforces, and it
+  // is reported truthfully instead of being assumed:
+  //   main   -> no parentSession and origin !== 'subagent'; delivered through
+  //             sessionController.prompt, which also resumes a cold session;
+  //   child  -> a direct child of the bound project commander; delivered through
+  //             subagents.prompt, which itself requires the parent Agent live.
+  // Both shapes are still bindable (org-bind keeps the pre-existing main-session
+  // rule for the project commander); only deliverability differs, and a caller
+  // that wants a subagent-shaped commander must follow 方案 B and rebind.
+  function mainDelivery(sessionId, header) {
+    if (!header) {
+      return {
+        available: false, mechanism: null, parentSessionId: null, childSessionId: sessionId,
+        reason: '无法确认该会话的归属信息（宿主中查不到 header），不能判定是否可投递。',
+      }
+    }
+    if (header.parentSession || header.origin === 'subagent') {
+      return {
+        available: false, mechanism: null,
+        parentSessionId: header.parentSession ?? null, childSessionId: sessionId,
+        reason: '该会话不是可投递的主会话（存在父会话或来源为子代理）；宿主只允许向主会话直接投递，请按方案 B 重新绑定可投递的项目指挥官。',
+      }
+    }
+    if (!mainPrompt()) {
+      return {
+        available: false, mechanism: null, parentSessionId: null, childSessionId: sessionId,
+        reason: '宿主未提供 sessionController.prompt，无法向主会话投递指令。',
+      }
+    }
+    return {
+      available: true, mechanism: 'session-controller-prompt',
+      parentSessionId: null, childSessionId: sessionId, reason: null,
+    }
+  }
+
+  function roleDelivery(sessionId, header, commanderId) {
+    if (!commanderId) {
+      return {
+        available: false, mechanism: null, parentSessionId: null, childSessionId: sessionId,
+        reason: '该项目尚未绑定项目指挥官，无法判定角色成员的投递父会话。',
+      }
+    }
+    if (!header) {
+      return {
+        available: false, mechanism: null, parentSessionId: commanderId, childSessionId: sessionId,
+        reason: '无法确认该角色会话的归属信息（宿主中查不到 header），不能判定是否可投递。',
+      }
+    }
+    if (header.parentSession !== commanderId) {
+      return {
+        available: false, mechanism: null, parentSessionId: commanderId, childSessionId: sessionId,
+        reason: '该角色会话不是项目指挥官的直接子会话；宿主的 subagent 通道只能父→子投递，请重新绑定角色成员。',
+      }
+    }
+    if (!childPrompt()) {
+      return {
+        available: false, mechanism: null, parentSessionId: commanderId, childSessionId: sessionId,
+        reason: '宿主未提供 subagents.prompt，无法向角色成员投递指令。',
+      }
+    }
+    return {
+      available: true, mechanism: 'subagent-prompt',
+      parentSessionId: commanderId, childSessionId: sessionId, reason: null,
+    }
+  }
+
+  // `kind` selects the deliverability rule; `commanderId` is the bound project
+  // commander that a role member must be a direct child of.
+  async function describe(binding, kind = 'main', commanderId = null) {
     if (!binding) return null
     const { header, live } = await headerOf(binding.sessionId)
     const view = sessionView(live?.session ?? live)
@@ -443,6 +557,7 @@ export function createOrgModel({ root, service }) {
         cwd: header?.cwd ?? null,
         parentId: header?.parentSession ?? null,
       },
+      delivery: kind === 'role' ? roleDelivery(binding.sessionId, header, commanderId) : mainDelivery(binding.sessionId, header),
     }
   }
 
@@ -516,21 +631,45 @@ export function createOrgModel({ root, service }) {
     }
   }
 
+  // Dispatch idempotency ledger. Kept separate from `requests` on purpose: an
+  // org-bind receipt and a dispatch receipt answer different calls, so a shared
+  // namespace would let one shape be replayed for the other action.
+  function rememberDispatch(data, requestId, fingerprint, response) {
+    Object.defineProperty(data.dispatches, requestId, {
+      value: { fingerprint, at: now(), response },
+      enumerable: true, writable: true, configurable: true,
+    })
+    const keys = Object.keys(data.dispatches)
+    for (const key of keys.slice(0, Math.max(0, keys.length - REQUEST_LIMIT))) delete data.dispatches[key]
+  }
+
+  function replayDispatch(data, requestId, fingerprint) {
+    if (!Object.hasOwn(data.dispatches, requestId)) return null
+    const receipt = data.dispatches[requestId]
+    if (receipt.fingerprint !== fingerprint) {
+      throw fail('同一 requestId 已用于不同的组织指令（目标/内容/声明人不同）；请更换 requestId 后重试。', 409)
+    }
+    return receipt.response
+  }
+
   async function viewFor(data, workspace, readError, migrated, backupPath = null) {
     const project = projectOf(data, workspace.id)
+    // A role is deliverable only through its bound project commander, so the
+    // commander id is resolved once and handed to every role description.
+    const commanderId = project.commander?.sessionId ?? null
     const roles = {}
-    for (const role of project.profile.roles) roles[role.key] = await describe(project.roles[role.key])
+    for (const role of project.profile.roles) roles[role.key] = await describe(project.roles[role.key], 'role', commanderId)
     const result = {
       ok: true,
       workspaceId: workspace.id,
       org: {
         version: data.version,
         migratedFromV1: migrated === true,
-        overallCommander: await describe(data.overallCommander),
+        overallCommander: await describe(data.overallCommander, 'main'),
         project: {
           workspaceId: workspace.id,
           profile: profileView(project.profile),
-          commander: await describe(project.commander),
+          commander: await describe(project.commander, 'main'),
           roles,
           history: project.history.slice(-VIEW_HISTORY),
           historyCount: project.history.length,
@@ -834,14 +973,142 @@ export function createOrgModel({ root, service }) {
     })
   }
 
+  // One confirmed, idempotent command delivery to a bound organization slot.
+  // The whole decision (bindings → deliverability → attribution → delivery →
+  // receipt) runs inside one store transaction so a rejected host call can never
+  // leave a local success receipt behind, and so the outcome registration is
+  // always ordered BEFORE the prompt the host may admit synchronously.
+  async function dispatch(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
+    if (body.confirmed !== true) throw fail('下发组织指令是写操作，请明确确认（confirmed:true）后重试。', 400)
+    const workspaceId = text(body.workspaceId, 'workspaceId', 200)
+    const requestId = text(body.requestId, 'requestId', 200)
+    const message = text(body.text, '指令内容', 30000)
+    const declaredBy = typeof body.declaredBy === 'string' && body.declaredBy.trim()
+      ? body.declaredBy.trim().slice(0, 200)
+      : null
+    let target = 'commander'
+    if (body.target !== undefined && body.target !== null && body.target !== '') {
+      if (typeof body.target !== 'string' || !body.target.trim()) throw fail('target 必须是 commander 或当前项目模板中的角色 key。', 400)
+      target = body.target.trim()
+    }
+    const workspace = await workspaceOf(workspaceId)
+    const fingerprint = fingerprintOf({ action: 'org-dispatch', workspaceId: workspace.id, target, text: message, declaredBy })
+    const textHash = createHash('sha256').update(message).digest('hex')
+    return store.mutate(async (data, readError) => {
+      const replayed = replayDispatch(data, requestId, fingerprint)
+      if (replayed) return replayed
+      if (readError) throw fail(`组织数据不可用，已拒绝下发：${readError}`, 409)
+      if (!Object.hasOwn(data.projects, workspace.id)) {
+        throw fail('该项目尚未落盘组织模型；请先绑定项目指挥官并完成一次写入后再下发指令。', 409)
+      }
+      const project = data.projects[workspace.id]
+      const commanderId = project.commander?.sessionId ?? null
+      let delivery
+      if (target === 'commander') {
+        if (!commanderId) throw fail('该项目尚未绑定项目指挥官；请先绑定项目指挥官后再下发指令。', 409)
+        const { header } = await headerOf(commanderId)
+        delivery = mainDelivery(commanderId, header)
+        if (!delivery.available) throw fail(`项目指挥官不可投递：${delivery.reason}`, 409)
+      } else {
+        const role = project.profile.roles.find(row => row.key === target)
+        if (!role) {
+          const available = project.profile.roles.map(row => row.key).join('、')
+          throw fail(`目标「${target}」不是当前项目模板里的角色；可用目标：commander、${available}。`, 400)
+        }
+        const binding = project.roles[target]
+        if (!binding) throw fail(`角色「${role.label}」尚未绑定会话；请先绑定该角色成员后再下发指令。`, 409)
+        const { header } = await headerOf(binding.sessionId)
+        delivery = roleDelivery(binding.sessionId, header, commanderId)
+        if (!delivery.available) throw fail(`目标角色不可投递：${delivery.reason}`, 409)
+      }
+      // Attribution first, delivery second. `agent/inbox/claimed` is a live-only
+      // dispatch, so a record registered after the host accepted the prompt could
+      // never attribute the turn to this requestId. A registration failure
+      // therefore refuses the delivery instead of sending an unattributable one.
+      const commandId = randomUUID()
+      try {
+        outcomes?.register?.({
+          requestId,
+          commandId,
+          workspaceId: workspace.id,
+          parentSessionId: delivery.parentSessionId,
+          childSessionId: delivery.childSessionId,
+          textHash,
+        })
+      } catch (error) {
+        throw fail(`结局归因注册失败，已拒绝投递：${error?.message ?? String(error)}`, 503)
+      }
+      const command = {
+        commandId,
+        requestId,
+        workspaceId: workspace.id,
+        target,
+        targetSessionId: delivery.childSessionId,
+        parentSessionId: delivery.parentSessionId,
+        mechanism: delivery.mechanism,
+        textHash,
+        declaredBy,
+        acceptedAt: now(),
+      }
+      try {
+        const signal = new AbortController().signal
+        if (delivery.mechanism === 'session-controller-prompt') {
+          await mainPrompt().prompt({
+            requestId,
+            sessionId: delivery.childSessionId,
+            mode: 'queue',
+            content: [{ type: 'text', text: message }],
+          }, signal)
+        } else {
+          await childPrompt().prompt({
+            parentSessionId: delivery.parentSessionId,
+            childSessionId: delivery.childSessionId,
+            requestId,
+            mode: 'continuable',
+            delivery: 'queue',
+            content: [{ type: 'text', text: message }],
+          }, signal)
+        }
+      } catch (error) {
+        // No receipt is written: the caller gets a failure and a replay of the
+        // same requestId will try the host again rather than replay a success.
+        throw fail(`宿主拒绝投递：${error?.message ?? String(error)}`, 503)
+      }
+      // The receipt is normalized to exactly the JSON that is written back, so a
+      // replay (which re-reads the file) returns a value deep-equal to the first
+      // result. `outcomes.describe()` legitimately carries `undefined`-valued
+      // evidence keys in memory; JSON drops those, and an unnormalized first
+      // response would differ from its own replay by those absent keys.
+      const response = JSON.parse(JSON.stringify({
+        ok: true,
+        workspaceId: workspace.id,
+        target,
+        command,
+        outcome: outcomes?.describe?.({ workspaceId: workspace.id, requestId }) ?? null,
+        delivery: {
+          mechanism: delivery.mechanism,
+          parentSessionId: delivery.parentSessionId,
+          childSessionId: delivery.childSessionId,
+          available: true,
+          reason: null,
+        },
+        accepted: true,
+      }))
+      rememberDispatch(data, requestId, fingerprint, response)
+      return response
+    })
+  }
+
   async function request(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
     if (body.action === 'org') return view(body.workspaceId)
     if (body.action === 'org-bind') return bind(body)
     if (body.action === 'org-unbind') return unbind(body)
     if (body.action === 'org-profile') return setProfile(body)
+    if (body.action === 'org-dispatch') return dispatch(body)
     throw fail('不支持的组织操作。')
   }
 
-  return { request, view, bind, unbind, setProfile, store, roles: ORG_ROLES }
+  return { request, view, bind, unbind, setProfile, dispatch, store, roles: ORG_ROLES }
 }

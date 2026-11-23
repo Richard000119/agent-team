@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-23T16:43:07+08:00",
+  "updated_at": "2026-11-23T17:09:54+08:00",
   "tasks": [
     {
       "id": "V08-ORG-001",
@@ -75,6 +75,44 @@
       ],
       "created_at": "2026-11-23T16:21:33+08:00",
       "updated_at": "2026-11-23T16:43:07+08:00"
+    },
+    {
+      "id": "V08-ORG-003",
+      "title": "层级命令寻址：总指挥到项目指挥官",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "V08-ORG-003-architect-org",
+      "status": "completed",
+      "depends_on": [
+        "V08-ORG-002"
+      ],
+      "description": "层级命令寻址：总指挥到项目指挥官",
+      "acceptance_criteria": [
+        "先核实宿主能否向非子会话投递指令，并给出证据；不可得则明确记录并给出模型调整建议",
+        "实现 org-dispatch：只投递给该工作区已绑定且存活的项目指挥官，未绑定或非存活 409/409",
+        "结局归因复用 command-outcome；幂等与确认必备；测试覆盖正反例"
+      ],
+      "artifacts": [
+        "artifacts/V08-ORG-003-dispatch.md",
+        "artifacts/V08-ORG-003-tests-utf8.txt"
+      ],
+      "summary": "核实结论：宿主同时存在两条投递通道——(1) ctx.subagents.prompt/sendMessage 只允许父 Agent→直系可继续子会话（manager.js:613-617 authorizeLineage、types/index.js:305-308 父必须活），主会话无 parentSession 因而不可走该通道；(2) 宿主 dsh-api-session-controller 提供 sessionController.prompt({sessionId,requestId,mode,content})（types/index.js:511、commands.js:344-392），按 sessionId 恢复冷会话并 agent.followup、按 requestId 去重，且明确拒绝 origin='subagent' 子会话——因此主会话可投递。选方案 A：org-dispatch 目标=工作区已绑定的项目指挥官主会话（session-controller-prompt），角色成员仍走 subagents.prompt（subagent-prompt）。契约：新增 action:'org-dispatch'（confirmed+requestId+text，target 默认 commander 或角色 key）；投递前先 outcomes.register（parentSessionId 指挥官为 null/角色为指挥官，childSessionId=接收会话，textHash），失败一律不伪造成功（400/403/409/503）；org.json v2 新增 dispatches 幂等回执（同 requestId 同载体重放首次结果，异载荷 409，失败不写回执）；org 读接口每个绑定新增只读 delivery:{available,mechanism,parentSessionId,childSessionId,reason}，不可投递（非主会话/无 header/宿主缺服务/角色非直系子会话）如实 false 并可 409；capabilities 增 org-dispatch。测试：node --check 3 文件 exit 0；定向 test/org-dispatch.test.js+test/org-model.test.js=36/36；全量 187 tests / 187 pass / 0 fail / 0 skip（基线 173 + 新增 14）。未做：未安装未重启（运行中 GUI 暂调不到）、未改 client/UI、无总指挥级 target、角色投递要求指挥官 Agent 在线（冷父→503）、真实宿主端到端未跑。",
+      "review": {
+        "approved": true,
+        "reviewer": "V08-ORG-003-reviewer-org",
+        "feedback": "独立窄幅复审（V08-ORG-003-reviewer-org）结论：APPROVE，无阻断项（1 条验收口径差异已书面化 + 若干非阻断发现）。\n\n【宿主证据：我独立只读解析 app.asar，未执行归档代码、未改归档】dsh-api-session-controller/lib/types/index.js：super(ctx,'sessionController',{namespace:'session'})；_prompt_decorators=[Remote('prompt')]；async prompt(request,signal)（L511）校验 content/clientTimeZone，以 source={kind:'user',rpcId:requestId} 调 commands.prompt；commands.prompt（L344）先 resolveAgent(sessionId)（冷会话 resume，agent.js resolve L228），再 hasPromptRequest 按 requestId 去重返回 {accepted:true}（L346，依据 message.source.rpcId），mode=steer/followup 后统一 {accepted:true}（L389），失败抛 RemoteError（无「非抛错失败」返回）；agent.js hasApiSessionSubagentOwner 以 session.header.origin==='subagent' 拒绝（session/agent-busy，reason 'use subagent delivery for this child session'）。dsh-subagent/lib/types/index.js prompt（L296）要求 agents.get(parentSessionId) 活着（L305），control.js 要求 {parentSessionId,childSessionId,mode:'continuable',delivery:'queue'|'steer'}；manager.js authorizeLineage（≈L613）assertLiveParent + parentSession!==parent.id→UNAUTHORIZED。结论：方案 A 证据成立；作者行号基本吻合，但我的判定只依赖实际读到的行为。\n\n【安全/时序/幂等】目标只来自绑定：调用方塞 sessionId/targetSessionId/childSessionId/parentSessionId 全部被忽略，主会话收到 commander-1；target 只接受 commander/当前 profile 角色 key，传会话 id→400 且零宿主调用。confirmed/requestId 强制（400）；未绑定/未落盘/非主会话/无 header/宿主缺服务/角色非直系→409；宿主拒绝→503、dispatches 为空、org.json 字节不变、可安全重试。时序：调用顺序 outcomes.register→prompt，且在 prompt 回调内部读 command-outcome 已是 registered；register 抛错→503 且不投递。幂等：同载荷重放深等（含新模型实例模拟重启、其它写之后），异文本/异 target/异 declaredBy→409；并发 5 次同 requestId 只投递一次；失败不写回执。\n\n【可投递口径】已实测并记录与「已活」的区别：冷指挥官 live=false 但 delivery.available=true（宿主可 resume）；宿主接受→200，resume 失败→503 且无回执；角色在指挥官 Agent 不活时 available=true，但宿主 subagents.prompt 会 503。delivery.available 语义=可寻址，不等于已活；调用方应以 live 与 503 区分。验收字面「非存活 409」未按字面实现，判定非阻断（按本次复审指令：口径合理且失败可区分），但已在报告第四节明确写出；若产品坚持 409，mainDelivery 约 2 行改动 + 同步文档/测试。\n\n【测试】独立复跑 17:07:37–17:08:14（node v24.17.0，环境按要求）：node --check 3 文件 exit 0；node --test test/org-dispatch.test.js test/org-model.test.js = 36/36；全量 = 187/187、0 fail、0 skip；全量前后 p0 fixtures 哈希一致。独立探针 88 条断言全过（artifacts/v08-org-003-review-probe.mjs 与 review-utf8.txt，17:05:35 运行）。\n\n【非阻断发现】1) 失败后重试成功时 response.command.commandId 与 outcome.commandId 不一致（探针 D8；register 返回既有记录被忽略；建议 commandId=register 返回值，约 2 行）；2) 宿主 requestId 去重 + 本地回执上限 200 淘汰后，若同 requestId 换不同正文重发，宿主会 accepted 但不投递新正文→假成功回执（极极端；建议文档明确 requestId 全局唯一）；3) outcomes 可选注入时静默跳过→outcome:null（生产已注入，建议 fail-closed）；4) dispatch 在 org 写链内等待宿主 prompt，冷 resume 慢时阻塞其它 org 写且无超时；5) normalizeDispatchReceipt 丢弃残缺条目后 requestId 可复用（重投，极端手改场景）；6) 回执里的 outcome 是首次投递时点快照，UI 勿当实时状态。\n\n【范围/边界】源码仅 src/index.js(+12/−10) 与 src/org-model.js(+274/−7)，新增 test/org-dispatch.test.js（430 行/14 条）；其它插件文件与既有测试零 diff。test/fixtures/p0-contract/{snapshot,valid-plan}.json 脏改动：内容纯随机 UUID/时间戳 churn，全部 fixtures mtime 16:53:29，系手动执行 p0-generate-fixtures（无测试引用）所致；本任务代码/测试不写它们（全量前后哈希一致），无 dispatch/org 内容，建议提交前回滚。未装插件（已安装副本仍是 0.5.6 b6287b2e、无 org-model.js）、未重启（主进程 13:32:45）、未 npm install、未改宿主配置、工作区无 .agent-team-manager。\n\n报告：projects/workbench-v08/reports/v08-org-003-review.md",
+        "at": "2026-11-23T17:09:54+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "V08-ORG-003-reviewer-org",
+          "feedback": "独立窄幅复审（V08-ORG-003-reviewer-org）结论：APPROVE，无阻断项（1 条验收口径差异已书面化 + 若干非阻断发现）。\n\n【宿主证据：我独立只读解析 app.asar，未执行归档代码、未改归档】dsh-api-session-controller/lib/types/index.js：super(ctx,'sessionController',{namespace:'session'})；_prompt_decorators=[Remote('prompt')]；async prompt(request,signal)（L511）校验 content/clientTimeZone，以 source={kind:'user',rpcId:requestId} 调 commands.prompt；commands.prompt（L344）先 resolveAgent(sessionId)（冷会话 resume，agent.js resolve L228），再 hasPromptRequest 按 requestId 去重返回 {accepted:true}（L346，依据 message.source.rpcId），mode=steer/followup 后统一 {accepted:true}（L389），失败抛 RemoteError（无「非抛错失败」返回）；agent.js hasApiSessionSubagentOwner 以 session.header.origin==='subagent' 拒绝（session/agent-busy，reason 'use subagent delivery for this child session'）。dsh-subagent/lib/types/index.js prompt（L296）要求 agents.get(parentSessionId) 活着（L305），control.js 要求 {parentSessionId,childSessionId,mode:'continuable',delivery:'queue'|'steer'}；manager.js authorizeLineage（≈L613）assertLiveParent + parentSession!==parent.id→UNAUTHORIZED。结论：方案 A 证据成立；作者行号基本吻合，但我的判定只依赖实际读到的行为。\n\n【安全/时序/幂等】目标只来自绑定：调用方塞 sessionId/targetSessionId/childSessionId/parentSessionId 全部被忽略，主会话收到 commander-1；target 只接受 commander/当前 profile 角色 key，传会话 id→400 且零宿主调用。confirmed/requestId 强制（400）；未绑定/未落盘/非主会话/无 header/宿主缺服务/角色非直系→409；宿主拒绝→503、dispatches 为空、org.json 字节不变、可安全重试。时序：调用顺序 outcomes.register→prompt，且在 prompt 回调内部读 command-outcome 已是 registered；register 抛错→503 且不投递。幂等：同载荷重放深等（含新模型实例模拟重启、其它写之后），异文本/异 target/异 declaredBy→409；并发 5 次同 requestId 只投递一次；失败不写回执。\n\n【可投递口径】已实测并记录与「已活」的区别：冷指挥官 live=false 但 delivery.available=true（宿主可 resume）；宿主接受→200，resume 失败→503 且无回执；角色在指挥官 Agent 不活时 available=true，但宿主 subagents.prompt 会 503。delivery.available 语义=可寻址，不等于已活；调用方应以 live 与 503 区分。验收字面「非存活 409」未按字面实现，判定非阻断（按本次复审指令：口径合理且失败可区分），但已在报告第四节明确写出；若产品坚持 409，mainDelivery 约 2 行改动 + 同步文档/测试。\n\n【测试】独立复跑 17:07:37–17:08:14（node v24.17.0，环境按要求）：node --check 3 文件 exit 0；node --test test/org-dispatch.test.js test/org-model.test.js = 36/36；全量 = 187/187、0 fail、0 skip；全量前后 p0 fixtures 哈希一致。独立探针 88 条断言全过（artifacts/v08-org-003-review-probe.mjs 与 review-utf8.txt，17:05:35 运行）。\n\n【非阻断发现】1) 失败后重试成功时 response.command.commandId 与 outcome.commandId 不一致（探针 D8；register 返回既有记录被忽略；建议 commandId=register 返回值，约 2 行）；2) 宿主 requestId 去重 + 本地回执上限 200 淘汰后，若同 requestId 换不同正文重发，宿主会 accepted 但不投递新正文→假成功回执（极极端；建议文档明确 requestId 全局唯一）；3) outcomes 可选注入时静默跳过→outcome:null（生产已注入，建议 fail-closed）；4) dispatch 在 org 写链内等待宿主 prompt，冷 resume 慢时阻塞其它 org 写且无超时；5) normalizeDispatchReceipt 丢弃残缺条目后 requestId 可复用（重投，极端手改场景）；6) 回执里的 outcome 是首次投递时点快照，UI 勿当实时状态。\n\n【范围/边界】源码仅 src/index.js(+12/−10) 与 src/org-model.js(+274/−7)，新增 test/org-dispatch.test.js（430 行/14 条）；其它插件文件与既有测试零 diff。test/fixtures/p0-contract/{snapshot,valid-plan}.json 脏改动：内容纯随机 UUID/时间戳 churn，全部 fixtures mtime 16:53:29，系手动执行 p0-generate-fixtures（无测试引用）所致；本任务代码/测试不写它们（全量前后哈希一致），无 dispatch/org 内容，建议提交前回滚。未装插件（已安装副本仍是 0.5.6 b6287b2e、无 org-model.js）、未重启（主进程 13:32:45）、未 npm install、未改宿主配置、工作区无 .agent-team-manager。\n\n报告：projects/workbench-v08/reports/v08-org-003-review.md",
+          "at": "2026-11-23T17:09:54+08:00"
+        }
+      ],
+      "created_at": "2026-11-23T16:43:35+08:00",
+      "updated_at": "2026-11-23T17:09:54+08:00"
     }
   ]
 }
