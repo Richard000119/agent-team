@@ -1,6 +1,7 @@
 {
   "slug": "workbench-v08",
   "goal": "建立组织模型底层：总指挥/项目指挥官/角色成员三层实体与显式绑定，命令按层级寻址",
-  "status": "active",
-  "created_at": "2026-11-23T15:49:52+08:00"
+  "status": "completed",
+  "created_at": "2026-11-23T15:49:52+08:00",
+  "completed_at": "2026-11-23T17:11:20+08:00"
 }
