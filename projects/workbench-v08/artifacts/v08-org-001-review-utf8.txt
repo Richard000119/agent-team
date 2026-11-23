@@ -1,0 +1,230 @@
+V08-ORG-001 v2 independent review probe
+started_at: 2026-11-23T08:18:55.248Z
+cwd: D:\技术研发部\agent-team
+root: D:\技术研发部\agent-team\
+node: v24.17.0
+TEAM_TEST_PYTHON: C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe
+      A0 org-model exports: ["ORG_KINDS","ORG_PROFILE_IDS","ORG_ROLES","ORG_ROLE_LABELS","ORG_TEMPLATES","buildProfile","createOrgModel","orgStore","sameProfile"]
+
+================ A. 模板与 profile 语义 ================
+      A1 ORG_TEMPLATES keys: ["dev","marketing","business-analysis"]
+PASS  [A1] 角色表只有 3 个内置模板 dev/marketing/business-analysis（custom 无固定角色表）
+      A1b ORG_PROFILE_IDS: ["dev","marketing","business-analysis","custom"]
+PASS  [A1b] 可选择 profile 共 4 个且含 custom
+      A1c dev.label: 开发项目
+      A1c dev.roles: ["1:analyst/项目分析","2:architect/项目架构","3:frontend/前端开发","4:backend/后端开发","5:test/测试","6:audit/审计"]
+PASS  [A1c-dev] dev 角色 order 从 1 连续递增且 key/label 非空
+      A1c marketing.label: 市场营销项目
+      A1c marketing.roles: ["1:market-research/市场调研","2:audience/受众分析","3:content/内容策划","4:channel/渠道投放","5:analytics/数据分析","6:conversion/转化优化"]
+PASS  [A1c-marketing] marketing 角色 order 从 1 连续递增且 key/label 非空
+      A1c business-analysis.label: 业务分析项目
+      A1c business-analysis.roles: ["1:requirements/需求分析","2:process/流程分析","3:data/数据核对","4:stakeholders/干系人","5:report/报告输出"]
+PASS  [A1c-business-analysis] business-analysis 角色 order 从 1 连续递增且 key/label 非空
+PASS  [A1d] dev 六键与作者描述一致
+PASS  [A1e] marketing 六键与作者描述一致
+PASS  [A1f] business-analysis 五键与作者描述一致
+      A1g ORG_ROLES 兼容别名: ["analyst","architect","frontend","backend","test","audit"]
+PASS  [A1g] ORG_ROLES 等于 dev 六键（仅为兼容别名，不再是全局词表）
+      A1h ORG_ROLE_LABELS: {"analyst":"项目分析","architect":"项目架构","frontend":"前端开发","backend":"后端开发","test":"测试","audit":"审计"}
+      A2 首次读取 profile: {"id":"dev","label":"开发项目","source":"default","roles":[{"key":"analyst","label":"项目分析","order":1},{"key":"architect","label":"项目架构","order":2},{"key":"frontend","label":"前端开发","order":3},{"key":"backend","label":"后端开发","order":4},{"key":"test","label":"测试","order":5},{"key":"audit","label":"审计","order":6}]}
+PASS  [A2] 未选择时读取 profile.id=dev 且 source=default（不冒充 template）
+PASS  [A2b] 空项目读取不落盘  || before=null
+PASS  [A2c] 读取 version=2、migratedFromV1=false、errors=[]
+PASS  [A2d] 未绑定：总指挥/指挥官为 null，六槽位全 null（不自动补位）
+PASS  [A3] 总指挥绑定 200 且 changed=true  || ok changed=true
+PASS  [A3b] 项目指挥官绑定 200
+      A3d analyst 槽位: {"sessionId":"a-1","declaredAt":"2026-11-23T08:18:55.281Z","declaredBy":"operator","source":"manual","live":true,"activity":"idle","header":{"title":"analyst","cwd":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-probe-WFLmsQ","parentId":"cmd-1"}}
+PASS  [A3d] 六角色绑定读回，槽位含 sessionId/declaredAt/declaredBy/source=manual
+PASS  [A3e] 只读视图带宿主实时状态 live=true / activity / header
+PASS  [A3f] 读取仍是 source=default，未因绑定而冒充 template
+      A3g disk.projects[ws].profile: {"id":"dev","label":"开发项目","roles":[{"key":"analyst","label":"项目分析","order":1},{"key":"architect","label":"项目架构","order":2},{"key":"frontend","label":"前端开发","order":3},{"key":"backend","label":"后端开发","order":4},{"key":"test","label":"测试","order":5},{"key":"audit","label":"审计","order":6}],"source":"default"}
+PASS  [A3g] 落盘 version=2、profile.source=default、六键绑定齐全
+      A3h disk project history actions: ["bind/commander/-","bind/role/analyst","bind/role/architect","bind/role/frontend","bind/role/backend","bind/role/test","bind/role/audit"]
+PASS  [A3h] history 记录每次绑定（项目 7 条 = 指挥官 1 + 角色 6；顶层 1 条 = 总指挥）
+PASS  [A3i] org 读接口同时返回 profile.roles 定义与 roles 绑定值
+PASS  [A3j] inject 守卫生效（直接 ctx.agents 抛错），org 仍可通过 ctx.get 取服务
+PASS  [A3k] 总指挥读回带 live/activity/header
+      A3l 冷会话槽位: {"sessionId":"a-1","declaredAt":"2026-11-23T08:18:55.281Z","declaredBy":"operator","source":"manual","live":false,"activity":"inactive","header":{"title":"analyst","cwd":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-probe-WFLmsQ","parentId":"cmd-1"}}
+PASS  [A3l] 会话不在实时集合、仅持久化 header 时可读：live=false、activity=inactive、header 来自持久化
+      A4 switch 后 profile: {"id":"marketing","label":"市场营销项目","source":"template","roles":[{"key":"market-research","label":"市场调研","order":1},{"key":"audience","label":"受众分析","order":2},{"key":"content","label":"内容策划","order":3},{"key":"channel","label":"渠道投放","order":4},{"key":"analytics","label":"数据分析","order":5},{"key":"conversion","label":"转化优化","order":6}]}
+PASS  [A4] profile 变为 marketing（id/label/source=template）
+PASS  [A4b] profile.roles 变为 marketing 六键
+PASS  [A4c] roles 槽位随模板变为 marketing 六键，旧 key 消失
+      A4d unbound: [{"key":"analyst","label":"项目分析","sessionId":"a-1"},{"key":"architect","label":"项目架构","sessionId":"ar-1"}]
+PASS  [A4d] 旧 analyst/architect 绑定被解绑并列入 unbound（带 sessionId）
+      A4e profile-changed history: [{"at":"2026-11-23T08:18:55.375Z","action":"unbind","kind":"role","role":"analyst","sessionId":"a-1","declaredBy":"operator","reason":"profile-changed"},{"at":"2026-11-23T08:18:55.375Z","action":"unbind","kind":"role","role":"architect","sessionId":"ar-1","declaredBy":"operator","reason":"profile-changed"}]
+PASS  [A4e] 写 reason=profile-changed 的 unbind history（2 条，role/sessionId 正确）
+      A4f profile history: [{"at":"2026-11-23T08:18:55.375Z","action":"profile","kind":"profile","role":null,"sessionId":null,"declaredBy":"operator","profileId":"marketing","fromProfileId":"dev","reason":"profile-selected"}]
+PASS  [A4f] 写 1 条 profile history（profileId=marketing，fromProfileId=dev）
+PASS  [A4g] notice 说明已解绑  || 已切换为「市场营销项目」；以下角色不在新模板中，已解绑：项目分析、项目架构。
+PASS  [A4h] marketing 角色 market-research 可绑定
+PASS  [A4i] 落盘 profile 为 marketing/template 且不含 analyst 槽位
+      A4j 切换前文件 sha256/长度: {"sha":"e91300fb3334f92b37ef34a57ee5ab9c027f477635b0730aac4c233c188809fd","bytes":12671}
+      A5 custom unbound: []
+PASS  [A5] 切到 custom 后同名 key market-research 绑定保留（sessionId 不变）
+PASS  [A5b] 新 key extra 为 null，且没有产生多余 unbind
+PASS  [A5c] 自定义 profile source=custom、label=自定义项目
+      A6 repeat custom changed/notice: {"changed":false,"notice":"当前项目已使用该模板；未重复写入。"}
+PASS  [A6] 重复选择同一 custom 为 no-op（changed=false、无新 history）
+      A7 default -> template: {"before":"default","selectedChanged":true,"after":"template","againChanged":false}
+PASS  [A7] default→template 记为一次 changed（source 变 template）
+PASS  [A7b] 再次选择 dev 为 no-op（changed=false，history 不增加）
+PASS  [A7c] profile history 只有 1 条
+
+================ B. custom 校验（逐条独立构造非法输入） ================
+PASS  [B1] custom 校验：缺 roles 数组 → 400  || error status=400 message=自定义模板必须提供 roles 数组。
+PASS  [B2] custom 校验：roles 是对象不是数组 → 400  || error status=400 message=自定义模板必须提供 roles 数组。
+PASS  [B3] custom 校验：roles 是字符串 → 400  || error status=400 message=自定义模板必须提供 roles 数组。
+PASS  [B4] custom 校验：roles 空数组 → 400  || error status=400 message=自定义模板的角色数量必须为 1–12 个。
+PASS  [B5] custom 校验：roles 13 个（超上限 12） → 400  || error status=400 message=自定义模板的角色数量必须为 1–12 个。
+PASS  [B6] custom 校验：key 大写+下划线 Bad_Key → 400  || error status=400 message=角色 key「Bad_Key」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。
+PASS  [B7] custom 校验：key 只有 1 位（下限 2） → 400  || error status=400 message=角色 key「a」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。
+PASS  [B8] custom 校验：key 25 位（上限 24） → 400  || error status=400 message=角色 key「aaaaaaaaaaaaaaaaaaaaaaaaa」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。
+PASS  [B9] custom 校验：key 数字开头 → 400  || error status=400 message=角色 key「9lead」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。
+PASS  [B10] custom 校验：key 含空格 → 400  || error status=400 message=角色 key「ab cd」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。
+PASS  [B11] custom 校验：key 非字符串 → 400  || error status=400 message=角色 key「(空)」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。
+PASS  [B12] custom 校验：label 空串 → 400  || error status=400 message=角色「valid」的名称必须为 1–24 个字符。
+PASS  [B13] custom 校验：label 全空格（trim 后为空） → 400  || error status=400 message=角色「valid」的名称必须为 1–24 个字符。
+PASS  [B14] custom 校验：label 25 字符（超上限 24） → 400  || error status=400 message=角色「valid」的名称必须为 1–24 个字符。
+PASS  [B15] custom 校验：label 非字符串 → 400  || error status=400 message=角色「valid」的名称必须为 1–24 个字符。
+PASS  [B16] custom 校验：key 重复 → 400  || error status=400 message=角色 key「dup」重复。
+PASS  [B17] custom 校验：角色项为 null → 400  || error status=400 message=第 1 个角色必须为 {key,label} 对象。
+PASS  [B18] custom 校验：角色项为数组 → 400  || error status=400 message=第 1 个角色必须为 {key,label} 对象。
+PASS  [B19] custom 校验：未知模板 marketing-plus → 400  || error status=400 message=未知的项目模板「marketing-plus」；可用内置模板：dev、marketing、business-analysis，或 custom。
+PASS  [B20] custom 校验：空 profileId → 400  || error status=400 message=profileId 不能为空。
+PASS  [B21] custom 校验：未知模板 custom-plus → 400  || error status=400 message=未知的项目模板「custom-plus」；可用内置模板：dev、marketing、business-analysis，或 custom。
+PASS  [B22] 全部非法输入都没有写盘（文件内容与 mtime 不变）
+PASS  [B23] 非法输入后项目 profile 仍为默认 dev/default，未被污染
+      B24 boundary custom profile roles: [{"key":"ab","label":"中中中中中中中中中中中中中中中中中中中中中中中中","order":1},{"key":"emoji-role","label":"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀","order":2},{"key":"aaaaaaaaaaaaaaaaaaaaaaaa","label":"x","order":3}]
+PASS  [B24] 24 个中文/24 个 emoji/24 位 key 的 custom 合法（label 按码点计）
+PASS  [B24b] 25 个中文 label → 400  || error status=400 message=角色「ab」的名称必须为 1–24 个字符。
+      B24b error text: 角色「ab」的名称必须为 1–24 个字符。
+PASS  [B25] custom 12 个角色（上限）合法
+      B26 dev + 传入垃圾 roles: {"id":"dev","label":"开发项目","source":"template","roles":[{"key":"analyst","label":"项目分析","order":1},{"key":"architect","label":"项目架构","order":2},{"key":"frontend","label":"前端开发","order":3},{"key":"backend","label":"后端开发","order":4},{"key":"test","label":"测试","order":5},{"key":"audit","label":"审计","order":6}]}
+PASS  [B26] 内置模板忽略传入 roles，以模板定义为准（已文档化的取舍）
+PASS  [B27] 合法 custom 选择成功且 role order 为 1..n
+PASS  [B28] 合法 custom 角色可绑定
+PASS  [B29] 合法 custom 可读回且落盘（profile.source=custom、roles 两键）
+PASS  [B30] custom 1 个角色（下限）合法且旧槽位被解绑
+
+================ C. 角色 key 必须属于当前 profile（409 + 可用角色列表） ================
+PASS  [C1] org-bind 传入不属于 marketing 的 architect → 409  || error status=409 message=角色「architect」不属于当前项目模板「市场营销项目」；当前可用角色：market-research（市场调研）、audience（受众分析）、content（内容策划）、channel（渠道投放）、analytics（数据分析）、conversion（转化优化）。
+      C1 error text: 角色「architect」不属于当前项目模板「市场营销项目」；当前可用角色：market-research（市场调研）、audience（受众分析）、content（内容策划）、channel（渠道投放）、analytics（数据分析）、conversion（转化优化）。
+PASS  [C1b] 错误信息列全 marketing 六个可用角色
+PASS  [C2] org-unbind 传入不属于 marketing 的 architect → 409  || error status=409 message=角色「architect」不属于当前项目模板「市场营销项目」；当前可用角色：market-research（市场调研）、audience（受众分析）、content（内容策划）、channel（渠道投放）、analytics（数据分析）、conversion（转化优化）。
+      C2 error text: 角色「architect」不属于当前项目模板「市场营销项目」；当前可用角色：market-research（市场调研）、audience（受众分析）、content（内容策划）、channel（渠道投放）、analytics（数据分析）、conversion（转化优化）。
+PASS  [C2b] 被拒后 roles 只有 marketing 槽位且无 architect
+PASS  [C3] 属于 marketing 的角色可绑定
+      C4 空项目 unbind 未知角色: {"changed":false,"notice":"当前没有绑定角色「no-such-role」，无需解绑。"}
+      C4 备注：项目尚未落盘时 unbind 走“空槽位 no-op”分支，不触发 profile 校验（见报告非阻断项）
+
+================ D. v1 → v2 迁移 ================
+      D1 v1 读取 profile: {"id":"dev","label":"开发项目","source":"default","roles":[{"key":"analyst","label":"项目分析","order":1},{"key":"architect","label":"项目架构","order":2},{"key":"frontend","label":"前端开发","order":3},{"key":"backend","label":"后端开发","order":4},{"key":"test","label":"测试","order":5},{"key":"audit","label":"审计","order":6}]}
+      D1 v1 读取 roles 绑定: {"analyst":"a-1","backend":"be-1"}
+PASS  [D1] v1 读入：version=2、migratedFromV1=true、profile=dev/default
+PASS  [D1b] 原六键绑定按 key 保留（analyst/backend 仍在）
+      D1c migrate history: [{"at":"2026-11-23T08:18:55.525Z","action":"migrate","kind":"profile","role":null,"sessionId":null,"declaredBy":"system:migration","profileId":"dev","reason":"v1-to-v2"}]
+PASS  [D1c] 读取时恰好 1 条 migrate 记录
+PASS  [D1d] 读取不写盘（文件字节完全不变）
+PASS  [D1e] 再读一次仍不写盘，migrate 记录仍为 1
+      D2 首次写操作: ok changed=true
+      D2 disk version/migrate 条数: {"version":2,"migrate":1}
+PASS  [D2] 首次写操作落成 version=2
+PASS  [D2b] 落盘后原六键绑定仍按 key 保留 + 新 architect 绑定
+PASS  [D2c] 落盘 migrate 记录恰好 1 条
+PASS  [D2d] 再次读取 migratedFromV1=false，migrate 记录仍为 1（只迁移一次）
+PASS  [D2e] 第二次写操作不会重复追加 migrate
+      D3 旧回执（指纹不同）重放: error status=409 message=同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。
+PASS  [D3] 旧回执指纹与当前算法不同 → 409 冲突（fail-closed，不会返回错数据）
+      D3b 旧回执（指纹相同）重放: {"ok":true,"legacyShape":true,"org":{"version":1,"oldFieldsOnly":true}}
+PASS  [D3b] 指纹相同时按幂等返回首次回执原文（可能是旧结构，且不重新校验/不改变状态）
+PASS  [D3c] 重放不回写绑定：analyst 仍为空槽
+      D4 缺 version 的文件读取结果: {"migratedFromV1":true,"profile":"dev","source":"default","roles":["analyst","architect","frontend","backend","test","audit"]}
+PASS  [D4] 缺 version 的 v2 形状文件被当作 v1：profile 重置为 dev/default
+      D4b 重置后一次写操作落盘: {"writeOk":true,"version":2,"profile":"dev","slotKeys":["analyst","architect","frontend","backend","test","audit"]}
+PASS  [D4b] 重置后的写操作把 dev/default 固化，原 custom 绑定（alpha）永久丢失
+      D4 备注：仅在文件被手工改坏/缺 version 时发生；正常写入始终带 version=2（见报告非阻断项）
+      D6 真实 v1 读取: {"version":2,"migratedFromV1":true,"profile":"dev","source":"default","commander":"commander-1","architect":"child-1"}
+PASS  [D6] 真实 v1 文件读取：version=2、migratedFromV1=true、dev/default、指挥官与 architect 绑定保留
+PASS  [D6b] 真实 v1 读取不写盘（文件字节不变）
+      D6c 真实 v1 历史 actions: ["bind/commander","bind/role","migrate/profile"]
+PASS  [D6c] 真实 v1 的 2 条 bind 历史保留 + 恰好 1 条 migrate
+      D6d 真实 v1 回执 o-1 重放: {"responseKeys":["ok","workspaceId","org","errors","changed","entry","notice"],"orgVersion":1,"hasProfile":false,"hasMigratedFromV1":false}
+PASS  [D6d] 真实 v1 回执重放返回 v1 旧结构（org.version=1、project 无 profile），不是 409
+      D6e 重放后落盘: {"version":2,"migrate":1,"architect":"child-1"}
+PASS  [D6e] 重放（写动作）把真实 v1 落成 v2：migrate 一次、architect 绑定不丢
+PASS  [D6f] 重放不改变当前视图（仍 dev/default、architect 在 child-1、migratedFromV1=false）
+PASS  [D6g] 第二次重放仍返回同一 v1 旧结构（回执未升级）
+
+================ E. 既有校验未回退（独立造输入） ================
+PASS  [E1] 未知工作区 org → 403  || error status=403 message=未知工作区；请先在 DSH 中打开该工作区。
+PASS  [E1b] 未知工作区 org-bind → 403  || error status=403 message=未知工作区；请先在 DSH 中打开该工作区。
+PASS  [E1c] 未知工作区 org-profile（合法模板）→ 403  || error status=403 message=未知工作区；请先在 DSH 中打开该工作区。
+PASS  [E2] 会话不属于工作区 → 403  || error status=403 message=会话 foreign-1 不属于工作区「探针工作区」；只能绑定该工作区内的真实会话。
+PASS  [E3] 子会话绑项目指挥官 → 403  || error status=403 message=项目指挥官必须是主会话，不能是成员子会话。
+PASS  [E3b] origin=subagent 的主会话绑指挥官 → 403  || error status=403 message=项目指挥官必须是主会话，不能是子代理会话。
+PASS  [E4] 非直系子会话绑角色 → 403  || error status=403 message=角色成员必须是项目指挥官的直接子会话；该会话的父会话与已绑定指挥官不一致。
+PASS  [E4b] 宿主查不到 header 的会话绑角色 → 403  || error status=403 message=无法确认角色会话的归属信息（宿主中查不到该会话的 header）；请选择当前可见的会话。
+PASS  [E5] 同会话双角色 → 409  || error status=409 message=同一会话不能同时担任同一项目的两个角色；该会话已担任项目分析。
+PASS  [E5b] 双角色被拒后 analyst 保留、architect 未写入
+      E6 同槽位换会话 rebind: {"changed":true,"entry":"rebind"}
+PASS  [E6] 同槽位换会话 = rebind 允许（200、changed=true、entry.action=rebind）
+PASS  [E7] 缺 confirmed → 400  || error status=400 message=组织绑定是写操作，请明确确认（confirmed:true）后重试。
+PASS  [E7b] confirmed=false → 400  || error status=400 message=组织绑定是写操作，请明确确认（confirmed:true）后重试。
+PASS  [E7c] 缺 requestId → 400  || error status=400 message=requestId不能为空，且不能超过 200 字符
+PASS  [E7d] requestId 超 200 字符 → 400  || error status=400 message=requestId不能为空，且不能超过 200 字符
+PASS  [E7e] kind 非法 → 400  || error status=400 message=绑定类型必须是 overall-commander、commander、role 之一。
+PASS  [E7f] kind=role 但 role 为空 → 400  || error status=400 message=角色 key 不能为空。
+PASS  [E7g] org-profile 缺 requestId → 400  || error status=400 message=requestId不能为空，且不能超过 200 字符
+PASS  [E7h] org-profile 缺 confirmed → 400  || error status=400 message=切换项目模板是写操作，请明确确认（confirmed:true）后重试。
+PASS  [E7i] 未知组织 action → 400  || error status=400 message=不支持的组织操作。
+PASS  [E7j] 请求体非对象 → 400  || error status=400 message=请求必须为 JSON 对象
+PASS  [E8] 未绑项目指挥官时绑角色 → 409  || error status=409 message=该项目尚未绑定项目指挥官；请先绑定项目指挥官，再绑定角色成员。
+      E9 损坏文件 org: {"ok":true,"error":"组织数据文件无法读取，已按空组织模型降级：Expected property name or '}' in JSON at position 2 (line 1 column 3)","errors":[{"error":"组织数据文件无法读取，已按空组织模型降级：Expected property name or '}' in JSON at position 2 (line 1 column 3)"}],"profile":"dev"}
+PASS  [E9] 损坏 org.json → 200 + error 字符串 + 空模型，不抛穿
+PASS  [E9b] 损坏读取不修复不写盘（文件仍损坏）
+PASS  [E9c] 缺 projects 的形状 → 200 + error，空模型
+      E9d 降级后写操作落盘: {"writeOk":true,"version":2,"commander":"cmd-1"}
+PASS  [E9d] 损坏/形状缺失文件下的写操作会以空模型覆盖原内容（已知取舍，见报告非阻断项）
+PASS  [E10] 连续三次 org 读取：文件内容与 mtime 完全不变  || mtime 1795421935656.0625 -> 1795421935656.0625
+
+================ F. 幂等与并发 ================
+PASS  [F1] 同 requestId 同载荷重放返回首次响应（深度相等）
+PASS  [F1b] 重放不重复写 history（总指挥 history 仍 1 条）  || history=1
+PASS  [F2] 同 requestId 不同载荷 → 409  || error status=409 message=同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。
+PASS  [F2b] 冲突后绑定仍是首次的 root-1
+PASS  [F3] org-profile 重放返回首次响应
+PASS  [F3b] org-profile 同 requestId 不同 profileId → 409  || error status=409 message=同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。
+      F4 并发 5 次 same-requestId 的 changed: [true,true,true,true,true]
+PASS  [F4] 并发同 requestId ×5 全部返回同一响应（只写一次）
+PASS  [F4b] 并发下 commander history 恰好 1 条  || count=1
+PASS  [F5] 并发绑定 6 个不同角色全部成功
+PASS  [F5b] 并发后 6 个槽位无丢失更新
+PASS  [F5c] 落盘 6 个角色齐全（原子写 + 串行链）
+      F6 旧回执首次响应 profile/slot: {"profile":"marketing","slot":"c-extra"}
+      F6 profile 切换后旧回执重放的 profile: marketing
+PASS  [F6] 切换 profile 后旧 requestId 重放返回首次快照（profile=marketing，非当前 business-analysis）
+PASS  [F6b] 该重放不改变当前状态（当前 profile 仍是 business-analysis，且无 market-research 槽）
+
+================ G. HTTP 路由（workspace src/index.js + test-only Schema stub） ================
+PASS  [G0] index.js 注册了 /api/agent-team 路由
+      G1 GET capabilities: ["observe","overview","attention","management-actions","project-context","execution-details","p0-contract-v1","command-outcome","org-model"]
+PASS  [G1] GET capabilities 含 org-model（仅新增一项）
+PASS  [G2] POST org → 200 且 source=default
+PASS  [G2b] POST org 未知工作区 → 403（路由层拦截）
+PASS  [G2c] POST org-bind 缺 confirmed → 400  || {"ok":false,"error":"组织绑定是写操作，请明确确认（confirmed:true）后重试。"}
+PASS  [G3] POST org-bind 总指挥 → 200
+PASS  [G3b] POST 子会话绑指挥官 → 403（错误状态经路由透出）  || {"ok":false,"error":"项目指挥官必须是主会话，不能是成员子会话。"}
+PASS  [G3c] POST 指挥官 → 200
+PASS  [G3d] POST dev 角色 architect → 200
+PASS  [G4] POST 同会话双角色 → 409  || {"ok":false,"error":"同一会话不能同时担任同一项目的两个角色；该会话已担任项目架构。"}
+PASS  [G5] POST org-profile marketing → 200，architect 被解绑
+PASS  [G6] POST 绑定不属于 marketing 的 analyst → 409 且列出可用角色  || {"ok":false,"error":"角色「analyst」不属于当前项目模板「市场营销项目」；当前可用角色：market-research（市场调研）、audience（受众分析）、content（内容策划）、channel（渠道投放）、analytics（数据分析）、conversion（转化优化）。"}
+PASS  [G6b] POST 非法 custom key → 400  || {"ok":false,"error":"角色 key「Bad_Key」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。"}
+PASS  [G6c] POST 重放旧 requestId → 200 且返回首次响应（dev 快照）
+PASS  [G7] 路由写入落盘 version=2、profile marketing/template
+      G7 disk profile/version: {"version":2,"profile":{"id":"marketing","label":"市场营销项目","roles":[{"key":"market-research","label":"市场调研","order":1},{"key":"audience","label":"受众分析","order":2},{"key":"content","label":"内容策划","order":3},{"key":"channel","label":"渠道投放","order":4},{"key":"analytics","label":"数据分析","order":5},{"key":"conversion","label":"转化优化","order":6}],"source":"template"}}
+
+================ SUMMARY ================
+finished_at: 2026-11-23T08:18:55.910Z
+cases=153 pass=153 fail=0

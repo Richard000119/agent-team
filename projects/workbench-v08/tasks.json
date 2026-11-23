@@ -1,0 +1,41 @@
+{
+  "updated_at": "2026-11-23T16:21:05+08:00",
+  "tasks": [
+    {
+      "id": "V08-ORG-001",
+      "title": "组织模型存储与绑定 API",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "V08-ORG-001-architect-org",
+      "status": "completed",
+      "depends_on": [],
+      "description": "组织模型存储与绑定 API",
+      "acceptance_criteria": [
+        "组织模型落盘结构含总指挥/项目指挥官/六类角色成员，绑定必须显式且记录来源与时点",
+        "绑定校验：会话必须真实属于该工作区；项目指挥官必须是主会话；角色成员必须是其子会话",
+        "只读查询返回绑定与宿主实时状态；不推断、不自动补位；测试覆盖正反例"
+      ],
+      "artifacts": [
+        "artifacts/V08-ORG-001-implementation.md",
+        "artifacts/V08-ORG-001-tests-utf8.txt"
+      ],
+      "summary": "按修订要求把组织模型升级为 v2：角色不再是全局六类常量，改为“按项目选模板 + 允许自定义角色”。内置模板 dev（分析/架构/前端/后端/测试/审计，默认）、marketing（市场调研/受众分析/内容策划/渠道投放/数据分析/转化优化）、business-analysis（需求分析/流程分析/数据核对/干系人/报告输出）；custom 由绑定方显式提供 roles[{key,label}]，校验 key 正则 ^[a-z][a-z0-9-]{1,23}$、label 1–24 字、数量 1–12、key 不重复。新增写动作 action=org-profile（需 confirmed+requestId），未选 profile 的项目默认 dev 且读接口返回 source:default（不冒充用户选择）；切换模板时保留同名角色绑定，消失的已绑定角色解绑并写 history（reason:profile-changed），响应给 unbound 与 notice。org-bind 的 role 必须属于当前 profile，否则 409。兼容迁移：v1 org.json 读入时规范化为 dev/default，追加一次 migrate history，读不写盘、下次写入落成 v2 且 migrate 记录只出现一次。原有校验（工作区归属、主会话、直系子会话、同会话双角色、幂等、损坏降级、只读不写盘）全部保留；org 读接口同时返回 profile.roles 定义与 roles 绑定值。测试：test/org-model.test.js 扩为 16 条全过；全量 167 tests / 167 pass / 0 fail / 0 skip（基线 151 + 16）；node --check 两个文件通过。未做 UI 与命令寻址。",
+      "review": {
+        "approved": true,
+        "reviewer": "V08-ORG-001-reviewer-org",
+        "feedback": "独立复审（V08-ORG-001-reviewer-org）结论：APPROVE，无阻断项。\n\n【范围】git diff c3c4e30 仅 src/index.js +11/−1 与两个新文件；client.js/lib/package.json/scripts/README/evidence-index/command-outcome/management/overview 及 test/ 零 diff，既有断言未改。\n\n【独立复算】2026-11-23 16:14:56–16:15:33（node v24.17.0；TEAM_TEST_PYTHON/DSH_PROFILE_DIR/WORKBENCH_WORKSPACE_ID 按约定）：node --check 两文件 exit 0；node --test test/org-model.test.js = 16/16；node --test test/*.test.js = 167/167、0 fail、0 skip。独立探针 artifacts/v08-org-001-review-probe.mjs（自建上下文，不 import 作者测试）153 条断言全过，原始输出 artifacts/v08-org-001-review-utf8.txt。\n\n【模板与迁移判断】ORG_TEMPLATES = dev/marketing/business-analysis 三张内置角色表 + custom，共 4 个可选 profile，key/label/order 与描述逐字一致；未显式选择读接口 source=default，显式选 dev 才 template，重复选择 no-op（default→template 恰记 1 次 changed）；切 marketing 后 profile.roles 与 roles 槽位同步为 marketing 六键，旧 architect 解绑并写 reason=profile-changed 的 history（带 sessionId），同名 key 绑定保留（marketing→custom 验证）；custom 21 类非法输入全部 400 且不落盘，label 按码点计（24 emoji 通过、25 中文拒绝），1/12 数量边界通过；不属于当前 profile 的 role：bind 与 unbind 均 409 且错误信息列全可用角色；v1→v2：读取不写盘（字节不变）、首次写落成 version=2、migrate 记录恰好一次、六键绑定按 key 保留（除合成样本外，另用作者 15:57 v1 冒烟遗留的真实 v1 org.json 复算通过）；既有校验（工作区 403、会话归属 403、子会话当指挥官 403、非直系子会话 403、未绑指挥官 409、双角色 409、confirmed/requestId 400、损坏降级、读不写盘）无回退；幂等/并发（同 requestId 重放、异载荷 409、并发 5 次同 requestId、并发 6 角色无丢失更新）通过；边界：已安装插件副本与基线 blob 完全一致且无 org-model.js（未安装）、无 node_modules/package-lock（未 npm install）、宿主配置 mtime 早于任务（未改配置）、工作区无 .agent-team-manager（未落盘）。\n\n【非阻断建议】1) v1 旧回执重放返回 v1 旧结构（v1/v2 指纹算法相同，D6d 复现：org.version=1 且 project 无 profile）：不影响落盘正确性与状态，但下一任务会消费 org 响应，建议迁移时丢弃 requests 或加 receiptVersion，旧 requestId 一律 409 提示换新；2) 项目尚未落盘时 org-unbind 任意 role 走 no-op 200 而非 409（与 bind 不对称），建议先校验 profile 或在 notice 中说明；3) 缺 version 的 v2 形状文件被当 v1 迁移，profile 重置 dev/default 且写后丢失自定义绑定（D4/D4b），建议以 projects[*].profile 是否存在作为 v2 判据；4) 损坏文件的写操作会以空模型覆盖原内容（E9d），实现说明未写明，建议写前拒写或备份并补充文档；5) 幂等回执是时点快照（profile 切换后重放显示旧 profile），建议文档明确；另 index.js:50 注释仍写 six project roles，建议改为按所选 profile 的角色。\n\n报告：projects/workbench-v08/reports/v08-org-001-review.md",
+        "at": "2026-11-23T16:21:05+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "V08-ORG-001-reviewer-org",
+          "feedback": "独立复审（V08-ORG-001-reviewer-org）结论：APPROVE，无阻断项。\n\n【范围】git diff c3c4e30 仅 src/index.js +11/−1 与两个新文件；client.js/lib/package.json/scripts/README/evidence-index/command-outcome/management/overview 及 test/ 零 diff，既有断言未改。\n\n【独立复算】2026-11-23 16:14:56–16:15:33（node v24.17.0；TEAM_TEST_PYTHON/DSH_PROFILE_DIR/WORKBENCH_WORKSPACE_ID 按约定）：node --check 两文件 exit 0；node --test test/org-model.test.js = 16/16；node --test test/*.test.js = 167/167、0 fail、0 skip。独立探针 artifacts/v08-org-001-review-probe.mjs（自建上下文，不 import 作者测试）153 条断言全过，原始输出 artifacts/v08-org-001-review-utf8.txt。\n\n【模板与迁移判断】ORG_TEMPLATES = dev/marketing/business-analysis 三张内置角色表 + custom，共 4 个可选 profile，key/label/order 与描述逐字一致；未显式选择读接口 source=default，显式选 dev 才 template，重复选择 no-op（default→template 恰记 1 次 changed）；切 marketing 后 profile.roles 与 roles 槽位同步为 marketing 六键，旧 architect 解绑并写 reason=profile-changed 的 history（带 sessionId），同名 key 绑定保留（marketing→custom 验证）；custom 21 类非法输入全部 400 且不落盘，label 按码点计（24 emoji 通过、25 中文拒绝），1/12 数量边界通过；不属于当前 profile 的 role：bind 与 unbind 均 409 且错误信息列全可用角色；v1→v2：读取不写盘（字节不变）、首次写落成 version=2、migrate 记录恰好一次、六键绑定按 key 保留（除合成样本外，另用作者 15:57 v1 冒烟遗留的真实 v1 org.json 复算通过）；既有校验（工作区 403、会话归属 403、子会话当指挥官 403、非直系子会话 403、未绑指挥官 409、双角色 409、confirmed/requestId 400、损坏降级、读不写盘）无回退；幂等/并发（同 requestId 重放、异载荷 409、并发 5 次同 requestId、并发 6 角色无丢失更新）通过；边界：已安装插件副本与基线 blob 完全一致且无 org-model.js（未安装）、无 node_modules/package-lock（未 npm install）、宿主配置 mtime 早于任务（未改配置）、工作区无 .agent-team-manager（未落盘）。\n\n【非阻断建议】1) v1 旧回执重放返回 v1 旧结构（v1/v2 指纹算法相同，D6d 复现：org.version=1 且 project 无 profile）：不影响落盘正确性与状态，但下一任务会消费 org 响应，建议迁移时丢弃 requests 或加 receiptVersion，旧 requestId 一律 409 提示换新；2) 项目尚未落盘时 org-unbind 任意 role 走 no-op 200 而非 409（与 bind 不对称），建议先校验 profile 或在 notice 中说明；3) 缺 version 的 v2 形状文件被当 v1 迁移，profile 重置 dev/default 且写后丢失自定义绑定（D4/D4b），建议以 projects[*].profile 是否存在作为 v2 判据；4) 损坏文件的写操作会以空模型覆盖原内容（E9d），实现说明未写明，建议写前拒写或备份并补充文档；5) 幂等回执是时点快照（profile 切换后重放显示旧 profile），建议文档明确；另 index.js:50 注释仍写 six project roles，建议改为按所选 profile 的角色。\n\n报告：projects/workbench-v08/reports/v08-org-001-review.md",
+          "at": "2026-11-23T16:21:05+08:00"
+        }
+      ],
+      "created_at": "2026-11-23T15:49:52+08:00",
+      "updated_at": "2026-11-23T16:21:05+08:00"
+    }
+  ]
+}

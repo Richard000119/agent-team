@@ -1,0 +1,745 @@
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises'
+import { join } from 'node:path'
+import { randomUUID, createHash } from 'node:crypto'
+import { fail, text, sessionView } from './core.js'
+
+// Role vocabulary is NOT a global constant: the six development roles are only
+// the `dev` template (and the default for a project that never selected one).
+// A project always carries an explicit profile; custom profiles are provided by
+// the binder and validated against the fixed key/label/count rules below.
+export const ORG_TEMPLATES = {
+  dev: {
+    id: 'dev',
+    label: '开发项目',
+    roles: [
+      { key: 'analyst', label: '项目分析', order: 1 },
+      { key: 'architect', label: '项目架构', order: 2 },
+      { key: 'frontend', label: '前端开发', order: 3 },
+      { key: 'backend', label: '后端开发', order: 4 },
+      { key: 'test', label: '测试', order: 5 },
+      { key: 'audit', label: '审计', order: 6 },
+    ],
+  },
+  // 市场类项目按常见漏斗组织：调研 → 受众 → 内容 → 渠道 → 数据 → 转化。
+  marketing: {
+    id: 'marketing',
+    label: '市场营销项目',
+    roles: [
+      { key: 'market-research', label: '市场调研', order: 1 },
+      { key: 'audience', label: '受众分析', order: 2 },
+      { key: 'content', label: '内容策划', order: 3 },
+      { key: 'channel', label: '渠道投放', order: 4 },
+      { key: 'analytics', label: '数据分析', order: 5 },
+      { key: 'conversion', label: '转化优化', order: 6 },
+    ],
+  },
+  // 业务分析类项目：需求 → 流程 → 数据 → 干系人 → 报告。
+  'business-analysis': {
+    id: 'business-analysis',
+    label: '业务分析项目',
+    roles: [
+      { key: 'requirements', label: '需求分析', order: 1 },
+      { key: 'process', label: '流程分析', order: 2 },
+      { key: 'data', label: '数据核对', order: 3 },
+      { key: 'stakeholders', label: '干系人', order: 4 },
+      { key: 'report', label: '报告输出', order: 5 },
+    ],
+  },
+}
+export const ORG_PROFILE_IDS = [...Object.keys(ORG_TEMPLATES), 'custom']
+// Backward-compatible alias: the dev template's role keys (the historical six).
+export const ORG_ROLES = ORG_TEMPLATES.dev.roles.map(role => role.key)
+export const ORG_ROLE_LABELS = Object.fromEntries(ORG_TEMPLATES.dev.roles.map(role => [role.key, role.label]))
+export const ORG_KINDS = ['overall-commander', 'commander', 'role']
+const ROLE_KEY_PATTERN = /^[a-z][a-z0-9-]{1,23}$/
+const ROLE_LABEL_LIMIT = 24
+const CUSTOM_ROLE_MIN = 1
+const CUSTOM_ROLE_MAX = 12
+const REQUEST_LIMIT = 200
+const HISTORY_LIMIT = 500
+const VIEW_HISTORY = 50
+
+function now() { return new Date().toISOString() }
+function charLength(value) { return [...value].length }
+function cloneRoles(roles) { return roles.map(role => ({ key: role.key, label: role.label, order: role.order })) }
+
+function defaultProfile() {
+  const template = ORG_TEMPLATES.dev
+  return { id: template.id, label: template.label, roles: cloneRoles(template.roles), source: 'default' }
+}
+function templateProfile(id) {
+  const template = ORG_TEMPLATES[id]
+  return { id: template.id, label: template.label, roles: cloneRoles(template.roles), source: 'template' }
+}
+function roleSlots(profile) {
+  const slots = {}
+  for (const role of profile.roles) slots[role.key] = null
+  return slots
+}
+function emptyProject() {
+  const profile = defaultProfile()
+  return { profile, commander: null, roles: roleSlots(profile), history: [] }
+}
+function emptyModel() {
+  return { version: 2, overallCommander: null, projects: {}, history: [], requests: {} }
+}
+
+function buildCustomProfile(rolesValue) {
+  if (!Array.isArray(rolesValue)) throw fail('自定义模板必须提供 roles 数组。')
+  if (rolesValue.length < CUSTOM_ROLE_MIN || rolesValue.length > CUSTOM_ROLE_MAX) {
+    throw fail(`自定义模板的角色数量必须为 ${CUSTOM_ROLE_MIN}–${CUSTOM_ROLE_MAX} 个。`)
+  }
+  const roles = []
+  const seen = new Set()
+  rolesValue.forEach((item, index) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw fail(`第 ${index + 1} 个角色必须为 {key,label} 对象。`)
+    }
+    const key = typeof item.key === 'string' ? item.key.trim() : ''
+    if (!ROLE_KEY_PATTERN.test(key)) {
+      throw fail(`角色 key「${key || '(空)'}」不合法：必须以小写字母开头，仅含小写字母、数字或连字符，长度 2–24。`)
+    }
+    if (seen.has(key)) throw fail(`角色 key「${key}」重复。`)
+    const label = typeof item.label === 'string' ? item.label.trim() : ''
+    if (!label || charLength(label) > ROLE_LABEL_LIMIT) {
+      throw fail(`角色「${key}」的名称必须为 1–${ROLE_LABEL_LIMIT} 个字符。`)
+    }
+    seen.add(key)
+    roles.push({ key, label, order: index + 1 })
+  })
+  return { id: 'custom', label: '自定义项目', roles, source: 'custom' }
+}
+
+// Explicit profile selection. `roles` is only meaningful for `custom`; built-in
+// templates are authoritative and ignore a stray roles value.
+export function buildProfile(profileId, rolesValue) {
+  const id = typeof profileId === 'string' ? profileId.trim() : ''
+  if (!id) throw fail('profileId 不能为空。')
+  if (Object.hasOwn(ORG_TEMPLATES, id)) return templateProfile(id)
+  if (id === 'custom') return buildCustomProfile(rolesValue)
+  throw fail(`未知的项目模板「${id}」；可用内置模板：${Object.keys(ORG_TEMPLATES).join('、')}，或 custom。`)
+}
+
+export function sameProfile(a, b) {
+  if (a.id !== b.id || a.source !== b.source) return false
+  if (a.roles.length !== b.roles.length) return false
+  return a.roles.every((role, index) => role.key === b.roles[index].key && role.label === b.roles[index].label)
+}
+
+function normalizeProfile(value, migrated) {
+  if (migrated) return defaultProfile()
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return defaultProfile()
+  const id = typeof value.id === 'string' ? value.id.trim() : ''
+  let profile = null
+  try {
+    if (id === 'custom') profile = buildCustomProfile(value.roles)
+    else if (Object.hasOwn(ORG_TEMPLATES, id)) profile = templateProfile(id)
+  } catch { profile = null }
+  if (!profile) return defaultProfile()
+  const source = ['template', 'custom', 'default'].includes(value.source) ? value.source : profile.source
+  return { ...profile, source }
+}
+
+// A binding is only ever a sessionId plus explicit provenance. Missing or
+// malformed values degrade to null instead of being guessed.
+function normalizeBinding(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const sessionId = typeof value.sessionId === 'string' ? value.sessionId.trim() : ''
+  if (!sessionId) return null
+  return {
+    sessionId,
+    declaredAt: typeof value.declaredAt === 'string' ? value.declaredAt : null,
+    declaredBy: typeof value.declaredBy === 'string' ? value.declaredBy : null,
+    source: typeof value.source === 'string' ? value.source : 'manual',
+  }
+}
+
+const HISTORY_ACTIONS = ['bind', 'rebind', 'unbind', 'profile', 'migrate']
+const HISTORY_KINDS = ['overall-commander', 'commander', 'role', 'profile']
+
+function normalizeHistoryEntry(value, fallbackKind) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const action = HISTORY_ACTIONS.includes(value.action) ? value.action : null
+  if (!action) return null
+  const kind = HISTORY_KINDS.includes(value.kind) ? value.kind : fallbackKind
+  if (!kind) return null
+  let role = null
+  if (kind === 'role') {
+    if (typeof value.role !== 'string' || !value.role) return null
+    role = value.role
+  }
+  const entry = {
+    at: typeof value.at === 'string' ? value.at : null,
+    action,
+    kind,
+    role,
+    sessionId: typeof value.sessionId === 'string' && value.sessionId ? value.sessionId : null,
+    declaredBy: typeof value.declaredBy === 'string' ? value.declaredBy : null,
+  }
+  if (typeof value.reason === 'string') entry.reason = value.reason
+  if (typeof value.profileId === 'string') entry.profileId = value.profileId
+  if (typeof value.fromProfileId === 'string') entry.fromProfileId = value.fromProfileId
+  return entry
+}
+
+function normalizeProject(value, migrated) {
+  const project = { profile: normalizeProfile(value?.profile, migrated), commander: null, roles: {}, history: [] }
+  project.roles = roleSlots(project.profile)
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    project.commander = normalizeBinding(value.commander)
+    const roles = value.roles && typeof value.roles === 'object' && !Array.isArray(value.roles) ? value.roles : {}
+    for (const role of project.profile.roles) project.roles[role.key] = normalizeBinding(roles[role.key])
+    if (Array.isArray(value.history)) {
+      project.history = value.history
+        .map(row => normalizeHistoryEntry(row))
+        .filter(Boolean)
+        .slice(-HISTORY_LIMIT)
+    }
+  }
+  if (migrated) {
+    // v1 -> v2 is recorded exactly once: the entry lives in the normalized
+    // in-memory model and is persisted by the next write. Reads never write.
+    project.history.push({
+      at: now(), action: 'migrate', kind: 'profile', role: null, sessionId: null,
+      declaredBy: 'system:migration', profileId: 'dev', reason: 'v1-to-v2',
+    })
+  }
+  return project
+}
+
+// Returns null when the stored document cannot be understood as an org model;
+// the caller then answers with an empty model plus an explicit error string
+// instead of throwing at the user.
+function normalizeModel(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const projects = raw.projects
+  if (!projects || typeof projects !== 'object' || Array.isArray(projects)) return null
+  const storedVersion = Number.isInteger(raw.version) ? raw.version : 1
+  const migrated = storedVersion < 2
+  const model = emptyModel()
+  model.overallCommander = normalizeBinding(raw.overallCommander)
+  for (const id of Object.keys(projects)) {
+    Object.defineProperty(model.projects, id, {
+      value: normalizeProject(projects[id], migrated), enumerable: true, writable: true, configurable: true,
+    })
+  }
+  if (Array.isArray(raw.history)) {
+    model.history = raw.history
+      .map(row => normalizeHistoryEntry(row, 'overall-commander'))
+      .filter(Boolean)
+      .slice(-HISTORY_LIMIT)
+  }
+  const requests = raw.requests
+  if (requests && typeof requests === 'object' && !Array.isArray(requests)) {
+    for (const key of Object.keys(requests)) {
+      const receipt = requests[key]
+      if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) continue
+      if (typeof receipt.fingerprint !== 'string') continue
+      if (!receipt.response || typeof receipt.response !== 'object' || Array.isArray(receipt.response)) continue
+      Object.defineProperty(model.requests, key, {
+        value: {
+          fingerprint: receipt.fingerprint,
+          at: typeof receipt.at === 'string' ? receipt.at : null,
+          response: receipt.response,
+        },
+        enumerable: true, writable: true, configurable: true,
+      })
+    }
+  }
+  return { model, migrated }
+}
+
+// Persistence: config.workspaceRoot/.agent-team-manager/org.json, same directory
+// and atomic temp-file+rename style as manager-store. A damaged document is
+// reported as a degraded empty model (with an error string), never thrown.
+export function orgStore(root) {
+  const dir = join(root, '.agent-team-manager')
+  const path = join(dir, 'org.json')
+  let chain = Promise.resolve()
+  async function read() {
+    try {
+      const raw = JSON.parse(await readFile(path, 'utf8'))
+      const normalized = normalizeModel(raw)
+      if (!normalized) throw new Error('缺少 projects 对象')
+      return { data: normalized.model, error: null, migrated: normalized.migrated }
+    } catch (error) {
+      if (error.code === 'ENOENT') return { data: emptyModel(), error: null, migrated: false }
+      return { data: emptyModel(), error: `组织数据文件无法读取，已按空组织模型降级：${error.message}`, migrated: false }
+    }
+  }
+  function mutate(fn) {
+    const result = chain.then(async () => {
+      const { data, error, migrated } = await read()
+      const value = await fn(data, error, migrated)
+      await mkdir(dir, { recursive: true })
+      const temp = join(dir, `org-${randomUUID()}.tmp`)
+      await writeFile(temp, JSON.stringify(data, null, 2), 'utf8')
+      await rename(temp, path)
+      return value
+    })
+    chain = result.then(() => {}, () => {})
+    return result
+  }
+  return { dir, path, read, mutate }
+}
+
+function fingerprintOf(value) {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex')
+}
+
+export function createOrgModel({ root, service }) {
+  const store = orgStore(root)
+  const lookup = name => {
+    try {
+      const value = typeof service === 'function' ? service(name) : undefined
+      return value ?? undefined
+    } catch { return undefined }
+  }
+  const registry = () => lookup('workspaceRegistry')
+  const agents = () => lookup('agents')
+  const sessions = () => lookup('sessions')
+  const persistence = () => lookup('sessionPersistence')
+
+  async function workspaceOf(value) {
+    const workspaceId = text(value, 'workspaceId', 200)
+    let workspace
+    try { workspace = registry()?.get?.(workspaceId) } catch { workspace = undefined }
+    if (!workspace || typeof workspace !== 'object') throw fail('未知工作区；请先在 DSH 中打开该工作区。', 403)
+    return workspace
+  }
+
+  function labelOf(workspace) {
+    const title = typeof workspace.title === 'string' && workspace.title.trim() ? workspace.title.trim() : workspace.id
+    return title
+  }
+
+  async function requireMember(workspace, sessionId) {
+    const sessionIds = Array.isArray(workspace.sessionIds) ? workspace.sessionIds : []
+    if (!sessionIds.includes(sessionId)) {
+      throw fail(`会话 ${sessionId} 不属于工作区「${labelOf(workspace)}」；只能绑定该工作区内的真实会话。`, 403)
+    }
+  }
+
+  // Live agent first, then the live sessions service, then persisted headers.
+  // A missing header leaves the caller to decide whether that is fatal; it is
+  // never replaced by a guess.
+  async function headerOf(sessionId) {
+    let live
+    try { live = agents()?.get?.(sessionId) } catch { live = undefined }
+    const liveHeader = live?.header ?? live?.session?.header
+    if (liveHeader) return { header: liveHeader, live }
+    try {
+      const session = sessions()?.get?.(sessionId)
+      if (session?.header) return { header: session.header, live: live ?? null }
+    } catch { /* ignore unavailable service */ }
+    try {
+      const stat = await persistence()?.stat?.(sessionId)
+      if (stat?.header) return { header: stat.header, live: live ?? null }
+    } catch { /* ignore unavailable service */ }
+    return { header: null, live: live ?? null }
+  }
+
+  function requireMain(header, label) {
+    if (!header) throw fail(`无法确认${label}会话的归属信息（宿主中查不到该会话的 header）；请选择当前可见的主会话。`, 403)
+    if (header.parentSession) throw fail(`${label}必须是主会话，不能是成员子会话。`, 403)
+    if (header.origin === 'subagent') throw fail(`${label}必须是主会话，不能是子代理会话。`, 403)
+  }
+
+  async function describe(binding) {
+    if (!binding) return null
+    const { header, live } = await headerOf(binding.sessionId)
+    const view = sessionView(live?.session ?? live)
+    return {
+      sessionId: binding.sessionId,
+      declaredAt: binding.declaredAt,
+      declaredBy: binding.declaredBy,
+      source: binding.source,
+      live: !!live,
+      activity: live ? view.activity : 'inactive',
+      header: {
+        title: header?.title ?? null,
+        cwd: header?.cwd ?? null,
+        parentId: header?.parentSession ?? null,
+      },
+    }
+  }
+
+  function projectOf(data, id) {
+    return Object.hasOwn(data.projects, id) ? data.projects[id] : emptyProject()
+  }
+
+  function ensureProject(data, id) {
+    if (!Object.hasOwn(data.projects, id)) {
+      Object.defineProperty(data.projects, id, {
+        value: emptyProject(), enumerable: true, writable: true, configurable: true,
+      })
+    }
+    return data.projects[id]
+  }
+
+  function requireProfileRole(project, key) {
+    const role = project.profile.roles.find(row => row.key === key)
+    if (!role) {
+      const available = project.profile.roles.map(row => `${row.key}（${row.label}）`).join('、')
+      throw fail(`角色「${key}」不属于当前项目模板「${project.profile.label}」；当前可用角色：${available}。`, 409)
+    }
+    return role
+  }
+
+  function appendHistory(project, entry) {
+    project.history.push(entry)
+    if (project.history.length > HISTORY_LIMIT) project.history.splice(0, project.history.length - HISTORY_LIMIT)
+    return entry
+  }
+
+  function makeBinding(sessionId, declaredBy) {
+    return { sessionId, declaredAt: now(), declaredBy: declaredBy ?? null, source: 'manual' }
+  }
+
+  function remember(data, requestId, fingerprint, response) {
+    Object.defineProperty(data.requests, requestId, {
+      value: { fingerprint, at: now(), response },
+      enumerable: true, writable: true, configurable: true,
+    })
+    const keys = Object.keys(data.requests)
+    for (const key of keys.slice(0, Math.max(0, keys.length - REQUEST_LIMIT))) delete data.requests[key]
+  }
+
+  // Same requestId with the same payload returns the stored response verbatim;
+  // a different payload under an already used requestId is a conflict.
+  function replay(data, requestId, fingerprint) {
+    if (!Object.hasOwn(data.requests, requestId)) return null
+    const receipt = data.requests[requestId]
+    if (receipt.fingerprint !== fingerprint) {
+      throw fail('同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。', 409)
+    }
+    return receipt.response
+  }
+
+  function profileView(profile) {
+    return {
+      id: profile.id,
+      label: profile.label,
+      source: profile.source,
+      roles: cloneRoles(profile.roles),
+    }
+  }
+
+  async function viewFor(data, workspace, readError, migrated) {
+    const project = projectOf(data, workspace.id)
+    const roles = {}
+    for (const role of project.profile.roles) roles[role.key] = await describe(project.roles[role.key])
+    const result = {
+      ok: true,
+      workspaceId: workspace.id,
+      org: {
+        version: data.version,
+        migratedFromV1: migrated === true,
+        overallCommander: await describe(data.overallCommander),
+        project: {
+          workspaceId: workspace.id,
+          profile: profileView(project.profile),
+          commander: await describe(project.commander),
+          roles,
+          history: project.history.slice(-VIEW_HISTORY),
+          historyCount: project.history.length,
+        },
+        history: data.history.slice(-VIEW_HISTORY),
+      },
+      errors: [],
+    }
+    if (readError) {
+      result.error = readError
+      result.errors = [{ error: readError }]
+    }
+    return result
+  }
+
+  async function view(workspaceId) {
+    const workspace = await workspaceOf(workspaceId)
+    const { data, error, migrated } = await store.read()
+    return viewFor(data, workspace, error, migrated)
+  }
+
+  function requireWrite(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
+    if (body.confirmed !== true) throw fail('组织绑定是写操作，请明确确认（confirmed:true）后重试。')
+    const requestId = text(body.requestId, 'requestId', 200)
+    const kind = body.kind
+    if (!ORG_KINDS.includes(kind)) throw fail(`绑定类型必须是 ${ORG_KINDS.join('、')} 之一。`)
+    let role = null
+    if (kind === 'role') {
+      role = typeof body.role === 'string' ? body.role.trim() : ''
+      if (!role) throw fail('角色 key 不能为空。')
+    }
+    const sessionId = text(body.sessionId, 'sessionId', 200)
+    const workspaceId = text(body.workspaceId, 'workspaceId', 200)
+    const declaredBy = typeof body.declaredBy === 'string' && body.declaredBy.trim()
+      ? body.declaredBy.trim().slice(0, 200)
+      : null
+    return { requestId, kind, role, sessionId, workspaceId, declaredBy }
+  }
+
+  async function bind(body) {
+    const input = requireWrite(body)
+    const fingerprint = fingerprintOf({
+      action: 'org-bind',
+      workspaceId: input.workspaceId,
+      kind: input.kind,
+      role: input.role,
+      sessionId: input.sessionId,
+      declaredBy: input.declaredBy,
+    })
+    return store.mutate(async (data, readError, migrated) => {
+      const replayed = replay(data, input.requestId, fingerprint)
+      if (replayed) return replayed
+      const workspace = await workspaceOf(input.workspaceId)
+      await requireMember(workspace, input.sessionId)
+      const { header } = await headerOf(input.sessionId)
+      let entry = null
+      let changed = false
+      let notice = null
+      if (input.kind === 'overall-commander') {
+        requireMain(header, '总指挥')
+        const current = data.overallCommander
+        if (current?.sessionId === input.sessionId) {
+          notice = '该会话已经担任总指挥；未重复写入。'
+        } else {
+          data.overallCommander = makeBinding(input.sessionId, input.declaredBy)
+          entry = {
+            at: now(), action: current ? 'rebind' : 'bind', kind: 'overall-commander',
+            role: null, sessionId: input.sessionId, declaredBy: input.declaredBy,
+          }
+          data.history.push(entry)
+          if (data.history.length > HISTORY_LIMIT) data.history.splice(0, data.history.length - HISTORY_LIMIT)
+          changed = true
+        }
+      } else if (input.kind === 'commander') {
+        requireMain(header, '项目指挥官')
+        const project = ensureProject(data, workspace.id)
+        const current = project.commander
+        if (current?.sessionId === input.sessionId) {
+          notice = '该会话已经担任本项目指挥官；未重复写入。'
+        } else {
+          project.commander = makeBinding(input.sessionId, input.declaredBy)
+          entry = appendHistory(project, {
+            at: now(), action: current ? 'rebind' : 'bind', kind: 'commander',
+            role: null, sessionId: input.sessionId, declaredBy: input.declaredBy,
+          })
+          changed = true
+          const cleared = []
+          for (const role of project.profile.roles) {
+            if (!project.roles[role.key]) continue
+            cleared.push(role)
+            project.roles[role.key] = null
+            appendHistory(project, {
+              at: now(), action: 'unbind', kind: 'role', role: role.key,
+              sessionId: null, declaredBy: input.declaredBy, reason: 'commander-changed',
+            })
+          }
+          if (cleared.length) {
+            notice = `项目指挥官变更，已解绑旧指挥官下的角色：${cleared.map(role => role.label).join('、')}。`
+          }
+        }
+      } else {
+        const project = ensureProject(data, workspace.id)
+        const profileRole = requireProfileRole(project, input.role)
+        if (!project.commander) {
+          throw fail('该项目尚未绑定项目指挥官；请先绑定项目指挥官，再绑定角色成员。', 409)
+        }
+        if (!header) {
+          throw fail('无法确认角色会话的归属信息（宿主中查不到该会话的 header）；请选择当前可见的会话。', 403)
+        }
+        if (header.parentSession !== project.commander.sessionId) {
+          throw fail('角色成员必须是项目指挥官的直接子会话；该会话的父会话与已绑定指挥官不一致。', 403)
+        }
+        const conflicts = project.profile.roles.filter(role =>
+          role.key !== input.role && project.roles[role.key]?.sessionId === input.sessionId)
+        if (conflicts.length) {
+          throw fail(`同一会话不能同时担任同一项目的两个角色；该会话已担任${conflicts.map(role => role.label).join('、')}。`, 409)
+        }
+        const current = project.roles[input.role]
+        if (current?.sessionId === input.sessionId) {
+          notice = `该会话已经担任${profileRole.label}；未重复写入。`
+        } else {
+          project.roles[input.role] = makeBinding(input.sessionId, input.declaredBy)
+          entry = appendHistory(project, {
+            at: now(), action: current ? 'rebind' : 'bind', kind: 'role',
+            role: input.role, sessionId: input.sessionId, declaredBy: input.declaredBy,
+          })
+          changed = true
+        }
+      }
+      const viewResult = await viewFor(data, workspace, readError, migrated)
+      const response = { ...viewResult, changed, entry, notice }
+      remember(data, input.requestId, fingerprint, response)
+      return response
+    })
+  }
+
+  async function unbind(body) {
+    const input = requireWrite(body)
+    const fingerprint = fingerprintOf({
+      action: 'org-unbind',
+      workspaceId: input.workspaceId,
+      kind: input.kind,
+      role: input.role,
+      sessionId: input.sessionId,
+      declaredBy: input.declaredBy,
+    })
+    return store.mutate(async (data, readError, migrated) => {
+      const replayed = replay(data, input.requestId, fingerprint)
+      if (replayed) return replayed
+      const workspace = await workspaceOf(input.workspaceId)
+      let entry = null
+      let changed = false
+      let notice = null
+      if (input.kind === 'overall-commander') {
+        const current = data.overallCommander
+        if (!current) {
+          notice = '当前没有总指挥绑定，无需解绑。'
+        } else if (current.sessionId !== input.sessionId) {
+          throw fail('提供的 sessionId 不是当前绑定的总指挥；请核对后再解绑。', 409)
+        } else {
+          data.overallCommander = null
+          entry = {
+            at: now(), action: 'unbind', kind: 'overall-commander',
+            role: null, sessionId: input.sessionId, declaredBy: input.declaredBy,
+          }
+          data.history.push(entry)
+          if (data.history.length > HISTORY_LIMIT) data.history.splice(0, data.history.length - HISTORY_LIMIT)
+          changed = true
+        }
+      } else if (input.kind === 'commander') {
+        const project = projectOf(data, workspace.id)
+        const current = project.commander
+        if (!current) {
+          notice = '当前没有项目指挥官绑定，无需解绑。'
+        } else if (current.sessionId !== input.sessionId) {
+          throw fail('提供的 sessionId 不是当前绑定的项目指挥官；请核对后再解绑。', 409)
+        } else {
+          project.commander = null
+          entry = appendHistory(project, {
+            at: now(), action: 'unbind', kind: 'commander',
+            role: null, sessionId: input.sessionId, declaredBy: input.declaredBy,
+          })
+          changed = true
+          const cleared = []
+          for (const role of project.profile.roles) {
+            if (!project.roles[role.key]) continue
+            cleared.push(role)
+            project.roles[role.key] = null
+            appendHistory(project, {
+              at: now(), action: 'unbind', kind: 'role', role: role.key,
+              sessionId: null, declaredBy: input.declaredBy, reason: 'commander-changed',
+            })
+          }
+          if (cleared.length) {
+            notice = `项目指挥官已解绑，同时解绑其角色：${cleared.map(role => role.label).join('、')}。`
+          }
+        }
+      } else {
+        if (!Object.hasOwn(data.projects, workspace.id)) {
+          notice = `当前没有绑定角色「${input.role}」，无需解绑。`
+        } else {
+          const project = data.projects[workspace.id]
+          const profileRole = requireProfileRole(project, input.role)
+          const current = project.roles[input.role]
+          if (!current) {
+            notice = `当前没有绑定${profileRole.label}，无需解绑。`
+          } else if (current.sessionId !== input.sessionId) {
+            throw fail(`提供的 sessionId 不是当前绑定的${profileRole.label}；请核对后再解绑。`, 409)
+          } else {
+            project.roles[input.role] = null
+            entry = appendHistory(project, {
+              at: now(), action: 'unbind', kind: 'role', role: input.role,
+              sessionId: input.sessionId, declaredBy: input.declaredBy,
+            })
+            changed = true
+          }
+        }
+      }
+      const viewResult = await viewFor(data, workspace, readError, migrated)
+      const response = { ...viewResult, changed, entry, notice }
+      remember(data, input.requestId, fingerprint, response)
+      return response
+    })
+  }
+
+  // Explicit project profile selection. Switching templates keeps bindings whose
+  // key still exists, unbinds the disappeared slots with reason 'profile-changed',
+  // and records one profile history entry.
+  async function setProfile(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
+    if (body.confirmed !== true) throw fail('切换项目模板是写操作，请明确确认（confirmed:true）后重试。')
+    const requestId = text(body.requestId, 'requestId', 200)
+    const workspaceId = text(body.workspaceId, 'workspaceId', 200)
+    const profileId = typeof body.profileId === 'string' ? body.profileId.trim() : ''
+    if (!profileId) throw fail('profileId 不能为空。')
+    const declaredBy = typeof body.declaredBy === 'string' && body.declaredBy.trim()
+      ? body.declaredBy.trim().slice(0, 200)
+      : null
+    const next = buildProfile(profileId, body.roles)
+    const fingerprint = fingerprintOf({
+      action: 'org-profile',
+      workspaceId,
+      profileId: next.id,
+      roles: next.roles.map(role => ({ key: role.key, label: role.label, order: role.order })),
+      declaredBy,
+    })
+    return store.mutate(async (data, readError, migrated) => {
+      const replayed = replay(data, requestId, fingerprint)
+      if (replayed) return replayed
+      const workspace = await workspaceOf(workspaceId)
+      const project = ensureProject(data, workspace.id)
+      const previous = project.profile
+      let entry = null
+      let changed = false
+      let notice = null
+      const unbound = []
+      if (sameProfile(previous, next)) {
+        notice = '当前项目已使用该模板；未重复写入。'
+      } else {
+        const slots = {}
+        for (const role of next.roles) slots[role.key] = project.roles[role.key] ?? null
+        for (const role of previous.roles) {
+          if (next.roles.some(row => row.key === role.key)) continue
+          const previousBinding = project.roles[role.key]
+          if (!previousBinding) continue
+          unbound.push({ key: role.key, label: role.label, sessionId: previousBinding.sessionId })
+          appendHistory(project, {
+            at: now(), action: 'unbind', kind: 'role', role: role.key,
+            sessionId: previousBinding.sessionId, declaredBy, reason: 'profile-changed',
+          })
+        }
+        project.profile = next
+        project.roles = slots
+        entry = appendHistory(project, {
+          at: now(), action: 'profile', kind: 'profile', role: null, sessionId: null,
+          declaredBy, profileId: next.id, fromProfileId: previous.id, reason: 'profile-selected',
+        })
+        changed = true
+        if (unbound.length) {
+          notice = `已切换为「${next.label}」；以下角色不在新模板中，已解绑：${unbound.map(row => row.label).join('、')}。`
+        } else {
+          notice = `已切换为「${next.label}」。`
+        }
+      }
+      const viewResult = await viewFor(data, workspace, readError, migrated)
+      const response = { ...viewResult, changed, entry, unbound, notice }
+      remember(data, requestId, fingerprint, response)
+      return response
+    })
+  }
+
+  async function request(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
+    if (body.action === 'org') return view(body.workspaceId)
+    if (body.action === 'org-bind') return bind(body)
+    if (body.action === 'org-unbind') return unbind(body)
+    if (body.action === 'org-profile') return setProfile(body)
+    throw fail('不支持的组织操作。')
+  }
+
+  return { request, view, bind, unbind, setProfile, store, roles: ORG_ROLES }
+}

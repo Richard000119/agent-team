@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "overallCommander": {
+    "sessionId": "root-1",
+    "declaredAt": "2026-11-23T07:57:20.706Z",
+    "declaredBy": null,
+    "source": "manual"
+  },
+  "projects": {
+    "ws-smoke": {
+      "commander": {
+        "sessionId": "commander-1",
+        "declaredAt": "2026-11-23T07:57:20.716Z",
+        "declaredBy": null,
+        "source": "manual"
+      },
+      "roles": {
+        "analyst": null,
+        "architect": {
+          "sessionId": "child-1",
+          "declaredAt": "2026-11-23T07:57:20.725Z",
+          "declaredBy": null,
+          "source": "manual"
+        },
+        "frontend": null,
+        "backend": null,
+        "test": null,
+        "audit": null
+      },
+      "history": [
+        {
+          "at": "2026-11-23T07:57:20.716Z",
+          "action": "bind",
+          "kind": "commander",
+          "role": null,
+          "sessionId": "commander-1",
+          "declaredBy": null
+        },
+        {
+          "at": "2026-11-23T07:57:20.725Z",
+          "action": "bind",
+          "kind": "role",
+          "role": "architect",
+          "sessionId": "child-1",
+          "declaredBy": null
+        }
+      ]
+    }
+  },
+  "history": [
+    {
+      "at": "2026-11-23T07:57:20.706Z",
+      "action": "bind",
+      "kind": "overall-commander",
+      "role": null,
+      "sessionId": "root-1",
+      "declaredBy": null
+    }
+  ],
+  "requests": {
+    "o-1": {
+      "fingerprint": "1c53098624be3cd54d166a50eb7345f3930bffd9d6372f20b87d6c862491f885",
+      "at": "2026-11-23T07:57:20.706Z",
+      "response": {
+        "ok": true,
+        "workspaceId": "ws-smoke",
+        "org": {
+          "version": 1,
+          "overallCommander": {
+            "sessionId": "root-1",
+            "declaredAt": "2026-11-23T07:57:20.706Z",
+            "declaredBy": null,
+            "source": "manual",
+            "live": false,
+            "activity": "inactive",
+            "header": {
+              "title": "总指挥",
+              "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-route-rZS4k5",
+              "parentId": null
+            }
+          },
+          "project": {
+            "workspaceId": "ws-smoke",
+            "commander": null,
+            "roles": {
+              "analyst": null,
+              "architect": null,
+              "frontend": null,
+              "backend": null,
+              "test": null,
+              "audit": null
+            },
+            "history": [],
+            "historyCount": 0
+          },
+          "history": [
+            {
+              "at": "2026-11-23T07:57:20.706Z",
+              "action": "bind",
+              "kind": "overall-commander",
+              "role": null,
+              "sessionId": "root-1",
+              "declaredBy": null
+            }
+          ]
+        },
+        "errors": [],
+        "changed": true,
+        "entry": {
+          "at": "2026-11-23T07:57:20.706Z",
+          "action": "bind",
+          "kind": "overall-commander",
+          "role": null,
+          "sessionId": "root-1",
+          "declaredBy": null
+        },
+        "notice": null
+      }
+    },
+    "c-1": {
+      "fingerprint": "67bf5d93f820d88a27da5f3478069250c6ab5820586ceaf44deabc79459c0d73",
+      "at": "2026-11-23T07:57:20.716Z",
+      "response": {
+        "ok": true,
+        "workspaceId": "ws-smoke",
+        "org": {
+          "version": 1,
+          "overallCommander": {
+            "sessionId": "root-1",
+            "declaredAt": "2026-11-23T07:57:20.706Z",
+            "declaredBy": null,
+            "source": "manual",
+            "live": false,
+            "activity": "inactive",
+            "header": {
+              "title": "总指挥",
+              "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-route-rZS4k5",
+              "parentId": null
+            }
+          },
+          "project": {
+            "workspaceId": "ws-smoke",
+            "commander": {
+              "sessionId": "commander-1",
+              "declaredAt": "2026-11-23T07:57:20.716Z",
+              "declaredBy": null,
+              "source": "manual",
+              "live": false,
+              "activity": "inactive",
+              "header": {
+                "title": "项目指挥官",
+                "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-route-rZS4k5",
+                "parentId": null
+              }
+            },
+            "roles": {
+              "analyst": null,
+              "architect": null,
+              "frontend": null,
+              "backend": null,
+              "test": null,
+              "audit": null
+            },
+            "history": [
+              {
+                "at": "2026-11-23T07:57:20.716Z",
+                "action": "bind",
+                "kind": "commander",
+                "role": null,
+                "sessionId": "commander-1",
+                "declaredBy": null
+              }
+            ],
+            "historyCount": 1
+          },
+          "history": [
+            {
+              "at": "2026-11-23T07:57:20.706Z",
+              "action": "bind",
+              "kind": "overall-commander",
+              "role": null,
+              "sessionId": "root-1",
+              "declaredBy": null
+            }
+          ]
+        },
+        "errors": [],
+        "changed": true,
+        "entry": {
+          "at": "2026-11-23T07:57:20.716Z",
+          "action": "bind",
+          "kind": "commander",
+          "role": null,
+          "sessionId": "commander-1",
+          "declaredBy": null
+        },
+        "notice": null
+      }
+    },
+    "r-1": {
+      "fingerprint": "0f370c78f2368fcaea248f467e49ce7414b5717db95f2a680f680ee79c75e7fd",
+      "at": "2026-11-23T07:57:20.726Z",
+      "response": {
+        "ok": true,
+        "workspaceId": "ws-smoke",
+        "org": {
+          "version": 1,
+          "overallCommander": {
+            "sessionId": "root-1",
+            "declaredAt": "2026-11-23T07:57:20.706Z",
+            "declaredBy": null,
+            "source": "manual",
+            "live": false,
+            "activity": "inactive",
+            "header": {
+              "title": "总指挥",
+              "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-route-rZS4k5",
+              "parentId": null
+            }
+          },
+          "project": {
+            "workspaceId": "ws-smoke",
+            "commander": {
+              "sessionId": "commander-1",
+              "declaredAt": "2026-11-23T07:57:20.716Z",
+              "declaredBy": null,
+              "source": "manual",
+              "live": false,
+              "activity": "inactive",
+              "header": {
+                "title": "项目指挥官",
+                "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-route-rZS4k5",
+                "parentId": null
+              }
+            },
+            "roles": {
+              "analyst": null,
+              "architect": {
+                "sessionId": "child-1",
+                "declaredAt": "2026-11-23T07:57:20.725Z",
+                "declaredBy": null,
+                "source": "manual",
+                "live": false,
+                "activity": "inactive",
+                "header": {
+                  "title": "项目架构",
+                  "cwd": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\v08-org-route-rZS4k5",
+                  "parentId": "commander-1"
+                }
+              },
+              "frontend": null,
+              "backend": null,
+              "test": null,
+              "audit": null
+            },
+            "history": [
+              {
+                "at": "2026-11-23T07:57:20.716Z",
+                "action": "bind",
+                "kind": "commander",
+                "role": null,
+                "sessionId": "commander-1",
+                "declaredBy": null
+              },
+              {
+                "at": "2026-11-23T07:57:20.725Z",
+                "action": "bind",
+                "kind": "role",
+                "role": "architect",
+                "sessionId": "child-1",
+                "declaredBy": null
+              }
+            ],
+            "historyCount": 2
+          },
+          "history": [
+            {
+              "at": "2026-11-23T07:57:20.706Z",
+              "action": "bind",
+              "kind": "overall-commander",
+              "role": null,
+              "sessionId": "root-1",
+              "declaredBy": null
+            }
+          ]
+        },
+        "errors": [],
+        "changed": true,
+        "entry": {
+          "at": "2026-11-23T07:57:20.725Z",
+          "action": "bind",
+          "kind": "role",
+          "role": "architect",
+          "sessionId": "child-1",
+          "declaredBy": null
+        },
+        "notice": null
+      }
+    }
+  }
+}
