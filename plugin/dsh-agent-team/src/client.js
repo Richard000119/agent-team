@@ -829,6 +829,7 @@ export function buildClient(React) {
   function ModelDispatch({ workspaceId, rootSessionId, enabled, active, roots }) {
     const [snapshot, setSnapshot] = useState(null)
     const [readFailed, setReadFailed] = useState(false)
+    const [readError, setReadError] = useState(null)
     const [catalog, setCatalog] = useState(null)
     const [catalogError, setCatalogError] = useState(null)
     const [selection, setSelection] = useState(null)
@@ -916,11 +917,11 @@ export function buildClient(React) {
     useEffect(() => {
       if (!enabled || !active || !workspaceId) return
       let cancelled = false
-      setReadFailed(false)
+      setReadFailed(false); setReadError(null)
       api({ action: 'p0-read', contractVersion: 1, workspaceId, workspaceKey: null, missionIdentity: null }).then(result => {
         if (cancelled || !alive.current) return
         setSnapshot(result.data); setReadFailed(!result.data)
-      }).catch(() => { if (!cancelled && alive.current) setReadFailed(true) })
+      }).catch(err => { if (!cancelled && alive.current) { setReadFailed(true); setReadError({ code: err?.code ?? null, message: err?.message ?? String(err) }) } })
       return () => { cancelled = true }
     }, [enabled, active, workspaceId])
     // Re-attach the operation handle for this subject when the view mounts or the
@@ -1224,7 +1225,7 @@ export function buildClient(React) {
           h('button', { type: 'button', disabled: busy || !canPrepare, onClick: () => prepare(false), 'aria-describedby': 'atw-model-prepare-reason' }, previewStale ? '刷新来源并重新准备' : '准备冻结预览'),
           h('span', { id: 'atw-model-prepare-reason', className: 'atw-model-reasons' }, !enabled ? '模型分派能力未启用。' : !rootSessionId ? '未选定根会话。' : !taskRef ? bindingReason : !source?.taskVersionToken ? '尚未读取任务来源。' : !hasSelection ? '尚未选择模型。' : previewStale ? '预览已过期，必须重新准备；点击「刷新来源并重新准备」将先只读刷新任务来源与版本标识，再以新的请求标识发送一次新的准备请求（不会重放被拒绝的那次）。' : '将读取服务端正文并冻结预览，不创建成员。')),
         !enabled ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, '请先选择工作区。模型分派必须绑定到当前工作区的真实根会话。') : null,
-        readFailed ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, 'TASK_BINDING_UNAVAILABLE：无法读取绑定与身份来源，模型分派已安全禁用；不会凭猜测构造任务引用。') : null,
+        readFailed ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `${readError?.code || 'TASK_BINDING_UNAVAILABLE'}：${readError?.message || '无法读取绑定与身份来源'}（模型分派已安全禁用；不会凭猜测构造任务引用）`) : null,
         catalogError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `${catalogError.code}：${catalogError.message}`, catalogError.code === 'DISPATCH_DISABLED' ? h('p', { className: 'atw-muted' }, '模型分派未启用；候选不可用，且不会自动启用。') : null) : null,
         operation ? h('div', { role: 'alert', className: 'atw-banner atw-error' },
           `存在未决请求（${operation.action}），必须先同 ID 重试或查询分派状态；不会静默丢弃，也不允许更换模型/任务/根会话/工作区。`,

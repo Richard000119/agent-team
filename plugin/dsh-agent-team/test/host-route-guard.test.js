@@ -1,0 +1,154 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+
+// Regression guard for two things the fake-context tests could not catch:
+// 1. cordis throws on a property access to a service that is not declared in
+//    `inject` ("cannot get property X without inject"). The plugin shipped once
+//    with `ctx.agents` / `ctx.llm` / `ctx.sessionController` / `ctx.sessionProjections`
+//    accessed directly, so the model-dispatch route answered DISPATCH_UNAVAILABLE
+//    in the live host while every test stayed green.
+// 2. the model-dispatch read gate requires a REAL live parent session
+//    (registered.sessionIds + agents.get + header.cwd), not just allowlist ids.
+//
+// The guard is reproduced here: undeclared services throw on property access and
+// are reachable only through `ctx.get(name)`.
+const ROOT = resolve(process.cwd(), '../..')
+const PYTHON = process.env.TEAM_TEST_PYTHON || process.env.DSH_TEST_PYTHON
+// Workspace id the P0 store was bound to. Set WORKBENCH_WORKSPACE_ID to run the
+// p0-read case against this installation; otherwise that case is skipped.
+const BOUND_WORKSPACE = process.env.WORKBENCH_WORKSPACE_ID
+
+// The plugin imports @deepseek-ai/schemastery, which resolves only inside the
+// installed profile. When DSH_PROFILE_DIR is absent these tests are skipped
+// rather than reporting a false failure.
+const profile = process.env.DSH_PROFILE_DIR
+const skip = profile ? false : 'requires DSH_PROFILE_DIR (imports the installed host entry)'
+const entry = profile
+  ? pathToFileURL(resolve(profile, 'node_modules/dsh-agent-team/src/index.js')).href
+  : pathToFileURL(resolve('src/index.js')).href
+const { apply, inject: declaredInject } = skip ? { apply: () => {}, inject: [] } : await import(entry)
+
+function guardedContext(services, injectList) {
+  const base = {
+    get: name => services[name],
+    effect: () => {},
+    logger: { warn() {}, info() {}, error() {} },
+    ...services,
+  }
+  return new Proxy(base, {
+    get(target, prop) {
+      if (typeof prop === 'symbol') return target[prop]
+      const value = target[prop]
+      if (services[prop] !== undefined && !injectList.includes(prop)) {
+        throw new Error(`cannot get property "${String(prop)}" without inject`)
+      }
+      return value
+    }
+  })
+}
+
+function makeHost({ injectList = declaredInject, workspaceId = 'ws-1', rootSessionId = 'root-1' } = {}) {
+  const routes = new Map()
+  const catalogCalls = { count: 0 }
+  const workspace = { id: workspaceId, title: 'Team', path: ROOT, sessionIds: [rootSessionId] }
+  const services = {
+    connection: { fetch: { register: r => { routes.set(r.path, r) } } },
+    workspaceRegistry: { get: id => (id === workspaceId ? workspace : undefined), list: () => [workspace] },
+    sessions: { get: () => undefined },
+    sessionPersistence: { stat: async () => ({ header: {} }) },
+    subagents: {
+      listDescendants: async () => [],
+      prompt: async () => ({ messageId: 'msg-1' }),
+      interruptByParent: () => {},
+      startActivation: async () => ({ childId: 'child-1' }),
+      getProvider: () => ({ name: 'spawn', capabilities: { agentOptions: true, depthLimit: 1 }, prepareContinuable: () => ({}) }),
+      resolveMaxDepth: () => 1,
+    },
+    // The read gate requires a real live parent session, not just an allowlisted id.
+    agents: {
+      get: id => (id === rootSessionId
+        ? { id, options: { provider: 'localhost', model: 'MiniMax-M3' }, session: { header: { cwd: ROOT } } }
+        : undefined),
+    },
+    llm: { resolveCallConfig: async selection => selection },
+    sessionController: {
+      modelCatalog: async () => {
+        catalogCalls.count++
+        return { groups: [
+          { id: 'localhost', models: [{ id: 'MiniMax-M3' }] },
+          { id: 'qwen-token-plan-cn', models: [{ id: 'deepseek-v4.1-flash' }] },
+        ] }
+      },
+    },
+    sessionProjections: { stateOf: () => null },
+  }
+  const ctx = guardedContext(services, injectList)
+  apply(ctx, {
+    workspaceRoot: ROOT,
+    python: PYTHON,
+    modelDispatch: {
+      enabled: true,
+      allowedRoutes: [
+        { provider: 'localhost', model: 'MiniMax-M3' },
+        { provider: 'qwen-token-plan-cn', model: 'deepseek-v4.1-flash' },
+      ],
+      allowedRootSessionIds: [rootSessionId],
+      allowedWorkspaceIds: [workspaceId],
+    },
+  })
+  return { routes, services, catalogCalls, workspaceId, rootSessionId }
+}
+
+const post = (route, body) => route.fetch(new Request('http://test.local' + route.path, {
+  method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+}))
+
+test('undeclared service access throws exactly like cordis (harness sanity)', { skip }, () => {
+  const { services } = makeHost()
+  const ctx = guardedContext(services, declaredInject)
+  assert.throws(() => ctx.agents, /without inject/)
+  assert.equal(ctx.get('agents')?.get('root-1')?.options?.model, 'MiniMax-M3')
+})
+
+test('model-dispatch catalog answers 200 through the inject guard', { skip }, async () => {
+  const host = makeHost()
+  const route = host.routes.get('/api/agent-team/model-dispatch')
+  assert.ok(route, 'model-dispatch route must be registered')
+  const response = await post(route, { action: 'catalog', workspaceId: host.workspaceId, rootSessionId: host.rootSessionId })
+  const body = await response.json()
+  assert.equal(response.status, 200, JSON.stringify(body))
+  assert.equal(body.ok, true)
+  assert.equal(body.data.status, 'ready')
+  const routesSeen = body.data.allowedRoutes.map(r => `${r.provider}/${r.model}`).sort()
+  assert.deepEqual(routesSeen, ['localhost/MiniMax-M3', 'qwen-token-plan-cn/deepseek-v4.1-flash'])
+  assert.equal(host.catalogCalls.count, 1)
+})
+
+test('model-dispatch keeps the explicit owner gate', { skip }, async () => {
+  const host = makeHost()
+  const route = host.routes.get('/api/agent-team/model-dispatch')
+  const notAllowed = await post(route, { action: 'catalog', workspaceId: host.workspaceId, rootSessionId: 'someone-else' })
+  assert.equal(notAllowed.status, 403)
+  assert.equal((await notAllowed.json()).error.code, 'OWNER_REQUIRED')
+  // A dead parent session must stay rejected even when its id is allowlisted.
+  const host2 = makeHost({ rootSessionId: 'dead-root' })
+  host2.services.agents.get = () => undefined
+  const dead = await post(host2.routes.get('/api/agent-team/model-dispatch'), { action: 'catalog', workspaceId: host2.workspaceId, rootSessionId: 'dead-root' })
+  assert.equal(dead.status, 403)
+})
+
+test('p0-read reaches the real store and reports the registered binding', { skip: skip || (BOUND_WORKSPACE ? false : 'set WORKBENCH_WORKSPACE_ID to run against this installation') }, async () => {
+  const host = makeHost({ workspaceId: BOUND_WORKSPACE })
+  const route = host.routes.get('/api/agent-team')
+  assert.ok(route, 'team route must be registered')
+  const response = await post(route, { action: 'p0-read', contractVersion: 1, workspaceId: host.workspaceId, workspaceKey: null, missionIdentity: null })
+  const body = await response.json()
+  assert.equal(response.status, 200, JSON.stringify(body).slice(0, 400))
+  assert.equal(body.ok, true)
+  assert.ok(body.data, 'p0-read must return data')
+  assert.equal(body.data.binding?.workspaceKey?.length, 36, 'binding must be registered')
+  assert.equal(body.data.binding?.registryWorkspaceId, BOUND_WORKSPACE)
+  assert.deepEqual(body.data.errors ?? [], [])
+})

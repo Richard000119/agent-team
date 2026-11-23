@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-23T12:33:00+08:00",
+  "updated_at": "2026-11-23T12:41:22+08:00",
   "tasks": [
     {
       "id": "V08-INSTALL-001",
@@ -83,6 +83,29 @@
       "review_history": [],
       "created_at": "2026-11-23T12:32:59+08:00",
       "updated_at": "2026-11-23T12:33:00+08:00"
+    },
+    {
+      "id": "V08-FIX-002",
+      "title": "修复适配器 inject 缺陷、真实错误码展示并发布 0.5.5",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "commander-fix-round3",
+      "status": "review",
+      "depends_on": [],
+      "description": "修复适配器 inject 缺陷、真实错误码展示并发布 0.5.5",
+      "acceptance_criteria": [
+        "适配器内未声明服务访问全部改为 ctx.get 兼容访问",
+        "新增宿主 inject 守卫回归测试，导入已安装源码并通过",
+        "打包安装 0.5.5 并 25/25 落地复核，全量测试通过"
+      ],
+      "artifacts": [
+        "artifacts/fix-055-inject-adapter.md"
+      ],
+      "summary": "第二轮根因：model-dispatch-adapter.js 的读守卫与派发上下文仍用 ctx.agents/ctx.sessionProjections 属性访问，被 cordis inject 守卫抛错兜成 OWNER_REQUIRED/403，前端退化为 DISPATCH_UNAVAILABLE。修复：适配器加 service(ctx,name)（ctx.get 优先、属性回退）替换 6 处；前端在读取失败时显示真实错误码而非泛化文案。新增 test/host-route-guard.test.js 复现 inject 守卫并导入已安装源码：4/4 通过（catalog=200/白名单外 403/p0-read 返回已登记绑定）。全量 150 pass/0 fail。发布 0.5.5：175623 B / sha256 7AD21BE2…ABE5 / 25 文件，安装 exit 0、落地 25/25。未做：未重启，真实 GUI 未实测。",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-23T12:41:22+08:00",
+      "updated_at": "2026-11-23T12:41:22+08:00"
     }
   ]
 }
