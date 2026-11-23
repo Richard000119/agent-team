@@ -22,11 +22,21 @@ const modelDispatchSchema=Schema.boolean&&Schema.array?{modelDispatch:Schema.obj
 export const Config = Schema.object({workspaceRoot:Schema.string().required(),python:Schema.string().required(),...modelDispatchSchema})
 const bridge = fileURLToPath(new URL('./bridge.py', import.meta.url))
 
+// Resolve a host service without tripping cordis' inject guard. A direct
+// `ctx.<service>` access throws "cannot get property X without inject" when the
+// service is not declared; `ctx.get(name)` reads the registry directly. Plain
+// object contexts (tests, older hosts) have no `get`, so fall back to the
+// property access that such contexts do support.
+function hostService(ctx, name) {
+  try { const viaGet = typeof ctx.get === 'function' ? ctx.get(name) : undefined; if (viaGet) return viaGet } catch { /* fall through */ }
+  try { return ctx[name] } catch { return undefined }
+}
+
 export function apply(ctx, config) {
   const headers = {'cache-control':'no-store'}
   let calls = 0
   const pendingIds = new Map()
-  const version='0.5.2'
+  const version='0.5.3'
   const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome']
   // Production authority is deliberately unconnected; no HTTP/config switch enables it.
   const plans=p0Store({root:config.workspaceRoot,python:config.python})
@@ -76,7 +86,10 @@ export function apply(ctx, config) {
   // yields null — the parent's route is never substituted.
   function agentRoute(id) {
     let options
-    try { options = ctx.agents?.get?.(id)?.options } catch { return null }
+    // `ctx.agents` would throw "cannot get property agents without inject" on a
+    // context that does not declare it; the service-agnostic getter degrades to
+    // undefined instead, so an unavailable service yields null rather than an error.
+    try { options = hostService(ctx, 'agents')?.get?.(id)?.options } catch { return null }
     if (!options || typeof options !== 'object' || Array.isArray(options)) return null
     const provider = typeof options.provider === 'string' ? options.provider.trim() : ''
     const model = typeof options.model === 'string' ? options.model.trim() : ''
@@ -199,7 +212,11 @@ export function apply(ctx, config) {
       if(settings.enabled!==true)return rejected('DISPATCH_DISABLED',503)
       let body
       try{body=await readBody(request)}catch(error){return rejected(error.status===413?'BODY_TOO_LARGE':'INVALID_JSON',error.status===413?413:400)}
-      if(!ctx.agents?.get)return rejected('MODEL_SERVICES_UNAVAILABLE',503)
+      // Resolve host services through the service-agnostic getter: a direct
+      // `ctx.agents` / `ctx.llm` property access throws on a context that does not
+      // declare the service in `inject`, which surfaced as DISPATCH_UNAVAILABLE.
+      const services={agents:hostService(ctx,'agents'),sessionController:hostService(ctx,'sessionController'),llm:hostService(ctx,'llm'),sessionProjections:hostService(ctx,'sessionProjections')}
+      if(!services.agents?.get)return rejected('MODEL_SERVICES_UNAVAILABLE',503)
       try{
         const scope={ctx,allowedRoutes:settings.allowedRoutes??[],allowedRootSessionIds:settings.allowedRootSessionIds??[],allowedWorkspaceIds:settings.allowedWorkspaceIds??[],resolveAuthorizedWorkspace:async id=>{const w=await resolveWorkspace(ctx.workspaceRegistry,id,config.workspaceRoot);return {...w,root:w.path}}}
         const readAuth=createHostReadAuth(scope)
@@ -207,8 +224,8 @@ export function apply(ctx, config) {
         // authorize the stored preview before returning any persistent handle.
         if(body?.action!=='confirm'&&body?.action!=='status')await readAuth(body??{})
         modelStore??=createDispatchStore({root:config.workspaceRoot})
-        const adapter=createModelDispatchAdapter({enabled:true,allowedRoutes:scope.allowedRoutes,catalog:()=>ctx.sessionController.modelCatalog(),resolveCallConfig:(selection,signal)=>ctx.llm.resolveCallConfig(selection,signal),startActivation:spec=>ctx.subagents.startActivation(spec),workspaceRoot:config.workspaceRoot})
-        const context=async input=>{if(!ctx.llm?.resolveCallConfig||!ctx.sessionController?.modelCatalog||!ctx.sessionProjections?.stateOf||!ctx.subagents?.startActivation||!ctx.subagents?.getProvider||!ctx.subagents?.resolveMaxDepth)throw Object.assign(new Error('MODEL_SERVICES_UNAVAILABLE'),{code:'MODEL_SERVICES_UNAVAILABLE',status:503});return createHostDispatchContext({...scope,enabled:true,ownerEvidence:{kind:'host-owner-route',scope:'owner'}})(input)}
+        const adapter=createModelDispatchAdapter({enabled:true,allowedRoutes:scope.allowedRoutes,catalog:()=>services.sessionController.modelCatalog(),resolveCallConfig:(selection,signal)=>services.llm.resolveCallConfig(selection,signal),startActivation:spec=>ctx.subagents.startActivation(spec),workspaceRoot:config.workspaceRoot})
+        const context=async input=>{if(!services.llm?.resolveCallConfig||!services.sessionController?.modelCatalog||!services.sessionProjections?.stateOf||!ctx.subagents?.startActivation||!ctx.subagents?.getProvider||!ctx.subagents?.resolveMaxDepth)throw Object.assign(new Error('MODEL_SERVICES_UNAVAILABLE'),{code:'MODEL_SERVICES_UNAVAILABLE',status:503});return createHostDispatchContext({...scope,enabled:true,ownerEvidence:{kind:'host-owner-route',scope:'owner'}})(input)}
         const api=createModelDispatchApi({store:modelStore,adapter,readAuth,resolveContext:context,resolveDispatchPrompt:async input=>createCliPromptResolver({python:config.python,root:config.workspaceRoot,workspaceId:input.taskRef?.workspaceId})(input)})
         const result=await api.request(body)
         return Response.json(result,{status:result.ok?200:result.status??503,headers})

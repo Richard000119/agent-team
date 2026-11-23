@@ -44,7 +44,12 @@ if (profile) {
  })
  test('management overview is available without selecting a workspace',async()=>{
   const meta=await (await route.fetch(new Request('http://test/api/agent-team'))).json()
-  assert.ok(meta.capabilities.includes('overview'));assert.equal(meta.version,'0.5.1')
+  assert.ok(meta.capabilities.includes('overview'))
+  // Compare against the installed package version instead of a hard-coded literal:
+  // the literal broke on every version bump (0.5.1 -> 0.5.2) even though the
+  // reported version was correct.
+  const installedVersion=JSON.parse(await readFile(resolve(profile,'node_modules/dsh-agent-team/package.json'),'utf8')).version
+  assert.equal(meta.version,installedVersion)
   const response=await route.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({action:'overview'})}))
   assert.equal(response.status,200)
   const data=await response.json();assert.equal(data.projects.length,2)
