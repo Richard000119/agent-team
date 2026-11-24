@@ -1,0 +1,305 @@
+﻿[P2-005] 写入审计: [{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-alpha\\project.json","what":"seed proj-alpha project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-alpha\\tasks.json","what":"seed proj-alpha tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-alpha\\goal.md","what":"seed proj-alpha goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-alpha\\events.jsonl","what":"seed proj-alpha events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-beta\\project.json","what":"seed proj-beta project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-beta\\tasks.json","what":"seed proj-beta tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-beta\\goal.md","what":"seed proj-beta goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-beta\\events.jsonl","what":"seed proj-beta events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-gamma\\project.json","what":"seed proj-gamma project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-gamma\\tasks.json","what":"seed proj-gamma tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-gamma\\goal.md","what":"seed proj-gamma goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-gamma\\events.jsonl","what":"seed proj-gamma events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t201-HlVWuY\\projects\\proj-alpha\\tasks.json","what":"1 字节变异体篡改","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\alpha\\project.json","what":"seed alpha project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\alpha\\tasks.json","what":"seed alpha tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\alpha\\goal.md","what":"seed alpha goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\alpha\\events.jsonl","what":"seed alpha events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\beta\\project.json","what":"seed beta project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\beta\\tasks.json","what":"seed beta tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\beta\\goal.md","what":"seed beta goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\beta\\events.jsonl","what":"seed beta events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\gamma\\project.json","what":"seed gamma project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\gamma\\tasks.json","what":"seed gamma tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\gamma\\goal.md","what":"seed gamma goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\gamma\\events.jsonl","what":"seed gamma events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\delta\\project.json","what":"seed delta project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\delta\\tasks.json","what":"seed delta tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\delta\\goal.md","what":"seed delta goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t202-2fz7ky\\projects\\delta\\events.jsonl","what":"seed delta events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t203-iJE0z0\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t203-iJE0z0\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t203-iJE0z0\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t203-iJE0z0\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t203-iJE0z0\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t204-vjYOI9\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t204-vjYOI9\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t204-vjYOI9\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t204-vjYOI9\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t204-vjYOI9\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t205-HnUUob\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t205-HnUUob\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t205-HnUUob\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t205-HnUUob\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t205-HnUUob\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t206-fZ8TKQ\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t206-fZ8TKQ\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t206-fZ8TKQ\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t206-fZ8TKQ\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t208-4IPlGr\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t208-4IPlGr\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t208-4IPlGr\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t208-4IPlGr\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t208-4IPlGr\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t209-YbMifL\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t209-YbMifL\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t209-YbMifL\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t209-YbMifL\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t209-YbMifL\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t210-dtnpYk\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t210-dtnpYk\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t210-dtnpYk\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t210-dtnpYk\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t210-dtnpYk\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t211-Nli2Wd\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t211-Nli2Wd\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t211-Nli2Wd\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t211-Nli2Wd\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t211-Nli2Wd\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t212-foU19x\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t212-foU19x\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t212-foU19x\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t212-foU19x\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t212-foU19x\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t212-foU19x\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213-BwViAr\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213-BwViAr\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213-BwViAr\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213-BwViAr\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213-BwViAr\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213-BwViAr\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213b-ms4rQH\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213b-ms4rQH\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213b-ms4rQH\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213b-ms4rQH\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213b-ms4rQH\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t213b-ms4rQH\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t214-aVd11r\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t214-aVd11r\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t214-aVd11r\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t214-aVd11r\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t214-aVd11r\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false}]
+[P2-005] 证据清单已生成（临时根，未写入真实工作区）
+[P2-005-RAW-EVIDENCE-BEGIN]
+## T2-01
+  迁移执行位置 = "临时根（真实工作区未写入）"
+  临时根 seed 的业务项目数 = 3
+  临时根 预览行数（含 storage slug） = 4
+  临时根 纳入比对的文件数 = 16
+  临时根 sha256 差异数 = 0
+  临时根 mappings.json sha256 = "aa3f3ac15ab23c10a5473ddd2eff1bf7c51e2ad6bbdf4de5f6c4eaa074a9c069"
+  临时根 迁移后 project 行数 = 1
+  临时根 迁移后 mission 行数 = 4
+  变异体 文件 = "projects/proj-alpha/tasks.json"
+  变异体 篡改前 sha256 = "f3ae8537dcb5075567d59b5b9c4d16e8f0254db1ab19ee4337a3eacb08ead26b"
+  变异体 篡改后 sha256 = "36002051ab38c4bbbeace0e8859b364afd24167a1cb4375cc781cd90ac860af6"
+  变异体 文件字节数 = 80
+  变异体 sha256 差异数 = 1
+  变异体 差异文件 = ["projects/proj-alpha/tasks.json"]
+  变异体 差异类型 = ["content-changed"]
+  真实工作区 只读快照 纳入项目目录数 = 12
+  真实工作区 只读快照 纳入文件数（程序枚举） = 47
+  真实工作区 文件数上界（目录数 × 账本文件数） = 48
+  真实工作区 只读快照 总字节数 = 519741
+  真实工作区 独立即时复核文件数 = 47
+  真实工作区 复核时已被并发删除的文件数 = 0
+  真实工作区 复核时已被并发删除的文件明细 = []
+  真实工作区 复核时消失文件占比 = 0
+  真实工作区 并发删除绝对上限（阈值） = 16
+  真实工作区 本用例是否写入 = false
+  快照一致性守卫 尝试次数 = 1
+  快照一致性守卫 不稳定事件 = []
+  快照一致性守卫 是否得到稳定快照 = true
+  真实工作区 孤儿文件数（不属于任何已枚举目录） = 0
+## T2-02
+  夹具位置 = "临时根（不依赖真实工作区项目数）"
+  夹具项目数（seed 的业务项目） = 4
+  预览行数（含 storage slug） = 5
+  映射 project 行数 = 1
+  映射 mission 行数 = 5
+  projectId 去重数 = 1
+  missionId 去重数 = 5
+  (projectId,legacySlug) 去重数 = 5
+  slug 集合 = ["alpha","beta","delta","gamma","workbench-v10"]
+  不同项目产出的不同 missionId 数 = 5
+  missionId 含 slug 的行数 = 0
+  判别力验证 泄漏用 slug = "cafe"
+  判别力验证 泄漏用 missionId = "0000cafe-0000-4000-8000-000000000000"
+  判别力验证 坏映射 validateMapping.ok = false
+  判别力验证 违规码 = "IDENTITY_LEAKS_SLUG"
+  判别力验证 违规详情 = "missionId=0000cafe-0000-4000-8000-000000000000 含 legacySlug \"cafe\""
+  判别力验证 重复 id validateMapping.ok = false
+  判别力验证 重复 id 违规码 = "MAPPING_DUPLICATE_MISSION"
+  判别力验证 重复 id 违规详情 = "mappings.json missionId 重复: 40d118b4-525b-53d8-9a41-f298fd61cbfe"
+  迁移产物 validateMapping.ok = true
+  迁移产物 违规数 = 0
+## T2-03
+  第一次 created = true
+  第二次 created = false
+  第二次 idempotent = true
+  assignment 表行数 = 1
+  按 mission+task 过滤行数 = 1
+  assignmentId 集合 = ["d19587fa-c4f7-45c7-95d5-4b7887f7cb61","d19587fa-c4f7-45c7-95d5-4b7887f7cb61"]
+  两次响应体深度相等 = true
+  getByRequestId 回查 id = "d19587fa-c4f7-45c7-95d5-4b7887f7cb61"
+## T2-04
+  第一次 created = true
+  第二次 created = false
+  attempt 表行数 = 1
+  按 mission+task 过滤行数 = 1
+  attemptId 集合 = ["4f9a42d6-c2a6-4c39-9f62-2bf15b3fe1a6","4f9a42d6-c2a6-4c39-9f62-2bf15b3fe1a6"]
+  两次响应体深度相等 = true
+## T2-05
+  初始 revision = 1
+  胜者 HTTP 状态 = 200
+  胜者 revision = 2
+  落后者错误码 = "REVISION_CONFLICT"
+  落后者 HTTP 状态 = 409
+  落后者 currentRevision = 2
+  最终行 note = "writer-A-wins"
+  最终行 revision = 2
+  最终行 assignment 表行数 = 1
+  缺 expectedRevision 错误码 = "EXPECTED_REVISION_REQUIRED"
+  缺 expectedRevision HTTP 状态 = 400
+## T2-06
+  A 真实映射 路径 = "projects/workbench-v10/mappings.json"
+  A 真实映射 projects 行数 = 1
+  A 真实映射 汇总 workspaceIds 总数 = 0
+  A 真实映射 knownWorkspaces() 长度 = 0
+  A 真实映射 workspaceEnvironment.workspaceId = null
+  A 真实映射 workspaceIdUnknownReason = "WORKSPACE_ID_NOT_HOST_PROVIDED"
+  A 真实映射 任意 workspaceId 查询结果 = {"status":"unknown","reasonCode":"WORKSPACE_NOT_IN_MAPPING","detail":"映射表 workspaceEnvironment.workspaceIdUnknownReason=WORKSPACE_ID_NOT_HOST_PROVIDED"}
+  B 临时映射 workspaceIds 长度 = 2
+  B 临时映射 knownWorkspaces() = ["ws-primary","ws-secondary"]
+  B 临时映射 ws-primary -> projectId = "7b492e39-5d0d-525f-84d4-c855a4353c1e"
+  B 临时映射 ws-secondary -> projectId = "7b492e39-5d0d-525f-84d4-c855a4353c1e"
+  B 临时映射 两个工作区解析到同一 projectId = true
+  B 临时映射 projectId 与 missionId 不同 = true
+  B 临时映射 适配器指纹前后一致 = true
+  B 临时映射 未登记工作区结果 = {"status":"unknown","reasonCode":"WORKSPACE_NOT_IN_MAPPING","detail":"映射表 workspaceEnvironment.workspaceIdUnknownReason=WORKSPACE_ID_NOT_HOST_PROVIDED"}
+## T2-07
+  未在真实宿主验收 = true
+  add-task HTTP 状态 = 403
+  add-task 原因码 = "WORKSPACE_NOT_AUTHORIZED"
+  finish-project HTTP 状态 = 403
+  finish-project 原因码 = "WORKSPACE_NOT_AUTHORIZED"
+  目标目录 mtime 前 = 1795482290527.025
+  目标目录 mtime 后 = 1795482290527.025
+  mtime 未变 = true
+  tasks.json sha256 前 = "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  tasks.json sha256 后 = "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  assignment 表行数（403 后） = 0
+  授权工作区 HTTP 状态 = 200
+  旧存储指纹条目数 = 6
+  旧存储指纹（403 前后） = [{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\.agent-team-manager\\management.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\.agent-team-manager\\attention.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\.agent-team-manager\\outcomes.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\.agent-team-manager\\org.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\.agent-team-workbench-p0\\p0.sqlite3","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p2005-t207-hX6SLZ\\.agent-team-model-dispatch\\dispatch.sqlite3","exists":false,"bytes":null,"sha256":null}]
+  只读扫描后指纹不变 = true
+## T2-08
+  Attempt 行数 = 2
+  planVersionId 集合 = ["plan-v1","plan-v2"]
+  版本数 = 2
+  旧 Attempt 的 planVersionId = "plan-v1"
+  旧 Attempt 的 revision = 1
+  新 Attempt 的 planVersionId = "plan-v2"
+## T2-09
+  Assignment 行数 = 2
+  Attempt 行数 前 = 1
+  Attempt 行数 后 = 1
+  旧 Assignment 状态 = "superseded"
+  旧 Assignment 仍在表 = true
+  新 Assignment executorRef = "session-B"
+  旧 Assignment executorRef = "session-A"
+  旧 Attempt 的 assignmentId = "702aeffe-2090-447e-9ce5-63fc6609a1b8"
+  旧 Attempt 的 assignmentId 未变 = true
+  就地改 executorRef 错误码 = "FIELD_IMMUTABLE"
+  就地改 executorRef HTTP 状态 = 400
+## T2-10
+  未在真实宿主验收（org-model 需宿主会话服务） = true
+  组织历史长度 初始 = 0
+  组织历史长度 首次绑定后 = 1
+  组织历史长度 换指挥官后 = 2
+  历史条数只增不减 = true
+  Attempt 行数 前 = 1
+  Attempt 行数 后 = 1
+  Attempt 行数差 = 0
+  Submission 行数 前 = 1
+  Submission 行数 后 = 1
+  Submission 行数差 = 0
+  旧 Attempt 的 assignmentId = "060177e1-3fe6-4e67-a7bb-d235d863d9ae"
+  旧 Submission 的 attemptId = "60faf18d-061d-4e91-836c-1be237905c30"
+## T2-11
+  Attempt 记录存在 = true
+  sessionRef = {"kind":"session","sessionId":"session-A"}
+  sessionRef 未置空 = true
+  投递 HTTP 状态 = 409
+  投递 原因码 = "SESSION_UNAVAILABLE"
+  投递消息 = "会话已删除或不可用；保留历史引用，但不允许投递。"
+## T2-12
+  未在真实宿主验收 = true
+  assignment 重启前 ID 集合 = ["8d94f612-4bfb-4ffd-99a5-1e3b452b5819"]
+  assignment 重启后 ID 集合 = ["8d94f612-4bfb-4ffd-99a5-1e3b452b5819"]
+  assignment 集合相等 = true
+  未在真实宿主验收 = true
+  attempt 重启前 ID 集合 = ["aa4b7732-183f-46dd-9dab-4cd5cf31582e"]
+  attempt 重启后 ID 集合 = ["aa4b7732-183f-46dd-9dab-4cd5cf31582e"]
+  attempt 集合相等 = true
+  未在真实宿主验收 = true
+  submission 重启前 ID 集合 = ["656a38ab-b5d6-4c38-b0cc-78207ec71ddb"]
+  submission 重启后 ID 集合 = ["656a38ab-b5d6-4c38-b0cc-78207ec71ddb"]
+  submission 集合相等 = true
+  未在真实宿主验收 = true
+  review 重启前 ID 集合 = ["e7d0f7ca-32a2-4044-954b-ab543467c1c4"]
+  review 重启后 ID 集合 = ["e7d0f7ca-32a2-4044-954b-ab543467c1c4"]
+  review 集合相等 = true
+  assignmentId 重启后不变 = true
+  attemptId 重启后不变 = true
+  submissionId 重启后不变 = true
+  reviewId 重启后不变 = true
+## T2-13
+  损坏后 probe.ok = false
+  损坏后 probe.code = "STORE_CORRUPT"
+  损坏后 counts() 错误码 = "STORE_CORRUPT"
+  损坏后 counts() HTTP 状态 = 503
+  损坏字节数 = 40
+  备份文件名 = ["relations.sqlite3.corrupt-2026-11-23T18-00-00-000Z"]
+  recoverCorrupt 返回字节数 = 40
+  recoverCorrupt.recovered = true
+  备份字节数 = 40
+  备份内容与损坏原文件逐字节相等 = true
+  恢复后 probe.ok = true
+  备份失败 错误码 = "STORE_CORRUPT_BACKUP_FAILED"
+  备份失败 HTTP 状态 = 409
+  备份失败后原文件字节不变 = true
+  备份失败后原文件字节数 = 45
+## T2-14
+  第一次 created = true
+  冲突错误码 = "REQUEST_ID_CONFLICT"
+  冲突 HTTP 状态 = 409
+  assignment 表行数 前 = 1
+  assignment 表行数 后 = 1
+  assignmentId 集合 = ["590e3a89-3b8d-4ad2-a2c9-074b32d5d8a2"]
+  行数差 = 0
+  assignment 冲突错误码 = "REQUEST_ID_CONFLICT"
+  assignment 冲突 HTTP 状态 = 409
+  attempt 冲突错误码 = "REQUEST_ID_CONFLICT"
+  attempt 冲突 HTTP 状态 = 409
+  submission 冲突错误码 = "REQUEST_ID_CONFLICT"
+  submission 冲突 HTTP 状态 = 409
+  review 冲突错误码 = "REQUEST_ID_CONFLICT"
+  review 冲突 HTTP 状态 = 409
+  四类最终行数 = {"assignment":2,"attempt":1,"submission":1,"review":1,"missionTask":2}
+## __evidence__
+  证据落盘位置 = "临时根（真实工作区未写入）"
+## __r5_guard__
+  本套件写入次数（全部路径） = 104
+  本套件写入落在真实工作区内的次数 = 0
+  落在真实工作区内的写入明细 = []
+  真实工作区 读取的账本文件数 = 47
+  落在临时根内的写入次数 = 104
+  真实工作区 全树指纹 套件前文件数 = 3420
+  真实工作区 全树指纹 套件后文件数 = 3420
+  全树指纹 内容变化的文件数 = 1
+  全树指纹 新增的文件数 = 0
+  全树指纹 消失的文件数 = 0
+  全树指纹 变化明细 = ["plugin\\dsh-agent-team\\src\\client.js"]
+  全树差异中可归因于本套件的项数 = 0
+  全树差异中不可归因于本套件的项数 = 1
+  全树差异 不可归因明细 = ["plugin\\dsh-agent-team\\src\\client.js"]
+  套件可能写入的仓库路径前缀 = ["projects/proj-alpha","projects/proj-alpha/tasks.json","projects/workbench-v10","projects/workbench-v10/mappings.json","projects/workbench-v10/reports","projects/workbench-v10/reports/p2-005-evidence.txt","projects/workbench-v10/reports/x.txt"]
+  不可归因变化中落在套件可写范围内的项数 = 0
+  不可归因变化中落在套件可写范围内的明细 = []
+[P2-005-RAW-EVIDENCE-END]
+✔ T2-01 旧账本零破坏：逐文件 sha256 比对差异数=0，1 字节篡改必被检出 (1849.5981ms)
+✔ T2-02 迁移预览完整：临时根内无遗漏、无重复、越界输入被拒绝 (36.731ms)
+✔ T2-03 重复请求不产生重复指派：表行数=1 且两次响应体深度相等 (120.9467ms)
+✔ T2-04 重复请求不产生重复尝试：表行数=1、attemptId 相同、响应体深度相等 (77.7301ms)
+✔ T2-05 并发修改：一个 200 + 一个 409，currentRevision 非空，最终行=胜者 (45.9375ms)
+✔ T2-06 项目≠工作区：真实映射当前 0 个已知工作区；多工作区处理能力由临时映射验证〔未在真实宿主验收〕 (6.4111ms)
+✔ T2-07 非 tracker 工作区不绕过写入边界：403 + 原因码，账本无变化〔未在真实宿主验收〕 (42.6981ms)
+✔ T2-08 计划已修改：产生新 PlanVersion，旧 Attempt 的 planVersionId 不变 (94.8796ms)
+✔ T2-09 更换执行者：新 Assignment，旧 Assignment 变 superseded 且仍在表，Attempt 数不变 (79.3281ms)
+✔ T2-10 更换项目指挥官：组织历史只增不减，Attempt/Submission 行数差=0 (71.4378ms)
+✔ T2-11 会话已删除：历史引用保留，投递返回 4xx + 原因码 (75.3643ms)
+✔ T2-12 重启后四类记录可恢复：重启前后 ID 集合相等〔未在真实宿主验收〕 (98.0233ms)
+✔ T2-13 损坏库不被静默覆盖：降级报错 + 自动备份 + 备份失败拒绝写入(409) (85.7147ms)
+✔ T2-14 幂等键冲突：同 requestId 不同载荷 -> 409，且不产生任何新记录 (112.4242ms)
+✔ __r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核 (11450.0153ms)
+✔ __evidence__ 汇总全部用例的实测证据 (23.9772ms)
+✔ 适配器表层只读：readOnly=true、深度冻结、暴露任何写方法即被 assertReadOnly 拒绝 (32.2378ms)
+✔ 任何写入入口一律抛 READ_ONLY(405) 且不产生文件 (26.0272ms)
+✔ SQLite 适配器只接受 SELECT：DDL/DML 语句被拒绝 (25.1632ms)
+✔ 只读路径不写盘：完整扫描前后每个存储文件 sha256 与字节数逐字节不变 (49.8763ms)
+✔ store 缺位不创建空库/空文件：只读适配器对不存在的路径返回 STORE_ABSENT (3.314ms)
+✔ p0.sqlite3 与 dispatch.sqlite3 以只读 URI 打开、写入被拒、库文件 sha256 不变 (26.7843ms)
+✔ SQLite 损坏文件被识别为 STORE_CORRUPT，且不被覆盖 (18.9894ms)
+✔ 路径越界被拒绝（不读取工作区之外的文件） (27.4588ms)
+✔ workspaceId -> projectId 走映射表；无映射返回 unknown + 原因码，绝不按 slug 猜测 (27.5315ms)
+✔ 真实 mappings.json 形状：workspaceId 为 null 时不冒充任何 projectId (0.3717ms)
+✔ decisions.json 孤儿判定：全量空、无写入方，证据可复核 (24.3901ms)
+✔ decisions.json 反向用例：有项目真的有条目时 nonEmpty 必须如实统计（不得永远报 0） (38.8948ms)
+✔ inventory 覆盖 7 份旧存储，逐份给出定位/写入方/权威/数据量，缺位者带原因码 (55.2203ms)
+✔ 契约常量与 V09-03 编号一致 (0.1085ms)
+✔ 可重复运行：同一临时根目录连续三轮只读扫描，结果与指纹完全一致 (44.5176ms)
+✔ uuidv5 确定性与不透明性 (1.9679ms)
+✔ 身份派生与路径、slug、workspaceId 脱钩（V09-02 §1.1/§1.3、方案 §五.2） (0.5055ms)
+✔ workspaceId 缺失时写 unknown + 原因码，不用目录名冒充（V09-02 §1.2） (0.2169ms)
+✔ 逐目录枚举：项目清单来自磁盘而不是硬编码名单 (19.7318ms)
+✔ 反填：预览行数=实测项目数，ID 集合去重后数量不变，且使用 p0 已登记的身份 (21.4303ms)
+✔ 幂等：二次执行不新增行，既有身份逐字不变 (44.0374ms)
+✔ 迁移不写任何旧账本文件（T2-01 的模块级证据） (16.6775ms)
+✔ 拒绝写旧账本与工作区外路径 (1.6498ms)
+✔ 损坏的映射文件不被静默覆盖：报错、备份后再写（T2-13 语义） (21.3872ms)
+✔ 不变量校验能发现重复/悬空/越界状态与缺失原因码 (0.5664ms)
+✔ 停止规则：身份丢失/不可读来源/失活身份一律不自动生成（V09-02 §7-10） (0.29ms)
+✔ p0 不可读/失活/时间戳冲突时停止（不静默改号） (0.2648ms)
+✔ 采纳 p0 身份：大小写不敏感匹配 locator，legacySlug 保留目录名原文 (0.2562ms)
+✔ 预览行数等于项目目录数，含需人工处理项也逐行给出 (0.3487ms)
+✔ computeStats 与 findProjectBySlug 供下游适配器使用 (0.1544ms)
+✔ observeProjectDir 只读，且 slug 漂移与非法 status 会被记录 (13.3939ms)
+✔ 独立库：默认路径在 data/ 下，绝不使用 p0.sqlite3 / dispatch.sqlite3，旧账本名一律拒绝 (6.7278ms)
+✔ WAL 实际生效（实测 journal_mode，不是声明） (37.8429ms)
+✔ 四张表 + mission_task + requestId 唯一索引 + revision/createdAt/updatedAt/source/dataVersion 列齐备 (40.727ms)
+✔ 约束1：两个不同 mission 下同名 taskId 可各自独立建 Assignment/Attempt，互不冲突 (125.3668ms)
+✔ 约束2：missionId 必须来自 P2-002 映射，凭空身份被拒绝（mapping 由 project-identity 派生） (2.5435ms)
+✔ 创建与读取：四类对象往返一致，字段齐全（source/dataVersion/revision/createdAt） (62.0201ms)
+✔ 引用方向：父对象不存在或状态非法时拒绝，且不产生半条记录 (80.8344ms)
+✔ T2-03/T2-04：同一 requestId + 同载荷只产生 1 条记录，第二次返回首次结果 (59.7103ms)
+✔ T2-14：同一 requestId 不同载荷 -> 409 且不产生任何新记录 (52.2695ms)
+✔ T2-05：update 必须带 expectedRevision；落后一方得到 409 + currentRevision，数据保持胜者版本 (108.0276ms)
+✔ T2-08：改计划后新 Attempt 引用新 planVersionId，旧 Attempt 仍指向旧版本（版本数=2） (94.9708ms)
+✔ T2-09：换人 -> 新 Assignment，旧 Assignment 置 superseded 且仍在表，旧 Attempt 的 assignmentId 不变 (91.6514ms)
+✔ T3-06：退回 -> 新 Submission（supersedesId 指向旧的），旧行保留并置 superseded (159.9685ms)
+✔ T2-13：新库文件损坏 -> 读取降级报错（不静默重建），写入前备份 *.corrupt-<时间戳> 后恢复 (153.1816ms)
+✔ T2-13：备份失败 -> 拒绝写入（409），损坏文件原样保留 (91.8939ms)
+✔ T2-13：连接已打开期间文件被外部损坏，下一次读写降级为 STORE_CORRUPT 而不是返回脏数据 (76.9362ms)
+✔ 可重复运行：同一临时根目录反复建库/写库结果确定，测试结束可清理 (103.0859ms)
+✔ 不写旧账本：整个链路执行后 projects/<slug>/ 下 4 个账本文件的 sha256 与字节数不变 (130.2585ms)
+✔ schema/契约常量自洽：状态词表与 V09-02 §1.6~§1.9 一致 (0.1962ms)
+ℹ tests 66
+ℹ suites 0
+ℹ pass 66
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 32849.1155
+

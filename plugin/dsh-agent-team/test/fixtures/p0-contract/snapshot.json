@@ -5,15 +5,15 @@
       "label": "fixture",
       "statement": "仅隔离fixture登记"
     },
-    "canonicalPath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\p0-fixture-61Gbe8",
+    "canonicalPath": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\p0-fixture-sJWEWN",
     "hostInstanceKey": null,
     "hostMissingReason": "unconnected",
     "pathAliases": [],
-    "projectId": "6f375834-86d6-4e60-81a1-0f93b9acfe42",
+    "projectId": "4079871f-9154-44fc-85a3-d32422f35d1d",
     "registryWorkspaceId": "fixture-root",
     "revision": 1,
-    "verifiedAt": "2026-11-20T04:13:47.027825+00:00",
-    "workspaceKey": "59bcd49c-9e29-4be1-9d10-35e416b4bf45"
+    "verifiedAt": "2026-11-24T02:09:31.093642+00:00",
+    "workspaceKey": "d56d1909-2b61-4a25-af29-70dff0318d00"
   },
   "bindingCandidate": {
     "missions": [
@@ -32,15 +32,15 @@
     {
       "slug": "crm-options",
       "missionIdentity": {
-        "missionId": "de89f2db-e321-4c71-8369-7fdb6ea9a9e8",
-        "generation": "d3f984b0-294a-422f-b98a-a9c17b9e91a3"
+        "missionId": "d250b0fb-0b53-4beb-b761-a5abc03e9647",
+        "generation": "62371fef-c0c0-4066-bd5a-7d2f581369ba"
       },
       "identityStatus": "registered",
       "taskIdentities": [
         {
           "rawTaskId": "OLD-1",
-          "entityId": "2ef2d555-e001-4a38-bea5-2ecb10835abb",
-          "generation": "d3f984b0-294a-422f-b98a-a9c17b9e91a3",
+          "entityId": "e4ddf380-4f83-443c-a36e-13ed2ae8735b",
+          "generation": "62371fef-c0c0-4066-bd5a-7d2f581369ba",
           "identityStatus": "registered"
         }
       ],
@@ -516,7 +516,7 @@
         "sha256": "17f6cf0168a3e22af5812732011804ba1b9e3c52ca63c56933004b761f96f559",
         "hashMissingReason": null
       },
-      "observedAt": "2026-11-20T04:13:48.829870+00:00",
+      "observedAt": "2026-11-24T02:09:44.063384+00:00",
       "coverage": {
         "projects": "configured-root-direct-children",
         "tasks": "all-valid-rows-per-project",
@@ -605,7 +605,7 @@
     "sha256": null,
     "hashMissingReason": "multi-source-snapshot"
   },
-  "observedAt": "2026-11-20T04:13:48.829870+00:00",
+  "observedAt": "2026-11-24T02:09:44.063384+00:00",
   "coverage": {
     "projects": "configured-root-direct-children",
     "tasks": "all-valid-rows-per-project",

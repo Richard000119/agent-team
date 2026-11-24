@@ -11,10 +11,45 @@ export function samePath(a, b) {
   const clean = x => normalize(resolve(x)).replace(/[\\/]+$/, '')
   return process.platform === 'win32' ? clean(a).toLowerCase() === clean(b).toLowerCase() : clean(a) === clean(b)
 }
+// Canonical path comparison.
+//
+// `samePath` compares resolved STRINGS. On Windows that is not enough: the
+// same directory can be spelled two ways — the long form
+// ("C:\Users\Administrator\AppData\Local\Temp") and the 8.3 short form
+// ("C:\Users\ADMINI~1\AppData\Local\Temp") — and `resolve()` does not expand
+// the short form. Any check that mixed a short path with a realpath therefore
+// reported "different directories".
+//
+// That was not a theoretical problem: the tracker-workspace check compares the
+// workspace the host registered (which can be the short form) against the
+// realpath of the configured root. When they differed in spelling the snapshot
+// silently answered `{projects: [], tracker: false}` — the workbench showed an
+// EMPTY task list instead of an error, and the acceptance route refused every
+// decision with "task does not exist".
+//
+// This resolves BOTH sides to their canonical form before comparing.
+//
+// It must call `realpath` on BOTH sides. Comparing the raw strings is not
+// enough, and `resolve()`/`normalize()` do NOT expand an 8.3 short name —
+// `C:\Users\ADMINI~1\AppData\Local\Temp` and
+// `C:\Users\Administrator\AppData\Local\Temp` are the same directory but
+// different strings. An earlier version of this function compared the raw
+// strings, which silently broke the tracker-workspace check again: the
+// snapshot answered `{projects: [], tracker: false}`, the workbench showed
+// an EMPTY task list instead of an error, and the acceptance route refused
+// every decision with "task does not exist".
+export async function sameRealPath(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string') return false
+  const canonical = async value => {
+    try { return await realpath(value) }
+    catch { return resolve(value) }
+  }
+  return samePath(await canonical(a), await canonical(b))
+}
 export async function resolveWorkspace(registry, id, configuredRoot) {
   const root = await realpath(configuredRoot)
   const workspace = registry.get(text(id, 'workspaceId', 200))
-  if (!workspace || !samePath(await realpath(workspace.path), root)) throw fail('本版仅管理已授权的当前工作区；请切换回团队项目目录。', 403)
+  if (!workspace || !await sameRealPath(workspace.path, root)) throw fail('本版仅管理已授权的当前工作区；请切换回团队项目目录。', 403)
   return { id: workspace.id, title: workspace.title, path: root }
 }
 // Any workspace the host has registered. Used by the control plane (agent

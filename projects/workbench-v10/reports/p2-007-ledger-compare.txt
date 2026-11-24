@@ -1,0 +1,29 @@
+# workbench-v10 · 旧账本快照对比报告 (P2-001)
+# before: p2005r1-after @ 2026-11-23T11:09:15.800Z
+# after : p2-007 @ 2026-11-23T11:59:47.581Z
+# 差异数 diffCount = 18
+# 分类: {"content-changed":2,"file-added":16}
+# 项目新增: acc9-probe-378204-1795435140630, acc9-probe-390160-1795435135582, acc9-probe-390808-1795435123221, acc9b-probe-387412-1795435169071
+# 项目消失: (无)
+# events 行: before=236 after=249 新增=13 变更=0
+# RESULT: CHANGED
+
+== FILE DIFFS ==
+content-changed | projects/workbench-acceptance/tasks.json | before=25b960d4be69e952802aa4914e1ddcc7ba0176bc9db9628d19aa2588c45e68e3 | after=fedcbcd09fd8544b15bfa89a4b6598cf550f8fc632f7e1f34c00f9fb2b83e636
+content-changed | projects/workbench-acceptance/events.jsonl | before=110024d2735caa06768f9ab6ffdf403df8b47b1b4ca51e77564d402dfa148a8d | after=c5cdd605deafbc122a77281f3bc75ea45953bc597deeea2ef3670e9c4077c248
+file-added | projects/acc9-probe-378204-1795435140630/project.json | before=- | after=512c955ae76b93a7551ba783112d1f394b1332eb9a38a21abf2b2b861310a568
+file-added | projects/acc9-probe-378204-1795435140630/tasks.json | before=- | after=1127be106c3b90d043653de6735177fd72ac6439fbec11e96dbf1549fe9d1736
+file-added | projects/acc9-probe-378204-1795435140630/goal.md | before=- | after=dde936c4cfc7fb9a587bbf64a78f85551ca516357c7e06514b4536ba814f5797
+file-added | projects/acc9-probe-378204-1795435140630/events.jsonl | before=- | after=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file-added | projects/acc9-probe-390160-1795435135582/project.json | before=- | after=911347ab9ee8c215e5fe3ae67f46eaf2076e5ce9c409378f3c6017a52749bbc7
+file-added | projects/acc9-probe-390160-1795435135582/tasks.json | before=- | after=1127be106c3b90d043653de6735177fd72ac6439fbec11e96dbf1549fe9d1736
+file-added | projects/acc9-probe-390160-1795435135582/goal.md | before=- | after=dde936c4cfc7fb9a587bbf64a78f85551ca516357c7e06514b4536ba814f5797
+file-added | projects/acc9-probe-390160-1795435135582/events.jsonl | before=- | after=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file-added | projects/acc9-probe-390808-1795435123221/project.json | before=- | after=e107da93a64d3461812b4356e032e03f25ca35d6d35d6ba6039a8e3d73a5f317
+file-added | projects/acc9-probe-390808-1795435123221/tasks.json | before=- | after=1127be106c3b90d043653de6735177fd72ac6439fbec11e96dbf1549fe9d1736
+file-added | projects/acc9-probe-390808-1795435123221/goal.md | before=- | after=dde936c4cfc7fb9a587bbf64a78f85551ca516357c7e06514b4536ba814f5797
+file-added | projects/acc9-probe-390808-1795435123221/events.jsonl | before=- | after=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+file-added | projects/acc9b-probe-387412-1795435169071/project.json | before=- | after=ab3e0ead118721b46a3d5143fa13640a8ee30ef7225365871636f9a099a81fbc
+file-added | projects/acc9b-probe-387412-1795435169071/tasks.json | before=- | after=1127be106c3b90d043653de6735177fd72ac6439fbec11e96dbf1549fe9d1736
+file-added | projects/acc9b-probe-387412-1795435169071/goal.md | before=- | after=dde936c4cfc7fb9a587bbf64a78f85551ca516357c7e06514b4536ba814f5797
+file-added | projects/acc9b-probe-387412-1795435169071/events.jsonl | before=- | after=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

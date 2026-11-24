@@ -1,0 +1,578 @@
+{
+  "mappingId": "f079dc92-4892-4f5f-86d3-d3b6c47c7438",
+  "schemaVersion": 1,
+  "createdAt": "2026-11-23T10:03:35.389Z",
+  "updatedAt": "2026-11-24T12:53:18.814Z",
+  "generator": {
+    "module": "plugin/dsh-agent-team/src/project-identity.js",
+    "schemaVersion": 1
+  },
+  "scope": {
+    "root": "D:\\技术研发部\\agent-team",
+    "authority": "V09-02 §5.2 C4 / V09-05 D-2：projectId ↔ (workspaceId, legacySlug) ↔ missionId 是唯一逻辑身份映射；账本仍按 projects/<slug>/ 物理存放，本文件不是账本。",
+    "ledgerFilesReadOnly": [
+      "project.json",
+      "tasks.json",
+      "goal.md",
+      "events.jsonl"
+    ]
+  },
+  "workspaceEnvironment": {
+    "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+    "workspaceIdSource": "host:GET /api/agent-team -> workspaces[] (agent-team); desktop-storage.json dsh-agent-team.manager.v1 independently corroborates",
+    "workspaceIdUnknownReason": null,
+    "note": "宿主未提供 workspaceId 时不猜测：不得用目录名/路径冒充（V09-02 §1.2、方案 §五.2）。宿主提供真实 workspaceId 后需执行显式 project-id rebind 迁移，不得就地改写既有 projectId。 本批已执行该 rebind（见 projects[].migration），旧代际保留为历史别名。",
+    "observedAt": "2026-11-24T12:53:18.814Z"
+  },
+  "statusVocabulary": [
+    "active",
+    "completed",
+    "archived"
+  ],
+  "derivation": {
+    "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+    "projectId": "uuidv5(NAMESPACE, \"project:<workspaceId>/<migrationKey>\")",
+    "missionIdFromP0": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+    "missionIdUnregistered": "uuidv5(NAMESPACE, \"mission-unregistered:<projectId>/<legacySlug>\")",
+    "note": "确定性派生：同一权威输入永远得到同一标识；重复执行不会生成新身份（幂等）。"
+  },
+  "projects": [
+    {
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "name": null,
+      "nameUnknownReason": "PROJECT_NAME_NOT_IN_LEDGER",
+      "goal": "通过真实分层 Agent 验证需求说明的交付与独立审核",
+      "primaryWorkspaceId": null,
+      "primaryWorkspaceIdSource": "host:not-supplied（本工具不推测：目录名/路径/p0 registry 均不作为 workspaceId）",
+      "primaryWorkspaceIdUnknownReason": "WORKSPACE_ID_NOT_HOST_PROVIDED",
+      "workspaceIds": [],
+      "workspaceIdsUnknownReason": "WORKSPACE_ID_REQUIRES_HOST_ARITY",
+      "status": "archived",
+      "createdAt": "2026-11-19T14:36:33+08:00",
+      "createdAtUnknownReason": null,
+      "identityMint": {
+        "strategy": "deterministic-uuidv5",
+        "inputKind": "unverified-slug",
+        "inputValue": "unverified-slug:team-smoke/unverified-slug/team-smoke",
+        "note": "首轮反填时宿主未提供 workspaceId，projectId 由「未验证的 slug 迁移键」确定性派生并登记明文输入；宿主提供真实 workspaceId 后必须走显式 project-id rebind 迁移（新代际），不得就地改写既有 projectId。",
+        "mintedAt": "2026-11-23T10:03:35.393Z"
+      },
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/team-smoke/project.json"
+      },
+      "generation": 1,
+      "generationRole": "historical-alias",
+      "supersededBy": "55ead5e5-eccb-4f87-bae9-c2acbba63684"
+    },
+    {
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "name": null,
+      "nameUnknownReason": "PROJECT_NAME_NOT_IN_LEDGER",
+      "goal": "通过真实分层 Agent 验证需求说明的交付与独立审核",
+      "primaryWorkspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "primaryWorkspaceIdSource": "host:GET /api/agent-team -> workspaces[] (agent-team, tracker=true); independently corroborated by desktop-storage.json dsh-agent-team.manager.v1",
+      "primaryWorkspaceIdUnknownReason": null,
+      "workspaceIds": [
+        "24730db3-5382-4239-b570-8ab946ad1bd5"
+      ],
+      "workspaceIdsUnknownReason": null,
+      "status": "active",
+      "createdAt": "2026-11-19T14:36:33+08:00",
+      "createdAtUnknownReason": null,
+      "generation": 2,
+      "generationRole": "current",
+      "supersedes": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "identityMint": {
+        "strategy": "host-authoritative-rebind",
+        "inputKind": "host-authoritative-project-id",
+        "inputValue": "host:p0 bindings.project_id = 55ead5e5-eccb-4f87-bae9-c2acbba63684",
+        "note": "Host-authoritative rebind into a NEW generation. The old generation 9db3a25d-9880-5287-a46b-972ddece09ff is retained as a historical-alias record; it was NOT rewritten in place.",
+        "mintedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "migration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "from": "9db3a25d-9880-5287-a46b-972ddece09ff",
+        "to": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "reasonDetail": "p0 bindings.project_id (read-only measurement) = 55ead5e5-eccb-4f87-bae9-c2acbba63684; host workspaces[] semantics aligned.",
+        "authority": "P4-000 §1 D-1 (user ruling: option 甲)",
+        "migratedAt": "2026-11-24T12:53:18.814Z",
+        "scope": "projects[0].projectId + missions[*].projectId (12 references)",
+        "preservedAs": "projects[0] (generation=1, generationRole=historical-alias)"
+      },
+      "workspaceBinding": {
+        "hostWorkspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+        "hostWorkspaceName": "agent-team",
+        "hostWorkspaceTracker": true,
+        "observedAt": "2026-11-24T12:53:18.814Z",
+        "sources": [
+          "P4-000 §2 measurement: GET /api/agent-team -> workspaces[] (agent-team, tracker=true)",
+          "measurement: desktop-storage.json -> dsh-agent-team.manager.v1 = {\"mode\":\"project\",\"workspaceId\":\"24730db3-5382-4239-b570-8ab946ad1bd5\"}",
+          "measurement: .agent-team-manager/management.json -> taskAcceptances[0].workspaceId = 24730db3-5382-4239-b570-8ab946ad1bd5"
+        ],
+        "hostRegistryWorkspaceIdSet": [
+          "24730db3-5382-4239-b570-8ab946ad1bd5",
+          "b97b1daf-a1ab-43a4-a607-0c9572b4a241"
+        ],
+        "p0RegistryWorkspaceId": "b97b1daf-a1ab-43a4-a607-0c9572b4a241",
+        "p0BindingConsistency": {
+          "consistent": false,
+          "reasonCode": "P0_BINDING_REGISTRY_PATH_MISMATCH",
+          "reasonCodes": [
+            "P0_BINDING_REGISTRY_PATH_MISMATCH",
+            "P0_HOST_NOT_CONNECTED",
+            "P0_ATTESTATION_UNVERIFIED"
+          ],
+          "detail": {
+            "p0CanonicalPath": "D:\\技术研发部\\agent-team",
+            "p0CanonicalPathWorkspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+            "p0RegistryWorkspaceId": "b97b1daf-a1ab-43a4-a607-0c9572b4a241",
+            "hostInstanceKey": null,
+            "hostMissingReason": "unconnected",
+            "attestationAuthentication": "unverified"
+          },
+          "operationalReading": {
+            "routingWorkspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+            "routingBasis": "host-authoritative (P4-000 §2 / desktop-storage.json dsh-agent-team.manager.v1)",
+            "canonicalPathBasis": "p0 bindings.canonical_path (measured)",
+            "note": "Both sources hold independently but point at different workspaces. This batch does NOT decide which is \"correct\"; it records the fact and references each by purpose. This is NOT a consistency verdict."
+          },
+          "observedAt": "2026-11-24T12:53:18.814Z"
+        }
+      },
+      "source": {
+        "system": "p0-binding",
+        "locator": "p0.sqlite3:bindings.project_id"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "missionId": "3c1ceafe-bca1-5dda-8990-48cfccdce176",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "team-smoke",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-19T14:36:33+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/team-smoke/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57",
+        "generation": "2b5fb11a-7f2d-4ef8-bb0e-018c2b319348",
+        "locator": "projects/team-smoke"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "team-smoke",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "da59d7d2-17d9-5a4e-985a-19cc6cd6f557",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "todo-api",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-19T14:43:32+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/todo-api/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "0f664b06-f636-428c-90db-24baa47136fe"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "0f664b06-f636-428c-90db-24baa47136fe",
+        "generation": "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "locator": "projects/todo-api"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "todo-api",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "a6aea467-83e5-57c0-946d-963b7b0fa54b",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-acceptance",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-23T17:44:24+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-acceptance/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null,
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": true,
+        "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+        "formula": "uuidv5(NAMESPACE, \"mission-unregistered:<projectId>/<legacySlug>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-acceptance",
+        "note": "The missionId derivation input contained projectId=9db3a25d-9880-5287-a46b-972ddece09ff. This batch does NOT re-derive the missionId (Captain ruling K-1); re-deriving under the new projectId would be a separate generation change."
+      }
+    },
+    {
+      "missionId": "d696f4a5-936f-5535-ac61-55ef63d010bc",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-install-052",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-23T08:59:09+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-install-052/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5",
+        "generation": "78808c55-2b97-422f-a009-70cb2f45b09b",
+        "locator": "projects/workbench-install-052"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-install-052",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "99568bf6-0881-5a06-8bfd-a76f70f54ed2",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-live-readonly",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T17:15:08+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-live-readonly/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "099022b6-33db-436b-a4af-066e6b9ea960"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "099022b6-33db-436b-a4af-066e6b9ea960",
+        "generation": "078d070e-4d77-44ab-950c-82dcba3cfcf4",
+        "locator": "projects/workbench-live-readonly"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-live-readonly",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "28fa76e2-e256-55f3-b4f4-09c9904aa8ca",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-p0",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T11:28:36+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-p0/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "76dd1b61-a147-4ea9-9316-edca09260619"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "76dd1b61-a147-4ea9-9316-edca09260619",
+        "generation": "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "locator": "projects/workbench-p0"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-p0",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "d3ff587e-ea3e-5ee1-af6f-15a619678eb4",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-upgrade",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T09:41:33+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-upgrade/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "6580c885-da26-4727-8da0-67b99cdf053d"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "6580c885-da26-4727-8da0-67b99cdf053d",
+        "generation": "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "locator": "projects/workbench-upgrade"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-upgrade",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "8c7fadbc-fe12-560e-a4bc-9f32fa5f368f",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-v06",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T18:15:16+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v06/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "52e0d9f4-cb49-409f-a0d5-72defc46ebb0"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        "generation": "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "locator": "projects/workbench-v06"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-v06",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "2125ec7f-a1b7-5bd7-91ca-f5a7250a13e5",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-v07",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T23:15:45+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v07/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "dac67719-827f-465e-b8ab-4fa359bfbe46"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        "generation": "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "locator": "projects/workbench-v07"
+      },
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": false,
+        "projectId": null,
+        "formula": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-v07",
+        "note": "This missionId is derived from p0 identities (workspaceKey + entityId) and does not contain projectId; this migration does not affect its identity."
+      }
+    },
+    {
+      "missionId": "ebdfd022-de7d-58ea-8c9a-14db5549c757",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-v08",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-23T15:49:52+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v08/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null,
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": true,
+        "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+        "formula": "uuidv5(NAMESPACE, \"mission-unregistered:<projectId>/<legacySlug>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-v08",
+        "note": "The missionId derivation input contained projectId=9db3a25d-9880-5287-a46b-972ddece09ff. This batch does NOT re-derive the missionId (Captain ruling K-1); re-deriving under the new projectId would be a separate generation change."
+      }
+    },
+    {
+      "missionId": "863dd511-bedf-5782-b54f-9d75798694e3",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-v09",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-23T16:47:52+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v09/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null,
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": true,
+        "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+        "formula": "uuidv5(NAMESPACE, \"mission-unregistered:<projectId>/<legacySlug>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-v09",
+        "note": "The missionId derivation input contained projectId=9db3a25d-9880-5287-a46b-972ddece09ff. This batch does NOT re-derive the missionId (Captain ruling K-1); re-deriving under the new projectId would be a separate generation change."
+      }
+    },
+    {
+      "missionId": "d9c462ee-90f3-5c4f-8770-f25e2c59f771",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+      "legacySlug": "workbench-v10",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-23T17:44:29+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v10/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null,
+      "projectIdPrevious": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "projectIdMigration": {
+        "migrationId": "5d4992a8-050a-4e0d-beb8-b8591f28f202",
+        "reason": "HOST_AUTHORITATIVE_PROJECT_ID",
+        "migratedAt": "2026-11-24T12:53:18.814Z"
+      },
+      "missionIdDerivationInputPrevious": {
+        "containsProjectId": true,
+        "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+        "formula": "uuidv5(NAMESPACE, \"mission-unregistered:<projectId>/<legacySlug>\")",
+        "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+        "legacySlug": "workbench-v10",
+        "note": "The missionId derivation input contained projectId=9db3a25d-9880-5287-a46b-972ddece09ff. This batch does NOT re-derive the missionId (Captain ruling K-1); re-deriving under the new projectId would be a separate generation change."
+      }
+    }
+  ],
+  "source": {
+    "system": "legacy-ledger",
+    "locator": "projects/<legacySlug>/project.json",
+    "mode": "backfill"
+  },
+  "stats": {
+    "projects": 2,
+    "missions": 12,
+    "uniqueProjectIds": 2,
+    "uniqueMissionIds": 12,
+    "uniqueProjectIdLegacySlug": 12,
+    "uniqueWorkspaceKeyEntityId": 8,
+    "currentProjectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684"
+  }
+}

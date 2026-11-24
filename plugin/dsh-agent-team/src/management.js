@@ -1,4 +1,21 @@
 import { MAX_SHA_BYTES } from './evidence-index.js'
+import { createHash } from 'node:crypto'
+
+// Acceptance is bound to the submitted facts, never to ledger completion alone.
+export function taskSubmissionKey(task, evidence) {
+  return createHash('sha256').update(JSON.stringify({
+    title:task.title, description: task.description, acceptance: task.acceptance_criteria,
+    artifacts: task.artifacts, summary: task.summary, review: task.review,
+    bytes:evidence?.artifacts?.map(row=>({path:row.path,status:row.status,sha256:row.sha256})),
+  })).digest('hex')
+}
+
+export function taskAcceptanceView(task, records = [], evidence) {
+  const submissionKey = taskSubmissionKey(task,evidence)
+  const history = records.filter(row => row.taskId === task.id)
+  const latest = history.at(-1) || null
+  return { submissionKey, latest, history, stale: !!latest && latest.submissionKey !== submissionKey }
+}
 
 const rules = {
   blocked: ['P1', '任务或人工事项明确阻塞', '补充上下文或查看阻塞原因'],

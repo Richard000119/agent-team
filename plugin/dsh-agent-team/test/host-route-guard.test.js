@@ -2,6 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
 // Regression guard for two things the fake-context tests could not catch:
 // 1. cordis throws on a property access to a service that is not declared in
@@ -14,21 +18,34 @@ import { pathToFileURL } from 'node:url'
 //
 // The guard is reproduced here: undeclared services throw on property access and
 // are reachable only through `ctx.get(name)`.
-const ROOT = resolve(process.cwd(), '../..')
+// The source tree root (read-only use: locating the plugin entry).
+const REPO = resolve(process.cwd(), '../..')
+// The WORKSPACE root for this test.
+//
+// It MUST be a throwaway directory. The model-dispatch route opens
+// `<workspaceRoot>/.agent-team-model-dispatch/dispatch.sqlite3` for read/write
+// and CREATES it. Pointing this at the real repository wrote a database file
+// into the repository — invisible to `git status` because `*.sqlite3` is
+// gitignored.
+const ROOT = await mkdtemp(join(tmpdir(), 'team-route-guard-'))
+process.on('exit', () => { try { rmSync(ROOT, { recursive: true, force: true }) } catch {} })
 const PYTHON = process.env.TEAM_TEST_PYTHON || process.env.DSH_TEST_PYTHON
 // Workspace id the P0 store was bound to. Set WORKBENCH_WORKSPACE_ID to run the
 // p0-read case against this installation; otherwise that case is skipped.
 const BOUND_WORKSPACE = process.env.WORKBENCH_WORKSPACE_ID
 
-// The plugin imports @deepseek-ai/schemastery, which resolves only inside the
-// installed profile. When DSH_PROFILE_DIR is absent these tests are skipped
-// rather than reporting a false failure.
-const profile = process.env.DSH_PROFILE_DIR
-const skip = profile ? false : 'requires DSH_PROFILE_DIR (imports the installed host entry)'
-const entry = profile
-  ? pathToFileURL(resolve(profile, 'node_modules/dsh-agent-team/src/index.js')).href
-  : pathToFileURL(resolve('src/index.js')).href
-const { apply, inject: declaredInject } = skip ? { apply: () => {}, inject: [] } : await import(entry)
+// The plugin imports @deepseek-ai/schemastery by bare specifier, which Node
+// resolves from the plugin's own node_modules. So the SOURCE entry imports
+// fine without an installed profile — the guard this file reproduces is about
+// the plugin's own `inject` declaration, not about the profile.
+//
+// The old gate keyed on DSH_PROFILE_DIR, which overloaded one variable for two
+// meanings and made these tests silently skip. Run against the source.
+const entry = pathToFileURL(resolve('src/index.js')).href
+const { apply, inject: declaredInject } = await import(entry)
+// These guards now always run: the source entry imports without an installed
+// profile, so there is no longer an environment condition that would skip them.
+const skip = false
 
 function guardedContext(services, injectList) {
   const base = {

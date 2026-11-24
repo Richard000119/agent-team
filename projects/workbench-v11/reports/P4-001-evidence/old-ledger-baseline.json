@@ -1,0 +1,2125 @@
+{
+  "fileCount": 424,
+  "files": {
+    "team-smoke/events.jsonl": {
+      "bytes": 1730,
+      "mtime": 1795071029.9134622,
+      "sha256": "a3bebec76865e17ee4533f41dedba2017aaee2b45897bd4db46c9334e5979359"
+    },
+    "team-smoke/goal.md": {
+      "bytes": 87,
+      "mtime": 1795070193.6811054,
+      "sha256": "241580e8ca4d5deb6304153c2763746a0695d864a127cfe936426fa933b0d04a"
+    },
+    "team-smoke/project.json": {
+      "bytes": 232,
+      "mtime": 1795071029.912444,
+      "sha256": "c3971dbe4fbbc46784e0c86f5523a3a3b79be05d673364679ade189c35687340"
+    },
+    "team-smoke/tasks.json": {
+      "bytes": 2320,
+      "mtime": 1795070601.8567348,
+      "sha256": "fbba8355832705cdeb6281054269a99b0c8e691f8983de95963af9454f898484"
+    },
+    "todo-api/events.jsonl": {
+      "bytes": 759,
+      "mtime": 1795070612.3327217,
+      "sha256": "12c09c4299a138a10eac0730968c3519df3643560ea695818ab296af5a7313dc"
+    },
+    "todo-api/goal.md": {
+      "bytes": 134,
+      "mtime": 1795070612.1401837,
+      "sha256": "776e61b6984847da8e897c1a0815bc89b423f7b9c09b1b86c4ba900a2ca40966"
+    },
+    "todo-api/project.json": {
+      "bytes": 226,
+      "mtime": 1795070612.1411915,
+      "sha256": "71d923268890881c0475d2a060a7007f0b7266ac6b36af26f434884b443e27df"
+    },
+    "todo-api/tasks.json": {
+      "bytes": 2606,
+      "mtime": 1795070612.3317204,
+      "sha256": "ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f"
+    },
+    "workbench-acceptance/events.jsonl": {
+      "bytes": 30703,
+      "mtime": 1795447679.0393643,
+      "sha256": "d672ef00981ae002ff66af79fff58633ff1aae6bc44f7968ce78b9cd1eb4a942"
+    },
+    "workbench-acceptance/goal.md": {
+      "bytes": 131,
+      "mtime": 1795427064.5906007,
+      "sha256": "9cb8c134c4fc76ce9e14f2a19ad121116419e7c909a106c220db3eb39c12246e"
+    },
+    "workbench-acceptance/project.json": {
+      "bytes": 235,
+      "mtime": 1795427064.5906007,
+      "sha256": "980f84daa09e8e13e1a5388c04c4253edd8e6b82119ccbae851c9aae24fac39d"
+    },
+    "workbench-acceptance/tasks.json": {
+      "bytes": 15568,
+      "mtime": 1795447679.0393643,
+      "sha256": "cfe862172771b2947bb9549c200cd27a171473238c414d34b93d924904bfb7f7"
+    },
+    "workbench-install-052/events.jsonl": {
+      "bytes": 8905,
+      "mtime": 1795412441.8596103,
+      "sha256": "e5f53b074a5d9377aa924034ffb4fa2e073a16f0f02f40914fc1d609ad66f268"
+    },
+    "workbench-install-052/goal.md": {
+      "bytes": 155,
+      "mtime": 1795395549.607993,
+      "sha256": "5038805d517b45de3d0185c45dcfe0450f6a49733c739dedf3e6847effd23e80"
+    },
+    "workbench-install-052/project.json": {
+      "bytes": 260,
+      "mtime": 1795395549.6089995,
+      "sha256": "d36b5e507a6926068c921d916edc008cc17621ee5aa86941ba46038d890a7c88"
+    },
+    "workbench-install-052/tasks.json": {
+      "bytes": 14337,
+      "mtime": 1795412441.8586116,
+      "sha256": "20f8bdf6d918279a97577fbe0f12147a29c73d7087afbe5fd285c7e87131edf4"
+    },
+    "workbench-live-readonly/events.jsonl": {
+      "bytes": 39080,
+      "mtime": 1795171943.9628437,
+      "sha256": "a6b618c76518a30df7338ed2fcfda3a63526272c6d327841aa8fd86c03f615a8"
+    },
+    "workbench-live-readonly/goal.md": {
+      "bytes": 180,
+      "mtime": 1795166108.859221,
+      "sha256": "87329789a86c695c944fe9cede393eb9e45ea4a9c38adad4d7099c662a819e34"
+    },
+    "workbench-live-readonly/project.json": {
+      "bytes": 338,
+      "mtime": 1795171943.9618428,
+      "sha256": "ddc02126274ec668b7c0cda5d7c921a25ceeb13995332528b414be1d30240295"
+    },
+    "workbench-live-readonly/tasks.json": {
+      "bytes": 34806,
+      "mtime": 1795171917.7236102,
+      "sha256": "0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027"
+    },
+    "workbench-p0/events.jsonl": {
+      "bytes": 55853,
+      "mtime": 1795165289.5051763,
+      "sha256": "00e492f71e61ec0b32b8e3bf0f14adc8cb90e7a0c6851c66d1d0a17f3502185f"
+    },
+    "workbench-p0/goal.md": {
+      "bytes": 163,
+      "mtime": 1795145316.680128,
+      "sha256": "9f5c15470007d51d95346fb15bc1f6b291b1bda670d6414d24b1c80c4f47685e"
+    },
+    "workbench-p0/project.json": {
+      "bytes": 310,
+      "mtime": 1795165289.5041823,
+      "sha256": "b7764c26f10880d115d82dd1355a63d97067ba3e62c2fe72efb2e19dd780ebe9"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q01-d4BMlL/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164720.5088198,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q01-d4BMlL/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164720.5088198,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q01-d4BMlL/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164720.506821,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q01-d4BMlL/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164720.50782,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/broken-group/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795164759.519595,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/broken-group/goal.md": {
+      "bytes": 23,
+      "mtime": 1795164759.5184684,
+      "sha256": "8f22b0297c2b9c658dc0fa85a07eb90a87d33f2db9c958f0a94cad7a2012713a"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/broken-group/project.json": {
+      "bytes": 1,
+      "mtime": 1795164759.5184684,
+      "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/broken-group/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795164759.5184684,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164755.624518,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164755.624518,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164755.623518,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02-d3jd6E/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164755.623518,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02conf-S1qY2O/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164759.7353847,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02conf-S1qY2O/projects/qa-raw/goal.md": {
+      "bytes": 32,
+      "mtime": 1795164760.1844108,
+      "sha256": "7435970bdc7bbaf88fa5a936449a0dba7fa0964615ed9fc9b7447661433bda39"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02conf-S1qY2O/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164759.734385,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02conf-S1qY2O/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164759.734385,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02copy-GBCHm6/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164760.4367282,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02copy-GBCHm6/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164760.4367282,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02copy-GBCHm6/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164760.4352243,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q02copy-GBCHm6/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164760.4367282,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q07-LI8OLT/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164761.1018374,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q07-LI8OLT/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164761.1018374,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q07-LI8OLT/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164761.1013296,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q07-LI8OLT/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164761.1013296,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q08-llZACn/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164824.4149423,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q08-llZACn/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164824.4139428,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q08-llZACn/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164824.4129565,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q08-llZACn/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164834.1345713,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09-SwnbbG/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164724.4696474,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09-SwnbbG/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164724.4686482,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09-SwnbbG/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164724.4686482,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09-SwnbbG/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164724.4686482,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09f-IKHwhe/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164726.7654598,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09f-IKHwhe/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164726.7654598,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09f-IKHwhe/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164726.76446,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q09f-IKHwhe/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164726.76446,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg-GhdjBh/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164866.1130736,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg-GhdjBh/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164866.1120725,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg-GhdjBh/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164866.111071,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg-GhdjBh/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164866.111071,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg2-bkAOCl/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164866.1130736,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg2-bkAOCl/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164866.1120725,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg2-bkAOCl/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164866.111071,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11pkg2-bkAOCl/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164866.111071,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11ro-1795164867414/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164866.1130736,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11ro-1795164867414/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164866.1120725,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11ro-1795164867414/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164866.111071,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q11ro-1795164867414/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164866.111071,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-1795164887738/restored-root/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164888.4010725,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-1795164887738/restored-root/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164888.3995664,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-1795164887738/restored-root/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164888.3995664,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-1795164887738/restored-root/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164888.3995664,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-QWS1xC/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164888.4010725,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-QWS1xC/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164888.3995664,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-QWS1xC/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164888.3995664,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-q12-QWS1xC/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164888.3995664,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-tx-Gq57SO/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164786.449046,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-tx-Gq57SO/projects/qa-raw/goal.md": {
+      "bytes": 45,
+      "mtime": 1795164786.449046,
+      "sha256": "0aac3a83a914b376217b44c838cba1f2631130df2e3f5e2d61b82084398f4f85"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-tx-Gq57SO/projects/qa-raw/project.json": {
+      "bytes": 170,
+      "mtime": 1795164786.4470453,
+      "sha256": "3f4a755295ac580a1275e46ee8afbc5c7bfd64a682b19f59d5fea282146bd396"
+    },
+    "workbench-p0/qa-fixtures/reviewer-12b8b8c9/tmp/rv-tx-Gq57SO/projects/qa-raw/tasks.json": {
+      "bytes": 1152,
+      "mtime": 1795164786.4480462,
+      "sha256": "6a882d26bac3f88df7a4aaf004825dacd5d80af271bce6de25947474cc28d663"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163519.1431923,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163519.1431923,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163519.1421928,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163519.1431923,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163519.1411924,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163519.1411924,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163519.1401925,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/dbg-Mkb4qJ/projects/qa-raw/tasks.json": {
+      "bytes": 1096,
+      "mtime": 1795163519.1411924,
+      "sha256": "250e20cc059d4815dcbc3a0b8edd030538545f66dd002a1e4a7aeeee573df749"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163503.9416327,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163503.9416327,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163503.9406385,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163503.9416327,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163503.938636,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163503.9376357,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163503.9366355,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-72lYBU/projects/qa-raw/tasks.json": {
+      "bytes": 1096,
+      "mtime": 1795163503.9376357,
+      "sha256": "250e20cc059d4815dcbc3a0b8edd030538545f66dd002a1e4a7aeeee573df749"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/broken-group/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163533.0178566,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/broken-group/goal.md": {
+      "bytes": 23,
+      "mtime": 1795163533.0178566,
+      "sha256": "8f22b0297c2b9c658dc0fa85a07eb90a87d33f2db9c958f0a94cad7a2012713a"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/broken-group/project.json": {
+      "bytes": 1,
+      "mtime": 1795163533.016855,
+      "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/broken-group/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163533.016855,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163532.4314492,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163532.4304304,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163532.4304304,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163532.4304304,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163532.4283464,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163532.4283464,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163532.427347,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-A7J96l/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163532.427347,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163560.331797,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163560.331797,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163560.327639,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163560.327639,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163560.3256412,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163560.3246434,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163560.3226416,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-G6YqFa/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163560.3236427,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163584.5193613,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163584.5193613,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163584.5183625,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163584.5193613,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163584.5173516,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163584.5173516,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163584.5158389,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-K7D9Ai/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163584.5158389,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163546.97595,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163546.97595,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163546.974954,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163546.97595,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163546.9739513,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163546.972955,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163546.970952,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-nuZNlm/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163546.9719515,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/broken-group/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163482.297811,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/broken-group/goal.md": {
+      "bytes": 23,
+      "mtime": 1795163482.297811,
+      "sha256": "8f22b0297c2b9c658dc0fa85a07eb90a87d33f2db9c958f0a94cad7a2012713a"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/broken-group/project.json": {
+      "bytes": 1,
+      "mtime": 1795163482.2968102,
+      "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/broken-group/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163482.297811,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163482.2968102,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163482.2958014,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163482.2942922,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163482.2958014,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163482.2932913,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163482.2932913,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163482.2922907,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q01q10-v5dkYZ/projects/qa-raw/tasks.json": {
+      "bytes": 1096,
+      "mtime": 1795163482.2932913,
+      "sha256": "250e20cc059d4815dcbc3a0b8edd030538545f66dd002a1e4a7aeeee573df749"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/broken-group/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163709.2523441,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/broken-group/goal.md": {
+      "bytes": 23,
+      "mtime": 1795163709.2523441,
+      "sha256": "8f22b0297c2b9c658dc0fa85a07eb90a87d33f2db9c958f0a94cad7a2012713a"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/broken-group/project.json": {
+      "bytes": 1,
+      "mtime": 1795163709.2513366,
+      "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/broken-group/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163709.2523441,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163706.333598,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163706.333598,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163706.3328352,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163706.333094,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163706.330822,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163706.330822,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163706.3298314,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-ixtjHS/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163706.330822,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/broken-group/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163640.1256487,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/broken-group/goal.md": {
+      "bytes": 23,
+      "mtime": 1795163640.1256487,
+      "sha256": "8f22b0297c2b9c658dc0fa85a07eb90a87d33f2db9c958f0a94cad7a2012713a"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/broken-group/project.json": {
+      "bytes": 1,
+      "mtime": 1795163640.1236465,
+      "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/broken-group/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163640.1246526,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163639.4626274,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163639.4626274,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163639.4616268,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163639.4616268,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163639.4594939,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163639.458495,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163639.4574995,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-uNPAHO/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163639.458495,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/broken-group/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163674.9618466,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/broken-group/goal.md": {
+      "bytes": 23,
+      "mtime": 1795163674.960848,
+      "sha256": "8f22b0297c2b9c658dc0fa85a07eb90a87d33f2db9c958f0a94cad7a2012713a"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/broken-group/project.json": {
+      "bytes": 1,
+      "mtime": 1795163674.9598484,
+      "sha256": "021fb596db81e6d02bf3d2586ee3981fe519f275c0ac9ca76bbcf2ebb4097d96"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/broken-group/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163674.960848,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163672.0530202,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163672.0525167,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163672.051181,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163672.052181,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163672.050181,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163672.050181,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163672.0491812,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02-x0cZz5/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163672.050181,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163675.2216074,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163675.2216074,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163675.2206075,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163675.2216074,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163675.219608,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163675.2186081,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163675.2186081,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-0x7ClA/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163675.2186081,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163709.4680607,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163709.4670615,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163709.4670615,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163709.4670615,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163709.4660704,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163709.4650671,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163709.4650671,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02copy-zWIOSM/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163709.4650671,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163710.135358,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163710.1343575,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163710.1343575,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163710.1343575,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163710.1324024,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163710.1324024,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163710.1324024,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-DArAm6/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163710.1324024,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163675.8759608,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163675.8759608,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163675.874962,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163675.8759608,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163675.8729615,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163675.8729615,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163675.8719687,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q02reconcile-lJOgEQ/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163675.8719687,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163844.072692,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163844.072692,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163844.0716932,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163844.0716932,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163844.0706933,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163844.0706933,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163844.0696886,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06busy-9LZmeS/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163844.0696886,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163786.8635385,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163786.8635385,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163786.8625388,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163786.8635385,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163786.8615408,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163786.8615408,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163786.8605459,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-d5a9JA/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163786.8615408,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163841.6299577,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163841.6299577,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163841.628959,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163841.6299577,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163841.627958,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163841.6269565,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163841.6259568,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06corrupt-eDxjCB/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163841.6259568,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163852.740406,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163852.7394066,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163852.7394066,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163852.7394066,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163852.7374074,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163852.7374074,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163852.7364635,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06ro-omflgA/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163852.7364635,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163787.8503008,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163787.8503008,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163787.849301,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163787.8503008,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163787.8483005,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163787.847301,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163787.8463118,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-A7ZhKb/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163787.847301,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163842.5407374,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163842.5407374,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163842.5397384,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163842.5397384,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163842.5387383,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163842.5377376,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163842.5367389,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q06schema-ko8krr/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163842.5377376,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163711.4864125,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163711.485411,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163711.485411,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163711.485411,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163711.483411,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163711.483411,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163711.482411,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q07-lMA4Pq/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163711.483411,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163924.4312246,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163924.4312246,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163924.4302244,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163924.4312246,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163924.4282255,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163924.427222,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163924.4262223,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-50y3ov/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163934.480235,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163900.2011497,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163900.2006452,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163900.199937,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163900.199937,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163900.1979382,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163900.1979382,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163900.1959455,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q08-fUqKI3/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163900.196942,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163715.7602823,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163715.7597618,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163715.7587097,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163715.75924,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163715.7571554,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163715.7566414,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163715.756119,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-ZBWWpu/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163715.756119,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163681.21307,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163681.21307,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163681.2120697,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163681.21307,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163681.21107,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163681.21107,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163681.21107,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09fixture-hLpTIk/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163681.21107,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163679.3969789,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163679.3969789,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163679.3959782,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163679.3969789,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163679.39499,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163679.39499,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163679.39499,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-QC9MDz/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163679.39499,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163713.9102497,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163713.9102497,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163713.909249,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163713.9102497,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163713.9082534,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163713.9072492,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163713.9072492,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q09prod-avOJ6W/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163713.9072492,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163981.0045521,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163981.0045521,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163981.0035517,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163981.0045521,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163981.0025525,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163981.0025525,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163981.001552,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-DvIyGo/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163981.0025525,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795164002.2666962,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795164002.2666962,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795164002.2656946,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795164002.2666962,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164002.2646968,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795164002.2626936,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795164002.2616925,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11pkg-JKvYFV/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795164002.2626936,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795164003.5492668,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795164003.5492668,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795164003.5482824,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795164003.5482824,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164003.5462666,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795164003.5452664,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795164003.5442672,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-Pe0aOV/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795164003.5452664,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163982.196443,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163982.195442,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163982.1944427,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163982.195442,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163982.193442,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163982.193442,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163982.192442,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q11ro-lSiZoX/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163982.192442,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795164088.8038185,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795164088.8038185,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795164088.8028207,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795164088.8038185,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164088.80182,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795164088.80182,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795164088.800818,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-2uPK9I/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795164088.800818,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795164066.3196166,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795164066.3196166,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795164066.3186255,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795164066.3196166,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164066.3176212,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795164066.3166225,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795164066.3156235,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/q12-nNepLF/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795164066.3166225,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795164066.3196166,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795164066.3196166,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795164066.3186255,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795164066.3196166,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164066.3176212,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795164066.3166225,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795164066.3156235,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164065560/restored-root/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795164066.3166225,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795164088.8038185,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795164088.8038185,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795164088.8028207,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795164088.8038185,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795164088.80182,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795164088.80182,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795164088.800818,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/qa12-1795164088263/restored-root/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795164088.800818,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163825.589483,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163825.5834846,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163825.5824845,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163825.5824845,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163825.581484,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163825.5804925,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163825.5804925,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-eU90wt/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163825.5804925,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-conflict/events.jsonl": {
+      "bytes": 0,
+      "mtime": 1795163774.706464,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-conflict/goal.md": {
+      "bytes": 26,
+      "mtime": 1795163774.706464,
+      "sha256": "58f53ba1dd0cbffcb36b8eb2dc88915c91e79b2104461185e42b10b25db12f87"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-conflict/project.json": {
+      "bytes": 100,
+      "mtime": 1795163774.705457,
+      "sha256": "681732b5130cf80036f8bf9800f3081021f387a94316b7cb2bd1ab72ebfd2d72"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-conflict/tasks.json": {
+      "bytes": 12,
+      "mtime": 1795163774.706464,
+      "sha256": "b8cce95f94bb3842447a35cad31d68789df636e11353ab4a75179d86761d804c"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-raw/events.jsonl": {
+      "bytes": 1359,
+      "mtime": 1795163774.7042394,
+      "sha256": "3849d93d23066c1e6542c2dea869611333d0a52cc7905be58692736aa455503e"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-raw/goal.md": {
+      "bytes": 39,
+      "mtime": 1795163774.7042394,
+      "sha256": "454e59e77358ee04490912831fa2a4c43e5de6fbba579933bb1e93d05bae3ef7"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-raw/project.json": {
+      "bytes": 164,
+      "mtime": 1795163774.7032385,
+      "sha256": "6013dcf64a695090d8bbd3f527562efd2a6c98bb3dde0c9ecdf11492b1295210"
+    },
+    "workbench-p0/qa-fixtures/tmp/qtx-zitsXZ/projects/qa-raw/tasks.json": {
+      "bytes": 1059,
+      "mtime": 1795163774.7032385,
+      "sha256": "763efb7141af58305095c7ccf877141e762587a6ff26c5339661ab464e0a93bf"
+    },
+    "workbench-p0/tasks.json": {
+      "bytes": 61224,
+      "mtime": 1795165139.0984144,
+      "sha256": "8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce"
+    },
+    "workbench-upgrade/events.jsonl": {
+      "bytes": 9808,
+      "mtime": 1795144932.8606234,
+      "sha256": "ee461be818683d98426a4a3b21107b4afa652226491b8b52585bb56104df21f3"
+    },
+    "workbench-upgrade/goal.md": {
+      "bytes": 214,
+      "mtime": 1795138893.073175,
+      "sha256": "f6149b73ad2517887984d0e1b696a5aa81d204394c56dd23603d46d6df7df9e9"
+    },
+    "workbench-upgrade/project.json": {
+      "bytes": 366,
+      "mtime": 1795144932.85963,
+      "sha256": "913106db75d18935651009663be3c26782f29800e689f553c2e48301cdcf0869"
+    },
+    "workbench-upgrade/tasks.json": {
+      "bytes": 13639,
+      "mtime": 1795144664.161549,
+      "sha256": "80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c"
+    },
+    "workbench-v06/events.jsonl": {
+      "bytes": 35803,
+      "mtime": 1795173203.6042783,
+      "sha256": "4e964c7e0984a9574b30d6884f584e0d6f821339560a11d3000d53ef0d7e6292"
+    },
+    "workbench-v06/goal.md": {
+      "bytes": 173,
+      "mtime": 1795169716.7731352,
+      "sha256": "1d645f3153fbb8ac619b96c13cce320a224e730fa2b8ed2971382d2a14cab38c"
+    },
+    "workbench-v06/project.json": {
+      "bytes": 321,
+      "mtime": 1795173203.6032786,
+      "sha256": "326f1061209eb816565ef531d8fbbcdc2c9742ea027502887027f1ac69e53b8f"
+    },
+    "workbench-v06/tasks.json": {
+      "bytes": 45783,
+      "mtime": 1795173172.6639502,
+      "sha256": "1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22"
+    },
+    "workbench-v07/events.jsonl": {
+      "bytes": 27296,
+      "mtime": 1795192916.9299285,
+      "sha256": "380efbab1766c65fd477e02924c8cf391ff95cc92055f1346435d319e92e50ff"
+    },
+    "workbench-v07/goal.md": {
+      "bytes": 201,
+      "mtime": 1795187745.7287362,
+      "sha256": "056d98ec80a2e1a7f140b4bf042a78f72a939d0e87146692b62defdc7f1ee7d4"
+    },
+    "workbench-v07/project.json": {
+      "bytes": 349,
+      "mtime": 1795192916.928927,
+      "sha256": "08f83e91d6886b3d55f94ccc4a56fb754837cf9102ae0accdb10dd6943c0fb0e"
+    },
+    "workbench-v07/tasks.json": {
+      "bytes": 44305,
+      "mtime": 1795192881.0608768,
+      "sha256": "2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de"
+    },
+    "workbench-v08/events.jsonl": {
+      "bytes": 21170,
+      "mtime": 1795425080.943506,
+      "sha256": "fa0f20aaf156e2a2874e8bc8b41c33ca15f2bb7b2fdc900aa5f872a5994623c9"
+    },
+    "workbench-v08/goal.md": {
+      "bytes": 136,
+      "mtime": 1795420192.2761135,
+      "sha256": "9be813d9020f02b3894d5510af5deacdc1d8405229d6a0d4db825203b145d788"
+    },
+    "workbench-v08/project.json": {
+      "bytes": 284,
+      "mtime": 1795425080.9429882,
+      "sha256": "003c303fe1a9a95ff238aa7e66d9084f3fe0a84c21d6e81f85a4b973efb98ba8"
+    },
+    "workbench-v08/tasks.json": {
+      "bytes": 32984,
+      "mtime": 1795424994.8559778,
+      "sha256": "048c86ba9dbba2d5dad0734a505a0d14cbb2764932c5f64953a65832183824ef"
+    },
+    "workbench-v09/events.jsonl": {
+      "bytes": 7009,
+      "mtime": 1795425081.0452418,
+      "sha256": "4fc2b4c45b839d220466b65ca3031f6927e091f9671fa9d9c247e8bbfda3c58f"
+    },
+    "workbench-v09/goal.md": {
+      "bytes": 158,
+      "mtime": 1795423672.1405227,
+      "sha256": "4b96d3dbe5bdf4dbce694ffa01cc980c083bc763647ad3ee84cc655280767d6e"
+    },
+    "workbench-v09/project.json": {
+      "bytes": 306,
+      "mtime": 1795425081.0442417,
+      "sha256": "83841e623919b2363d0ad777723b3a0416c925094a5a1fe18b0ab2b89dcca7b5"
+    },
+    "workbench-v09/tasks.json": {
+      "bytes": 11094,
+      "mtime": 1795425018.7818673,
+      "sha256": "8906961c2e7bab153e59e0804fc86f15514a1ee6090ce26dcff6caa856c9bad9"
+    },
+    "workbench-v10/events.jsonl": {
+      "bytes": 13973,
+      "mtime": 1795489958.6907244,
+      "sha256": "34cccf0b4a3f1bcfeb202b84c87dfff11729f02d4440f19249454befbc52239a"
+    },
+    "workbench-v10/goal.md": {
+      "bytes": 328,
+      "mtime": 1795427069.802876,
+      "sha256": "343037e56faf5c419055a600e9ae099e86b3eac5f3a2ff38526a2e79adc14203"
+    },
+    "workbench-v10/project.json": {
+      "bytes": 476,
+      "mtime": 1795489958.6887255,
+      "sha256": "d2ea234892c3238eb42e9281a069c78d24b9bb732e833075382f450dd2c75d1a"
+    },
+    "workbench-v10/tasks.json": {
+      "bytes": 24577,
+      "mtime": 1795489809.8076448,
+      "sha256": "973c3b18eab2f41042c6218e3530d43b14c9c1a13dc05ac446e940bc1214a94c"
+    }
+  }
+}

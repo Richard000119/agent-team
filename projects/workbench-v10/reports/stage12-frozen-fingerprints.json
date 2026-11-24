@@ -1,0 +1,56 @@
+[
+    {
+        "Path":  "src/relation-store.js",
+        "SHA256":  "DFFBA2A3F4B4BFE35893A700338A53F95149AB6648E5622DE5CA1CDC0EAB9896",
+        "Length":  85348,
+        "MtimeUtc":  "2026-11-24T04:26:01.1304432Z"
+    },
+    {
+        "Path":  "src/loop-store.js",
+        "SHA256":  "D9C5054B253A0303FA0689E768DB42A96BD6D09AF228E946E89C583B4E44B846",
+        "Length":  41777,
+        "MtimeUtc":  "2026-11-24T04:35:32.5157460Z"
+    },
+    {
+        "Path":  "src/legacy-adapters.js",
+        "SHA256":  "9E406B1AC42D3AF4ED70CD5CD284233BA46058DBEFB126001FAF796364B0035E",
+        "Length":  27372,
+        "MtimeUtc":  "2026-11-23T10:37:26.4245897Z"
+    },
+    {
+        "Path":  "src/project-identity.js",
+        "SHA256":  "B500F15711C81B2769A59580C74016BC6D37678A5DBD075432777D9AFA768A38",
+        "Length":  54720,
+        "MtimeUtc":  "2026-11-23T10:04:10.8094672Z"
+    },
+    {
+        "Path":  "test/run-suite.mjs",
+        "SHA256":  "2AAD2AA837095A46B393E409FFDE007C60BA218B6E4043F891005FF6EE10A9EE",
+        "Length":  5425,
+        "MtimeUtc":  "2026-11-24T07:31:13.6034007Z"
+    },
+    {
+        "Path":  "test/acceptance-v2-fixtures.mjs",
+        "SHA256":  "7B8B85D861668A79EC29DE0DB82B41FB57B28881FBB3C0EC2738D37E663410F0",
+        "Length":  45619,
+        "MtimeUtc":  "2026-11-24T06:59:32.2456318Z"
+    },
+    {
+        "Path":  "../../projects/workbench-v09/artifacts/V09-01-capability-matrix.md",
+        "SHA256":  "111FA9D3CF90B57922BCEAFD8DD44F51491B64D4C9E0D6C19F3315F10036030D",
+        "Length":  27118,
+        "MtimeUtc":  "2026-11-24T09:19:51.2894307Z"
+    },
+    {
+        "Path":  "../../projects/workbench-v09/artifacts/V09-03-数据权威表.md",
+        "SHA256":  "31D8D7287DAC1B8ABA9164AEDD843EB45C9EBD89FDE327D9D69364C558CAC9BA",
+        "Length":  34437,
+        "MtimeUtc":  "2026-11-24T09:23:04.4690911Z"
+    },
+    {
+        "Path":  "../../projects/workbench-v10/reports/backup-recovery-drill.mjs",
+        "SHA256":  "F71DAE9419FCB8605C0B0B04AE53BCC4829946CC9AEA97E9E6FF9CE8503A076C",
+        "Length":  17571,
+        "MtimeUtc":  "2026-11-24T09:25:03.0603067Z"
+    }
+]

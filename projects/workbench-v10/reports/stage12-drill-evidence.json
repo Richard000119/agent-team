@@ -1,0 +1,138 @@
+{
+  "status": "PASS",
+  "node": "v24.17.0",
+  "tempRoot": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym",
+  "evidence": [
+    {
+      "test": "online VACUUM includes uncheckpointed commits",
+      "mainOnlyRows": 0,
+      "liveRows": 2,
+      "vacuumRows": 2,
+      "walBytes": 214272,
+      "walHashBefore": "f398ca6e6e891c68471ccccd7885da175e48aa88ed678ce6d0bad43a11493612",
+      "walHashAfter": "f398ca6e6e891c68471ccccd7885da175e48aa88ed678ce6d0bad43a11493612",
+      "backup": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym\\online-backup"
+    },
+    {
+      "test": "closed cold backup",
+      "backup": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym\\cold-backup",
+      "connectionsOpen": 0,
+      "sha256": {
+        "projects/workbench-v10/data/relations.sqlite3": "cb74cd341e09db22dc68b02b3de2e93bd82d4e96963e3fabfd416ff5d23d38ec",
+        "projects/workbench-v10/tasks.json": "47f0b44eedd94eafa4233900b70e7c871bcc73ce97548675315e66f4bd0660a6",
+        "projects/workbench-v10/events.jsonl": "4aaae7466f1e32bca19c11b62c589a14257419a9bc6303be5187a4e914cca179",
+        "mappings.json": "3d75f4237ace600383b2ffccacd6abe288378a1bd99f1236fb05dbc69511d139",
+        "projects/workbench-v10/post-backup-events.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "test": "restore online: relations verified; duplicate events removed; future event quarantined",
+      "destination": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym\\restore-success-online",
+      "installed": 5,
+      "activeEventIds": [
+        "fixture-event-0",
+        "fixture-event-1"
+      ],
+      "separatelySavedEventIds": [
+        "fixture-later-event"
+      ],
+      "sha256": {
+        "projects/workbench-v10/data/relations.sqlite3": "bdfe2ad2f9eb629332507f9ae47738501791c06b3f57afcc98209646724a7752",
+        "projects/workbench-v10/tasks.json": "47f0b44eedd94eafa4233900b70e7c871bcc73ce97548675315e66f4bd0660a6",
+        "projects/workbench-v10/events.jsonl": "d22eb2d3ec2a6b6befdd633775c32461622b11e196e49d10f698ce7280a550d7",
+        "mappings.json": "3d75f4237ace600383b2ffccacd6abe288378a1bd99f1236fb05dbc69511d139",
+        "projects/workbench-v10/post-backup-events.jsonl": "340cf008b2528fd20e68d1b79acd4431d651b0f8a32a78f11c99fb4da2c75063"
+      }
+    },
+    {
+      "test": "restore cold: relations verified; duplicate events removed; future event quarantined",
+      "destination": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym\\restore-success-cold",
+      "installed": 5,
+      "activeEventIds": [
+        "fixture-event-0",
+        "fixture-event-1"
+      ],
+      "separatelySavedEventIds": [
+        "fixture-later-event"
+      ],
+      "sha256": {
+        "projects/workbench-v10/data/relations.sqlite3": "cb74cd341e09db22dc68b02b3de2e93bd82d4e96963e3fabfd416ff5d23d38ec",
+        "projects/workbench-v10/tasks.json": "47f0b44eedd94eafa4233900b70e7c871bcc73ce97548675315e66f4bd0660a6",
+        "projects/workbench-v10/events.jsonl": "d22eb2d3ec2a6b6befdd633775c32461622b11e196e49d10f698ce7280a550d7",
+        "mappings.json": "3d75f4237ace600383b2ffccacd6abe288378a1bd99f1236fb05dbc69511d139",
+        "projects/workbench-v10/post-backup-events.jsonl": "340cf008b2528fd20e68d1b79acd4431d651b0f8a32a78f11c99fb4da2c75063"
+      }
+    },
+    {
+      "test": "injected validation failure rolled back entire installed set",
+      "destination": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym\\restore-injected-failure",
+      "installedBeforeFailure": 5,
+      "identical": true,
+      "before": {
+        "mappings.json": "3d75f4237ace600383b2ffccacd6abe288378a1bd99f1236fb05dbc69511d139",
+        "projects/workbench-v10/data/relations.sqlite3": "01f9ebe0295b2918eb13a44b375e79ddbfc2f2cf3104215c04a70db43e2533e9",
+        "projects/workbench-v10/events.jsonl": "8cd0531656715f22cd9ce69b29362d802c362ebae08e360fa506199f038ad7e6",
+        "projects/workbench-v10/post-backup-events.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "projects/workbench-v10/tasks.json": "93c79d476ddaf0f2f805373a5e95a63849207b70b62b79b75eb5670190755acc"
+      },
+      "after": {
+        "mappings.json": "3d75f4237ace600383b2ffccacd6abe288378a1bd99f1236fb05dbc69511d139",
+        "projects/workbench-v10/data/relations.sqlite3": "01f9ebe0295b2918eb13a44b375e79ddbfc2f2cf3104215c04a70db43e2533e9",
+        "projects/workbench-v10/events.jsonl": "8cd0531656715f22cd9ce69b29362d802c362ebae08e360fa506199f038ad7e6",
+        "projects/workbench-v10/post-backup-events.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "projects/workbench-v10/tasks.json": "93c79d476ddaf0f2f805373a5e95a63849207b70b62b79b75eb5670190755acc"
+      }
+    },
+    {
+      "test": "each file-switch boundary failure rolled back",
+      "failAfterInstall": 1,
+      "lastInstalledFile": "projects/workbench-v10/data/relations.sqlite3",
+      "identical": true
+    },
+    {
+      "test": "each file-switch boundary failure rolled back",
+      "failAfterInstall": 2,
+      "lastInstalledFile": "projects/workbench-v10/tasks.json",
+      "identical": true
+    },
+    {
+      "test": "each file-switch boundary failure rolled back",
+      "failAfterInstall": 3,
+      "lastInstalledFile": "projects/workbench-v10/events.jsonl",
+      "identical": true
+    },
+    {
+      "test": "each file-switch boundary failure rolled back",
+      "failAfterInstall": 4,
+      "lastInstalledFile": "mappings.json",
+      "identical": true
+    },
+    {
+      "test": "each file-switch boundary failure rolled back",
+      "failAfterInstall": 5,
+      "lastInstalledFile": "projects/workbench-v10/post-backup-events.jsonl",
+      "identical": true
+    },
+    {
+      "test": "hash mismatch rejected",
+      "backup": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym\\bad-hash",
+      "rejection": "backup hash mismatch: projects/workbench-v10/data/relations.sqlite3\n+ actual - expected\n\n+ '97f7d29f3ba20445b4d2ab14a73543b6a1d848519306eb910059ab055ca6a32a'\n- 'cb74cd341e09db22dc68b02b3de2e93bd82d4e96963e3fabfd416ff5d23d38ec'\n",
+      "destinationUnchanged": true
+    },
+    {
+      "test": "corrupt SQLite rejected despite matching manifest",
+      "backup": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\workbench-backup-drill-8LVYym\\bad-sqlite-valid-hash",
+      "rejection": "file is not a database",
+      "destinationUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Drill-only restore/manifest logic is local to this script; relationStore exposes no production coordinated backup/restore API.",
+    "All identities/plans/tasks/events are synthetic fixtures, not host-confirmed production authority.",
+    "Online database VACUUM works with open connections; cross-file snapshot consistency uses an explicit stopped-writes barrier, not concurrent writer locking.",
+    "Synchronous caught-error byte rollback only; no claim of power-loss/crash atomicity, cross-process exclusion, fsync durability, or production size/performance readiness.",
+    "SHA256 proves byte consistency, not backup authenticity; a trusted/signed manifest and retention/encryption policy are out of scope.",
+    "Future events are saved separately, never replayed into historical task/database state automatically. No automatic reconciliation.",
+    "All TEMP evidence is deliberately retained; this script deletes no paths and opens no production database."
+  ]
+}

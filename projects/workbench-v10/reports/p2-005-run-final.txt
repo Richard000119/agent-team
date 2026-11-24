@@ -1,0 +1,24 @@
+﻿[P2-005] 证据已写入 D:\技术研发部\agent-team\projects\workbench-v10\reports\p2-005-evidence.txt（159 条）
+✔ T2-01 旧账本零破坏：迁移前后逐文件 sha256 对比，差异数=0 (782.7303ms)
+✔ T2-02 迁移预览完整：项目/任务映射无遗漏、无重复 ID (5.3494ms)
+✔ T2-03 重复请求不产生重复指派：表行数=1 且两次响应体深度相等 (44.0553ms)
+✔ T2-04 重复请求不产生重复尝试：表行数=1、attemptId 相同、响应体深度相等 (74.099ms)
+✔ T2-05 并发修改：一个 200 + 一个 409，currentRevision 非空，最终行=胜者 (116.9062ms)
+✔ T2-06 项目≠工作区：一个 Project 关联 2 个工作区，projectId 不变，账本只读 (3.0001ms)
+✔ T2-07 非 tracker 工作区不绕过写入边界：403 + 原因码，账本无变化〔未在真实宿主验收〕 (274.9366ms)
+✔ T2-08 计划已修改：产生新 PlanVersion，旧 Attempt 的 planVersionId 不变 (59.2363ms)
+✔ T2-09 更换执行者：新 Assignment，旧 Assignment 变 superseded 且仍在表，Attempt 数不变 (139.8434ms)
+✔ T2-10 更换项目指挥官：组织历史只增不减，Attempt/Submission 行数差=0 (252.1868ms)
+✔ T2-11 会话已删除：历史引用保留，投递返回 4xx + 原因码 (65.2004ms)
+✔ T2-12 重启后四类记录可恢复：重启前后 ID 集合相等〔未在真实宿主验收〕 (231.6911ms)
+✔ T2-13 损坏库不被静默覆盖：降级报错 + 自动备份 + 备份失败拒绝写入(409) (143.5793ms)
+✔ T2-14 幂等键冲突：同 requestId 不同载荷 -> 409，且不产生任何新记录 (128.4551ms)
+✔ __evidence__ 汇总全部用例的实测证据 (1.0528ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2563.9289

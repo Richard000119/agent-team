@@ -1,0 +1,13 @@
+# workbench-v10 · 旧账本快照对比报告 (P2-001)
+# before: before-suite @ 2026-11-23T11:37:36.369Z
+# after : after-suite @ 2026-11-23T11:37:58.507Z
+# 差异数 diffCount = 2
+# 分类: {"content-changed":2}
+# 项目新增: (无)
+# 项目消失: (无)
+# events 行: before=239 after=242 新增=3 变更=0
+# RESULT: CHANGED
+
+== FILE DIFFS ==
+content-changed | projects/workbench-acceptance/tasks.json | before=46187c3214679435b1cb8e3d08f970d369a3ecae013c79d85f0bd110e5cb9102 | after=7be19d6a941db45a1086c5880fb6d22f80f5776c086c650a08695ff49d8e1f1a
+content-changed | projects/workbench-acceptance/events.jsonl | before=d826adbab41c747e8140d8ed0f4f636cdbc3b4003e4177253cec6cd41bce8752 | after=df763dc23ddd3088bf7253a687de86e8f18cfab8f06b906251dc331fdb6a4349

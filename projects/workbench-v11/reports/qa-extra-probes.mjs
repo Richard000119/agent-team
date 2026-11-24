@@ -1,0 +1,14 @@
+import{readFileSync,writeFileSync}from'node:fs';import{join}from'node:path';import{spawnSync}from'node:child_process';
+const t=process.argv[2],p=join(t,'plugin');const setup=readFileSync(join(p,'test/relation-store.test.js'),'utf8').split("test('")[0];
+const code=setup+`\nimport{createLoopStore}from'../src/loop-store.js';
+const root=makeRoot(),mapping=fixtureMapping(),missionId=mapping.missions[0].missionId,resolver=createMappingResolver(mapping),store=createRelationStore({root,resolver,now:fixedNow});
+const c=chain(store,{missionId});const loop=createLoopStore({root,resolver,now:fixedNow});
+const before=store.get('submission',c.submission.id),countsBefore=store.counts();
+const out=loop.rework({missionId,taskId:'WRONG-TASK',previousSubmissionId:c.submission.id,submission:{artifactRefs:['new'],verificationEvidence:['new'],summary:'new',submittedBy:{kind:'manual',label:'x'}}});
+console.log(JSON.stringify({probe:'wrong-task',before,after:store.get('submission',c.submission.id),countsBefore,countsAfter:store.counts(),newSubmission:out.submission}));
+store.update('attempt',c.attempt.id,{expectedRevision:1,patch:{executionStatus:'ended'}});
+console.log(JSON.stringify({probe:'ended-not-approved-new-submission',snapshot:loop.fourStateSnapshot({missionId,taskId:'T-001',attemptId:c.attempt.id,submissionId:out.submission.id})}));
+const forged={missionId,planVersionId:'forged',revision:1,contentHash:'fake',confirmationStatus:'confirmed',confirmationEvidenceRef:'fake',hostVerified:true,source:'manual'};const reg=store.registerPlanReference(forged);const attempt=store.create('attempt',{missionId,taskId:'T-001',assignmentId:c.assignment.id,planVersionId:'forged'});console.log(JSON.stringify({probe:'forged-host-confirmation',reg,attempt}));
+loop.close();store.close();
+`;
+writeFileSync(join(p,'test/qa-extra.mjs'),code);const o=spawnSync(process.execPath,['test/qa-extra.mjs'],{cwd:p,encoding:'utf8'});writeFileSync(join(t,'extra.log'),o.stdout+o.stderr);console.log(o.stdout+o.stderr);process.exit(o.status??1);

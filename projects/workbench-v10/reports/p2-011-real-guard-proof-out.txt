@@ -1,0 +1,14 @@
+﻿基线：label=p2005r1-after 文件数=48 含受害文件=true
+PASS  未受损的真实工作区副本 → 不得判负
+      通过（未判负）
+
+已删除（临时根内）：projects/workbench-v09/tasks.json（11094 字节）
+受害文件是否出现在快照里=false（必须为 false）
+PASS  真实守门判据：基线内文件在快照时即缺失 → 判负
+      failed=true
+      message="旧账本基线内的文件缺失（破坏，必须判负）：[\n  \"projects/workbench-v09/tasks.json\"\n]"
+PASS  真实工作区的受害文件仍然完好（本脚本未碰真实文件）
+      exists=true bytes=11094（应为 11094）
+
+=== 汇总：3/3 通过 ===
+VERDICT: 真实守门路径已能识别「基线内文件在快照时即缺失」，且未受损时不假红

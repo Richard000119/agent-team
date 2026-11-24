@@ -1,0 +1,544 @@
+{
+  "bindings": {
+    "columns": [
+      "workspace_key",
+      "project_id",
+      "registry_id",
+      "canonical_path",
+      "aliases_json",
+      "revision",
+      "record_json"
+    ],
+    "rowCount": 1,
+    "rows": [
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+        "b97b1daf-a1ab-43a4-a607-0c9572b4a241",
+        "D:\\技术研发部\\agent-team",
+        "[]",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"canonicalPath\":\"D:\\\\技术研发部\\\\agent-team\",\"hostInstanceKey\":null,\"hostMissingReason\":\"unconnected\",\"pathAliases\":[],\"projectId\":\"55ead5e5-eccb-4f87-bae9-c2acbba63684\",\"registryWorkspaceId\":\"b97b1daf-a1ab-43a4-a607-0c9572b4a241\",\"revision\":1,\"verifiedAt\":\"2026-11-23T04:25:15.020277+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"}"
+      ]
+    ]
+  },
+  "confirmation_events": {
+    "columns": [
+      "event_id",
+      "draft_id",
+      "confirmation_id",
+      "kind",
+      "reason",
+      "revision",
+      "at"
+    ],
+    "rowCount": 0,
+    "rows": []
+  },
+  "confirmations": {
+    "columns": [
+      "confirmation_id",
+      "draft_id",
+      "plan_revision",
+      "payload_hash",
+      "canonical_json",
+      "actor_json",
+      "confirmed_at"
+    ],
+    "rowCount": 0,
+    "rows": []
+  },
+  "draft_versions": {
+    "columns": [
+      "draft_id",
+      "revision",
+      "plan_revision",
+      "payload_json",
+      "payload_hash",
+      "created_at"
+    ],
+    "rowCount": 0,
+    "rows": []
+  },
+  "drafts": {
+    "columns": [
+      "draft_id",
+      "workspace_key",
+      "mission_id",
+      "generation",
+      "revision",
+      "plan_revision",
+      "payload_json",
+      "payload_hash",
+      "confirmed_id",
+      "created_at",
+      "updated_at",
+      "preview_json"
+    ],
+    "rowCount": 0,
+    "rows": []
+  },
+  "identities": {
+    "columns": [
+      "workspace_key",
+      "kind",
+      "locator",
+      "generation",
+      "entity_id",
+      "parent_mission_id",
+      "active",
+      "source_origin_json"
+    ],
+    "rowCount": 41,
+    "rows": [
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/team-smoke",
+        "2b5fb11a-7f2d-4ef8-bb0e-018c2b319348",
+        "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-19T14:36:33+08:00\",\"originProjectHashAtBinding\":\"c3971dbe4fbbc46784e0c86f5523a3a3b79be05d673364679ade189c35687340\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57/PROD-001",
+        "2b5fb11a-7f2d-4ef8-bb0e-018c2b319348",
+        "1b280030-64f1-4eeb-b018-66b7db021662",
+        "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-19T14:36:33+08:00\",\"originProjectHashAtBinding\":\"fbba8355832705cdeb6281054269a99b0c8e691f8983de95963af9454f898484\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/todo-api",
+        "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "0f664b06-f636-428c-90db-24baa47136fe",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"71d923268890881c0475d2a060a7007f0b7266ac6b36af26f434884b443e27df\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "0f664b06-f636-428c-90db-24baa47136fe/PROD-001",
+        "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "8e336501-b0d5-42d6-8f44-041c0a1b9013",
+        "0f664b06-f636-428c-90db-24baa47136fe",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "0f664b06-f636-428c-90db-24baa47136fe/ENG-001",
+        "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "bbf092bd-23ca-437c-b3b6-935c854c3c31",
+        "0f664b06-f636-428c-90db-24baa47136fe",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "0f664b06-f636-428c-90db-24baa47136fe/ENG-002",
+        "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "cdb1eb26-97c6-45b4-b5a7-6da628698d98",
+        "0f664b06-f636-428c-90db-24baa47136fe",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "0f664b06-f636-428c-90db-24baa47136fe/QA-001",
+        "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "ba1946d9-5d1f-4f05-ad5f-3b6fee544028",
+        "0f664b06-f636-428c-90db-24baa47136fe",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/workbench-install-052",
+        "78808c55-2b97-422f-a009-70cb2f45b09b",
+        "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-23T08:59:09+08:00\",\"originProjectHashAtBinding\":\"d36b5e507a6926068c921d916edc008cc17621ee5aa86941ba46038d890a7c88\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5/V08-INSTALL-001",
+        "78808c55-2b97-422f-a009-70cb2f45b09b",
+        "bf60bbf6-e861-4350-a456-5fb4aeb7f04a",
+        "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-23T08:59:09+08:00\",\"originProjectHashAtBinding\":\"6ac688a82c219849ec1bda0c371e2bdb2a9b72df84832c12c9cc13a11a1f995f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5/V08-INSTALL-002",
+        "78808c55-2b97-422f-a009-70cb2f45b09b",
+        "e95c9eeb-089f-45e8-8a34-7b21ec510234",
+        "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-23T09:00:36+08:00\",\"originProjectHashAtBinding\":\"6ac688a82c219849ec1bda0c371e2bdb2a9b72df84832c12c9cc13a11a1f995f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/workbench-live-readonly",
+        "078d070e-4d77-44ab-950c-82dcba3cfcf4",
+        "099022b6-33db-436b-a4af-066e6b9ea960",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T17:15:08+08:00\",\"originProjectHashAtBinding\":\"ddc02126274ec668b7c0cda5d7c921a25ceeb13995332528b414be1d30240295\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "099022b6-33db-436b-a4af-066e6b9ea960/LIVE-001",
+        "078d070e-4d77-44ab-950c-82dcba3cfcf4",
+        "ccaf1c43-9bfc-4bd9-a12f-984ff7682b43",
+        "099022b6-33db-436b-a4af-066e6b9ea960",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T17:15:32+08:00\",\"originProjectHashAtBinding\":\"0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "099022b6-33db-436b-a4af-066e6b9ea960/LIVE-002",
+        "078d070e-4d77-44ab-950c-82dcba3cfcf4",
+        "63e63fd6-fc74-4ce8-a022-e890586f96e0",
+        "099022b6-33db-436b-a4af-066e6b9ea960",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T17:15:54+08:00\",\"originProjectHashAtBinding\":\"0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "099022b6-33db-436b-a4af-066e6b9ea960/LIVE-003",
+        "078d070e-4d77-44ab-950c-82dcba3cfcf4",
+        "ddd196ec-b4f6-40e2-8e66-2355115a7c02",
+        "099022b6-33db-436b-a4af-066e6b9ea960",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T17:15:55+08:00\",\"originProjectHashAtBinding\":\"0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/workbench-p0",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:28:36+08:00\",\"originProjectHashAtBinding\":\"b7764c26f10880d115d82dd1355a63d97067ba3e62c2fe72efb2e19dd780ebe9\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/ARCH-001",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "79020dbf-48f6-441f-a079-33e3619fc00b",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:28:37+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/BACK-001",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "5cedaf2e-95ca-443f-900a-0dda90db9824",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:40:13+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/BACK-002",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "a5dd8982-0537-4d8f-a8d0-95db26b24ccb",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:40:14+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/FRONT-001",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "d4b6a018-64cd-4d16-b256-22c8deb4473f",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:40:14+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/QA-001",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "8c4ce618-10fe-4162-8366-93f2aeec4d3b",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:40:14+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/INTEGRATE-001",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "748be4b6-edd5-4413-a3d0-406a6dc683b8",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:43:59+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/MODEL-001",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "ae393721-0254-4d29-895a-84c7c1608290",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:46:31+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/MODEL-002",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "25a74d73-0fc9-4713-9ce6-87653b115e89",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:53:46+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "76dd1b61-a147-4ea9-9316-edca09260619/MODEL-003",
+        "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "cc8fa72d-875a-4ac3-a03c-0eaca4cc96e0",
+        "76dd1b61-a147-4ea9-9316-edca09260619",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T11:53:46+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/workbench-upgrade",
+        "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "6580c885-da26-4727-8da0-67b99cdf053d",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T09:41:33+08:00\",\"originProjectHashAtBinding\":\"913106db75d18935651009663be3c26782f29800e689f553c2e48301cdcf0869\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "6580c885-da26-4727-8da0-67b99cdf053d/PROD-001",
+        "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "b93283c1-0b22-4bba-a986-4796367ae555",
+        "6580c885-da26-4727-8da0-67b99cdf053d",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T09:41:33+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "6580c885-da26-4727-8da0-67b99cdf053d/ENG-001",
+        "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "17f0b3a9-07c2-4843-b0f0-0ee12dceafc8",
+        "6580c885-da26-4727-8da0-67b99cdf053d",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T09:41:53+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "6580c885-da26-4727-8da0-67b99cdf053d/UX-001",
+        "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "91804f5b-6d8b-4b28-8130-f3da299ac23c",
+        "6580c885-da26-4727-8da0-67b99cdf053d",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T09:41:53+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "6580c885-da26-4727-8da0-67b99cdf053d/QA-001",
+        "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "6c16e022-a57c-4e5f-b30e-db82c57ad2a4",
+        "6580c885-da26-4727-8da0-67b99cdf053d",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T09:41:53+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "6580c885-da26-4727-8da0-67b99cdf053d/UI-001",
+        "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "18aa7aa2-493b-4ad2-8342-ce9832c9387a",
+        "6580c885-da26-4727-8da0-67b99cdf053d",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T09:43:29+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/workbench-v06",
+        "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T18:15:16+08:00\",\"originProjectHashAtBinding\":\"326f1061209eb816565ef531d8fbbcdc2c9742ea027502887027f1ac69e53b8f\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-RUN-001",
+        "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "056fcbc0-8b69-46db-b47d-bb28d9eab0b9",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T18:15:22+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-CAP-001",
+        "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "a4900da5-8134-47f7-abf3-a1ac7201b1b2",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T18:15:24+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-EVID-001",
+        "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "c5d87732-e9d1-461e-916d-6ab99ddb9547",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T18:15:30+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-HEALTH-001",
+        "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "2c544321-3b48-4c86-a598-19acbb05a7fc",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T18:41:15+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-HEALTH-002",
+        "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "d0edb04e-aa1d-4f8e-a772-1e027015e344",
+        "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T19:00:32+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "mission",
+        "projects/workbench-v07",
+        "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        null,
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T23:15:45+08:00\",\"originProjectHashAtBinding\":\"08f83e91d6886b3d55f94ccc4a56fb754837cf9102ae0accdb10dd6943c0fb0e\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46/V07-CMD-001",
+        "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "2ed89194-a541-4c4b-8dd4-d1158dea7d76",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T23:15:51+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46/V07-CMD-002",
+        "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "e2e16975-744d-46cb-a8fc-7359a948f530",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T23:15:54+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46/V07-PKG-001",
+        "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "d339b2e5-34d9-4276-8349-2bcc606559c6",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-20T23:16:02+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\"}"
+      ],
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "task",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46/V07-PKG-002",
+        "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "cf62062d-c266-4100-9fda-296b63fc2b64",
+        "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        1,
+        "{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"originCreatedAt\":\"2026-11-21T00:29:23+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\"}"
+      ]
+    ]
+  },
+  "references_store": {
+    "columns": [
+      "ref_id",
+      "workspace_key",
+      "mission_id",
+      "generation",
+      "kind",
+      "canonical_json",
+      "payload_hash",
+      "actor_json",
+      "created_at"
+    ],
+    "rowCount": 0,
+    "rows": []
+  },
+  "requests": {
+    "columns": [
+      "workspace_key",
+      "request_id",
+      "action",
+      "scope_id",
+      "fingerprint",
+      "response_json",
+      "created_at"
+    ],
+    "rowCount": 1,
+    "rows": [
+      [
+        "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "df1d8582-daf2-49e5-b403-2e35463c2311",
+        "p0-bind",
+        null,
+        "71c8232cd2d0e01116164bafeaa16a61c02364433d5573107981282480b00845",
+        "{\"action\":\"p0-bind\",\"contractVersion\":1,\"data\":{\"binding\":{\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"canonicalPath\":\"D:\\\\技术研发部\\\\agent-team\",\"hostInstanceKey\":null,\"hostMissingReason\":\"unconnected\",\"pathAliases\":[],\"projectId\":\"55ead5e5-eccb-4f87-bae9-c2acbba63684\",\"registryWorkspaceId\":\"b97b1daf-a1ab-43a4-a607-0c9572b4a241\",\"revision\":1,\"verifiedAt\":\"2026-11-23T04:25:15.020277+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},\"bindingRevision\":1,\"identities\":[{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57\",\"entityKind\":\"mission\",\"generation\":\"2b5fb11a-7f2d-4ef8-bb0e-018c2b319348\",\"legacyLocator\":\"projects/team-smoke\",\"originCreatedAt\":\"2026-11-19T14:36:33+08:00\",\"originProjectHashAtBinding\":\"c3971dbe4fbbc46784e0c86f5523a3a3b79be05d673364679ade189c35687340\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"0f664b06-f636-428c-90db-24baa47136fe\",\"entityKind\":\"mission\",\"generation\":\"e756aec6-748b-468d-9a5a-3fb5584464d7\",\"legacyLocator\":\"projects/todo-api\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"71d923268890881c0475d2a060a7007f0b7266ac6b36af26f434884b443e27df\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"4a18fc38-ec7a-4cee-a6cd-4765831ee7e5\",\"entityKind\":\"mission\",\"generation\":\"78808c55-2b97-422f-a009-70cb2f45b09b\",\"legacyLocator\":\"projects/workbench-install-052\",\"originCreatedAt\":\"2026-11-23T08:59:09+08:00\",\"originProjectHashAtBinding\":\"d36b5e507a6926068c921d916edc008cc17621ee5aa86941ba46038d890a7c88\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"099022b6-33db-436b-a4af-066e6b9ea960\",\"entityKind\":\"mission\",\"generation\":\"078d070e-4d77-44ab-950c-82dcba3cfcf4\",\"legacyLocator\":\"projects/workbench-live-readonly\",\"originCreatedAt\":\"2026-11-20T17:15:08+08:00\",\"originProjectHashAtBinding\":\"ddc02126274ec668b7c0cda5d7c921a25ceeb13995332528b414be1d30240295\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"76dd1b61-a147-4ea9-9316-edca09260619\",\"entityKind\":\"mission\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"projects/workbench-p0\",\"originCreatedAt\":\"2026-11-20T11:28:36+08:00\",\"originProjectHashAtBinding\":\"b7764c26f10880d115d82dd1355a63d97067ba3e62c2fe72efb2e19dd780ebe9\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"6580c885-da26-4727-8da0-67b99cdf053d\",\"entityKind\":\"mission\",\"generation\":\"31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa\",\"legacyLocator\":\"projects/workbench-upgrade\",\"originCreatedAt\":\"2026-11-20T09:41:33+08:00\",\"originProjectHashAtBinding\":\"913106db75d18935651009663be3c26782f29800e689f553c2e48301cdcf0869\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"52e0d9f4-cb49-409f-a0d5-72defc46ebb0\",\"entityKind\":\"mission\",\"generation\":\"a62fae6e-04c9-438c-baf0-1db0d3f73db4\",\"legacyLocator\":\"projects/workbench-v06\",\"originCreatedAt\":\"2026-11-20T18:15:16+08:00\",\"originProjectHashAtBinding\":\"326f1061209eb816565ef531d8fbbcdc2c9742ea027502887027f1ac69e53b8f\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"dac67719-827f-465e-b8ab-4fa359bfbe46\",\"entityKind\":\"mission\",\"generation\":\"b094044d-444a-4f66-9f1d-4877cb1d9c9d\",\"legacyLocator\":\"projects/workbench-v07\",\"originCreatedAt\":\"2026-11-20T23:15:45+08:00\",\"originProjectHashAtBinding\":\"08f83e91d6886b3d55f94ccc4a56fb754837cf9102ae0accdb10dd6943c0fb0e\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"ccaf1c43-9bfc-4bd9-a12f-984ff7682b43\",\"entityKind\":\"task\",\"generation\":\"078d070e-4d77-44ab-950c-82dcba3cfcf4\",\"legacyLocator\":\"099022b6-33db-436b-a4af-066e6b9ea960/LIVE-001\",\"originCreatedAt\":\"2026-11-20T17:15:32+08:00\",\"originProjectHashAtBinding\":\"0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"63e63fd6-fc74-4ce8-a022-e890586f96e0\",\"entityKind\":\"task\",\"generation\":\"078d070e-4d77-44ab-950c-82dcba3cfcf4\",\"legacyLocator\":\"099022b6-33db-436b-a4af-066e6b9ea960/LIVE-002\",\"originCreatedAt\":\"2026-11-20T17:15:54+08:00\",\"originProjectHashAtBinding\":\"0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"ddd196ec-b4f6-40e2-8e66-2355115a7c02\",\"entityKind\":\"task\",\"generation\":\"078d070e-4d77-44ab-950c-82dcba3cfcf4\",\"legacyLocator\":\"099022b6-33db-436b-a4af-066e6b9ea960/LIVE-003\",\"originCreatedAt\":\"2026-11-20T17:15:55+08:00\",\"originProjectHashAtBinding\":\"0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"bbf092bd-23ca-437c-b3b6-935c854c3c31\",\"entityKind\":\"task\",\"generation\":\"e756aec6-748b-468d-9a5a-3fb5584464d7\",\"legacyLocator\":\"0f664b06-f636-428c-90db-24baa47136fe/ENG-001\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"cdb1eb26-97c6-45b4-b5a7-6da628698d98\",\"entityKind\":\"task\",\"generation\":\"e756aec6-748b-468d-9a5a-3fb5584464d7\",\"legacyLocator\":\"0f664b06-f636-428c-90db-24baa47136fe/ENG-002\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"8e336501-b0d5-42d6-8f44-041c0a1b9013\",\"entityKind\":\"task\",\"generation\":\"e756aec6-748b-468d-9a5a-3fb5584464d7\",\"legacyLocator\":\"0f664b06-f636-428c-90db-24baa47136fe/PROD-001\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"ba1946d9-5d1f-4f05-ad5f-3b6fee544028\",\"entityKind\":\"task\",\"generation\":\"e756aec6-748b-468d-9a5a-3fb5584464d7\",\"legacyLocator\":\"0f664b06-f636-428c-90db-24baa47136fe/QA-001\",\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"originProjectHashAtBinding\":\"ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"bf60bbf6-e861-4350-a456-5fb4aeb7f04a\",\"entityKind\":\"task\",\"generation\":\"78808c55-2b97-422f-a009-70cb2f45b09b\",\"legacyLocator\":\"4a18fc38-ec7a-4cee-a6cd-4765831ee7e5/V08-INSTALL-001\",\"originCreatedAt\":\"2026-11-23T08:59:09+08:00\",\"originProjectHashAtBinding\":\"6ac688a82c219849ec1bda0c371e2bdb2a9b72df84832c12c9cc13a11a1f995f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"e95c9eeb-089f-45e8-8a34-7b21ec510234\",\"entityKind\":\"task\",\"generation\":\"78808c55-2b97-422f-a009-70cb2f45b09b\",\"legacyLocator\":\"4a18fc38-ec7a-4cee-a6cd-4765831ee7e5/V08-INSTALL-002\",\"originCreatedAt\":\"2026-11-23T09:00:36+08:00\",\"originProjectHashAtBinding\":\"6ac688a82c219849ec1bda0c371e2bdb2a9b72df84832c12c9cc13a11a1f995f\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"a4900da5-8134-47f7-abf3-a1ac7201b1b2\",\"entityKind\":\"task\",\"generation\":\"a62fae6e-04c9-438c-baf0-1db0d3f73db4\",\"legacyLocator\":\"52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-CAP-001\",\"originCreatedAt\":\"2026-11-20T18:15:24+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"c5d87732-e9d1-461e-916d-6ab99ddb9547\",\"entityKind\":\"task\",\"generation\":\"a62fae6e-04c9-438c-baf0-1db0d3f73db4\",\"legacyLocator\":\"52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-EVID-001\",\"originCreatedAt\":\"2026-11-20T18:15:30+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"2c544321-3b48-4c86-a598-19acbb05a7fc\",\"entityKind\":\"task\",\"generation\":\"a62fae6e-04c9-438c-baf0-1db0d3f73db4\",\"legacyLocator\":\"52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-HEALTH-001\",\"originCreatedAt\":\"2026-11-20T18:41:15+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"d0edb04e-aa1d-4f8e-a772-1e027015e344\",\"entityKind\":\"task\",\"generation\":\"a62fae6e-04c9-438c-baf0-1db0d3f73db4\",\"legacyLocator\":\"52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-HEALTH-002\",\"originCreatedAt\":\"2026-11-20T19:00:32+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"056fcbc0-8b69-46db-b47d-bb28d9eab0b9\",\"entityKind\":\"task\",\"generation\":\"a62fae6e-04c9-438c-baf0-1db0d3f73db4\",\"legacyLocator\":\"52e0d9f4-cb49-409f-a0d5-72defc46ebb0/V06-RUN-001\",\"originCreatedAt\":\"2026-11-20T18:15:22+08:00\",\"originProjectHashAtBinding\":\"1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"17f0b3a9-07c2-4843-b0f0-0ee12dceafc8\",\"entityKind\":\"task\",\"generation\":\"31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa\",\"legacyLocator\":\"6580c885-da26-4727-8da0-67b99cdf053d/ENG-001\",\"originCreatedAt\":\"2026-11-20T09:41:53+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"b93283c1-0b22-4bba-a986-4796367ae555\",\"entityKind\":\"task\",\"generation\":\"31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa\",\"legacyLocator\":\"6580c885-da26-4727-8da0-67b99cdf053d/PROD-001\",\"originCreatedAt\":\"2026-11-20T09:41:33+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"6c16e022-a57c-4e5f-b30e-db82c57ad2a4\",\"entityKind\":\"task\",\"generation\":\"31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa\",\"legacyLocator\":\"6580c885-da26-4727-8da0-67b99cdf053d/QA-001\",\"originCreatedAt\":\"2026-11-20T09:41:53+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"18aa7aa2-493b-4ad2-8342-ce9832c9387a\",\"entityKind\":\"task\",\"generation\":\"31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa\",\"legacyLocator\":\"6580c885-da26-4727-8da0-67b99cdf053d/UI-001\",\"originCreatedAt\":\"2026-11-20T09:43:29+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022939+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"91804f5b-6d8b-4b28-8130-f3da299ac23c\",\"entityKind\":\"task\",\"generation\":\"31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa\",\"legacyLocator\":\"6580c885-da26-4727-8da0-67b99cdf053d/UX-001\",\"originCreatedAt\":\"2026-11-20T09:41:53+08:00\",\"originProjectHashAtBinding\":\"80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"79020dbf-48f6-441f-a079-33e3619fc00b\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/ARCH-001\",\"originCreatedAt\":\"2026-11-20T11:28:37+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"5cedaf2e-95ca-443f-900a-0dda90db9824\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/BACK-001\",\"originCreatedAt\":\"2026-11-20T11:40:13+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"a5dd8982-0537-4d8f-a8d0-95db26b24ccb\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/BACK-002\",\"originCreatedAt\":\"2026-11-20T11:40:14+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"d4b6a018-64cd-4d16-b256-22c8deb4473f\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/FRONT-001\",\"originCreatedAt\":\"2026-11-20T11:40:14+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.021273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"748be4b6-edd5-4413-a3d0-406a6dc683b8\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/INTEGRATE-001\",\"originCreatedAt\":\"2026-11-20T11:43:59+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"ae393721-0254-4d29-895a-84c7c1608290\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/MODEL-001\",\"originCreatedAt\":\"2026-11-20T11:46:31+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"25a74d73-0fc9-4713-9ce6-87653b115e89\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/MODEL-002\",\"originCreatedAt\":\"2026-11-20T11:53:46+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"cc8fa72d-875a-4ac3-a03c-0eaca4cc96e0\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/MODEL-003\",\"originCreatedAt\":\"2026-11-20T11:53:46+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"8c4ce618-10fe-4162-8366-93f2aeec4d3b\",\"entityKind\":\"task\",\"generation\":\"f6e853f8-8842-4d91-ab4f-78e9bf43f0a8\",\"legacyLocator\":\"76dd1b61-a147-4ea9-9316-edca09260619/QA-001\",\"originCreatedAt\":\"2026-11-20T11:40:14+08:00\",\"originProjectHashAtBinding\":\"8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce\",\"registeredAt\":\"2026-11-23T04:25:15.022273+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"2ed89194-a541-4c4b-8dd4-d1158dea7d76\",\"entityKind\":\"task\",\"generation\":\"b094044d-444a-4f66-9f1d-4877cb1d9c9d\",\"legacyLocator\":\"dac67719-827f-465e-b8ab-4fa359bfbe46/V07-CMD-001\",\"originCreatedAt\":\"2026-11-20T23:15:51+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"e2e16975-744d-46cb-a8fc-7359a948f530\",\"entityKind\":\"task\",\"generation\":\"b094044d-444a-4f66-9f1d-4877cb1d9c9d\",\"legacyLocator\":\"dac67719-827f-465e-b8ab-4fa359bfbe46/V07-CMD-002\",\"originCreatedAt\":\"2026-11-20T23:15:54+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"d339b2e5-34d9-4276-8349-2bcc606559c6\",\"entityKind\":\"task\",\"generation\":\"b094044d-444a-4f66-9f1d-4877cb1d9c9d\",\"legacyLocator\":\"dac67719-827f-465e-b8ab-4fa359bfbe46/V07-PKG-001\",\"originCreatedAt\":\"2026-11-20T23:16:02+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"cf62062d-c266-4100-9fda-296b63fc2b64\",\"entityKind\":\"task\",\"generation\":\"b094044d-444a-4f66-9f1d-4877cb1d9c9d\",\"legacyLocator\":\"dac67719-827f-465e-b8ab-4fa359bfbe46/V07-PKG-002\",\"originCreatedAt\":\"2026-11-21T00:29:23+08:00\",\"originProjectHashAtBinding\":\"2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de\",\"registeredAt\":\"2026-11-23T04:25:15.023450+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"},{\"active\":true,\"attestation\":{\"authentication\":\"unverified\",\"label\":\"commander-on-user-instruction\",\"statement\":\"用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。\"},\"bindingRevision\":1,\"currentStatus\":\"active\",\"entityId\":\"1b280030-64f1-4eeb-b018-66b7db021662\",\"entityKind\":\"task\",\"generation\":\"2b5fb11a-7f2d-4ef8-bb0e-018c2b319348\",\"legacyLocator\":\"dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57/PROD-001\",\"originCreatedAt\":\"2026-11-19T14:36:33+08:00\",\"originProjectHashAtBinding\":\"fbba8355832705cdeb6281054269a99b0c8e691f8983de95963af9454f898484\",\"registeredAt\":\"2026-11-23T04:25:15.020277+00:00\",\"workspaceKey\":\"9fb74ca6-2831-495b-aa4f-3453710a44cd\"}]},\"notice\":\"已保存/读取本地计划；未执行，未投递\",\"ok\":true,\"replayed\":false,\"requestId\":\"df1d8582-daf2-49e5-b403-2e35463c2311\"}",
+        "2026-11-23T04:25:15.027458+00:00"
+      ]
+    ]
+  }
+}

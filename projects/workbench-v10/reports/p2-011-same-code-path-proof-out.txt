@@ -1,0 +1,19 @@
+﻿PASS  真实守门段调用 verifyLedgerIntegrity(...)
+      匹配=true
+PASS  真实守门段不再有内联 sha256File 复核循环
+      仍有内联 sha256File=false（若为 true，说明两份代码又分叉了）
+PASS  真实守门段不再有内联的 ENOENT 捕获（只看代码，不含注释）
+      仍有内联 ENOENT=false
+PASS  真实守门段使用 baselineMissing 判据
+      匹配=true
+PASS  变异体段调用同一个 verifyLedgerIntegrity(...)
+      匹配=true
+PASS  夹具导出 classifyMissingFromSnapshot（基线完整性判据）
+      匹配=true
+PASS  verifyLedgerIntegrity 内部含 baselineMissing 判据
+      匹配=true
+PASS  verifyLedgerIntegrity 对基线缺失抛出判负消息
+      匹配=true
+
+=== 汇总：8/8 通过 ===
+VERDICT: 真实守门与变异体共用同一份判据代码（verifyLedgerIntegrity）

@@ -1,0 +1,74 @@
+{
+  "command": "cd plugin/dsh-agent-team && node --test test/project-identity.test.js test/relation-store.test.js test/legacy-adapters.test.js test/acceptance-v2.test.js",
+  "note": "Every round ran WHILE a background writer created/removed project directories under the real projects/ tree (prefix p2-008-stress-).",
+  "rounds": 5,
+  "failedRounds": 0,
+  "allPassed": true,
+  "stress": {
+    "prefix": "p2-008-stress-",
+    "dirsCreated": 12404,
+    "dirsLeftover": 0
+  },
+  "summary": [
+    {
+      "round": 1,
+      "startedAt": "2026-11-23T13:30:00.641Z",
+      "finishedAt": "2026-11-23T13:30:25.556Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "p2-008-stability-round1.txt",
+      "underRealProjectsConcurrency": true
+    },
+    {
+      "round": 2,
+      "startedAt": "2026-11-23T13:30:25.557Z",
+      "finishedAt": "2026-11-23T13:30:52.860Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "p2-008-stability-round2.txt",
+      "underRealProjectsConcurrency": true
+    },
+    {
+      "round": 3,
+      "startedAt": "2026-11-23T13:30:52.861Z",
+      "finishedAt": "2026-11-23T13:31:15.763Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "p2-008-stability-round3.txt",
+      "underRealProjectsConcurrency": true
+    },
+    {
+      "round": 4,
+      "startedAt": "2026-11-23T13:31:15.764Z",
+      "finishedAt": "2026-11-23T13:31:41.382Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "p2-008-stability-round4.txt",
+      "underRealProjectsConcurrency": true
+    },
+    {
+      "round": 5,
+      "startedAt": "2026-11-23T13:31:41.383Z",
+      "finishedAt": "2026-11-23T13:32:03.595Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "p2-008-stability-round5.txt",
+      "underRealProjectsConcurrency": true
+    }
+  ]
+}

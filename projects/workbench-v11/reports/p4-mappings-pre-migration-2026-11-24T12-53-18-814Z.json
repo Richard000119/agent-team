@@ -1,0 +1,325 @@
+{
+  "mappingId": "f079dc92-4892-4f5f-86d3-d3b6c47c7438",
+  "schemaVersion": 1,
+  "createdAt": "2026-11-23T10:03:35.389Z",
+  "updatedAt": "2026-11-23T10:03:46.534Z",
+  "generator": {
+    "module": "plugin/dsh-agent-team/src/project-identity.js",
+    "schemaVersion": 1
+  },
+  "scope": {
+    "root": "D:\\技术研发部\\agent-team",
+    "authority": "V09-02 §5.2 C4 / V09-05 D-2：projectId ↔ (workspaceId, legacySlug) ↔ missionId 是唯一逻辑身份映射；账本仍按 projects/<slug>/ 物理存放，本文件不是账本。",
+    "ledgerFilesReadOnly": [
+      "project.json",
+      "tasks.json",
+      "goal.md",
+      "events.jsonl"
+    ]
+  },
+  "workspaceEnvironment": {
+    "workspaceId": null,
+    "workspaceIdSource": "host:not-supplied（本工具不推测：目录名/路径/p0 registry 均不作为 workspaceId）",
+    "workspaceIdUnknownReason": "WORKSPACE_ID_NOT_HOST_PROVIDED",
+    "note": "宿主未提供 workspaceId 时不猜测：不得用目录名/路径冒充（V09-02 §1.2、方案 §五.2）。宿主提供真实 workspaceId 后需执行显式 project-id rebind 迁移，不得就地改写既有 projectId。",
+    "observedAt": "2026-11-23T10:03:46.534Z"
+  },
+  "statusVocabulary": [
+    "active",
+    "completed",
+    "archived"
+  ],
+  "derivation": {
+    "namespace": "d7f4f0ad-6c1d-4c6f-9d33-2c5f0f8c6a10",
+    "projectId": "uuidv5(NAMESPACE, \"project:<workspaceId>/<migrationKey>\")",
+    "missionIdFromP0": "uuidv5(NAMESPACE, \"mission:<workspaceKey>/<entityId>\")",
+    "missionIdUnregistered": "uuidv5(NAMESPACE, \"mission-unregistered:<projectId>/<legacySlug>\")",
+    "note": "确定性派生：同一权威输入永远得到同一标识；重复执行不会生成新身份（幂等）。"
+  },
+  "projects": [
+    {
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "name": null,
+      "nameUnknownReason": "PROJECT_NAME_NOT_IN_LEDGER",
+      "goal": "通过真实分层 Agent 验证需求说明的交付与独立审核",
+      "primaryWorkspaceId": null,
+      "primaryWorkspaceIdSource": "host:not-supplied（本工具不推测：目录名/路径/p0 registry 均不作为 workspaceId）",
+      "primaryWorkspaceIdUnknownReason": "WORKSPACE_ID_NOT_HOST_PROVIDED",
+      "workspaceIds": [],
+      "workspaceIdsUnknownReason": "WORKSPACE_ID_REQUIRES_HOST_ARITY",
+      "status": "completed",
+      "createdAt": "2026-11-19T14:36:33+08:00",
+      "createdAtUnknownReason": null,
+      "identityMint": {
+        "strategy": "deterministic-uuidv5",
+        "inputKind": "unverified-slug",
+        "inputValue": "unverified-slug:team-smoke/unverified-slug/team-smoke",
+        "note": "首轮反填时宿主未提供 workspaceId，projectId 由「未验证的 slug 迁移键」确定性派生并登记明文输入；宿主提供真实 workspaceId 后必须走显式 project-id rebind 迁移（新代际），不得就地改写既有 projectId。",
+        "mintedAt": "2026-11-23T10:03:35.393Z"
+      },
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/team-smoke/project.json"
+      }
+    }
+  ],
+  "missions": [
+    {
+      "missionId": "3c1ceafe-bca1-5dda-8990-48cfccdce176",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "team-smoke",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-19T14:36:33+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/team-smoke/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57",
+        "generation": "2b5fb11a-7f2d-4ef8-bb0e-018c2b319348",
+        "locator": "projects/team-smoke"
+      }
+    },
+    {
+      "missionId": "da59d7d2-17d9-5a4e-985a-19cc6cd6f557",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "todo-api",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-19T14:43:32+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/todo-api/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "0f664b06-f636-428c-90db-24baa47136fe"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "0f664b06-f636-428c-90db-24baa47136fe",
+        "generation": "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "locator": "projects/todo-api"
+      }
+    },
+    {
+      "missionId": "a6aea467-83e5-57c0-946d-963b7b0fa54b",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-acceptance",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-23T17:44:24+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-acceptance/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null
+    },
+    {
+      "missionId": "d696f4a5-936f-5535-ac61-55ef63d010bc",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-install-052",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-23T08:59:09+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-install-052/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5",
+        "generation": "78808c55-2b97-422f-a009-70cb2f45b09b",
+        "locator": "projects/workbench-install-052"
+      }
+    },
+    {
+      "missionId": "99568bf6-0881-5a06-8bfd-a76f70f54ed2",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-live-readonly",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T17:15:08+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-live-readonly/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "099022b6-33db-436b-a4af-066e6b9ea960"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "099022b6-33db-436b-a4af-066e6b9ea960",
+        "generation": "078d070e-4d77-44ab-950c-82dcba3cfcf4",
+        "locator": "projects/workbench-live-readonly"
+      }
+    },
+    {
+      "missionId": "28fa76e2-e256-55f3-b4f4-09c9904aa8ca",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-p0",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T11:28:36+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-p0/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "76dd1b61-a147-4ea9-9316-edca09260619"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "76dd1b61-a147-4ea9-9316-edca09260619",
+        "generation": "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "locator": "projects/workbench-p0"
+      }
+    },
+    {
+      "missionId": "d3ff587e-ea3e-5ee1-af6f-15a619678eb4",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-upgrade",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T09:41:33+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-upgrade/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "6580c885-da26-4727-8da0-67b99cdf053d"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "6580c885-da26-4727-8da0-67b99cdf053d",
+        "generation": "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "locator": "projects/workbench-upgrade"
+      }
+    },
+    {
+      "missionId": "8c7fadbc-fe12-560e-a4bc-9f32fa5f368f",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-v06",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T18:15:16+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v06/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "52e0d9f4-cb49-409f-a0d5-72defc46ebb0"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        "generation": "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "locator": "projects/workbench-v06"
+      }
+    },
+    {
+      "missionId": "2125ec7f-a1b7-5bd7-91ca-f5a7250a13e5",
+      "missionIdSource": "p0-identity-derived",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-v07",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-20T23:15:45+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v07/project.json",
+        "derivation": "p0-identity-derived",
+        "p0EntityId": "dac67719-827f-465e-b8ab-4fa359bfbe46"
+      },
+      "p0": {
+        "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "entityId": "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        "generation": "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "locator": "projects/workbench-v07"
+      }
+    },
+    {
+      "missionId": "ebdfd022-de7d-58ea-8c9a-14db5549c757",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-v08",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-23T15:49:52+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v08/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null
+    },
+    {
+      "missionId": "863dd511-bedf-5782-b54f-9d75798694e3",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-v09",
+      "status": "completed",
+      "trackerStatus": "completed",
+      "createdAt": "2026-11-23T16:47:52+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v09/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null
+    },
+    {
+      "missionId": "d9c462ee-90f3-5c4f-8770-f25e2c59f771",
+      "missionIdSource": "mint-unregistered",
+      "projectId": "9db3a25d-9880-5287-a46b-972ddece09ff",
+      "legacySlug": "workbench-v10",
+      "status": "active",
+      "trackerStatus": "active",
+      "createdAt": "2026-11-23T17:44:29+08:00",
+      "createdAtUnknownReason": null,
+      "source": {
+        "system": "legacy-ledger",
+        "locator": "projects/workbench-v10/project.json",
+        "derivation": "mint-unregistered",
+        "p0EntityId": null
+      },
+      "p0": null
+    }
+  ],
+  "source": {
+    "system": "legacy-ledger",
+    "locator": "projects/<legacySlug>/project.json",
+    "mode": "backfill"
+  },
+  "stats": {
+    "projects": 1,
+    "missions": 12,
+    "uniqueProjectIds": 1,
+    "uniqueMissionIds": 12,
+    "uniqueProjectIdLegacySlug": 12,
+    "uniqueWorkspaceKeyEntityId": 8
+  }
+}

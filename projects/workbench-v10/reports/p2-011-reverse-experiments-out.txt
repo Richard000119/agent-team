@@ -1,0 +1,9 @@
+﻿  基线文件数=48，含受害文件=true
+  受害文件是否出现在快照里=false（必须为 false，否则本实验无区分力）
+PASS  实验(a) 基线内文件在快照时即缺失 → 判负  failed=true message="旧账本基线内的文件缺失（破坏，必须判负）：[\n  \"projects/workbench-v09/tasks.json\"\n]"
+PASS  实验(b) 基线内文件在复核窗口内消失 → 判负  failed=true message="旧账本基线内的文件被删除（破坏，必须判负）：[\n  \"projects/workbench-v09/tasks.json\"\n]"
+PASS  实验(c) 非基线文件并发消失 16 个（= 上限）→ 不假红  failed=false message=""
+PASS  实验(d) 非基线文件并发消失 17 个（> 上限）→ 判负  failed=true message="非基线文件并发消失数 17 超过上限 16，快照窗口内环境剧烈变动：[\"projects/p2011-noise-0/tasks.json\",\"projects/p2011-noise-1/tasks.json\",\"projects/p2011-noise-10/tasks.json\",\"projects/p2011-"
+
+=== 汇总：4/4 通过 ===
+VERDICT: 四组双向实验全部成立（a 判负 ✅ / b 判负 ✅ / c 不假红 ✅ / d 超上限判负 ✅）

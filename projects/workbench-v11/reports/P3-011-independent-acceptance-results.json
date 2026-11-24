@@ -1,0 +1,97 @@
+{
+  "at": "2026-11-24T11:18:57.017Z",
+  "root": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\p3-independent-acceptance-29gNKA",
+  "runnerOriginal": {
+    "status": 0,
+    "error": null,
+    "bytes": 75700,
+    "summary": [
+      "ℹ tests 91",
+      "ℹ pass 91",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0"
+    ]
+  },
+  "runnerFixed": {
+    "status": 0,
+    "error": null,
+    "bytes": 75697,
+    "summary": [
+      "ℹ tests 91",
+      "ℹ pass 91",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0"
+    ]
+  },
+  "driver": {
+    "status": 0,
+    "error": null,
+    "bytes": 3498,
+    "summary": []
+  },
+  "amended": {
+    "status": 0,
+    "error": null,
+    "bytes": 2757,
+    "summary": []
+  },
+  "before": [
+    {
+      "path": "plugin/dsh-agent-team/src/relation-store.js",
+      "sha256": "dffba2a3f4b4bfe35893a700338a53f95149ab6648e5622de5ca1cdc0eab9896",
+      "mtime": "2026-11-24T04:26:01.130Z"
+    },
+    {
+      "path": "plugin/dsh-agent-team/src/loop-store.js",
+      "sha256": "d9c5054b253a0303fa0689e768db42a96bd6d09af228e946e89c583b4e44b846",
+      "mtime": "2026-11-24T04:35:32.516Z"
+    },
+    {
+      "path": "plugin/dsh-agent-team/test/relation-store.test.js",
+      "sha256": "8af74100686b4ec89807a21b1ad2c516e277b53a9dfe2b2dbaefd9f4a20d3753",
+      "mtime": "2026-11-24T04:29:21.020Z"
+    },
+    {
+      "path": "plugin/dsh-agent-team/test/loop-store.test.js",
+      "sha256": "2703d5aa4e57f0bd3214f6464286c7662ed2f53916fae1ed7e3a1db5a2627d6a",
+      "mtime": "2026-11-24T04:34:16.949Z"
+    },
+    {
+      "path": "projects/workbench-v11/artifacts/P3-006-rework-record.md",
+      "sha256": "f81471a1a44b1e08dd982574bd1c5d6a75dff753eddb3e1549a062f70537c9e1",
+      "mtime": "2026-11-24T04:41:39.980Z"
+    }
+  ],
+  "after": [
+    {
+      "path": "plugin/dsh-agent-team/src/relation-store.js",
+      "sha256": "dffba2a3f4b4bfe35893a700338a53f95149ab6648e5622de5ca1cdc0eab9896",
+      "mtime": "2026-11-24T04:26:01.130Z"
+    },
+    {
+      "path": "plugin/dsh-agent-team/src/loop-store.js",
+      "sha256": "d9c5054b253a0303fa0689e768db42a96bd6d09af228e946e89c583b4e44b846",
+      "mtime": "2026-11-24T04:35:32.516Z"
+    },
+    {
+      "path": "plugin/dsh-agent-team/test/relation-store.test.js",
+      "sha256": "8af74100686b4ec89807a21b1ad2c516e277b53a9dfe2b2dbaefd9f4a20d3753",
+      "mtime": "2026-11-24T04:29:21.020Z"
+    },
+    {
+      "path": "plugin/dsh-agent-team/test/loop-store.test.js",
+      "sha256": "2703d5aa4e57f0bd3214f6464286c7662ed2f53916fae1ed7e3a1db5a2627d6a",
+      "mtime": "2026-11-24T04:34:16.949Z"
+    },
+    {
+      "path": "projects/workbench-v11/artifacts/P3-006-rework-record.md",
+      "sha256": "f81471a1a44b1e08dd982574bd1c5d6a75dff753eddb3e1549a062f70537c9e1",
+      "mtime": "2026-11-24T04:41:39.980Z"
+    }
+  ],
+  "frozenUnchanged": true
+}

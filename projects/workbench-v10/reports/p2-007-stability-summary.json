@@ -1,0 +1,63 @@
+{
+  "command": "cd plugin/dsh-agent-team && node --test test/project-identity.test.js test/relation-store.test.js test/legacy-adapters.test.js test/acceptance-v2.test.js",
+  "rounds": 5,
+  "failedRounds": 0,
+  "allPassed": true,
+  "summary": [
+    {
+      "round": 1,
+      "startedAt": "2026-11-23T11:43:19.145Z",
+      "finishedAt": "2026-11-23T11:43:47.823Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "projects/workbench-v10/reports/p2-007-stability-round1.txt"
+    },
+    {
+      "round": 2,
+      "startedAt": "2026-11-23T11:43:47.824Z",
+      "finishedAt": "2026-11-23T11:44:17.345Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "projects/workbench-v10/reports/p2-007-stability-round2.txt"
+    },
+    {
+      "round": 3,
+      "startedAt": "2026-11-23T11:44:17.345Z",
+      "finishedAt": "2026-11-23T11:44:39.809Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "projects/workbench-v10/reports/p2-007-stability-round3.txt"
+    },
+    {
+      "round": 4,
+      "startedAt": "2026-11-23T11:44:39.809Z",
+      "finishedAt": "2026-11-23T11:44:57.792Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "projects/workbench-v10/reports/p2-007-stability-round4.txt"
+    },
+    {
+      "round": 5,
+      "startedAt": "2026-11-23T11:44:57.792Z",
+      "finishedAt": "2026-11-23T11:45:17.239Z",
+      "exitCode": 0,
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "rawOutput": "projects/workbench-v10/reports/p2-007-stability-round5.txt"
+    }
+  ]
+}

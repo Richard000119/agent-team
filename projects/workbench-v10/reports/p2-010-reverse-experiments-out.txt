@@ -1,0 +1,52 @@
+﻿=== 基线集合 ===
+来源      : projects/workbench-v10/reports/baseline-hashes.txt
+label     : p2005r1-after
+createdAt : 2026-11-23T11:09:15.800Z
+文件数    : 48
+totals    : {"projects":12,"files":48,"ok":48,"missing":0,"totalBytes":496377,"eventLines":236}
+
+=== 基线覆盖的真实项目目录（12 个）===
+  - team-smoke
+  - todo-api
+  - workbench-acceptance
+  - workbench-install-052
+  - workbench-live-readonly
+  - workbench-p0
+  - workbench-upgrade
+  - workbench-v06
+  - workbench-v07
+  - workbench-v08
+  - workbench-v09
+  - workbench-v10
+
+=== 实验 1：删除基线内的真实旧账本文件 ===
+临时根造出的账本文件数: 48
+删除的文件            : projects/workbench-v09/tasks.json
+是否属于基线          : true
+验收是否判负          : true
+判负消息              : 旧账本基线内的文件被删除（破坏，必须判负）：[
+=> 结论: 基线内文件被删除 → 判负 ✅
+
+=== 实验 2：删除非基线的并发文件（上限内） ===
+快照文件数            : 17
+基线文件数            : 1
+非基线文件数          : 16
+删除的非基线文件数    : 16
+其中基线成员丢失数    : 0
+其中并发消失数        : 16
+验收是否判负          : false
+=> 结论: 非基线并发删除 → 不判绿之外无假红 ✅（未假红）
+
+=== 实验 3：量化旧实现的漏洞（只做算术，不改任何文件）===
+旧账本文件总数        : 48
+旧实现的消失上限      : 16
+→ 旧口径最多可静默吞掉: 16 个基线文件 = 33.33%
+旧实现在这 16 个文件被删时判绿（终审实测：真删 1 个即 66/66 exit=0）
+新实现：基线成员消失一律判负，0 个可豁免
+
+=== 汇总 ===
+PASS  实验1 删除基线内真实旧账本文件  failed=true expect=true
+PASS  实验2 删除非基线并发文件（上限内）  failed=false expect=false
+INFO  实验3 旧实现漏洞量化（算术）  {"name":"实验3 旧实现漏洞量化（算术）","baselineFileCount":48,"oldLimit":16,"silentSwallowPct":33.33}
+
+VERDICT: 两条反向实验同时成立（判负 ✅ / 不假红 ✅）

@@ -1,0 +1,18 @@
+﻿临时根: C:\Users\ADMINI~1\AppData\Local\Temp\p2011-e2e-GKBS07
+临时根内受害文件字节数: 11094
+已在临时根内删除: projects/workbench-v09/tasks.json
+--- 在临时根内跑完整验收命令 ---
+临时根内结果: tests=69 pass=68 fail=1 exit=1
+--- 判负用例名 ---
+  ✖ T2-01 旧账本零破坏：逐文件 sha256 比对差异数=0，1 字节篡改必被检出 (474.0356ms)
+  ✖ failing tests:
+  ✖ T2-01 旧账本零破坏：逐文件 sha256 比对差异数=0，1 字节篡改必被检出 (474.0356ms)
+
+PASS: 删掉基线内旧账本文件后，完整验收命令判负（exit=1, fail=1）
+PASS: 判负消息命中「旧账本基线内的文件缺失」
+
+临时根已清理: C:\Users\ADMINI~1\AppData\Local\Temp\p2011-e2e-GKBS07
+真实工作区受害文件: exists=true bytes=11094 sha256=8906961c2e7bab153e59e0804fc86f15514a1ee6090ce26dcff6caa856c9bad9
+PASS: 真实文件完好且 sha256 与原值一致
+
+VERDICT: PASS

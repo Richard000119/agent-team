@@ -1,0 +1,116 @@
+﻿[P2-005] 证据已写入 D:\技术研发部\agent-team\projects\workbench-v10\reports\p2-005-evidence.txt（144 条）
+✖ T2-01 旧账本零破坏：迁移前后逐文件 sha256 对比，差异数=0 (492.7261ms)
+✖ T2-02 迁移预览完整：项目/任务映射无遗漏、无重复 ID (7.2026ms)
+✔ T2-03 重复请求不产生重复指派：表行数=1 且两次响应体深度相等 (49.6125ms)
+✔ T2-04 重复请求不产生重复尝试：表行数=1、attemptId 相同、响应体深度相等 (61.3222ms)
+✔ T2-05 并发修改：一个 200 + 一个 409，currentRevision 非空，最终行=胜者 (36.5138ms)
+✔ T2-06 项目≠工作区：一个 Project 关联 2 个工作区，projectId 不变，账本只读 (3.2764ms)
+✔ T2-07 非 tracker 工作区不绕过写入边界：403 + 原因码，账本无变化〔未在真实宿主验收〕 (35.7158ms)
+✔ T2-08 计划已修改：产生新 PlanVersion，旧 Attempt 的 planVersionId 不变 (68.9092ms)
+✔ T2-09 更换执行者：新 Assignment，旧 Assignment 变 superseded 且仍在表，Attempt 数不变 (88.4555ms)
+✔ T2-10 更换项目指挥官：组织历史只增不减，Attempt/Submission 行数差=0 (58.8355ms)
+✔ T2-11 会话已删除：历史引用保留，投递返回 4xx + 原因码 (52.0632ms)
+✔ T2-12 重启后四类记录可恢复：重启前后 ID 集合相等〔未在真实宿主验收〕 (56.2497ms)
+✔ T2-13 损坏库不被静默覆盖：降级报错 + 自动备份 + 备份失败拒绝写入(409) (113.1023ms)
+✔ T2-14 幂等键冲突：同 requestId 不同载荷 -> 409，且不产生任何新记录 (120.2976ms)
+✔ __evidence__ 汇总全部用例的实测证据 (1.1829ms)
+✔ 适配器表层只读：readOnly=true、深度冻结、暴露任何写方法即被 assertReadOnly 拒绝 (27.9333ms)
+✔ 任何写入入口一律抛 READ_ONLY(405) 且不产生文件 (29.9244ms)
+✔ SQLite 适配器只接受 SELECT：DDL/DML 语句被拒绝 (23.8577ms)
+✔ 只读路径不写盘：完整扫描前后每个存储文件 sha256 与字节数逐字节不变 (46.86ms)
+✔ store 缺位不创建空库/空文件：只读适配器对不存在的路径返回 STORE_ABSENT (3.2822ms)
+✔ p0.sqlite3 与 dispatch.sqlite3 以只读 URI 打开、写入被拒、库文件 sha256 不变 (43.2043ms)
+✔ SQLite 损坏文件被识别为 STORE_CORRUPT，且不被覆盖 (17.4765ms)
+✔ 路径越界被拒绝（不读取工作区之外的文件） (25.0677ms)
+✔ workspaceId -> projectId 走映射表；无映射返回 unknown + 原因码，绝不按 slug 猜测 (24.2762ms)
+✔ 真实 mappings.json 形状：workspaceId 为 null 时不冒充任何 projectId (0.2822ms)
+✔ decisions.json 孤儿判定：全量空、无写入方，证据可复核 (23.7082ms)
+✔ decisions.json 反向用例：有项目真的有条目时 nonEmpty 必须如实统计（不得永远报 0） (31.2679ms)
+✔ inventory 覆盖 7 份旧存储，逐份给出定位/写入方/权威/数据量，缺位者带原因码 (54.155ms)
+✔ 契约常量与 V09-03 编号一致 (0.099ms)
+✔ 可重复运行：同一临时根目录连续三轮只读扫描，结果与指纹完全一致 (37.3939ms)
+✔ uuidv5 确定性与不透明性 (1.7005ms)
+✔ 身份派生与路径、slug、workspaceId 脱钩（V09-02 §1.1/§1.3、方案 §五.2） (0.3962ms)
+✔ workspaceId 缺失时写 unknown + 原因码，不用目录名冒充（V09-02 §1.2） (0.1382ms)
+✔ 逐目录枚举：项目清单来自磁盘而不是硬编码名单 (19.9286ms)
+✔ 反填：预览行数=实测项目数，ID 集合去重后数量不变，且使用 p0 已登记的身份 (15.6411ms)
+✔ 幂等：二次执行不新增行，既有身份逐字不变 (33.2956ms)
+✔ 迁移不写任何旧账本文件（T2-01 的模块级证据） (18.2823ms)
+✔ 拒绝写旧账本与工作区外路径 (1.6733ms)
+✔ 损坏的映射文件不被静默覆盖：报错、备份后再写（T2-13 语义） (23.1326ms)
+✔ 不变量校验能发现重复/悬空/越界状态与缺失原因码 (0.556ms)
+✔ 停止规则：身份丢失/不可读来源/失活身份一律不自动生成（V09-02 §7-10） (0.2751ms)
+✔ p0 不可读/失活/时间戳冲突时停止（不静默改号） (0.2148ms)
+✔ 采纳 p0 身份：大小写不敏感匹配 locator，legacySlug 保留目录名原文 (0.1402ms)
+✔ 预览行数等于项目目录数，含需人工处理项也逐行给出 (0.3048ms)
+✔ computeStats 与 findProjectBySlug 供下游适配器使用 (0.1433ms)
+✔ observeProjectDir 只读，且 slug 漂移与非法 status 会被记录 (5.1178ms)
+✔ 独立库：默认路径在 data/ 下，绝不使用 p0.sqlite3 / dispatch.sqlite3，旧账本名一律拒绝 (7.3425ms)
+✔ WAL 实际生效（实测 journal_mode，不是声明） (38.1651ms)
+✔ 四张表 + mission_task + requestId 唯一索引 + revision/createdAt/updatedAt/source/dataVersion 列齐备 (37.6028ms)
+✔ 约束1：两个不同 mission 下同名 taskId 可各自独立建 Assignment/Attempt，互不冲突 (82.988ms)
+✔ 约束2：missionId 必须来自 P2-002 映射，凭空身份被拒绝（mapping 由 project-identity 派生） (1.9528ms)
+✔ 创建与读取：四类对象往返一致，字段齐全（source/dataVersion/revision/createdAt） (60.2645ms)
+✔ 引用方向：父对象不存在或状态非法时拒绝，且不产生半条记录 (54.1835ms)
+✔ T2-03/T2-04：同一 requestId + 同载荷只产生 1 条记录，第二次返回首次结果 (71.1859ms)
+✔ T2-14：同一 requestId 不同载荷 -> 409 且不产生任何新记录 (37.5513ms)
+✔ T2-05：update 必须带 expectedRevision；落后一方得到 409 + currentRevision，数据保持胜者版本 (81.7248ms)
+✔ T2-08：改计划后新 Attempt 引用新 planVersionId，旧 Attempt 仍指向旧版本（版本数=2） (71.9989ms)
+✔ T2-09：换人 -> 新 Assignment，旧 Assignment 置 superseded 且仍在表，旧 Attempt 的 assignmentId 不变 (129.2799ms)
+✔ T3-06：退回 -> 新 Submission（supersedesId 指向旧的），旧行保留并置 superseded (167.9836ms)
+✔ T2-13：新库文件损坏 -> 读取降级报错（不静默重建），写入前备份 *.corrupt-<时间戳> 后恢复 (177.786ms)
+✔ T2-13：备份失败 -> 拒绝写入（409），损坏文件原样保留 (118.3551ms)
+✔ T2-13：连接已打开期间文件被外部损坏，下一次读写降级为 STORE_CORRUPT 而不是返回脏数据 (51.8509ms)
+✔ 可重复运行：同一临时根目录反复建库/写库结果确定，测试结束可清理 (85.9321ms)
+✔ 不写旧账本：整个链路执行后 projects/<slug>/ 下 4 个账本文件的 sha256 与字节数不变 (59.8049ms)
+✔ schema/契约常量自洽：状态词表与 V09-02 §1.6~§1.9 一致 (0.1631ms)
+ℹ tests 65
+ℹ suites 0
+ℹ pass 63
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2083.6027
+
+✖ failing tests:
+
+test at test\acceptance-v2.test.js:76:1
+✖ T2-01 旧账本零破坏：迁移前后逐文件 sha256 对比，差异数=0 (492.7261ms)
+  Error: Command failed: C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\DSH Desktop.exe D:\技术研发部\agent-team\projects\workbench-v10\tools\project-identity-migrate.mjs apply
+  [migrate] 预览与磁盘不一致（拒绝半覆盖）: 预览后磁盘已变化：expected=6d7cd4474a74b26be702c4c9b4f86edb29575e1e8abd93c892669fdc2de70063 current=39e8c1742c1963d32d7a9a22f1551b83db82e611b85a798a4a05b8e6c513e56d，请重新 preview
+  
+      at genericNodeError (node:internal/errors:985:15)
+      at wrappedFn (node:internal/errors:539:14)
+      at checkExecSyncError (node:child_process:939:11)
+      at execFileSync (node:child_process:975:15)
+      at TestContext.<anonymous> (file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/test/acceptance-v2.test.js:84:19)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.start (node:internal/test_runner/test:1177:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    status: 3,
+    signal: null,
+    output: [ null, '', '[migrate] 预览与磁盘不一致（拒绝半覆盖）: 预览后磁盘已变化：expected=6d7cd4474a74b26be702c4c9b4f86edb29575e1e8abd93c892669fdc2de70063 current=39e8c1742c1963d32d7a9a22f1551b83db82e611b85a798a4a05b8e6c513e56d，请重新 preview\n' ],
+    pid: 306232,
+    stdout: '',
+    stderr: '[migrate] 预览与磁盘不一致（拒绝半覆盖）: 预览后磁盘已变化：expected=6d7cd4474a74b26be702c4c9b4f86edb29575e1e8abd93c892669fdc2de70063 current=39e8c1742c1963d32d7a9a22f1551b83db82e611b85a798a4a05b8e6c513e56d，请重新 preview\n'
+  }
+
+test at test\acceptance-v2.test.js:160:1
+✖ T2-02 迁移预览完整：项目/任务映射无遗漏、无重复 ID (7.2026ms)
+  AssertionError [ERR_ASSERTION]: missionId 不得复用 projectId
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///D:/%E6%8A%80%E6%9C%AF%E7%A0%94%E5%8F%91%E9%83%A8/agent-team/plugin/dsh-agent-team/test/acceptance-v2.test.js:195:10)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+

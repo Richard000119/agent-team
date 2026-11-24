@@ -1,0 +1,39 @@
+# P2-002 反填预览 projectId <-> (workspaceId, legacySlug) <-> missionId
+# 契约: V09-02 §1.1/§1.3/§5.2、V09-05 D-2、方案 §五.2
+# 生成时间: 2026-11-23T10:03:40.298Z
+# 映射文件: D:\技术研发部\agent-team\projects\workbench-v10\mappings.json（已存在，sha256=6162e0d272f873153db1ba6e6cbc3055c17742a80ed404b74344df948a8e4aa2）
+# 工作区根: D:\技术研发部\agent-team
+# 观测指纹: 6d7cd4474a74b26be702c4c9b4f86edb29575e1e8abd93c892669fdc2de70063
+# workspaceId: unknown（WORKSPACE_ID_NOT_HOST_PROVIDED） / 来源: host:not-supplied（本工具不推测：目录名/路径/p0 registry 均不作为 workspaceId） → 宿主未提供时不用目录名冒充（V09-02 §1.2、方案 §五.2）
+# p0 兼容库: D:\技术研发部\agent-team\.agent-team-workbench-p0\p0.sqlite3（binding 1 条 / mission 身份 8 条，只读）
+
+== 逐项映射清单 ==
+#   | legacySlug              | 对象       | projectId                              | missionId                              | missionId来源          | 账本status   | 结果
+1   | team-smoke              | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | 3c1ceafe-bca1-5dda-8990-48cfccdce176   | p0-identity-derived  | completed  | 已存在(不改)
+2   | todo-api                | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | da59d7d2-17d9-5a4e-985a-19cc6cd6f557   | p0-identity-derived  | active     | 已存在(不改)
+3   | workbench-acceptance    | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | a6aea467-83e5-57c0-946d-963b7b0fa54b   | mint-unregistered    | active     | 已存在(不改)
+4   | workbench-install-052   | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | d696f4a5-936f-5535-ac61-55ef63d010bc   | p0-identity-derived  | active     | 已存在(不改)
+5   | workbench-live-readonly | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | 99568bf6-0881-5a06-8bfd-a76f70f54ed2   | p0-identity-derived  | completed  | 已存在(不改)
+6   | workbench-p0            | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | 28fa76e2-e256-55f3-b4f4-09c9904aa8ca   | p0-identity-derived  | completed  | 已存在(不改)
+7   | workbench-upgrade       | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | d3ff587e-ea3e-5ee1-af6f-15a619678eb4   | p0-identity-derived  | completed  | 已存在(不改)
+8   | workbench-v06           | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | 8c7fadbc-fe12-560e-a4bc-9f32fa5f368f   | p0-identity-derived  | completed  | 已存在(不改)
+9   | workbench-v07           | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | 2125ec7f-a1b7-5bd7-91ca-f5a7250a13e5   | p0-identity-derived  | completed  | 已存在(不改)
+10  | workbench-v08           | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | ebdfd022-de7d-58ea-8c9a-14db5549c757   | mint-unregistered    | completed  | 已存在(不改)
+11  | workbench-v09           | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | 863dd511-bedf-5782-b54f-9d75798694e3   | mint-unregistered    | completed  | 已存在(不改)
+12  | workbench-v10           | Mission  | 9db3a25d-9880-5287-a46b-972ddece09ff   | d9c462ee-90f3-5c4f-8770-f25e2c59f771   | mint-unregistered    | active     | 已存在(不改)
+
+== 汇总（计数来自合并后的映射文档，不是计划数组）==
+预览行数 = 已观测项目目录数 = 12
+本轮 新增=0 采用p0身份=0 已存在=12 停止=0
+合并后 project 行数 = 1（去重 projectId=1）
+合并后 mission 行数 = 12（去重 missionId=12；唯一 (projectId,legacySlug)=12）
+映射内 p0 身份行 = 8（唯一 (workspaceKey,entityId)）
+本轮新生成身份 missionId 去重后 = 0
+
+== 需要人工处理的目录（0）==
+(无)
+
+== 不变量自检 validateMapping == PASS
+
+== 幂等判定 ==
+本轮未生成任何新身份：重复执行不新增行（幂等）。

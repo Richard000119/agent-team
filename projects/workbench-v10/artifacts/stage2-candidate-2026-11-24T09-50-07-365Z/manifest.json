@@ -1,0 +1,697 @@
+{
+  "status": "VERIFIED_CANDIDATE_NOT_INSTALLED",
+  "created": "2026-11-24T09:52:21.610Z",
+  "node": "v24.17.0",
+  "temp": "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X",
+  "output": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z",
+  "packageVersion": "0.5.7",
+  "artifact": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\dsh-agent-team-0.5.7-stage2-storage-candidate.tgz",
+  "artifactSha256": "25464906cbd22bb9cc040c5ee1d69fe9b5c16c1e8440219cdd09e3ffde7da9c4",
+  "artifactBytes": 246188,
+  "sourceBefore": [
+    {
+      "path": "src/attention.js",
+      "sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+      "mtime": 1795082146977.183
+    },
+    {
+      "path": "src/observe.js",
+      "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+      "mtime": 1795082395097.5317
+    },
+    {
+      "path": "src/p0-contract.js",
+      "sha256": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+      "mtime": 1795146580321.0786
+    },
+    {
+      "path": "src/p0-read.py",
+      "sha256": "46b6d75030e4967a75b561810ef90465cb842d02c54bc768736124db5a337942",
+      "mtime": 1795146626453.9917
+    },
+    {
+      "path": "src/p0-adapter.js",
+      "sha256": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+      "mtime": 1795146947685.016
+    },
+    {
+      "path": "src/p0-store.js",
+      "sha256": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+      "mtime": 1795147074435.2656
+    },
+    {
+      "path": "src/p0-store.py",
+      "sha256": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+      "mtime": 1795147579030.2988
+    },
+    {
+      "path": "src/p0-api.js",
+      "sha256": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+      "mtime": 1795151314176.1055
+    },
+    {
+      "path": "src/model-dispatch-api.js",
+      "sha256": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+      "mtime": 1795151798742.3384
+    },
+    {
+      "path": "src/model-dispatch-store.js",
+      "sha256": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+      "mtime": 1795152287349.7488
+    },
+    {
+      "path": "src/evidence-index.js",
+      "sha256": "f6b6dc61e4318e1f89eb68d702729e3954ec6b8788a17430fea14b42269e8e3a",
+      "mtime": 1795169944373.9292
+    },
+    {
+      "path": "src/overview.js",
+      "sha256": "373896b14871ec85cabf05823f4a79b5a2d51d608b74d53737796de181737863",
+      "mtime": 1795172627402.783
+    },
+    {
+      "path": "src/command-outcome.js",
+      "sha256": "a9cdc6714441cd81a2f7220fd5e54c501f3580be93ac5a8663b36edb9bcffa7b",
+      "mtime": 1795188229538.7976
+    },
+    {
+      "path": "src/model-dispatch-adapter.js",
+      "sha256": "1945e0c6403ab4bfbbc56555064b8de551b0568622636773c9948d006646ea82",
+      "mtime": 1795412249427.0515
+    },
+    {
+      "path": "src/org-model.js",
+      "sha256": "640b9a028e29df93fe41e835bd1765d19596dbd1148d4e4029850bcf0c8d041d",
+      "mtime": 1795423920022.3066
+    },
+    {
+      "path": "src/project-identity.js",
+      "sha256": "b500f15711c81b2769a59580c74016bc6d37678a5dbd075432777d9afa768a38",
+      "mtime": 1795428250809.4673
+    },
+    {
+      "path": "src/legacy-adapters.js",
+      "sha256": "9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e",
+      "mtime": 1795430246424.5896
+    },
+    {
+      "path": "src/management.js",
+      "sha256": "9e633090f759289b78b98fd8c95b74c6d9e3426cc5716501cc8375f5886536df",
+      "mtime": 1795444033358.5217
+    },
+    {
+      "path": "src/relation-store.js",
+      "sha256": "dffba2a3f4b4bfe35893a700338a53f95149ab6648e5622de5ca1cdc0eab9896",
+      "mtime": 1795494361130.443
+    },
+    {
+      "path": "src/core.js",
+      "sha256": "6e0d08932fff3abafbad68d92b886ae8147ca4602795fa8226ae3c7519e8c456",
+      "mtime": 1795494459746.4966
+    },
+    {
+      "path": "src/client.js",
+      "sha256": "98c3ad830f80f77265cfac43ed87d9d717ace14a0dd6b18432ab096d91b27f3a",
+      "mtime": 1795494530916.5244
+    },
+    {
+      "path": "src/index.js",
+      "sha256": "bb77fb3358010fb5772ef649760cf52134c29675831421b3e9f5fab4382cefe2",
+      "mtime": 1795494637052.9175
+    },
+    {
+      "path": "src/manager-store.js",
+      "sha256": "a533ca403864c11b928436074e5ef36e48aeec2293ccb83e0a60518aec76f04d",
+      "mtime": 1795494727605.0317
+    },
+    {
+      "path": "src/bridge.py",
+      "sha256": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f",
+      "mtime": 1795072323505.1921
+    },
+    {
+      "path": "cordis.patch.yml",
+      "sha256": "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52",
+      "mtime": 1795072466453.0913
+    },
+    {
+      "path": "README.md",
+      "sha256": "c2da4d5a67fbda12a375f96728570bf5b2420f2b01afdaa695b017cc10e91ae2",
+      "mtime": 1795192246732.342
+    },
+    {
+      "path": "LICENSE",
+      "sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca",
+      "mtime": 1795073024446.2122
+    },
+    {
+      "path": "package.json",
+      "sha256": "87967b375aff0434d03037b51602a9660c2ab5f44e5828087818b26568a36b41",
+      "mtime": 1795429040469.5537
+    },
+    {
+      "path": "scripts/build.mjs",
+      "sha256": "c32f6103ac4749a682f215b44c7f051c133f3f2f928c11ebd6279ef885f20865",
+      "mtime": 1795072480514.6062
+    }
+  ],
+  "files": [
+    {
+      "path": "LICENSE",
+      "sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca",
+      "bytes": 1062
+    },
+    {
+      "path": "README.md",
+      "sha256": "c2da4d5a67fbda12a375f96728570bf5b2420f2b01afdaa695b017cc10e91ae2",
+      "bytes": 9777
+    },
+    {
+      "path": "cordis.patch.yml",
+      "sha256": "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52",
+      "bytes": 279
+    },
+    {
+      "path": "lib/client.js",
+      "sha256": "54e7120a3dd1fea2730b9c2e782551a0ef9bc11c6cdac4addf053f00bbc9e8ac",
+      "bytes": 207664
+    },
+    {
+      "path": "package.json",
+      "sha256": "841e104778d4fa0ba53b77326135a7a8cf56509fe200c1c19644d9b8112c2720",
+      "bytes": 1555
+    },
+    {
+      "path": "src/attention.js",
+      "sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+      "bytes": 2187
+    },
+    {
+      "path": "src/bridge.py",
+      "sha256": "d73800fb3fba93375ba9b08229dd379157e8c2aa95dea466a943649aa32e301f",
+      "bytes": 8937
+    },
+    {
+      "path": "src/client.js",
+      "sha256": "98c3ad830f80f77265cfac43ed87d9d717ace14a0dd6b18432ab096d91b27f3a",
+      "bytes": 207558
+    },
+    {
+      "path": "src/command-outcome.js",
+      "sha256": "a9cdc6714441cd81a2f7220fd5e54c501f3580be93ac5a8663b36edb9bcffa7b",
+      "bytes": 26139
+    },
+    {
+      "path": "src/core.js",
+      "sha256": "6e0d08932fff3abafbad68d92b886ae8147ca4602795fa8226ae3c7519e8c456",
+      "bytes": 6876
+    },
+    {
+      "path": "src/evidence-index.js",
+      "sha256": "f6b6dc61e4318e1f89eb68d702729e3954ec6b8788a17430fea14b42269e8e3a",
+      "bytes": 15480
+    },
+    {
+      "path": "src/index.js",
+      "sha256": "bb77fb3358010fb5772ef649760cf52134c29675831421b3e9f5fab4382cefe2",
+      "bytes": 26388
+    },
+    {
+      "path": "src/legacy-adapters.js",
+      "sha256": "9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e",
+      "bytes": 27372
+    },
+    {
+      "path": "src/management.js",
+      "sha256": "9e633090f759289b78b98fd8c95b74c6d9e3426cc5716501cc8375f5886536df",
+      "bytes": 10433
+    },
+    {
+      "path": "src/manager-store.js",
+      "sha256": "a533ca403864c11b928436074e5ef36e48aeec2293ccb83e0a60518aec76f04d",
+      "bytes": 8304
+    },
+    {
+      "path": "src/model-dispatch-adapter.js",
+      "sha256": "1945e0c6403ab4bfbbc56555064b8de551b0568622636773c9948d006646ea82",
+      "bytes": 14700
+    },
+    {
+      "path": "src/model-dispatch-api.js",
+      "sha256": "097d3a248d9eaebe5d25faa672ea4c9d938382c37dba22dad8023803668c1ba5",
+      "bytes": 6033
+    },
+    {
+      "path": "src/model-dispatch-store.js",
+      "sha256": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3",
+      "bytes": 4799
+    },
+    {
+      "path": "src/observe.js",
+      "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+      "bytes": 5993
+    },
+    {
+      "path": "src/org-model.js",
+      "sha256": "640b9a028e29df93fe41e835bd1765d19596dbd1148d4e4029850bcf0c8d041d",
+      "bytes": 51639
+    },
+    {
+      "path": "src/overview.js",
+      "sha256": "373896b14871ec85cabf05823f4a79b5a2d51d608b74d53737796de181737863",
+      "bytes": 6825
+    },
+    {
+      "path": "src/p0-adapter.js",
+      "sha256": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+      "bytes": 1437
+    },
+    {
+      "path": "src/p0-api.js",
+      "sha256": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+      "bytes": 11199
+    },
+    {
+      "path": "src/p0-contract.js",
+      "sha256": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+      "bytes": 11256
+    },
+    {
+      "path": "src/p0-read.py",
+      "sha256": "46b6d75030e4967a75b561810ef90465cb842d02c54bc768736124db5a337942",
+      "bytes": 8023
+    },
+    {
+      "path": "src/p0-store.js",
+      "sha256": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+      "bytes": 2916
+    },
+    {
+      "path": "src/p0-store.py",
+      "sha256": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+      "bytes": 48497
+    },
+    {
+      "path": "src/project-identity.js",
+      "sha256": "b500f15711c81b2769a59580c74016bc6d37678a5dbd075432777d9afa768a38",
+      "bytes": 54720
+    },
+    {
+      "path": "src/relation-store.js",
+      "sha256": "dffba2a3f4b4bfe35893a700338a53f95149ab6648e5622de5ca1cdc0eab9896",
+      "bytes": 85348
+    }
+  ],
+  "closure": [
+    {
+      "from": "src/attention.js",
+      "target": "./core.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./model-dispatch-adapter.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./model-dispatch-store.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./model-dispatch-api.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./p0-api.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./p0-store.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./manager-store.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./command-outcome.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./org-model.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./attention.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./management.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./overview.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./observe.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./evidence-index.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./core.js"
+    },
+    {
+      "from": "src/index.js",
+      "target": "./bridge.py"
+    },
+    {
+      "from": "src/management.js",
+      "target": "./evidence-index.js"
+    },
+    {
+      "from": "src/manager-store.js",
+      "target": "./core.js"
+    },
+    {
+      "from": "src/model-dispatch-adapter.js",
+      "target": "./p0-contract.js"
+    },
+    {
+      "from": "src/model-dispatch-api.js",
+      "target": "./model-dispatch-adapter.js"
+    },
+    {
+      "from": "src/model-dispatch-store.js",
+      "target": "./model-dispatch-adapter.js"
+    },
+    {
+      "from": "src/observe.js",
+      "target": "./core.js"
+    },
+    {
+      "from": "src/org-model.js",
+      "target": "./core.js"
+    },
+    {
+      "from": "src/overview.js",
+      "target": "./management.js"
+    },
+    {
+      "from": "src/overview.js",
+      "target": "./evidence-index.js"
+    },
+    {
+      "from": "src/p0-adapter.js",
+      "target": "./p0-store.js"
+    },
+    {
+      "from": "src/p0-api.js",
+      "target": "./p0-contract.js"
+    },
+    {
+      "from": "src/p0-store.js",
+      "target": "./p0-contract.js"
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "scripts/build.mjs"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\build.txt"
+    },
+    {
+      "command": [
+        "tar",
+        "-czf",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\candidate-unverified.tgz",
+        "-C",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X",
+        "--exclude=package/scripts",
+        "package"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\pack.txt"
+    },
+    {
+      "command": [
+        "tar",
+        "-xzf",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\candidate-unverified.tgz",
+        "-C",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\extract.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\lib\\client.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-lib-client.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\attention.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-attention.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\client.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-client.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\command-outcome.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-command-outcome.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\core.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-core.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\evidence-index.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-evidence-index.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\index.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-index.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\legacy-adapters.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-legacy-adapters.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\management.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-management.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\manager-store.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-manager-store.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\model-dispatch-adapter.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-model-dispatch-adapter.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\model-dispatch-api.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-model-dispatch-api.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\model-dispatch-store.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-model-dispatch-store.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\observe.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-observe.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\org-model.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-org-model.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\overview.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-overview.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\p0-adapter.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-p0-adapter.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\p0-api.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-p0-api.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\p0-contract.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-p0-contract.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\p0-store.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-p0-store.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\project-identity.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-project-identity.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "--check",
+        "C:\\Users\\ADMINI~1\\AppData\\Local\\Temp\\stage2-candidate-UFpk4X\\unpacked\\package\\src\\relation-store.js"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\syntax-src-relation-store.js.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "test/run-suite.mjs"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\package-tests-1.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "test/run-suite.mjs"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\package-tests-2.txt"
+    },
+    {
+      "command": [
+        "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\DSH Desktop.exe",
+        "test/run-suite.mjs"
+      ],
+      "exit": 0,
+      "log": "D:\\技术研发部\\agent-team\\projects\\workbench-v10\\artifacts\\stage2-candidate-2026-11-24T09-50-07-365Z\\package-tests-3.txt"
+    }
+  ],
+  "scope": {
+    "included": [
+      "project-identity",
+      "relation-store",
+      "legacy-adapters"
+    ],
+    "excluded": [
+      "loop-store",
+      "tests",
+      "scripts",
+      "data",
+      "credentials"
+    ],
+    "hostWiring": false,
+    "notes": [
+      "Current stage2 modules contain later fixes; this is not a reconstruction of historical phase2 bytes.",
+      "Existing host modules are included unchanged. Phase2 library is not wired to HTTP or GUI.",
+      "Only staged package metadata strips scripts and uses exact file allowlist. Version remains 0.5.7; filename/hash identifies candidate.",
+      "Three 91-case runs target extracted code in isolated root. No host integration/GUI verification or Python execution claimed.",
+      "Local cordis patch contains machine-specific paths. Dependencies are not bundled or installed."
+    ]
+  }
+}

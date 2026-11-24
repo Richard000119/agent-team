@@ -1,0 +1,6 @@
+{
+  "slug": "workbench-acceptance",
+  "goal": "让管理者通过工作台查看任务交付与审核并显式记录验收决定，候选源码交付不部署",
+  "status": "active",
+  "created_at": "2026-11-23T17:44:24+08:00"
+}

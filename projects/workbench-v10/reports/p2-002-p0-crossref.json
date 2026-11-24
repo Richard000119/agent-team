@@ -1,0 +1,102 @@
+{
+  "sourceKind": "p0-identity-crossref",
+  "contract": "V09-02 §4.6 / V09-03 权威表 S10：p0 identities 的 (kind='mission', locator, entity_id, generation, active) 是既有稳定身份来源。",
+  "generatedAt": "2026-11-23T18:05:00+08:00",
+  "generatedBy": "P2-002 eng-architect；由只读 SQL 导出（sqlite3 以 mode=ro 打开 .agent-team-workbench-p0/p0.sqlite3），本文件是导出产物，不是 p0 库的新写入方。",
+  "p0Db": ".agent-team-workbench-p0/p0.sqlite3",
+  "p0DbReadOnly": true,
+  "readOnlyUri": "file:.agent-team-workbench-p0/p0.sqlite3?mode=ro",
+  "tables": {
+    "bindings": [
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "project_id": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
+        "registry_id": "b97b1daf-a1ab-43a4-a607-0c9572b4a241",
+        "canonical_path": "D:\\技术研发部\\agent-team",
+        "revision": 1
+      }
+    ],
+    "identities": [
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/team-smoke",
+        "entity_id": "dd977639-2eb2-4fc2-a8ef-bb7b2fd9ff57",
+        "generation": "2b5fb11a-7f2d-4ef8-bb0e-018c2b319348",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-19T14:36:33+08:00\",\"currentStatus\":\"active\"}"
+      },
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/todo-api",
+        "entity_id": "0f664b06-f636-428c-90db-24baa47136fe",
+        "generation": "e756aec6-748b-468d-9a5a-3fb5584464d7",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-19T14:43:32+08:00\",\"currentStatus\":\"active\"}"
+      },
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/workbench-install-052",
+        "entity_id": "4a18fc38-ec7a-4cee-a6cd-4765831ee7e5",
+        "generation": "78808c55-2b97-422f-a009-70cb2f45b09b",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-23T08:59:09+08:00\",\"currentStatus\":\"active\"}"
+      },
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/workbench-live-readonly",
+        "entity_id": "099022b6-33db-436b-a4af-066e6b9ea960",
+        "generation": "078d070e-4d77-44ab-950c-82dcba3cfcf4",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-20T17:15:08+08:00\",\"currentStatus\":\"active\"}"
+      },
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/workbench-p0",
+        "entity_id": "76dd1b61-a147-4ea9-9316-edca09260619",
+        "generation": "f6e853f8-8842-4d91-ab4f-78e9bf43f0a8",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-20T11:28:36+08:00\",\"currentStatus\":\"active\"}"
+      },
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/workbench-upgrade",
+        "entity_id": "6580c885-da26-4727-8da0-67b99cdf053d",
+        "generation": "31e1f58d-b74f-47c5-9fa9-165bf0c7a5aa",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-20T09:41:33+08:00\",\"currentStatus\":\"active\"}"
+      },
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/workbench-v06",
+        "entity_id": "52e0d9f4-cb49-409f-a0d5-72defc46ebb0",
+        "generation": "a62fae6e-04c9-438c-baf0-1db0d3f73db4",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-20T18:15:16+08:00\",\"currentStatus\":\"active\"}"
+      },
+      {
+        "workspace_key": "9fb74ca6-2831-495b-aa4f-3453710a44cd",
+        "kind": "mission",
+        "locator": "projects/workbench-v07",
+        "entity_id": "dac67719-827f-465e-b8ab-4fa359bfbe46",
+        "generation": "b094044d-444a-4f66-9f1d-4877cb1d9c9d",
+        "parent_mission_id": null,
+        "active": 1,
+        "source_origin_json": "{\"originCreatedAt\":\"2026-11-20T23:15:45+08:00\",\"currentStatus\":\"active\"}"
+      }
+    ]
+  }
+}

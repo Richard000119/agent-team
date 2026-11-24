@@ -1,0 +1,28 @@
+{
+  "exitCode": 0,
+  "tests": 16,
+  "pass": 16,
+  "fail": 0,
+  "skipped": 0,
+  "evidenceItemCount": 210,
+  "evidenceNodeCount": 16,
+  "evidenceBytes": 12868,
+  "byCase": {
+    "T2-01": 29,
+    "T2-02": 21,
+    "T2-03": 8,
+    "T2-04": 6,
+    "T2-05": 11,
+    "T2-06": 15,
+    "T2-07": 15,
+    "T2-08": 6,
+    "T2-09": 11,
+    "T2-10": 13,
+    "T2-11": 6,
+    "T2-12": 20,
+    "T2-13": 15,
+    "T2-14": 16,
+    "__evidence__": 1,
+    "__r5_guard__": 17
+  }
+}

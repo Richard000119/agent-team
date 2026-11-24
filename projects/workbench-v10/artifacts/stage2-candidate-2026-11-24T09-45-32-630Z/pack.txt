@@ -1,0 +1,9 @@
+npm warn Unknown env config "side-effects-cache". This will stop working in the next major version of npm.
+npm error code ENOENT
+npm error syscall open
+npm error path C:\Users\ADMINI~1\AppData\Local\Temp\stage2-candidate-vGqQXp\stage\"C:\Users\ADMINI~1\AppData\Local\Temp\stage2-candidate-vGqQXp"\dsh-agent-team-0.5.7.tgz
+npm error errno -4058
+npm error enoent ENOENT: no such file or directory, open 'C:\Users\ADMINI~1\AppData\Local\Temp\stage2-candidate-vGqQXp\stage\"C:\Users\ADMINI~1\AppData\Local\Temp\stage2-candidate-vGqQXp"\dsh-agent-team-0.5.7.tgz'
+npm error enoent This is related to npm not being able to find a file.
+npm error enoent
+npm error A complete log of this run can be found in: C:\Users\Administrator\AppData\Local\npm-cache\_logs\2026-11-24T09_45_42_245Z-debug-0.log

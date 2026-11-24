@@ -1,0 +1,17 @@
+# workbench-v10 · 旧账本快照对比报告 (P2-001)
+# before: p205-after @ 2026-11-23T10:46:07.162Z
+# after : p2005r1-final @ 2026-11-23T11:12:15.578Z
+# 差异数 diffCount = 6
+# 分类: {"content-changed":2,"file-added":4}
+# 项目新增: accept-probe-336580-1795432335456
+# 项目消失: (无)
+# events 行: before=236 after=239 新增=3 变更=0
+# RESULT: CHANGED
+
+== FILE DIFFS ==
+content-changed | projects/workbench-acceptance/tasks.json | before=25b960d4be69e952802aa4914e1ddcc7ba0176bc9db9628d19aa2588c45e68e3 | after=46187c3214679435b1cb8e3d08f970d369a3ecae013c79d85f0bd110e5cb9102
+content-changed | projects/workbench-acceptance/events.jsonl | before=110024d2735caa06768f9ab6ffdf403df8b47b1b4ca51e77564d402dfa148a8d | after=d826adbab41c747e8140d8ed0f4f636cdbc3b4003e4177253cec6cd41bce8752
+file-added | projects/accept-probe-336580-1795432335456/project.json | before=- | after=306634b12e7999d78aec400eb71911ad04088106e4919ad5e6723e845b7abcbe
+file-added | projects/accept-probe-336580-1795432335456/tasks.json | before=- | after=1127be106c3b90d043653de6735177fd72ac6439fbec11e96dbf1549fe9d1736
+file-added | projects/accept-probe-336580-1795432335456/goal.md | before=- | after=dde936c4cfc7fb9a587bbf64a78f85551ca516357c7e06514b4536ba814f5797
+file-added | projects/accept-probe-336580-1795432335456/events.jsonl | before=- | after=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855

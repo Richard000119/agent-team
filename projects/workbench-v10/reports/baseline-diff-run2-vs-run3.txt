@@ -1,0 +1,11 @@
+# workbench-v10 · 旧账本快照对比报告 (P2-001)
+# before: run-B @ 2026-11-23T09:51:30.320Z
+# after : run-C @ 2026-11-23T09:51:30.692Z
+# 差异数 diffCount = 0
+# 分类: {}
+# 项目新增: (无)
+# 项目消失: (无)
+# events 行: before=231 after=231 新增=0 变更=0
+# RESULT: ZERO-CHANGE
+
+(无文件级差异)

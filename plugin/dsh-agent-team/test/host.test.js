@@ -1,14 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile,mkdtemp,rm } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 // Import installed host entry: its actual Schemastery dependency resolves in profile.
+//
+// This test exercises the plugin AS INSTALLED. It therefore needs BOTH a
+// profile directory AND the plugin present inside it. Checking only for the
+// profile was the old behaviour, and it produced a confusing module-not-found
+// error whenever the profile existed but the plugin had not been installed.
+// When the plugin is absent, these tests are skipped — not failed.
 const profile = process.env.DSH_PROFILE_DIR
-if (profile) {
- const host = await import(pathToFileURL(resolve(profile,'node_modules/dsh-agent-team/src/index.js')))
+const installedEntry = profile ? resolve(profile, 'node_modules/dsh-agent-team/src/index.js') : null
+const installed = !!(installedEntry && existsSync(installedEntry))
+if (installed) {
+ const host = await import(pathToFileURL(installedEntry))
  const root = resolve('../..')
  const row = {id:'workspace-test',title:'Team',path:root,sessionIds:['root','cold']}
  const other = {id:'other',title:'Other project',path:'C:/Windows',sessionIds:['foreign']}
@@ -85,5 +94,5 @@ if (profile) {
   }finally{await rm(sandbox,{recursive:true,force:true})}
  })
 } else {
- test('installed host smoke requires DSH_PROFILE_DIR',{skip:true},()=>{})
+ test('installed host smoke requires the plugin to be installed in the profile',{skip:'requires DSH_PROFILE_DIR with dsh-agent-team installed in it'},()=>{})
 }

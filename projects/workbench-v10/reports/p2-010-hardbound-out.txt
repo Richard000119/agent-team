@@ -1,0 +1,30 @@
+﻿=== 1) 三个被测实现文件 sha256 ===
+  MATCH   plugin/dsh-agent-team/src/relation-store.js
+           expected=94f4906762e70909c29a672aac3c3934f2a5e719278d05bcb73723796177b72a
+           actual  =94f4906762e70909c29a672aac3c3934f2a5e719278d05bcb73723796177b72a
+  MATCH   plugin/dsh-agent-team/src/legacy-adapters.js
+           expected=9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e
+           actual  =9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e
+  MATCH   plugin/dsh-agent-team/src/project-identity.js
+           expected=b500f15711c81b2769a59580c74016bc6d37678a5dbd075432777d9afa768a38
+           actual  =b500f15711c81b2769a59580c74016bc6d37678a5dbd075432777d9afa768a38
+
+=== 2) 真实旧账本基线文件（48 个）现状 ===
+  缺失数 = 0 
+  sha256 变化数 = 2
+     {"path":"projects/workbench-acceptance/tasks.json","expected":"25b960d4be69e952802aa4914e1ddcc7ba0176bc9db9628d19aa2588c45e68e3","actual":"cfe862172771b2947bb9549c200cd27a171473238c414d34b93d924904bfb7f7","mtime":"2026-11-23T15:27:59.039Z"}
+     {"path":"projects/workbench-acceptance/events.jsonl","expected":"110024d2735caa06768f9ab6ffdf403df8b47b1b4ca51e77564d402dfa148a8d","actual":"d672ef00981ae002ff66af79fff58633ff1aae6bc44f7968ce78b9cd1eb4a942","mtime":"2026-11-23T15:27:59.039Z"}
+  本次返工起始时刻(--since) = 2026-11-24T01:15:00.000Z
+  ├─ 与本次返工无关（基线之后、他人会话造成的漂移）: 2
+  │     projects/workbench-acceptance/tasks.json mtime=2026-11-23T15:27:59.039Z
+  │     projects/workbench-acceptance/events.jsonl mtime=2026-11-23T15:27:59.039Z
+  └─ 可归因于本次返工的改动                    : 0
+
+=== 3) 真实 projects/ 下探针目录残留 ===
+  p2010-stress-* 残留 = 0 []
+  p2-008-stress-* 残留 = 0 []
+
+=== 4) 真实 projects/ 下的项目目录（12 个）===
+   team-smoke, todo-api, workbench-acceptance, workbench-install-052, workbench-live-readonly, workbench-p0, workbench-upgrade, workbench-v06, workbench-v07, workbench-v08, workbench-v09, workbench-v10
+
+VERDICT: 硬边界全部守住 ✅

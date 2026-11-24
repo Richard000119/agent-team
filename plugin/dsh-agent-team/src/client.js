@@ -1360,6 +1360,12 @@ export function buildClient(React) {
     const workspace = workspaces.find(item => item.id === workspaceId)
     const project = projects.find(item => item.slug === slug)
     const tasks = array(project?.tasks)
+    // The acceptance projection is built per project: when it cannot be
+    // built the backend records the reason on the project, not on each task.
+    // Reading it from the task would silently lose the reason, so this
+    // project-level field is the single source for both the board banner and
+    // the task drawer.
+    const acceptanceError = project?.acceptanceError || ''
     const roots = Object.values(sessions.byId || {}).filter(row => !row.parentId && normalizePath(row.cwd) === normalizePath(workspace?.path) && workspace?.path)
     const owned = id => !!id && !!entry?.id && service?.state?.sessionBindings?.[id] === entry.id
     const currentSession = mode === 'project' ? service?.currentSession?.() : null
@@ -1571,7 +1577,51 @@ export function buildClient(React) {
     }
     function renderBoard() {
       const selectedTasks = tasks.filter(task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.summary}`.toLowerCase().includes(search.toLowerCase()))
+      // A task whose acceptance state could not be projected has an UNKNOWN
+      // state — it is not "approved but not yet accepted". Two signals say so:
+      // the project-level failure, and the task itself carrying
+      // userAcceptance === null (the backend writes that explicitly when the
+      // projection fails). Either one must exclude the task, so the client
+      // does not depend on the backend always setting both together.
+      // The check is "not an object" rather than "=== null" so that the
+      // MISSING-field shape is excluded too: `review?.approved &&
+      // !userAcceptance?.latest` is true for a task that has no
+      // userAcceptance field at all, which would again present an unknown
+      // state as an approved one.
+      const unprojected=task=>!task.userAcceptance||typeof task.userAcceptance!=='object'||Array.isArray(task.userAcceptance)
+      // A recorded decision value outside the known set means the record
+      // comes from a version this build does not understand. The workbench
+      // cannot tell what it is asking you to decide, so it must not guess
+      // — such a task is not listed as a pending decision.
+      const knownDecisions=['accepted','changes_requested']
+      const undecidable=task=>{
+        const decision=task.userAcceptance?.latest?.decision
+        return decision!==undefined && !knownDecisions.includes(decision)
+      }
+      const userDecisionTasks=acceptanceError?[]:tasks.filter(task=>!unprojected(task) && !undecidable(task) && (task.userAcceptance?.stale || task.userAcceptance?.latest?.decision==='changes_requested' || (task.review?.approved && !task.userAcceptance?.latest)))
+      // Order by how much the decision actually matters: a task you already
+      // asked to change and a task whose delivery moved are waiting on you
+      // again, while a freshly approved task is still untouched. Without this
+      // the banner would open on an arbitrary first row.
+      const decisionRank=task=>task.userAcceptance?.latest?.decision==='changes_requested'?0:task.userAcceptance?.stale?1:2
+      const orderedDecisionTasks=[...userDecisionTasks].sort((a,b)=>decisionRank(a)-decisionRank(b))
+      const shownDecisionTasks=orderedDecisionTasks.slice(0,4)
+      const hiddenDecisionCount=orderedDecisionTasks.length-shownDecisionTasks.length
+      // The label and the priority must agree. A task that was sent back for
+      // changes AND whose delivery moved is still "you asked for a change,
+      // waiting on you" — so the label follows the same order as the sort.
+      // The label must describe a state the ledger supports. Three are
+      // legitimate: you asked for changes, the delivery moved, or the
+      // technical review passed and you have not accepted it yet.
+      //
+      // There is deliberately no catch-all for an unrecognised decision:
+      // the filter excludes such a task from the pending list entirely, so
+      // the label is never asked to describe it. An earlier version had a
+      // fourth branch here; it was unreachable, so no test could pin it,
+      // and a mutation to it survived the suite.
+      const decisionLabel=task=>task.userAcceptance?.latest?.decision==='changes_requested'?'（修改后待复验）':task.userAcceptance?.stale?'（验收过时）':'（审核已通过）'
       return h(React.Fragment, null,
+        h('div',{className:'atw-banner'},acceptanceError?h('strong',null,'待决定项：无法统计（验收记录不可读取）'):h('strong',null,`待你决定：${userDecisionTasks.length} 项`),h('p',{className:'atw-muted'},acceptanceError?'本项目的验收状态未知，因此不列出待决定项——列出也无法判断哪一项真的需要你决定。':shownDecisionTasks.map(task=>`${task.id} ${task.title}${decisionLabel(task)}`).join(' · ') || '当前没有待决定任务。'),!acceptanceError&&hiddenDecisionCount>0?h('p',{className:'atw-muted'},`另有 ${hiddenDecisionCount} 项待决定未列出，可在任务看板中查找。`):null,!capabilities?.includes('task-acceptance')?h('p',{role:'alert'},'当前后端不支持验收记录；请安装对应候选版本后再操作。此页不会伪装已保存。'):null,acceptanceError?h('p',{role:'status',className:'atw-muted'},`本项目的验收记录不可读取（已停用，未伪造记录）：${acceptanceError}`):null,button('查看交付并验收',()=>{const first=orderedDecisionTasks[0]||tasks[0];if(first)open('task',{taskId:first.id})},!tasks.length,'atw-primary')),
         h('div', { className: 'atw-filters' }, h('input', { 'aria-label': '搜索任务', placeholder: '搜索编号、标题、角色、摘要…', value: search, onChange: e => setSearch(e.target.value) }), h('select', { 'aria-label': '团队筛选', value: team, onChange: e => setTeam(e.target.value) }, h('option', { value: '' }, '全部团队'), ...[...new Set(tasks.map(task => task.team))].sort().map(value => h('option', { key: value, value }, value))), button('+ 新增任务', () => open('task-form'), !project || !workspace?.tracker, 'atw-primary')),
         !tasks.length ? empty('还没有任务。新增任务后，由你明确发送执行指令给 Commander。') : null,
         h('div', { className: 'atw-board' }, ...STATES.map(([status, label]) => {
@@ -1607,6 +1657,55 @@ export function buildClient(React) {
     function renderEvents() {
       return !allEvents.length ? empty('当前项目还没有事件。') : h('div', { className: 'atw-events' }, ...allEvents.map((event, index) => h('article', { className: 'atw-event', key: `${event.at || event.time || ''}-${index}` }, h('div', { className: 'atw-row' }, h('strong', null, event.type || event.event || '事件'), h('span', { className: 'atw-pill' }, event.task_id || event.task || '项目'), h('span', { className: 'atw-spacer' }), h('time', { className: 'atw-muted' }, date(event.at || event.time || event.timestamp))), h('details', null, h('summary', { className: 'atw-muted' }, '事件详情'), h('pre', null, asText(event))))))
     }
+    async function saveTaskAcceptance(task, decision) {
+      // Guard with the same conditions as the disabled button, not only the
+      // confirmation checkbox: the control is disabled for several reasons and
+      // a submission must not slip through when the state it would write is
+      // untrustworthy (e.g. the project projection failed). A task whose
+      // acceptance view is missing entirely is blocked for the same reason.
+      if (mutation.current || !workspace?.tracker || !form.acceptanceConfirm || acceptanceError || !task.userAcceptance) return
+      mutation.current = true; setBusy(true); setFormError('')
+      const ticket = generation.current
+      try {
+        await api({action:'task-acceptance',workspaceId,slug,taskId:task.id,submissionKey:task.userAcceptance?.submissionKey,decision,note:form.acceptanceNote || '',confirmed:true,requestId:requestId()})
+        if (mounted.current && ticket === generation.current) {
+          setForm(old=>({...old,acceptanceConfirm:false}))
+          setNotice('用户验收已保存；技术审核、账本状态及执行链均未改变。')
+          await refresh()
+        }
+      } catch(err) { if (mounted.current && ticket === generation.current) setFormError(err.message) }
+      finally { mutation.current = false; if (mounted.current) setBusy(false) }
+    }
+    function renderTaskAcceptance(task) {
+      const view=task.userAcceptance, latest=view?.latest
+      const capable=!!capabilities?.includes('task-acceptance')
+      // One disabled reason set for every control, so no button can look enabled
+      // while the backend cannot record the decision. A failed project
+      // projection makes every task view untrustworthy, so it blocks too.
+      const blocked=busy || !form.acceptanceConfirm || !view || !capable || !workspace?.tracker || !!acceptanceError
+      const unsupported=!capable
+      return section('用户验收（独立于技术审核）', h(React.Fragment,null,
+        // The project-level failure reason must be visible here even when the
+        // task still carries a (now untrustworthy) view: a task-level view
+        // cannot vouch for itself once the project projection failed.
+        acceptanceError ? h('p',{role:'alert',className:'atw-banner atw-error'},`用户验收记录不可读取（已停用，未伪造记录）：${acceptanceError}`) : null,
+        h('p',{role:'status'},!view ? (acceptanceError ? `用户验收记录不可用：${acceptanceError}` : '用户验收记录不可用') : view.stale ? '交付已变化，原验收已过期，请重新核对' : !latest ? '尚未验收' : latest.decision==='accepted' ? '已接受调查结论' : '已要求修改'),
+        unsupported ? h('p',{role:'alert',className:'atw-banner atw-error'},'当前后端不支持验收记录；请安装对应候选版本后再操作。此页不会伪装已保存。') : null,
+        latest ? h('p',null,`${date(latest.at)} · ${latest.note || '无备注'}`) : null,
+        h('p',{className:'atw-muted'},'仅记录显式提交的用户验收意向；未认证操作人身份，不把聊天接受当作 GUI 操作，不改变技术审核/账本状态，不发送命令或证明执行链。'),
+        h('p',{className:'atw-muted'},'证据强度限定：本次验收只核对已声明产物能否读取；若该任务没有独立技术审核、或没有声明任何产物，界面不会替你判断结论是否成立，请自行确认后再记录。'),
+        h('label',{className:'atw-field'},h('span',null,'验收 / 修改意见'),h('textarea',{value:form.acceptanceNote || '',maxLength:4000,disabled:busy,onChange:e=>setForm(old=>({...old,acceptanceNote:e.target.value}))})),
+        h('label',null,h('input',{type:'checkbox',checked:!!form.acceptanceConfirm,disabled:busy,onChange:e=>setForm(old=>({...old,acceptanceConfirm:e.target.checked}))}),' 我已核对交付原文与独立审核，确认记录本次选择'),
+        // Say why the control is unavailable. A disabled button with no
+        // explanation is indistinguishable from a broken one, and a failed
+        // project projection must not look like an ordinary disabled control.
+        // `busy` comes first: while a submission is in flight it is the
+        // actual reason, and it would otherwise be masked by the other
+        // conditions (which are all true at that moment too).
+        blocked ? h('p',{className:'atw-muted'},busy ? '正在提交，请稍候。' : acceptanceError ? '当前不可记录：本项目的验收记录不可读取，请刷新后重试。' : !capable ? '当前不可记录：后端不支持验收记录。' : !workspace?.tracker ? '当前不可记录：该工作区未启用任务账本。' : !view ? '当前不可记录：未能取得该任务的验收状态。' : '当前不可记录：请先勾选上方确认框。') : null,
+        h('div',{className:'atw-row'},button('接受调查结论',()=>saveTaskAcceptance(task,'accepted'),blocked,'atw-primary'),button('要求修改',()=>saveTaskAcceptance(task,'changes_requested'),blocked)),
+        view?.history?.length ? h('details',null,h('summary',null,`验收历史 · ${view.history.length}`),...view.history.map(row=>h('p',{key:row.id},`${date(row.at)} · ${row.decision==='accepted'?'接受调查结论':'要求修改'} · ${row.note || '无备注'}`))) : null))
+    }
     function renderDrawer() {
       if (!drawer) return null
       let title = '', content
@@ -1619,7 +1718,7 @@ export function buildClient(React) {
       } else if (drawer.type === 'task') {
         const task = tasks.find(item => item.id === drawer.taskId)
         title = task ? `${task.id} · 任务详情` : '任务已不可用'
-        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('说明', h('p', null, task.description || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('审核与历史', h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))), section('文本产物', array(task.artifacts).length ? h('div', { className: 'atw-row' }, ...task.artifacts.map(path => button(path, () => viewArtifact(path), false, '', { key: path }))) : h('p', null, '暂无产物')), button('将此任务发送给 Commander…', () => prepareSend(task), !workspace?.tracker, 'atw-primary')) : empty('任务已从当前快照移除，请刷新。')
+        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('任务目标', h('p', null, task.description || task.title || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('独立技术审核结论（账本记录）', h(React.Fragment,null,h('p',null,task.review ? `${task.review.approved ? '通过' : '要求修改'} · 审核者：${task.review.reviewer || '未提供'} · ${date(task.review.at)}` : '尚未审核'),h('p',{style:{whiteSpace:'pre-wrap'}},task.review?.feedback || '暂无审核意见'),h('details',null,h('summary',null,'审核原始记录与历史'),h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))))), section('交付物 / 可读原文', array(task.artifacts).length ? h('div', { className: 'atw-row' }, ...task.artifacts.map(path => button(`阅读原文：${path}`, () => viewArtifact(path), false, '', { key: path }))) : h('p', null, '暂无产物')), h('details',null,h('summary',null,'提交 / 审核原始账本'),button('读取任务账本原文',()=>viewArtifact('tasks.json'))), renderTaskAcceptance(task), button('将此任务发送给 Commander…', () => prepareSend(task), !workspace?.tracker, 'atw-primary')) : empty('任务已从当前快照移除，请刷新。')
       } else if (drawer.type === 'artifact') {
         title = '文本产物'
         content = h(React.Fragment, null, h('div', { className: 'atw-id atw-muted' }, `${drawer.slug}/${drawer.path}`), artifact ? h('pre', null, artifact.content) : h('p', { className: 'atw-loading' }, busy ? '正在读取…' : '内容未载入；仅支持项目内 UTF-8 文本产物。'))

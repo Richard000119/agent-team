@@ -1,0 +1,81 @@
+{
+  "updated_at": "2026-11-23T23:27:59+08:00",
+  "tasks": [
+    {
+      "id": "WB-ACCEPT-001",
+      "title": "任务交付与用户验收最小闭环",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "WB-ACCEPT-001-developer-3e4b4e0b",
+      "status": "completed",
+      "depends_on": [],
+      "description": "任务交付与用户验收最小闭环",
+      "acceptance_criteria": [
+        "界面可定位任务查看交付与独立审核；显式用户决定持久化且刷新可恢复；不修改技术审核或账本完成状态；旧后端能力缺失明确禁用；测试通过；不安装不重启不部署"
+      ],
+      "artifacts": [
+        "artifacts/implementation.md",
+        "docs/用户速查.md"
+      ],
+      "summary": "已交付任务交付与用户验收最小闭环候选源码：看板『待你决定 N 项』横幅与入口、任务详情内联独立技术审核结论、交付物可读原文、用户验收区块（接受/要求修改）；后端新增 task-acceptance 能力与接口，验收记录独立持久化于管理数据，不改 tasks.json、不改 review/status、不发送命令；验收绑定提交指纹，交付物或审核结论变化即标记过期；后端拒绝非 tracker 工作区、未知任务、指纹不符、未显式确认。Captain 复核额外修复：删除重复且禁用条件矛盾的验收按钮组、接口改用已授权 registered.id、新增端到端路由测试 4 条。候选包 dsh-agent-team-0.5.7.tgz(193806B, 26 文件，刻意排除并发执行者未复审的两个 Phase 2 模块)。实测 196 tests/195 pass/0 fail/1 skip。未安装、未重启、未部署。",
+      "review": {
+        "approved": true,
+        "reviewer": "WB-ACCEPT-001-reviewer-6413a738",
+        "feedback": "独立复审 approved。独立复跑：两个验收测试文件 9/9 通过；全量 231 tests/229 pass/1 fail/1 skip（唯一失败为 test/relation-store.test.js，属并发执行者 workbench-v10 范围外文件，不计入）；范围相关子集 52/52 通过。诚实性：服务端 6 道闸门（指纹不符409、产物未核实409、任务不存在404、未显式确认400、未知slug404、非tracker工作区403）实测均为拒绝，未发现未保存却显示已保存的路径。测试判别力：17 个定向变异体 KILLED=17 SURVIVED=0，其中服务端 4 道闸门变异在补测 task-acceptance-route.test.js 前全部存活、补测后全部被杀。并发写 30 路无丢失、混合写不覆盖 context、并发后文件仍为合法 JSON。交付包一致性守卫通过，双次构建 SHA-256 一致。Captain 三处改动（删除重复且禁用条件矛盾的验收按钮、路由改用已授权 registered.id、新增路由级负面测试）全部通过。3 条非阻断建议（low）：N-1 acceptanceError 未在界面回显原因、N-2 无技术审核/无声明产物任务仍可验收需补证据强度说明、N-3 too-large 产物指纹未含内容摘要（当前不可达）。报告见 reports/WB-ACCEPT-001-review.md。",
+        "at": "2026-11-23T18:34:27+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "WB-ACCEPT-001-reviewer-6413a738",
+          "feedback": "独立复审 approved。独立复跑：两个验收测试文件 9/9 通过；全量 231 tests/229 pass/1 fail/1 skip（唯一失败为 test/relation-store.test.js，属并发执行者 workbench-v10 范围外文件，不计入）；范围相关子集 52/52 通过。诚实性：服务端 6 道闸门（指纹不符409、产物未核实409、任务不存在404、未显式确认400、未知slug404、非tracker工作区403）实测均为拒绝，未发现未保存却显示已保存的路径。测试判别力：17 个定向变异体 KILLED=17 SURVIVED=0，其中服务端 4 道闸门变异在补测 task-acceptance-route.test.js 前全部存活、补测后全部被杀。并发写 30 路无丢失、混合写不覆盖 context、并发后文件仍为合法 JSON。交付包一致性守卫通过，双次构建 SHA-256 一致。Captain 三处改动（删除重复且禁用条件矛盾的验收按钮、路由改用已授权 registered.id、新增路由级负面测试）全部通过。3 条非阻断建议（low）：N-1 acceptanceError 未在界面回显原因、N-2 无技术审核/无声明产物任务仍可验收需补证据强度说明、N-3 too-large 产物指纹未含内容摘要（当前不可达）。报告见 reports/WB-ACCEPT-001-review.md。",
+          "at": "2026-11-23T18:34:27+08:00"
+        }
+      ],
+      "created_at": "2026-11-23T17:47:59+08:00",
+      "updated_at": "2026-11-23T18:34:27+08:00"
+    },
+    {
+      "id": "WB-ACCEPT-002",
+      "title": "验收入口可用性修复：横幅不隐瞒待决定项、入口打开最该决定项",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "captain",
+      "status": "review",
+      "depends_on": [],
+      "description": "处理第二轮独立复审（WB-ACCEPT-002-review.md，判定 needs_revision）的退回项。\n\n复审已确认：M-1（阻断：失败原因不达用户）与 S-1（标签/排序不一致）在第二轮已真实修复，且用真实后端制造可达失败实测通过。\n\n本轮必须关闭的退回项：\n- F-1（高危，必改）：投影失败时看台横幅自相矛盾。机理：src/index.js 中 project.tasks = project.tasks.map(...) 位于 try 内，抛异常时该赋值不执行，任务因此不带 userAcceptance 字段；而客户端过滤器第三项 task.review?.approved && !task.userAcceptance?.latest 恰好命中缺字段的任务，于是横幅一边说「验收记录不可读取」一边把状态未知的任务列为待决并打上肯定标签「（审核已通过）」。要求：后端原子提交（失败时显式写 userAcceptance: null）+ 客户端整体抑制（待决清单为空、横幅标题改为「无法统计」、正文说明状态未知），并补测试断言「投影失败时横幅不含『（审核已通过）』/『待你决定：N 项』」且入口按钮不会打开待决清单。\n- F-2（中，必改）：blocked 的 || !!acceptanceError 在所有可达产品状态下为死代码（!view 已先禁用），复审变异体存活。要求：不得靠删代码掩盖 —— 补一条可达测试，使「除确认框外一切满足时，投影失败仍单独禁用控件」，让该项成为被独立验证的第二道防线。\n- F-3（中，必改）：抽屉顶层 role='alert' 告警完全无测试保护（复审实测删掉后 25 个测试全通过）。要求补断言：抽屉存在 role='alert' 且 className 含 atw-error 的元素且含原因原文。\n- F-4（中，必改）：抽屉状态行原因被硬编码为常量后测试仍全通过。要求补断言：横幅与抽屉各自含原因原文（不是「至少一处」）。\n- 另修：src/client.js 禁用原因判定链中 busy 排在最后，永远轮不到，「正在提交」会被显示成「请先勾选上方确认框」，属说错原因。要求 busy 前移。\n- 复审建议项 F-5（标签措辞「（审核已通过）」→ 建议「（待你验收）」）与 F-6（.tgz 与源码之间无自动化一致性守卫）本轮不要求关闭，但须在实施记录中写明为何未做与后续处置。\n\n测量方法更正（复审指出上一轮有 3 个变异存活）：单点移除不能验证一个被多处守卫的结果 —— 两个独立条件产生同一正确结果时，移除其一不改变输出，这是纵深防御而非覆盖漏洞。本轮改为按可观察结果（outcome）测量：每个变异移除该结果的全部守卫，再看测试是否失败。变异清单须可复跑地留在仓库中。\n",
+      "acceptance_criteria": [
+        "F-1 修复：投影失败时 src/index.js 显式写 userAcceptance:null（原子提交），src/client.js 整体抑制待决清单；横幅不含『（审核已通过）』也不含『待你决定：N 项』，且入口按钮不会打开待决清单；新增两条对应测试并通过",
+        "F-2 修复：存在一条可达测试，使『除确认框外一切满足时』投影失败仍单独禁用验收控件；该测试在移除 || !!acceptanceError 后失败",
+        "F-3 修复：新增测试断言抽屉存在 role='alert' 且 className 含 atw-error 的元素且含原因原文；删除该告警后该测试失败",
+        "F-4 修复：新增测试断言横幅与抽屉各自含原因原文；把抽屉状态行原因硬编码为常量后该测试失败",
+        "busy 前移：禁用原因链中 busy 位于最前，「正在提交」不再被显示为「请先勾选上方确认框」",
+        "变异测量改为按可观察结果（outcome）执行：每个变异移除该结果的全部守卫；变异清单以可复跑脚本形式留在仓库，9 个可观察结果全部被杀死（KILLED），并记录每个结果的失败条数",
+        "全量测试通过：仅统计真实测试文件 *.test.js，0 fail；唯一 skip 为需 WORKBENCH_WORKSPACE_ID 的环境跳过；p0-process.js 为基线既有子进程助手，非测试",
+        "交付包重新生成并逐字节校验：真实解包后与工作区逐文件 SHA-256 比对一致、0 处不一致；并发执行者的三个文件已正确排除且已还原回工作区；记录包大小与 SHA-256",
+        "实施记录 artifacts/implementation.md 写明本轮：F-1~F-4 的机理与修复、F-5/F-6 未做的理由与后续处置、测量方法更正的理由、全部变异结果、全量测试数字、交付包哈希表",
+        "用户速查 docs/用户速查.md 写明「故障时横幅不会假装知道」：验收状态未知时不列出待决项、不打肯定标签，并说明宁可少说也不能给假待办清单的理由",
+        "全程不安装、不重启、不部署、不投递真实命令；不改账本既有已验收任务；不触碰并发执行者的文件范围",
+        "第 10 项（自查）：saveTaskAcceptance 的前置守卫与按钮 blocked 条件对齐（含 acceptanceError），按钮禁用时提交函数不会发出请求",
+        "第 11 项（自查）：客户端不依赖后端『项目级错误 + 任务 userAcceptance=null』两个信号同时出现 —— 待决过滤器与提交守卫各自独立排除未投影任务；新增的防御性测试在修复前确实失败、修复后通过",
+        "源码冻结：冻结后未再改动 plugin/dsh-agent-team/src、lib 或 .tgz；冻结哈希与包哈希记录在 artifacts/implementation.md，复审者按该哈希复核",
+        "变异清单扩到 11 个可观察结果，全部 KILLED，无一条 NOT_APPLIED（每条变异均命中冻结后的源码），每次变异后源文件字节级还原"
+      ],
+      "artifacts": [
+        "artifacts/implementation.md"
+      ],
+      "summary": "第八轮完成。第六轮独立复审给出 needs_revision，我逐条独立核对后处理如下。\n\n【复审说错的一条】V-2 的表述有误：latest.decision 为未知值且 latest 存在时，本就不是待决定项；\n真正的可达缺陷是——若用「decision 白名单」去修，会连带弄坏合法的「（审核已通过）」状态（该状态 latest===null，没有 decision）。\n正确做法是在过滤器上加守卫而非标签白名单；复审提到的标签第四分支是不可达死代码，已删除而非补一个永远触不到的测试。\n\n【两处真实功能缺陷已修】\nH-1：幂等键改为与存储分区一致（workspaceId+slug+taskId+requestId）。旧键为 workspaceId+requestId，\n两次合法验收若共用一个 requestId，第二次会被 409 拒绝，用户的决定就此丢失。\nM-2：跨进程写。乐观合并修过一次后实测仍是 32 条应有只落 31 条——合并只缩小窗口没有消除它。\n改为真正的跨进程互斥（open(lockPath,\"wx\") 原子创建锁文件 + 陈旧锁打破 + 有界退避），实测 32/32。\n\n【三处覆盖缺口已补断言】V-1 数组形状；V-2 未知 decision 值的穷举组合；B8 服务端是否真的发布投影失败。\nB8 的触发方式是被实测筛出来的：删产物文件（证据索引容忍，不失败）、tasks.json 写坏（bridge 先失败，请求 500）、\n项目目录换成文件（同样在 bridge 层失败）——真正能让「bridge 成功、投影失败」发生的是验收记录存储文件损坏。\n\n【本轮最值得报告的一件事】H-2（变异脚本把未生效的变异排除在汇总外且退出 0）修好之后，\n立刻揭出三个我原本看不见的问题：一个旧变异锚点失配后已悄悄停止运行（NOT_APPLIED）、\nV-2 变异杀不掉（我的测试形状选错：stale=false 时删不删守卫结果相同；穷举后确认守卫只在 stale=true 且 decision 未知的 3 个格子里才起作用）、\n以及一个双编辑变异只有 1 个编辑生效（PARTIAL）。\n并且我实测验证了 H-2 修复本身：故意注入锚点必然失配的变异，脚本现在打印 NOT_APPLIED=1 并以退出码 1 结束；\n修复前它会打印一份漂亮的「全部杀死」并退出 0。\n\n【测量结果】node scripts/test.mjs：305 用例 / 304 通过 / 0 失败 / 1 跳过（跳过的是需要真实安装绑定的 p0 读取用例）/ 退出码 0。\nnode scripts/mut-round2.mjs：28 变异 / 28 杀 / 0 存活 / 0 未生效 / 0 部分生效，还原校验通过，退出码 0。\n变异集合已扩充：新增 V-1、V-2、H-1、M-2、B8×2，并把两个新测试文件纳入被测集合。\n\n【候选包】plugin/dsh-agent-team/dsh-agent-team-0.5.7.tgz，200109 B，26 个文件，\nSHA-256 C224654D0A612E3A4CEEA7D7DAC624B8A956169699FAB4B72D10D3B16201C519。\n解包后逐字节校验：src/client.js 98C3AD83…、src/index.js BB77FB33…、src/core.js A92AC2B4…、\nsrc/manager-store.js 057834D3…、lib/client.js 54E7120A…，全部与工作区一致。\n并发执行者的 3 个未评审文件仍已排除在候选包外，打包前后临时移走、随后原样归位。\n\n【本轮我自己的操作错误，据实记录】\n1) M-2 的测试一开始用 Python 去 import 一个 JavaScript 模块（ModuleNotFoundError），改成独立 Node 进程后才测到真实行为。\n2) 测试里用 process.execPath 起子进程——本机它指向 Electron 外壳（DSH Desktop.exe）而非 Node，子进程以 Invalid URL 失败。\n3) B8 一开始断言「删掉产物文件会让投影失败」——实测不会，这条断言写错了，被自己的探针纠正。\n4) 把 src/manager-store.js 的锚点写成两个前导空格——该文件顶层函数是一个前导空格，锚点静默失配。\n\n【仍未做】未安装、未重启、未部署，未改动已安装的 DSH 应用归档，未调用任何真实命令或模型。候选包已就绪，等待明确批准后才安装。",
+      "review": null,
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "WB-ACCEPT-002-independent-reviewer",
+          "feedback": "第二轮独立复审判定 needs_revision：确认 M-1 与 S-1 已真实修复，但新发现 F-1 高危缺陷（投影失败时横幅自相矛盾：把验收状态未知的任务列为待决并打上『（审核已通过）』）与 F-2~F-4 覆盖缺口。",
+          "at": "2026-11-23T19:37:37+08:00"
+        }
+      ],
+      "created_at": "2026-11-23T18:43:59+08:00",
+      "updated_at": "2026-11-23T23:27:59+08:00"
+    }
+  ]
+}

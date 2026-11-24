@@ -1,0 +1,2347 @@
+# workbench-v10 阶段二 · 旧账本基线快照 (P2-001)
+# 由 projects/workbench-v10/tools/ledger-hash.mjs 生成；本文件不是旧账本，属于报告产物。
+# 标签: p2-003-after
+# 生成时间: 2026-11-23T10:32:07.505Z
+# 校验范围: projects/{<slug>/}{project.json,tasks.json,goal.md,events.jsonl}
+# 实测: 项目 12 个 / 文件 48 个（存在 48，缺失 0）/ 合计 488005 字节 / events 行 232
+# 锁文件: projects/.agent-team.lock exists=true bytes=1（仅记录，不比对内容）
+#
+# 列: sha256 | bytes | mtime_ticks(100ns) | mtime_iso | path
+# 机器可读字段见文件末尾 <<<SNAPSHOT-JSON>>> 段；events 行级明细见 <<<EVENT-LINES>>> 段。
+
+== FILES ==
+c3971dbe4fbbc46784e0c86f5523a3a3b79be05d673364679ade189c35687340 | 232 | 17950710299124441 | 2026-11-19T06:50:29.912Z | projects/team-smoke/project.json
+fbba8355832705cdeb6281054269a99b0c8e691f8983de95963af9454f898484 | 2320 | 17950706018567348 | 2026-11-19T06:43:21.856Z | projects/team-smoke/tasks.json
+241580e8ca4d5deb6304153c2763746a0695d864a127cfe936426fa933b0d04a | 87 | 17950701936811054 | 2026-11-19T06:36:33.681Z | projects/team-smoke/goal.md
+a3bebec76865e17ee4533f41dedba2017aaee2b45897bd4db46c9334e5979359 | 1730 | 17950710299134621 | 2026-11-19T06:50:29.913Z | projects/team-smoke/events.jsonl
+71d923268890881c0475d2a060a7007f0b7266ac6b36af26f434884b443e27df | 226 | 17950706121411916 | 2026-11-19T06:43:32.141Z | projects/todo-api/project.json
+ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f | 2606 | 17950706123317203 | 2026-11-19T06:43:32.331Z | projects/todo-api/tasks.json
+776e61b6984847da8e897c1a0815bc89b423f7b9c09b1b86c4ba900a2ca40966 | 134 | 17950706121401837 | 2026-11-19T06:43:32.140Z | projects/todo-api/goal.md
+12c09c4299a138a10eac0730968c3519df3643560ea695818ab296af5a7313dc | 759 | 17950706123327216 | 2026-11-19T06:43:32.332Z | projects/todo-api/events.jsonl
+980f84daa09e8e13e1a5388c04c4253edd8e6b82119ccbae851c9aae24fac39d | 235 | 17954270645906008 | 2026-11-23T09:44:24.590Z | projects/workbench-acceptance/project.json
+fa695aa81f4adfca1dbf18134fa0b91c6853bbe78646856994d63028cb293099 | 1850 | 17954296702210255 | 2026-11-23T10:27:50.221Z | projects/workbench-acceptance/tasks.json
+9cb8c134c4fc76ce9e14f2a19ad121116419e7c909a106c220db3eb39c12246e | 131 | 17954270645906008 | 2026-11-23T09:44:24.590Z | projects/workbench-acceptance/goal.md
+550f220d988ca6c256487e21cb9d1c801c49c7e1f5c5e16d867dbc100317568d | 1591 | 17954296702220259 | 2026-11-23T10:27:50.222Z | projects/workbench-acceptance/events.jsonl
+d36b5e507a6926068c921d916edc008cc17621ee5aa86941ba46038d890a7c88 | 260 | 17953955496089994 | 2026-11-23T00:59:09.608Z | projects/workbench-install-052/project.json
+20f8bdf6d918279a97577fbe0f12147a29c73d7087afbe5fd285c7e87131edf4 | 14337 | 17954124418586115 | 2026-11-23T05:40:41.858Z | projects/workbench-install-052/tasks.json
+5038805d517b45de3d0185c45dcfe0450f6a49733c739dedf3e6847effd23e80 | 155 | 17953955496079929 | 2026-11-23T00:59:09.607Z | projects/workbench-install-052/goal.md
+e5f53b074a5d9377aa924034ffb4fa2e073a16f0f02f40914fc1d609ad66f268 | 8905 | 17954124418596102 | 2026-11-23T05:40:41.859Z | projects/workbench-install-052/events.jsonl
+ddc02126274ec668b7c0cda5d7c921a25ceeb13995332528b414be1d30240295 | 338 | 17951719439618427 | 2026-11-20T10:52:23.961Z | projects/workbench-live-readonly/project.json
+0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027 | 34806 | 17951719177236101 | 2026-11-20T10:51:57.723Z | projects/workbench-live-readonly/tasks.json
+87329789a86c695c944fe9cede393eb9e45ea4a9c38adad4d7099c662a819e34 | 180 | 17951661088592210 | 2026-11-20T09:15:08.859Z | projects/workbench-live-readonly/goal.md
+a6b618c76518a30df7338ed2fcfda3a63526272c6d327841aa8fd86c03f615a8 | 39080 | 17951719439628437 | 2026-11-20T10:52:23.962Z | projects/workbench-live-readonly/events.jsonl
+b7764c26f10880d115d82dd1355a63d97067ba3e62c2fe72efb2e19dd780ebe9 | 310 | 17951652895041824 | 2026-11-20T09:01:29.504Z | projects/workbench-p0/project.json
+8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce | 61224 | 17951651390984144 | 2026-11-20T08:58:59.098Z | projects/workbench-p0/tasks.json
+9f5c15470007d51d95346fb15bc1f6b291b1bda670d6414d24b1c80c4f47685e | 163 | 17951453166801280 | 2026-11-20T03:28:36.680Z | projects/workbench-p0/goal.md
+00e492f71e61ec0b32b8e3bf0f14adc8cb90e7a0c6851c66d1d0a17f3502185f | 55853 | 17951652895051762 | 2026-11-20T09:01:29.505Z | projects/workbench-p0/events.jsonl
+913106db75d18935651009663be3c26782f29800e689f553c2e48301cdcf0869 | 366 | 17951449328596301 | 2026-11-20T03:22:12.859Z | projects/workbench-upgrade/project.json
+80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c | 13639 | 17951446641615490 | 2026-11-20T03:17:44.161Z | projects/workbench-upgrade/tasks.json
+f6149b73ad2517887984d0e1b696a5aa81d204394c56dd23603d46d6df7df9e9 | 214 | 17951388930731749 | 2026-11-20T01:41:33.073Z | projects/workbench-upgrade/goal.md
+ee461be818683d98426a4a3b21107b4afa652226491b8b52585bb56104df21f3 | 9808 | 17951449328606233 | 2026-11-20T03:22:12.860Z | projects/workbench-upgrade/events.jsonl
+326f1061209eb816565ef531d8fbbcdc2c9742ea027502887027f1ac69e53b8f | 321 | 17951732036032786 | 2026-11-20T11:13:23.603Z | projects/workbench-v06/project.json
+1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22 | 45783 | 17951731726639501 | 2026-11-20T11:12:52.663Z | projects/workbench-v06/tasks.json
+1d645f3153fbb8ac619b96c13cce320a224e730fa2b8ed2971382d2a14cab38c | 173 | 17951697167731352 | 2026-11-20T10:15:16.773Z | projects/workbench-v06/goal.md
+4e964c7e0984a9574b30d6884f584e0d6f821339560a11d3000d53ef0d7e6292 | 35803 | 17951732036042784 | 2026-11-20T11:13:23.604Z | projects/workbench-v06/events.jsonl
+08f83e91d6886b3d55f94ccc4a56fb754837cf9102ae0accdb10dd6943c0fb0e | 349 | 17951929169289269 | 2026-11-20T16:41:56.928Z | projects/workbench-v07/project.json
+2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de | 44305 | 17951928810608768 | 2026-11-20T16:41:21.060Z | projects/workbench-v07/tasks.json
+056d98ec80a2e1a7f140b4bf042a78f72a939d0e87146692b62defdc7f1ee7d4 | 201 | 17951877457287362 | 2026-11-20T15:15:45.728Z | projects/workbench-v07/goal.md
+380efbab1766c65fd477e02924c8cf391ff95cc92055f1346435d319e92e50ff | 27296 | 17951929169299286 | 2026-11-20T16:41:56.929Z | projects/workbench-v07/events.jsonl
+003c303fe1a9a95ff238aa7e66d9084f3fe0a84c21d6e81f85a4b973efb98ba8 | 284 | 17954250809429882 | 2026-11-23T09:11:20.942Z | projects/workbench-v08/project.json
+048c86ba9dbba2d5dad0734a505a0d14cbb2764932c5f64953a65832183824ef | 32984 | 17954249948559778 | 2026-11-23T09:09:54.855Z | projects/workbench-v08/tasks.json
+9be813d9020f02b3894d5510af5deacdc1d8405229d6a0d4db825203b145d788 | 136 | 17954201922761135 | 2026-11-23T07:49:52.276Z | projects/workbench-v08/goal.md
+fa0f20aaf156e2a2874e8bc8b41c33ca15f2bb7b2fdc900aa5f872a5994623c9 | 21170 | 17954250809435060 | 2026-11-23T09:11:20.943Z | projects/workbench-v08/events.jsonl
+83841e623919b2363d0ad777723b3a0416c925094a5a1fe18b0ab2b89dcca7b5 | 306 | 17954250810442416 | 2026-11-23T09:11:21.044Z | projects/workbench-v09/project.json
+8906961c2e7bab153e59e0804fc86f15514a1ee6090ce26dcff6caa856c9bad9 | 11094 | 17954250187818672 | 2026-11-23T09:10:18.781Z | projects/workbench-v09/tasks.json
+4b96d3dbe5bdf4dbce694ffa01cc980c083bc763647ad3ee84cc655280767d6e | 158 | 17954236721405227 | 2026-11-23T08:47:52.140Z | projects/workbench-v09/goal.md
+4fc2b4c45b839d220466b65ca3031f6927e091f9671fa9d9c247e8bbfda3c58f | 7009 | 17954250810452419 | 2026-11-23T09:11:21.045Z | projects/workbench-v09/events.jsonl
+39c1df50528da9fb12f0e0ec6cc6c434d265f7dc05bdd156284d392fcb72da64 | 425 | 17954270698028761 | 2026-11-23T09:44:29.802Z | projects/workbench-v10/project.json
+8388e022e6c8cc5af6476791f8714a42e910680a5c6ee8b1fc9f046a868463b0 | 7106 | 17954271025848457 | 2026-11-23T09:45:02.584Z | projects/workbench-v10/tasks.json
+343037e56faf5c419055a600e9ae099e86b3eac5f3a2ff38526a2e79adc14203 | 328 | 17954270698028761 | 2026-11-23T09:44:29.802Z | projects/workbench-v10/goal.md
+75aeed7f03e56ff5f91a80be957725d33c3296657c5fc27fef87e38d2d42210a | 1235 | 17954271025858429 | 2026-11-23T09:45:02.585Z | projects/workbench-v10/events.jsonl
+
+== PER-PROJECT TOTALS ==
+team-smoke | files=4 | bytes=4369
+todo-api | files=4 | bytes=3725
+workbench-acceptance | files=4 | bytes=3807
+workbench-install-052 | files=4 | bytes=23657
+workbench-live-readonly | files=4 | bytes=74404
+workbench-p0 | files=4 | bytes=117550
+workbench-upgrade | files=4 | bytes=24027
+workbench-v06 | files=4 | bytes=82080
+workbench-v07 | files=4 | bytes=72151
+workbench-v08 | files=4 | bytes=54574
+workbench-v09 | files=4 | bytes=18567
+workbench-v10 | files=4 | bytes=9094
+
+<<<EVENT-LINES>>>
+# path#line | bytes | sha256
+projects/team-smoke/events.jsonl#1 | 170 | b781b149c32f058d97db1cc933c12e2af81bac34aa2279eda8037bb251e7259e
+projects/team-smoke/events.jsonl#2 | 132 | c2a5f2e7bcab3c43ca19f20779a9308982a6dbaf6c516dacf0c336cf073ced93
+projects/team-smoke/events.jsonl#3 | 135 | b69f3bf7a4e91c69a080a78c3beee94fd5a0650d11bca7a647e8d057d12f91ac
+projects/team-smoke/events.jsonl#4 | 301 | 94f625924473b888be60686e4d6a607eaa672e74456acab4cba28083749e989e
+projects/team-smoke/events.jsonl#5 | 716 | c72450dfe50a4a6833841f297dc5b5d3fed7d63afb9a923bea61cf75ff08afea
+projects/team-smoke/events.jsonl#6 | 139 | cefcffe5577ac4149ec25b8a552e0081ad2ea52088ca1b6e81dd7b1074592831
+projects/team-smoke/events.jsonl#7 | 123 | 7e28a04ecc5cfe12a529b713d31ca711ad8a64c036be62ae54d95fa58b67603d
+projects/todo-api/events.jsonl#1 | 217 | be0c3772074c12964df6929fa486e87ea0c359c94ba9de9a0be07b42332ffd4c
+projects/todo-api/events.jsonl#2 | 132 | 2378b86f56f4df4090fa28033783b756a1a9c61380d020d51294d00f3900de69
+projects/todo-api/events.jsonl#3 | 137 | e82bf684b0591eddd79338d17a4ec09d9f75999a7bc8d096f3489653c1d1770e
+projects/todo-api/events.jsonl#4 | 137 | 22e734901d29e026f42b2ba03c2367272cacafc25465dbf29e6f55a8b4e81d83
+projects/todo-api/events.jsonl#5 | 126 | 1844ec6e2e9b39a4961c47f526a52a99e4b0b82ccc94aae834453bef97c77bfd
+projects/workbench-acceptance/events.jsonl#1 | 214 | 22e7347d44255a6fd014d21d9779ecbcdbcfa7dadb97758f7a3e937ce2e9d591
+projects/workbench-acceptance/events.jsonl#2 | 143 | 47d726cf66fc1c36d7c69f6168f54401da8716fdaa544586c80e1122b7e804d7
+projects/workbench-acceptance/events.jsonl#3 | 147 | 1229f34a1977f3bac2b746e4f9788a82eabc6d8c3686cd59769cfb641f1ca280
+projects/workbench-acceptance/events.jsonl#4 | 1079 | ad0fe09ba4a134f9523b4ccf8dd0e791a22acc7e522f8542058019bedabf2404
+projects/workbench-install-052/events.jsonl#1 | 238 | 7eaf80e9bbcfda800adba2107e6d65550b08d7f9856b573a1626e637f8b09229
+projects/workbench-install-052/events.jsonl#2 | 145 | 9ba592f5bbf4aaab8881637f964a1dc1c1afb2ee5c09c80783f06fe3b40e9a9e
+projects/workbench-install-052/events.jsonl#3 | 143 | a516f2cea9dfb3e308b6d7bdd0fcb67eea5bc81000c32f8159e5be40e6eead86
+projects/workbench-install-052/events.jsonl#4 | 140 | 266c29779e5478d98935b24ba8ba2717318487d4ef98e43bcae6321862733339
+projects/workbench-install-052/events.jsonl#5 | 837 | c4a94f4e991729c12f572040e13734c8054de46ab5c543b55fdca1bb901b783a
+projects/workbench-install-052/events.jsonl#6 | 3464 | 249d8c6f0e788647c4b94c84d5747f30f935183bbde383cb2e6fbfdfbdff3512
+projects/workbench-install-052/events.jsonl#7 | 454 | d812e1242e6459c031302844a1dd58d5fc8cc95bffa009052bae9516afd961d1
+projects/workbench-install-052/events.jsonl#8 | 141 | 5b2c361beba3163ee6e6deaa6093c28259a34188523986ac5082e42663686a21
+projects/workbench-install-052/events.jsonl#9 | 135 | b69353a1310d262588a80a083bba987db9b4e4d039c6ce7c528902e72e24cabe
+projects/workbench-install-052/events.jsonl#10 | 821 | 798b2c0244976181adfa9a790556efe1815f19dd9accc1968d78c6ca8c67f478
+projects/workbench-install-052/events.jsonl#11 | 141 | 7553b027a35d0e29cb18fbb9ed94a1edfb790739d349ebab2e48a041ecc59713
+projects/workbench-install-052/events.jsonl#12 | 133 | f1ac1fbf0653a5e18a81fcd533ff2c54d7fd92d2e66ec265e7d0554c1f0799d0
+projects/workbench-install-052/events.jsonl#13 | 874 | 9c89b8e4e9bd61e0a4bbcea959977c987fa5b3463d7e086678f2f1357097875a
+projects/workbench-install-052/events.jsonl#14 | 140 | 0b120dd8edf4cd2b3cb3e3b44ffded5af10ba36cfddf819575504567b029deb6
+projects/workbench-install-052/events.jsonl#15 | 130 | 69afafa65fcb3a8caf9cdf131ac8945f1a7954660f7ffa717381a55891427d6b
+projects/workbench-install-052/events.jsonl#16 | 937 | efbf85f53a04c70baa29392d91f3e88ee30af76730bdc8542bd83f8d9f89f05e
+projects/workbench-live-readonly/events.jsonl#1 | 263 | 618995c597f909bea85eed5f5741860e6158ef6c0544e48eb8c01bd179820338
+projects/workbench-live-readonly/events.jsonl#2 | 138 | 468c0ebe3a333f768dea783e31b40e9dc0d1c1be68f8e700d6c69927279da293
+projects/workbench-live-readonly/events.jsonl#3 | 133 | 724971f5c231a7ba83baddeb37182c9e15e346b65b87e9297bce760ed2296a9c
+projects/workbench-live-readonly/events.jsonl#4 | 137 | 7f242fa74fa691ebe4242a07981cd20557578a6abe00415da198b410338416f8
+projects/workbench-live-readonly/events.jsonl#5 | 165 | efff06d15f4aced257c1ac12b7be228f266483f32f3cb863dd6fdd7957b76a68
+projects/workbench-live-readonly/events.jsonl#6 | 933 | 2258db692a83768f2b23fc0e233a0ea20e3d4be0d6e37cde32d27bf2aeafb8f3
+projects/workbench-live-readonly/events.jsonl#7 | 2504 | c98f2996e41d8973e2c238da35756e1f2536c124affe3b3dd5b7bb07b4f41074
+projects/workbench-live-readonly/events.jsonl#8 | 165 | c071f35e7f48e8a3bbdb2aac11e41a2c81ae7027f9740c3811c0081c81d34013
+projects/workbench-live-readonly/events.jsonl#9 | 1531 | f9592aa1daa8eb8e616a00401e19c47dd8f04fa29cdaa5f98118fe6ae9c6c38f
+projects/workbench-live-readonly/events.jsonl#10 | 1950 | 2ee67b16d7992821b606fb9aa05b44b55de04fc318de165e42f749cb8a809b68
+projects/workbench-live-readonly/events.jsonl#11 | 165 | a4a44ab398a769846b1d55f983b9c066b9f334a11952d3a57f61b8ecc41471e1
+projects/workbench-live-readonly/events.jsonl#12 | 2168 | 1ab4dfd3bb665fdf0fd82f9872647dccfd5796e9a447845be4495da2dab66ecc
+projects/workbench-live-readonly/events.jsonl#13 | 2006 | c2bc86988779c35c7e3fc82051ed7208f70e6a08e1e7d64780d606695c27772a
+projects/workbench-live-readonly/events.jsonl#14 | 169 | 2c6488cacf80a2fadbd5e81ebebf6f3f87d31792fac4087aa360181476df5488
+projects/workbench-live-readonly/events.jsonl#15 | 2940 | efd57d123c36468ad72b5f4b1c3980494fc034da5e909c53db0d812292e34387
+projects/workbench-live-readonly/events.jsonl#16 | 2454 | a8df419afb9581987f8bb1eec0056d3efde205e39ddd4bb532bebbbc2f97cad2
+projects/workbench-live-readonly/events.jsonl#17 | 169 | dc06ea0522f726f1862b6b7bed510a54015dc13a966e2f65ed828dee49b9c18b
+projects/workbench-live-readonly/events.jsonl#18 | 3037 | 7569102c98b7097d8a080b4283254cfe6fbc005bf3a2a778fc9644e5b8de08be
+projects/workbench-live-readonly/events.jsonl#19 | 2256 | e28a9c620b3b2e6520063528a80907425c73af74e2dde0718bce811945440b80
+projects/workbench-live-readonly/events.jsonl#20 | 173 | 04e267f35ac9cc4c3fe018dd8c08012e6986c8ff07d4a93d476c9dd66d680207
+projects/workbench-live-readonly/events.jsonl#21 | 2473 | 4ed124a21e55c44a38f15f94ab5aff5e38f084a33709e068da25731b47798870
+projects/workbench-live-readonly/events.jsonl#22 | 2481 | b28bbcb6ebfb51a86d54fbdb8f9cfc2fc364dfea3699a68ab8e6b6167212091d
+projects/workbench-live-readonly/events.jsonl#23 | 173 | dab526a73a3c5285aa7ff3dd9daa04190b7952ceb99016525d18ef4c479841ab
+projects/workbench-live-readonly/events.jsonl#24 | 2730 | 26adf049c68fb437379e24c247cbaf11cde613ce6dd15ed53db44e198e629533
+projects/workbench-live-readonly/events.jsonl#25 | 2308 | 0aeb68516f127bf68050dd9f2df24818c06822a78f2d793b4eff987c37c3cc5d
+projects/workbench-live-readonly/events.jsonl#26 | 173 | 1ff1986f5e7fb0578205f6db525a5bd2bdcc4e84def4b59cb111c584007c21b4
+projects/workbench-live-readonly/events.jsonl#27 | 2744 | ff425bca073bf05724b0eed72becd47a655623810a77cb96b84b4ebb4fed5219
+projects/workbench-live-readonly/events.jsonl#28 | 2361 | 323ec67b3ee06ff0e09e21dd80252b8ed42b4a0c4fa2fcb2b9bed5db5f826853
+projects/workbench-live-readonly/events.jsonl#29 | 123 | 1ebdd2ac32a02d3d834fe15cacfc279654cae2fea7bc102b952117afd35c1908
+projects/workbench-p0/events.jsonl#1 | 246 | f438887bf845baeddc1cdf0644491609b6065e631de3953e63c20b8921ee7b2e
+projects/workbench-p0/events.jsonl#2 | 138 | a70a2b08a0b18c7e78937e246ee7c42c6dd29ac54b3fff56317946e1fb78bd82
+projects/workbench-p0/events.jsonl#3 | 147 | 2d9ba2f1b6214221d0d95ce55cb1fdc182eb8a125f51e2f79d92b5fbd5cea596
+projects/workbench-p0/events.jsonl#4 | 165 | a4540575c09806cff694973842a08122a6b536391e1c4edf9fa098dcb14e076b
+projects/workbench-p0/events.jsonl#5 | 138 | d7a1c2b5703000b96b5692adb8db041b19185a34636eddadbe806b10f06c648f
+projects/workbench-p0/events.jsonl#6 | 138 | ee0baad96261942f675c88e7eadaeb06f3911d5c6378fd8b5b7989bc8abc1223
+projects/workbench-p0/events.jsonl#7 | 139 | a90dc20705e0a0fb29f1a4889462854ab407213c0b73467a8057dcebf2426856
+projects/workbench-p0/events.jsonl#8 | 131 | 5181eb1e31407bc4c12d8464e33924a586f351995ef2cf17ec502a7ba5407957
+projects/workbench-p0/events.jsonl#9 | 370 | a0688ea370fef11c3a91d4e73374026f0a0b85f015a1a9e0acaf7505b0b4ed6f
+projects/workbench-p0/events.jsonl#10 | 143 | e793f1c1ec5540d0670ec47250d3506027dcafc5a83057fd8c6361efb508b6b4
+projects/workbench-p0/events.jsonl#11 | 705 | 37c528a69ee2882c8f7be39197ce5f5d7b45337ac3dbebe802774da78bb42113
+projects/workbench-p0/events.jsonl#12 | 139 | ca3edeb87a32bbead5a672828435ff04e5cf6723a989ddc4becc7284926f4a08
+projects/workbench-p0/events.jsonl#13 | 147 | 5aa3e980c7439db0f02ed8a0a1cd99b709c85aac4bc042bfffd6cad7f80435c2
+projects/workbench-p0/events.jsonl#14 | 141 | 115085ce797105163ee6d8f1fde1c9354562ccf2620b642644f7d96e4d1c2d68
+projects/workbench-p0/events.jsonl#15 | 136 | 2061c67fb96ee1f9acecd59051701d1d5699648e9ef4b58ac073150da0b22205
+projects/workbench-p0/events.jsonl#16 | 139 | 5730417c20892609f652d867d427660c245c525e01a43710c438e4a4e2c9940d
+projects/workbench-p0/events.jsonl#17 | 139 | 368f4a0fe27b2e5c7573166d90af24350b39f92d979d120d4ae31a319b5c6bab
+projects/workbench-p0/events.jsonl#18 | 421 | 1f95292828bdef7d26b4974b1822eb39b3d49807c2272f483d2200e4b538f86c
+projects/workbench-p0/events.jsonl#19 | 794 | 986e814a1612776c9e5b86ff462ac5f6c4548dbdf0f944ecdc6f620fe5bf4458
+projects/workbench-p0/events.jsonl#20 | 389 | 79b09168632ab59c6fa202ba4b532f537dfb69a76b9156616ec0b5d2417b80fd
+projects/workbench-p0/events.jsonl#21 | 147 | c32f9559b6b5b00adc2b6966635189dca9d6b81150f08cec0893619c81daa94c
+projects/workbench-p0/events.jsonl#22 | 454 | 177540a6c35ad366e2dcde608d73ed58826cff9b5c041fe12812c85e6c3ae699
+projects/workbench-p0/events.jsonl#23 | 398 | ecef622d735b2cfe4692812039c7a1af5cde9ab0c53862c1e4c4707371a364af
+projects/workbench-p0/events.jsonl#24 | 769 | effb5ab9bf8e2dda1e5e0bbf00747c6ac38898065a4cd2b7fc7a9b955078c1e6
+projects/workbench-p0/events.jsonl#25 | 792 | 9bf05eda0b71693bed0478fd437c1fa47cb488e3d890c104389d63718625d3d2
+projects/workbench-p0/events.jsonl#26 | 136 | f2bec7670a9369601f351432eb00f775d79ef9365ba4449b2500e8bada130b0d
+projects/workbench-p0/events.jsonl#27 | 389 | ebca7c6911c1e593ed1935e1e3375db0b91a26c00c3e37bdcc72dd28a69c36da
+projects/workbench-p0/events.jsonl#28 | 702 | 313eeb48b84b5c0f0c215be07b00c233aa7719ef6d6c8ab982e92952194f78e2
+projects/workbench-p0/events.jsonl#29 | 926 | 96266dab1ec3eaa24cd960166c0546a90e426e794c80e3ee2344d7b5b82dd333
+projects/workbench-p0/events.jsonl#30 | 146 | c2fd52966cc6ae66ff1a5d53cea383648d061b7d6a0a13e33096b4d5da64dfd1
+projects/workbench-p0/events.jsonl#31 | 139 | ef548cabe4eafd487d2d079150830f318f93abe67ce979283dc76a55843947ce
+projects/workbench-p0/events.jsonl#32 | 409 | e512804d2e8f1c5486c49a635da93646447e6a9b5cfb19d9958260f2b51007a8
+projects/workbench-p0/events.jsonl#33 | 981 | 8bf4834fa093bd556421d35dad22ee3804d3dd092b8df67364823a173ac73d52
+projects/workbench-p0/events.jsonl#34 | 139 | b5ece25a0779768e5bc6d089be4dd58914e11b72a4e2e20f6cde148dd55385be
+projects/workbench-p0/events.jsonl#35 | 508 | 2d1b72b221f8dedcaa1c8c289870c0277d10cd170b77dacbd8001cca6ad5fcab
+projects/workbench-p0/events.jsonl#36 | 968 | 5b17b956005ecfb66e02ebfadd5bd74ff878cf1baffba1aa3e64631930f9701d
+projects/workbench-p0/events.jsonl#37 | 954 | c0612e75934daf4787a136e2c6259da829ac4a2ce2b74f193eaffee664cc6030
+projects/workbench-p0/events.jsonl#38 | 1071 | 5fa64e95b273c111bc62224d955df515f129ab724e9cb25d4ee7f1401aa4e140
+projects/workbench-p0/events.jsonl#39 | 146 | df90763ea9f82ec4c0a44d179d62efc26c24b2cad6f2fe061d01c4ea99f7c34c
+projects/workbench-p0/events.jsonl#40 | 895 | 67fee68f20d81876ae46d882a2a1f4b989ff141b2fe8a4f913852ff0959f536e
+projects/workbench-p0/events.jsonl#41 | 2170 | fec20626a88ce87ac297627e3293b522f685190cbaad7a5e848f7177f5b1eb58
+projects/workbench-p0/events.jsonl#42 | 153 | 8f753e9c45299e32dd8c90cca5b0da479f4da36da8718cca37ffd9f601aab5f1
+projects/workbench-p0/events.jsonl#43 | 1120 | 35884b35e0205779fd8dafefa073777af529bfe37387d6306f04d42873711ac7
+projects/workbench-p0/events.jsonl#44 | 2597 | 5ef7d9fb7748124c80138705cbbaa0cca144741a8b52d866185109de2eab6d5f
+projects/workbench-p0/events.jsonl#45 | 153 | 01c972852c518b3c5101352201a515f9f6a926e671df17e21aad5d5055030f3e
+projects/workbench-p0/events.jsonl#46 | 3001 | bbd62eb28a172875410f5b69e65c1f13c0a66887a880d4c006e1fb985afef762
+projects/workbench-p0/events.jsonl#47 | 3294 | 6f3c8d55d055537344185479c54d906bb462c396a7c77a478e821bcb09eeb0cc
+projects/workbench-p0/events.jsonl#48 | 153 | d015d0e3cb28b5b04fb398ed3d7a777ec4040a3c00410e47dca85533063c27d0
+projects/workbench-p0/events.jsonl#49 | 3376 | 3be97f56dce45f20cb92efec23888146a07230c2af48d70ebb15ed41a95da926
+projects/workbench-p0/events.jsonl#50 | 3154 | c2e6426bca62cc2d3cfae9c3d8217405d7ad4236216debed053a4662b6574c17
+projects/workbench-p0/events.jsonl#51 | 153 | 43c52a988c049290eef339944d7f69ab3ca3ef2368fdf6bff805ae5565db4a90
+projects/workbench-p0/events.jsonl#52 | 5717 | a92f34b6156fd3e9113f372a7f916b36de9e6674bffea3216326efe147810095
+projects/workbench-p0/events.jsonl#53 | 2798 | a344dde59489fbbbbd7a67137dd7e5c32b7310fd6f8de30e49d8ee6283f1cb0d
+projects/workbench-p0/events.jsonl#54 | 188 | 5bc872fd3dcc1da5ea892872f8082c71284e2bf5e88792f6d6ed7674588a5ce2
+projects/workbench-p0/events.jsonl#55 | 5177 | 35afaa0ca12783ad29a902bb28564ec292834f1ca1e0ba13f2f92145b0affea1
+projects/workbench-p0/events.jsonl#56 | 2329 | 80e2fcce92a188c7ab9dede21dd3f727fef6aa7fd343b7759c065baec25b2b15
+projects/workbench-p0/events.jsonl#57 | 165 | 602877abf63bb3eecc27990032186c1a833196d33123626a80cb6ed3b1bd3ddd
+projects/workbench-p0/events.jsonl#58 | 1310 | deeccc3d0e4f90140f7fa4863a004361842cf5a84522991b4f372f14932f2df3
+projects/workbench-p0/events.jsonl#59 | 2628 | c8c69b01844e3d9d298f06238c0c75c23258774af122e211cb764951e6e8368c
+projects/workbench-p0/events.jsonl#60 | 123 | 23242f6395a6b6be17f00ce854b3e35bf6844dfbc631600d59a06b3f1f32a090
+projects/workbench-upgrade/events.jsonl#1 | 297 | ab13586351ac4dfd7bc39a007fc753641aaebe658900e9237a40b25987bab594
+projects/workbench-upgrade/events.jsonl#2 | 132 | 62b70b358623b9e7e32d0c3b2e9f7736aa1ae2a0e8e2c25dd368e12de6a25816
+projects/workbench-upgrade/events.jsonl#3 | 137 | 0569eeac54ef6e0900584f8e1fdac30a33e4fa58f95bdfaf5a8d45b1126148f8
+projects/workbench-upgrade/events.jsonl#4 | 133 | 2a7419553b409b66e3a93694759a869a21363fe0a9d3937683d7f180566ce645
+projects/workbench-upgrade/events.jsonl#5 | 131 | 457c421262665161ca01acc39eea4cd85ed955a42ebd031629827f8621ab0410
+projects/workbench-upgrade/events.jsonl#6 | 133 | 81da42abedb5bade80348c594404dabaae0d7a7deff4d30eb546698d62e1700c
+projects/workbench-upgrade/events.jsonl#7 | 135 | e97bcb928bb3d4afc3887b6c1f593e27434d8919a8d63685b0328f5edfa11f77
+projects/workbench-upgrade/events.jsonl#8 | 269 | 899d383b0caafe0f1623869e92cae9664a5df8793c698e140fc6b0257b2fc4cb
+projects/workbench-upgrade/events.jsonl#9 | 694 | d243c4a70f622f31a6930de84b36941ca44f537cf8387e2b0bc0472198745eff
+projects/workbench-upgrade/events.jsonl#10 | 163 | 29af290a714128c855322441cbbbf9233c7ad930d6494c1e0023c18b7a67d4c2
+projects/workbench-upgrade/events.jsonl#11 | 139 | 678fd9f14a2d203abb3591d1294268a6bb003c6471e430397f502c74834b498f
+projects/workbench-upgrade/events.jsonl#12 | 283 | 40d4c51695e0775d2e7499abf77bc0cd357b2b190918dac0bfa627974b68e281
+projects/workbench-upgrade/events.jsonl#13 | 833 | 6616a175a4081f84908b867cb4d9992565d32646738d9cd8c768de53556e24d2
+projects/workbench-upgrade/events.jsonl#14 | 162 | 8dfdf787879384cf106903394db60c1d865bd2762a71672983d6a98a482a9714
+projects/workbench-upgrade/events.jsonl#15 | 147 | 1b3dfc174d985a7031b3e64a9e7eff52e304e0d68c597b2cae52b0d26463430a
+projects/workbench-upgrade/events.jsonl#16 | 147 | 671d67eed6f1eabc6b9b40b8cf1cd1a273a8d847636fa8f8778f5756dbbb8e72
+projects/workbench-upgrade/events.jsonl#17 | 279 | eb01dc85df8a37477999d17201ff01266516bc886ec45dd3c25eb9c714f9a046
+projects/workbench-upgrade/events.jsonl#18 | 860 | d57f820826bfaee22a4d249e945e571ecc497fc4b9dcb18b128fc21d734d79da
+projects/workbench-upgrade/events.jsonl#19 | 134 | 537958fbb9dcd7faa4900e9363dd182417b73abbf5408cb90fb63df66b267ad2
+projects/workbench-upgrade/events.jsonl#20 | 139 | 45578f8f2cb103c29f43e8324403e8e11d7c248cc14abdfe26116f8433ed02f8
+projects/workbench-upgrade/events.jsonl#21 | 335 | 4c2f14cbf5c9437bc75287d33636a816d4354351ce8f404ed8b24fe3b4bcad1a
+projects/workbench-upgrade/events.jsonl#22 | 759 | c164034e38a166be7d7874bba988d61f1b80b21862eee00511f7a0c6bfb17841
+projects/workbench-upgrade/events.jsonl#23 | 134 | 86e620ce864a39ed2296da2eea024867d0a1c9a13f831a9ee1ac75173a0e7b69
+projects/workbench-upgrade/events.jsonl#24 | 139 | 832cf8a8716c0232a49597bf6a714cf2a02e29da6900b44dd674552dad016167
+projects/workbench-upgrade/events.jsonl#25 | 338 | dca4df50fab71df70378362fc1deb1e352ffb89f6d73adf6afb7181002987b21
+projects/workbench-upgrade/events.jsonl#26 | 812 | 837ba01c31cebb8b5db38b3e3944061fc492be46f182baed60af15fba12454f7
+projects/workbench-upgrade/events.jsonl#27 | 165 | 485e9389927a3dc7343b117c41cd469219891fa261304f48d7faa445de0d8f46
+projects/workbench-upgrade/events.jsonl#28 | 139 | c65d026b2f30433bcf290c8256345bef755e054dd0b5029344547c57dae670ff
+projects/workbench-upgrade/events.jsonl#29 | 358 | dba7b7a72309f55f91c70afa947af3c13b9fe1d67d1df0fbaac421701aed6342
+projects/workbench-upgrade/events.jsonl#30 | 966 | fbf8c0b152045448bec9ccb6b574a3c7ba6081916b792bee8b45890dc0e557fa
+projects/workbench-upgrade/events.jsonl#31 | 129 | 3f1c6c05dd3a8dc0d1305d49b2fc71c42761184c306e4e4ad6268aeef6978ecf
+projects/workbench-upgrade/events.jsonl#32 | 123 | 5895e5ada4609c8ab38f62f753171df4a32afa44d0181d5494facfc9dff4673e
+projects/workbench-v06/events.jsonl#1 | 256 | e8006fca052c4ca6d67a346b0ce57bf9ba7c02fc1bb685c4bcdabd60637f7245
+projects/workbench-v06/events.jsonl#2 | 141 | 8ea84a5745c703aeaf3ed83838e910dad8a69ccf0a867f1df5578f496f74bbf5
+projects/workbench-v06/events.jsonl#3 | 141 | a1f91b3b928fd48952c1a56719a9a402bc6279ced546e006e6b9c8fadefb32e5
+projects/workbench-v06/events.jsonl#4 | 142 | f2d3c043c03095c2f23cc90e4031ac3dcce0b211475995c32c52a4c2241b63f4
+projects/workbench-v06/events.jsonl#5 | 140 | 83b561b30929910b93ed82e4653961fdb5003b4a26c9b5c6c5db7dec61273641
+projects/workbench-v06/events.jsonl#6 | 140 | 5e68a8d36f80bea2be319be7ef93058e96879f749eaa0969c3c11a46e1b75da6
+projects/workbench-v06/events.jsonl#7 | 142 | cb62133412f6d17fad0fd2314cf8d7cc814d77e1118cab27653bf3052ed2e551
+projects/workbench-v06/events.jsonl#8 | 636 | 88379eaa3b32bdd1377615d7947d384be25853d93bdd461c3c5cd4c25548d9fa
+projects/workbench-v06/events.jsonl#9 | 1251 | a1675b1a31633c12efc42ad216b24fbf74243b39d986ba1221d3ea311556e1db
+projects/workbench-v06/events.jsonl#10 | 1394 | 4c6f5b36c2026675a84421e192b8221ede79d56d469d8a5afb97714ccceb1663
+projects/workbench-v06/events.jsonl#11 | 2467 | 6559e053572ef8491a02e100e31c1a86d4acfec555cceee60a402ecf238a3410
+projects/workbench-v06/events.jsonl#12 | 1836 | 0077c548da3d87e41e16a7a9856ee393192faafad3b4ab4fe5b228e2c1376671
+projects/workbench-v06/events.jsonl#13 | 140 | 7b092eea3c1182dc0828df4e191a2d41e7b15966efd84a5ce1897e8f4d64b6dd
+projects/workbench-v06/events.jsonl#14 | 3074 | e047490b3e14d63715e30312499715a4656685baabd08f82b7a637c6d914fb1c
+projects/workbench-v06/events.jsonl#15 | 140 | be151d4a3e6c86c0a2ff39f4b22f8cbcc1b8f8cd357229acf583a89ef76a5658
+projects/workbench-v06/events.jsonl#16 | 144 | dfb83cc972c82acb442d2c9627b76a4ad62f14ef66866dea74d3eb7bca7464c1
+projects/workbench-v06/events.jsonl#17 | 146 | a2abd68c9f8c8a7f91576bc5804ead361e77aaf8d648d0a46b9bf57efac5a914
+projects/workbench-v06/events.jsonl#18 | 1814 | dc82de570e4c63439dd8638b0b2bfbcdf3ca368fa5849fc97d5d942a666a305b
+projects/workbench-v06/events.jsonl#19 | 1638 | f6dcc86a192b1d62a254b948308896f0a0c2dbb2e876a1401c98fd6d9b6a582d
+projects/workbench-v06/events.jsonl#20 | 1021 | 519601fdaaa70e9a60580fa144f8da2c3ebbd98aaaf9d4c7e8b561159bbda25b
+projects/workbench-v06/events.jsonl#21 | 3237 | 28938a3b3206cfc3aba7fa56278207e1623b53ef98ffd6d0c284c4d377e9316c
+projects/workbench-v06/events.jsonl#22 | 140 | 260e6ac2382e4fc2a0ac23f7efd58ec01592b32ea32752360d0125ad7fd1a402
+projects/workbench-v06/events.jsonl#23 | 2764 | 4d9d5cedc24666d6dfcb639a33b0833a91110d62ae15dd2c641b2dfa44a4116f
+projects/workbench-v06/events.jsonl#24 | 2023 | 6d15cc8a0fa9cc9ccb68cddbb20a185ffcf48ff7c4f9d77d2ecbba86371b8242
+projects/workbench-v06/events.jsonl#25 | 2749 | 5f26453fd7b1676e0933db15c352b586bdaa05364b95c77ed17e8a8904a9e450
+projects/workbench-v06/events.jsonl#26 | 2888 | c52192b6e0f51272ba98b903128b6d518ddc3621e2f9ae61041437ba69f790fc
+projects/workbench-v06/events.jsonl#27 | 144 | 75a762f7772ec3c083a7c0e7571b2ba90853caa495d9a41a2b441fc73fac28c8
+projects/workbench-v06/events.jsonl#28 | 146 | 4841d5e2bdeaf14bfacea42fdb246d75b0e69dd8134ebd3984e39c653a800db7
+projects/workbench-v06/events.jsonl#29 | 1621 | 4621ae66d3e50bed2fd17c13685156e24e53a06d3fbbdfbe375a634ddc375f8c
+projects/workbench-v06/events.jsonl#30 | 3103 | 5ffacf7b1c98122373e6c3b8d12383b8590f57ef0605d23d839d994078d2125b
+projects/workbench-v06/events.jsonl#31 | 123 | be0d5801484692e680ac48981a16053e3003a7db5a596b09c435fd4fc3c39c58
+projects/workbench-v07/events.jsonl#1 | 284 | 40647088bcdcf82ea1bf45f35efcc7fffaf9193640f03455d0b9f1bb4c7f1c6b
+projects/workbench-v07/events.jsonl#2 | 141 | dfc867474bee8230ec59e0f973f646d0553d2c09d10a4e9c074791f0fad67f71
+projects/workbench-v07/events.jsonl#3 | 141 | f0d494fdf1af2f5ce9352d528adfa904ee9c676b0bab89b09ceeb90c275efa9c
+projects/workbench-v07/events.jsonl#4 | 141 | 748f29006f40c3fde2c31f9ac88e0874bb3de00c479dd41fcd3ff333360101f4
+projects/workbench-v07/events.jsonl#5 | 140 | 266449cee37cd8964caa6f5400a9024004be4f9ff6b4e7848cfa96fe869aba7b
+projects/workbench-v07/events.jsonl#6 | 1990 | a36052b4379aab048a75e31ce1ea0d40ac475ec89bb24221ed7a42707772c968
+projects/workbench-v07/events.jsonl#7 | 4025 | 7ed12ed2ed418049c88ca6a7c0b4ddc7e76bdf4bf832e1746d89d9d3e9b6ed9b
+projects/workbench-v07/events.jsonl#8 | 140 | 0b6de345309213bfc590ba69acaa0e103e90daf4048224d8ae3d20783c164cde
+projects/workbench-v07/events.jsonl#9 | 2109 | 4fa2f2aaab0a35aefb05fb1a4d363988101adf9055c1c2fb310857f768a463c3
+projects/workbench-v07/events.jsonl#10 | 3254 | f639405e845fed980f94667409feee0dd235077fa6a875d62fd37768dfaf7a84
+projects/workbench-v07/events.jsonl#11 | 140 | 06f80c4fb239a4dd985d70e7070b14cc67a84e837bb8fe6fd187e7a5cd46e84c
+projects/workbench-v07/events.jsonl#12 | 2515 | 1b4b7aa3b39d2ecf09154f7a66cef3e6624ff3f775a319bb25cc1e31203d1dc2
+projects/workbench-v07/events.jsonl#13 | 3997 | 63a5c6f5d65c4b8c27f8a97e125c7878c812f694fd2feb08836f69003ab2aedc
+projects/workbench-v07/events.jsonl#14 | 141 | c708dd117fe408f8eebf3a279f1b99d08ecd9566e7c6ec456667721b039cec06
+projects/workbench-v07/events.jsonl#15 | 140 | 30d472686326c659e42f65a827a4ee1a754f458d5ea56bee27d675cd79fd1a3f
+projects/workbench-v07/events.jsonl#16 | 3651 | 7d4ea57f70843f5b1b0f0f6b3e87de2146bd7978089c7ae0c7be308210867268
+projects/workbench-v07/events.jsonl#17 | 4188 | 9e54590e4b9cb5f78bee84da560d7b21b98bf4caf1806049d1fa7a20faf20cc5
+projects/workbench-v07/events.jsonl#18 | 123 | c7dbe51b2ef9ad756c10c16d8107d2f4990db586e1d06f516be4a5d6d16983fe
+projects/workbench-v08/events.jsonl#1 | 219 | 7a56ed01fcaac9467167e1de55a3932bf65c2c48dc704d940b1796995d898ed7
+projects/workbench-v08/events.jsonl#2 | 141 | a015f603b125c4c4015081a8833b6e4c96aa8168e33180329761f845199b5dfe
+projects/workbench-v08/events.jsonl#3 | 138 | 1281184f8dcb419c1d2ca39402827ebe52ad78f1b86aeae8be54c0d203bd437e
+projects/workbench-v08/events.jsonl#4 | 1436 | 878a64680ba53bd9a2002318ba2efbce841057af258b9a91f523a96dd55a545e
+projects/workbench-v08/events.jsonl#5 | 364 | 675f8c243c61610c8e3f26c0cce3cf007181e98f967424aa1e6accdb139787a8
+projects/workbench-v08/events.jsonl#6 | 138 | da819fc75c7761973849d2286bf7efb08b91e468dcd5f5222ac70a039d7bf10d
+projects/workbench-v08/events.jsonl#7 | 1687 | f64b433611701487459790403163bda969ae7be38d173a92176c3082be73b1d5
+projects/workbench-v08/events.jsonl#8 | 3570 | 32c3a4ae9d733ab65763bc8b66c176c366aa8afe74fc6448f567daf120abe711
+projects/workbench-v08/events.jsonl#9 | 141 | 6ce934371bf939093b6ef50f9dd0bbef98e37ab596e6c143ac65d186776628fb
+projects/workbench-v08/events.jsonl#10 | 138 | ced75aed5b5600d1c36a1380cd6dbcdf879b9778833ae1b82764c622f7549cdc
+projects/workbench-v08/events.jsonl#11 | 1707 | a33fcc33f6d27b63d6f9e9ac7653d914374d6971ec8836fc2a3fe537ead9431a
+projects/workbench-v08/events.jsonl#12 | 4006 | 957822ab62d75db034a01a5ec785abaec4e6ed5399b9b6ef7fedbb17cab2a79c
+projects/workbench-v08/events.jsonl#13 | 141 | 9866be371a81d36351ec18d8a43eeca64e1558d49712eca61ccccbbe192a8120
+projects/workbench-v08/events.jsonl#14 | 138 | 03c461da2e086617950add1a452b256c1a6be61e0f639d5a889b913b29befd0c
+projects/workbench-v08/events.jsonl#15 | 2004 | 3568e8c02d600879924a53e1403517cf6dea0c96a5f04e32b6b9cf28bb8345c8
+projects/workbench-v08/events.jsonl#16 | 5045 | 76d0ef7072b59feddbe797eb157eccf4ac950774151efdd45555da3e5361611c
+projects/workbench-v08/events.jsonl#17 | 123 | 3f118073c57f41a9ffa719579c213afc4146aa00c3d4e729cf4158a718f639fb
+projects/workbench-v09/events.jsonl#1 | 241 | 819290d835299b2fe77981dd72023c5dc598d146827d973975f0c9c0515e6b1e
+projects/workbench-v09/events.jsonl#2 | 143 | 8efef462b8c195473155391a03be6615276861ed6755042708fa0417f406077c
+projects/workbench-v09/events.jsonl#3 | 144 | 6ca7485afa2bc05a7babd7e579a39cce71911763caa573a58caedbd4ebf0a321
+projects/workbench-v09/events.jsonl#4 | 2398 | ad70ce4080ffc743c201a8c0d5fb419b03d7023e16f79c14076bf107659966a2
+projects/workbench-v09/events.jsonl#5 | 3948 | 37b97ae1f503000c70ed01ccd5ad9661a0242e7af26004a95999818b12b61521
+projects/workbench-v09/events.jsonl#6 | 123 | 1969eedc1b7dfa15801e8d1a301db71b8ebfa42946325b8d99fd5ea16ba223eb
+projects/workbench-v10/events.jsonl#1 | 411 | 313ecd1eb3d841e6426756eb7f1b5bfeff692ca020d909ffad5a676271bbf7c6
+projects/workbench-v10/events.jsonl#2 | 136 | f185052ae97640a0444d49efdaf520eff2ab1c62871546e015b0871877b35f35
+projects/workbench-v10/events.jsonl#3 | 136 | 0566edd54457c517861349c5b362b58f818d0af524be44080ba773abf52a7e68
+projects/workbench-v10/events.jsonl#4 | 136 | 28c8c75c8509a61dac40b472c1cc14c60709be743d207ccd1a6d6d42ea65e8dc
+projects/workbench-v10/events.jsonl#5 | 136 | f4a7ccc8f8f661f30f3fe19f519deaad7587ccc34d9f655013d29f273d4fc970
+projects/workbench-v10/events.jsonl#6 | 131 | f623f408e459a174a6f4b2103ee83dd013a68cd958adf95661a0e81b729abc5d
+projects/workbench-v10/events.jsonl#7 | 135 | bd744fe6b4f7e25ce3308b520ff02fbca2d795471ec0123ca365e43a532e45a8
+
+<<<SNAPSHOT-JSON>>>
+{
+  "format": "workbench-ledger-hash/v1",
+  "label": "p2-003-after",
+  "createdAt": "2026-11-23T10:32:07.505Z",
+  "workspace": "agent-team",
+  "tool": "projects/workbench-v10/tools/ledger-hash.mjs",
+  "scope": {
+    "projectRoot": "projects/",
+    "fileNames": [
+      "project.json",
+      "tasks.json",
+      "goal.md",
+      "events.jsonl"
+    ],
+    "excluded": [
+      ".agent-team.lock",
+      "decisions.json",
+      "artifacts/**",
+      "reports/**",
+      "**/__pycache__/**"
+    ],
+    "outFileIsNotScanned": "输出文件位于 projects/workbench-v10/reports/，不在 fileNames 之中，不会被扫描或自我收录。"
+  },
+  "totals": {
+    "projects": 12,
+    "files": 48,
+    "ok": 48,
+    "missing": 0,
+    "totalBytes": 488005,
+    "eventLines": 232
+  },
+  "lock": {
+    "path": "projects/.agent-team.lock",
+    "exists": true,
+    "bytes": 1,
+    "note": "CLI 跨进程锁文件（建项目时使用）；内容为固定字节 \"0\"，不承载业务数据，故不纳入 sha256 比对，仅记录存在性与字节数。",
+    "perProject": [
+      {
+        "path": "projects/team-smoke/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/todo-api/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-acceptance/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-install-052/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-live-readonly/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-p0/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-upgrade/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-v06/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-v07/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-v08/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-v09/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      },
+      {
+        "path": "projects/workbench-v10/.agent-team.lock",
+        "exists": true,
+        "bytes": 1,
+        "note": "项目级 CLI 锁文件；内容为固定字节 \"0\"，不承载业务数据，仅记录存在性与字节数，不比对内容。"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "project": "team-smoke",
+      "file": "project.json",
+      "path": "projects/team-smoke/project.json",
+      "status": "ok",
+      "bytes": 232,
+      "sha256": "c3971dbe4fbbc46784e0c86f5523a3a3b79be05d673364679ade189c35687340",
+      "mtimeNs": "1795071029912444100",
+      "mtimeTicks": "17950710299124441",
+      "mtimeIso": "2026-11-19T06:50:29.912Z"
+    },
+    {
+      "project": "team-smoke",
+      "file": "tasks.json",
+      "path": "projects/team-smoke/tasks.json",
+      "status": "ok",
+      "bytes": 2320,
+      "sha256": "fbba8355832705cdeb6281054269a99b0c8e691f8983de95963af9454f898484",
+      "mtimeNs": "1795070601856734800",
+      "mtimeTicks": "17950706018567348",
+      "mtimeIso": "2026-11-19T06:43:21.856Z"
+    },
+    {
+      "project": "team-smoke",
+      "file": "goal.md",
+      "path": "projects/team-smoke/goal.md",
+      "status": "ok",
+      "bytes": 87,
+      "sha256": "241580e8ca4d5deb6304153c2763746a0695d864a127cfe936426fa933b0d04a",
+      "mtimeNs": "1795070193681105400",
+      "mtimeTicks": "17950701936811054",
+      "mtimeIso": "2026-11-19T06:36:33.681Z"
+    },
+    {
+      "project": "team-smoke",
+      "file": "events.jsonl",
+      "path": "projects/team-smoke/events.jsonl",
+      "status": "ok",
+      "bytes": 1730,
+      "sha256": "a3bebec76865e17ee4533f41dedba2017aaee2b45897bd4db46c9334e5979359",
+      "mtimeNs": "1795071029913462100",
+      "mtimeTicks": "17950710299134621",
+      "mtimeIso": "2026-11-19T06:50:29.913Z"
+    },
+    {
+      "project": "todo-api",
+      "file": "project.json",
+      "path": "projects/todo-api/project.json",
+      "status": "ok",
+      "bytes": 226,
+      "sha256": "71d923268890881c0475d2a060a7007f0b7266ac6b36af26f434884b443e27df",
+      "mtimeNs": "1795070612141191600",
+      "mtimeTicks": "17950706121411916",
+      "mtimeIso": "2026-11-19T06:43:32.141Z"
+    },
+    {
+      "project": "todo-api",
+      "file": "tasks.json",
+      "path": "projects/todo-api/tasks.json",
+      "status": "ok",
+      "bytes": 2606,
+      "sha256": "ded66433ff9710770a4f4723c580356badd930ba88936051c12f892a9f62585f",
+      "mtimeNs": "1795070612331720300",
+      "mtimeTicks": "17950706123317203",
+      "mtimeIso": "2026-11-19T06:43:32.331Z"
+    },
+    {
+      "project": "todo-api",
+      "file": "goal.md",
+      "path": "projects/todo-api/goal.md",
+      "status": "ok",
+      "bytes": 134,
+      "sha256": "776e61b6984847da8e897c1a0815bc89b423f7b9c09b1b86c4ba900a2ca40966",
+      "mtimeNs": "1795070612140183700",
+      "mtimeTicks": "17950706121401837",
+      "mtimeIso": "2026-11-19T06:43:32.140Z"
+    },
+    {
+      "project": "todo-api",
+      "file": "events.jsonl",
+      "path": "projects/todo-api/events.jsonl",
+      "status": "ok",
+      "bytes": 759,
+      "sha256": "12c09c4299a138a10eac0730968c3519df3643560ea695818ab296af5a7313dc",
+      "mtimeNs": "1795070612332721600",
+      "mtimeTicks": "17950706123327216",
+      "mtimeIso": "2026-11-19T06:43:32.332Z"
+    },
+    {
+      "project": "workbench-acceptance",
+      "file": "project.json",
+      "path": "projects/workbench-acceptance/project.json",
+      "status": "ok",
+      "bytes": 235,
+      "sha256": "980f84daa09e8e13e1a5388c04c4253edd8e6b82119ccbae851c9aae24fac39d",
+      "mtimeNs": "1795427064590600800",
+      "mtimeTicks": "17954270645906008",
+      "mtimeIso": "2026-11-23T09:44:24.590Z"
+    },
+    {
+      "project": "workbench-acceptance",
+      "file": "tasks.json",
+      "path": "projects/workbench-acceptance/tasks.json",
+      "status": "ok",
+      "bytes": 1850,
+      "sha256": "fa695aa81f4adfca1dbf18134fa0b91c6853bbe78646856994d63028cb293099",
+      "mtimeNs": "1795429670221025500",
+      "mtimeTicks": "17954296702210255",
+      "mtimeIso": "2026-11-23T10:27:50.221Z"
+    },
+    {
+      "project": "workbench-acceptance",
+      "file": "goal.md",
+      "path": "projects/workbench-acceptance/goal.md",
+      "status": "ok",
+      "bytes": 131,
+      "sha256": "9cb8c134c4fc76ce9e14f2a19ad121116419e7c909a106c220db3eb39c12246e",
+      "mtimeNs": "1795427064590600800",
+      "mtimeTicks": "17954270645906008",
+      "mtimeIso": "2026-11-23T09:44:24.590Z"
+    },
+    {
+      "project": "workbench-acceptance",
+      "file": "events.jsonl",
+      "path": "projects/workbench-acceptance/events.jsonl",
+      "status": "ok",
+      "bytes": 1591,
+      "sha256": "550f220d988ca6c256487e21cb9d1c801c49c7e1f5c5e16d867dbc100317568d",
+      "mtimeNs": "1795429670222025900",
+      "mtimeTicks": "17954296702220259",
+      "mtimeIso": "2026-11-23T10:27:50.222Z"
+    },
+    {
+      "project": "workbench-install-052",
+      "file": "project.json",
+      "path": "projects/workbench-install-052/project.json",
+      "status": "ok",
+      "bytes": 260,
+      "sha256": "d36b5e507a6926068c921d916edc008cc17621ee5aa86941ba46038d890a7c88",
+      "mtimeNs": "1795395549608999400",
+      "mtimeTicks": "17953955496089994",
+      "mtimeIso": "2026-11-23T00:59:09.608Z"
+    },
+    {
+      "project": "workbench-install-052",
+      "file": "tasks.json",
+      "path": "projects/workbench-install-052/tasks.json",
+      "status": "ok",
+      "bytes": 14337,
+      "sha256": "20f8bdf6d918279a97577fbe0f12147a29c73d7087afbe5fd285c7e87131edf4",
+      "mtimeNs": "1795412441858611500",
+      "mtimeTicks": "17954124418586115",
+      "mtimeIso": "2026-11-23T05:40:41.858Z"
+    },
+    {
+      "project": "workbench-install-052",
+      "file": "goal.md",
+      "path": "projects/workbench-install-052/goal.md",
+      "status": "ok",
+      "bytes": 155,
+      "sha256": "5038805d517b45de3d0185c45dcfe0450f6a49733c739dedf3e6847effd23e80",
+      "mtimeNs": "1795395549607992900",
+      "mtimeTicks": "17953955496079929",
+      "mtimeIso": "2026-11-23T00:59:09.607Z"
+    },
+    {
+      "project": "workbench-install-052",
+      "file": "events.jsonl",
+      "path": "projects/workbench-install-052/events.jsonl",
+      "status": "ok",
+      "bytes": 8905,
+      "sha256": "e5f53b074a5d9377aa924034ffb4fa2e073a16f0f02f40914fc1d609ad66f268",
+      "mtimeNs": "1795412441859610200",
+      "mtimeTicks": "17954124418596102",
+      "mtimeIso": "2026-11-23T05:40:41.859Z"
+    },
+    {
+      "project": "workbench-live-readonly",
+      "file": "project.json",
+      "path": "projects/workbench-live-readonly/project.json",
+      "status": "ok",
+      "bytes": 338,
+      "sha256": "ddc02126274ec668b7c0cda5d7c921a25ceeb13995332528b414be1d30240295",
+      "mtimeNs": "1795171943961842700",
+      "mtimeTicks": "17951719439618427",
+      "mtimeIso": "2026-11-20T10:52:23.961Z"
+    },
+    {
+      "project": "workbench-live-readonly",
+      "file": "tasks.json",
+      "path": "projects/workbench-live-readonly/tasks.json",
+      "status": "ok",
+      "bytes": 34806,
+      "sha256": "0a75c7ba24b3dddd0ef785e21411f3d9ef12ad605be4ea68c0191672e6db3027",
+      "mtimeNs": "1795171917723610100",
+      "mtimeTicks": "17951719177236101",
+      "mtimeIso": "2026-11-20T10:51:57.723Z"
+    },
+    {
+      "project": "workbench-live-readonly",
+      "file": "goal.md",
+      "path": "projects/workbench-live-readonly/goal.md",
+      "status": "ok",
+      "bytes": 180,
+      "sha256": "87329789a86c695c944fe9cede393eb9e45ea4a9c38adad4d7099c662a819e34",
+      "mtimeNs": "1795166108859221000",
+      "mtimeTicks": "17951661088592210",
+      "mtimeIso": "2026-11-20T09:15:08.859Z"
+    },
+    {
+      "project": "workbench-live-readonly",
+      "file": "events.jsonl",
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "status": "ok",
+      "bytes": 39080,
+      "sha256": "a6b618c76518a30df7338ed2fcfda3a63526272c6d327841aa8fd86c03f615a8",
+      "mtimeNs": "1795171943962843700",
+      "mtimeTicks": "17951719439628437",
+      "mtimeIso": "2026-11-20T10:52:23.962Z"
+    },
+    {
+      "project": "workbench-p0",
+      "file": "project.json",
+      "path": "projects/workbench-p0/project.json",
+      "status": "ok",
+      "bytes": 310,
+      "sha256": "b7764c26f10880d115d82dd1355a63d97067ba3e62c2fe72efb2e19dd780ebe9",
+      "mtimeNs": "1795165289504182400",
+      "mtimeTicks": "17951652895041824",
+      "mtimeIso": "2026-11-20T09:01:29.504Z"
+    },
+    {
+      "project": "workbench-p0",
+      "file": "tasks.json",
+      "path": "projects/workbench-p0/tasks.json",
+      "status": "ok",
+      "bytes": 61224,
+      "sha256": "8fc59a9d4b23ba48bdd89f418b9362ce05c6d0bb57cfbb170f12876069febdce",
+      "mtimeNs": "1795165139098414400",
+      "mtimeTicks": "17951651390984144",
+      "mtimeIso": "2026-11-20T08:58:59.098Z"
+    },
+    {
+      "project": "workbench-p0",
+      "file": "goal.md",
+      "path": "projects/workbench-p0/goal.md",
+      "status": "ok",
+      "bytes": 163,
+      "sha256": "9f5c15470007d51d95346fb15bc1f6b291b1bda670d6414d24b1c80c4f47685e",
+      "mtimeNs": "1795145316680128000",
+      "mtimeTicks": "17951453166801280",
+      "mtimeIso": "2026-11-20T03:28:36.680Z"
+    },
+    {
+      "project": "workbench-p0",
+      "file": "events.jsonl",
+      "path": "projects/workbench-p0/events.jsonl",
+      "status": "ok",
+      "bytes": 55853,
+      "sha256": "00e492f71e61ec0b32b8e3bf0f14adc8cb90e7a0c6851c66d1d0a17f3502185f",
+      "mtimeNs": "1795165289505176200",
+      "mtimeTicks": "17951652895051762",
+      "mtimeIso": "2026-11-20T09:01:29.505Z"
+    },
+    {
+      "project": "workbench-upgrade",
+      "file": "project.json",
+      "path": "projects/workbench-upgrade/project.json",
+      "status": "ok",
+      "bytes": 366,
+      "sha256": "913106db75d18935651009663be3c26782f29800e689f553c2e48301cdcf0869",
+      "mtimeNs": "1795144932859630100",
+      "mtimeTicks": "17951449328596301",
+      "mtimeIso": "2026-11-20T03:22:12.859Z"
+    },
+    {
+      "project": "workbench-upgrade",
+      "file": "tasks.json",
+      "path": "projects/workbench-upgrade/tasks.json",
+      "status": "ok",
+      "bytes": 13639,
+      "sha256": "80adb0792118219cd51f9699749435a43e23c698dd344409aa6070791210bc7c",
+      "mtimeNs": "1795144664161549000",
+      "mtimeTicks": "17951446641615490",
+      "mtimeIso": "2026-11-20T03:17:44.161Z"
+    },
+    {
+      "project": "workbench-upgrade",
+      "file": "goal.md",
+      "path": "projects/workbench-upgrade/goal.md",
+      "status": "ok",
+      "bytes": 214,
+      "sha256": "f6149b73ad2517887984d0e1b696a5aa81d204394c56dd23603d46d6df7df9e9",
+      "mtimeNs": "1795138893073174900",
+      "mtimeTicks": "17951388930731749",
+      "mtimeIso": "2026-11-20T01:41:33.073Z"
+    },
+    {
+      "project": "workbench-upgrade",
+      "file": "events.jsonl",
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "status": "ok",
+      "bytes": 9808,
+      "sha256": "ee461be818683d98426a4a3b21107b4afa652226491b8b52585bb56104df21f3",
+      "mtimeNs": "1795144932860623300",
+      "mtimeTicks": "17951449328606233",
+      "mtimeIso": "2026-11-20T03:22:12.860Z"
+    },
+    {
+      "project": "workbench-v06",
+      "file": "project.json",
+      "path": "projects/workbench-v06/project.json",
+      "status": "ok",
+      "bytes": 321,
+      "sha256": "326f1061209eb816565ef531d8fbbcdc2c9742ea027502887027f1ac69e53b8f",
+      "mtimeNs": "1795173203603278600",
+      "mtimeTicks": "17951732036032786",
+      "mtimeIso": "2026-11-20T11:13:23.603Z"
+    },
+    {
+      "project": "workbench-v06",
+      "file": "tasks.json",
+      "path": "projects/workbench-v06/tasks.json",
+      "status": "ok",
+      "bytes": 45783,
+      "sha256": "1113a300136385a6e6791c7f9e083481b644146e489b9e27de723da8ca8e3e22",
+      "mtimeNs": "1795173172663950100",
+      "mtimeTicks": "17951731726639501",
+      "mtimeIso": "2026-11-20T11:12:52.663Z"
+    },
+    {
+      "project": "workbench-v06",
+      "file": "goal.md",
+      "path": "projects/workbench-v06/goal.md",
+      "status": "ok",
+      "bytes": 173,
+      "sha256": "1d645f3153fbb8ac619b96c13cce320a224e730fa2b8ed2971382d2a14cab38c",
+      "mtimeNs": "1795169716773135200",
+      "mtimeTicks": "17951697167731352",
+      "mtimeIso": "2026-11-20T10:15:16.773Z"
+    },
+    {
+      "project": "workbench-v06",
+      "file": "events.jsonl",
+      "path": "projects/workbench-v06/events.jsonl",
+      "status": "ok",
+      "bytes": 35803,
+      "sha256": "4e964c7e0984a9574b30d6884f584e0d6f821339560a11d3000d53ef0d7e6292",
+      "mtimeNs": "1795173203604278400",
+      "mtimeTicks": "17951732036042784",
+      "mtimeIso": "2026-11-20T11:13:23.604Z"
+    },
+    {
+      "project": "workbench-v07",
+      "file": "project.json",
+      "path": "projects/workbench-v07/project.json",
+      "status": "ok",
+      "bytes": 349,
+      "sha256": "08f83e91d6886b3d55f94ccc4a56fb754837cf9102ae0accdb10dd6943c0fb0e",
+      "mtimeNs": "1795192916928926900",
+      "mtimeTicks": "17951929169289269",
+      "mtimeIso": "2026-11-20T16:41:56.928Z"
+    },
+    {
+      "project": "workbench-v07",
+      "file": "tasks.json",
+      "path": "projects/workbench-v07/tasks.json",
+      "status": "ok",
+      "bytes": 44305,
+      "sha256": "2283e12e4e24bc555a9873bafcbfbca8ee253251271c6e69a8a65b37b44cb9de",
+      "mtimeNs": "1795192881060876800",
+      "mtimeTicks": "17951928810608768",
+      "mtimeIso": "2026-11-20T16:41:21.060Z"
+    },
+    {
+      "project": "workbench-v07",
+      "file": "goal.md",
+      "path": "projects/workbench-v07/goal.md",
+      "status": "ok",
+      "bytes": 201,
+      "sha256": "056d98ec80a2e1a7f140b4bf042a78f72a939d0e87146692b62defdc7f1ee7d4",
+      "mtimeNs": "1795187745728736200",
+      "mtimeTicks": "17951877457287362",
+      "mtimeIso": "2026-11-20T15:15:45.728Z"
+    },
+    {
+      "project": "workbench-v07",
+      "file": "events.jsonl",
+      "path": "projects/workbench-v07/events.jsonl",
+      "status": "ok",
+      "bytes": 27296,
+      "sha256": "380efbab1766c65fd477e02924c8cf391ff95cc92055f1346435d319e92e50ff",
+      "mtimeNs": "1795192916929928600",
+      "mtimeTicks": "17951929169299286",
+      "mtimeIso": "2026-11-20T16:41:56.929Z"
+    },
+    {
+      "project": "workbench-v08",
+      "file": "project.json",
+      "path": "projects/workbench-v08/project.json",
+      "status": "ok",
+      "bytes": 284,
+      "sha256": "003c303fe1a9a95ff238aa7e66d9084f3fe0a84c21d6e81f85a4b973efb98ba8",
+      "mtimeNs": "1795425080942988200",
+      "mtimeTicks": "17954250809429882",
+      "mtimeIso": "2026-11-23T09:11:20.942Z"
+    },
+    {
+      "project": "workbench-v08",
+      "file": "tasks.json",
+      "path": "projects/workbench-v08/tasks.json",
+      "status": "ok",
+      "bytes": 32984,
+      "sha256": "048c86ba9dbba2d5dad0734a505a0d14cbb2764932c5f64953a65832183824ef",
+      "mtimeNs": "1795424994855977800",
+      "mtimeTicks": "17954249948559778",
+      "mtimeIso": "2026-11-23T09:09:54.855Z"
+    },
+    {
+      "project": "workbench-v08",
+      "file": "goal.md",
+      "path": "projects/workbench-v08/goal.md",
+      "status": "ok",
+      "bytes": 136,
+      "sha256": "9be813d9020f02b3894d5510af5deacdc1d8405229d6a0d4db825203b145d788",
+      "mtimeNs": "1795420192276113500",
+      "mtimeTicks": "17954201922761135",
+      "mtimeIso": "2026-11-23T07:49:52.276Z"
+    },
+    {
+      "project": "workbench-v08",
+      "file": "events.jsonl",
+      "path": "projects/workbench-v08/events.jsonl",
+      "status": "ok",
+      "bytes": 21170,
+      "sha256": "fa0f20aaf156e2a2874e8bc8b41c33ca15f2bb7b2fdc900aa5f872a5994623c9",
+      "mtimeNs": "1795425080943506000",
+      "mtimeTicks": "17954250809435060",
+      "mtimeIso": "2026-11-23T09:11:20.943Z"
+    },
+    {
+      "project": "workbench-v09",
+      "file": "project.json",
+      "path": "projects/workbench-v09/project.json",
+      "status": "ok",
+      "bytes": 306,
+      "sha256": "83841e623919b2363d0ad777723b3a0416c925094a5a1fe18b0ab2b89dcca7b5",
+      "mtimeNs": "1795425081044241600",
+      "mtimeTicks": "17954250810442416",
+      "mtimeIso": "2026-11-23T09:11:21.044Z"
+    },
+    {
+      "project": "workbench-v09",
+      "file": "tasks.json",
+      "path": "projects/workbench-v09/tasks.json",
+      "status": "ok",
+      "bytes": 11094,
+      "sha256": "8906961c2e7bab153e59e0804fc86f15514a1ee6090ce26dcff6caa856c9bad9",
+      "mtimeNs": "1795425018781867200",
+      "mtimeTicks": "17954250187818672",
+      "mtimeIso": "2026-11-23T09:10:18.781Z"
+    },
+    {
+      "project": "workbench-v09",
+      "file": "goal.md",
+      "path": "projects/workbench-v09/goal.md",
+      "status": "ok",
+      "bytes": 158,
+      "sha256": "4b96d3dbe5bdf4dbce694ffa01cc980c083bc763647ad3ee84cc655280767d6e",
+      "mtimeNs": "1795423672140522700",
+      "mtimeTicks": "17954236721405227",
+      "mtimeIso": "2026-11-23T08:47:52.140Z"
+    },
+    {
+      "project": "workbench-v09",
+      "file": "events.jsonl",
+      "path": "projects/workbench-v09/events.jsonl",
+      "status": "ok",
+      "bytes": 7009,
+      "sha256": "4fc2b4c45b839d220466b65ca3031f6927e091f9671fa9d9c247e8bbfda3c58f",
+      "mtimeNs": "1795425081045241900",
+      "mtimeTicks": "17954250810452419",
+      "mtimeIso": "2026-11-23T09:11:21.045Z"
+    },
+    {
+      "project": "workbench-v10",
+      "file": "project.json",
+      "path": "projects/workbench-v10/project.json",
+      "status": "ok",
+      "bytes": 425,
+      "sha256": "39c1df50528da9fb12f0e0ec6cc6c434d265f7dc05bdd156284d392fcb72da64",
+      "mtimeNs": "1795427069802876100",
+      "mtimeTicks": "17954270698028761",
+      "mtimeIso": "2026-11-23T09:44:29.802Z"
+    },
+    {
+      "project": "workbench-v10",
+      "file": "tasks.json",
+      "path": "projects/workbench-v10/tasks.json",
+      "status": "ok",
+      "bytes": 7106,
+      "sha256": "8388e022e6c8cc5af6476791f8714a42e910680a5c6ee8b1fc9f046a868463b0",
+      "mtimeNs": "1795427102584845700",
+      "mtimeTicks": "17954271025848457",
+      "mtimeIso": "2026-11-23T09:45:02.584Z"
+    },
+    {
+      "project": "workbench-v10",
+      "file": "goal.md",
+      "path": "projects/workbench-v10/goal.md",
+      "status": "ok",
+      "bytes": 328,
+      "sha256": "343037e56faf5c419055a600e9ae099e86b3eac5f3a2ff38526a2e79adc14203",
+      "mtimeNs": "1795427069802876100",
+      "mtimeTicks": "17954270698028761",
+      "mtimeIso": "2026-11-23T09:44:29.802Z"
+    },
+    {
+      "project": "workbench-v10",
+      "file": "events.jsonl",
+      "path": "projects/workbench-v10/events.jsonl",
+      "status": "ok",
+      "bytes": 1235,
+      "sha256": "75aeed7f03e56ff5f91a80be957725d33c3296657c5fc27fef87e38d2d42210a",
+      "mtimeNs": "1795427102585842900",
+      "mtimeTicks": "17954271025858429",
+      "mtimeIso": "2026-11-23T09:45:02.585Z"
+    }
+  ],
+  "eventLines": [
+    {
+      "path": "projects/team-smoke/events.jsonl",
+      "line": 1,
+      "bytes": 170,
+      "sha256": "b781b149c32f058d97db1cc933c12e2af81bac34aa2279eda8037bb251e7259e"
+    },
+    {
+      "path": "projects/team-smoke/events.jsonl",
+      "line": 2,
+      "bytes": 132,
+      "sha256": "c2a5f2e7bcab3c43ca19f20779a9308982a6dbaf6c516dacf0c336cf073ced93"
+    },
+    {
+      "path": "projects/team-smoke/events.jsonl",
+      "line": 3,
+      "bytes": 135,
+      "sha256": "b69f3bf7a4e91c69a080a78c3beee94fd5a0650d11bca7a647e8d057d12f91ac"
+    },
+    {
+      "path": "projects/team-smoke/events.jsonl",
+      "line": 4,
+      "bytes": 301,
+      "sha256": "94f625924473b888be60686e4d6a607eaa672e74456acab4cba28083749e989e"
+    },
+    {
+      "path": "projects/team-smoke/events.jsonl",
+      "line": 5,
+      "bytes": 716,
+      "sha256": "c72450dfe50a4a6833841f297dc5b5d3fed7d63afb9a923bea61cf75ff08afea"
+    },
+    {
+      "path": "projects/team-smoke/events.jsonl",
+      "line": 6,
+      "bytes": 139,
+      "sha256": "cefcffe5577ac4149ec25b8a552e0081ad2ea52088ca1b6e81dd7b1074592831"
+    },
+    {
+      "path": "projects/team-smoke/events.jsonl",
+      "line": 7,
+      "bytes": 123,
+      "sha256": "7e28a04ecc5cfe12a529b713d31ca711ad8a64c036be62ae54d95fa58b67603d"
+    },
+    {
+      "path": "projects/todo-api/events.jsonl",
+      "line": 1,
+      "bytes": 217,
+      "sha256": "be0c3772074c12964df6929fa486e87ea0c359c94ba9de9a0be07b42332ffd4c"
+    },
+    {
+      "path": "projects/todo-api/events.jsonl",
+      "line": 2,
+      "bytes": 132,
+      "sha256": "2378b86f56f4df4090fa28033783b756a1a9c61380d020d51294d00f3900de69"
+    },
+    {
+      "path": "projects/todo-api/events.jsonl",
+      "line": 3,
+      "bytes": 137,
+      "sha256": "e82bf684b0591eddd79338d17a4ec09d9f75999a7bc8d096f3489653c1d1770e"
+    },
+    {
+      "path": "projects/todo-api/events.jsonl",
+      "line": 4,
+      "bytes": 137,
+      "sha256": "22e734901d29e026f42b2ba03c2367272cacafc25465dbf29e6f55a8b4e81d83"
+    },
+    {
+      "path": "projects/todo-api/events.jsonl",
+      "line": 5,
+      "bytes": 126,
+      "sha256": "1844ec6e2e9b39a4961c47f526a52a99e4b0b82ccc94aae834453bef97c77bfd"
+    },
+    {
+      "path": "projects/workbench-acceptance/events.jsonl",
+      "line": 1,
+      "bytes": 214,
+      "sha256": "22e7347d44255a6fd014d21d9779ecbcdbcfa7dadb97758f7a3e937ce2e9d591"
+    },
+    {
+      "path": "projects/workbench-acceptance/events.jsonl",
+      "line": 2,
+      "bytes": 143,
+      "sha256": "47d726cf66fc1c36d7c69f6168f54401da8716fdaa544586c80e1122b7e804d7"
+    },
+    {
+      "path": "projects/workbench-acceptance/events.jsonl",
+      "line": 3,
+      "bytes": 147,
+      "sha256": "1229f34a1977f3bac2b746e4f9788a82eabc6d8c3686cd59769cfb641f1ca280"
+    },
+    {
+      "path": "projects/workbench-acceptance/events.jsonl",
+      "line": 4,
+      "bytes": 1079,
+      "sha256": "ad0fe09ba4a134f9523b4ccf8dd0e791a22acc7e522f8542058019bedabf2404"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 1,
+      "bytes": 238,
+      "sha256": "7eaf80e9bbcfda800adba2107e6d65550b08d7f9856b573a1626e637f8b09229"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 2,
+      "bytes": 145,
+      "sha256": "9ba592f5bbf4aaab8881637f964a1dc1c1afb2ee5c09c80783f06fe3b40e9a9e"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 3,
+      "bytes": 143,
+      "sha256": "a516f2cea9dfb3e308b6d7bdd0fcb67eea5bc81000c32f8159e5be40e6eead86"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 4,
+      "bytes": 140,
+      "sha256": "266c29779e5478d98935b24ba8ba2717318487d4ef98e43bcae6321862733339"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 5,
+      "bytes": 837,
+      "sha256": "c4a94f4e991729c12f572040e13734c8054de46ab5c543b55fdca1bb901b783a"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 6,
+      "bytes": 3464,
+      "sha256": "249d8c6f0e788647c4b94c84d5747f30f935183bbde383cb2e6fbfdfbdff3512"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 7,
+      "bytes": 454,
+      "sha256": "d812e1242e6459c031302844a1dd58d5fc8cc95bffa009052bae9516afd961d1"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 8,
+      "bytes": 141,
+      "sha256": "5b2c361beba3163ee6e6deaa6093c28259a34188523986ac5082e42663686a21"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 9,
+      "bytes": 135,
+      "sha256": "b69353a1310d262588a80a083bba987db9b4e4d039c6ce7c528902e72e24cabe"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 10,
+      "bytes": 821,
+      "sha256": "798b2c0244976181adfa9a790556efe1815f19dd9accc1968d78c6ca8c67f478"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 11,
+      "bytes": 141,
+      "sha256": "7553b027a35d0e29cb18fbb9ed94a1edfb790739d349ebab2e48a041ecc59713"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 12,
+      "bytes": 133,
+      "sha256": "f1ac1fbf0653a5e18a81fcd533ff2c54d7fd92d2e66ec265e7d0554c1f0799d0"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 13,
+      "bytes": 874,
+      "sha256": "9c89b8e4e9bd61e0a4bbcea959977c987fa5b3463d7e086678f2f1357097875a"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 14,
+      "bytes": 140,
+      "sha256": "0b120dd8edf4cd2b3cb3e3b44ffded5af10ba36cfddf819575504567b029deb6"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 15,
+      "bytes": 130,
+      "sha256": "69afafa65fcb3a8caf9cdf131ac8945f1a7954660f7ffa717381a55891427d6b"
+    },
+    {
+      "path": "projects/workbench-install-052/events.jsonl",
+      "line": 16,
+      "bytes": 937,
+      "sha256": "efbf85f53a04c70baa29392d91f3e88ee30af76730bdc8542bd83f8d9f89f05e"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 1,
+      "bytes": 263,
+      "sha256": "618995c597f909bea85eed5f5741860e6158ef6c0544e48eb8c01bd179820338"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 2,
+      "bytes": 138,
+      "sha256": "468c0ebe3a333f768dea783e31b40e9dc0d1c1be68f8e700d6c69927279da293"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 3,
+      "bytes": 133,
+      "sha256": "724971f5c231a7ba83baddeb37182c9e15e346b65b87e9297bce760ed2296a9c"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 4,
+      "bytes": 137,
+      "sha256": "7f242fa74fa691ebe4242a07981cd20557578a6abe00415da198b410338416f8"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 5,
+      "bytes": 165,
+      "sha256": "efff06d15f4aced257c1ac12b7be228f266483f32f3cb863dd6fdd7957b76a68"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 6,
+      "bytes": 933,
+      "sha256": "2258db692a83768f2b23fc0e233a0ea20e3d4be0d6e37cde32d27bf2aeafb8f3"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 7,
+      "bytes": 2504,
+      "sha256": "c98f2996e41d8973e2c238da35756e1f2536c124affe3b3dd5b7bb07b4f41074"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 8,
+      "bytes": 165,
+      "sha256": "c071f35e7f48e8a3bbdb2aac11e41a2c81ae7027f9740c3811c0081c81d34013"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 9,
+      "bytes": 1531,
+      "sha256": "f9592aa1daa8eb8e616a00401e19c47dd8f04fa29cdaa5f98118fe6ae9c6c38f"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 10,
+      "bytes": 1950,
+      "sha256": "2ee67b16d7992821b606fb9aa05b44b55de04fc318de165e42f749cb8a809b68"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 11,
+      "bytes": 165,
+      "sha256": "a4a44ab398a769846b1d55f983b9c066b9f334a11952d3a57f61b8ecc41471e1"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 12,
+      "bytes": 2168,
+      "sha256": "1ab4dfd3bb665fdf0fd82f9872647dccfd5796e9a447845be4495da2dab66ecc"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 13,
+      "bytes": 2006,
+      "sha256": "c2bc86988779c35c7e3fc82051ed7208f70e6a08e1e7d64780d606695c27772a"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 14,
+      "bytes": 169,
+      "sha256": "2c6488cacf80a2fadbd5e81ebebf6f3f87d31792fac4087aa360181476df5488"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 15,
+      "bytes": 2940,
+      "sha256": "efd57d123c36468ad72b5f4b1c3980494fc034da5e909c53db0d812292e34387"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 16,
+      "bytes": 2454,
+      "sha256": "a8df419afb9581987f8bb1eec0056d3efde205e39ddd4bb532bebbbc2f97cad2"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 17,
+      "bytes": 169,
+      "sha256": "dc06ea0522f726f1862b6b7bed510a54015dc13a966e2f65ed828dee49b9c18b"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 18,
+      "bytes": 3037,
+      "sha256": "7569102c98b7097d8a080b4283254cfe6fbc005bf3a2a778fc9644e5b8de08be"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 19,
+      "bytes": 2256,
+      "sha256": "e28a9c620b3b2e6520063528a80907425c73af74e2dde0718bce811945440b80"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 20,
+      "bytes": 173,
+      "sha256": "04e267f35ac9cc4c3fe018dd8c08012e6986c8ff07d4a93d476c9dd66d680207"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 21,
+      "bytes": 2473,
+      "sha256": "4ed124a21e55c44a38f15f94ab5aff5e38f084a33709e068da25731b47798870"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 22,
+      "bytes": 2481,
+      "sha256": "b28bbcb6ebfb51a86d54fbdb8f9cfc2fc364dfea3699a68ab8e6b6167212091d"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 23,
+      "bytes": 173,
+      "sha256": "dab526a73a3c5285aa7ff3dd9daa04190b7952ceb99016525d18ef4c479841ab"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 24,
+      "bytes": 2730,
+      "sha256": "26adf049c68fb437379e24c247cbaf11cde613ce6dd15ed53db44e198e629533"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 25,
+      "bytes": 2308,
+      "sha256": "0aeb68516f127bf68050dd9f2df24818c06822a78f2d793b4eff987c37c3cc5d"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 26,
+      "bytes": 173,
+      "sha256": "1ff1986f5e7fb0578205f6db525a5bd2bdcc4e84def4b59cb111c584007c21b4"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 27,
+      "bytes": 2744,
+      "sha256": "ff425bca073bf05724b0eed72becd47a655623810a77cb96b84b4ebb4fed5219"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 28,
+      "bytes": 2361,
+      "sha256": "323ec67b3ee06ff0e09e21dd80252b8ed42b4a0c4fa2fcb2b9bed5db5f826853"
+    },
+    {
+      "path": "projects/workbench-live-readonly/events.jsonl",
+      "line": 29,
+      "bytes": 123,
+      "sha256": "1ebdd2ac32a02d3d834fe15cacfc279654cae2fea7bc102b952117afd35c1908"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 1,
+      "bytes": 246,
+      "sha256": "f438887bf845baeddc1cdf0644491609b6065e631de3953e63c20b8921ee7b2e"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 2,
+      "bytes": 138,
+      "sha256": "a70a2b08a0b18c7e78937e246ee7c42c6dd29ac54b3fff56317946e1fb78bd82"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 3,
+      "bytes": 147,
+      "sha256": "2d9ba2f1b6214221d0d95ce55cb1fdc182eb8a125f51e2f79d92b5fbd5cea596"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 4,
+      "bytes": 165,
+      "sha256": "a4540575c09806cff694973842a08122a6b536391e1c4edf9fa098dcb14e076b"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 5,
+      "bytes": 138,
+      "sha256": "d7a1c2b5703000b96b5692adb8db041b19185a34636eddadbe806b10f06c648f"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 6,
+      "bytes": 138,
+      "sha256": "ee0baad96261942f675c88e7eadaeb06f3911d5c6378fd8b5b7989bc8abc1223"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 7,
+      "bytes": 139,
+      "sha256": "a90dc20705e0a0fb29f1a4889462854ab407213c0b73467a8057dcebf2426856"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 8,
+      "bytes": 131,
+      "sha256": "5181eb1e31407bc4c12d8464e33924a586f351995ef2cf17ec502a7ba5407957"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 9,
+      "bytes": 370,
+      "sha256": "a0688ea370fef11c3a91d4e73374026f0a0b85f015a1a9e0acaf7505b0b4ed6f"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 10,
+      "bytes": 143,
+      "sha256": "e793f1c1ec5540d0670ec47250d3506027dcafc5a83057fd8c6361efb508b6b4"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 11,
+      "bytes": 705,
+      "sha256": "37c528a69ee2882c8f7be39197ce5f5d7b45337ac3dbebe802774da78bb42113"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 12,
+      "bytes": 139,
+      "sha256": "ca3edeb87a32bbead5a672828435ff04e5cf6723a989ddc4becc7284926f4a08"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 13,
+      "bytes": 147,
+      "sha256": "5aa3e980c7439db0f02ed8a0a1cd99b709c85aac4bc042bfffd6cad7f80435c2"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 14,
+      "bytes": 141,
+      "sha256": "115085ce797105163ee6d8f1fde1c9354562ccf2620b642644f7d96e4d1c2d68"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 15,
+      "bytes": 136,
+      "sha256": "2061c67fb96ee1f9acecd59051701d1d5699648e9ef4b58ac073150da0b22205"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 16,
+      "bytes": 139,
+      "sha256": "5730417c20892609f652d867d427660c245c525e01a43710c438e4a4e2c9940d"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 17,
+      "bytes": 139,
+      "sha256": "368f4a0fe27b2e5c7573166d90af24350b39f92d979d120d4ae31a319b5c6bab"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 18,
+      "bytes": 421,
+      "sha256": "1f95292828bdef7d26b4974b1822eb39b3d49807c2272f483d2200e4b538f86c"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 19,
+      "bytes": 794,
+      "sha256": "986e814a1612776c9e5b86ff462ac5f6c4548dbdf0f944ecdc6f620fe5bf4458"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 20,
+      "bytes": 389,
+      "sha256": "79b09168632ab59c6fa202ba4b532f537dfb69a76b9156616ec0b5d2417b80fd"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 21,
+      "bytes": 147,
+      "sha256": "c32f9559b6b5b00adc2b6966635189dca9d6b81150f08cec0893619c81daa94c"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 22,
+      "bytes": 454,
+      "sha256": "177540a6c35ad366e2dcde608d73ed58826cff9b5c041fe12812c85e6c3ae699"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 23,
+      "bytes": 398,
+      "sha256": "ecef622d735b2cfe4692812039c7a1af5cde9ab0c53862c1e4c4707371a364af"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 24,
+      "bytes": 769,
+      "sha256": "effb5ab9bf8e2dda1e5e0bbf00747c6ac38898065a4cd2b7fc7a9b955078c1e6"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 25,
+      "bytes": 792,
+      "sha256": "9bf05eda0b71693bed0478fd437c1fa47cb488e3d890c104389d63718625d3d2"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 26,
+      "bytes": 136,
+      "sha256": "f2bec7670a9369601f351432eb00f775d79ef9365ba4449b2500e8bada130b0d"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 27,
+      "bytes": 389,
+      "sha256": "ebca7c6911c1e593ed1935e1e3375db0b91a26c00c3e37bdcc72dd28a69c36da"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 28,
+      "bytes": 702,
+      "sha256": "313eeb48b84b5c0f0c215be07b00c233aa7719ef6d6c8ab982e92952194f78e2"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 29,
+      "bytes": 926,
+      "sha256": "96266dab1ec3eaa24cd960166c0546a90e426e794c80e3ee2344d7b5b82dd333"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 30,
+      "bytes": 146,
+      "sha256": "c2fd52966cc6ae66ff1a5d53cea383648d061b7d6a0a13e33096b4d5da64dfd1"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 31,
+      "bytes": 139,
+      "sha256": "ef548cabe4eafd487d2d079150830f318f93abe67ce979283dc76a55843947ce"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 32,
+      "bytes": 409,
+      "sha256": "e512804d2e8f1c5486c49a635da93646447e6a9b5cfb19d9958260f2b51007a8"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 33,
+      "bytes": 981,
+      "sha256": "8bf4834fa093bd556421d35dad22ee3804d3dd092b8df67364823a173ac73d52"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 34,
+      "bytes": 139,
+      "sha256": "b5ece25a0779768e5bc6d089be4dd58914e11b72a4e2e20f6cde148dd55385be"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 35,
+      "bytes": 508,
+      "sha256": "2d1b72b221f8dedcaa1c8c289870c0277d10cd170b77dacbd8001cca6ad5fcab"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 36,
+      "bytes": 968,
+      "sha256": "5b17b956005ecfb66e02ebfadd5bd74ff878cf1baffba1aa3e64631930f9701d"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 37,
+      "bytes": 954,
+      "sha256": "c0612e75934daf4787a136e2c6259da829ac4a2ce2b74f193eaffee664cc6030"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 38,
+      "bytes": 1071,
+      "sha256": "5fa64e95b273c111bc62224d955df515f129ab724e9cb25d4ee7f1401aa4e140"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 39,
+      "bytes": 146,
+      "sha256": "df90763ea9f82ec4c0a44d179d62efc26c24b2cad6f2fe061d01c4ea99f7c34c"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 40,
+      "bytes": 895,
+      "sha256": "67fee68f20d81876ae46d882a2a1f4b989ff141b2fe8a4f913852ff0959f536e"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 41,
+      "bytes": 2170,
+      "sha256": "fec20626a88ce87ac297627e3293b522f685190cbaad7a5e848f7177f5b1eb58"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 42,
+      "bytes": 153,
+      "sha256": "8f753e9c45299e32dd8c90cca5b0da479f4da36da8718cca37ffd9f601aab5f1"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 43,
+      "bytes": 1120,
+      "sha256": "35884b35e0205779fd8dafefa073777af529bfe37387d6306f04d42873711ac7"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 44,
+      "bytes": 2597,
+      "sha256": "5ef7d9fb7748124c80138705cbbaa0cca144741a8b52d866185109de2eab6d5f"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 45,
+      "bytes": 153,
+      "sha256": "01c972852c518b3c5101352201a515f9f6a926e671df17e21aad5d5055030f3e"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 46,
+      "bytes": 3001,
+      "sha256": "bbd62eb28a172875410f5b69e65c1f13c0a66887a880d4c006e1fb985afef762"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 47,
+      "bytes": 3294,
+      "sha256": "6f3c8d55d055537344185479c54d906bb462c396a7c77a478e821bcb09eeb0cc"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 48,
+      "bytes": 153,
+      "sha256": "d015d0e3cb28b5b04fb398ed3d7a777ec4040a3c00410e47dca85533063c27d0"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 49,
+      "bytes": 3376,
+      "sha256": "3be97f56dce45f20cb92efec23888146a07230c2af48d70ebb15ed41a95da926"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 50,
+      "bytes": 3154,
+      "sha256": "c2e6426bca62cc2d3cfae9c3d8217405d7ad4236216debed053a4662b6574c17"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 51,
+      "bytes": 153,
+      "sha256": "43c52a988c049290eef339944d7f69ab3ca3ef2368fdf6bff805ae5565db4a90"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 52,
+      "bytes": 5717,
+      "sha256": "a92f34b6156fd3e9113f372a7f916b36de9e6674bffea3216326efe147810095"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 53,
+      "bytes": 2798,
+      "sha256": "a344dde59489fbbbbd7a67137dd7e5c32b7310fd6f8de30e49d8ee6283f1cb0d"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 54,
+      "bytes": 188,
+      "sha256": "5bc872fd3dcc1da5ea892872f8082c71284e2bf5e88792f6d6ed7674588a5ce2"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 55,
+      "bytes": 5177,
+      "sha256": "35afaa0ca12783ad29a902bb28564ec292834f1ca1e0ba13f2f92145b0affea1"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 56,
+      "bytes": 2329,
+      "sha256": "80e2fcce92a188c7ab9dede21dd3f727fef6aa7fd343b7759c065baec25b2b15"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 57,
+      "bytes": 165,
+      "sha256": "602877abf63bb3eecc27990032186c1a833196d33123626a80cb6ed3b1bd3ddd"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 58,
+      "bytes": 1310,
+      "sha256": "deeccc3d0e4f90140f7fa4863a004361842cf5a84522991b4f372f14932f2df3"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 59,
+      "bytes": 2628,
+      "sha256": "c8c69b01844e3d9d298f06238c0c75c23258774af122e211cb764951e6e8368c"
+    },
+    {
+      "path": "projects/workbench-p0/events.jsonl",
+      "line": 60,
+      "bytes": 123,
+      "sha256": "23242f6395a6b6be17f00ce854b3e35bf6844dfbc631600d59a06b3f1f32a090"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 1,
+      "bytes": 297,
+      "sha256": "ab13586351ac4dfd7bc39a007fc753641aaebe658900e9237a40b25987bab594"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 2,
+      "bytes": 132,
+      "sha256": "62b70b358623b9e7e32d0c3b2e9f7736aa1ae2a0e8e2c25dd368e12de6a25816"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 3,
+      "bytes": 137,
+      "sha256": "0569eeac54ef6e0900584f8e1fdac30a33e4fa58f95bdfaf5a8d45b1126148f8"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 4,
+      "bytes": 133,
+      "sha256": "2a7419553b409b66e3a93694759a869a21363fe0a9d3937683d7f180566ce645"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 5,
+      "bytes": 131,
+      "sha256": "457c421262665161ca01acc39eea4cd85ed955a42ebd031629827f8621ab0410"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 6,
+      "bytes": 133,
+      "sha256": "81da42abedb5bade80348c594404dabaae0d7a7deff4d30eb546698d62e1700c"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 7,
+      "bytes": 135,
+      "sha256": "e97bcb928bb3d4afc3887b6c1f593e27434d8919a8d63685b0328f5edfa11f77"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 8,
+      "bytes": 269,
+      "sha256": "899d383b0caafe0f1623869e92cae9664a5df8793c698e140fc6b0257b2fc4cb"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 9,
+      "bytes": 694,
+      "sha256": "d243c4a70f622f31a6930de84b36941ca44f537cf8387e2b0bc0472198745eff"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 10,
+      "bytes": 163,
+      "sha256": "29af290a714128c855322441cbbbf9233c7ad930d6494c1e0023c18b7a67d4c2"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 11,
+      "bytes": 139,
+      "sha256": "678fd9f14a2d203abb3591d1294268a6bb003c6471e430397f502c74834b498f"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 12,
+      "bytes": 283,
+      "sha256": "40d4c51695e0775d2e7499abf77bc0cd357b2b190918dac0bfa627974b68e281"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 13,
+      "bytes": 833,
+      "sha256": "6616a175a4081f84908b867cb4d9992565d32646738d9cd8c768de53556e24d2"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 14,
+      "bytes": 162,
+      "sha256": "8dfdf787879384cf106903394db60c1d865bd2762a71672983d6a98a482a9714"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 15,
+      "bytes": 147,
+      "sha256": "1b3dfc174d985a7031b3e64a9e7eff52e304e0d68c597b2cae52b0d26463430a"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 16,
+      "bytes": 147,
+      "sha256": "671d67eed6f1eabc6b9b40b8cf1cd1a273a8d847636fa8f8778f5756dbbb8e72"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 17,
+      "bytes": 279,
+      "sha256": "eb01dc85df8a37477999d17201ff01266516bc886ec45dd3c25eb9c714f9a046"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 18,
+      "bytes": 860,
+      "sha256": "d57f820826bfaee22a4d249e945e571ecc497fc4b9dcb18b128fc21d734d79da"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 19,
+      "bytes": 134,
+      "sha256": "537958fbb9dcd7faa4900e9363dd182417b73abbf5408cb90fb63df66b267ad2"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 20,
+      "bytes": 139,
+      "sha256": "45578f8f2cb103c29f43e8324403e8e11d7c248cc14abdfe26116f8433ed02f8"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 21,
+      "bytes": 335,
+      "sha256": "4c2f14cbf5c9437bc75287d33636a816d4354351ce8f404ed8b24fe3b4bcad1a"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 22,
+      "bytes": 759,
+      "sha256": "c164034e38a166be7d7874bba988d61f1b80b21862eee00511f7a0c6bfb17841"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 23,
+      "bytes": 134,
+      "sha256": "86e620ce864a39ed2296da2eea024867d0a1c9a13f831a9ee1ac75173a0e7b69"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 24,
+      "bytes": 139,
+      "sha256": "832cf8a8716c0232a49597bf6a714cf2a02e29da6900b44dd674552dad016167"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 25,
+      "bytes": 338,
+      "sha256": "dca4df50fab71df70378362fc1deb1e352ffb89f6d73adf6afb7181002987b21"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 26,
+      "bytes": 812,
+      "sha256": "837ba01c31cebb8b5db38b3e3944061fc492be46f182baed60af15fba12454f7"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 27,
+      "bytes": 165,
+      "sha256": "485e9389927a3dc7343b117c41cd469219891fa261304f48d7faa445de0d8f46"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 28,
+      "bytes": 139,
+      "sha256": "c65d026b2f30433bcf290c8256345bef755e054dd0b5029344547c57dae670ff"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 29,
+      "bytes": 358,
+      "sha256": "dba7b7a72309f55f91c70afa947af3c13b9fe1d67d1df0fbaac421701aed6342"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 30,
+      "bytes": 966,
+      "sha256": "fbf8c0b152045448bec9ccb6b574a3c7ba6081916b792bee8b45890dc0e557fa"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 31,
+      "bytes": 129,
+      "sha256": "3f1c6c05dd3a8dc0d1305d49b2fc71c42761184c306e4e4ad6268aeef6978ecf"
+    },
+    {
+      "path": "projects/workbench-upgrade/events.jsonl",
+      "line": 32,
+      "bytes": 123,
+      "sha256": "5895e5ada4609c8ab38f62f753171df4a32afa44d0181d5494facfc9dff4673e"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 1,
+      "bytes": 256,
+      "sha256": "e8006fca052c4ca6d67a346b0ce57bf9ba7c02fc1bb685c4bcdabd60637f7245"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 2,
+      "bytes": 141,
+      "sha256": "8ea84a5745c703aeaf3ed83838e910dad8a69ccf0a867f1df5578f496f74bbf5"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 3,
+      "bytes": 141,
+      "sha256": "a1f91b3b928fd48952c1a56719a9a402bc6279ced546e006e6b9c8fadefb32e5"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 4,
+      "bytes": 142,
+      "sha256": "f2d3c043c03095c2f23cc90e4031ac3dcce0b211475995c32c52a4c2241b63f4"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 5,
+      "bytes": 140,
+      "sha256": "83b561b30929910b93ed82e4653961fdb5003b4a26c9b5c6c5db7dec61273641"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 6,
+      "bytes": 140,
+      "sha256": "5e68a8d36f80bea2be319be7ef93058e96879f749eaa0969c3c11a46e1b75da6"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 7,
+      "bytes": 142,
+      "sha256": "cb62133412f6d17fad0fd2314cf8d7cc814d77e1118cab27653bf3052ed2e551"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 8,
+      "bytes": 636,
+      "sha256": "88379eaa3b32bdd1377615d7947d384be25853d93bdd461c3c5cd4c25548d9fa"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 9,
+      "bytes": 1251,
+      "sha256": "a1675b1a31633c12efc42ad216b24fbf74243b39d986ba1221d3ea311556e1db"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 10,
+      "bytes": 1394,
+      "sha256": "4c6f5b36c2026675a84421e192b8221ede79d56d469d8a5afb97714ccceb1663"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 11,
+      "bytes": 2467,
+      "sha256": "6559e053572ef8491a02e100e31c1a86d4acfec555cceee60a402ecf238a3410"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 12,
+      "bytes": 1836,
+      "sha256": "0077c548da3d87e41e16a7a9856ee393192faafad3b4ab4fe5b228e2c1376671"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 13,
+      "bytes": 140,
+      "sha256": "7b092eea3c1182dc0828df4e191a2d41e7b15966efd84a5ce1897e8f4d64b6dd"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 14,
+      "bytes": 3074,
+      "sha256": "e047490b3e14d63715e30312499715a4656685baabd08f82b7a637c6d914fb1c"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 15,
+      "bytes": 140,
+      "sha256": "be151d4a3e6c86c0a2ff39f4b22f8cbcc1b8f8cd357229acf583a89ef76a5658"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 16,
+      "bytes": 144,
+      "sha256": "dfb83cc972c82acb442d2c9627b76a4ad62f14ef66866dea74d3eb7bca7464c1"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 17,
+      "bytes": 146,
+      "sha256": "a2abd68c9f8c8a7f91576bc5804ead361e77aaf8d648d0a46b9bf57efac5a914"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 18,
+      "bytes": 1814,
+      "sha256": "dc82de570e4c63439dd8638b0b2bfbcdf3ca368fa5849fc97d5d942a666a305b"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 19,
+      "bytes": 1638,
+      "sha256": "f6dcc86a192b1d62a254b948308896f0a0c2dbb2e876a1401c98fd6d9b6a582d"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 20,
+      "bytes": 1021,
+      "sha256": "519601fdaaa70e9a60580fa144f8da2c3ebbd98aaaf9d4c7e8b561159bbda25b"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 21,
+      "bytes": 3237,
+      "sha256": "28938a3b3206cfc3aba7fa56278207e1623b53ef98ffd6d0c284c4d377e9316c"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 22,
+      "bytes": 140,
+      "sha256": "260e6ac2382e4fc2a0ac23f7efd58ec01592b32ea32752360d0125ad7fd1a402"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 23,
+      "bytes": 2764,
+      "sha256": "4d9d5cedc24666d6dfcb639a33b0833a91110d62ae15dd2c641b2dfa44a4116f"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 24,
+      "bytes": 2023,
+      "sha256": "6d15cc8a0fa9cc9ccb68cddbb20a185ffcf48ff7c4f9d77d2ecbba86371b8242"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 25,
+      "bytes": 2749,
+      "sha256": "5f26453fd7b1676e0933db15c352b586bdaa05364b95c77ed17e8a8904a9e450"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 26,
+      "bytes": 2888,
+      "sha256": "c52192b6e0f51272ba98b903128b6d518ddc3621e2f9ae61041437ba69f790fc"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 27,
+      "bytes": 144,
+      "sha256": "75a762f7772ec3c083a7c0e7571b2ba90853caa495d9a41a2b441fc73fac28c8"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 28,
+      "bytes": 146,
+      "sha256": "4841d5e2bdeaf14bfacea42fdb246d75b0e69dd8134ebd3984e39c653a800db7"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 29,
+      "bytes": 1621,
+      "sha256": "4621ae66d3e50bed2fd17c13685156e24e53a06d3fbbdfbe375a634ddc375f8c"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 30,
+      "bytes": 3103,
+      "sha256": "5ffacf7b1c98122373e6c3b8d12383b8590f57ef0605d23d839d994078d2125b"
+    },
+    {
+      "path": "projects/workbench-v06/events.jsonl",
+      "line": 31,
+      "bytes": 123,
+      "sha256": "be0d5801484692e680ac48981a16053e3003a7db5a596b09c435fd4fc3c39c58"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 1,
+      "bytes": 284,
+      "sha256": "40647088bcdcf82ea1bf45f35efcc7fffaf9193640f03455d0b9f1bb4c7f1c6b"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 2,
+      "bytes": 141,
+      "sha256": "dfc867474bee8230ec59e0f973f646d0553d2c09d10a4e9c074791f0fad67f71"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 3,
+      "bytes": 141,
+      "sha256": "f0d494fdf1af2f5ce9352d528adfa904ee9c676b0bab89b09ceeb90c275efa9c"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 4,
+      "bytes": 141,
+      "sha256": "748f29006f40c3fde2c31f9ac88e0874bb3de00c479dd41fcd3ff333360101f4"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 5,
+      "bytes": 140,
+      "sha256": "266449cee37cd8964caa6f5400a9024004be4f9ff6b4e7848cfa96fe869aba7b"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 6,
+      "bytes": 1990,
+      "sha256": "a36052b4379aab048a75e31ce1ea0d40ac475ec89bb24221ed7a42707772c968"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 7,
+      "bytes": 4025,
+      "sha256": "7ed12ed2ed418049c88ca6a7c0b4ddc7e76bdf4bf832e1746d89d9d3e9b6ed9b"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 8,
+      "bytes": 140,
+      "sha256": "0b6de345309213bfc590ba69acaa0e103e90daf4048224d8ae3d20783c164cde"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 9,
+      "bytes": 2109,
+      "sha256": "4fa2f2aaab0a35aefb05fb1a4d363988101adf9055c1c2fb310857f768a463c3"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 10,
+      "bytes": 3254,
+      "sha256": "f639405e845fed980f94667409feee0dd235077fa6a875d62fd37768dfaf7a84"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 11,
+      "bytes": 140,
+      "sha256": "06f80c4fb239a4dd985d70e7070b14cc67a84e837bb8fe6fd187e7a5cd46e84c"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 12,
+      "bytes": 2515,
+      "sha256": "1b4b7aa3b39d2ecf09154f7a66cef3e6624ff3f775a319bb25cc1e31203d1dc2"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 13,
+      "bytes": 3997,
+      "sha256": "63a5c6f5d65c4b8c27f8a97e125c7878c812f694fd2feb08836f69003ab2aedc"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 14,
+      "bytes": 141,
+      "sha256": "c708dd117fe408f8eebf3a279f1b99d08ecd9566e7c6ec456667721b039cec06"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 15,
+      "bytes": 140,
+      "sha256": "30d472686326c659e42f65a827a4ee1a754f458d5ea56bee27d675cd79fd1a3f"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 16,
+      "bytes": 3651,
+      "sha256": "7d4ea57f70843f5b1b0f0f6b3e87de2146bd7978089c7ae0c7be308210867268"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 17,
+      "bytes": 4188,
+      "sha256": "9e54590e4b9cb5f78bee84da560d7b21b98bf4caf1806049d1fa7a20faf20cc5"
+    },
+    {
+      "path": "projects/workbench-v07/events.jsonl",
+      "line": 18,
+      "bytes": 123,
+      "sha256": "c7dbe51b2ef9ad756c10c16d8107d2f4990db586e1d06f516be4a5d6d16983fe"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 1,
+      "bytes": 219,
+      "sha256": "7a56ed01fcaac9467167e1de55a3932bf65c2c48dc704d940b1796995d898ed7"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 2,
+      "bytes": 141,
+      "sha256": "a015f603b125c4c4015081a8833b6e4c96aa8168e33180329761f845199b5dfe"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 3,
+      "bytes": 138,
+      "sha256": "1281184f8dcb419c1d2ca39402827ebe52ad78f1b86aeae8be54c0d203bd437e"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 4,
+      "bytes": 1436,
+      "sha256": "878a64680ba53bd9a2002318ba2efbce841057af258b9a91f523a96dd55a545e"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 5,
+      "bytes": 364,
+      "sha256": "675f8c243c61610c8e3f26c0cce3cf007181e98f967424aa1e6accdb139787a8"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 6,
+      "bytes": 138,
+      "sha256": "da819fc75c7761973849d2286bf7efb08b91e468dcd5f5222ac70a039d7bf10d"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 7,
+      "bytes": 1687,
+      "sha256": "f64b433611701487459790403163bda969ae7be38d173a92176c3082be73b1d5"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 8,
+      "bytes": 3570,
+      "sha256": "32c3a4ae9d733ab65763bc8b66c176c366aa8afe74fc6448f567daf120abe711"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 9,
+      "bytes": 141,
+      "sha256": "6ce934371bf939093b6ef50f9dd0bbef98e37ab596e6c143ac65d186776628fb"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 10,
+      "bytes": 138,
+      "sha256": "ced75aed5b5600d1c36a1380cd6dbcdf879b9778833ae1b82764c622f7549cdc"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 11,
+      "bytes": 1707,
+      "sha256": "a33fcc33f6d27b63d6f9e9ac7653d914374d6971ec8836fc2a3fe537ead9431a"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 12,
+      "bytes": 4006,
+      "sha256": "957822ab62d75db034a01a5ec785abaec4e6ed5399b9b6ef7fedbb17cab2a79c"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 13,
+      "bytes": 141,
+      "sha256": "9866be371a81d36351ec18d8a43eeca64e1558d49712eca61ccccbbe192a8120"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 14,
+      "bytes": 138,
+      "sha256": "03c461da2e086617950add1a452b256c1a6be61e0f639d5a889b913b29befd0c"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 15,
+      "bytes": 2004,
+      "sha256": "3568e8c02d600879924a53e1403517cf6dea0c96a5f04e32b6b9cf28bb8345c8"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 16,
+      "bytes": 5045,
+      "sha256": "76d0ef7072b59feddbe797eb157eccf4ac950774151efdd45555da3e5361611c"
+    },
+    {
+      "path": "projects/workbench-v08/events.jsonl",
+      "line": 17,
+      "bytes": 123,
+      "sha256": "3f118073c57f41a9ffa719579c213afc4146aa00c3d4e729cf4158a718f639fb"
+    },
+    {
+      "path": "projects/workbench-v09/events.jsonl",
+      "line": 1,
+      "bytes": 241,
+      "sha256": "819290d835299b2fe77981dd72023c5dc598d146827d973975f0c9c0515e6b1e"
+    },
+    {
+      "path": "projects/workbench-v09/events.jsonl",
+      "line": 2,
+      "bytes": 143,
+      "sha256": "8efef462b8c195473155391a03be6615276861ed6755042708fa0417f406077c"
+    },
+    {
+      "path": "projects/workbench-v09/events.jsonl",
+      "line": 3,
+      "bytes": 144,
+      "sha256": "6ca7485afa2bc05a7babd7e579a39cce71911763caa573a58caedbd4ebf0a321"
+    },
+    {
+      "path": "projects/workbench-v09/events.jsonl",
+      "line": 4,
+      "bytes": 2398,
+      "sha256": "ad70ce4080ffc743c201a8c0d5fb419b03d7023e16f79c14076bf107659966a2"
+    },
+    {
+      "path": "projects/workbench-v09/events.jsonl",
+      "line": 5,
+      "bytes": 3948,
+      "sha256": "37b97ae1f503000c70ed01ccd5ad9661a0242e7af26004a95999818b12b61521"
+    },
+    {
+      "path": "projects/workbench-v09/events.jsonl",
+      "line": 6,
+      "bytes": 123,
+      "sha256": "1969eedc1b7dfa15801e8d1a301db71b8ebfa42946325b8d99fd5ea16ba223eb"
+    },
+    {
+      "path": "projects/workbench-v10/events.jsonl",
+      "line": 1,
+      "bytes": 411,
+      "sha256": "313ecd1eb3d841e6426756eb7f1b5bfeff692ca020d909ffad5a676271bbf7c6"
+    },
+    {
+      "path": "projects/workbench-v10/events.jsonl",
+      "line": 2,
+      "bytes": 136,
+      "sha256": "f185052ae97640a0444d49efdaf520eff2ab1c62871546e015b0871877b35f35"
+    },
+    {
+      "path": "projects/workbench-v10/events.jsonl",
+      "line": 3,
+      "bytes": 136,
+      "sha256": "0566edd54457c517861349c5b362b58f818d0af524be44080ba773abf52a7e68"
+    },
+    {
+      "path": "projects/workbench-v10/events.jsonl",
+      "line": 4,
+      "bytes": 136,
+      "sha256": "28c8c75c8509a61dac40b472c1cc14c60709be743d207ccd1a6d6d42ea65e8dc"
+    },
+    {
+      "path": "projects/workbench-v10/events.jsonl",
+      "line": 5,
+      "bytes": 136,
+      "sha256": "f4a7ccc8f8f661f30f3fe19f519deaad7587ccc34d9f655013d29f273d4fc970"
+    },
+    {
+      "path": "projects/workbench-v10/events.jsonl",
+      "line": 6,
+      "bytes": 131,
+      "sha256": "f623f408e459a174a6f4b2103ee83dd013a68cd958adf95661a0e81b729abc5d"
+    },
+    {
+      "path": "projects/workbench-v10/events.jsonl",
+      "line": 7,
+      "bytes": 135,
+      "sha256": "bd744fe6b4f7e25ce3308b520ff02fbca2d795471ec0123ca365e43a532e45a8"
+    }
+  ]
+}

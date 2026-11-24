@@ -8,14 +8,31 @@ import { createCommandOutcomes } from './command-outcome.js'
 import { createOrgModel } from './org-model.js'
 import { createHash } from 'node:crypto'
 import { attentionStore } from './attention.js'
+import { taskSubmissionKey, taskAcceptanceView } from './management.js'
 import { managementOverview } from './overview.js'
 import { observeWorkspace } from './observe.js'
 import { readEvidenceIndex } from './evidence-index.js'
+// P4-02 host wiring: the phase-3 relation / loop / identity libraries become
+// reachable from the host for the first time. They are opened lazily and
+// READ-ONLY: the new `relation-read` / `loop-read` actions never call a write
+// entry point, never touch P0 and never issue a model call.
+//
+// The read-only route deliberately does NOT use `createRelationStore()` /
+// `createLoopStore()`: those are WRITE stores — they mkdir the data directory,
+// CREATE the database file and run `CREATE TABLE IF NOT EXISTS` at connect
+// time, which would materialise a database inside the user's repository on a
+// purely read request. `host-readonly-store.js` opens the existing databases
+// through `file:...?mode=ro&immutable=1` instead: it never creates, never
+// writes, and never creates the WAL shadow files.
+import { createMappingResolver, KINDS } from './relation-store.js'
+import { createReadOnlyStore } from './host-readonly-store.js'
+import { loadMappingDocument, DEFAULT_MAPPING_PATH } from './project-identity.js'
 import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { realpath } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
-import { fail, text, readBody, samePath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView } from './core.js'
+import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView } from './core.js'
 
 export const name = 'dsh-agent-team'
 export const inject = ['connection', 'workspaceRegistry', 'sessions', 'sessionPersistence', 'subagents']
@@ -37,8 +54,8 @@ export function apply(ctx, config) {
   const headers = {'cache-control':'no-store'}
   let calls = 0
   const pendingIds = new Map()
-  const version='0.5.6'
-  const capabilities=['observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome','org-model','org-dispatch']
+  const version='0.5.7'
+  const capabilities=['task-acceptance','observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome','org-model','org-dispatch']
   // Production authority is deliberately unconnected; no HTTP/config switch enables it.
   const plans=p0Store({root:config.workspaceRoot,python:config.python})
   const p0=createP0Api({resolveAuthorizedWorkspace:id=>resolveWorkspace(ctx.workspaceRegistry,id,config.workspaceRoot),store:plans,readSources:async workspaceId=>{
@@ -63,7 +80,9 @@ export function apply(ctx, config) {
   let overviewFlight
   async function workspacesList(){
     const root=await realpath(config.workspaceRoot)
-    return ctx.workspaceRegistry.list().map(w=>({id:w.id,title:w.title,path:w.path,tracker:samePath(w.path,root)}))
+    const list=ctx.workspaceRegistry.list()
+    const trackerFlags=await Promise.all(list.map(w=>sameRealPath(w.path,root)))
+    return list.map((w,index)=>({id:w.id,title:w.title,path:w.path,tracker:trackerFlags[index]}))
   }
   function overview(){
     if(overviewFlight)return overviewFlight
@@ -84,7 +103,7 @@ export function apply(ctx, config) {
     text(id,'rootSessionId',200)
     const session = ctx.sessions.get(id)
     const header = session?.header ?? (await ctx.sessionPersistence.stat(id))?.header
-    if (!header || !samePath(await realpath(header.cwd), workspace.path)) throw fail('Commander 会话不属于已选择工作区',403)
+    if (!header || !await sameRealPath(header.cwd, workspace.path)) throw fail('Commander 会话不属于已选择工作区',403)
     if (header.origin === 'subagent' || header.parentSession) throw fail('请选择主会话，而不是成员会话')
     return {session,header}
   }
@@ -208,6 +227,174 @@ export function apply(ctx, config) {
       errors: outcomes.errors()
     }
   }
+  // ---------------------------------------------------------------------------
+  // P4-02 host wiring — READ-ONLY views over the phase-3 stores.
+  //
+  // These are the FIRST host-side entry points into relation-store.js /
+  // loop-store.js / project-identity.js. The phase-2 header of relation-store.js
+  // says the module is "deliberately NOT imported by src/index.js"; this batch is
+  // the batch that changes that, and it changes it in ONE direction only:
+  //
+  //   * READ-ONLY. Only `get` / `list` / `listPlanReferences` / `inspect` /
+  //     `journalMode` / `counts` / `fourStateSnapshot` / `commandProjection` /
+  //     `commandLinks` are reachable. No `create` / `update` / `linkTask` /
+  //     `registerPlanReference` / `deliver` / `rework` call is made from the
+  //     host path, so the route can never mutate the ledger, P0 or the stores.
+  //   * ZERO MODEL CALLS. No model route is resolved and no dispatch happens.
+  //   * REAL ENTRY POINTS. The route calls the phase-3 modules' own functions;
+  //     it does not re-implement their logic.
+  //   * REAL ERROR CODES. A store fault (PLAN_REFERENCE_NOT_FOUND,
+  //     PLAN_HOST_VERIFICATION_UNSUPPORTED, PLAN_CONFIRMATION_EVIDENCE_REQUIRED,
+  //     REFERENCE_SCOPE_MISMATCH, MISSION_NOT_IN_MAPPING, ...) is surfaced with
+  //     its own `code` and `status` — it is never flattened into a 200.
+  // ---------------------------------------------------------------------------
+  let hostStores = null
+  function openHostStores() {
+    if (hostStores) return hostStores
+    const root = config.workspaceRoot
+    // The mapping document is the identity authority. If it is missing or
+    // corrupt the route reports that fact; it never fabricates identities.
+    const mappingPath = join(root, DEFAULT_MAPPING_PATH)
+    const loaded = loadMappingDocument(mappingPath)
+    if (!loaded.exists) throw Object.assign(new Error(`映射文档不存在：${DEFAULT_MAPPING_PATH}`), { code: 'MAPPING_NOT_FOUND', status: 503 })
+    if (loaded.corrupt) throw Object.assign(new Error(`映射文档不可读：${loaded.corrupt.message}`), { code: 'MAPPING_UNREADABLE', status: 503 })
+    const resolver = createMappingResolver(loaded.mapping)
+    // READ-ONLY accessor. It opens the existing databases through a SQLite
+    // read-only URI and NEVER creates them — a missing database surfaces as
+    // RELATION_DB_NOT_FOUND / LOOP_DB_NOT_FOUND instead of being materialised
+    // inside the workspace.
+    const store = createReadOnlyStore({ root })
+    hostStores = { root, mappingPath, mapping: loaded.mapping, relations: store, loop: store, resolver }
+    return hostStores
+  }
+  ctx.effect?.(() => () => {
+    // `relations` and `loop` are the SAME read-only store, so it is closed once.
+    try { hostStores?.relations?.close?.() } catch { /* ignore */ }
+    hostStores = null
+  })
+  // Translate a store fault into the HTTP response, preserving the real code and
+  // status. A fault without a numeric status is a 503 (the store is not usable),
+  // never a silent 200.
+  //
+  // The code is NEVER generic when the underlying error carries one. A plain
+  // `text()` validation failure (a missing/blank field) has no code of its own,
+  // so it is classified as INVALID_FIELD rather than being reported as a store
+  // outage — otherwise a caller's typo would look like the store is broken.
+  function storeFaultResponse(error) {
+    const status = Number.isSafeInteger(error?.status) ? error.status : 503
+    let code = typeof error?.code === 'string' && error.code ? error.code : null
+    if (!code) {
+      // Classify a code-less failure by what it actually is, so the caller is
+      // never told "the store is broken" for what is really a bad request.
+      if (status === 400) code = 'INVALID_FIELD'
+      else if (status === 403) code = 'WORKSPACE_FORBIDDEN'
+      else if (status === 404) code = 'NOT_FOUND'
+      else code = 'STORE_UNAVAILABLE'
+    }
+    const payload = { code, message: error?.message || '关系存储不可用' }
+    for (const key of ['missionId', 'planVersionId', 'field', 'kind', 'id', 'currentRevision', 'taskId', 'submissionId', 'attemptId']) {
+      if (error?.[key] !== undefined && error?.[key] !== null) payload[key] = error[key]
+    }
+    return Response.json({ ok: false, readOnly: true, error: payload }, { status, headers })
+  }
+  // `relation-read`: a read-only view over the four relation objects plus the
+  // plan references. The scope is the tracker workspace — the relation store
+  // lives under the tracker's own projects/workbench-v10/data/ directory.
+  async function relationRead(body, workspace) {
+    const stores = openHostStores()
+    const kind = body.kind === undefined || body.kind === null ? null : text(body.kind, 'kind', 40)
+    if (kind !== null && !KINDS.includes(kind)) throw Object.assign(new Error(`未知对象类型 ${kind}`), { code: 'KIND_UNKNOWN', status: 400 })
+    const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-wiring', evidenceLevel: 'module-level' }
+    // `plan-reference` reads a plan version reference. The mission scope is
+    // mandatory: the same planVersionId may exist under two missions.
+    if (body.view === 'plan-reference') {
+      const missionId = text(body.missionId, 'missionId', 200)
+      if (body.planVersionId === undefined || body.planVersionId === null) {
+        const all = stores.relations.planReferencesOrAbsent({ missionId })
+        return Response.json({ ok: true, ...scope, view: 'plan-reference', missionId, planReferences: all }, { headers })
+      }
+      const planVersionId = text(body.planVersionId, 'planVersionId', 200)
+      if (!stores.relations.relationPresent()) {
+        // The database does not exist yet. Report that fact explicitly rather
+        // than as an empty set or a bare 404 — and never create it.
+        return Response.json({ ok: true, ...scope, view: 'plan-reference', missionId, planVersionId, planReference: null, ...stores.relations.absentMarker('relation') }, { headers })
+      }
+      const planReference = stores.relations.getPlanReference(planVersionId, missionId)
+      return Response.json({ ok: true, ...scope, view: 'plan-reference', missionId, planVersionId, planReference }, { headers })
+    }
+    // `mission` reads the identity scope: which missions the mapping registers.
+    if (body.view === 'mission') {
+      const missionId = body.missionId === undefined || body.missionId === null ? null : text(body.missionId, 'missionId', 200)
+      const missions = missionId === null
+        ? stores.resolver.missions()
+        : [stores.resolver.requireMission(missionId)]
+      return Response.json({ ok: true, ...scope, view: 'mission', missionId, missions }, { headers })
+    }
+    // The default view: the four relation objects. `all:true` is an explicit
+    // opt-out of the mission filter — the store itself refuses an unfiltered
+    // `list` with FILTER_REQUIRED.
+    const filter = { all: body.all === true }
+    if (body.missionId !== undefined && body.missionId !== null) filter.missionId = text(body.missionId, 'missionId', 200)
+    if (body.taskId !== undefined && body.taskId !== null) filter.taskId = text(body.taskId, 'taskId', 200)
+    if (body.status !== undefined && body.status !== null) filter.status = text(body.status, 'status', 40)
+    if (body.attemptId !== undefined && body.attemptId !== null) filter.attemptId = text(body.attemptId, 'attemptId', 200)
+    if (body.submissionId !== undefined && body.submissionId !== null) filter.submissionId = text(body.submissionId, 'submissionId', 200)
+    if (body.assignmentId !== undefined && body.assignmentId !== null) filter.assignmentId = text(body.assignmentId, 'assignmentId', 200)
+    if (body.planVersionId !== undefined && body.planVersionId !== null) filter.planVersionId = text(body.planVersionId, 'planVersionId', 200)
+    if (kind !== null) {
+      const records = stores.relations.listOrAbsent(kind, filter)
+      return Response.json({ ok: true, ...scope, kind, filter, records }, { headers })
+    }
+    // No kind requested: all four object kinds, each through the same real
+    // `list` entry point.
+    if (!stores.relations.relationPresent()) {
+      return Response.json({ ok: true, ...scope, kind: null, filter, records: null, counts: null, ...stores.relations.absentMarker('relation') }, { headers })
+    }
+    const records = {}
+    for (const k of KINDS) records[k] = stores.relations.list(k, filter)
+    return Response.json({ ok: true, ...scope, kind: null, filter, records, counts: stores.relations.counts() }, { headers })
+  }
+  // `loop-read`: the read-only view over the loop store — the four-state
+  // snapshot, the command projection and the per-table counts.
+  async function loopRead(body, workspace) {
+    const stores = openHostStores()
+    const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-wiring', evidenceLevel: 'module-level' }
+    if (body.view === 'four-state') {
+      const missionId = text(body.missionId, 'missionId', 200)
+      const taskId = text(body.taskId, 'taskId', 200)
+      const snapshot = stores.relations.fourStateOrAbsent({
+        missionId,
+        taskId,
+        attemptId: body.attemptId === undefined || body.attemptId === null ? undefined : text(body.attemptId, 'attemptId', 200),
+        submissionId: body.submissionId === undefined || body.submissionId === null ? undefined : text(body.submissionId, 'submissionId', 200),
+      })
+      return Response.json({ ok: true, ...scope, view: 'four-state', missionId, taskId, snapshot }, { headers })
+    }
+    if (body.view === 'command-projection') {
+      const requestId = text(body.requestId, 'requestId', 200)
+      const projection = stores.relations.commandProjectionOrAbsent(requestId)
+      return Response.json({ ok: true, ...scope, view: 'command-projection', requestId, projection }, { headers })
+    }
+    if (body.view === 'command-links') {
+      const attemptId = text(body.attemptId, 'attemptId', 200)
+      const links = stores.relations.commandLinksOrAbsent(attemptId)
+      return Response.json({ ok: true, ...scope, view: 'command-links', attemptId, links }, { headers })
+    }
+    if (body.view === 'inspect') {
+      const inspected = stores.relations.inspect()
+      return Response.json({
+        ok: true,
+        ...scope,
+        view: 'inspect',
+        loop: inspected.loop,
+        relation: inspected.relation,
+        counts: stores.relations.loopCountsOrAbsent(),
+        mappingPath: stores.mappingPath,
+      }, { headers })
+    }
+    // The default view: the counts plus the two database files' metadata.
+    return Response.json({ ok: true, ...scope, view: 'summary', counts: stores.relations.loopCountsOrAbsent(), inspect: stores.relations.inspect() }, { headers })
+  }
   // The official Connection exact-route registry enforces owner before this handler.
   // Model-only dependencies remain optional; the existing plugin still loads.
   let modelStore
@@ -261,6 +448,27 @@ export function apply(ctx, config) {
         if(body.action==='overview')return Response.json(await overview(),{headers})
         const registered = ctx.workspaceRegistry.get(text(body.workspaceId,'workspaceId',200))
         if (!registered) throw fail('未知工作区',403)
+        // P4-02 host wiring: the new read-only views over the phase-3 stores.
+        // They are ADDED actions on the existing route — the existing routes
+        // above and below are untouched. Both actions are tracker-scoped
+        // (`resolveWorkspace` refuses any workspace that is not the tracker
+        // root), because the relation / loop databases live under the
+        // tracker's own projects/workbench-v10/data/ directory.
+        //
+        // A store fault keeps its own `code` and `status`: it is never
+        // flattened into a 200. The try/catch is scoped to these two actions
+        // so no existing route's error handling changes.
+        if (body.action === 'relation-read' || body.action === 'loop-read') {
+          try {
+            const workspace = await resolveWorkspace(ctx.workspaceRegistry, registered.id, config.workspaceRoot)
+            const result = body.action === 'relation-read'
+              ? await relationRead(body, workspace)
+              : await loopRead(body, workspace)
+            return result
+          } catch (error) {
+            return storeFaultResponse(error)
+          }
+        }
         // Organization surface: explicit project profile + session bindings
         // consumed by command addressing. Read-only `org`; `org-bind` /
         // `org-unbind` / `org-profile` / `org-dispatch` require confirmed:true
@@ -274,9 +482,42 @@ export function apply(ctx, config) {
            return Response.json({ok:true,context},{headers})
          }
          if(body.action==='attention') return Response.json(await store.mutate(registered.id,body),{headers})
+        if (body.action === 'task-acceptance') {
+          // The acceptance record belongs to the tracker workspace ledger. The
+          // route resolves the already-authorized workspace (never a workspace id
+          // taken from the body) and `resolveWorkspace` refuses any workspace
+          // that is not the tracker root.
+          const workspace = await resolveWorkspace(ctx.workspaceRegistry,registered.id,config.workspaceRoot)
+          const snapshot = await runBridge(config.python,bridge,workspace.path,{action:'snapshot'})
+          const project = snapshot.projects?.find(row=>row.slug===body.slug)
+          const task = project?.tasks?.find(row=>row.id===body.taskId)
+          if(!task)throw fail('任务不存在或账本不可读',404)
+          // The acceptance state must be READABLE at write time. The client
+          // refuses to submit when the record could not be projected, but the
+          // client is not a boundary: the store may have failed when the
+          // snapshot was produced and recovered by the time this request
+          // arrives. The write must join the SAME three sources the
+          // projection joins — the task ledger, the acceptance records and
+          // the evidence index — and refuse if any of them is unreadable.
+          let acceptanceRecords=null
+          let evidence=null
+          try{
+            acceptanceRecords=await metadata.taskAcceptances(workspace.id,body.slug)
+            evidence=await readEvidenceIndex({workspacePath:workspace.path,slug:body.slug})
+          }catch(error){
+            throw fail('该任务的验收记录无法读取，请刷新后重试',409)
+          }
+          if(!Array.isArray(acceptanceRecords))throw fail('该任务的验收记录无法读取，请刷新后重试',409)
+          if(!evidence||!Array.isArray(evidence.tasks))throw fail('该任务的验收记录无法读取，请刷新后重试',409)
+          const taskEvidence=evidence.tasks.find(row=>row.id===task.id)
+          if(taskEvidence?.artifacts?.some(row=>row.status!=='ok'))throw fail('交付原文未完整核实，暂不能验收',409)
+          if(body.submissionKey!==taskSubmissionKey(task,taskEvidence))throw fail('任务提交或交付原文已变化，请刷新后重新验收',409)
+          const receipt=await metadata.recordTaskAcceptance({...body,workspaceId:workspace.id})
+          return Response.json({ok:true,receipt},{headers})
+        }
         const selected = {id:registered.id,title:registered.title,path:registered.path}
         if (body.action === 'observe') return Response.json(await observeWorkspace(ctx,selected),{headers})
-        const isTracker = samePath(registered.path,await realpath(config.workspaceRoot))
+        const isTracker = await sameRealPath(registered.path, config.workspaceRoot)
         if (body.action === 'snapshot' && !isTracker) return Response.json({ok:true,projects:[],errors:[],tracker:false},{headers})
         if (body.action === 'evidence') {
           // Read-only artifact evidence: only the tracker workspace may expose it, and
@@ -304,6 +545,24 @@ export function apply(ctx, config) {
         calls++
         try {
           const result = await runBridge(config.python,bridge,workspace.path,{action:body.action,argv:body.argv,slug:body.slug,path:body.path})
+          if(body.action==='snapshot' && result.projects){
+            for(const project of result.projects){
+              try {
+                const records=await metadata.taskAcceptances(workspace.id,project.slug)
+                const evidence=await readEvidenceIndex({workspacePath:workspace.path,slug:project.slug})
+                project.tasks=project.tasks.map(task=>({...task,userAcceptance:taskAcceptanceView(task,records,evidence.tasks.find(row=>row.id===task.id))}))
+              }catch(error){
+                // The projection failed. The tasks must NOT be left without a
+                // userAcceptance field: the client reads "approved but no
+                // acceptance record" as "pending your decision", so a missing
+                // field would make an UNKNOWN state look like an approved one.
+                // Write the field explicitly as null so the client can tell
+                // "not projected" apart from "not accepted yet".
+                project.acceptanceError=error.message
+                project.tasks=(project.tasks||[]).map(task=>({...task,userAcceptance:null}))
+              }
+            }
+          }
           return Response.json(result,{headers})
         } finally {calls--}
       } catch(error) {
