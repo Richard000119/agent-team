@@ -362,8 +362,37 @@ def enrich_read(con,req,root,s):
 | L-1 | **宿主 HTTP 层新路由验收**（§2 的 A/B/C 三组） | 本批之外 | 待**用户授权重启** |
 | L-2 | **宿主守卫语义修正**（`p0-store.py:415` 的 `registry_id` 语义，修复方向 ②） | **宿主侧**，非本批引入 | 待**后续批次授权**；修正前 12 个 mission 全 `unregistered` |
 | L-3 | **D-3 的 1 次真实模型调用额度** | 授权有效 | **完整未动用**；使用条件见 §3.2（依赖 L-1 与 L-2） |
-| L-4 | `projects/workbench-v10/data/relations.sqlite3`（118784 B / 0 行，由本批**早期版本**产生） | 本地产物，gitignore 覆盖 | **不删除**（Captain 停手指令期间不碰；删除与否应由用户决定）。B-2 修复后宿主新路由**不会**再触碰它 |
+| L-4 | `projects/workbench-v10/data/relations.sqlite3`（118784 B / 0 行） | 本地产物，gitignore 覆盖 | **不删除**（Captain 停手指令期间不碰；删除与否应由用户决定）。B-2 修复后宿主新路由**不会**再触碰它 |
 | L-5 | 若希望关联库彻底落在版本库之外 | 需新增宿主配置项 | 未做；`createReadOnlyStore` 的 `relationDbPath`/`loopDbPath` 已预留为可注入参数，改动面很小 |
+
+### L-4 的精确口径（Captain 21:40 补充 · qa-tester-m3 观察后核定）
+
+qa-tester-m3 观察到 `CreationTime=20:37:21` 而 `LastWriteTime=20:45:05` ⇒ **创建后 mtime 仍被更新过**。
+Captain 于 21:40 独立只读复核（`file:…?mode=ro&immutable=1`）：
+
+```
+CreationTime   = 2026-11-24 20:37:21.346
+LastWriteTime = 2026-11-24 20:45:05.239
+Length        = 118784
+sha256        = b71a892619a461e705e7a4759df157d45571b796f4040479135979d810e3419c
+--- 行数逐表（只读）---
+  assignment      rows=0
+  attempt         rows=0
+  mission_task    rows=0
+  plan_reference  rows=0
+  review          rows=0
+  submission      rows=0
+  user_version = 1
+```
+
+⇒ **口径应分作两句**（不要合成一句，避免被误读为「数据被改动过」）：
+
+1. **「自创建起 6 张表始终 0 行」** —— **数据层面从未写入任何行**；
+2. **「mtime 会因 schema 创建 / WAL checkpoint 活动而前移」** —— **文件字节层面**，
+   但该 mtime（20:45:05）**早于 B-2 修复完成时间**，且 sha `b71a8926…` **与修复前完全一致**
+   ⇒ **B-2 修复后至今，对该文件的写入为零**。
+
+⇒ 定性不变：**本批新建的、gitignore 覆盖的、可重建的本地产物；不是阶段二数据；无「损伤」可言。**
 
 ---
 

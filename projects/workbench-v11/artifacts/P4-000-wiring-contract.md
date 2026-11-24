@@ -74,12 +74,33 @@
 | K-3 撤回专页 | `reports/P4-001-K3-schemaVersion-withdrawal.md` |
 | 实装接线 | `artifacts/P4-002-host-wiring.md` |
 | 宿主握手 | `artifacts/P4-003-host-handshake.md` |
-| 独立复审 | `reports/P4-004-review.md` |
+| 独立复审 | `reports/P4-004-review.md`（t4 attempt 2，verdict = **pass**） |
+| 收口核验 | `artifacts/P4-005-real-closed-loop.md`（本批**未**执行真实闭环） |
+| **宿主重启定案** | `artifacts/P4-008-host-restart-verdict.md` |
+| **B-6 / T2-06 定案** | `artifacts/P4-009-b6-and-t206-verdict.md` |
 | 判据执行器 | `reports/p4-criteria.mjs`（19 条判据，exit 0/1/2） |
 | 迁移执行器 | `reports/p4-migrate-projectid.mjs`（含 `--dry-run`、自动备份、幂等守卫） |
 | 完整性核验 | `reports/p4-end-of-batch-integrity.mjs` + `reports/p4-p0-readonly-dump.py` |
+| 文档一致性核验 | `reports/p4-consistency-sweep.mjs`（21 项） |
+| 判别力变异体验证 | `reports/p4-t206-mutation-matrix.mjs`（5 变体） |
+| B-6 定量测量 | `reports/p4-run-suite-maxbuffer-probe.mjs` |
 | 证据基线 | `reports/P4-001-evidence/{p0-baseline-values.json, old-ledger-baseline.json}` |
 | 取证探针 | `tools/p4/*.cjs`（4 个 harness + 变异体测试） |
+
+### 四之二、t6 之前 Captain 独立发现并修复的两处（详见 `P4-009`）
+
+| 缺陷 | 性质 | 处理 |
+| --- | --- | --- |
+| **B-6** `run-suite.mjs` 未设 `maxBuffer` ⇒ 输出被 1 MiB 上限截断，TAP 摘要丢失 ⇒ **exit 1 其实是「没读到结果」的误报** | 工具缺陷，**非**实现缺陷 | 加**一行** `maxBuffer: 64 MiB`。修复后摘要出现：`ℹ tests 91 / ℹ pass 91 / ℹ fail 0`、**exit 0** |
+| **T2-06** A 部分断言「真实映射 0 个已知工作区」⇒ **D-1 迁移后必然失败** | **过时判据**（与阶段二冻结基线**逐字节相同**，证明未被削弱） | 改为断言**迁移后正确状态**并**新增正向断言**，同时**保留**原护栏（「未知工作区仍拒绝猜测」）⇒ **净增强** |
+
+> ★ **本批最值得记的一条教训**：
+> **一个工具报失败时，先确认它「测到了」失败。**
+> B-6 修复前 `run-suite.mjs` 报 exit 1，看起来像有测试坏了；实际上它**根本没读到测试结果**
+> （摘要被截断 ⇒ 计数器全 0）。修复它之后，才暴露出 T2-06 这条**真实**失败 ——
+> **一个被误报掩盖的真实缺陷，正好被同一个「误报机制」挡住。**
+> ⇒ **判据/工具自身失效时，它的红灯不携带信息**；先修工具，再读结论。
+
 
 ### 五、本批**未**完成、留给后续批次的事项
 
@@ -262,3 +283,50 @@
 - ❌ 不做 JSON + SQLite 双写；
 - ❌ 不把「accepted」表述为「completed」；
 - ❌ 不伪造成功，不用 `unknown` 掩盖。
+
+---
+
+## §11 批次收尾的最终核验状态（Captain 2026-11-24 21:47）
+
+### 11.1 三个核验器全绿
+
+| 核验器 | 结果 | exit |
+| --- | --- | --- |
+| `reports/p4-criteria.mjs`（19 条判据） | `TOTAL=19 PASS=19 FAIL=0` / `VERDICT=ALL_PASS` | **0** |
+| `reports/p4-end-of-batch-integrity.mjs`（14 项完整性） | `VERDICT=ZERO_DAMAGE` | **0** |
+| `reports/p4-consistency-sweep.mjs`（21 项文档一致性） | `VERDICT=CONSISTENT` | **0** |
+| `reports/p4-t206-mutation-matrix.mjs`（5 个变异体，判别力） | `VERDICT=CRITERION_DISCRIMINATES` | **0** |
+| `node test/run-suite.mjs`（回归套件） | `ℹ tests 91 / ℹ pass 91 / ℹ fail 0` | **0** |
+
+### 11.2 硬边界最终复核
+
+| 项 | 状态 |
+| --- | --- |
+| 真实模型调用 | **0 次** —— D-3 的 1 次额度**完整未动用** |
+| 宿主重启 | **否** —— 43129 的 OwningProcess 始终为 PID 909248 @13:44:29 |
+| 真实仓库写入 | **零** —— `data/relations.sqlite3` 118 784 B / mtime 20:45:05 / sha `b71a8926…`；无 `-wal`/`-shm` |
+| p0 数据库 | **未写** —— 8 表逐行一致，mtime 仍 `2026-11-23T04:25:15.029Z` |
+| 旧账本（424 文件） | **未改** —— `changed=0 missing=0` |
+| `mappings.json` | 仅按 D-1 裁定变更：sha `673936c8…`、26 424 B、mtime 20:53:18.827、`schemaVersion` **保持 1** |
+| token | 未打印、未落盘、未提交 |
+| 实装包 | 5/5 与工作区**逐字节一致**（含新增 `host-readonly-store.js`） |
+
+### 11.3 证据等级（最终口径，不得混用）
+
+| 层 | 内容 | 等级 |
+| --- | --- | --- |
+| ① 模块层 | 进程内 `import` + **实装包真实注册的 fetch handler** + 4 个 harness 全 exit 0 + 变异体 6/6 被捕获 | ✅ **已验证** |
+| ② 宿主 HTTP 层新路由 | `relation-read` / `loop-read` | ⛔ **未上线**（宿主未重启，静态 ESM 无热重载）⇒ **待授权重启后验收** |
+| ③ 真实模型闭环 | 指派—执行—提交—审核—验收 | ⛔ **本批未执行**（D-3 额度完整未动用） |
+| ④ D-1 身份迁移 | `mappings.json` rebind | ✅ **已落盘并生效**（19/19 判据 PASS） |
+| ⑤ p0 身份冲突 | 12 个 mission 全 `unregistered` | ⛔ **未修复** —— 宿主侧语义缺陷（`registry_id`），修复方向 ② **待授权** |
+
+> **★ 措辞红线**：不得把「① 模块层已验证」表述为「宿主已接线完成」；
+> 不得因本批通过而把 **T2-07 / T2-12** 视为已在真实宿主验收；
+> 不得把「④ D-1 已落盘」表述为「⑤ p0 身份冲突已修复」。
+
+### 11.4 本批为后续批次留下的三样东西
+
+1. **可执行的「重启后验收清单」** —— `P4-005` §2 的 A/B/C 三组共 19 条（**只写，未执行**）；
+2. **D-3 的 1 次额度与唯一目标** —— 对**1 个已登记 mission** 走通「指派—执行—提交—审核—验收」，仅此一次，**失败不重试**；
+3. **两处宿主侧缺陷的修复方向** —— ① p0 守卫语义（方向 ②）；② 关联库最终落位需新增宿主配置项（改动面很小，`createReadOnlyStore` 已预留可注入参数）。

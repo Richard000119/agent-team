@@ -90,6 +90,25 @@ tracker workspaceId = 24730db3-5382-4239-b570-8ab946ad1bd5   (title=agent-team)
 
 ## 3. 决定性证据 C：**磁盘代码 vs 内存代码**
 
+**实装包位置**（Captain 于 21:36 复核确认，此前记录中的路径有误，已更正）：
+```
+C:\Users\Administrator\AppData\Roaming\dsh-desktop\harness\profiles\web\node_modules\dsh-agent-team\src\
+```
+（注意是 `harness\profiles\web\…`，**不是** `profiles\web\…`）
+
+**工作区 vs 实装包 —— 5/5 逐字节相同**（Captain 21:36 复核）：
+
+```
+MATCH   index.js                ws=f1d8a098c7b4  inst=f1d8a098c7b4
+MATCH   host-readonly-store.js  ws=a76de560ff1c  inst=a76de560ff1c
+MATCH   relation-store.js       ws=dffba2a3f4b4  inst=dffba2a3f4b4
+MATCH   loop-store.js           ws=d9c5054b253a  inst=d9c5054b253a
+MATCH   project-identity.js     ws=b500f15711c8  inst=b500f15711c8
+ALL 5 MATCH = True
+```
+
+⇒ **磁盘上的实装代码是正确且完整的**（含本批新增的 `host-readonly-store.js`）。
+
 `磁盘上的实装 index.js`（20:49:21，sha `F1D8A098…`）：
 ```
 L28 : import { createReadOnlyStore } from './host-readonly-store.js'
@@ -128,6 +147,8 @@ git HEAD index.js (改动前)                    = 不含 relation-read       �
 | --- | --- | --- |
 | `P4-002` §5② | 宿主 HTTP 层新路由 ⛔ 待重启后验收 | ✅ **成立，无需改** |
 | `P4-003` §3.2「不支持的操作」= 旧宿主返回 | 旧宿主返回 | ✅ **成立**，且本定案补上了「怎么证明是旧宿主」 |
+| `P4-003` §3.5 的 D-1 观测 | 「D-1 迁移尚未落盘」 | ✅ **已加时效标注**（Captain 21:45 补）—— 观测本身正确，但「尚未落盘」已过时（当前 sha `673936c8b9c59fe4a427e59274728e8db11c3a85b63850a2603010c3b53c00a5`、26 424 B、mtime 20:53:18.827、12/12 mission 在 `55ead5e5`） |
+| `P4-003` §6 表 | D-1 尚未落盘 | ✅ **成立**（§6 时效标注块已覆盖整表） |
 | `P4-003` §7 既有 action 回归 | 待重启后验收 | ✅ **成立**（`overview`/`context` 实测仍 200，说明旧宿主未坏） |
 | `P4-004` t4 复审 verdict = `pass` | T4-02 模块层通过、HTTP 层未验证 | ✅ **成立**（复审本就未越界） |
 
