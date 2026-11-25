@@ -199,7 +199,7 @@ def enrich_read(con,req,root,s):
 | # | 检查项 | 预期 | 断言要点 |
 |---|---|---|---|
 | A1 | 宿主进程加载了**含新代码**的 `src/index.js` | 新 PID 的 StartTime **晚于** 20:49:21 | 比对「宿主 PID 的 StartTime」与「实装 `index.js` 的 mtime」；**不得**只看 `Get-Process` 全表，须以 **端口 43129 的 OwningProcess** 为准 |
-| A2 | `POST /api/agent-team` `{"action":"relation-read","workspaceId":"24730db3-…","view":"mission"}` | **200**，`ok=true` | 返回体含 `readOnly:true`、`wiring:"P4-02-host-wiring"`、`evidenceLevel:"module-level"`；`missions` 条数 **= 12**；每条 mission 的 `projectId` = **`55ead5e5-eccb-4f87-bae9-c2acbba63684`**（D-1 权威值） |
+| A2 | `POST /api/agent-team` `{"action":"relation-read","workspaceId":"24730db3-…","view":"mission"}` | **200**，`ok=true` | 返回体含 `readOnly:true`、`wiring:"P4-02-host-wiring"`、`evidenceLevel:"T"`（**L-12 修复后的值**；原写的 `"module-level"` 不是合法枚举，见 `P4-000` 的 T\|C\|D\|U 定义）；`missions` 条数 **= 12**；每条 mission 的 `projectId` = **`55ead5e5-eccb-4f87-bae9-c2acbba63684`**（D-1 权威值） |
 | A3 | `POST /api/agent-team` `{"action":"loop-read","workspaceId":"24730db3-…","view":"inspect"}` | **200**，`ok=true` | `relation.exists` / `loop.exists` 与磁盘实际一致；两者 `readOnly:true`；`counts` 各键存在 |
 | A4 | 宿主进程内 `openHostStores()` 打开**真实仓库路径**下的库 | 库当前**不存在** ⇒ 返回**显式标记** | 响应含 `databasePresent:false` + `database.exists=false` + `note`；**不得**返回裸空集冒充「查过且为空」 |
 | A5 | **A2–A4 执行后，真实仓库零产物**（本条是 A4 的配套校验） | `projects/workbench-v10/data/` **文件列表与调用前完全相同** | 调用前后 `readdirSync` 快照逐项相等；**不得**出现 `relations.sqlite3` / `-wal` / `-shm` / `loop.sqlite3`；比对 `data/` 目录 mtime |
@@ -234,12 +234,24 @@ def enrich_read(con,req,root,s):
 
 ### 3.1 额度状态
 
+> **2026-11-25 更新：D-3 已执行完毕，额度已用尽。** 完整执行记录与裁定见
+> [`P4-011-d3-real-dispatch.md`](P4-011-d3-real-dispatch.md)。
+> 本节原为「额度交接说明」（尚未动用），现改为「已动用结果」。
+
 | 项 | 状态 |
 |---|---|
 | D-3 授权额度 | **1 次**真实模型调用 |
-| **本批实际使用** | **0 次** —— **额度完整未动用** |
-| 模型 | `localhost/MiniMax-M3`（授权指定，未使用） |
-| 证据 | 本任务全程只读：进程查询、端口归属、只读 HTTP 探测（`GET` + 只读 `POST` 控制 action）；**从未触碰** `model-dispatch` |
+| **本批实际使用** | **1 次 —— 已用尽**（`confirm` 返回 200，宿主接受并签发 `dispatchId`） |
+| 模型 | `localhost/MiniMax-M3` —— **实际使用**，且是宿主回执 `expected` 中记录的选择 |
+| 禁用路由 | `qwen-token-plan-cn/deepseek-v4.1-flash` **未使用** |
+| 重试 | **0 次**（首次 `confirm` 的 `REQUEST_ID_CONFLICT` 发生在 `adapter.dispatch()` **之前**，由源码与库表双重证明不耗额度） |
+| 投递链路 | ✅ **已验证**：catalog → task-source → prepare → confirm → status 全部 200 |
+| 子会话落地 | ❌ **未发生**：`childId 4119ae10…` 在宿主任何位置均不存在 |
+| 五态闭环 | ❌ **未发生**：legacy 账本 6 个文件 sha256 分派前后**逐字节相同**（`changed=0`） |
+| 证据 | `tools/workbench-v11/reports/P4-011-d3-confirm.mjs`（唯一调用）、`P4-011-d3-postmortem.mjs`（四路取证） |
+
+**结论：额度已用尽且不可再取。** 若要继续闭合闭环，只能走 §6 的替代路径
+（宿主侧无模型请求的派生探针 / 宿主重启后复现），**不得**再以同一额度为由发起第二次真实调用。
 
 ### 3.2 下一批次使用该额度时的**唯一**目标（**不要扩大**）
 
