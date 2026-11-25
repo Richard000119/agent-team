@@ -32,8 +32,8 @@
 | 授权申请包 + 写入脚本 | ✅ **已完成**（写入脚本 dry-run 已验证，exit 0，p0 sha256 未变） | 本文 §4–§7；`P4-011-apply-l2-write.mjs` |
 | L-12（`evidenceLevel` 改为运行时派生） | ⚠️ **代码已改 + 已部署到实装包，尚未生效** | 提交 `34219f7`；变异测试 6/6；已复制进 `%APPDATA%\…\node_modules\dsh-agent-team\src\index.js`；**需重启宿主**才生效（且重启会终止当前会话 ⇒ 属用户操作） |
 | **真实 p0 写入** | ✅ **已执行并全量复验通过**（用户已授权） | 提交 `fff7b98`；13 项清单 **12 PASS / 0 FAIL / 1 PENDING**；p0 sha256 `94fd183f…a180` → `04ee8942…c2b7` |
-| 宿主 HTTP **写入**路由 | ⚠️ **仍未验证**（只读路由已复验通过） | 写入侧证据等级仍为 `U`；真实写入是经 `p0-store.execute()` 走的，非宿主 HTTP 写路由 |
-| D-3 模型调用 | ⛔ **0 次，额度完整** | 依赖宿主 HTTP 写入路由验证 |
+| 宿主 HTTP **写入**路由 | ✅ **已验证**（两个必定被拒的控制探针，见下） | 陈旧 `expectedRevision` ⇒ `REVISION_CONFLICT currentRevision=2`；错误 `candidateHash` ⇒ `SOURCE_CHANGED`；两者均为 **p0-store.py 内部的产品级错误**（非 HTTP 层 schema 拒绝）⇒ 请求确实进入了真实写入路径 |
+| D-3 模型调用 | ⛔ **0 次，额度完整** | 前置条件（宿主写入路由验证 + 写入复验）**已全部满足** |
 | GitHub 推送 | ⚠️ **网络不通**，本地已提交 | 见下方「提交与推送」小节 |
 
 ### 0.2 提交与推送
@@ -404,6 +404,8 @@ M3 的**本意**是「响应不再声称 `readOnly:true`」，因此现在它**�
 | `tools/workbench-v11/reports/p4-l2-migrate-paths.mjs` | C1 迁移 + 引用更新 + 自校验 |
 | `tools/workbench-v11/reports/p4-l2-post-migration-check.mjs` | 迁移后真实仓复验（0 错误 / hash 不变 / 零写入） |
 | `tools/workbench-v11/reports/P4-011-apply-l2-write.mjs` | 待授权写入脚本（默认 dry-run，sha256 `94b3e2ca1348fd11aa521693fb42ee59…`） |
+| `tools/workbench-v11/reports/P4-011-post-write-verify.mjs` | **写入后 13 项复验**（只读） |
+| `tools/workbench-v11/reports/P4-011-host-write-route-probe.mjs` | **宿主 HTTP 写入路由验证**（两个必定被拒的控制探针，5/5 PASS） |
 | `tools/workbench-v11/artifacts/P4-010-l1-live-acceptance.md` | L-1 验收裁定（上位文档） |
 
 ---
@@ -421,6 +423,7 @@ M3 的**本意**是「响应不再声称 `readOnly:true`」，因此现在它**�
 | 真实写入 | ✅ **已完成**，p0 sha256 `94fd183f…a180` → `04ee8942…c2b7` |
 | §7 复验清单 | ✅ **12 PASS / 0 FAIL / 1 PENDING**（第 13 项按定义需重启宿主后方可复验） |
 | 宿主 HTTP **只读**复验 | ✅ `p0-read` HTTP **200**、12 mission **全部 registered**、48 task identity、`partial=false`、`errors=[]` |
+| 宿主 HTTP **写入**路由复验 | ✅ **5/5 PASS**（两个必定被拒的控制探针 + 三项零副作用核对） | `P4-011-host-write-route-probe.mjs` |
 | 旧工作区 id 的行为 | ✅ HTTP **403 WORKSPACE_FORBIDDEN**（绑定现在只认宿主真正使用的工作区） |
 | 插件测试套件 | ✅ **91 pass / 0 fail**，真实工作区零写入守卫仍报 0 变化 |
 | L-12 部署 | ⏳ **已部署到实装包，待重启后生效**（用户已裁定：与写入**分开两次重启**；重启会终止本会话 ⇒ 由用户执行） |
