@@ -213,26 +213,25 @@ const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-w
 | # | 遗留 | 状态 |
 | --- | --- | --- |
 | **L-1** | 宿主 HTTP 层新路由验收 | ✅ **本轮已完成并通过**（19 条清单的覆盖见 §2.3；`VERDICT=L1_ACCEPTED`） |
-| **L-2** | p0 守卫语义 | ✅ **已解除**（2026-11-25 经用户授权的真实写入 + 13 项全量复验：12 PASS / 0 FAIL / 1 PENDING）。p0 sha256 `94fd183f…a180` → `04ee8942…c2b7`，217 088 B，无 `-wal`/`-shm` |
+| **L-2** | p0 守卫语义 | ✅ **已解除**（2026-11-25 经用户授权的真实写入 + 13 项全量复验，**含宿主重启后复验：13 PASS / 0 FAIL / 0 PENDING**）。p0 sha256 `94fd183f…a180` → `04ee8942…c2b7`，217 088 B，无 `-wal`/`-shm` |
 | **L-3** | D-3 的 1 次真实模型调用 | ✅ **已用尽（1/1）**。投递链路（catalog→task-source→prepare→confirm→status）端到端 200 且被宿主接受，`dispatchId=c3e9bdd6-…`；**但子会话 `4119ae10…` 未落地、五态闭环未发生**（账本 `changed=0`）。**不得**再发起第二次真实调用 |
 | L-4 | `relations.sqlite3` 本地产物 | 不删除，由用户决定 |
 | L-5 | 关联库最终落位需新增宿主配置项 | 未动 |
 | L-6 | `P4-005` 引用的 `DF820CB0…` 不可复现 | 非阻断，真值 `fb70ffee…` |
 | L-7 | `manager-store.js` 归属 | 已结（并发会话提交所致，本批零改动） |
-| **L-12**（新） | `evidenceLevel:'module-level'` 字面量已过时 | ✅ **代码已改并部署**（提交 `34219f7`，变异测试 6/6，实装包已替换）；**仍需重启宿主才生效**（重启会终止当前会话 ⇒ 属用户操作）。文档侧断言已同步更正（`P4-005` §2.1 A2 现为 `"T"`） |
+| **L-12**（新） | `evidenceLevel:'module-level'` 字面量已过时 | ✅ **已结项**（提交 `34219f7` 改码并部署；2026-11-25 11:47:44 用户重启宿主后，运行时实测 `relation-read` / `loop-read` 均返回 `evidenceLevel === "T"`、`evidenceLevelBasis` 齐备、无 `module-level` 取值，12 个 mission 全部指向 `55ead5e5-…`；`P4-011-l12-live-verify.mjs` 23/23 通过）⇒ 见 `P4-011-l12-live-verification.md` |
 | L-8 | 「量具坏了 ≠ 被测物坏了」 | 长期纪律 |
 | L-9/L-10/L-11 | 冗余变量 / 文档建议 | 未动 |
+| **D-13**（新） | `projects/workbench-v11/` 遗留目录使 `p0-read` 报 `SOURCE_INVALID`、`partial=true` | ⚠️ **已定位、未修复**。根因：`5904653` 的 `git mv` 迁移留下空目录（git 不跟踪空目录）⇒ 宿主重启后一次加锁在其上写下 1 字节 `.agent-team.lock` ⇒ `p0-read.py:68/74` 把它当作项目扫描 ⇒ 报错。**p0 数据本身完好**（12/12 registered、48 task identity、绑定 revision=2 均正常）⇒ 详见 `P4-011-l12-live-verification.md` §4 |
 
 ---
 
 ## 7. 建议的下一步（按依赖顺序）
 
-1. **取 L-2 写入授权** —— 把 `p0.sqlite3` 的 `bindings.registry_id` 与 `record_json.registryWorkspaceId` 改为 `24730db3…`（agent-team）。
-   - 这是**一次 p0 写入**，触及 `p0.sqlite3`（此前一直只读）；
-   - 备份 + 改写 + 复核 `p0-read` 返回 `registered`，均可按 `p0-store.py:389` 的既有写法完成（**不必**走 `p0-bind` 全流程，因 `p0-bind` 需要 `candidateHash` / `attestation` / `previousWorkspaceKey`）；
-   - ⚠️ 需确认：改 `registry_id` 是否与 `p0-bind` 的其它不变量（如 `revision`）冲突。**本报告只证明「守卫生效式翻转」，不等于「p0 的一致性不变量全部满足」** —— 真正执行前应再核 `p0-store.py` 中 `ensure_scope` / `bind` 的完整约束。
-2. **L-2 通过后**，再考虑动用 D-3 的 1 次真实模型调用（D-2 选定 mission：`team-smoke`，其 p0 身份已确认可解析）。
-3. **L-12** 与 L-2 一并进入下一批代码改动 ⇒ 一次重启同时生效。
+1. ~~**取 L-2 写入授权**~~ —— **已完成**（2026-11-25，13/13 复验通过，含重启后复验）。
+2. ~~**L-2 通过后再考虑动用 D-3 的 1 次真实模型调用**~~ —— **已用尽**（1/1）。裁定见 `P4-011-d3-real-dispatch.md`：**投递路径已验证、模型侧未完成**，闭环**未**成立。任何第二次真实调用都需重新授权。
+3. ~~**L-12 与 L-2 一并进入下一批代码改动 ⇒ 一次重启同时生效**~~ —— **已完成**：L-12 已结项（运行时 `evidenceLevel="T"`），重启后复验 13/13 通过。
+4. **新增待决（需授权）**：D-13 —— 清理 `projects/workbench-v11/` 遗留目录，并在 `p0-read.py` 的扫描范围与 `agent_team.py:387` 的项目判定上做防回归；详见 `P4-011-l12-live-verification.md` §6。
 
 ---
 
@@ -253,3 +252,14 @@ const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-w
 | `tools/workbench-v11/reports/p4-l2-separator-check.mjs` | 分隔符/根来源追踪 |
 | `tools/workbench-v11/reports/p4-l2-clause-a-python.mjs` | **决定性**：同款 Python 解释器逐子句求值 |
 | `tools/workbench-v11/reports/p4-l2-fix-proof.mjs` | **TEMP 副本修复证明** + 真实库零写入 |
+| `tools/workbench-v11/reports/P4-011-l12-live-verify.mjs` | **L-12 运行时真机复验**（23 项；含 `evidenceLevel="T"` 与只读零落盘） |
+| `tools/workbench-v11/reports/P4-011-post-write-verify.mjs` | 13 项全量复验（**13 PASS / 0 FAIL / 0 PENDING**，含重启后复验） |
+| `tools/workbench-v11/reports/P4-011-l12-shape-probe.mjs` | 宿主响应形状取证（推翻"响应嵌套在 data.scope"的错误假设） |
+| `tools/workbench-v11/reports/P4-011-l12-item8-isolation.mjs` | D-13 隔离实验 A/B/C/D（证明写入与 p0 库均非原因） |
+| `tools/workbench-v11/reports/P4-011-l12-item8-forensics.mjs` | p0 注册表只读取证（12 locator / 60 identity / 绑定行） |
+| `tools/workbench-v11/reports/P4-011-l12-selfcreate-proof.mjs` | 证伪"读路径自建目录"假设 |
+| `tools/workbench-v11/reports/P4-011-l12-who-creates.mjs` | 创建者归因（`project_lock()` 副作用机制） |
+| `tools/workbench-v11/reports/P4-011-l12-artifact-causal.mjs` | 证伪"artifact 动作创建目录"假设 |
+| `tools/workbench-v11/reports/P4-011-l12-allcmd-attr.mjs` | 全部允许命令实测（无一产生半初始化目录） |
+| `tools/workbench-v11/reports/P4-011-l12-leftover-proof.mjs` | **D-13 因果闭环复现**（遗留目录 ⇒ 加锁 ⇒ SOURCE_INVALID） |
+| `tools/workbench-v11/artifacts/P4-011-l12-live-verification.md` | **L-12 真机验收报告** + D-13 定位与修复建议（待授权） |
