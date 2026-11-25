@@ -1,0 +1,298 @@
+import {randomUUID} from 'node:crypto'
+import {realpath, stat} from 'node:fs/promises'
+import {samePath} from './core.js'
+import {createSessionRootAdapter, rootError} from './session-root-adapter.js'
+import {rootFingerprint} from './session-root-store.js'
+
+const fail = (code,status = 400) => { throw rootError(code,status) }
+const field = (value,name,limit = 200) => {
+  if (typeof value !== 'string' || !value.trim() || value.length > limit) fail(`INVALID_${name}`)
+  return value.trim()
+}
+const optional = (value,name,limit) => value === undefined ? undefined : field(value,name,limit)
+function shape(input,keys) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)
+    || Object.keys(input).some(key => !keys.includes(key))) fail('INVALID_INPUT')
+}
+const missing = error => ['session/not-found','SESSION_NOT_FOUND','SESSION_QUERY_SESSION_NOT_FOUND'].includes(error?.code)
+const errorData = error => ({code:error?.code ?? 'HOST_OUTCOME_UNKNOWN',message:String(error?.message ?? error).slice(0,500)})
+
+export function createRootSessionService({lookup,registry,store,adapter = createSessionRootAdapter({lookup})} = {}) {
+  if (!registry?.get || !store) fail('ROOT_SERVICE_UNAVAILABLE',503)
+  function identity(auth) {
+    if (auth?.kind === 'owner') return 'owner'
+    if (auth?.kind !== 'session') fail('IDENTITY_REQUIRED',403)
+    return `session:${field(auth.sessionId,'SESSION_ID')}`
+  }
+  async function workspace(id) {
+    const item = registry.get(id)
+    if (!item) fail('WORKSPACE_FORBIDDEN',403)
+    // The registry is keyed by workspace id, but a returned record is not obliged
+    // to carry that id back (the persisted rows hold only path/title/sessionIds).
+    // Treating a missing `id` as a mismatch rejected every real workspace, so use
+    // the requested id as the identity unless the record contradicts it.
+    if (item.id !== undefined && item.id !== id) fail('WORKSPACE_FORBIDDEN',403)
+    if (typeof item.path !== 'string' || !item.path) fail('WORKSPACE_FORBIDDEN',403)
+    let path
+    try {
+      path = await realpath(item.path)
+      if (!(await stat(path)).isDirectory()) fail('WORKSPACE_FORBIDDEN',403)
+    } catch (error) {
+      // Do not re-wrap our own outcome. The earlier blanket catch turned every
+      // probe failure (EPERM on a locked directory, EACCES, a transient fs error)
+      // into a bare WORKSPACE_FORBIDDEN, which hid the real cause from operators
+      // and from tests alike. Only an unexpected fs failure stays
+      // WORKSPACE_FORBIDDEN, and it now names the underlying code.
+      if (error?.code === 'WORKSPACE_FORBIDDEN') throw error
+      fail(`WORKSPACE_FORBIDDEN:${error?.code ?? 'FS_PROBE_FAILED'}`,403)
+    }
+    return {...item,id,path}
+  }
+  async function validateRoot(workspaceId,sessionId,call = {}) {
+    call.signal?.throwIfAborted()
+    const w = await workspace(workspaceId)
+    if (!Array.isArray(w.sessionIds) || !w.sessionIds.includes(sessionId)) fail('WORKSPACE_FORBIDDEN',403)
+    if ((registry.archivedSessionIds ?? []).includes(sessionId)) fail('SESSION_ARCHIVED',409)
+    let inspected
+    try { inspected = await adapter.inspect(sessionId,call) }
+    catch (error) { if (missing(error)) fail('SESSION_NOT_FOUND',404); throw error }
+    const header = inspected?.meta
+    if (!header || header.id !== sessionId) fail('SESSION_NOT_FOUND',404)
+    if (header.origin === 'subagent' || header.parentSession !== undefined) fail('ROOT_REQUIRED',403)
+    let cwd
+    try { cwd = await realpath(header.cwd) } catch { fail('WORKSPACE_FORBIDDEN',403) }
+    if (!samePath(cwd,w.path)) fail('WORKSPACE_FORBIDDEN',403)
+    return {workspace:w,header,events:inspected.events ?? []}
+  }
+  async function validatedBinding(id,revision,call = {},requireModel = true) {
+    let binding = store.getBinding(field(id,'BINDING_ID'))
+    if (!binding) fail('BINDING_NOT_FOUND',404)
+    if (revision !== undefined && (!Number.isSafeInteger(revision) || revision !== binding.revision)) fail('BINDING_STALE',409)
+    await validateRoot(binding.workspaceId,binding.sessionId,call)
+    binding = {...binding,modelState:store.modelStateFor(binding.sessionId)}
+    if (requireModel && binding.modelState !== 'ready') fail('MODEL_REQUIRED',409)
+    return binding
+  }
+  async function source(auth,call = {},requireModel = true) {
+    identity(auth)
+    let binding
+    if (auth.kind === 'owner') binding = await validatedBinding(auth.sourceBindingId,undefined,call,requireModel)
+    else {
+      binding = store.bySession(auth.sessionId)
+      if (!binding) fail('MANAGEMENT_FORBIDDEN',403)
+      binding = await validatedBinding(binding.bindingId,undefined,call,requireModel)
+      if (typeof auth.cwd !== 'string' || typeof auth.originalCwd !== 'string') fail('IDENTITY_REQUIRED',403)
+      let original
+      try { original = await realpath(auth.originalCwd) } catch { fail('IDENTITY_REQUIRED',403) }
+      const w = await workspace(binding.workspaceId)
+      if (!samePath(original,w.path)) fail('IDENTITY_REQUIRED',403)
+    }
+    return binding
+  }
+  async function management(auth,slot,call) {
+    identity(auth)
+    if (auth.kind === 'owner') return null
+    const binding = await source(auth,call,false)
+    if (binding.slot !== 'overall-commander' || slot === 'overall-commander') fail('MANAGEMENT_FORBIDDEN',403)
+    return binding
+  }
+  // Bootstrap exception: the FIRST overall-commander binding must be creatable from a
+  // session identity, or no tool caller can ever establish one (management() would
+  // only accept a session that is already overall-commander, and the HTTP owner route
+  // is not reachable from a tool). Admission is deliberately narrow and self-only:
+  // the store must hold no binding at all, and the caller may bind ONLY itself into
+  // the global overall slot. Every later binding goes back through management().
+  async function bootstrap(auth,slot,workspaceId,sessionId) {
+    if (auth.kind !== 'session') return false
+    if (slot !== 'overall-commander') return false
+    if (sessionId !== auth.sessionId) return false
+    if ((store.listBindings() ?? []).length !== 0) return false
+    // validateRoot performs the remaining admission checks and needs no help from this
+    // exception: it rejects subagent/parented sessions (ROOT_REQUIRED), archived ids,
+    // sessions missing from the workspace, and any header cwd that is not the named
+    // workspace's realpath. An earlier duplicate ROOT_REQUIRED check here was dead
+    // code that a mutation test could not kill; it is deliberately absent.
+    await validateRoot(workspaceId,sessionId)
+    return true
+  }
+  function reserve(auth,operationId,action,input,extra = {}) {
+    return store.reserve({actor:identity(auth),operationId,fingerprint:rootFingerprint({action,input}),
+      action,input,...extra})
+  }
+  const result = (operation,replayed) => ({operation,sessionId:operation.sessionId ?? null,replayed})
+  async function reconcile(op,call) {
+    // No host mutation on replay. Absence is not proof a timed-out create stopped.
+    if (!['dispatching','unknown'].includes(op.state) || op.action !== 'ensure' || op.input.mode !== 'new') return op
+    try {
+      const info = await validateRoot(op.input.workspaceId,op.requestedSessionId,call)
+      if (op.input.agentPreset !== undefined && info.header.agentPreset !== op.input.agentPreset) fail('CREATE_IDENTITY_MISMATCH',409)
+      const selection = [...info.events].reverse().find(e => e.type === 'model/selection')?.data
+      const ready = selection && ['provider','model','reasoningEffort'].every(key => selection[key] === op.input.selection[key])
+      return store.update(op.actor,op.operationId,{state:'created',sessionId:op.requestedSessionId,
+        modelState:ready ? 'ready' : 'model-required',selection:ready ? selection : null,error:null},
+      {expectedVersion:op.version ?? 0})
+    } catch (error) {
+      return store.update(op.actor,op.operationId,{state:'unknown',error:errorData(error)},
+        {expectedVersion:op.version ?? 0})
+    }
+  }
+  async function ensureRoot(auth,input,call = {}) {
+    shape(input,['operationId','workspaceId','mode','sessionId','title','agentPreset','modelPolicy','selection'])
+    const normalized = {operationId:field(input.operationId,'OPERATION_ID'),workspaceId:field(input.workspaceId,'WORKSPACE_ID'),mode:input.mode,modelPolicy:input.modelPolicy}
+    if (!['new','existing'].includes(input.mode)) fail('INVALID_MODE')
+    for (const key of ['sessionId','title','agentPreset']) {
+      const value = optional(input[key],key,key === 'title' ? 500 : 200)
+      if (value !== undefined) normalized[key] = value
+    }
+    if (input.mode === 'existing') {
+      if (!normalized.sessionId || input.modelPolicy !== 'preserve' || input.selection !== undefined || input.agentPreset !== undefined) fail('INVALID_MODEL_POLICY')
+    } else {
+      if (input.sessionId !== undefined || input.modelPolicy !== 'explicit') fail('INVALID_MODEL_POLICY')
+      shape(input.selection,['provider','model','reasoningEffort'])
+      normalized.selection = {provider:field(input.selection.provider,'PROVIDER'),model:field(input.selection.model,'MODEL')}
+      if (input.selection.reasoningEffort !== undefined) normalized.selection.reasoningEffort = field(input.selection.reasoningEffort,'EFFORT')
+    }
+    const authority = await management(auth,undefined,call)
+    await workspace(normalized.workspaceId)
+    call.signal?.throwIfAborted()
+    const reserved = reserve(auth,normalized.operationId,'ensure',normalized,
+      {requestedSessionId:input.mode === 'new' ? `session-${randomUUID()}` : normalized.sessionId})
+    let op = reserved.operation
+    if (op.state !== 'reserved') return result(await reconcile(op,call),true)
+    if (!store.claim(op.actor,op.operationId,authority)) return result(store.getOperation(op.actor,op.operationId),true)
+    // Missing services cannot trigger any alternate creation transport.
+    if (input.mode === 'new' && !adapter.available()) {
+      op = store.update(op.actor,op.operationId,{state:'rejected',error:{code:'HOST_UNAVAILABLE'}})
+      return result(op,!reserved.created)
+    }
+    if (input.mode === 'existing') {
+      try {
+        const info = await validateRoot(normalized.workspaceId,normalized.sessionId,call)
+        const hasSelection = info.events.some(e => e.type === 'model/selection' && e.data?.provider && e.data?.model)
+        const modelState = store.modelStateFor(normalized.sessionId) === 'model-required' && !hasSelection ? 'model-required' : 'ready'
+        op = store.update(op.actor,op.operationId,{state:'created',sessionId:normalized.sessionId,modelState,error:null})
+      } catch (error) {
+        op = store.update(op.actor,op.operationId,{state:'rejected',error:errorData(error)})
+      }
+      return result(op,!reserved.created)
+    }
+    let receipt
+    try {
+      receipt = await adapter.create({workspaceId:normalized.workspaceId,sessionId:op.requestedSessionId,
+        ...(normalized.agentPreset ? {agentPreset:normalized.agentPreset} : {})},call)
+      if (receipt?.sessionId !== op.requestedSessionId) {
+        return result(store.update(op.actor,op.operationId,{state:'unknown',sessionId:receipt?.sessionId ?? null,
+          error:{code:'CREATE_ID_CHANGED'}}),!reserved.created)
+      }
+      const info = await validateRoot(normalized.workspaceId,receipt.sessionId,call)
+      if (normalized.agentPreset !== undefined && info.header.agentPreset !== normalized.agentPreset) fail('CREATE_IDENTITY_MISMATCH',409)
+      // Record positive creation before model selection. A selection failure cannot recreate it.
+      op = store.update(op.actor,op.operationId,{state:'created',sessionId:receipt.sessionId,modelState:'model-required',error:null})
+    } catch (error) {
+      const partial = error?.details?.sessionId ?? error?.data?.sessionId
+      op = store.update(op.actor,op.operationId,{state:'unknown',sessionId:receipt?.sessionId ?? partial ?? null,error:errorData(error)})
+      return result(op,!reserved.created)
+    }
+    try {
+      const selected = await adapter.selectModel({sessionId:op.sessionId,...normalized.selection},call)
+      if (!selected?.selected?.provider || !selected.selected.model) throw rootError('MODEL_SELECTION_UNKNOWN',503)
+      op = store.update(op.actor,op.operationId,{modelState:'ready',selection:selected.selected,error:null,
+        modelSideEffect:'host-default-selection-save'})
+    } catch (error) {
+      op = store.update(op.actor,op.operationId,{modelState:'model-required',error:errorData(error)})
+    }
+    return result(op,!reserved.created)
+  }
+  async function bindRoot(auth,input,call = {}) {
+    shape(input,['operationId','workspaceId','slot','sessionId','expectedRevision'])
+    const normalized = {operationId:field(input.operationId,'OPERATION_ID'),workspaceId:field(input.workspaceId,'WORKSPACE_ID'),
+      slot:input.slot,sessionId:field(input.sessionId,'SESSION_ID'),expectedRevision:input.expectedRevision}
+    if (!['overall-commander','project-commander'].includes(input.slot)) fail('INVALID_SLOT')
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0) fail('INVALID_REVISION')
+    const bootstrapped = await bootstrap(auth,normalized.slot,normalized.workspaceId,normalized.sessionId)
+    const authority = bootstrapped ? null : await management(auth,input.slot,call)
+    const reservation = reserve(auth,normalized.operationId,'bind',normalized)
+    if (reservation.operation.binding) return {binding:reservation.operation.binding,replayed:true}
+    await validateRoot(normalized.workspaceId,normalized.sessionId,call)
+    return store.bind(identity(auth),normalized.operationId,{...normalized,modelState:store.modelStateFor(normalized.sessionId)},authority)
+  }
+  async function inspect(auth,input,call = {}) {
+    shape(input,['operationId','bindingId'])
+    identity(auth)
+    let caller
+    if (auth.kind === 'session') caller = await source(auth,call,false)
+    const output = {}
+    if (input.operationId === undefined && input.bindingId === undefined) {
+      output.bindings = store.listBindings().filter(binding => !caller
+        || caller.slot === 'overall-commander' || caller.bindingId === binding.bindingId)
+        .map(binding=>({...binding,modelState:store.modelStateFor(binding.sessionId)}))
+    }
+    if (input.operationId !== undefined) {
+      const op = store.getOperation(identity(auth),field(input.operationId,'OPERATION_ID'))
+      if (!op) fail('OPERATION_NOT_FOUND',404)
+      output.operation = await reconcile(op,call)
+    }
+    if (input.bindingId !== undefined) {
+      const binding = store.getBinding(field(input.bindingId,'BINDING_ID'))
+      if (!binding) fail('BINDING_NOT_FOUND',404)
+      if (caller && caller.slot !== 'overall-commander' && caller.bindingId !== binding.bindingId) fail('READ_FORBIDDEN',403)
+      // Inspect remains usable for explaining stale/archived bindings; it does not authorize delivery.
+      output.binding = {...binding,modelState:store.modelStateFor(binding.sessionId)}
+    }
+    return output
+  }
+  // Operator read: the current workspace's ordinary ROOT sessions, so the UI can
+  // offer a pick list instead of asking the operator to type a session id. Only
+  // roots are listed (subagents never become commanders), and each row is
+  // inspected through the same host adapter validateRoot uses.
+  async function list(auth,input,call = {}) {
+    shape(input,['workspaceId'])
+    identity(auth)
+    const w = await workspace(field(input.workspaceId,'WORKSPACE_ID'))
+    const inspected = lookup('sessionController')
+    if (typeof inspected?.inspect !== 'function') fail('HOST_UNAVAILABLE',503)
+    const archived = new Set(registry.archivedSessionIds ?? [])
+    const bound = new Map()
+    for (const binding of store.listBindings() ?? []) bound.set(binding.sessionId,{bindingId:binding.bindingId,slot:binding.slot,revision:binding.revision})
+    const rows = []
+    for (const sessionId of [...new Set(w.sessionIds ?? [])]) {
+      if (archived.has(sessionId)) continue
+      let meta
+      try { meta = (await inspected.inspect(sessionId))?.meta } catch { continue }
+      if (!meta || meta.id !== sessionId) continue
+      if (meta.origin === 'subagent' || meta.parentSession !== undefined) continue
+      let cwd
+      try { cwd = await realpath(meta.cwd) } catch { continue }
+      if (!samePath(cwd,w.path)) continue
+      rows.push({sessionId,title:typeof meta.title === 'string' && meta.title ? meta.title : sessionId,
+        cwd,modelState:store.modelStateFor(sessionId),binding:bound.get(sessionId) ?? null})
+    }
+    rows.sort((a,b) => (a.binding ? 1 : 0) - (b.binding ? 1 : 0) || a.title.localeCompare(b.title))
+    return {workspaceId:w.id,path:w.path,sessions:rows}
+  }
+  // Operator read: the host model catalog drives the UI's provider/model selects,
+  // so the operator never has to type a route by hand. Shape is normalized here
+  // and nowhere else; the raw host result stays unexposed.
+  async function catalog(auth,input,call = {}) {
+    shape(input,[])
+    identity(auth)
+    const host = lookup('sessionController')
+    if (typeof host?.modelCatalog !== 'function') fail('MODEL_CATALOG_UNAVAILABLE',503)
+    let raw
+    try { raw = await host.modelCatalog() } catch (error) { fail('MODEL_CATALOG_UNAVAILABLE',503) }
+    const groups = (Array.isArray(raw) ? raw : raw?.groups ?? []).flatMap(group => {
+      if (!group || typeof group.id !== 'string') return []
+      const models = (group.models ?? []).flatMap(model => {
+        if (!model || typeof model.id !== 'string') return []
+        const efforts = (model.reasoning?.efforts ?? []).flatMap(e => e && typeof e.id === 'string' ? [{id:e.id,name:typeof e.name === 'string' && e.name ? e.name : e.id}] : [])
+        return [{id:model.id,name:typeof model.name === 'string' && model.name ? model.name : model.id,
+          efforts,defaultEffort:typeof model.reasoning?.defaultEffort === 'string' ? model.reasoning.defaultEffort : null}]
+      })
+      return [{id:group.id,name:typeof group.name === 'string' && group.name ? group.name : group.id,models}]
+    })
+    return {contractVersion:1,groups,changesHostDefault:true}
+  }
+  return {ensureRoot,bindRoot,inspect,list,catalog,
+    resolveBinding:(id,revision,call) => validatedBinding(id,revision,call),
+    resolveSource:(auth,call) => source(auth,call)}
+}

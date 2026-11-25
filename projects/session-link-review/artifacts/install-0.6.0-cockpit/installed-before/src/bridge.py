@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""One-shot JSON bridge for a host-selected, trusted tracker workspace.
+
+Invoke: bundled-python bridge.py --workspace WORKSPACE
+stdin: one JSON object. stdout: one JSON object; exit 0 on ok, 2 on error.
+Snapshot errors are per-project and do not make the overall snapshot fail.
+No agent runtime state is maintained here. Importing the workspace tracker executes
+trusted Python: --workspace must come from host configuration, never request data.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import deque
+from contextlib import redirect_stderr, redirect_stdout
+import importlib.util
+import io
+import json
+from pathlib import Path, PureWindowsPath
+import stat
+import sys
+from typing import Any
+
+MAX_ARTIFACT_BYTES = 256 * 1024
+COMMANDS = frozenset({"create-project", "add-task", "block-task", "review-task", "finish-project"})
+
+
+def load_tracker(workspace: Path):
+    root = workspace.resolve(strict=True)
+    source = root / "agent_team.py"
+    if not source.is_file():
+        raise ValueError(f"Workspace tracker missing: {source}; initialize/copy the tracker into this workspace first")
+    if source.resolve().parent != root:
+        raise ValueError("Workspace tracker must be inside the configured workspace")
+    spec = importlib.util.spec_from_file_location("_dsh_team_workspace_tracker", source)
+    if spec is None or spec.loader is None:
+        raise ValueError("Cannot load workspace tracker")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def projects_root(module) -> Path:
+    root = module.ROOT.resolve()
+    projects = root / "projects"
+    if projects.resolve() != projects:
+        raise ValueError("Projects directory must not be a symlink outside or alias of the workspace")
+    return projects
+
+
+def project_path(module, slug: str) -> Path:
+    if not isinstance(slug, str):
+        raise ValueError("slug must be a string")
+    projects = projects_root(module)
+    project = module.project_dir(slug)
+    if project != projects / slug:
+        raise ValueError("Project directory must not be a symlink or alias")
+    if not project.is_dir():
+        raise ValueError(f"Project does not exist: {slug}")
+    return project
+
+
+def is_project_directory(project: Path) -> bool:
+    """True when the directory carries the project manifest.
+
+    A directory that exists under projects/ but holds no `project.json` is
+    not a project. It must not be locked, reported as a broken project, or
+    treated as a mission — accepting it is how half-initialised project
+    directories appeared (see
+    tools/workbench-v11/artifacts/P4-011-l12-live-verification.md §4).
+    """
+    return (project / "project.json").is_file()
+
+
+def contained_file(project: Path, value: str) -> Path:
+    if not isinstance(value, str) or not value or "\x00" in value:
+        raise ValueError("path must be a nonempty relative string")
+    # Reject Windows absolute/drive paths even when testing on POSIX.
+    if Path(value).is_absolute() or PureWindowsPath(value).drive or PureWindowsPath(value).root:
+        raise ValueError("path must be project-relative")
+    if ".." in value.replace("\\", "/").split("/"):
+        raise ValueError("Parent traversal is not allowed")
+    candidate = (project / value).resolve()
+    if project not in candidate.parents:
+        raise ValueError("File resolves outside the project")
+    return candidate
+
+
+def check_internal_paths(project: Path) -> None:
+    # CLI opens these paths itself, including its lock. Check before acquiring it.
+    for name in (".agent-team.lock", "project.json", "tasks.json", "goal.md", "events.jsonl", "decisions.json", "reports/final.md"):
+        contained_file(project, name)
+
+
+def snapshot(module) -> dict[str, Any]:
+    projects, errors = [], []
+    root = projects_root(module)
+    if not root.exists():
+        return {"ok": True, "projects": [], "errors": []}
+    for entry in sorted(root.iterdir(), key=lambda p: p.name):
+        if not entry.is_dir():
+            continue
+        try:
+            project = project_path(module, entry.name)
+            check_internal_paths(project)
+            # A directory is a project only if it carries the project
+            # manifest. Anything else under projects/ (a stray directory
+            # holding nothing but a `.agent-team.lock`) is not a project and
+            # must not be reported as a broken one — it is outside what the
+            # tracker owns.
+            #
+            # This check comes AFTER check_internal_paths on purpose: a
+            # symlinked directory that escapes the workspace must still be
+            # reported as an escape, even though it carries no manifest.
+            if not is_project_directory(project):
+                continue
+            with module.project_lock(project):
+                metadata = module.load_json(contained_file(project, "project.json"))
+                if not isinstance(metadata, dict) or metadata.get("slug") != entry.name:
+                    raise ValueError("Invalid project metadata or mismatched slug")
+                tasks = module.get_tasks(project)
+                goal = contained_file(project, "goal.md").read_text(encoding="utf-8")
+                with contained_file(project, "events.jsonl").open(encoding="utf-8") as stream:
+                    events = [json.loads(line) for line in deque((line for line in stream if line.strip()), maxlen=100)]
+                if any(not isinstance(event, dict) for event in events):
+                    raise ValueError("Invalid event record")
+                projects.append({"slug": entry.name, "metadata": metadata, "tasks": tasks, "goal": goal, "events": events})
+        except Exception as exc:
+            errors.append({"slug": entry.name, "error": str(exc)})
+    return {"ok": True, "projects": projects, "errors": errors}
+
+
+def command(module, request: dict[str, Any]) -> dict[str, Any]:
+    argv = request.get("argv")
+    if not isinstance(argv, list) or not argv or any(not isinstance(arg, str) for arg in argv):
+        raise ValueError("argv must be a nonempty string array")
+    if argv[0] not in COMMANDS:
+        raise ValueError(f"Command not allowed: {argv[0]}")
+    # Parse using the tracker itself before inspecting project paths. Its main()
+    # remains responsible for locks, validation, and review/finish gates.
+    out, err = io.StringIO(), io.StringIO()
+    previous_argv = sys.argv
+    code = 2
+    try:
+        with redirect_stdout(out), redirect_stderr(err):
+            try:
+                parsed = module.build_parser().parse_args(argv)
+                projects = projects_root(module)
+                if argv[0] == "create-project":
+                    dest = module.project_dir(parsed.slug)
+                    if dest != projects / parsed.slug:
+                        raise ValueError("Project directory must not be a symlink or alias")
+                    contained_file(projects, ".agent-team.lock")
+                else:
+                    check_internal_paths(project_path(module, parsed.slug))
+                sys.argv = [str(module.__file__), *argv]
+                result = module.main()
+                code = 0 if result is None else int(result)
+            except SystemExit as exc:
+                code = exc.code if isinstance(exc.code, int) else 2
+            except Exception as exc:
+                print(str(exc), file=sys.stderr)
+                code = 2
+    finally:
+        sys.argv = previous_argv
+    stdout, stderr = out.getvalue(), err.getvalue()
+    response = {"ok": code == 0, "output": stdout + stderr, "stdout": stdout, "stderr": stderr, "exitCode": code}
+    if code:
+        response["error"] = stderr.strip() or stdout.strip() or f"Tracker exited with code {code}"
+    return response
+
+
+def artifact(module, request: dict[str, Any]) -> dict[str, Any]:
+    slug, value = request.get("slug"), request.get("path")
+    project = project_path(module, slug)
+    check_internal_paths(project)
+    # Refuse a directory that is not a project BEFORE taking the lock, so a
+    # stray directory under projects/ can never gain a lock file.
+    if not is_project_directory(project):
+        raise ValueError(f"Project does not exist: {slug}")
+    with module.project_lock(project):
+        path = contained_file(project, value)
+        if not stat.S_ISREG(path.stat().st_mode):
+            raise ValueError("Artifact must be a regular file")
+        with path.open("rb") as stream:
+            data = stream.read(MAX_ARTIFACT_BYTES + 1)
+        if len(data) > MAX_ARTIFACT_BYTES:
+            raise ValueError(f"Artifact exceeds {MAX_ARTIFACT_BYTES} byte limit")
+        if b"\x00" in data:
+            raise ValueError("Artifact must be UTF-8 text, not binary")
+        content = data.decode("utf-8")
+    return {"ok": True, "slug": slug, "path": path.relative_to(project).as_posix(), "content": content, "size": len(data)}
+
+
+def dispatch(module, request: Any) -> dict[str, Any]:
+    if not isinstance(request, dict):
+        raise ValueError("Request must be a JSON object")
+    action = request.get("action")
+    if action == "snapshot":
+        return snapshot(module)
+    if action == "command":
+        return command(module, request)
+    if action == "artifact":
+        return artifact(module, request)
+    raise ValueError("Unknown action; expected snapshot, command, or artifact")
+
+
+def main(argv: list[str] | None = None) -> int:
+    # Keep argparse errors in the same machine-readable protocol.
+    captured = io.StringIO()
+    try:
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--workspace", required=True, type=Path)
+        with redirect_stdout(captured), redirect_stderr(captured):
+            args = parser.parse_args(argv)
+        request = json.load(sys.stdin)
+        with redirect_stdout(captured), redirect_stderr(captured):
+            module = load_tracker(args.workspace)
+            response = dispatch(module, request)
+    except (Exception, SystemExit) as exc:
+        response = {"ok": False, "error": captured.getvalue().strip() or str(exc), "exitCode": 2}
+    print(json.dumps(response, ensure_ascii=True))
+    return 0 if response["ok"] else response.get("exitCode", 2) or 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
