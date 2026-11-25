@@ -33,11 +33,11 @@ p0-store.py:415   ensure_scope / enrich_read 守门谓词
 真实绑定行现状：
     workspaceKey       = 9fb74ca6-2831-495b-aa4f-3453710a44cd   ✅ 与 D-2 使用的键一致
     revision           = 1
-    canonicalPath      = D:\�����з���\agent-team
+    canonicalPath      = D:\技术研发部\agent-team
     registryWorkspaceId= b97b1daf-a1ab-43a4-a607-0c9572b4a241   ← 唯一错字段（指向 harness）
 ```
 
-`canonicalPath` 经实测与宿主解析出的根**逐字节相同**（`D:\�����з���\agent-team`），
+`canonicalPath` 经实测与宿主解析出的根**逐字节相同**（`D:\技术研发部\agent-team`），
 且 `canonicalPath_equals_root = true`——**不是**路径拼写问题。
 
 > 教训留痕：本批 Captain 曾把 `canonicalPath` 误判为「乱码」，
@@ -143,9 +143,9 @@ BLK-2 详情：`p0-read.py:74` 要求 `projects/<slug>/` 下六个旧账本文�
   "attestation": {
     "authentication": "unverified",
     "label": "commander-on-user-instruction",
-    "statement": "�û���ȷָʾ��ʼ�޸����� Commander �ڻỰ�к˶԰󶨺�ѡ��ǼǱ���Ŀ��������"
+    "statement": "用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。"
   },
-  "canonicalPath": "D:\\�����з���\\agent-team",
+  "canonicalPath": "D:\\技术研发部\\agent-team",
   "hostInstanceKey": null,
   "hostMissingReason": "unconnected",
   "pathAliases": [],
@@ -319,7 +319,7 @@ node tools/workbench-v11/reports/P4-011-apply-l2-write.mjs --apply
 | `tools/workbench-v11/reports/p4-l2-blocker2-fix-check.mjs` | BLK-2 三方案对比（C1/C2/C3） |
 | `tools/workbench-v11/reports/p4-l2-migrate-paths.mjs` | C1 迁移 + 引用更新 + 自校验 |
 | `tools/workbench-v11/reports/p4-l2-post-migration-check.mjs` | 迁移后真实仓复验（0 错误 / hash 不变 / 零写入） |
-| `tools/workbench-v11/reports/P4-011-apply-l2-write.mjs` | 待授权写入脚本（默认 dry-run，sha256 `605f1146c0ca68adca948e28057f54f0…`） |
+| `tools/workbench-v11/reports/P4-011-apply-l2-write.mjs` | 待授权写入脚本（默认 dry-run，sha256 `94b3e2ca1348fd11aa521693fb42ee59…`） |
 | `tools/workbench-v11/artifacts/P4-010-l1-live-acceptance.md` | L-1 验收裁定（上位文档） |
 
 ---

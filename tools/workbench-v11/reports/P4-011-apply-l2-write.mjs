@@ -84,7 +84,7 @@ const py = [
   '',
   'def abort(code, msg):',
   "    out['ABORT'] = msg",
-  "    print(json.dumps(out, ensure_ascii=False, indent=1)); con.close(); sys.exit(code)",
+  "    Path(os.environ['P4_OUT']).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf8'); con.close(); sys.exit(code)",
   '',
   'if out[\'pre_source_errors\']:',
   "    abort(2, 'live p0-read reports source errors; BLK-2 is not cleared')",
@@ -97,7 +97,7 @@ const py = [
   '',
   'if not APPLY:',
   "    out['DRY_RUN'] = 'all preconditions satisfied; re-run with --apply to write'",
-  "    con.close(); print(json.dumps(out, ensure_ascii=False, indent=1)); sys.exit(0)",
+  "    con.close(); Path(os.environ['P4_OUT']).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf8'); sys.exit(0)",
   '',
   '# ---- S1: correct the single wrong field (and only that field) ----',
   'rec = dict(b)',
@@ -120,7 +120,7 @@ const py = [
   "  'previousWorkspaceKey':WS_KEY,'targetSlug':'team-smoke'})",
   "out['S2'] = {'error': (str(err)[:200] if err is not None else None), 'ok': (err is None)}",
   'if err is not None:',
-  "    print(json.dumps(out, ensure_ascii=False, indent=1)); sys.exit(6)",
+  "    Path(os.environ['P4_OUT']).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf8'); sys.exit(6)",
   '',
   'con = sqlite3.connect(str(P0)); con.row_factory = sqlite3.Row',
   "nb = json.loads(con.execute('SELECT record_json FROM bindings ORDER BY rowid DESC LIMIT 1').fetchone()['record_json'])",
@@ -142,11 +142,17 @@ const py = [
   "                        'registered': sum(1 for mm in rd.get('missions',[]) if mm['identityStatus']=='registered'),",
   "                        'unregistered': [mm['slug'] for mm in rd.get('missions',[]) if mm['identityStatus']!='registered'],",
   "                        'task_identities': sum(len(mm.get('taskIdentities',[]) or []) for mm in rd.get('missions',[]))}",
-  "print(json.dumps(out, ensure_ascii=False, indent=1))"
+  // Write the report to a FILE rather than printing it. The report contains
+  // CJK (the workspace path, the stored attestation text). Printing it makes
+  // Python encode to the console code page, and the Windows console then
+  // hands Node mojibake -- the bytes are mangled in transit, not in the DB.
+  // A file written by Python with explicit UTF-8 has no such hop.
+  "Path(os.environ['P4_OUT']).write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding='utf8')"
 ].join('\n')
 writeFileSync(SCRIPT, py, 'utf8')
 
-const stdout = execFileSync(PY, [SCRIPT], {
+const OUT = join(process.env.TEMP, 'p4-011-apply-out.json')
+execFileSync(PY, [SCRIPT], {
   encoding: 'utf8',
   timeout: 300000,
   env: {
@@ -159,10 +165,11 @@ const stdout = execFileSync(PY, [SCRIPT], {
     P4_REQUEST_ID: REQUEST_ID,
     P4_D2_MID: D2_MID,
     P4_D2_GEN: D2_GEN,
-    P4_APPLY: APPLY ? '1' : '0'
+    P4_APPLY: APPLY ? '1' : '0',
+    P4_OUT: OUT
   }
 })
-process.stdout.write(stdout)
+process.stdout.write(readFileSync(OUT, 'utf8'))
 const after = sha(P0)
 process.stdout.write('\n=== p0.sqlite3 sha256 ===\n')
 process.stdout.write('  before = ' + before + '\n')

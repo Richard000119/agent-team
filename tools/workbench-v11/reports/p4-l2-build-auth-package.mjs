@@ -46,9 +46,19 @@ const shaBefore = sha(REAL_P0)
 mkdirSync(TMP, { recursive: true })
 
 // ---------- collect baseline ----------
-// The repository path contains non-ASCII segments; pass it via the ENVIRONMENT
-// instead of interpolating it into Python, so no escaping round-trip can
-// corrupt it.
+// The repository path contains non-ASCII segments, and the DB also holds CJK
+// attestation text. Two separate hazards, both fixed the same way:
+//
+//   1. Interpolating the path into Python source corrupts it through nested
+//      template-literal escaping -> pass it via the ENVIRONMENT.
+//   2. Piping Python's stdout through the Windows console code page corrupts
+//      any CJK it contains (the stored `canonicalPath` and the attestation
+//      `statement` both came out as mojibake). -> have Python WRITE the JSON
+//      to a FILE with ensure_ascii=True (pure ASCII, \\uXXXX escapes) and let
+//      Node read that file. No CJK ever crosses the console.
+//
+// The DB itself was never corrupted: reading the same rows back through a
+// file shows the stored text is intact ("\u7528\u6237\u660e\u786e...").
 const py = `
 import json, os, sqlite3
 from pathlib import Path
@@ -70,14 +80,16 @@ out['identities_sample'] = [
 out['identity_kind_counts'] = {r['kind']: r['n'] for r in con.execute('SELECT kind, COUNT(*) n FROM identities GROUP BY kind')}
 out['requests'] = [dict(r) for r in con.execute('SELECT workspace_key, request_id, action, created_at FROM requests')]
 con.close()
-print(json.dumps(out, ensure_ascii=False, indent=1))
+Path(os.environ['P4_OUT']).write_text(json.dumps(out, ensure_ascii=True, indent=1), encoding='utf8')
 `
 writeFileSync(SCRIPT, py, 'utf8')
-const baseline = JSON.parse(execFileSync(PY, [SCRIPT], {
+const BASELINE_FILE = join(process.env.TEMP, 'p4-l2-baseline.json')
+execFileSync(PY, [SCRIPT], {
   encoding: 'utf8',
   timeout: 120000,
-  env: { ...process.env, P4_REPO: REPO }
-}))
+  env: { ...process.env, P4_REPO: REPO, P4_OUT: BASELINE_FILE }
+})
+const baseline = JSON.parse(readFileSync(BASELINE_FILE, 'utf8'))
 
 // legacy ledger baseline
 const ledger = []
