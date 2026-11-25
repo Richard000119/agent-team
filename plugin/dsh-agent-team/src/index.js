@@ -421,6 +421,13 @@ export function apply(ctx, config) {
       if(settings.enabled!==true)return rejected('DISPATCH_DISABLED',503)
       let body
       try{body=await readBody(request)}catch(error){return rejected(error.status===413?'BODY_TOO_LARGE':'INVALID_JSON',error.status===413?413:400)}
+      // The host's startActivation consumes `signal` unconditionally
+      // (dsh-subagent materialize(): `inputs.signal.throwIfAborted()`), so an
+      // undefined signal throws TypeError before the child session exists.
+      // Forward a real signal, and cancel the pending activation when the
+      // client disconnects.
+      const dispatchAbort=new AbortController()
+      request.signal?.addEventListener('abort',()=>dispatchAbort.abort(request.signal.reason),{once:true})
       // Resolve host services through the service-agnostic getter: a direct
       // `ctx.agents` / `ctx.llm` property access throws on a context that does not
       // declare the service in `inject`, which surfaced as DISPATCH_UNAVAILABLE.
@@ -435,7 +442,7 @@ export function apply(ctx, config) {
         modelStore??=createDispatchStore({root:config.workspaceRoot})
         const adapter=createModelDispatchAdapter({enabled:true,allowedRoutes:scope.allowedRoutes,catalog:()=>services.sessionController.modelCatalog(),resolveCallConfig:(selection,signal)=>services.llm.resolveCallConfig(selection,signal),startActivation:spec=>ctx.subagents.startActivation(spec),workspaceRoot:config.workspaceRoot})
         const context=async input=>{if(!services.llm?.resolveCallConfig||!services.sessionController?.modelCatalog||!services.sessionProjections?.stateOf||!ctx.subagents?.startActivation||!ctx.subagents?.getProvider||!ctx.subagents?.resolveMaxDepth)throw Object.assign(new Error('MODEL_SERVICES_UNAVAILABLE'),{code:'MODEL_SERVICES_UNAVAILABLE',status:503});return createHostDispatchContext({...scope,enabled:true,ownerEvidence:{kind:'host-owner-route',scope:'owner'}})(input)}
-        const api=createModelDispatchApi({store:modelStore,adapter,readAuth,resolveContext:context,resolveDispatchPrompt:async input=>createCliPromptResolver({python:config.python,root:config.workspaceRoot,workspaceId:input.taskRef?.workspaceId})(input)})
+        const api=createModelDispatchApi({store:modelStore,adapter,readAuth,resolveContext:context,resolveDispatchPrompt:async input=>createCliPromptResolver({python:config.python,root:config.workspaceRoot,workspaceId:input.taskRef?.workspaceId})(input),signal:dispatchAbort.signal})
         const result=await api.request(body)
         return Response.json(result,{status:result.ok?200:result.status??503,headers})
       }catch(error){return rejected(['OWNER_REQUIRED','SCHEMA_UNSUPPORTED'].includes(error.code)?error.code:'DISPATCH_UNAVAILABLE',error.status??503)}

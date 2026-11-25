@@ -1,6 +1,6 @@
 import {canonical,sha256,fail,validateChoice} from './model-dispatch-adapter.js'
 const fields={catalog:['workspaceId','rootSessionId'],'task-source':['workspaceId','rootSessionId','taskRef'],prepare:['workspaceId','rootSessionId','taskRef','expectedTaskVersionToken','choice','requestId'],confirm:['previewId','previewHash','requestId','confirmed'],status:['dispatchId']}
-export function createModelDispatchApi({store,adapter,authorize,readAuth,resolveContext,resolveDispatchPrompt,now=Date.now,ttlMs=300000,dispatchTimeoutMs=30000}) {
+export function createModelDispatchApi({store,adapter,authorize,readAuth,resolveContext,resolveDispatchPrompt,now=Date.now,ttlMs=300000,dispatchTimeoutMs=30000,signal=null}) {
  const fingerprint=x=>sha256(canonical(x))
  async function authorized(input){const check=readAuth??authorize;if(!check||!(await check(input)))fail('OWNER_REQUIRED',403)}
  async function createCapabilities(input){return resolveContext(input)}
@@ -49,7 +49,7 @@ export function createModelDispatchApi({store,adapter,authorize,readAuth,resolve
    if(!created)return {ok:true,data:dispatch}
    try{
     let timer
-    const result=await Promise.race([adapter.dispatch({parent:c.parent,cwd:c.cwd,prompt:p.promptText,selection:p.selectionResolved,childId:dispatch.childId,maxDepth:c.maxDepth}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('unknown')),dispatchTimeoutMs)})]).finally(()=>clearTimeout(timer))
+    const result=await Promise.race([adapter.dispatch({parent:c.parent,cwd:c.cwd,prompt:p.promptText,selection:p.selectionResolved,childId:dispatch.childId,maxDepth:c.maxDepth,signal}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('unknown')),dispatchTimeoutMs)})]).finally(()=>clearTimeout(timer))
     if(result?.childId!==dispatch.childId)throw new Error('child mismatch')
     return {ok:true,data:store.update(dispatch.dispatchId,{status:'accepted'})}
    }catch{return {ok:true,data:store.get(dispatch.dispatchId)}}
