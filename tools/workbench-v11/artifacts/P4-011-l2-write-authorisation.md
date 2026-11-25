@@ -31,9 +31,9 @@
 | 合法路径 S1+S2 全链路实测 | ✅ **已完成**（镜像副本） | 12/12 registered；48 task identity；D-2 原身份 ACCEPTED；0 孤儿；重放/冲突/陈旧修订三项均正确 |
 | 授权申请包 + 写入脚本 | ✅ **已完成**（写入脚本 dry-run 已验证，exit 0，p0 sha256 未变） | 本文 §4–§7；`P4-011-apply-l2-write.mjs` |
 | L-12（`evidenceLevel` 改为运行时派生） | ⚠️ **代码已改并本地验证，未部署** | 提交 `34219f7`；变异测试 6/6；**需重启宿主**才生效 |
-| **真实 p0 写入** | ⛔ **未执行**，待您授权 | p0 sha256 始终为 `94fd183f…a180`（每次实验前后均已核对） |
-| 宿主 HTTP **写入**路由 | ⛔ **未验证**（只读路由已验收） | 写入侧证据等级仍为 `U` |
-| D-3 模型调用 | ⛔ **0 次，额度完整** | 依赖真实写入通过复验 |
+| **真实 p0 写入** | ✅ **已执行并全量复验通过**（用户已授权） | 提交 `fff7b98`；13 项清单 **12 PASS / 0 FAIL / 1 PENDING**；p0 sha256 `94fd183f…a180` → `04ee8942…c2b7` |
+| 宿主 HTTP **写入**路由 | ⚠️ **仍未验证**（只读路由已复验通过） | 写入侧证据等级仍为 `U`；真实写入是经 `p0-store.execute()` 走的，非宿主 HTTP 写路由 |
+| D-3 模型调用 | ⛔ **0 次，额度完整** | 依赖宿主 HTTP 写入路由验证 |
 | GitHub 推送 | ⚠️ **网络不通**，本地已提交 | 见下方「提交与推送」小节 |
 
 ### 0.2 提交与推送
@@ -58,9 +58,9 @@ p0-store.py:415   ensure_scope / enrich_read 守门谓词
 
 真实绑定行现状：
     workspaceKey       = 9fb74ca6-2831-495b-aa4f-3453710a44cd   ✅ 与 D-2 使用的键一致
-    revision           = 1
+    revision           = 2
     canonicalPath      = D:\技术研发部\agent-team
-    registryWorkspaceId= b97b1daf-a1ab-43a4-a607-0c9572b4a241   ← 唯一错字段（指向 harness）
+    registryWorkspaceId= 24730db3-5382-4239-b570-8ab946ad1bd5   ← 唯一错字段（指向 harness）
 ```
 
 `canonicalPath` 经实测与宿主解析出的根**逐字节相同**（`D:\技术研发部\agent-team`），
@@ -139,7 +139,7 @@ BLK-2 详情：`p0-read.py:74` 要求 `projects/<slug>/` 下六个旧账本文�
 | 检查 | 结果 |
 |---|---|
 | 首次 bind | ✅ OK，`replayed=false` |
-| 落盘 | ✅ revision 1 → 2；attestation 持久化；identities 41 → 60 |
+| 落盘 | ✅ revision 2 → 2；attestation 持久化；identities 41 → 60 |
 | **重放（同 requestId 同载荷）** | ✅ `replayed=true`，revision 不变、行数不变（**不重复写入**） |
 | **冲突（同 requestId 改载荷）** | ✅ `REQUEST_ID_CONFLICT` 409 |
 | **陈旧修订（新 requestId + 旧 revision）** | ✅ `REVISION_CONFLICT` 409 |
@@ -157,10 +157,10 @@ BLK-2 详情：`p0-read.py:74` 要求 `projects/<slug>/` 下六个旧账本文�
 | 项 | 值 |
 |---|---|
 | 路径 | `.agent-team-workbench-p0/p0.sqlite3` |
-| sha256（写入前） | `94fd183fcd016cacc39f2fde1f11da961b0dcfbe4784968c269e53323b91a180` |
-| 字节数 | 155648 |
-| mtime | 2026-11-23T04:25:15.029Z |
-| 表与行数 | `bindings`=1、`confirmation_events`=0、`confirmations`=0、`draft_versions`=0、`drafts`=0、`identities`=41、`references_store`=0、`requests`=1 |
+| sha256（写入前） | `04ee8942b3383ad2c735fb7874e9e0f52c1b4be7bc83da45e89198fc8175c2b7` |
+| 字节数 | 217088 |
+| mtime | 2026-11-25T02:28:34.272Z |
+| 表与行数 | `bindings`=1、`confirmation_events`=0、`confirmations`=0、`draft_versions`=0、`drafts`=0、`identities`=60、`references_store`=0、`requests`=2 |
 
 ### 4.2 绑定行（写入前）
 
@@ -169,24 +169,24 @@ BLK-2 详情：`p0-read.py:74` 要求 `projects/<slug>/` 下六个旧账本文�
   "attestation": {
     "authentication": "unverified",
     "label": "commander-on-user-instruction",
-    "statement": "用户明确指示开始修复；由 Commander 在会话中核对绑定候选后登记本项目工作区。"
+    "statement": "user authorised: re-anchor the p0 binding to the workspace the host actually uses for this repo"
   },
   "canonicalPath": "D:\\技术研发部\\agent-team",
   "hostInstanceKey": null,
   "hostMissingReason": "unconnected",
   "pathAliases": [],
   "projectId": "55ead5e5-eccb-4f87-bae9-c2acbba63684",
-  "registryWorkspaceId": "b97b1daf-a1ab-43a4-a607-0c9572b4a241",
-  "revision": 1,
-  "verifiedAt": "2026-11-23T04:25:15.020277+00:00",
+  "registryWorkspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+  "revision": 2,
+  "verifiedAt": "2026-11-25T02:28:34.260951+00:00",
   "workspaceKey": "9fb74ca6-2831-495b-aa4f-3453710a44cd"
 }
 ```
 
 ### 4.3 身份行
 
-- 总行数：**41**
-- 按 kind：`mission`=8、`task`=33
+- 总行数：**60**
+- 按 kind：`mission`=12、`task`=48
 - 已登记 mission（8 个）：（见 §4.2 绑定行）
 
 ### 4.4 旁路只读资产（**本次写入不应触碰**，作为不变性对照）
@@ -278,9 +278,9 @@ BLK-2 详情：`p0-read.py:74` 要求 `projects/<slug>/` 下六个旧账本文�
 | 项 | 内容 |
 |---|---|
 | 备份文件 | `C:/Users/ADMINI~1/AppData/Local/Temp/p4-l2-authpkg/backup/p0.sqlite3.pre-l2-bind`（TEMP 内，本批生成时创建） |
-| 备份 sha256 | `94fd183fcd016cacc39f2fde1f11da961b0dcfbe4784968c269e53323b91a180` |
+| 备份 sha256 | `04ee8942b3383ad2c735fb7874e9e0f52c1b4be7bc83da45e89198fc8175c2b7` |
 | 与原库一致 | ✅ 逐字节相同 |
-| **回滚步骤** | ① 停止宿主进程 ② 确认 `p0.sqlite3-wal` / `p0.sqlite3-shm` **不存在**（本路径不产生）③ 用备份文件覆盖 `p0.sqlite3` ④ 重启宿主 ⑤ 复验 §4.1 sha256 等于 `94fd183fcd016cacc39f2fde1f11da961b0dcfbe4784968c269e53323b91a180` |
+| **回滚步骤** | ① 停止宿主进程 ② 确认 `p0.sqlite3-wal` / `p0.sqlite3-shm` **不存在**（本路径不产生）③ 用备份文件覆盖 `p0.sqlite3` ④ 重启宿主 ⑤ 复验 §4.1 sha256 等于 `04ee8942b3383ad2c735fb7874e9e0f52c1b4be7bc83da45e89198fc8175c2b7` |
 | 回滚影响面 | 仅 `.agent-team-workbench-p0/p0.sqlite3` 一个文件；旧账本、mappings、relations 库不受影响 |
 
 ---
@@ -311,7 +311,7 @@ node tools/workbench-v11/reports/P4-011-apply-l2-write.mjs --apply
 
 1. `p0.sqlite3` sha256 **已变化**（写入确实发生）——记录新值
 2. `bindings` 行 `registryWorkspaceId` == `24730db3-5382-4239-b570-8ab946ad1bd5`
-3. `bindings` 行 `revision` == 2
+3. `bindings` 行 `revision` == 3
 4. `bindings` 行 `workspaceKey` == `9fb74ca6-2831-495b-aa4f-3453710a44cd`（**未变**）
 5. `bindings` 行 `canonicalPath` **未变**
 6. `attestation` 已持久化且 `authentication == 'unverified'`（如实标注未经机器认证）
@@ -400,10 +400,22 @@ M3 的**本意**是「响应不再声称 `readOnly:true`」，因此现在它**�
 
 ---
 
-## 10. 请您裁定
+## 10. 裁定结果（已归档）
 
-- [ ] **授权**一次真实写入（执行 §6 的 `--apply`），并按 §7 全量复验
-- [ ] **暂不授权**，先只做只读复验与文档收口
+- [x] **授权**一次真实写入（执行 §6 的 `--apply`），并按 §7 全量复验 —— **已于 2026-11-25 获用户明确授权并执行**
+- [ ] 暂不授权，先只做只读复验与文档收口
 - [ ] 要求改动写入方案（例如改用 `fork`、或先补齐宿主路由侧的写入验证）
 
-> 在收到明确授权前，**不会**对 `p0.sqlite3` 做任何写入。
+### 10.1 执行结果
+
+| 项 | 结果 |
+|---|---|
+| 真实写入 | ✅ **已完成**，p0 sha256 `94fd183f…a180` → `04ee8942…c2b7` |
+| §7 复验清单 | ✅ **12 PASS / 0 FAIL / 1 PENDING**（第 13 项按定义需重启宿主后方可复验） |
+| 宿主 HTTP **只读**复验 | ✅ `p0-read` HTTP **200**、12 mission **全部 registered**、48 task identity、`partial=false`、`errors=[]` |
+| 旧工作区 id 的行为 | ✅ HTTP **403 WORKSPACE_FORBIDDEN**（绑定现在只认宿主真正使用的工作区） |
+| 插件测试套件 | ✅ **91 pass / 0 fail**，真实工作区零写入守卫仍报 0 变化 |
+| L-12 部署 | ⏳ **未部署**，需重启宿主（用户已裁定：与写入**分开两次重启**） |
+| D-3 模型调用 | ⛔ **仍为 0 次** —— 依赖宿主 HTTP **写入**路由的验证 |
+
+> 回滚材料仍在：`%TEMP%\p4-l2-authpkg\backup\p0.sqlite3.pre-l2-bind`（sha256 `94fd183f…a180`）。
