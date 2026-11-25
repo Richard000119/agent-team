@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import {readFile} from 'node:fs/promises'
-test('management console provides five working navigation pages without hidden polling',async()=>{
+test('cockpit is the default surface and archive is the only secondary page',async()=>{
  const source=await readFile(new URL('../lib/client.js',import.meta.url),'utf8')
  let module;let slots=[];let cursor=0;let effects=[]
  const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props||{},children}),useState:init=>{const i=cursor++;if(!(i in slots))slots[i]=typeof init==='function'?init():init;return[slots[i],v=>{slots[i]=typeof v==='function'?v(slots[i]):v}]},useEffect:fn=>effects.push(fn),useRef:v=>({current:v}),useCallback:fn=>fn}
@@ -16,12 +16,15 @@ test('management console provides five working navigation pages without hidden p
  assert.ok(manager);slots=[];cursor=0;effects=[]
  const render=()=>{cursor=0;return manager.type({...manager.props,active:false,enabled:false})}
  root=render()
- for(const label of ['管理总览','决策中心','项目组合','执行观察','处理记录']){
-  let button
-  walk(root,node=>{if(node.type==='button'&&node.children.some(c=>typeof c==='string'&&c.startsWith(label)))button=node})
-  assert.ok(button,`navigation ${label}`);button.props.onClick();root=render()
-  const headings=[];walk(root,node=>{if(node.type==='h2')headings.push(...node.children)})
-  assert.ok(headings.includes(label),`page heading ${label}`)
- }
+ const headings=[];walk(root,node=>{if(node.type==='h2')headings.push(...node.children)})
+ for(const label of ['待你决定','团队实时板','最近结局'])assert.ok(headings.includes(label),`cockpit zone ${label}`)
+ const buttons=[];walk(root,node=>{if(node.type==='button')buttons.push(...node.children.filter(c=>typeof c==='string'))})
+ for(const label of ['任务看板','下发任务分组','工具','档案','＋ 正式提交'])assert.ok(buttons.includes(label),`mission control ${label}`)
+ let rail=0;walk(root,node=>{if(node.props?.className==='atw-rail-item')rail++})
+ assert.equal(rail,0,'no peer functional nav')
+ slots=[];cursor=0;effects=[]
+ root=manager.type({...manager.props,active:false,enabled:false,page:'archive'})
+ const arch=[];walk(root,node=>{if(node.type==='h2'||node.type==='h3')arch.push(...node.children)})
+ for(const label of ['档案','处理记录 · Command','决策记录 · Decision'])assert.ok(arch.includes(label),`archive section ${label}`)
  for(const effect of effects){const cleanup=effect();if(typeof cleanup==='function')cleanup()}
 })

@@ -28,12 +28,17 @@ test('delivered client registers a workbench and renders its initial empty state
  const element=Panel({active:false,service:{},entry:{id:'team'}})
  assert.equal(element.props.ctx,ctx)
  rendered=element.type(element.props)
+ let manager
+ function find(node){if(!node||typeof node!=='object')return;if(typeof node.type==='function'&&node.type.name==='Manager')manager=node;for(const child of node.children||[])Array.isArray(child)?child.forEach(find):find(child)}
+ find(rendered)
+ assert.ok(manager)
+ rendered=manager.type(manager.props)
  const strings=[]
  function visit(node){if(typeof node==='string'){strings.push(node);return}if(!node||typeof node!=='object')return;for(const child of node.children||[])if(Array.isArray(child))child.forEach(visit);else visit(child)}
  visit(rendered)
- assert.ok(strings.includes('团队指挥台'))
- assert.ok(strings.includes('管理总览'))
- assert.ok(strings.includes('当前项目'))
+ assert.ok(strings.includes('待你决定'))
+ assert.ok(strings.includes('团队实时板'))
+ assert.ok(strings.includes('档案'))
  // Hidden panels may register cleanup, but must not fetch or poll.
  for(const effect of effects){const cleanup=effect();if(typeof cleanup==='function')cleanup()}
 })

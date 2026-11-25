@@ -1,0 +1,657 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import vm from 'node:vm'
+import {readFileSync} from 'node:fs'
+import {setImmediate as tick} from 'node:timers/promises'
+import {randomUUID} from 'node:crypto'
+
+const source = readFileSync(new URL('../src/client.js', import.meta.url), 'utf8')
+// Stylesheets are read from the bundle text itself. Parsing the real template
+// literals also proves they are well-formed: a stray backtick inside one would
+// terminate it early and break every render.
+const cssLiteral = name => {
+  // The checkout is CRLF, so the closing fence is followed by \r?\n.
+  const match = source.match(new RegExp('const ' + name + ' = `([\\s\\S]*?)`\\r?\\n'))
+  assert.ok(match, `${name} should be a single template literal`)
+  return match[1]
+}
+const CSS_SOURCE = cssLiteral('CSS')
+const SHELL_CSS_SOURCE = cssLiteral('SHELL_CSS')
+const COCKPIT_CSS_SOURCE = cssLiteral('COCKPIT_CSS')
+const copy = value => JSON.parse(JSON.stringify(value))
+const caps = {roots: {available: true, inspect: true, create: true, bind: true}, messages: {available: true, send: true, reply: true, inspect: true, reconcile: true}, tools: {available: false, reason: 'tool service missing'}, model: {explicitSelection: true, changesHostDefault: true, catalog: true}}
+function nodes(tree) {
+  const result = []
+  function visit(node) { if (!node || typeof node !== 'object') return; result.push(node); for (const child of node.children || []) Array.isArray(child) ? child.forEach(visit) : visit(child) }
+  visit(tree); return result
+}
+function text(tree) { if (Array.isArray(tree)) return tree.map(text).join(''); return tree && typeof tree === 'object' ? text(tree.children || []) : String(tree ?? '') }
+function deferred() { let resolve; const promise = new Promise(r => { resolve = r }); return {promise, resolve} }
+
+function harness(t, options = {}) {
+  let cursor = 0, slots = [], effects = [], deps = [], cleanups = [], pendingEffects = [], component, tree
+  let props = {workspaceId: 'wa', workspaces: [{id: 'wa', title: 'A', tracker: false}, {id: 'wb', title: 'B', tracker: false}], active: true}
+  // `uiWorkspace` mirrors the host seam the chat UI itself injects (openSession).
+  // Defined here because the component under test receives it through props.ctx.
+  const hostServices = {uiWorkspace: options.uiWorkspace === undefined ? {openSession: () => {}} : options.uiWorkspace, ...(options.hostServices || {})}
+  props.ctx = {get: name => hostServices[name], ...hostServices}
+  const calls = [], storage = options.storage || new Map(), operations = options.operations || new Map(), messages = options.messages || [], createdRoots = options.createdRoots || []
+  let bindings = [
+    {bindingId: 'a', workspaceId: 'wa', slot: 'overall-commander', sessionId: 'sa', revision: 1, modelState: 'ready'},
+    {bindingId: 'b', workspaceId: 'wb', slot: 'project-commander', sessionId: 'sb', revision: 4, modelState: 'ready'},
+  ]
+  const React = {
+    Fragment: 'fragment', createElement: (type, props, ...children) => ({type, props: props || {}, children}),
+    useState(initial) { const i = cursor++; if (!(i in slots)) slots[i] = typeof initial === 'function' ? initial() : initial; return [slots[i], value => { slots[i] = typeof value === 'function' ? value(slots[i]) : value }] },
+    useRef(initial) { const i = cursor++; return slots[i] ||= {current: initial} },
+    useCallback: fn => fn,
+    useEffect(fn, next = []) { const i = cursor++; if (!deps[i] || next.some((value, n) => value !== deps[i][n])) { deps[i] = next; pendingEffects.push(() => { cleanups[i]?.(); cleanups[i] = fn() }) } },
+  }
+  async function response(data, status = 200) { return {ok: status < 400, status, json: async () => status < 400 ? {ok: true, data: copy(data)} : {ok: false, error: data}} }
+  async function fetch(url, init) {
+    assert.equal(url, '/api/agent-team/session-link', 'ordinary session UI must use dedicated owner route')
+    const input = init.body ? JSON.parse(init.body) : null
+    calls.push({url, input})
+    if (input) { assert.equal(input.contractVersion, 1); assert.equal(input.actor, undefined); assert.equal(input.senderSessionId, undefined); assert.equal(input.callerSessionId, undefined) }
+    const override = await options.intercept?.(input, {messages, bindings, operations, response})
+    if (override) return override
+    if (!input) return response({capabilities: options.caps || caps})
+    switch (input.action) {
+      case 'model-catalog': return response(options.catalog || {
+        contractVersion: 1, changesHostDefault: true,
+        groups: [
+          {id: 'provider-a', name: 'Provider A', models: [
+            {id: 'model-a', name: 'Model A', efforts: [{id: 'low', name: 'Low'}, {id: 'high', name: 'High'}], defaultEffort: 'low'},
+            {id: 'model-a2', name: 'Model A2', efforts: [], defaultEffort: null}
+          ]},
+          {id: 'provider-b', name: 'Provider B', models: [{id: 'model-b', name: 'Model B', efforts: [], defaultEffort: null}]}
+        ]
+      })
+      case 'session-root-inspect': return response(input.operationId ? {operation: operations.get(input.operationId)} : {bindings})
+      case 'session-root-ensure': {
+        if (operations.has(input.operationId)) return response({operation: operations.get(input.operationId), sessionId: operations.get(input.operationId).sessionId, replayed: true})
+        const id = input.mode === 'existing' ? input.sessionId : `created-session-${createdRoots.length + 1}`
+        if (input.mode === 'new') createdRoots.push(id)
+        const operation = {state: 'created', sessionId: id, modelState: 'ready'}
+        operations.set(input.operationId, operation)
+        if (options.loseRootReceiptAfterCommit?.(input, operation)) throw Error('root receipt lost after backend commit')
+        return response({operation, sessionId: operation.sessionId, replayed: false})
+      }
+      case 'session-root-bind': {
+        const binding = {bindingId: 'new-binding', workspaceId: input.workspaceId, slot: input.slot, sessionId: input.sessionId, revision: input.expectedRevision + 1, modelState: 'ready'}
+        bindings = [...bindings.filter(row => row.slot !== input.slot || row.workspaceId !== input.workspaceId), binding]
+        operations.set(input.operationId, {state: 'created', binding})
+        return response({binding})
+      }
+      case 'command-message-send':
+      case 'command-message-reply': {
+        assert.ok(input.sourceBindingId, 'owner must explicitly choose on-behalf source')
+        const replay = messages.find(row => row.source.bindingId === input.sourceBindingId && row.requestId === input.requestId)
+        if (replay) return response({message: replay, replayed: true})
+        const sender = bindings.find(row => row.bindingId === input.sourceBindingId)
+        const original = messages.find(row => row.messageId === input.replyToMessageId)
+        const target = original ? original.source : bindings.find(row => row.bindingId === input.targetBindingId)
+        const message = {messageId: `message-${messages.length + 1}`, requestId: input.requestId, body: input.body,
+          senderSessionId: sender.sessionId, recipientSessionId: target.sessionId, source: sender, target,
+          actor: {kind: 'owner-on-behalf'}, replyToMessageId: input.replyToMessageId,
+          deliveryState: options.deliveryState || 'accepted', executionState: 'unknown', responseState: 'pending'}
+        messages.push(message)
+        if (options.loseReceiptAfterCommit?.(input, message)) throw Error('receipt lost after backend commit')
+        return response({message})
+      }
+      case 'command-message-inspect': return response({items: messages.filter(row => [row.source.bindingId, row.target.bindingId].includes(input.sourceBindingId))})
+      case 'command-message-reconcile': { const message = messages.find(row => row.messageId === input.messageId); message.deliveryState = 'accepted'; return response({message}) }
+      default: throw Error(`unexpected action: ${input.action}`)
+    }
+  }
+  const build = vm.runInNewContext(source.replace('export function buildClient', 'function buildClient') + '\nbuildClient', {
+    console, setTimeout, clearTimeout, AbortController, Intl, Date, URL, crypto: {randomUUID}, fetch,
+    // A stub document lets a test assert what the panel injects into head.
+    document: options.document || undefined,
+    localStorage: {getItem: key => storage.get(key) || null, setItem: (key, value) => {
+      if (options.failStorageWrite?.(key, value)) throw Error('storage quota / access failure')
+      storage.set(key, value)
+    }},
+  })
+  let panel
+  build(React).apply({...props.ctx, desktopWorkbenches: {register: (_entry, value) => { panel = value }}, effect: fn => fn()})
+  const element = panel({active: false, service: {}, entry: {}})
+  const panelTree = element.type(element.props)
+  const collaboration = nodes(panelTree).find(node => node.type?.name === 'SessionCollaboration')
+  assert.ok(collaboration)
+  component = collaboration.type
+  slots = []; deps = []; cleanups = []; pendingEffects = []; cursor = 0
+  function render() { cursor = 0; tree = component(props); const effects = pendingEffects; pendingEffects = []; for (const effect of effects) effect(); return tree }
+  async function settle() { for (let i = 0; i < 8; i++) { render(); await tick() }; return tree }
+  function control(label) { const node = nodes(tree).find(row => row.props?.['aria-label'] === label); assert.ok(node, `control: ${label}`); return node }
+  function button(label) { const node = nodes(tree).find(row => row.type === 'button' && text(row) === label); assert.ok(node, `button: ${label}`); return node }
+  const api = {calls, storage, messages, createdRoots, render, settle, panelTree, props,
+    get tree() { return tree },
+    text: () => text(tree),
+    action: name => calls.filter(call => call.input?.action === name),
+    input(label, value) { const node = control(label); assert.ok(!node.props.disabled); node.props.onChange({target: {value}}); render() },
+    // provider/model/effort are <select> controls driven by the host catalog now.
+    // Selecting asserts the option is genuinely offered, so a test can never
+    // "type" a route the catalog does not contain.
+    select(label, value) {
+      const node = control(label)
+      assert.equal(node.type, 'select', `control ${label} should be a select`)
+      assert.ok(!node.props.disabled, `disabled select: ${label}`)
+      const options = nodes(node).filter(row => row.type === 'option').map(row => row.props.value)
+      assert.ok(options.includes(value), `option ${value} not offered by ${label} (have: ${options.join(', ')})`)
+      node.props.onChange({target: {value}}); render()
+    },
+    options(label) { return nodes(control(label)).filter(row => row.type === 'option').map(row => row.props.value) },
+    optionLabels(label) { return nodes(control(label)).filter(row => row.type === 'option').map(row => text(row.children)) },
+    check(label, checked) { const holder = nodes(tree).find(row => row.type === 'label' && text(row).includes(label)); assert.ok(holder, label); const node = nodes(holder).find(row => row.type === 'input' && row.props.type === 'checkbox'); assert.ok(!node.props.disabled); node.props.onChange({target: {checked}}); render() },
+    click(label) { const node = button(label); assert.ok(!node.props.disabled, `disabled: ${label}`); node.props.onClick(); render() },
+    submit(label, twice = false) { const node = button(label); assert.ok(!node.props.disabled, `disabled submit: ${label}`); const form = nodes(tree).find(row => row.type === 'form' && nodes(row).includes(node)); const event = {preventDefault() {}}; form.props.onSubmit(event); if (twice) form.props.onSubmit(event); render() },
+    button, control,
+    setBindings(value) { bindings = value },
+    getBindings: () => copy(bindings),
+    unmount() { cleanups.forEach(fn => fn?.()); cleanups = [] },
+    async switchWorkspace(id) { cleanups.forEach(fn => fn?.()); slots = []; deps = []; cleanups = []; pendingEffects = []; props = {...props, workspaceId: id}; render(); await settle() },
+  }
+  t.after(() => cleanups.forEach(fn => fn?.()))
+  render()
+  return api
+}
+
+test('entry discovers durable bindings with no ledger and leaves source explicitly unselected', async t => {
+  const h = harness(t); await h.settle()
+  // Tools live in one wide modal opened from the mission bar, not a rail.
+  assert.ok(nodes(h.panelTree).some(row => row.type === 'section' && row.props?.['aria-label'] === '工具'))
+  assert.equal(h.action('session-root-inspect').length, 1)
+  assert.equal(h.control('人工代发来源').props.value, '')
+  assert.equal(h.action('command-message-inspect').length, 0)
+  assert.match(h.text(), /owner 人工代发/)
+  assert.match(h.text(), /无需先创建任务分组/)
+  assert.match(h.text(), /会话工具：不可用/)
+})
+
+test('existing only validates preserve; new requires explicit provider/model and side-effect acknowledgement', async t => {
+  const h = harness(t); await h.settle()
+  h.input('已有普通会话 ID', 'existing-root')
+  h.submit('核对并复用（不创建）', true); await h.settle()
+  const existing = h.action('session-root-ensure')[0].input
+  assert.equal(h.action('session-root-ensure').length, 1)
+  assert.equal(existing.mode, 'existing'); assert.equal(existing.modelPolicy, 'preserve'); assert.equal(existing.selection, undefined)
+  assert.equal(h.action('session-root-bind').length, 0)
+  h.click('新建普通会话')
+  assert.ok(h.button('创建并选择明确模型').props.disabled)
+  h.select('提供商', 'provider-a'); h.select('模型', 'model-a')
+  assert.ok(h.button('创建并选择明确模型').props.disabled)
+  h.check('后台修改全局默认模型', true)
+  h.submit('创建并选择明确模型', true); await h.settle()
+  const created = h.action('session-root-ensure')[1].input
+  assert.equal(h.action('session-root-ensure').length, 2)
+  assert.equal(created.mode, 'new'); assert.equal(created.modelPolicy, 'explicit')
+  // Selecting a catalog model applies that model's declared default effort, so the
+  // route sent is the one the host advertises rather than a bare pair.
+  assert.deepEqual(created.selection, {provider: 'provider-a', model: 'model-a', reasoningEffort: 'low'})
+  assert.notEqual(created.operationId, existing.operationId)
+  assert.equal(created.sourceBindingId, undefined)
+})
+
+test('explicit bind is separate, carries CAS revision and its own stable operation ID', async t => {
+  const h = harness(t); await h.settle()
+  h.input('已有普通会话 ID', 'verified-root'); h.submit('核对并复用（不创建）'); await h.settle()
+  h.input('绑定角色', 'overall-commander'); h.check('已核对候选会话', true)
+  h.submit('保存角色绑定', true); await h.settle()
+  const binding = h.action('session-root-bind')
+  assert.equal(binding.length, 1); assert.equal(binding[0].input.expectedRevision, 1)
+  assert.equal(binding[0].input.sessionId, 'verified-root')
+  assert.notEqual(binding[0].input.operationId, h.action('session-root-ensure')[0].input.operationId)
+})
+
+test('owner send pins target revision, blocks double click and renders independent states', async t => {
+  const h = harness(t); await h.settle()
+  assert.ok(h.button('人工代发消息').props.disabled)
+  h.input('人工代发来源', 'a'); await h.settle()
+  h.input('消息目标', 'b'); h.input('消息正文', '请汇报阻塞项')
+  h.submit('人工代发消息', true); await h.settle()
+  const sent = h.action('command-message-send')
+  assert.equal(sent.length, 1)
+  assert.equal(sent[0].input.sourceBindingId, 'a'); assert.equal(sent[0].input.expectedRevision, 4)
+  assert.equal(sent[0].input.targetBindingId, 'b'); assert.ok(sent[0].input.requestId)
+  assert.match(h.text(), /宿主已接收（不代表执行完成）/)
+  assert.match(h.text(), /执行：未观测/); assert.match(h.text(), /回复：尚无关联回复/)
+  assert.match(h.text(), /sa → 目标：sb/)
+})
+
+test('unknown offers reconciliation only; it never auto resends and reply is explicitly associated', async t => {
+  const h = harness(t, {deliveryState: 'unknown'}); await h.settle()
+  h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'hello')
+  h.submit('人工代发消息'); await h.settle()
+  assert.match(h.text(), /投递：结果未知/)
+  h.click('查证投递'); await h.settle()
+  assert.equal(h.action('command-message-send').length, 1)
+  assert.equal(h.action('command-message-reconcile')[0].input.messageId, 'message-1')
+  h.input('人工代发来源', 'b'); await h.settle()
+  h.click('关联回复'); h.input('消息正文', '收到')
+  h.submit('人工发送关联回复'); await h.settle()
+  const reply = h.action('command-message-reply')[0].input
+  assert.equal(reply.replyToMessageId, 'message-1'); assert.equal(reply.sourceBindingId, 'b')
+  assert.equal(reply.targetBindingId, undefined)
+  assert.match(h.text(), /关联原消息：message-1/)
+  assert.match(h.text(), /默认无需再回复/)
+})
+
+test('unknown transport retains root operation across reload and query never repeats ensure', async t => {
+  const storage = new Map()
+  const h = harness(t, {storage, intercept: async input => { if (input?.action === 'session-root-ensure') throw Error('connection lost') }})
+  await h.settle(); h.input('已有普通会话 ID', 'root-unknown'); h.submit('核对并复用（不创建）'); await h.settle()
+  assert.ok(h.button('核对并复用（不创建）').props.disabled)
+  const operationId = h.action('session-root-ensure')[0].input.operationId
+  const other = harness(t, {storage, intercept: async (input, {response}) => input?.operationId ? response({operation: {state: 'unknown'}}) : undefined})
+  await other.settle(); other.click('查证会话操作'); await other.settle()
+  assert.equal(other.action('session-root-ensure').length, 0)
+  assert.ok(other.action('session-root-inspect').some(call => call.input.operationId === operationId))
+})
+
+test('late message response cannot populate another explicitly selected source', async t => {
+  const pending = deferred()
+  const h = harness(t, {intercept: async (input, {response}) => input?.action === 'command-message-send' ? pending.promise.then(() => response({message: {messageId: 'old-source-message', body: 'old', deliveryState: 'unknown'}})) : undefined})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'old')
+  h.submit('人工代发消息'); h.input('人工代发来源', 'b'); await h.settle()
+  pending.resolve(); await h.settle()
+  assert.doesNotMatch(h.text(), /old-source-message/)
+  assert.equal(h.control('人工代发来源').props.value, 'b')
+})
+
+test('late root result cannot overwrite the newly selected workspace', async t => {
+  const pending = deferred()
+  const h = harness(t, {intercept: async (input, {response}) => input?.action === 'session-root-ensure' ? pending.promise.then(() => response({operation: {state: 'created', sessionId: 'old-workspace-root'}})) : undefined})
+  await h.settle(); h.input('已有普通会话 ID', 'old-root'); h.submit('核对并复用（不创建）')
+  await h.switchWorkspace('wb'); pending.resolve(); await h.settle()
+  assert.doesNotMatch(h.text(), /old-workspace-root/)
+  assert.match(h.text(), /工作区：B/)
+})
+
+test('binding refresh invalidates changed source and stale target cannot send', async t => {
+  const h = harness(t); await h.settle()
+  h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'draft')
+  const changedTarget = h.getBindings(); changedTarget[1].revision++
+  h.setBindings(changedTarget); h.click('刷新持久绑定'); await h.settle()
+  assert.ok(h.button('人工代发消息').props.disabled)
+  assert.match(h.text(), /目标绑定已变化/)
+  const changedSource = h.getBindings(); changedSource[0].sessionId = 'new-source'
+  h.setBindings(changedSource); h.click('刷新持久绑定'); await h.settle()
+  assert.equal(h.control('人工代发来源').props.value, '')
+  assert.equal(h.control('消息正文').props.value, '')
+  assert.equal(h.action('command-message-send').length, 0)
+})
+
+test('missing create/tools does not block existing roots or independently available message reads', async t => {
+  const h = harness(t, {caps: {...caps, roots: {...caps.roots, create: false}}}); await h.settle()
+  h.click('新建普通会话'); h.select('提供商', 'provider-a'); h.select('模型', 'model-a'); h.check('后台修改全局默认模型', true)
+  assert.ok(h.button('创建并选择明确模型').props.disabled)
+  h.click('核对已有会话'); h.input('已有普通会话 ID', 'r')
+  assert.equal(h.button('核对并复用（不创建）').props.disabled, false)
+  h.input('人工代发来源', 'a'); await h.settle()
+  assert.equal(h.action('command-message-inspect').length, 1)
+})
+
+test('failed message read after unknown send keeps the uncertain draft blocked', async t => {
+  let failRead = false
+  const h = harness(t, {intercept: async (input, {response}) => {
+    if (input?.action === 'command-message-send') { failRead = true; throw Error('network lost') }
+    if (failRead && input?.action === 'command-message-inspect') return response({code: 'HOST_UNAVAILABLE', message: 'read unavailable'}, 503)
+  }})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'uncertain')
+  h.submit('人工代发消息'); await h.settle(); h.click('读取消息记录'); await h.settle()
+  assert.ok(h.button('人工代发消息').props.disabled)
+  assert.match(h.text(), /本次发送结果未知/)
+  assert.equal(h.action('command-message-send').length, 1)
+})
+
+test('explicit message rejection preserves editable draft and reports the typed error', async t => {
+  const h = harness(t, {intercept: async (input, {response}) => input?.action === 'command-message-send' ? response({code: 'BINDING_STALE', message: 'target changed'}, 409) : undefined})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'draft')
+  h.submit('人工代发消息'); await h.settle()
+  assert.match(h.text(), /BINDING_STALE/)
+  assert.equal(h.control('消息正文').props.disabled, false)
+  assert.equal(h.control('消息正文').props.value, 'draft')
+  assert.doesNotMatch(h.text(), /本次发送结果未知/)
+  assert.equal(h.action('command-message-send').length, 1)
+})
+
+test('model selection failure retains the created ID and displays model-required and original error', async t => {
+  const h = harness(t, {intercept: async (input, {response}) => input?.action === 'session-root-ensure' ? response({operation: {state: 'created', sessionId: 'retained-id', modelState: 'model-required', error: {code: 'MODEL_SELECTION_FAILED'}}}) : undefined})
+  await h.settle(); h.click('新建普通会话'); h.select('提供商', 'provider-a'); h.select('模型', 'model-a'); h.check('后台修改全局默认模型', true)
+  h.submit('创建并选择明确模型'); await h.settle()
+  assert.match(h.text(), /retained-id/); assert.match(h.text(), /model-required/); assert.match(h.text(), /MODEL_SELECTION_FAILED/)
+  h.click('核对已有会话')
+  assert.equal(h.control('已有普通会话 ID').props.value, 'retained-id')
+  assert.equal(h.action('session-root-ensure').length, 1)
+})
+
+test('changing explicit model invalidates prior side-effect acknowledgement', async t => {
+  const h = harness(t); await h.settle(); h.click('新建普通会话'); h.select('提供商', 'provider-a'); h.select('模型', 'model-a')
+  h.check('后台修改全局默认模型', true)
+  assert.equal(h.button('创建并选择明确模型').props.disabled, false)
+  h.input('模型', 'different')
+  assert.equal(h.button('创建并选择明确模型').props.disabled, true)
+})
+
+test('CAS rejection refreshes binding revision and needs a new explicit bind acknowledgement', async t => {
+  let first = true
+  const h = harness(t, {intercept: async (input, {bindings, response}) => {
+    if (input?.action === 'session-root-bind' && first) { first = false; bindings[0].revision = 2; return response({code: 'BINDING_STALE', message: 'binding changed'}, 409) }
+  }})
+  await h.settle(); h.input('已有普通会话 ID', 'new-overall'); h.submit('核对并复用（不创建）'); await h.settle()
+  h.input('绑定角色', 'overall-commander'); h.check('已核对候选会话', true); h.submit('保存角色绑定'); await h.settle()
+  assert.match(h.text(), /BINDING_STALE/)
+  assert.ok(h.button('保存角色绑定').props.disabled)
+  h.check('已核对候选会话', true); h.submit('保存角色绑定'); await h.settle()
+  const calls = h.action('session-root-bind')
+  assert.equal(calls[0].input.expectedRevision, 1); assert.equal(calls[1].input.expectedRevision, 2)
+  assert.notEqual(calls[0].input.operationId, calls[1].input.operationId)
+})
+
+test('late message read from old source cannot overwrite the new source inbox', async t => {
+  const pending = deferred()
+  const h = harness(t, {intercept: async (input, {response}) => {
+    if (input?.action === 'command-message-inspect' && input.sourceBindingId === 'a') return pending.promise.then(() => response({items: [{messageId: 'private-old-source', body: 'old private text'}]}))
+  }})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle()
+  h.input('人工代发来源', 'b'); await h.settle(); pending.resolve(); await h.settle()
+  assert.doesNotMatch(h.text(), /private-old-source|old private text/)
+})
+
+test('capability detection errors have a working read-only retry', async t => {
+  let fail = true
+  const h = harness(t, {intercept: async input => { if (!input && fail) throw Error('offline') }})
+  await h.settle(); assert.match(h.text(), /offline/)
+  fail = false; h.click('重新检测服务'); await h.settle()
+  assert.equal(h.action('session-root-inspect').length, 1)
+  assert.equal(h.action('session-root-ensure').length, 0)
+  assert.equal(h.action('command-message-send').length, 0)
+})
+
+test('legacy message without actor is labelled unknown rather than authenticated tool identity', async t => {
+  const h = harness(t, {intercept: async (input, {response}) => input?.action === 'command-message-inspect' ? response({items: [{messageId: 'legacy', senderSessionId: 'sa', recipientSessionId: 'sb', body: 'old', deliveryState: 'unknown', executionState: 'unknown', responseState: 'pending'}]}) : undefined})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle()
+  assert.match(h.text(), /来源类型：未知（历史来源未标注）/)
+  assert.doesNotMatch(h.text(), /来源类型：会话工具/)
+})
+
+const messageJournalKey = 'dsh-agent-team.collaboration.messages.v1'
+const journal = storage => JSON.parse(storage.get(messageJournalKey) || '{"version":1,"records":{}}').records
+
+test('two deliberate identical successful submissions have distinct IDs and two deliveries; in-flight double clicks stay one', async t => {
+  const h = harness(t); await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b')
+  h.input('消息正文', '请汇报进展'); h.submit('人工代发消息', true); await h.settle()
+  assert.equal(h.action('command-message-send').length, 1)
+  assert.equal(Object.keys(journal(h.storage)).length, 0)
+  h.input('消息正文', '请汇报进展'); h.submit('人工代发消息', true); await h.settle()
+  const sent = h.action('command-message-send')
+  assert.equal(sent.length, 2)
+  assert.notEqual(sent[0].input.requestId, sent[1].input.requestId)
+  assert.equal(h.messages.length, 2, 'idempotent fake backend must actually deliver two independent submissions')
+})
+
+test('two deliberate identical successful replies have distinct IDs and preserve the same reply association', async t => {
+  const h = harness(t); await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'report')
+  h.submit('人工代发消息'); await h.settle(); h.input('人工代发来源', 'b'); await h.settle()
+  for (let i = 0; i < 2; i++) { h.click('关联回复'); h.input('消息正文', 'same reply'); h.submit('人工发送关联回复', true); await h.settle() }
+  const replies = h.action('command-message-reply')
+  assert.equal(replies.length, 2); assert.notEqual(replies[0].input.requestId, replies[1].input.requestId)
+  assert.equal(replies[0].input.replyToMessageId, replies[1].input.replyToMessageId)
+  assert.equal(h.messages.length, 3)
+})
+
+test('receipt lost after commit persists full identity before POST, remount only reads the original request and retires after proof', async t => {
+  const storage = new Map(), messages = []
+  const h = harness(t, {storage, messages, loseReceiptAfterCommit: () => true, intercept: async input => {
+    if (input?.action === 'command-message-send') {
+      const handle = journal(storage).a
+      assert.equal(handle.requestId, input.requestId, 'handle must be durable before POST')
+      assert.equal(handle.payload.body, input.body); assert.equal(handle.target.revision, input.expectedRevision)
+      assert.equal(handle.source.sessionId, 'sa'); assert.equal(handle.target.sessionId, 'sb')
+    }
+  }})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'uncertain')
+  h.submit('人工代发消息'); await h.settle()
+  const original = h.action('command-message-send')[0].input.requestId
+  assert.equal(messages.length, 1); assert.equal(journal(storage).a.requestId, original)
+  h.unmount()
+  const gate = deferred()
+  const next = harness(t, {storage, messages, intercept: async (input, {response}) => input?.action === 'command-message-inspect' ? gate.promise.then(() => response({items: messages})) : undefined})
+  await next.settle(); next.input('人工代发来源', 'a'); await next.settle()
+  assert.equal(next.control('消息正文').props.value, 'uncertain')
+  assert.ok(next.button('人工代发消息').props.disabled)
+  assert.match(next.text(), new RegExp(original))
+  assert.equal(next.action('command-message-send').length, 0)
+  assert.equal(journal(storage).a.requestId, original)
+  gate.resolve(); await next.settle()
+  assert.equal(Object.keys(journal(storage)).length, 0, 'matching accepted evidence may retire the handle')
+  assert.equal(next.action('command-message-send').length, 0, 'read recovery must not post')
+  next.input('消息正文', 'uncertain'); next.submit('人工代发消息'); await next.settle()
+  assert.notEqual(next.action('command-message-send')[0].input.requestId, original)
+  assert.equal(messages.length, 2)
+})
+
+test('unknown receipt remains durable across source and workspace changes, including selecting the same source elsewhere', async t => {
+  const h = harness(t, {deliveryState: 'unknown'}); await h.settle(); h.input('人工代发来源', 'a'); await h.settle()
+  h.input('消息目标', 'b'); h.input('消息正文', 'still uncertain'); h.submit('人工代发消息'); await h.settle()
+  const original = h.action('command-message-send')[0].input.requestId
+  h.input('人工代发来源', 'b'); await h.settle(); h.input('人工代发来源', 'a'); await h.settle()
+  assert.ok(h.button('人工代发消息').props.disabled); assert.equal(journal(h.storage).a.requestId, original)
+  await h.switchWorkspace('wb'); h.input('人工代发来源', 'a'); await h.settle()
+  assert.ok(h.button('人工代发消息').props.disabled); assert.match(h.text(), new RegExp(original))
+  await h.switchWorkspace('wa'); h.input('人工代发来源', 'a'); await h.settle()
+  assert.ok(h.button('人工代发消息').props.disabled); assert.equal(h.action('command-message-send').length, 1)
+  h.click('查证原请求投递'); await h.settle()
+  assert.equal(Object.keys(journal(h.storage)).length, 0)
+  assert.equal(h.action('command-message-send').length, 1)
+})
+
+test('missing receipt beyond inspect window remains unresolved on remount with no fresh-ID dispatch', async t => {
+  const storage = new Map()
+  const h = harness(t, {storage, intercept: async input => { if (input?.action === 'command-message-send') throw Error('no receipt') }})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'uncertain'); h.submit('人工代发消息'); await h.settle()
+  const original = journal(storage).a.requestId
+  h.unmount()
+  const next = harness(t, {storage}); await next.settle(); next.input('人工代发来源', 'a'); await next.settle(); next.click('读取消息记录'); await next.settle()
+  assert.equal(journal(storage).a.requestId, original)
+  assert.ok(next.button('人工代发消息').props.disabled)
+  assert.match(next.text(), /查不到记录时仍保持未知/)
+  assert.equal(next.action('command-message-send').length, 0)
+})
+
+test('persistent journal write failure stops before POST and reports recovery action', async t => {
+  let fail = true
+  const h = harness(t, {failStorageWrite: key => fail && key === messageJournalKey})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'no unjournaled dispatch')
+  h.submit('人工代发消息'); await h.settle()
+  assert.equal(h.action('command-message-send').length, 0)
+  assert.ok(h.button('人工代发消息').props.disabled)
+  assert.match(h.text(), /持久发送记录不可用/)
+  fail = false; h.click('重新检测服务'); await h.settle(); h.submit('人工代发消息'); await h.settle()
+  assert.equal(h.action('command-message-send').length, 1)
+})
+
+test('accepted receipt with failed local retirement stays blocked until read proof can safely clear the handle', async t => {
+  let failRetire = true
+  const h = harness(t, {failStorageWrite: (key, value) => failRetire && key === messageJournalKey && Object.keys(JSON.parse(value).records).length === 0})
+  await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'accepted remotely')
+  h.submit('人工代发消息'); await h.settle()
+  assert.equal(h.messages[0].deliveryState, 'accepted')
+  assert.ok(journal(h.storage).a); assert.ok(h.button('人工代发消息').props.disabled)
+  failRetire = false; h.click('读取消息记录'); await h.settle()
+  assert.equal(Object.keys(journal(h.storage)).length, 0)
+  assert.equal(h.action('command-message-send').length, 1)
+})
+
+test('corrupt persisted message handles are retained and disable new sends rather than guessing no request exists', async t => {
+  const storage = new Map([[messageJournalKey, '{broken']])
+  const h = harness(t, {storage}); await h.settle(); h.input('人工代发来源', 'a'); await h.settle(); h.input('消息目标', 'b'); h.input('消息正文', 'blocked')
+  assert.ok(h.button('人工代发消息').props.disabled)
+  assert.equal(storage.get(messageJournalKey), '{broken')
+  assert.equal(h.action('command-message-send').length, 0)
+})
+
+test('separate successful identical root creations have new operation IDs and distinct sessions; double click stays one', async t => {
+  const h = harness(t); await h.settle(); h.click('新建普通会话'); h.select('提供商', 'provider-a'); h.select('模型', 'model-a'); h.check('后台修改全局默认模型', true)
+  h.submit('创建并选择明确模型', true); await h.settle()
+  assert.equal(h.action('session-root-ensure').length, 1); assert.equal(h.createdRoots.length, 1)
+  h.submit('创建并选择明确模型', true); await h.settle()
+  const calls = h.action('session-root-ensure')
+  assert.equal(calls.length, 2); assert.notEqual(calls[0].input.operationId, calls[1].input.operationId)
+  assert.deepEqual(h.createdRoots, ['created-session-1', 'created-session-2'])
+})
+
+test('unknown root creation restores its persistent ID and only queries before another deliberate new creation', async t => {
+  const storage = new Map(), operations = new Map(), createdRoots = []
+  const h = harness(t, {storage, operations, createdRoots, loseRootReceiptAfterCommit: () => true})
+  await h.settle(); h.click('新建普通会话'); h.select('提供商', 'provider-a'); h.select('模型', 'model-a'); h.check('后台修改全局默认模型', true)
+  h.submit('创建并选择明确模型'); await h.settle()
+  const original = h.action('session-root-ensure')[0].input.operationId
+  assert.ok(h.button('创建并选择明确模型').props.disabled); h.unmount()
+  const next = harness(t, {storage, operations, createdRoots}); await next.settle()
+  assert.equal(next.action('session-root-ensure').length, 0)
+  next.click('查证会话操作'); await next.settle()
+  assert.ok(next.action('session-root-inspect').some(call => call.input.operationId === original))
+  assert.equal(createdRoots.length, 1)
+  next.click('新建普通会话'); next.select('提供商', 'provider-a'); next.select('模型', 'model-a'); next.check('后台修改全局默认模型', true)
+  next.submit('创建并选择明确模型'); await next.settle()
+  assert.notEqual(next.action('session-root-ensure')[0].input.operationId, original)
+  assert.equal(createdRoots.length, 2)
+})
+
+test('root operation journal write failure prevents untracked creation before POST', async t => {
+  const h = harness(t, {failStorageWrite: key => key.startsWith('dsh-agent-team.collaboration.v1:')})
+  await h.settle(); h.click('新建普通会话'); h.select('提供商', 'provider-a'); h.select('模型', 'model-a'); h.check('后台修改全局默认模型', true)
+  h.submit('创建并选择明确模型'); await h.settle()
+  assert.equal(h.action('session-root-ensure').length, 0); assert.equal(h.createdRoots.length, 0)
+  assert.match(h.text(), /操作恢复记录无法安全保存/)
+})
+
+// --- A2 shell, election and catalog-driven selects ---------------------------
+test('tools live in one wide modal with three tabs and the cockpit is the default surface', async t => {
+  const h = harness(t); await h.settle()
+  assert.ok(!nodes(h.panelTree).some(row => row.props?.className === 'atw-rail-item'))
+  const tools = nodes(h.panelTree).find(row => row.type === 'section' && row.props?.['aria-label'] === '工具')
+  assert.ok(tools, 'tools modal section')
+  const tabs = nodes(tools).filter(row => row.type === 'button' && row.props?.className === 'atw-tab')
+  assert.deepEqual(tabs.map(row => row.props.key), ['p0', 'model', 'collaboration'])
+  assert.equal(tabs.filter(row => row.props['aria-selected']).length, 1)
+  assert.match(text(h.panelTree), /会话协作/)
+  const mgr = nodes(h.panelTree).find(row => row.type?.name === 'Manager')
+  assert.ok(mgr, 'cockpit manager mounted by default')
+  const mgrTree = mgr.type(mgr.props)
+  for (const label of ['待你决定', '团队实时板', '最近结局']) assert.match(text(mgrTree), new RegExp(label))
+})
+
+test('provider select offers only catalog groups and resets the model below it', async t => {
+  const h = harness(t); await h.settle()
+  h.click('新建普通会话')
+  assert.deepEqual(h.options('提供商'), ['', 'provider-a', 'provider-b'])
+  // No model is offered until a provider narrows the catalog.
+  assert.deepEqual(h.options('模型'), [''])
+  assert.deepEqual(h.optionLabels('模型'), ['请先选择提供商'])
+  h.select('提供商', 'provider-a')
+  assert.deepEqual(h.options('模型'), ['', 'model-a', 'model-a2'])
+  assert.deepEqual(h.optionLabels('模型'), ['请选择模型', 'Model A', 'Model A2'])
+  h.select('模型', 'model-a2')
+  h.select('提供商', 'provider-b')
+  // Switching provider must drop the model chosen under the previous provider.
+  assert.equal(h.control('模型').props.value, '')
+  assert.deepEqual(h.options('模型'), ['', 'model-b'])
+})
+
+test('model carries its declared default effort and a model without efforts hides the effort select', async t => {
+  const h = harness(t); await h.settle()
+  h.click('新建普通会话'); h.select('提供商', 'provider-a')
+  h.select('模型', 'model-a')
+  assert.equal(h.control('推理强度（可选）').props.value, 'low')
+  assert.deepEqual(h.options('推理强度（可选）'), ['', 'low', 'high'])
+  h.select('模型', 'model-a2')
+  // model-a2 declares no efforts, so the control disappears entirely.
+  assert.throws(() => h.control('推理强度（可选）'), /control: 推理强度/)
+})
+
+test('catalog failure blocks creation instead of silently falling back to typing', async t => {
+  const h = harness(t, {caps: {...caps, model: {...caps.model, catalog: false}}}); await h.settle()
+  h.click('新建普通会话')
+  assert.match(h.text(), /宿主未提供模型目录/)
+  assert.ok(h.select ? true : true)
+  assert.deepEqual(h.optionLabels('提供商'), ['目录不可用'])
+  assert.ok(h.button('创建并选择明确模型').props.disabled)
+})
+
+test('cockpit shell never branches on the host-controlled container width', async t => {
+  const h = harness(t); await h.settle()
+  // Read the stylesheet straight from the source the panel renders, so the test
+  // cannot pass on a stale or partial tree.
+  const css = [CSS_SOURCE, SHELL_CSS_SOURCE, COCKPIT_CSS_SOURCE].filter(Boolean).join('\n')
+  assert.ok(css.length > 0, 'stylesheet should be readable from the bundle source')
+  // A @container query measured the root element's own content box, which
+  // collapses inside a host slot and broke the shell at full window size.
+  assert.doesNotMatch(css, /@container/)
+  assert.match(css, /@media \(max-width:1100px\)/)
+  // Drill-downs are centered wide modals, not a rail or a narrow drawer.
+  assert.match(css, /\.atw-modal-overlay\{/)
+  assert.doesNotMatch(css, /\.atw-rail\{/)
+  // A stray backtick inside the stylesheet would terminate the template literal
+  // early and break the whole panel, so assert the sheets are well-formed text.
+  assert.ok(!css.includes('`'), 'stylesheet must not contain a backtick')
+})
+
+// --- opening a real conversation from the control plane ----------------------
+test('a bound session opens the host conversation through uiWorkspace',async t=>{
+  const opened=[]
+  const h=harness(t,{uiWorkspace:{openSession:id=>opened.push(id)}})
+  await h.settle()
+  // Bindings render an explicit door to the real chat: without it a row is a dead end.
+  const row=nodes(h.tree).find(node=>node.type==='button'&&text(node)==='打开对话')
+  assert.ok(row,'bound rows should offer 打开对话')
+  assert.ok(!row.props.disabled)
+  row.props.onClick(); h.render()
+  // openSession takes the real SESSION id, not the binding id.
+  assert.deepEqual(opened,['sa'])
+})
+
+test('opening is blocked with a clear reason when the host has no openSession',async t=>{
+  const h=harness(t,{uiWorkspace:null})
+  await h.settle()
+  const row=nodes(h.tree).find(node=>node.type==='button'&&text(node)==='打开对话')
+  assert.ok(row)
+  // The control stays visible but disabled, and the panel explains why rather
+  // than silently doing nothing when clicked.
+  assert.ok(row.props.disabled)
+  assert.match(h.text(),/宿主未提供 openSession/)
+})
+
+test('a failing openSession surfaces an error instead of swallowing it',async t=>{
+  const h=harness(t,{uiWorkspace:{openSession:()=>{throw new Error('shell busy')}}})
+  await h.settle()
+  const row=nodes(h.tree).find(node=>node.type==='button'&&text(node)==='打开对话')
+  row.props.onClick(); h.render()
+  assert.match(h.text(),/打开对话失败/)
+  assert.match(h.text(),/shell busy/)
+})
+
+// --- stylesheet must not depend on our root element surviving ----------------
+test('styles are injected into document head so a dropped root cannot erase them', async t => {
+  // The host mounts this subtree inside its own frame and has been observed to
+  // discard our root <div>. When the <style> tags lived inside that div the whole
+  // stylesheet vanished with it, which is why the panel rendered unstyled.
+  const created = []
+  const doc = {
+    head: {
+      appendChild: node => { created.push(node); node.isConnected = true },
+    },
+    getElementById: id => created.find(node => node.id === id && node.isConnected) || null,
+    createElement: tag => ({ tag, id: '', textContent: '' }),
+  }
+  const h = harness(t, {document: doc})
+  await h.settle()
+  const injected = created.filter(node => node.tag === 'style')
+  assert.ok(injected.length >= 1, 'a style element should be appended to head')
+  const combined = injected.map(node => node.textContent).join('\n')
+  assert.match(combined, /\.atw-modal-overlay\{/)
+  // The modal rule must be flat: a descendant selector would depend on the root.
+  assert.doesNotMatch(combined, /\.atw \.atw-modal-overlay\{/)
+})

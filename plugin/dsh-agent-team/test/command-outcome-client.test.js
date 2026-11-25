@@ -195,7 +195,8 @@ async function managerHarness(t, options = {}) {
     workspaces,
     onProject: () => {}, catalogError: '', retryCatalog: () => {}, capabilities,
   }
-  const render = () => manager.type({ ...manager.props, ...props })
+  let page = 'cockpit'
+  const render = () => manager.type({ ...manager.props, ...props, page })
   let tree = await runtime.flush(render)
   t.after(() => runtime.dispose())
   const findButton = label => {
@@ -207,6 +208,12 @@ async function managerHarness(t, options = {}) {
     runtime, calls, intervals,
     get tree() { return tree },
     async click(label) { findButton(label).props.onClick(); tree = await runtime.flush(render) },
+    async openArchive() { page = 'archive'; tree = await runtime.flush(render) },
+    async openChainFirst() {
+      const node = flatten(tree).find(candidate => candidate.type === 'button' && candidate.props?.className === 'atw-primary' && flatten(tree).some(row => row.type === 'article' && row.props?.className === 'atw-qcard' && flatten(row).includes(candidate)))
+      assert.ok(node, 'first queue primary action')
+      node.props.onClick(); tree = await runtime.flush(render)
+    },
     async flush() { tree = await runtime.flush(render) },
     bodyText: () => text(tree),
     badges: () => flatten(tree).filter(node => node.props && node.props['data-outcome']).map(node => node.props['data-outcome']),
@@ -219,10 +226,10 @@ async function managerHarness(t, options = {}) {
 
 test('1 the records page shows a distinct runtime verdict badge and evidence beside the unverified ledger row', async t => {
   const ui = await managerHarness(t)
-  // Opening the console does not read the outcome route: the page effect only runs
-  // for pages that render Command rows, on the existing refresh rhythm.
-  assert.equal(ui.outcomeCalls().length, 0, 'no outcome read before the records page is opened')
-  await ui.click('处理记录')
+  // The cockpit outcome strip renders Command verdicts, so the read happens on
+  // the existing refresh rhythm as soon as commands exist — never on a timer.
+  assert.equal(ui.outcomeCalls().length, 1, 'cockpit reads outcomes once per refresh rhythm')
+  await ui.openArchive()
   const calls = ui.outcomeCalls()
   assert.equal(calls.length, 1, 'exactly one read per refresh rhythm, no polling')
   assert.deepEqual(Object.keys(calls[0].body).sort(), ['action', 'limit', 'workspaceId'], 'only the documented read fields are sent')
@@ -272,7 +279,7 @@ test('1 the records page shows a distinct runtime verdict badge and evidence bes
 
 test('2 a failed outcome read degrades to the ledger view and never invents success', async t => {
   const ui = await managerHarness(t, { outcomeMode: 'fail', errorMessage: '结局存储读取失败' })
-  await ui.click('处理记录')
+  await ui.openArchive()
   const body = ui.bodyText()
   assert.ok(body.includes('结局读取失败'), 'the failure is surfaced')
   assert.ok(body.includes('结局存储读取失败'), 'the backend message is surfaced')
@@ -299,7 +306,7 @@ test('3 every documented verdict keeps its own label and colour, and none defaul
     outcomeRows: records.map(row => ({ commandId: row.commandId, requestId: row.requestId, commandStatus: 'accepted', ledgerOutcome: { status: 'unverified' }, resolved: row })),
     outcomeRecords: records,
   })
-  await ui.click('处理记录')
+  await ui.openArchive()
   assert.deepEqual(ui.badges(), outcomes)
   const badges = flatten(ui.tree).filter(node => node.props && node.props['data-outcome'])
   assert.deepEqual(badges.map(node => text(node)), outcomes.map(key => labels[key]))
@@ -324,7 +331,7 @@ test('4 an available subscription shows the real reason code without the unavail
     outcomeRows: [{ commandId: 'cmd-1', requestId: 'req-1', commandStatus: 'accepted', ledgerOutcome: { status: 'unverified' }, resolved: awaiting }],
     outcomeRecords: [awaiting],
   })
-  await ui.click('处理记录')
+  await ui.openArchive()
   const body = ui.bodyText()
   assert.ok(!body.includes('结局归因不可用'), 'no banner when attribution works')
   assert.ok(body.includes('awaiting-claim'), 'the pending reason code is shown')
@@ -341,7 +348,7 @@ test('5 rows join by requestId when the response row carries no commandId, and a
     outcomeRows: [{ requestId: 'req-2', commandStatus: 'accepted', ledgerOutcome: { status: 'unverified' }, resolved: noCommandId }],
     outcomeRecords: [noCommandId],
   })
-  await ui.click('处理记录')
+  await ui.openArchive()
   const matched = ui.articleWith('指令二')
   assert.ok(text(matched).includes('claimed-without-terminal-event'), 'requestId joins the ledger row to its verdict')
   assert.deepEqual(ui.badges(), ['unknown', 'unknown', 'unknown'])
@@ -412,9 +419,9 @@ test('7 the per-item command block on the decisions page shows the same verdict 
     title: '需要决定', detail: '事项详情', reason: '介入原因', suggestedAction: '建议动作', createdAt: '2026-11-20T14:40:00.000Z',
   }
   const ui = await managerHarness(t, { attention: [decision] })
-  assert.equal(ui.outcomeCalls().length, 0, 'the overview page itself reads no outcomes')
-  await ui.click('决策中心')
-  assert.equal(ui.outcomeCalls().length, 1, 'the decisions page reads outcomes for its command block')
+  assert.equal(ui.outcomeCalls().length, 1, 'the cockpit strip already read outcomes for its verdicts')
+  await ui.openChainFirst()
+  assert.equal(ui.outcomeCalls().length, 1, 'opening the chain adds no extra read')
   const body = ui.bodyText()
   assert.ok(body.includes('执行管理动作'), 'the per-item command block is rendered')
   assert.deepEqual(ui.badges(), ['succeeded', 'unknown', 'truncated'], 'the item command block uses the same verdicts')
@@ -442,7 +449,7 @@ test('8 one unreadable workspace degrades only its own rows and never invents su
     ],
     outcomeRecords: [SUCCEEDED, wsTwoResolved],
   })
-  await ui.click('处理记录')
+  await ui.openArchive()
   assert.equal(ui.outcomeCalls().length, 2, 'one read per workspace')
   assert.deepEqual(ui.outcomeCalls().map(call => call.body.workspaceId).sort(), [WORKSPACE, 'ws-two'].sort())
   const body = ui.bodyText()
