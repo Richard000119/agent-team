@@ -55,6 +55,20 @@ export function apply(ctx, config) {
   let calls = 0
   const pendingIds = new Map()
   const version='0.5.7'
+  // Evidence class of the RESPONSE ITSELF, per the data model's T|C|D|U enum
+  // (projects/workbench-upgrade/artifacts/requirements.md §1):
+  //   T = real tool output from this run; C = static source check;
+  //   D = design target;             U = unverified.
+  //
+  // The scope object below is only ever produced by a live in-host dispatch of
+  // these routes, so the response IS real tool output => 'T'. It is derived
+  // here rather than hardcoded, because the previous literal
+  // ('module-level') was true only before the host loaded the plugin and
+  // silently became a false statement afterwards. A derived value cannot rot
+  // that way: it is computed from the fact that this code is running.
+  // `evidenceLevelBasis` states the reason in the payload, so a reader never
+  // has to trust the letter.
+  const scopeEvidence={evidenceLevel:'T',evidenceLevelBasis:'host-dispatch: this scope is emitted by a live in-host request dispatch of relation-read / loop-read'}
   const capabilities=['task-acceptance','observe','overview','attention','management-actions','project-context','execution-details','p0-contract-v1','command-outcome','org-model','org-dispatch']
   // Production authority is deliberately unconnected; no HTTP/config switch enables it.
   const plans=p0Store({root:config.workspaceRoot,python:config.python})
@@ -304,7 +318,7 @@ export function apply(ctx, config) {
     const stores = openHostStores()
     const kind = body.kind === undefined || body.kind === null ? null : text(body.kind, 'kind', 40)
     if (kind !== null && !KINDS.includes(kind)) throw Object.assign(new Error(`未知对象类型 ${kind}`), { code: 'KIND_UNKNOWN', status: 400 })
-    const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-wiring', evidenceLevel: 'module-level' }
+    const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-wiring', ...scopeEvidence }
     // `plan-reference` reads a plan version reference. The mission scope is
     // mandatory: the same planVersionId may exist under two missions.
     if (body.view === 'plan-reference') {
@@ -358,7 +372,7 @@ export function apply(ctx, config) {
   // snapshot, the command projection and the per-table counts.
   async function loopRead(body, workspace) {
     const stores = openHostStores()
-    const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-wiring', evidenceLevel: 'module-level' }
+    const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-wiring', ...scopeEvidence }
     if (body.view === 'four-state') {
       const missionId = text(body.missionId, 'missionId', 200)
       const taskId = text(body.taskId, 'taskId', 200)

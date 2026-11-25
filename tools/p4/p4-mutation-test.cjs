@@ -37,9 +37,22 @@ const MUTANTS = [
   },
   {
     name: 'M3-drop-the-readonly-marker',
+    // The mutant's INTENT is "the response no longer says readOnly:true".
+    // It therefore rewrites ONLY the readOnly property, leaving the rest of
+    // the scope object untouched.
+    //
+    // It used to replace the whole scope literal. That made the mutant
+    // brittle: the scope literal changed when L-12 replaced the stale
+    // `evidenceLevel:'module-level'` with a runtime-derived
+    // `{...scopeEvidence}`, and the mutation test then failed with
+    // MUTANT_SETUP_FAIL ("search text not found") even though the plugin was
+    // fine. A mutant must fail because the ASSERTION catches it, never
+    // because the harness could not find its search text. Narrowing the
+    // search to the property under test keeps the intent and removes that
+    // coupling.
     file: 'index.js',
-    from: "const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-wiring', evidenceLevel: 'module-level' }",
-    to: "const scope = { workspaceId: workspace.id }",
+    from: 'readOnly: true, wiring:',
+    to: 'readOnly: false, wiring:',
   },
   {
     name: 'M4-ignore-the-mission-filter',
