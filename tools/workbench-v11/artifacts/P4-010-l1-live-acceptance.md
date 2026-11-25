@@ -222,7 +222,7 @@ const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-w
 | **L-12**（新） | `evidenceLevel:'module-level'` 字面量已过时 | ✅ **已结项**（提交 `34219f7` 改码并部署；2026-11-25 11:47:44 用户重启宿主后，运行时实测 `relation-read` / `loop-read` 均返回 `evidenceLevel === "T"`、`evidenceLevelBasis` 齐备、无 `module-level` 取值，12 个 mission 全部指向 `55ead5e5-…`；`P4-011-l12-live-verify.mjs` 23/23 通过）⇒ 见 `P4-011-l12-live-verification.md` |
 | L-8 | 「量具坏了 ≠ 被测物坏了」 | 长期纪律 |
 | L-9/L-10/L-11 | 冗余变量 / 文档建议 | 未动 |
-| **D-13**（新） | `projects/workbench-v11/` 遗留目录使 `p0-read` 报 `SOURCE_INVALID`、`partial=true` | ⚠️ **已定位、未修复**。根因：`5904653` 的 `git mv` 迁移留下空目录（git 不跟踪空目录）⇒ 宿主重启后一次加锁在其上写下 1 字节 `.agent-team.lock` ⇒ `p0-read.py:68/74` 把它当作项目扫描 ⇒ 报错。**p0 数据本身完好**（12/12 registered、48 task identity、绑定 revision=2 均正常）⇒ 详见 `P4-011-l12-live-verification.md` §4 |
+| **D-13**（新） | `projects/workbench-v11/` 遗留目录使 `p0-read` 报 `SOURCE_INVALID`、`partial=true` | ✅ **已修复并复验**。根因：`5904653` 的 `git mv` 迁移留下空目录（git 不跟踪空目录）⇒ 宿主重启后一次加锁在其上写下 1 字节 `.agent-team.lock` ⇒ `p0-read.py:68/74` 把它当作项目扫描 ⇒ 报错。**p0 数据本身完好**（12/12 registered、48 task identity、绑定 revision=2 均正常）。修复：三层代码改动（`agent_team.py` 锁不再建目录且要求 `project.json`；`p0-read.py` 扫描跳过非项目；`bridge.py` 新增 `is_project_directory()`）+ 残留目录清理。**变异测试 5/5 变异体全部被杀死**；全量套件 37/37 OK；宿主实测 `errors=0 / partial=false / 12 registered / 48 task identity`；**反事实验证**：换回修复前插件文件即恢复 `errors=1 / partial=true` ⇒ 因果成立 ⇒ 详见 `P4-011-l12-live-verification.md` §6 |
 
 ---
 
@@ -231,7 +231,9 @@ const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-w
 1. ~~**取 L-2 写入授权**~~ —— **已完成**（2026-11-25，13/13 复验通过，含重启后复验）。
 2. ~~**L-2 通过后再考虑动用 D-3 的 1 次真实模型调用**~~ —— **已用尽**（1/1）。裁定见 `P4-011-d3-real-dispatch.md`：**投递路径已验证、模型侧未完成**，闭环**未**成立。任何第二次真实调用都需重新授权。
 3. ~~**L-12 与 L-2 一并进入下一批代码改动 ⇒ 一次重启同时生效**~~ —— **已完成**：L-12 已结项（运行时 `evidenceLevel="T"`），重启后复验 13/13 通过。
-4. **新增待决（需授权）**：D-13 —— 清理 `projects/workbench-v11/` 遗留目录，并在 `p0-read.py` 的扫描范围与 `agent_team.py:387` 的项目判定上做防回归；详见 `P4-011-l12-live-verification.md` §6。
+4. ~~**D-13 —— 清理 `projects/workbench-v11/` 遗留目录，并在 `p0-read.py` 的扫描范围与 `agent_team.py` 的项目判定上做防回归**~~ —— **已完成**（2026-11-25，用户指令「修复内容」后实施并复验：变异测试 5/5 杀死、全量套件 37/37 OK、宿主实测 `errors=0 / partial=false`、反事实验证因果成立；详见 `P4-011-l12-live-verification.md` §6）。
+5. **仍待决**：D-3 的模型侧闭环 —— 额度 1/1 已用尽，任何第二次真实调用都需**重新授权**；建议先做**不消耗模型额度**的宿主侧 `ctx.subagents.startActivation` 零调用探针。
+6. **仍待决（用户裁量）**：L-4 本地产物是否清理。
 
 ---
 
@@ -262,4 +264,9 @@ const scope = { workspaceId: workspace.id, readOnly: true, wiring: 'P4-02-host-w
 | `tools/workbench-v11/reports/P4-011-l12-artifact-causal.mjs` | 证伪"artifact 动作创建目录"假设 |
 | `tools/workbench-v11/reports/P4-011-l12-allcmd-attr.mjs` | 全部允许命令实测（无一产生半初始化目录） |
 | `tools/workbench-v11/reports/P4-011-l12-leftover-proof.mjs` | **D-13 因果闭环复现**（遗留目录 ⇒ 加锁 ⇒ SOURCE_INVALID） |
-| `tools/workbench-v11/artifacts/P4-011-l12-live-verification.md` | **L-12 真机验收报告** + D-13 定位与修复建议（待授权） |
+| `tools/workbench-v11/reports/P4-011-d13-fix-live-verify.mjs` | **D-13 修复在真实仓库的复验**（7/7；`errors=0 / partial=false / 12 registered / 48 task identity`，读取零落盘） |
+| `tools/workbench-v11/reports/P4-011-d13-fix-host-verify.mjs` | **D-13 修复经认证宿主的复验**（HTTP 200；含反事实对照与仓库零变更证明） |
+| `tests/test_d13_half_initialised_projects.py` | **D-13 回归测试**（10 个；含反证控制项） |
+| `tests/mutation_d13_check.py` | **变异测试**（5 个变异体全部被杀死 ⇒ 守卫确为承重） |
+| `tests/restore_lf_endings.py` | 还原被编辑工具改写的 CRLF（`.gitattributes` `* -text` 禁止 EOL 归一化） |
+| `tools/workbench-v11/artifacts/P4-011-l12-live-verification.md` | **L-12 真机验收报告** + D-13 定位、修复实施与复验 |

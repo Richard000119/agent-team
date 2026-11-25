@@ -59,6 +59,18 @@ def project_path(module, slug: str) -> Path:
     return project
 
 
+def is_project_directory(project: Path) -> bool:
+    """True when the directory carries the project manifest.
+
+    A directory that exists under projects/ but holds no `project.json` is
+    not a project. It must not be locked, reported as a broken project, or
+    treated as a mission — accepting it is how half-initialised project
+    directories appeared (see
+    tools/workbench-v11/artifacts/P4-011-l12-live-verification.md §4).
+    """
+    return (project / "project.json").is_file()
+
+
 def contained_file(project: Path, value: str) -> Path:
     if not isinstance(value, str) or not value or "\x00" in value:
         raise ValueError("path must be a nonempty relative string")
@@ -90,6 +102,17 @@ def snapshot(module) -> dict[str, Any]:
         try:
             project = project_path(module, entry.name)
             check_internal_paths(project)
+            # A directory is a project only if it carries the project
+            # manifest. Anything else under projects/ (a stray directory
+            # holding nothing but a `.agent-team.lock`) is not a project and
+            # must not be reported as a broken one — it is outside what the
+            # tracker owns.
+            #
+            # This check comes AFTER check_internal_paths on purpose: a
+            # symlinked directory that escapes the workspace must still be
+            # reported as an escape, even though it carries no manifest.
+            if not is_project_directory(project):
+                continue
             with module.project_lock(project):
                 metadata = module.load_json(contained_file(project, "project.json"))
                 if not isinstance(metadata, dict) or metadata.get("slug") != entry.name:
@@ -150,6 +173,10 @@ def artifact(module, request: dict[str, Any]) -> dict[str, Any]:
     slug, value = request.get("slug"), request.get("path")
     project = project_path(module, slug)
     check_internal_paths(project)
+    # Refuse a directory that is not a project BEFORE taking the lock, so a
+    # stray directory under projects/ can never gain a lock file.
+    if not is_project_directory(project):
+        raise ValueError(f"Project does not exist: {slug}")
     with module.project_lock(project):
         path = contained_file(project, value)
         if not stat.S_ISREG(path.stat().st_mode):

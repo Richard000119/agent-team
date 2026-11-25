@@ -53,10 +53,28 @@ def atomic_json(path: Path, data: Any) -> None:
 
 
 @contextmanager
-def project_lock(project: Path, timeout: float = 15.0):
-    """Cross-process exclusive lock for project ledger read/modify/write operations."""
+def project_lock(project: Path, timeout: float = 15.0, create: bool = False):
+    """Cross-process exclusive lock for project ledger read/modify/write operations.
+
+    `create=False` (the default) NEVER creates the project directory. Taking a
+    lock used to call `lock_path.parent.mkdir(parents=True, exist_ok=True)`,
+    so locking a path that does not exist MATERIALISED a directory holding
+    nothing but `.agent-team.lock`. A later p0 read then treated that
+    half-initialised directory as a legacy project and reported
+    SOURCE_INVALID for it, even though the p0 registry itself was intact.
+
+    See tools/workbench-v11/artifacts/P4-011-l12-live-verification.md §4 for
+    the measured mechanism and the reproduction.
+
+    `create=True` is reserved for the one caller that legitimately
+    initialises a project (cmd_create_project), which writes the full set of
+    ledger files itself.
+    """
     lock_path = project / ".agent-team.lock"
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    if create:
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+    elif not project.is_dir():
+        raise ValueError(f"项目不存在: {project.name}")
     with lock_path.open("a+b") as lock:
         deadline = time.monotonic() + timeout
         acquired = False
@@ -166,7 +184,9 @@ def cmd_create_project(args: argparse.Namespace) -> None:
     if not goal:
         raise ValueError("项目目标不能为空")
     PROJECTS.mkdir(parents=True, exist_ok=True)
-    with project_lock(PROJECTS):
+    # This is the one caller that legitimately brings a project directory into
+    # existence, so it may create the lock file. Everything else must not.
+    with project_lock(PROJECTS, create=True):
         dest = project_dir(args.slug)
         if dest.exists():
             raise ValueError(f"项目已存在: {args.slug}")
@@ -384,8 +404,14 @@ def main() -> int:
             args.func(args)
         else:
             project = project_dir(args.slug)
-            if not project.is_dir():
-                raise ValueError(f"项目不存在: {args.slug}")
+            # `is_dir()` alone is too weak: a directory that merely holds a
+            # stray `.agent-team.lock` (left by an earlier lock, or by a
+            # relocation that moved the real files away) passes that test but
+            # is not a project. Require the project manifest, otherwise the
+            # command would fail later with a confusing file-not-found, and
+            # it would have written a lock into a directory it does not own.
+            if not (project / "project.json").is_file():
+                raise ValueError(f"项目不存在或缺少 project.json: {args.slug}")
             with project_lock(project):
                 args.func(args)
         return 0

@@ -181,31 +181,65 @@ const scopeEvidence={evidenceLevel:'T',evidenceLevelBasis:'host-dispatch: …'}
 
 ---
 
-## 6. 建议的修复方向（**待授权，未执行**）
+## 6. 修复（**已实施并复验**）
 
-按代价从低到高：
+授权来源：用户指令「修复内容」。修复分三层落地，每层都有**变异测试**证明其承重。
 
-1. **最小、无副作用**：删除残留的空目录 `projects/workbench-v11/`（它现在只含 `artifacts/` 空目录与 `.agent-team.lock`，D-3 产出物已确认在 `tools/workbench-v11/artifacts/`，共 24 个文件）。这能立刻让 `p0-read` 回到 `errors=[] / partial=false`。
-2. **防回归（代码侧）**：`p0-read.py:68` 的目录扫描应**只遍历已登记的 locator**，而不是 `projects/` 下每个目录；或者先检查 6 个账本文件是否存在再纳入扫描，避免把非项目目录当作项目。
-3. **根因侧**：`agent_team.py:387` 的守卫 `if not project.is_dir()` 不足以识别"存在但不是项目"的目录，应改为校验 `project.json` 存在且 `slug` 自洽，再决定是否加锁。
+### 6.1 实施的三处代码改动
 
-> 上述任何一项都涉及改动仓库或插件源码，**本次未执行**，等待明确授权。删除目录属不可逆操作，需单独确认。
+| 文件 | 改动 | 作用 |
+|---|---|---|
+| `agent_team.py` | `project_lock()` 新增 `create=False` 默认参数；`create=False` 时目录不存在即 `raise ValueError`，**不再 `mkdir`**；`cmd_create_project` 显式传 `create=True`；`main()` 守卫由 `if not project.is_dir()` 改为 `if not (project / "project.json").is_file()` | 根因侧：不再在"存在但不是项目"的目录里生成 `.agent-team.lock` |
+| `plugin/dsh-agent-team/src/p0-read.py` | `projects/` 扫描循环在六文件校验**之前**加 `if not (project / 'project.json').is_file(): continue` | 扫描侧：非项目目录被静默跳过，不再产出 `SOURCE_INVALID` |
+| `plugin/dsh-agent-team/src/bridge.py` | 新增 `is_project_directory()`；`snapshot()` 跳过非项目目录；`artifact` 动作在加锁前拒绝非项目 | 插件桥接侧：快照与产物读取不再把非项目当项目 |
+
+`bridge.py` 中 `check_internal_paths`（含越界/符号链接检查）**保持在清单校验之前**执行 —— 否则一个逃逸到工作区之外的符号链接目录会因"没有 project.json"而被静默跳过，安全检查反而失效。`tests/test_plugin_bridge.py::test_project_symlink_escape` 覆盖该顺序。
+
+### 6.2 回归测试与变异测试
+
+- `tests/test_d13_half_initialised_projects.py`（新增，10 个测试）：覆盖锁不建目录、CLI 拒绝非项目、p0 读忽略非项目、桥接拒绝非项目、快照跳过非项目，以及**反证控制项**（真项目仍被读取、真项目缺账本文件**仍须**被报告）。
+- `tests/mutation_d13_check.py`（新增）：逐个回退 5 处守卫，要求每次回退后测试套件**必须失败**。
+  - 结果：**5/5 变异体全部被杀死**（M1 锁建目录 / M2 CLI 弱守卫 / M3 p0 全量扫描 / M4 桥接接受任意目录 / M5 桥接快照不校验清单）。
+  - 过程记录：首轮 M2/M4 **存活** —— 当时测试断言过弱（只断言退出码，且旧错误信息里同样含有 `project.json` 子串）。补强断言（改为断言"缺少 project.json"且断言**不**出现 `No such file or directory`）后，M2/M4 被杀死。这正是变异测试的价值：**测试通过不等于守卫承重**。
+- 全量套件：`Ran 37 tests ... OK`（退出码 0），既有 26 个测试无回归。
+
+### 6.3 真实仓库复验（未删目录时即已生效）
+
+`tools/workbench-v11/reports/P4-011-d13-fix-live-verify.mjs` → **7/7 PASS**：
+`errors=0`、`partial=false`、12 missions、12 registered、0 unregistered、48 task identities、`workbench-v11` 不再是 mission，且读取前后目录内容逐字节不变。
+
+### 6.4 部署与宿主复验（无需重启）
+
+Python 为解释执行，已安装插件中的 `p0-read.py` / `bridge.py` 替换后**下一次调用即生效**，无需重启宿主。
+
+`tools/workbench-v11/reports/P4-011-d13-fix-host-verify.mjs` → 经认证宿主路由 `/api/agent-team` 实测：**HTTP 200，`errors=0`，`partial=false`，12/12 registered，48 task identities**，仓库 HEAD 未变、目录未变。
+
+**反事实验证（因果证明）**：把已安装文件临时换回修复前版本（`p0-read.py` sha `46B6D75030E4967A`），同一宿主读立刻回到 `errors=1 / partial=true`；换回修复版（sha `C2F751B402D7BDBC`）即恢复 `errors=0 / partial=false`。**结论由对比得出，非由代码阅读得出。**
+
+### 6.5 残留目录的处置
+
+`projects/workbench-v11/` 经清点：仅含 `.agent-team.lock`（1 字节，内容 `"0"`）与**空**的 `artifacts/`；git 未跟踪任何文件；D-3 产出物实际位于 `tools/workbench-v11/artifacts/`。删除前已解析绝对路径并核验其位于 `D:\技术研发部\agent-team\projects\` 之下，再执行删除。删除后 `projects/` 恰为 12 个已登记项目。
+
+### 6.6 一处必须记录的整改
+
+编辑工具把三个被改文件由 **LF 改写为 CRLF**。本仓库 `.gitattributes` 为 `* -text` 且 `core.autocrlf=false`，并明确注明"证据文件里的字节/hash 是审计锚点：禁止任何 EOL 归一化与检出转换" —— 整文件改行尾等于静默改写全部字节与哈希。已用 `tests/restore_lf_endings.py` 还原为 LF，使差异从"整文件重写"收敛为 **70 insertions / 6 deletions**。
 
 ---
 
 ## 7. 与既有记录的一致性
 
-- `P4-010-l1-live-acceptance.md`：L-12 行应从"需重启"改为"重启后运行时复验通过（`evidenceLevel="T"`）"。
+- `P4-010-l1-live-acceptance.md`：L-12 行应从"需重启"改为"重启后运行时复验通过（`evidenceLevel="T"`）"；D-13 行由"待授权"改为"**已修复并复验**"。
 - `P4-011-l2-write-authorisation.md`：L-24 / L-36 / L433 三处关于 D-3 额度用尽的记录保持不变（1/1，未再消耗）。
-- `P4-011-d3-real-dispatch.md`：D-3 裁定不变 —— **投递路径已验证、模型侧未完成**，本次复验未消耗任何额度，也未改变该结论。
-- `P4-000-wiring-contract.md` §7：宿主重启已由**用户**执行并记录；本次未再发起任何重启。
+- `P4-011-d3-real-dispatch.md`：D-3 裁定不变 —— **投递路径已验证、模型侧未完成**，本次修复未消耗任何额度，也未改变该结论。
+- `P4-000-wiring-contract.md` §7：宿主重启已由**用户**执行并记录；本次修复为解释执行的 Python 改动，**未再发起任何重启**。
 
 ---
 
 ## 8. 本次复验的纪律声明
 
-- 全程**只读**（真实仓库零写入、零删除）；所有实验性写入都在 `%TEMP%` 副本中进行，脚本结束即清理。
+- 本次修复**有写入**（授权范围内）：改动仓库 3 个源文件、部署 2 个插件文件、删除 1 个残留目录。所有实验性写入仍在 `%TEMP%` 副本中进行。
 - **未消耗任何模型调用额度**；D-3 仍为 1/1。
-- **未重启宿主**；11:47:44 的重启由用户执行。
+- **未重启宿主**。
 - 所有中文证据均经**文件**读写与 sha256/码位比对，未依赖 PowerShell 控制台的 CJK 渲染。
-- 报告中的每一项 FAIL 都先被当作检查器缺陷审问过；三次这样的纠正分别记录在 §3 与 §4.6。
+- 报告中的每一项 FAIL 都先被当作检查器缺陷审问过；本次新增两次这样的纠正 —— 变异体 M2/M4 存活、以及首版宿主复验探针因 `missionIdentity.generation=null` 被 HTTP 400 拒绝。
+- **不把"accepted"当"completed"**：本次全部结论均来自退出码与实测数值，无一项依赖"看起来正常"。

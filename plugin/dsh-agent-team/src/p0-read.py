@@ -71,6 +71,17 @@ def sample(root, workspace_id):
         try:
             if not re.fullmatch('[a-z0-9][a-z0-9-]{0,47}',slug): raise ValueError('Invalid slug')
             project=safe(root,'projects/'+slug)
+            # Only a directory that actually holds the project manifest is a
+            # legacy project. Scanning every directory under projects/ made a
+            # stray directory (for example one left behind by relocating the
+            # project files elsewhere, holding only a `.agent-team.lock`)
+            # fail the six-file check below and report SOURCE_INVALID — an
+            # error about the SCAN SCOPE, not about the p0 registry.
+            #
+            # A directory that is not a project is skipped silently: it is not
+            # a registered mission, so it can carry no identity, and its
+            # absence is not a defect of anything p0 owns.
+            if not (project / 'project.json').is_file(): continue
             for filename in ['.agent-team.lock','project.json','tasks.json','goal.md','events.jsonl','decisions.json']: safe(root,'projects/'+slug+'/'+filename)
             with tracker.project_lock(project):
                 sources={k:source(root,'projects/'+slug+'/'+filename) for k,filename in [('metadata','project.json'),('tasks','tasks.json'),('goal','goal.md'),('events','events.jsonl'),('decisions','decisions.json')]}
