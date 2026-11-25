@@ -1,0 +1,136 @@
+/* ==========================================================================
+   DSH 团队指挥台 v0.6 「指挥舱」 — shell & cockpit layer
+   Tokens / primitives imported unchanged from the v0.5 design system, which
+   maps 1:1 to plugin/dsh-agent-team/src/client.js runtime values.
+   ========================================================================== */
+@import "../prototype/styles.css";
+
+/* ---- Shell: host chrome + ONE pane. No plugin rail, no group sidebar. ---- */
+.app { grid-template-columns: 264px minmax(0, 1fr); }
+.host-brand .glyph, .host-nav .ico { font-size: var(--fs-11); }
+
+/* ---- Mission bar: the only chrome the plugin owns ---- */
+.missionbar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 12px;
+  padding: 12px 24px; border-bottom: 1px solid var(--atw-line);
+  background: var(--atw-card);
+}
+.missionbar .proj {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border: 1px solid var(--atw-line-strong);
+  border-radius: var(--r-7); background: #fff; font-weight: 650; font-size: var(--fs-14);
+}
+.missionbar .proj:hover { border-color: var(--atw-accent); color: var(--atw-accent); }
+.missionbar .goal {
+  font-size: var(--fs-12); color: var(--atw-muted);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 340px;
+}
+.missionbar .facts { display: flex; gap: 6px; flex: 0 0 auto; }
+.missionbar .sync { font-size: var(--fs-11); color: var(--atw-muted); display: flex; align-items: center; gap: 6px; }
+
+/* ---- Cockpit: one screen, three zones + team board ---- */
+.cockpit {
+  display: grid; gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr) 336px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100%;
+}
+.cockpit .zone-queue { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
+.cockpit .zone-team  { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; min-height: 0; }
+.cockpit .zone-out   { grid-column: 1; grid-row: 2; }
+
+.zone-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.zone-head h2 { font-size: var(--fs-15); font-weight: 650; }
+.zone-head .hint { font-size: var(--fs-11); color: var(--atw-muted); }
+
+/* ---- Decision queue: one primary action per item ---- */
+.qlist { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.qcard {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 12px; align-items: start; flex: 1;
+  border: 1px solid var(--atw-line); border-radius: var(--r-8);
+  background: var(--atw-card); padding: 12px 14px;
+}
+.qcard .prio { grid-row: 1 / span 4; margin-top: 2px; }
+.qcard .ttl { font-size: var(--fs-15); font-weight: 650; line-height: 1.4; }
+.qcard .meta { grid-column: 2; font-size: var(--fs-11); color: var(--atw-muted); }
+.qcard .why { grid-column: 2; font-size: var(--fs-12); color: var(--atw-text); margin-top: 4px; }
+.qcard .why b { font-weight: 600; }
+.qcard .rel { grid-column: 2; font-size: var(--fs-11); color: var(--atw-subtle); margin-top: 6px; }
+.qcard .rel code { font-size: inherit; }
+.qcard .go { grid-column: 3; grid-row: 1 / span 4; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.qcard.suggested { border-style: dashed; background: #FCFDFD; flex: 0 0 auto; }
+.qcard.suggested .ttl { font-size: var(--fs-13); font-weight: 600; color: var(--atw-muted); }
+.qsep { display: flex; align-items: center; gap: 8px; font-size: var(--fs-11); color: var(--atw-subtle); margin: 2px 0; }
+.qsep::before, .qsep::after { content: ""; flex: 1; border-top: 1px dashed var(--atw-line-strong); }
+
+/* ---- Team live board: compact rows, not cards ---- */
+.teamlist { display: flex; flex-direction: column; }
+.teamrow {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto;
+  gap: 3px 9px; align-items: center; width: 100%; text-align: left;
+  padding: 8px 10px; background: none; border: 0;
+  border-bottom: 1px solid #F0F3F5; border-radius: 0;
+}
+.teamrow:hover { background: var(--atw-sunken); }
+.teamrow:last-child { border-bottom: 0; }
+.teamrow .dot { grid-column: 1; grid-row: 1 / span 2; }
+.teamrow .nm { grid-column: 2; grid-row: 1; font-size: var(--fs-13); font-weight: 600; display: flex; gap: 6px; align-items: baseline; min-width: 0; }
+.teamrow .nm .rl { font-size: var(--fs-11); color: var(--atw-subtle); font-weight: 400; }
+.teamrow .st { grid-column: 3; grid-row: 1 / span 2; }
+.teamrow .tk { grid-column: 2; grid-row: 2; font-size: var(--fs-11); color: var(--atw-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.teamrow.blocked { box-shadow: inset 3px 0 0 var(--st-error); background: #FFFBFB; }
+.team-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--atw-line); }
+
+/* ---- Outcome strip ---- */
+.outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.outcome {
+  display: flex; gap: 9px; align-items: flex-start; text-align: left;
+  border: 1px solid var(--atw-line); border-radius: var(--r-8);
+  background: var(--atw-card); padding: 10px 12px; min-width: 0;
+}
+.outcome .ic { font-size: var(--fs-14); font-weight: 800; line-height: 1.4; flex: 0 0 auto; }
+.outcome.ok .ic { color: var(--st-ok); }
+.outcome.err .ic { color: var(--st-error); }
+.outcome.unknown .ic { color: var(--atw-muted); }
+.outcome .t { font-size: var(--fs-12); font-weight: 600; line-height: 1.45; }
+.outcome .d { font-size: var(--fs-11); color: var(--atw-muted); margin-top: 2px; }
+
+/* ---- Wide-modal drill-downs (native dialog) ---- */
+dialog.modal {
+  border: 1px solid var(--atw-line); border-radius: var(--r-10);
+  padding: 0; width: 880px; max-width: calc(100vw - 80px);
+  box-shadow: var(--sh-pop); color: var(--atw-text);
+}
+dialog.modal.w1080 { width: 1080px; }
+dialog.modal.w640 { width: 640px; }
+dialog.modal::backdrop { background: rgba(15, 17, 21, .32); }
+.modal-head {
+  position: sticky; top: 0; z-index: 2; background: var(--atw-card);
+  display: flex; align-items: center; gap: 10px;
+  padding: 13px 18px; border-bottom: 1px solid var(--atw-line);
+}
+.modal-head h3 { font-size: var(--fs-15); font-weight: 650; }
+.modal-head .x { margin-left: auto; }
+.modal-body { padding: 16px 18px 18px; max-height: calc(100vh - 190px); overflow: auto; }
+.modal-foot {
+  padding: 9px 18px 12px; border-top: 1px solid var(--atw-line);
+  font-size: var(--fs-11); color: var(--atw-muted);
+}
+
+/* ---- Portfolio matrix inside the switcher modal ---- */
+.pgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); }
+.pcell { border: 1px solid var(--atw-line); border-radius: var(--r-8); padding: 11px 12px; background: var(--atw-card); min-width: 0; }
+.pcell[aria-current="true"] { border-color: #C6D6F8; background: var(--atw-accent-wash); }
+.pcell .nm { font-size: var(--fs-13); font-weight: 650; display: flex; align-items: center; gap: 6px; }
+.pcell .path { font-size: var(--fs-11); color: var(--atw-subtle); margin: 2px 0 7px; }
+.pcell .cnt { display: flex; gap: 4px; flex-wrap: wrap; }
+
+/* ---- Archive page ---- */
+.arch-tools { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.arch-tools .field { margin: 0; flex: 0 0 320px; }
+.record .down { font-size: var(--fs-12); margin-top: 6px; }
+.record .down span { color: var(--atw-muted); }
+
+/* Capture sheet: cockpit is a viewport product, archive is a scroll product. */
+body.capture .cockpit { height: auto; }

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>当前项目 · 任务看板 — DSH 团队指挥台高保真原型</title>
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<div class="app project">
+  <aside class="host">
+    <div class="host-menu"><span>应用</span><span>编辑</span></div>
+    <div class="host-brand"><span class="glyph">DS</span>deepseek HARNESS</div>
+    <button class="host-new">新会话</button>
+    <nav class="host-nav">
+      <a class="on"><span class="ico">▦</span>工作台</a>
+      <a><span class="ico amber">◈</span>插件</a>
+      <a><span class="ico orange">◷</span>自动化任务</a>
+      <a><span class="ico">◐</span>记忆系统</a>
+    </nav>
+    <div class="host-sec">工作区</div>
+    <div class="host-ws"><span class="ico cyan">◈</span>agent-team</div>
+    <div class="host-ws" style="padding-left:34px"><span style="color:var(--atw-muted)">＋</span>新会话</div>
+    <div class="host-foot">设置</div>
+  </aside>
+
+  <nav class="rail" aria-label="工作台视图">
+    <button class="rail-item"><strong>管理总览</strong><span class="hint">项目健康、会话与决策</span></button>
+    <button class="rail-item" aria-current="page"><strong>当前项目</strong><span class="hint">任务分组与账本</span></button>
+    <button class="rail-item"><strong>P0 项目准备</strong><span class="hint">契约草案与校验</span></button>
+    <button class="rail-item"><strong>模型分派</strong><span class="hint">显式路由与执行</span></button>
+    <button class="rail-item"><strong>会话协作</strong><span class="hint">绑定角色与派发消息</span></button>
+  </nav>
+
+  <nav class="proj-side" aria-label="项目导航">
+    <div style="padding:0 8px 12px">
+      <div style="font-size:var(--fs-17);font-weight:650">当前项目</div>
+      <div class="small muted" style="margin-top:2px">任务分组与账本 · agent-team</div>
+    </div>
+    <h4><span class="sp">任务分组</span><button class="btn sm">＋ 新建</button></h4>
+    <button class="proj-btn" aria-current="true"><strong>crm-tags</strong><span class="s">10 个任务 · active</span></button>
+    <button class="proj-btn"><strong>team-smoke</strong><span class="s">1 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>todo-api</strong><span class="s">4 个任务 · active</span></button>
+    <button class="proj-btn"><strong>workbench-acceptance</strong><span class="s">2 个任务 · active</span></button>
+    <button class="proj-btn"><strong>workbench-install-052</strong><span class="s">5 个任务 · active</span></button>
+    <button class="proj-btn"><strong>workbench-live-readonly</strong><span class="s">3 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-p0</strong><span class="s">9 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-upgrade</strong><span class="s">5 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v06</strong><span class="s">5 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v07</strong><span class="s">4 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v08</strong><span class="s">3 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v09</strong><span class="s">1 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v10</strong><span class="s">6 个任务 · active</span></button>
+  </nav>
+
+  <div class="pane">
+    <div class="pane-head">
+      <div class="sp">
+        <h1>crm-tags</h1>
+        <div class="sub mono">D:\projects\crm</div>
+      </div>
+      <button class="btn">下发任务分组…</button>
+    </div>
+
+    <div class="pane-body">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab">项目概览</button>
+        <button class="tab" role="tab">项目背景</button>
+        <button class="tab" role="tab" aria-selected="true">任务看板</button>
+        <button class="tab" role="tab">Agent 团队</button>
+        <button class="tab" role="tab">最近事件 <span class="cnt">54</span></button>
+      </div>
+
+      <!-- acceptance banner -->
+      <div class="card" style="margin-bottom:14px;border-color:var(--st-warn-line);background:var(--st-warn-wash)">
+        <div class="row">
+          <strong style="font-size:var(--fs-13);color:#6B4700">待你决定：3 项</strong>
+          <span class="sp"></span>
+          <button class="btn sm">查看交付并验收</button>
+        </div>
+        <p class="small" style="margin-top:6px;color:#6B4700;line-height:1.6">
+          T-102 客户标签模块 · T-097 表结构确认 · T-064 付款凭证识别
+        </p>
+        <p class="small" style="margin-top:5px;color:#8A6320">
+          证据强度限定：本次验收只核对已声明产物能否读取；界面不会替你判断结论是否成立。
+        </p>
+      </div>
+
+      <!-- legend: the one place the "running != done" rule is stated on this page -->
+      <div class="legend" style="margin-bottom:12px">
+        <span><i class="dot running"></i>运行中 · 表示会话有活动</span>
+        <span><i class="dot idle"></i>空闲 · 不代表完成</span>
+        <span><i class="dot unknown"></i>非运行 · 不代表完成</span>
+        <span class="muted">列按账本状态划分；卡内灰字是执行痕迹（在哪一次执行里做的），不是任务状态。</span>
+      </div>
+
+      <!-- kanban -->
+      <div class="kanban">
+
+        <!-- 待办 -->
+        <div class="kcol">
+          <header><span class="dot unknown"></span><b>待办</b><span class="n">3</span><span class="alert">阻塞 1</span></header>
+
+          <div class="kcard attention-warn">
+            <div class="id">T-097</div>
+            <div class="t">表结构确认：tenant_id 与 org_id 命名裁定</div>
+            <div class="who"><span class="badge accent">待决策</span><span>arch-review</span></div>
+            <div class="foot">
+              <span>验收 2 项</span><span class="sp"></span>
+              <span class="badge warn">阻塞 T-102</span>
+            </div>
+          </div>
+
+          <div class="kcard">
+            <div class="id">T-108</div>
+            <div class="t">标签批量导入接口设计</div>
+            <div class="who"><span class="badge neutral">待办</span><span>未分派</span></div>
+            <div class="foot"><span>验收 3 项</span><span class="sp"></span><span>依赖 T-097</span></div>
+          </div>
+
+          <div class="kcard">
+            <div class="id">T-111</div>
+            <div class="t">标签删除的软删除语义补测</div>
+            <div class="who"><span class="badge neutral">待办</span><span>未分派</span></div>
+            <div class="foot"><span>验收 1 项</span><span class="sp"></span><span>无依赖</span></div>
+          </div>
+        </div>
+
+        <!-- 进行中 -->
+        <div class="kcol">
+          <header><span class="dot running"></span><b>进行中</b><span class="n">2</span><span class="alert">阻塞 1</span></header>
+
+          <div class="kcard attention">
+            <div class="id">T-102</div>
+            <div class="t">客户标签模块：Backend Agent 等待数据库结构确认</div>
+            <div class="who"><span class="badge err">阻塞 18 分钟</span><span>backend-dev</span></div>
+            <div class="foot">
+              <span>验收 4 项</span><span class="sp"></span>
+              <span class="badge err">需介入</span>
+            </div>
+          </div>
+
+          <div class="kcard">
+            <div class="id">T-105</div>
+            <div class="t">客户标签迁移脚本与 dry-run 校验</div>
+            <div class="who"><span class="badge info">进行中</span><span>backend-dev</span></div>
+            <div class="foot"><span>验收 3 项</span><span class="sp"></span><span class="stage">run-2f8b31 · 调用工具</span></div>
+          </div>
+        </div>
+
+        <!-- 待审核 -->
+        <div class="kcol">
+          <header><span class="dot working"></span><b>待审核</b><span class="n">3</span><span class="alert">失败 1</span></header>
+
+          <div class="kcard attention">
+            <div class="id">T-064</div>
+            <div class="t">付款凭证识别</div>
+            <div class="who"><span class="badge err">执行失败 3 次</span><span>ocr-dev</span></div>
+            <div class="foot"><span>已提交产物 1 项</span><span class="sp"></span><span class="stage">run-9f21c4</span></div>
+          </div>
+
+          <div class="kcard">
+            <div class="id">T-104</div>
+            <div class="t">标签 API 契约校验用例</div>
+            <div class="who"><span class="badge info">待验收</span><span>reviewer-a</span></div>
+            <div class="foot"><span>已提交产物 2 项</span><span class="sp"></span><span>18:11</span></div>
+          </div>
+
+          <div class="kcard">
+            <div class="id">T-106</div>
+            <div class="t">标签查询性能基线</div>
+            <div class="who"><span class="badge info">待验收</span><span>reviewer-b</span></div>
+            <div class="foot"><span>已提交产物 1 项</span><span class="sp"></span><span>17:40</span></div>
+          </div>
+        </div>
+
+        <!-- 已完成 -->
+        <div class="kcol">
+          <header><span class="dot idle"></span><b>已完成</b><span class="n">2</span></header>
+
+          <div class="kcard">
+            <div class="id">T-101</div>
+            <div class="t">标签数据模型与迁移方案</div>
+            <div class="who"><span class="badge ok">已通过审核</span><span>arch-review</span></div>
+            <div class="foot"><span>审核：数据仓库组</span><span class="sp"></span><span>11-24</span></div>
+          </div>
+
+          <div class="kcard">
+            <div class="id">T-099</div>
+            <div class="t">租户隔离边界确认</div>
+            <div class="who"><span class="badge ok">已通过审核</span><span>arch-review</span></div>
+            <div class="foot"><span>审核：安全组</span><span class="sp"></span><span>11-23</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-box" style="margin-top:16px">
+        <b>设计说明</b> · 看板列按<b>状态</b>而非流水线阶段划分（待办/进行中/待审核/已完成），
+        与账本状态一一对应，不引入第二套状态机。每张卡同时给出<b>执行者</b>与
+        <b>Run 标识</b>，让"谁在做"和"在哪一次执行里做的"可追溯。
+        阻塞与失败用左侧红/橙竖条 + 列头计数 chip 突出，但不改变列位置——
+        移动位置会篡改账本语义。
+        <br>
+        <b>运行阶段（调用工具）被刻意降级为灰色 mono 执行痕迹</b>，与任务状态分开放：
+        否则"调用工具"和"已通过审核"并排时会被读成同一层级的完成信号。
+      </div>
+    </div>
+
+    <div class="pane-foot">
+      D:\projects\crm · 任务完成以账本及审核证据为准；此面板不是后台调度器。
+    </div>
+  </div>
+</div>
+</body>
+</html>

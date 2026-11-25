@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>执行观察 — DSH 团队指挥台高保真原型</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="host">
+    <div class="host-menu"><span>应用</span><span>编辑</span></div>
+    <div class="host-brand"><span class="glyph">DS</span>deepseek HARNESS</div>
+    <button class="host-new">新会话</button>
+    <nav class="host-nav">
+      <a class="on"><span class="ico">▦</span>工作台</a>
+      <a><span class="ico amber">◈</span>插件</a>
+      <a><span class="ico orange">◷</span>自动化任务</a>
+      <a><span class="ico">◐</span>记忆系统</a>
+    </nav>
+    <div class="host-sec">工作区</div>
+    <div class="host-ws"><span class="ico cyan">◈</span>agent-team</div>
+    <div class="host-ws" style="padding-left:34px"><span style="color:var(--atw-muted)">＋</span>新会话</div>
+    <div class="host-foot">设置</div>
+  </aside>
+
+  <nav class="rail" aria-label="管理工作区" style="width:212px;flex-basis:212px">
+    <div style="padding:2px 10px 14px;font-weight:650;font-size:var(--fs-13)">管理工作区</div>
+    <button class="rail-item"><strong>管理总览</strong><span class="hint">跨项目优先级与健康</span></button>
+    <button class="rail-item"><strong>决策中心</strong><span class="hint">核查事项并明确处理</span></button>
+    <button class="rail-item"><strong>项目组合</strong><span class="hint">全部工作区状态</span></button>
+    <button class="rail-item" aria-current="page"><strong>执行观察</strong><span class="hint">真实会话运行详情</span></button>
+    <button class="rail-item"><strong>处理记录</strong><span class="hint">决定 / 命令 / 结局</span></button>
+    <div style="margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--atw-line)" class="small muted">
+      <div>数据更新时间</div>
+      <div style="margin-top:3px;color:var(--atw-text)">2026/11/25 18:22:04</div>
+      <div style="margin-top:6px">版本 0.5.7 / overview+attention</div>
+      <div style="margin-top:3px">运行状态不代表任务完成</div>
+    </div>
+  </nav>
+
+  <div class="pane">
+    <div class="pane-head">
+      <div class="sp">
+        <h1>执行观察</h1>
+        <div class="sub">跨项目观察真实会话；运行状态不代表任务完成。</div>
+      </div>
+      <label class="row small muted" style="gap:6px">
+        <input type="checkbox" checked style="accent-color:var(--atw-accent)">5 秒同步
+      </label>
+      <button class="btn">刷新</button>
+    </div>
+
+    <div class="pane-body">
+
+      <!-- session selector -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="row">
+          <span class="small muted" style="font-weight:600">选择会话查看执行详情</span>
+          <select class="btn" style="flex:1;min-width:340px">
+            <option>CRM 系统 · CRM 标签模块 · 数据库结构确认 · 调用工具</option>
+            <option>财务审单系统 · 付款凭证识别 · 第三次重试 · 执行中</option>
+            <option>agent-team · 工作台会话任务与边界修复 · 调用工具</option>
+            <option>数据看板 · 数据看板同步 · 空闲</option>
+            <option>知识库系统 · 知识库检索 · 索引重建 · 空闲</option>
+          </select>
+          <button class="btn sm">查看执行详情</button>
+        </div>
+      </div>
+
+      <!-- ===== execution detail drawer (selected) ===== -->
+      <section class="card" style="margin-bottom:14px;border-color:#C6D6F8;box-shadow:0 0 0 3px rgba(65,118,230,.06)">
+        <div class="row" style="margin-bottom:12px">
+          <span class="dot working"></span>
+          <h3 style="font-size:var(--fs-14);margin:0">执行详情 · CRM 标签模块 · 数据库结构确认</h3>
+          <span class="sp"></span>
+          <span class="badge accent">调用工具</span>
+          <button class="btn sm">关闭详情</button>
+        </div>
+
+        <div class="split">
+          <div>
+            <div class="small muted mono" style="margin-bottom:8px">
+              会话：session-5b755e4e-2465-40f6-b26-cb12czf1cbbd<br>
+              父会话：session-91a0c7f2-4c1e-4d33-9a71-88b2e4d10c55
+            </div>
+
+            <table class="tbl" style="border:1px solid var(--atw-line);border-radius:var(--r-6);overflow:hidden">
+              <tbody>
+                <tr><td style="width:34%"><span class="muted">执行阶段</span></td><td><b>调用工具</b> <span class="muted small">· 来源 runtime:session-index</span></td></tr>
+                <tr><td><span class="muted">轮次开始</span></td><td>2026/11/25 18:03:55 <span class="muted small">· 已 18 分钟</span></td></tr>
+                <tr><td><span class="muted">当前任务</span></td><td>crm-tags · T-102 客户标签模块</td></tr>
+                <tr><td><span class="muted">Run</span></td><td>run-2f8b31</td></tr>
+                <tr><td><span class="muted">Agent 身份</span></td><td>backend-dev <span class="muted small">· 会话角色 child</span></td></tr>
+                <tr><td><span class="muted">错误与重试</span></td><td><span class="badge neutral">无错误记录</span></td></tr>
+              </tbody>
+            </table>
+
+            <div class="small muted" style="margin-top:10px;line-height:1.6">
+              未接入字段：token 消耗、Git 分支与 Commit、测试结果、文件修改清单。
+              这些没有真实数据源，界面不占位假装已接入。
+            </div>
+          </div>
+
+          <div>
+            <div class="small muted" style="font-weight:600;margin-bottom:6px">执行阶段轨迹</div>
+            <div class="phase-track">
+              <span class="phase on">调用工具</span>
+              <span class="phase-arrow">→</span>
+              <span class="phase on">执行中</span>
+              <span class="phase-arrow">→</span>
+              <span class="phase">等待输入</span>
+              <span class="phase-arrow">→</span>
+              <span class="phase">空闲</span>
+            </div>
+
+            <div class="small muted" style="font-weight:600;margin:14px 0 6px">最近工具</div>
+            <pre class="code">{
+  "name": "read",
+  "id": "call_77a1",
+  "time": "2026/11/25 18:19:47",
+  "error": null
+}</pre>
+
+            <div class="small muted" style="font-weight:600;margin:14px 0 6px">最近有效文本</div>
+            <pre class="code">T-097 的表结构还没确认，我不能凭空设计字段。需要你确认后再继续。</pre>
+
+            <div class="row" style="margin-top:12px">
+              <button class="btn sm">进入项目观察</button>
+              <button class="btn sm">展开最近事件（最多 12 条）</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== running sessions + latest activity ===== -->
+      <div class="grid cols-2-1">
+
+        <!-- running sessions -->
+        <section class="card">
+          <h3>运行会话 <span class="badge accent">3 已知</span></h3>
+          <p class="small muted" style="margin:-4px 0 10px">
+            3 个项目未提供跨项目会话列表，需进入项目查看。
+          </p>
+
+          <article style="padding:11px 0;border-top:1px solid var(--atw-line)">
+            <div class="row">
+              <span class="dot running"></span>
+              <button class="link">CRM 标签模块 · 数据库结构确认</button>
+              <span class="sp"></span>
+              <span class="badge accent">调用工具</span>
+            </div>
+            <div class="small muted mono clip" style="margin-top:4px">CRM 系统 · session-5b755e4e-2465-40f6-b26-cb12czf1cbbd</div>
+            <div class="small muted" style="margin-top:3px">已载入 · 来源：main · 最新事件 2026/11/25 18:19:47</div>
+            <div class="small" style="margin-top:5px;color:var(--atw-muted)">T-097 的表结构还没确认，我不能凭空设计字段。需要你确认后再继续。</div>
+            <div class="row tight" style="margin-top:7px">
+              <span class="badge chip">消息 41</span><span class="badge chip">工具调用 18</span><span class="badge chip">工具结果 18</span>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn sm">查看执行详情</button>
+              <button class="btn sm">展开最近事件（最多 12 条）</button>
+            </div>
+          </article>
+
+          <article style="padding:11px 0;border-top:1px solid var(--atw-line)">
+            <div class="row">
+              <span class="dot running"></span>
+              <button class="link">付款凭证识别 · 第三次重试</button>
+              <span class="sp"></span>
+              <span class="badge info">执行中</span>
+            </div>
+            <div class="small muted mono clip" style="margin-top:4px">财务审单系统 · session-a0d3c3e6-04fd-4bbe-8464-5c628f478f6f</div>
+            <div class="small muted" style="margin-top:3px">已载入 · 来源：main · 最新事件 2026/11/25 18:18:12</div>
+            <div class="banner err" style="margin-top:7px">
+              <span>⚠</span><span>最近工具 <b>bash</b> 返回 exit code 1（call_5e30 · 18:18:12）</span>
+            </div>
+            <div class="row tight" style="margin-top:7px">
+              <span class="badge chip">消息 63</span><span class="badge chip">工具调用 97</span><span class="badge chip">工具结果 95</span>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn sm">查看执行详情</button>
+              <button class="btn sm">展开最近事件（最多 12 条）</button>
+            </div>
+          </article>
+
+          <article style="padding:11px 0;border-top:1px solid var(--atw-line)">
+            <div class="row">
+              <span class="dot running"></span>
+              <button class="link">工作台会话任务与边界修复</button>
+              <span class="sp"></span>
+              <span class="badge accent">调用工具</span>
+            </div>
+            <div class="small muted mono clip" style="margin-top:4px">agent-team · session-6e65500f-74b6-41db-820f-075a586a598f</div>
+            <div class="small muted" style="margin-top:3px">已载入 · 来源：main · 最新事件 2026/11/25 18:21:03</div>
+            <div class="small" style="margin-top:5px;color:var(--atw-muted)">修好了。契约守卫现在打在真实执行路径上，变异体测试连跑三轮全绿。</div>
+            <div class="row tight" style="margin-top:7px">
+              <span class="badge chip">消息 12</span><span class="badge chip">工具调用 34</span><span class="badge chip">工具结果 34</span>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn sm">查看执行详情</button>
+              <button class="btn sm">展开最近事件（最多 12 条）</button>
+            </div>
+          </article>
+
+          <!-- uncovered projects -->
+          <div style="padding:11px 0;border-top:1px solid var(--atw-line)">
+            <strong style="font-size:var(--fs-13)">未覆盖的项目</strong>
+            <p class="small muted" style="margin-top:4px">
+              当前服务未提供跨项目会话列表，请进入项目查看。3 个项目受影响。
+            </p>
+            <button class="btn sm" style="margin-top:7px">进入项目观察</button>
+          </div>
+        </section>
+
+        <!-- latest activity -->
+        <aside class="card">
+          <h3>最新活动</h3>
+          <p class="small muted" style="margin:-4px 0 10px">
+            仅展示会话最新内存文本与时间，不是完整活动历史。
+          </p>
+
+          <div style="padding:9px 0;border-top:1px solid var(--atw-line)">
+            <button class="link" style="font-size:var(--fs-12)">工作台会话任务与边界修复</button>
+            <div class="small muted">agent-team · 2026/11/25 18:21:03</div>
+            <div class="small clip" style="color:var(--atw-muted)">修好了。契约守卫现在打在真实执行路径上…</div>
+          </div>
+          <div style="padding:9px 0;border-top:1px solid var(--atw-line)">
+            <button class="link" style="font-size:var(--fs-12)">CRM 标签模块 · 数据库结构确认</button>
+            <div class="small muted">CRM 系统 · 2026/11/25 18:19:47</div>
+            <div class="small clip" style="color:var(--atw-muted)">T-097 的表结构还没确认，我不能凭空设计字段…</div>
+          </div>
+          <div style="padding:9px 0;border-top:1px solid var(--atw-line)">
+            <button class="link" style="font-size:var(--fs-12)">付款凭证识别 · 第三次重试</button>
+            <div class="small muted">财务审单系统 · 2026/11/25 18:18:12</div>
+            <div class="small clip" style="color:var(--atw-muted)">暂无文本事件</div>
+          </div>
+          <div style="padding:9px 0;border-top:1px solid var(--atw-line)">
+            <button class="link" style="font-size:var(--fs-12)">数据看板同步</button>
+            <div class="small muted">数据看板 · 2026/11/25 18:15:22</div>
+            <div class="small clip" style="color:var(--atw-muted)">同步完成，18 个用例通过。产物在 reports/sync-check.md。</div>
+          </div>
+          <div style="padding:9px 0;border-top:1px solid var(--atw-line)">
+            <button class="link" style="font-size:var(--fs-12)">知识库检索 · 索引重建</button>
+            <div class="small muted">知识库系统 · 2026/11/25 17:12:08</div>
+            <div class="small clip" style="color:var(--atw-muted)">暂无内存事件。</div>
+          </div>
+
+          <div class="banner warn" style="margin-top:12px">
+            <span>⚠</span>
+            <span>静默仅表示当前未检测到运行，不判断项目完成。</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="pane-foot">
+      D:\技术研发部\agent-team · 观察时间 2026/11/25 18:21:56 · 运行状态不代表任务完成 · 此面板不是后台调度器
+    </div>
+  </div>
+</div>
+</body>
+</html>

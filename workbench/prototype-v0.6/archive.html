@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>档案 · DSH 团队指挥台 v0.6</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <aside class="host">
+    <div class="host-menu"><span>应用</span><span>编辑</span></div>
+    <div class="host-brand"><span class="glyph">DS</span>deepseek HARNESS</div>
+    <button class="host-new">＋ 新会话</button>
+    <nav class="host-nav">
+      <a class="on" href="#"><span class="ico">▦</span>工作台</a>
+      <a href="#"><span class="ico amber">✦</span>插件</a>
+      <a href="#"><span class="ico orange">◷</span>自动化任务</a>
+      <a href="#"><span class="ico cyan">◍</span>记忆系统</a>
+    </nav>
+    <div class="host-sec">工作区</div>
+    <div class="host-ws"><span class="dot idle"></span>agent-team</div>
+    <div class="host-foot">⚙ 设置</div>
+  </aside>
+
+  <main class="pane">
+    <div class="missionbar">
+      <a class="link" href="index.html">← 指挥舱</a>
+      <span class="goal">复盘模式：只读追溯，不在此下达命令</span>
+      <span class="sp"></span>
+      <span class="sync"><span class="dot idle"></span>账本快照 · 18:22:04</span>
+    </div>
+
+    <div class="pane-body">
+      <div class="pane-head" style="padding:0 0 12px">
+        <div><h1>档案</h1><div class="sub">处理记录、决策与证据链 · 供复盘与追溯</div></div>
+      </div>
+      <div class="arch-tools">
+        <div class="field"><input placeholder="搜索命令 / 决策 / 任务 ID"></div>
+        <span class="badge chip">全部 7</span>
+        <span class="badge chip">命令 3</span>
+        <span class="badge chip">决策 2</span>
+        <span class="badge chip">被拒 1</span>
+        <span class="badge chip">未验证 1</span>
+      </div>
+
+      <div class="sec-title sticky">处理记录 · Command <span class="hint">每条命令对齐 Decision 与 Outcome</span></div>
+
+      <div class="record">
+        <h4><code class="mono">cmd-6a10</code> 提供上下文 · 解除 T-102 阻塞 <span class="badge info">执行中</span></h4>
+        <div class="trio">
+          <div class="trio-step done"><div class="lbl">DECISION</div><div class="val">已决定</div><div class="det">DEC-014 · 18:04</div></div>
+          <div class="trio-step active"><div class="lbl">COMMAND</div><div class="val">已接收</div><div class="det">不代表完成</div></div>
+          <div class="trio-step warn"><div class="lbl">OUTCOME</div><div class="val">未验证</div><div class="det">成员尚未领取该轮次</div></div>
+        </div>
+        <div class="kvrow"><span>目标</span>root / parent / child 三个真实会话 ID 已记录</div>
+        <div class="kvrow"><span>证据</span>投递回执 · 18:04:11</div>
+      </div>
+
+      <div class="record">
+        <h4><code class="mono">cmd-58c4</code> 请求暂停 · 付款凭证识别重试 <span class="badge err">投递失败</span></h4>
+        <div class="trio">
+          <div class="trio-step done"><div class="lbl">DECISION</div><div class="val">已决定</div><div class="det">DEC-012 · 17:41</div></div>
+          <div class="trio-step warn"><div class="lbl">COMMAND</div><div class="val">投递失败</div><div class="det">目标会话不可续 · 原因码 E_TARGET</div></div>
+          <div class="trio-step"><div class="lbl">OUTCOME</div><div class="val">—</div><div class="det">无投递即无结局</div></div>
+        </div>
+        <div class="kvrow"><span>原因码</span>E_TARGET · 后端校验 continuability 未通过</div>
+        <div class="kvrow"><span>证据</span>校验响应原文已存档</div>
+      </div>
+
+      <div class="record">
+        <h4><code class="mono">cmd-3f21</code> 改派成员 · T-095 契约校验 <span class="badge ok">已达成</span></h4>
+        <div class="trio">
+          <div class="trio-step done"><div class="lbl">DECISION</div><div class="val">已决定</div><div class="det">DEC-011 · 17:20</div></div>
+          <div class="trio-step done"><div class="lbl">COMMAND</div><div class="val">已执行</div><div class="det">Reviewer QA 领取</div></div>
+          <div class="trio-step done"><div class="lbl">OUTCOME</div><div class="val">已通过审核</div><div class="det">证据：测试报告 · 17:58</div></div>
+        </div>
+        <div class="kvrow"><span>证据</span>审核记录 + 测试报告附件</div>
+      </div>
+
+      <div class="sec-title sticky">决策记录 · Decision <span class="hint">含下游 Command 反查</span></div>
+
+      <div class="record">
+        <h4><code class="mono">DEC-014</code> 客户标签模块结构确认 <span class="badge accent">待处理</span></h4>
+        <div class="kvrow"><span>来源</span>tracker:tasks.json · 正式提交</div>
+        <div class="kvrow"><span>介入原因</span>T-102 阻塞 18 分钟，依赖 T-097</div>
+        <div class="down"><span>下游 Command：</span><code class="mono">cmd-6a10</code> <span class="badge info">执行中</span></div>
+      </div>
+
+      <div class="record">
+        <h4><code class="mono">DEC-011</code> T-095 改派审核人 <span class="badge ok">已决定</span></h4>
+        <div class="kvrow"><span>来源</span>人工提交 · 17:20</div>
+        <div class="kvrow"><span>处理意见</span>改派 Reviewer QA，原审核人与 assignee 同身份需回避</div>
+        <div class="down"><span>下游 Command：</span><code class="mono">cmd-3f21</code> <span class="badge ok">已达成</span></div>
+      </div>
+
+      <div class="record">
+        <h4><code class="mono">T-090</code> 历史迁移回填 · 审核被拒 <span class="badge err">被拒</span></h4>
+        <div class="kvrow"><span>审核人</span>Reviewer QA（≠ assignee）</div>
+        <div class="kvrow"><span>拒绝原因</span>缺回滚方案；修订原因已存入审核历史</div>
+        <div class="down"><span>下游 Command：</span>无 · 等待返工后重新提交</div>
+      </div>
+    </div>
+
+    <div class="pane-foot">档案只读：追溯不改变任何状态。任务完成以账本及审核证据为准；此面板不是后台调度器。</div>
+  </main>
+</div>
+</body>
+</html>

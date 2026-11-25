@@ -1,0 +1,654 @@
+/* ==========================================================================
+   DSH 团队指挥台 — 高保真原型设计系统
+   Design tokens derived from plugin/dsh-agent-team/src/client.js (v0.5.7)
+   + DSW host theme aliases. All colors map to the real runtime tokens.
+   ========================================================================== */
+
+:root {
+  /* ---- Resolved DSW theme tokens (as rendered by the host) ---- */
+  --atw-text:        #0F1115;   /* --dsw-alias-label-primary */
+  --atw-muted:       #61666B;   /* --dsw-alias-label-secondary */
+  --atw-subtle:      #6B7279;   /* tertiary text — 4.6:1 on white, AA at 11px */
+  --atw-bg:          #FFFFFF;   /* --dsw-alias-bg-base resolved in host */
+  --atw-base:        #F3F6F8;   /* --dsw-alias-bg-base fallback */
+  --atw-card:        #FFFFFF;   /* --dsw-alias-bg-layer-1 */
+  --atw-sunken:      #F7F9FA;   /* subtle surface for code / nested panels */
+  --atw-line:        #E5E5E5;   /* --dsw-alias-border-l2 */
+  --atw-line-strong: #CFD8DE;   /* stronger separator / input border */
+  --atw-accent:      #3A6DD8;   /* --dsw-alias-state-business-primary — 4.63:1 on white */
+  --atw-accent-ink:  #2C5BC4;   /* hover / pressed */
+  --atw-accent-wash: #EEF3FD;   /* accent 9% over white */
+  --atw-accent-wash-2:#ECF1FD;  /* accent 10% over white */
+  --atw-accent-line: #C6D6F8;   /* accent 25% over white */
+  --atw-on-accent:   #FFFFFF;
+
+  /* ---- Semantic status palette (from .atw-outcome-* in client.js) ---- */
+  --st-error:        #9C1C1C;  --st-error-bg:    #FDEAEA;  --st-error-line:   #ECAAAA;
+  --st-warn:         #7A4A00;  --st-warn-bg:     #FDF1DC;  --st-warn-line:    #E3B871;
+  --st-warn-strong:  #D3A13F;  --st-warn-wash:   #FFF8E7;
+  --st-ok:           #0B6B3A;  --st-ok-bg:       #E5F6EC;  --st-ok-line:      #8EC9A6;
+  --st-info:         #14506E;  --st-info-bg:     #E6F1F9;  --st-info-line:    #A3C6DF;
+  --st-neutral:      #45525C;  --st-neutral-bg:  #EEF1F4;  --st-neutral-line: #C0CAD1;
+  --st-purple:       #5D2A8A;  --st-purple-bg:   #F3E9FC;  --st-purple-line:  #C4A4E6;
+
+  /* ---- Priority ramp (P0..P3) ---- */
+  --p0: #B4231F; --p0-bg: #FDECEA; --p0-line: #F0B4AF;
+  --p1: #9A5B00; --p1-bg: #FEF3E0; --p1-line: #E8C489;
+  --p2: #14506E; --p2-bg: #E6F1F9; --p2-line: #A3C6DF;
+
+  /* ---- Layout rhythm: ONE gutter value across every page ---- */
+  --gap: 14px;
+  --gap-sm: 10px;
+  --p3: #45525C; --p3-bg: #EEF1F4; --p3-line: #C0CAD1;
+
+  /* ---- Typography scale ---- */
+  --fs-11: 11px; --fs-12: 12px; --fs-13: 13px; --fs-14: 14px;
+  --fs-15: 15px; --fs-17: 17px; --fs-20: 20px; --fs-26: 26px; --fs-30: 30px;
+
+  /* ---- Radius ---- */
+  --r-4: 4px; --r-6: 6px; --r-7: 7px; --r-8: 8px; --r-10: 10px; --r-pill: 999px;
+
+  /* ---- Shadow (elevation used sparingly; base design is flat) ---- */
+  --sh-pop: 0 6px 24px rgba(15,17,21,.10), 0 1px 3px rgba(15,17,21,.06);
+  --sh-card: 0 1px 2px rgba(15,17,21,.04);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font: var(--fs-13)/1.55 var(--dsw-font-family, -apple-system, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", system-ui, sans-serif);
+  color: var(--atw-text);
+  background: var(--atw-base);
+  -webkit-font-smoothing: antialiased;
+}
+h1,h2,h3,h4,p,ul,ol { margin: 0; }
+ul { padding-left: 18px; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+/* Disabled controls get an explicit colour pair. `opacity` would blend a
+   filled accent button into a pastel blue and leave its white label at
+   ~1.9:1 — visually unreadable. The label still has to clear 4.5:1, so it
+   uses the muted token rather than a lighter grey. */
+button:disabled, .btn:disabled, select:disabled, input:disabled, textarea:disabled {
+  cursor: not-allowed;
+  background: #E9ECEF;
+  border-color: var(--atw-line);
+  color: var(--atw-muted);
+  opacity: 1;
+}
+.btn.primary:disabled {
+  background: #E9ECEF;
+  border-color: var(--atw-line);
+  color: var(--atw-muted);
+}
+.btn.danger:disabled {
+  background: var(--atw-sunken);
+  border-color: var(--atw-line);
+  color: var(--atw-muted);
+}
+code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; }
+
+/* ============================ APP SHELL ============================ */
+.app {
+  display: grid;
+  grid-template-columns: 264px 196px 1fr;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--atw-bg);
+}
+
+/* Current-project mode has FOUR columns: host chrome / plugin rail /
+   task-group sidebar / content pane. */
+.app.project { grid-template-columns: 264px 196px 236px 1fr; }
+
+/* ---- Host chrome (leftmost, NOT part of the plugin) ---- */
+.host {
+  background: #F9FAFB;
+  border-right: 1px solid var(--atw-line);
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+.host-menu {
+  display: flex; gap: 16px; padding: 12px 18px;
+  font-size: var(--fs-13); color: var(--atw-muted);
+  border-bottom: 1px solid var(--atw-line);
+}
+.host-brand {
+  display: flex; align-items: center; gap: 8px;
+  padding: 16px 18px 12px; font-size: var(--fs-13);
+  letter-spacing: .06em; font-weight: 600;
+}
+.host-brand .glyph {
+  width: 20px; height: 20px; border-radius: 5px;
+  background: linear-gradient(135deg, #0D918B, #397BBA);
+  color: #fff; display: grid; place-items: center;
+  font-size: 10px; font-weight: 800;
+}
+.host-new {
+  margin: 0 18px 10px; padding: 7px 12px; text-align: left;
+  background: #fff; border: 1px solid var(--atw-line); border-radius: 7px;
+}
+.host-nav { padding: 4px 10px; display: flex; flex-direction: column; gap: 2px; }
+.host-nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 8px; border-radius: 6px; text-decoration: none;
+  color: var(--atw-text); font-size: var(--fs-13);
+}
+.host-nav a.on { background: #ECEEF0; font-weight: 600; }
+.host-nav .ico {
+  width: 18px; height: 18px; border-radius: 5px; flex: 0 0 18px;
+  background: #ECEEF0; display: grid; place-items: center;
+  font-size: 10px; color: var(--atw-muted);
+}
+.host-nav a.on .ico { background: #E2E6EA; color: var(--atw-text); }
+.host-nav .ico.amber { background: #F9DC96; }
+.host-nav .ico.orange{ background: #DB9438; }
+.host-nav .ico.cyan  { background: #92DCFB; }
+.host-sec {
+  padding: 16px 18px 8px; font-size: var(--fs-12);
+  color: var(--atw-muted); font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.host-ws {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 16px; font-size: var(--fs-13);
+}
+.host-foot {
+  margin-top: auto; padding: 10px 18px 14px;
+  border-top: 1px solid var(--atw-line);
+  font-size: var(--fs-12); color: var(--atw-muted);
+}
+
+/* ---- Plugin vertical rail ---- */
+.rail {
+  background: var(--atw-card);
+  border-right: 1px solid var(--atw-line);
+  padding: 14px 8px; display: flex; flex-direction: column; gap: 2px;
+}
+.rail-item {
+  display: flex; flex-direction: column; gap: 2px; align-items: flex-start;
+  width: 100%; text-align: left; padding: 9px 10px;
+  border: 1px solid transparent; border-radius: var(--r-6);
+  background: none; color: inherit;
+}
+.rail-item strong { font-size: var(--fs-13); font-weight: 600; line-height: 1.3; }
+.rail-item .hint { font-size: var(--fs-11); color: var(--atw-subtle); line-height: 1.3; }
+.rail-item:hover { background: var(--atw-sunken); border-color: var(--atw-line); }
+.rail-item[aria-current] {
+  background: var(--atw-sunken);
+  border-color: var(--atw-line);
+  box-shadow: inset 2px 0 0 currentColor;
+}
+
+/* ---- Pane ---- */
+.pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--atw-bg); }
+.pane-head {
+  padding: 16px 24px 0; flex: 0 0 auto;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.pane-head h1 { font-size: var(--fs-17); font-weight: 650; line-height: 1.3; }
+.pane-head .sub { margin-top: 3px; font-size: var(--fs-12); color: var(--atw-muted); }
+.pane-body { flex: 1; min-height: 0; overflow: auto; padding: 18px 24px 24px; }
+.pane-foot {
+  flex: 0 0 auto; padding: 9px 24px 13px;
+  font-size: var(--fs-11); color: var(--atw-muted); opacity: .8;
+  border-top: 1px solid var(--atw-line);
+}
+
+/* ---- Capture mode --------------------------------------------------
+   The live app shell is a fixed viewport with an inner scroll area, which is
+   correct for DSH. For prototype sheets we want the whole page on one canvas
+   so reviewers can read everything without scrolling. `body.capture`
+   releases the fixed height and lets the pane grow.
+   --------------------------------------------------------------------- */
+body.capture .app { height: auto; min-height: 100vh; overflow: visible; }
+body.capture .pane-body { overflow: visible; }
+/* The host / rail / project-nav columns stay pinned to the top of the sheet,
+   but they are released from the viewport-height cap so a long project list
+   is never cut off. */
+body.capture .host,
+body.capture .rail,
+body.capture .proj-side {
+  position: sticky; top: 0; align-self: start;
+  max-height: none; overflow: visible;
+}
+/* Scroll regions become plain stacks on the capture sheet, so nothing is cut. */
+body.capture .dec-list { max-height: none; overflow: visible; }
+body.capture .table-wrap { max-height: none; overflow: visible; }
+
+/* `<details>` is opened by the renderer via the `open` attribute (a closed
+   <details> cannot be forced open with `display:block` — the UA style wins).
+   Only the disclosure marker is suppressed so the sheet shows no triangles. */
+body.capture details > summary { list-style: none; }
+body.capture details > summary::-webkit-details-marker { display: none; }
+body.capture details > summary::after { content: none; }
+
+/* ============================ PRIMITIVES ============================ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 12px; border: 1px solid var(--atw-line-strong);
+  border-radius: var(--r-7); background: var(--atw-card);
+  font-size: var(--fs-13); white-space: nowrap;
+  min-height: 36px;
+}
+.btn:hover:not(:disabled) { border-color: var(--atw-accent); color: var(--atw-accent); }
+.btn.primary { background: var(--atw-accent); border-color: transparent; color: var(--atw-on-accent); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: var(--atw-accent-ink); color: var(--atw-on-accent); }
+.btn.ghost { border-color: transparent; background: transparent; }
+.btn.danger { color: var(--st-error); border-color: var(--st-error-line); background: var(--st-error-bg); }
+.btn.sm { padding: 4px 9px; font-size: var(--fs-12); border-radius: var(--r-6); min-height: 26px; }
+
+.link {
+  background: none; border: 0; padding: 0; color: var(--atw-accent);
+  text-align: left; text-decoration: none; font-size: inherit;
+}
+.link:hover { text-decoration: underline; }
+
+.muted { color: var(--atw-muted); }
+.tiny  { font-size: var(--fs-11); }
+.small { font-size: var(--fs-12); }
+.mono  { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: var(--fs-12); }
+.tabnum { font-variant-numeric: tabular-nums; }
+.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prewrap { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.card {
+  background: var(--atw-card); border: 1px solid var(--atw-line);
+  border-radius: var(--r-8); padding: 14px 16px; min-width: 0;
+}
+.card > h3 { font-size: var(--fs-14); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.card > h3 .sp { flex: 1; }
+
+.grid { display: grid; gap: var(--gap); }
+.cols-2-1 { grid-template-columns: minmax(0,2fr) minmax(240px,1fr); }
+.cols-1-2 { grid-template-columns: minmax(260px,380px) minmax(0,1fr); }
+.cols-4 { grid-template-columns: repeat(4, minmax(0,1fr)); }
+.cols-5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+@media (max-width: 1400px) { .cols-5 { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row.tight { gap: 6px; }
+.sp { flex: 1; }
+
+/* ---- Stat cards ---- */
+.stat {
+  background: var(--atw-card); border: 1px solid var(--atw-line);
+  border-radius: var(--r-8); padding: 13px 15px;
+  display: flex; flex-direction: column; gap: 3px; min-width: 0;
+}
+.stat b { font-size: var(--fs-26); font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.stat span { font-size: var(--fs-12); color: var(--atw-muted); }
+.stat .note { font-size: var(--fs-11); color: var(--atw-subtle); }
+/* `background-color` is set alongside the gradient so contrast/a11y tooling
+   reads a real surface colour instead of transparent. */
+.stat.accent {
+  border-color: var(--atw-accent-line, #C6D6F8);
+  background-color: #F7FAFF;
+  background-image: linear-gradient(180deg, #F7FAFF, #fff);
+}
+
+/* ---- Badges & chips ----
+   `.badge` is the single status-tag component used across every page:
+   pill shape, 600 weight. `.badge.chip` is the ONLY square variant and is
+   reserved for dense structural labels (role names, capability tags, counts)
+   that carry NO status meaning — so "the same tag" never changes shape
+   between pages, and a count is never confused with a status.
+
+   Semantic colour rule — one meaning, one colour, on every page:
+     ok      = completed / verified / has permission
+     info    = running / in flight (a normal state, NOT an anomaly)
+     warn    = a genuine anomaly or a declared warning
+     err     = failed / blocked / needs intervention
+     accent  = an entry point that requires YOUR action
+   The same word must never wear two different colours on two pages.
+   ------------------------------------------------------------------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--fs-11); font-weight: 600; line-height: 1.7;
+  padding: 1px 8px; border-radius: var(--r-pill);
+  border: 1px solid var(--atw-line); background: var(--atw-sunken);
+  color: var(--atw-muted); white-space: nowrap;
+}
+.badge.chip { border-radius: var(--r-4); font-weight: 500; }
+.badge.ok      { color: var(--st-ok);       background: var(--st-ok-bg);       border-color: var(--st-ok-line); }
+.badge.warn    { color: var(--st-warn);     background: var(--st-warn-bg);     border-color: var(--st-warn-line); }
+.badge.err     { color: var(--st-error);    background: var(--st-error-bg);    border-color: var(--st-error-line); }
+.badge.info    { color: var(--st-info);     background: var(--st-info-bg);     border-color: var(--st-info-line); }
+.badge.neutral { color: var(--st-neutral);  background: var(--st-neutral-bg);  border-color: var(--st-neutral-line); }
+.badge.purple  { color: var(--st-purple);   background: var(--st-purple-bg);   border-color: var(--st-purple-line); }
+.badge.accent  { color: var(--atw-accent-ink); background: var(--atw-accent-wash); border-color: #C6D6F8; }
+
+.prio {
+  display: inline-grid; place-items: center;
+  min-width: 26px; height: 20px; padding: 0 6px;
+  font-size: var(--fs-11); font-weight: 800; letter-spacing: .02em;
+  border-radius: var(--r-4); border: 1px solid; white-space: nowrap;
+}
+.prio.P0 { color: var(--p0); background: var(--p0-bg); border-color: var(--p0-line); }
+.prio.P1 { color: var(--p1); background: var(--p1-bg); border-color: var(--p1-line); }
+.prio.P2 { color: var(--p2); background: var(--p2-bg); border-color: var(--p2-line); }
+.prio.P3 { color: var(--p3); background: var(--p3-bg); border-color: var(--p3-line); }
+.prio.PX { color: var(--atw-muted); background: var(--atw-sunken); border-color: var(--atw-line); }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 8px; display: inline-block; }
+.dot.running { background: #22C55E; box-shadow: 0 0 0 3px rgba(34,197,94,.16); }
+.dot.idle    { background: #C3CBD2; }
+.dot.error   { background: var(--st-error); }
+.dot.unknown { background: #DDE3E8; border: 1px dashed var(--atw-line-strong); }
+.dot.working { background: var(--atw-accent); box-shadow: 0 0 0 3px rgba(65,118,230,.15); }
+
+/* ---- Banner ---- */
+.banner {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 9px 12px; border: 1px solid var(--atw-line);
+  border-radius: var(--r-6); background: var(--atw-sunken);
+  font-size: var(--fs-12); line-height: 1.5;
+}
+.banner.err  { border-color: var(--st-error-line); background: var(--st-error-bg); color: #7A1616; }
+.banner.warn { border-color: var(--st-warn-strong);  background: var(--st-warn-wash); color: #6B4700; }
+.banner.info { border-color: var(--st-info-line);    background: var(--st-info-bg);   color: #0E3D55; }
+
+/* ---- Tabs ---- */
+.tabs {
+  display: flex; gap: 4px; border-bottom: 1px solid var(--atw-line);
+  margin-bottom: 16px; padding-bottom: 0; flex-wrap: wrap;
+}
+.tab {
+  border: 1px solid transparent; border-bottom: 0;
+  background: transparent; padding: 8px 14px;
+  border-radius: var(--r-6) var(--r-6) 0 0;
+  color: var(--atw-muted); font-size: var(--fs-13);
+  position: relative; top: 1px;
+}
+/* The selected tab sits on the accent wash, so plain accent would drop to
+   4.33:1 there. The darker ink token keeps the selected label readable on
+   both the wash and on white. */
+.tab[aria-selected="true"] {
+  background: var(--atw-accent-wash); color: var(--atw-accent-ink);
+  font-weight: 650; border-color: var(--atw-line);
+  box-shadow: inset 0 2px 0 var(--atw-accent);
+}
+.tab .cnt { font-size: var(--fs-11); opacity: .8; margin-left: 3px; }
+
+/* Observation tabs sit apart from formal-item tabs: a divider plus a dashed
+   underline, so "建议关注" can never be read as a fifth work queue. */
+.tab-divider {
+  width: 1px; align-self: stretch; margin: 6px 8px;
+  background: var(--atw-line);
+}
+.tab.muted-tab { color: var(--atw-subtle); }
+.tab.muted-tab::after {
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 0;
+  border-bottom: 1px dashed var(--atw-line-strong);
+}
+.tab.muted-tab[aria-selected="true"] {
+  background: var(--atw-sunken); color: var(--atw-muted);
+  box-shadow: inset 0 2px 0 var(--atw-line-strong);
+}
+
+/* ---- Table ---- */
+.table-wrap { overflow-x: auto; border: 1px solid var(--atw-line); border-radius: var(--r-8); background: var(--atw-card); }
+table.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-12); }
+table.tbl th {
+  text-align: left; font-weight: 600; color: var(--atw-muted);
+  padding: 9px 12px; border-bottom: 1px solid var(--atw-line);
+  background: var(--atw-sunken); white-space: nowrap;
+}
+table.tbl td { padding: 10px 12px; border-bottom: 1px solid #F0F3F5; vertical-align: top; }
+table.tbl tbody tr:last-child td { border-bottom: 0; }
+table.tbl tbody tr:hover { background: #FBFCFD; }
+table.tbl td .stack { display: flex; flex-direction: column; gap: 2px; }
+
+/* ---- Health dimensions ---- */
+.health-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.health {
+  display: grid; grid-template-columns: 92px 84px 1fr; gap: 8px; align-items: center;
+  font-size: var(--fs-12); padding: 5px 0;
+}
+.health .k { color: var(--atw-muted); }
+.health .v { font-weight: 600; }
+.health .why { color: var(--atw-muted); overflow-wrap: anywhere; }
+
+/* ---- Priority item (重点事项) ---- */
+.prio-item {
+  display: grid; grid-template-columns: minmax(0,1fr) auto;
+  gap: 4px 14px; padding: 12px 0; border-top: 1px solid var(--atw-line);
+}
+.prio-item:first-child { border-top: 0; padding-top: 4px; }
+.prio-item .ttl { font-weight: 650; display: flex; align-items: center; gap: 7px; }
+.prio-item .meta { font-size: var(--fs-11); color: var(--atw-muted); margin-top: 2px; }
+.prio-item .why { font-size: var(--fs-12); margin-top: 6px; }
+.prio-item .act { font-size: var(--fs-12); margin-top: 3px; color: var(--atw-muted); }
+.prio-item .act b { color: var(--atw-text); font-weight: 600; }
+.prio-item .go { grid-row: 1 / span 3; align-self: start; }
+
+/* ---- Decision list + detail ---- */
+.dec-list { display: flex; flex-direction: column; max-height: 560px; overflow: auto; }
+.dec-row {
+  display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+  text-align: left; width: 100%; padding: 11px 13px;
+  border: 1px solid transparent; border-bottom-color: var(--atw-line);
+  background: transparent; border-radius: 0;
+}
+.dec-row:hover { background: var(--atw-sunken); }
+.dec-row[aria-current="true"] {
+  background: var(--atw-accent-wash); border-color: #C6D6F8;
+  border-radius: var(--r-6); margin: 2px; width: calc(100% - 4px);
+}
+.dec-row strong { font-size: var(--fs-13); font-weight: 600; }
+
+/* ---- Field ----
+   Form controls reuse the button metrics (7px 12px / radius 7) so a select
+   and a button sitting next to each other have identical height.
+   -------------------------------------------------------------------- */
+.field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.field > span { font-size: var(--fs-12); color: var(--atw-muted); font-weight: 500; }
+/* One control height for the whole app. A native <select> resolves its own
+   content box differently from a flex button, so the height is pinned
+   explicitly instead of being left to each engine's default metrics. */
+.field input, .field textarea, .field select {
+  padding: 7px 12px; border: 1px solid var(--atw-line-strong);
+  border-radius: var(--r-7); background: #fff; font-size: var(--fs-13); width: 100%;
+  display: inline-block; line-height: normal; height: auto;
+  min-height: 36px;
+}
+select.btn {
+  display: inline-block; align-items: normal;
+  padding: 7px 12px; border-radius: var(--r-7);
+  height: auto; line-height: normal; min-height: 36px;
+}
+.field textarea { resize: vertical; min-height: 88px; line-height: 1.55; padding: 9px 12px; }
+.field input:focus, .field textarea:focus, .field select:focus {
+  outline: 2px solid var(--atw-accent); outline-offset: 1px; border-color: var(--atw-accent);
+}
+.field .hint { font-size: var(--fs-11); color: var(--atw-subtle); }
+
+/* Selects rendered with the `.btn` class (used on 01/03/04/08) must keep the
+   same box model as `.field select` above, so a select and a button sitting
+   side by side have identical height. `display` is reset because `.btn` is an
+   inline-flex box, which a native <select> cannot be. */
+select.btn {
+  display: inline-block; align-items: normal;
+  padding: 7px 12px; border-radius: var(--r-7);
+  height: auto; line-height: normal;
+}
+
+/* ---- Code / evidence ---- */
+pre.code {
+  background: var(--atw-sunken); border: 1px solid var(--atw-line);
+  border-radius: var(--r-6); padding: 10px 12px; margin: 8px 0 0;
+  font-size: var(--fs-12); line-height: 1.5; overflow: auto; max-height: 220px;
+  white-space: pre-wrap; overflow-wrap: anywhere; color: #243039;
+}
+
+/* ---- Empty state ---- */
+.empty {
+  border: 1px dashed var(--atw-line-strong); border-radius: var(--r-8);
+  padding: 28px 20px; text-align: center; color: var(--atw-muted);
+  background: #FCFDFD;
+}
+.empty h3 { font-size: var(--fs-14); color: var(--atw-text); margin-bottom: 6px; }
+.empty p { font-size: var(--fs-12); max-width: 520px; margin: 0 auto 12px; line-height: 1.6; }
+
+/* ---- Section title ---- */
+.sec-title {
+  display: flex; align-items: center; gap: 8px; margin: 22px 0 10px;
+  font-size: var(--fs-15); font-weight: 650;
+}
+.sec-title:first-child { margin-top: 0; }
+.sec-title .hint { font-size: var(--fs-12); font-weight: 400; color: var(--atw-muted); }
+
+/* On long pages (05 处理记录) the section header stays pinned so a reader
+   who scrolls 1000+px still knows which band they are in. */
+.sec-title.sticky {
+  position: sticky; top: 0; z-index: 2;
+  padding: 8px 0; margin: 22px 0 10px;
+  background: var(--atw-bg);
+  border-bottom: 1px solid var(--atw-line);
+}
+
+/* ---- KPI mini grid ---- */
+.kpis { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.kpi { border: 1px solid var(--atw-line); border-radius: var(--r-6); padding: 9px 11px; }
+.kpi b { display: block; font-size: var(--fs-20); font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.kpi span { font-size: var(--fs-11); color: var(--atw-muted); }
+
+/* ---- Timeline / stepper (Decision → Command → Outcome) ---- */
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0; margin: 4px 0 2px; }
+.trio-step {
+  position: relative; padding: 10px 14px 10px 22px;
+  border: 1px solid var(--atw-line); border-right: 0;
+  background: var(--atw-card); min-width: 0;
+}
+.trio-step:first-child { border-radius: var(--r-8) 0 0 var(--r-8); padding-left: 14px; }
+.trio-step:last-child { border-right: 1px solid var(--atw-line); border-radius: 0 var(--r-8) var(--r-8) 0; }
+.trio-step::before {
+  content: ""; position: absolute; left: 10px; top: 50%;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--atw-line-strong); transform: translateY(-50%);
+}
+.trio-step:first-child::before { display: none; }
+.trio-step .lbl { font-size: var(--fs-11); color: var(--atw-muted); font-weight: 600; letter-spacing: .03em; }
+.trio-step .val { font-size: var(--fs-13); font-weight: 600; margin-top: 3px; }
+.trio-step .det { font-size: var(--fs-11); color: var(--atw-muted); margin-top: 3px; line-height: 1.45; }
+.trio-step.done { background: #F7FCF9; }
+.trio-step.done::before { background: var(--st-ok); }
+.trio-step.active { background: var(--atw-accent-wash); }
+.trio-step.active::before { background: var(--atw-accent); }
+.trio-step.warn { background: var(--st-warn-wash); }
+.trio-step.warn::before { background: var(--st-warn-strong); }
+
+/* ---- Phase / stage track ---- */
+.phase-track { display: flex; align-items: center; gap: 0; margin: 8px 0 4px; }
+.phase {
+  font-size: var(--fs-11); font-weight: 600; padding: 3px 10px;
+  border-radius: var(--r-pill); border: 1px solid var(--atw-line);
+  background: var(--atw-sunken); color: var(--atw-muted); white-space: nowrap;
+}
+.phase.on { background: var(--atw-accent-wash); color: var(--atw-accent-ink); border-color: #C6D6F8; }
+.phase.warn { background: var(--st-warn-bg); color: var(--st-warn); border-color: var(--st-warn-line); }
+/* The arrow carries the stage ORDER, so it must be readable — the border
+   colour (#CFD8DE) rendered it at 1.45:1, i.e. invisible to the eye. */
+.phase-arrow { color: var(--atw-muted); padding: 0 5px; font-size: 11px; }
+
+/* ---- Meter bar ---- */
+.meter { height: 6px; border-radius: var(--r-pill); background: #EDF1F4; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--atw-accent); }
+.meter i.warn { background: var(--st-warn-strong); }
+.meter i.err  { background: var(--st-error); }
+.meter i.ok   { background: #22C55E; }
+
+/* ---- Scrollable mono evidence ---- */
+.scroll-y { max-height: 300px; overflow: auto; }
+
+/* ---- Two-column detail split ---- */
+.split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+@media (max-width: 1180px) { .split { grid-template-columns: 1fr; } .cols-2-1, .cols-1-2 { grid-template-columns: 1fr; } }
+
+/* ---- Project sidebar (inside 当前项目 mode) ---- */
+.proj-side {
+  width: 236px; flex: 0 0 236px; border-right: 1px solid var(--atw-line);
+  background: var(--atw-card); padding: 16px 10px; overflow: auto;
+}
+.proj-side h4 { font-size: var(--fs-12); color: var(--atw-muted); padding: 0 8px 10px; display: flex; align-items: center; }
+.proj-btn {
+  display: block; width: 100%; text-align: left; padding: 9px 10px;
+  border: 1px solid transparent; border-radius: var(--r-6);
+  background: transparent; margin-bottom: 3px;
+}
+.proj-btn:hover { background: var(--atw-sunken); }
+.proj-btn[aria-current="true"] { background: var(--atw-accent-wash-2); border-color: #C6D6F8; }
+.proj-btn strong { display: block; font-size: var(--fs-12); font-weight: 600; }
+.proj-btn .s { font-size: var(--fs-11); color: var(--atw-muted); }
+
+/* ---- Kanban ---- */
+.kanban { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--gap); align-items: start; }
+.kcol { background: var(--atw-sunken); border: 1px solid var(--atw-line); border-radius: var(--r-8); padding: 10px; min-width: 0; }
+.kcol > header { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; padding: 0 2px; }
+.kcol > header b { font-size: var(--fs-12); font-weight: 650; }
+.kcol > header .n { font-size: var(--fs-11); color: var(--atw-muted); }
+/* A column that contains blocked or failed work says so in its header, so the
+   eye reaches the problem before it reaches the card body. */
+.kcol > header .alert {
+  margin-left: auto; font-size: var(--fs-11); font-weight: 700;
+  color: var(--st-error); background: var(--st-error-bg);
+  border: 1px solid var(--st-error-line); border-radius: var(--r-pill);
+  padding: 0 7px;
+}
+.kcard {
+  background: #fff; border: 1px solid var(--atw-line); border-radius: var(--r-6);
+  padding: 10px 11px; margin-bottom: 8px; box-shadow: var(--sh-card);
+}
+/* Blocked / failed work carries a left rail, so it survives a fast scan. */
+.kcard.attention { border-left: 3px solid var(--st-error); }
+.kcard.attention-warn { border-left: 3px solid var(--st-warn-strong); }
+.kcard .id { font-size: var(--fs-11); color: var(--atw-muted); font-family: ui-monospace, monospace; }
+.kcard .t { font-size: var(--fs-13); font-weight: 600; margin: 3px 0 6px; line-height: 1.4; }
+.kcard .who { font-size: var(--fs-11); color: var(--atw-muted); display: flex; align-items: center; gap: 5px; }
+.kcard .foot { margin-top: 8px; padding-top: 7px; border-top: 1px solid #F0F3F5; font-size: var(--fs-11); color: var(--atw-muted); display: flex; gap: 6px; align-items: center; }
+/* Execution stage is a runtime trace, not a task status — it lives in the
+   muted footer line so it can never be mistaken for "this task is done". */
+.kcard .stage { font-family: ui-monospace, monospace; color: var(--atw-subtle); }
+
+/* ---- Member cards (Agent 团队) ---- */
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px,1fr)); gap: var(--gap); }
+.member { border: 1px solid var(--atw-line); border-radius: var(--r-8); padding: 13px 14px; background: var(--atw-card); }
+.member .top { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
+.member .av {
+  width: 32px; height: 32px; border-radius: 9px; flex: 0 0 32px;
+  display: grid; place-items: center; font-size: var(--fs-12); font-weight: 700; color: #fff;
+}
+.member .nm { font-size: var(--fs-13); font-weight: 650; }
+.member .rl { font-size: var(--fs-11); color: var(--atw-muted); }
+.member .cap { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+/* Fixed label column keeps the value column on one vertical line across all
+   six member cards, so a column can be scanned straight down. */
+.member .kv {
+  display: grid; grid-template-columns: 62px minmax(0,1fr); gap: 8px;
+  font-size: var(--fs-11); padding: 3px 0; border-top: 1px solid #F2F5F7;
+  align-items: baseline;
+}
+.member .kv span { color: var(--atw-muted); }
+.member .kv b { font-weight: 600; font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---- Decision / Command / Outcome stacked records ---- */
+.record {
+  border: 1px solid var(--atw-line); border-radius: var(--r-8);
+  background: var(--atw-card); padding: 13px 15px; margin-bottom: 11px;
+}
+.record > h4 { font-size: var(--fs-13); font-weight: 650; display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.record .kvrow { font-size: var(--fs-12); padding: 3px 0; }
+.record .kvrow span { color: var(--atw-muted); display: inline-block; min-width: 92px; }
+
+/* ---- Kanban-ish mini legend ---- */
+.legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: var(--fs-11); color: var(--atw-muted); }
+.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+/* ---- Annotation callout for prototype review ---- */
+.note-box {
+  border-left: 3px solid var(--atw-accent); background: var(--atw-accent-wash);
+  padding: 9px 12px; border-radius: 0 var(--r-6) var(--r-6) 0;
+  font-size: var(--fs-12); color: #1F3D6B; line-height: 1.6;
+}
+.note-box b { color: var(--atw-accent-ink); }

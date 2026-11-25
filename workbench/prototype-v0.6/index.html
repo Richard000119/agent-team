@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>指挥舱 · DSH 团队指挥台 v0.6</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== DSH host chrome (not the plugin) ===================== -->
+  <aside class="host">
+    <div class="host-menu"><span>应用</span><span>编辑</span></div>
+    <div class="host-brand"><span class="glyph">DS</span>deepseek HARNESS</div>
+    <button class="host-new">＋ 新会话</button>
+    <nav class="host-nav">
+      <a class="on" href="#"><span class="ico">▦</span>工作台</a>
+      <a href="#"><span class="ico amber">✦</span>插件</a>
+      <a href="#"><span class="ico orange">◷</span>自动化任务</a>
+      <a href="#"><span class="ico cyan">◍</span>记忆系统</a>
+    </nav>
+    <div class="host-sec">工作区</div>
+    <div class="host-ws"><span class="dot idle"></span>agent-team</div>
+    <div class="host-foot">⚙ 设置</div>
+  </aside>
+
+  <!-- ===================== Plugin: one pane, one screen ===================== -->
+  <main class="pane">
+    <div class="missionbar">
+      <button class="proj" data-open="m-portfolio">crm-tags <span class="muted">▾</span></button>
+      <span class="goal">CRM 客户标签模块：结构确认、迁移与验收</span>
+      <span class="facts">
+        <span class="badge chip">任务 3/10 过审</span>
+        <span class="badge err">阻塞 1</span>
+        <span class="badge info">运行会话 3</span>
+      </span>
+      <span class="sp"></span>
+      <button class="btn sm" data-open="m-tasks">任务看板</button>
+      <button class="btn sm" data-open="m-dispatch">下发任务分组</button>
+      <a class="link" href="archive.html">档案</a>
+      <span class="sync"><span class="dot running"></span>5 秒同步 · 18:22:04</span>
+      <button class="btn sm">刷新</button>
+    </div>
+
+    <div class="pane-body">
+      <div class="cockpit">
+
+        <!-- zone 1: what needs me now -->
+        <section class="card zone-queue">
+          <div class="zone-head">
+            <h2>待你决定</h2><span class="badge accent">4</span>
+            <span class="hint">按管理优先级排序 · 优先级只来自规则或人工设置</span>
+            <span class="sp"></span>
+            <button class="btn sm" data-open="m-submit">＋ 正式提交</button>
+          </div>
+          <div class="qlist">
+            <article class="qcard">
+              <span class="prio P0">P0</span>
+              <div class="ttl">客户标签模块：Backend Agent 等待数据库结构确认</div>
+              <div class="meta">CRM 系统 · T-102 · 阻塞 18 分钟 · 18:04</div>
+              <div class="why">T-097 表结构未确认，<b>无 Agent 可继续推进</b>。建议：批准 T-097 结构并解除阻塞。</div>
+              <div class="rel">关联 <code class="mono">T-097</code> 结构提案 · 下游命令：无</div>
+              <div class="go"><button class="btn primary" data-open="m-chain">解决</button><button class="link tiny" data-open="m-chain">证据</button></div>
+            </article>
+            <article class="qcard">
+              <span class="prio P0">P0</span>
+              <div class="ttl">付款凭证识别：执行失败 3 次，等待人工判断是否重试</div>
+              <div class="meta">财务审单系统 · 运行行观测 · 35 分钟前</div>
+              <div class="why">最近一次工具调用 exit code 1，与前两次原因不同，<b>无法判定为同一缺陷</b>。</div>
+              <div class="rel">关联 3 条失败痕迹 · 下游 <code class="mono">cmd-58c4</code> 投递失败</div>
+              <div class="go"><button class="btn primary" data-open="m-chain">判断</button><button class="link tiny" data-open="m-chain">证据</button></div>
+            </article>
+            <article class="qcard">
+              <span class="prio P1">P1</span>
+              <div class="ttl">数据看板同步任务已提交，等待验收</div>
+              <div class="meta">数据看板 · T-087 · 正式提交 · 18 分钟前</div>
+              <div class="why">产物与测试报告已附，账本记录完整。建议：<b>阅读摘要与测试证据后验收</b>，或退回修改。</div>
+              <div class="rel">关联测试报告附件 · 审核人待领取</div>
+              <div class="go"><button class="btn primary" data-open="m-chain">验收</button><button class="link tiny" data-open="m-chain">证据</button></div>
+            </article>
+            <article class="qcard">
+              <span class="prio P2">P2</span>
+              <div class="ttl">支付网关限流策略：需确认是否调整重试预算</div>
+              <div class="meta">支付网关 · 正式提交 · 2 小时前</div>
+              <div class="why">人工提交的事项，尚未给出人工优先级，按服务规则定为 P2。</div>
+              <div class="rel">关联人工提交原文 · 下游命令：无</div>
+              <div class="go"><button class="btn primary" data-open="m-chain">决策</button><button class="link tiny" data-open="m-chain">证据</button></div>
+            </article>
+            <div class="qsep">建议关注 · 不计入上方计数</div>
+            <article class="qcard suggested">
+              <span class="prio PX">观</span>
+              <div class="ttl">知识库检索：最近一次工具调用返回错误</div>
+              <div class="meta">知识库系统 · 观察信息 · 1 小时前 · 可能已被 Agent 自行处理</div>
+              <div class="go"><button class="btn sm" data-open="m-exec">核查</button></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- zone 2: who is doing what, right now -->
+        <section class="card zone-team">
+          <div class="zone-head"><h2>团队实时板</h2><span class="badge chip">7</span><span class="sp"></span><span class="hint">点成员看执行详情</span></div>
+          <div class="teamlist">
+            <button class="teamrow blocked" data-open="m-exec">
+              <span class="dot error"></span>
+              <span class="nm">Backend Agent <span class="rl">worker</span></span>
+              <span class="badge err st">阻塞</span>
+              <span class="tk">T-102 表结构确认 · 18:04</span>
+            </button>
+            <button class="teamrow" data-open="m-exec">
+              <span class="dot running"></span>
+              <span class="nm">Frontend Agent <span class="rl">worker</span></span>
+              <span class="badge info st">运行中</span>
+              <span class="tk">T-088 看板样式 · 18:19</span>
+            </button>
+            <button class="teamrow" data-open="m-exec">
+              <span class="dot running"></span>
+              <span class="nm">迁移脚本 Worker <span class="rl">worker</span></span>
+              <span class="badge info st">运行中</span>
+              <span class="tk">4 张表 dry-run · 18:17</span>
+            </button>
+            <button class="teamrow" data-open="m-exec">
+              <span class="dot running"></span>
+              <span class="nm">索引 Worker <span class="rl">worker</span></span>
+              <span class="badge info st">运行中</span>
+              <span class="tk">T-096 索引重建 · 18:12</span>
+            </button>
+            <button class="teamrow" data-open="m-exec">
+              <span class="dot idle"></span>
+              <span class="nm">架构组 Lead <span class="rl">lead</span></span>
+              <span class="badge neutral st">空闲</span>
+              <span class="tk">复核 T-097 · 17:52</span>
+            </button>
+            <button class="teamrow" data-open="m-exec">
+              <span class="dot idle"></span>
+              <span class="nm">Reviewer QA <span class="rl">reviewer</span></span>
+              <span class="badge neutral st">空闲</span>
+              <span class="tk">待领取 T-087 审核 · 17:44</span>
+            </button>
+            <button class="teamrow" data-open="m-exec">
+              <span class="dot unknown"></span>
+              <span class="nm">标签同步定时任务 <span class="rl">schedule</span></span>
+              <span class="badge neutral st">静默</span>
+              <span class="tk">未载入 · 最近 11/23 12:17</span>
+            </button>
+          </div>
+          <div class="team-foot">
+            <div class="legend">
+              <span><i style="background:#22C55E"></i>运行中</span>
+              <span><i style="background:#C3CBD2"></i>空闲</span>
+              <span><i style="background:#DDE3E8;border:1px dashed #CFD8DE"></i>静默 / 未载入</span>
+            </div>
+            <p class="tiny muted" style="margin-top:6px">非运行不代表完成；静默仅表示当前没有运行会话。</p>
+          </div>
+        </section>
+
+        <!-- zone 3: what my last orders produced -->
+        <section class="zone-out">
+          <div class="zone-head"><h2>最近结局</h2><span class="hint">结局以审核证据为准 · 点条目看决策链</span></div>
+          <div class="outcomes">
+            <button class="outcome ok" data-open="m-chain">
+              <span class="ic">✔</span>
+              <span><span class="t">T-095 标签 API 契约校验 · 已通过审核</span><br><span class="d">证据：测试报告 · 17:58</span></span>
+            </button>
+            <button class="outcome err" data-open="m-chain">
+              <span class="ic">✘</span>
+              <span><span class="t">T-090 历史迁移回填 · 审核被拒</span><br><span class="d">原因：缺回滚方案 · 17:41</span></span>
+            </button>
+            <button class="outcome unknown" data-open="m-chain">
+              <span class="ic">?</span>
+              <span><span class="t">cmd-6a10 · 未验证</span><br><span class="d">成员尚未领取该轮次 · 18:04</span></span>
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <div class="pane-foot">D:\projects\crm · 任务完成以账本及审核证据为准；此面板不是后台调度器。消息与工具统计仅来自已载入会话的内存事件。</div>
+  </main>
+</div>
+
+<!-- ===================== drill-down: task kanban (wide) ===================== -->
+<dialog class="modal w1080" id="m-tasks">
+  <div class="modal-head"><h3>任务看板</h3><span class="badge chip">crm-tags · 10 任务</span>
+    <select class="btn sm" aria-label="任务分组"><option>crm-tags（10）</option><option>todo-api（4）</option></select>
+    <span class="sp"></span><button class="btn sm x" data-close>关闭</button></div>
+  <div class="modal-body">
+    <div class="kanban">
+      <div class="kcol"><header><b>待启动</b><span class="n">2</span></header>
+        <div class="kcard"><span class="id">T-103</span><div class="t">标签导出接口</div><div class="who">未分派</div><div class="foot"><span class="stage">依赖 T-102</span></div></div>
+        <div class="kcard"><span class="id">T-104</span><div class="t">权限回归测试</div><div class="who">未分派</div><div class="foot"><span class="stage">依赖 T-095</span></div></div>
+      </div>
+      <div class="kcol"><header><b>进行中</b><span class="n">3</span><span class="alert">阻塞 1</span></header>
+        <div class="kcard attention"><span class="id">T-102</span><div class="t">客户标签表结构确认</div><div class="who"><span class="dot error"></span>Backend Agent</div><div class="foot"><span class="stage">blocked 18m</span><span class="sp"></span><span>依赖 T-097</span></div></div>
+        <div class="kcard"><span class="id">T-088</span><div class="t">看板样式联调</div><div class="who"><span class="dot running"></span>Frontend Agent</div><div class="foot"><span class="stage">tool: edit</span></div></div>
+        <div class="kcard"><span class="id">T-096</span><div class="t">检索索引重建</div><div class="who"><span class="dot running"></span>索引 Worker</div><div class="foot"><span class="stage">tool: bash</span></div></div>
+      </div>
+      <div class="kcol"><header><b>待审核</b><span class="n">2</span><span class="alert">被拒 1</span></header>
+        <div class="kcard"><span class="id">T-087</span><div class="t">数据看板同步</div><div class="who">Frontend Agent · 已提交</div><div class="foot"><span class="stage">await review</span></div></div>
+        <div class="kcard attention-warn"><span class="id">T-090</span><div class="t">历史迁移回填</div><div class="who">迁移脚本 Worker</div><div class="foot"><span class="stage">rejected → 返工</span></div></div>
+      </div>
+      <div class="kcol"><header><b>已完成</b><span class="n">3</span></header>
+        <div class="kcard"><span class="id">T-095</span><div class="t">标签 API 契约校验</div><div class="who">Reviewer QA · 过审</div><div class="foot"><span class="stage">verified</span></div></div>
+        <div class="kcard"><span class="id">T-091</span><div class="t">标签字典初始化</div><div class="who">Backend Agent · 过审</div><div class="foot"><span class="stage">verified</span></div></div>
+        <div class="kcard"><span class="id">T-092</span><div class="t">迁移脚本 dry-run</div><div class="who">迁移脚本 Worker · 过审</div><div class="foot"><span class="stage">verified</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-foot">「调用工具」是运行痕迹，不是完成状态；完成以审核证据为准。</div>
+</dialog>
+
+<!-- ===================== drill-down: execution detail ===================== -->
+<dialog class="modal" id="m-exec">
+  <div class="modal-head"><h3>Backend Agent · T-102</h3><span class="badge err">阻塞</span><span class="sp"></span><button class="btn sm x" data-close>关闭</button></div>
+  <div class="modal-body">
+    <div class="phase-track">
+      <span class="phase on">领取</span><span class="phase-arrow">→</span>
+      <span class="phase warn">执行</span><span class="phase-arrow">→</span>
+      <span class="phase">提交</span><span class="phase-arrow">→</span>
+      <span class="phase">审核</span>
+    </div>
+    <div class="split" style="margin-top:12px">
+      <div>
+        <div class="record" style="border:0;padding:0;margin:0">
+          <div class="kvrow"><span>真实会话</span><code class="mono">session-5b755e4e-2465-40f6-b26-cb12czf1cbbd</code></div>
+          <div class="kvrow"><span>父会话</span><code class="mono">session-91a0c7f2-4c1e-4d33-9a71-88b2e4d10c55</code></div>
+          <div class="kvrow"><span>来源</span>main · 已载入</div>
+          <div class="kvrow"><span>最新事件</span>2026/11/25 18:04</div>
+        </div>
+      </div>
+      <div class="banner warn">阻塞原因：T-097 表结构未确认。该会话已等待 18 分钟，无 Agent 可继续推进；解除阻塞需要你的决定。</div>
+    </div>
+    <div class="sec-title">最近事件 <span class="hint">最多 12 条 · 仅已载入会话的内存事件</span></div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr><th>时间</th><th>类型</th><th>摘要</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">18:04</td><td><span class="badge warn">阻塞</span></td><td>等待 T-097 表结构确认，暂停推进</td></tr>
+          <tr><td class="mono">18:02</td><td><span class="badge chip">工具</span></td><td>read projects/crm/tasks.json</td></tr>
+          <tr><td class="mono">17:58</td><td><span class="badge chip">消息</span></td><td>T-097 的表结构还没确认，我不能凭空设计字段。</td></tr>
+          <tr><td class="mono">17:51</td><td><span class="badge chip">工具</span></td><td>grep schema/labels.sql</td></tr>
+          <tr><td class="mono">17:46</td><td><span class="badge chip">工具</span></td><td>read artifacts/T-097-proposal.md</td></tr>
+          <tr><td class="mono">17:40</td><td><span class="badge chip">消息</span></td><td>领取 T-102，开始核对字段清单</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="modal-foot">消息 41 · 工具 18 · 结果 18 —— 口径：本会话内存事件，不代表完整历史或 token 计费。</div>
+</dialog>
+
+<!-- ===================== drill-down: decision chain + order ===================== -->
+<dialog class="modal" id="m-chain">
+  <div class="modal-head"><h3>DEC-014 · 客户标签模块结构确认</h3><span class="badge accent">待决策</span><span class="sp"></span><button class="btn sm x" data-close>关闭</button></div>
+  <div class="modal-body">
+    <div class="trio">
+      <div class="trio-step active"><div class="lbl">DECISION</div><div class="val">待你处理</div><div class="det">尚未提交处理意见</div></div>
+      <div class="trio-step"><div class="lbl">COMMAND</div><div class="val">未发出</div><div class="det">提交后才会生成动作命令 · 不代表完成</div></div>
+      <div class="trio-step"><div class="lbl">OUTCOME</div><div class="val">—</div><div class="det">无命令即无结局</div></div>
+    </div>
+    <div class="sec-title">介入原因</div>
+    <p class="small">T-102 已阻塞 18 分钟，依赖 T-097 的表结构确认；当前无 Agent 可继续推进。</p>
+    <div class="sec-title">原始证据</div>
+    <pre class="code">{
+  "taskId": "T-102",
+  "status": "blocked",
+  "blockedBy": ["T-097"],
+  "waitingMinutes": 18,
+  "assignee": "backend-dev",
+  "source": "tracker:tasks.json",
+  "observedAt": "2026-11-25T18:04:11+08:00"
+}</pre>
+    <div class="sec-title">回复 / 处理意见</div>
+    <div class="field"><textarea>确认采用架构组给出的字段清单：id / tenant_id / label_code / display_name。请 Backend Agent 解除对 T-097 的依赖并继续。</textarea><span class="hint">提交只记录你的决定，不会自动向任何 Agent 发送指令。</span></div>
+    <div class="row"><button class="btn primary">提交回复并解决</button><button class="btn" data-open="m-tasks">查看任务看板</button></div>
+    <details style="margin-top:14px">
+      <summary class="small muted">执行管理动作（有副作用 · 默认折叠）</summary>
+      <div style="margin-top:10px">
+        <div class="field"><span>动作类型</span><select><option>提供上下文</option><option>请求暂停</option><option>改派成员</option></select></div>
+        <div class="field"><span>Root 真实会话 ID</span><input class="mono" value="session-91a0c7f2-4c1e-4d33-9a71-88b2e4d10c55"></div>
+        <div class="field"><span>Parent 真实会话 ID</span><input class="mono" value="session-91a0c7f2-4c1e-4d33-9a71-88b2e4d10c55"></div>
+        <div class="field"><span>Child 真实成员 ID</span><input class="mono" value="session-5b755e4e-2465-40f6-b26-cb12czf1cbbd"></div>
+        <div class="field"><span>管理指令内容</span><textarea>T-097 的字段清单已由架构组确认：id / tenant_id / label_code / display_name。请按此继续，不需要再等待。</textarea></div>
+        <label class="small row tight"><input type="checkbox" id="gate">确认向以上指定真实成员执行此管理动作</label>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="confirm" disabled>确认提交管理动作</button><span class="tiny muted">需先勾选确认</span></div>
+      </div>
+    </details>
+  </div>
+  <div class="modal-foot">Decision / Command / Outcome 是三条独立记录；accepted ≠ 完成。</div>
+</dialog>
+
+<!-- ===================== drill-down: project matrix ===================== -->
+<dialog class="modal" id="m-portfolio">
+  <div class="modal-head"><h3>切换项目</h3><span class="hint">12 个工作区 · 健康点可定位到维度</span><span class="sp"></span><button class="btn sm x" data-close>关闭</button></div>
+  <div class="modal-body">
+    <div class="pgrid">
+      <div class="pcell" aria-current="true"><div class="nm">crm-tags <span class="badge warn">存在异常</span></div><div class="path mono clip">D:\projects\crm</div><div class="cnt"><span class="badge chip">关注 2</span><span class="badge chip">决策 1</span><span class="badge chip">验收 1</span><span class="badge chip">运行 3</span></div></div>
+      <div class="pcell"><div class="nm">财务审单系统 <span class="badge warn">存在异常</span></div><div class="path mono clip">D:\projects\finance-review</div><div class="cnt"><span class="badge chip">关注 2</span><span class="badge chip">决策 1</span><span class="badge chip">运行 2</span></div></div>
+      <div class="pcell"><div class="nm">数据看板 <span class="badge warn">存在异常</span></div><div class="path mono clip">D:\projects\dashboard</div><div class="cnt"><span class="badge chip">关注 1</span><span class="badge chip">验收 1</span><span class="badge chip">运行 1</span></div></div>
+      <div class="pcell"><div class="nm">agent-team <span class="badge ok">正常</span></div><div class="path mono clip">D:\技术研发部\agent-team</div><div class="cnt"><span class="badge chip">运行 3</span></div></div>
+      <div class="pcell"><div class="nm">知识库系统 <span class="badge neutral">静默</span></div><div class="path mono clip">D:\projects\knowledge-base</div><div class="cnt"><span class="badge chip">关注 1</span><span class="badge chip">运行 0</span></div></div>
+      <div class="pcell"><div class="nm">支付网关 <span class="badge neutral">静默</span></div><div class="path mono clip">D:\projects\pay-gateway</div><div class="cnt"><span class="badge chip">关注 1</span><span class="badge chip">决策 1</span></div></div>
+      <div class="pcell"><div class="nm">文档中心 <span class="badge err">数据不可用</span></div><div class="path mono clip">D:\projects\doc-center</div><div class="cnt"><span class="badge chip">数据 1</span><span class="badge chip">运行 未知</span></div></div>
+      <div class="pcell"><div class="nm">人事系统 <span class="badge neutral">静默</span></div><div class="path mono clip">D:\projects\hr</div><div class="cnt"><span class="badge chip">运行 0</span></div></div>
+      <div class="pcell"><div class="nm">报表引擎 <span class="badge ok">正常</span></div><div class="path mono clip">D:\projects\report-engine</div><div class="cnt"><span class="badge chip">运行 1</span></div></div>
+      <div class="pcell"><div class="nm">消息中枢 <span class="badge neutral">静默</span></div><div class="path mono clip">D:\projects\msg-hub</div><div class="cnt"><span class="badge chip">运行 0</span></div></div>
+      <div class="pcell"><div class="nm">审计日志 <span class="badge ok">正常</span></div><div class="path mono clip">D:\projects\audit-log</div><div class="cnt"><span class="badge chip">运行 1</span></div></div>
+      <div class="pcell"><div class="nm">沙箱环境 <span class="badge neutral">静默</span></div><div class="path mono clip">D:\projects\sandbox</div><div class="cnt"><span class="badge chip">运行 0</span></div></div>
+    </div>
+  </div>
+  <div class="modal-foot">显示 12 / 12 个工作区 · 没有关注事项的项目同样在此列出。</div>
+</dialog>
+
+<!-- ===================== drill-down: formal submission ===================== -->
+<dialog class="modal w640" id="m-submit">
+  <div class="modal-head"><h3>正式提交事项</h3><span class="sp"></span><button class="btn sm x" data-close>关闭</button></div>
+  <div class="modal-body">
+    <div class="field"><span>项目</span><select><option>CRM 系统</option><option>财务审单系统</option><option>数据看板</option></select></div>
+    <div class="field"><span>事项类型</span><select><option>待决策</option><option>待验收</option><option>阻塞</option><option>数据异常</option></select></div>
+    <div class="field"><span>人工管理优先级</span><select><option>按服务规则确定</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select><span class="hint">留空则由结构化状态与规则生成，不从会话文本推断。</span></div>
+    <div class="field"><span>标题</span><input placeholder="一句话说明需要谁决定什么"></div>
+    <div class="field"><span>说明</span><textarea placeholder="背景、已尝试的动作、期望的决定"></textarea></div>
+    <div class="row"><button class="btn primary">正式提交</button><span class="tiny muted">只有明确提交才成为正式待决策事项。</span></div>
+  </div>
+</dialog>
+
+<!-- ===================== drill-down: dispatch task group ===================== -->
+<dialog class="modal w640" id="m-dispatch">
+  <div class="modal-head"><h3>下发任务分组</h3><span class="sp"></span><button class="btn sm x" data-close>关闭</button></div>
+  <div class="modal-body">
+    <div class="field"><span>分组标题</span><input placeholder="例如：标签模块返工轮次"></div>
+    <div class="field"><span>任务（每行一条）</span><textarea placeholder="T-102 表结构确认&#10;T-090 迁移回填补回滚方案"></textarea></div>
+    <div class="field"><span>目标团队</span><select><option>engineering</option><option>product</option><option>qa</option></select></div>
+    <div class="row"><button class="btn primary">下发</button><span class="tiny muted">下发只创建账本分组与任务，不会自动启动任何会话。</span></div>
+  </div>
+</dialog>
+
+<script>
+for (const b of document.querySelectorAll('[data-open]'))
+  b.addEventListener('click', () => document.getElementById(b.dataset.open).showModal());
+for (const d of document.querySelectorAll('dialog.modal')) {
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+  for (const b of d.querySelectorAll('[data-close]')) b.addEventListener('click', () => d.close());
+}
+const gate = document.getElementById('gate'), confirm = document.getElementById('confirm');
+gate.addEventListener('change', () => { confirm.disabled = !gate.checked; });
+</script>
+</body>
+</html>

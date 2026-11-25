@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>当前项目 · Agent 团队 — DSH 团队指挥台高保真原型</title>
+<link rel="stylesheet" href="styles.css">
+
+</head>
+<body>
+<div class="app project">
+  <aside class="host">
+    <div class="host-menu"><span>应用</span><span>编辑</span></div>
+    <div class="host-brand"><span class="glyph">DS</span>deepseek HARNESS</div>
+    <button class="host-new">新会话</button>
+    <nav class="host-nav">
+      <a class="on"><span class="ico">▦</span>工作台</a>
+      <a><span class="ico amber">◈</span>插件</a>
+      <a><span class="ico orange">◷</span>自动化任务</a>
+      <a><span class="ico">◐</span>记忆系统</a>
+    </nav>
+    <div class="host-sec">工作区</div>
+    <div class="host-ws"><span class="ico cyan">◈</span>agent-team</div>
+    <div class="host-ws" style="padding-left:34px"><span style="color:var(--atw-muted)">＋</span>新会话</div>
+    <div class="host-foot">设置</div>
+  </aside>
+
+  <nav class="rail" aria-label="工作台视图">
+    <button class="rail-item"><strong>管理总览</strong><span class="hint">项目健康、会话与决策</span></button>
+    <button class="rail-item" aria-current="page"><strong>当前项目</strong><span class="hint">任务分组与账本</span></button>
+    <button class="rail-item"><strong>P0 项目准备</strong><span class="hint">契约草案与校验</span></button>
+    <button class="rail-item"><strong>模型分派</strong><span class="hint">显式路由与执行</span></button>
+    <button class="rail-item"><strong>会话协作</strong><span class="hint">绑定角色与派发消息</span></button>
+  </nav>
+
+  <nav class="proj-side" aria-label="项目导航">
+    <div style="padding:0 8px 12px">
+      <div style="font-size:var(--fs-17);font-weight:650">当前项目</div>
+      <div class="small muted" style="margin-top:2px">任务分组与账本 · agent-team</div>
+    </div>
+    <h4><span class="sp">任务分组</span><button class="btn sm">＋ 新建</button></h4>
+    <button class="proj-btn" aria-current="true"><strong>crm-tags</strong><span class="s">10 个任务 · active</span></button>
+    <button class="proj-btn"><strong>team-smoke</strong><span class="s">1 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>todo-api</strong><span class="s">4 个任务 · active</span></button>
+    <button class="proj-btn"><strong>workbench-acceptance</strong><span class="s">2 个任务 · active</span></button>
+    <button class="proj-btn"><strong>workbench-install-052</strong><span class="s">5 个任务 · active</span></button>
+    <button class="proj-btn"><strong>workbench-live-readonly</strong><span class="s">3 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-p0</strong><span class="s">9 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-upgrade</strong><span class="s">5 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v06</strong><span class="s">5 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v07</strong><span class="s">4 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v08</strong><span class="s">3 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v09</strong><span class="s">1 个任务 · 已完成</span></button>
+    <button class="proj-btn"><strong>workbench-v10</strong><span class="s">6 个任务 · active</span></button>
+  </nav>
+
+  <div class="pane">
+    <div class="pane-head">
+      <div class="sp">
+        <h1>crm-tags</h1>
+        <div class="sub mono">D:\projects\crm</div>
+      </div>
+      <button class="btn">下发任务分组…</button>
+    </div>
+
+    <div class="pane-body">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab">项目概览</button>
+        <button class="tab" role="tab">项目背景</button>
+        <button class="tab" role="tab">任务看板</button>
+        <button class="tab" role="tab" aria-selected="true">Agent 团队</button>
+        <button class="tab" role="tab">最近事件 <span class="cnt">54</span></button>
+      </div>
+
+      <!-- roster summary
+           6 members are fully partitioned by 运行中 3 + 空闲 2 + 无执行权限 1.
+           "待认领" therefore has no data source at all — per the product rule
+           "unknown is never rendered as 0", it is shown as — / 未统计, not 0. -->
+      <section class="grid cols-5" style="margin-bottom:16px">
+        <div class="stat"><b>6</b><span>成员总数</span><span class="note">已分类求和</span></div>
+        <div class="stat accent"><b style="color:var(--atw-accent-ink)">3</b><span>运行中</span><span class="note">会话有活动</span></div>
+        <div class="stat"><b>2</b><span>空闲</span><span class="note">不代表完成</span></div>
+        <div class="stat"><b>1</b><span>无执行权限</span><span class="note">派发窗口内不可用</span></div>
+        <div class="stat"><b>—</b><span>待认领</span><span class="note">未统计 · 无数据源</span></div>
+      </section>
+
+      <!-- members -->
+      <div class="mgrid">
+
+        <div class="member">
+          <div class="top">
+            <div class="av" style="background:linear-gradient(135deg,#4176E6,#5B8DEF)">BD</div>
+            <div style="min-width:0">
+              <div class="nm">backend-dev</div>
+              <div class="rl">执行成员 · 实现与修复</div>
+            </div>
+            <span class="sp"></span>
+            <span class="dot running"></span>
+          </div>
+          <div class="cap">
+            <span class="badge ok">可继续执行</span><span class="badge chip">role: child</span>
+          </div>
+          <div class="kv"><span>当前任务</span><b>T-102 · T-105</b></div>
+          <div class="kv"><span>真实会话</span><b class="mono" style="font-size:var(--fs-11)">session-5b755e4e…</b></div>
+          <div class="kv"><span>Run</span><b>run-2f8b31</b></div>
+          <div class="kv"><span>阶段</span><b>调用工具</b></div>
+          <div class="kv"><span>最近工具</span><b>read · 18:19:47</b></div>
+          <div class="kv"><span>轮次开始</span><b>18:03:55</b></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">查看执行详情</button>
+            <button class="btn sm">发送消息</button>
+            <button class="btn sm">中断</button>
+          </div>
+        </div>
+
+        <div class="member">
+          <div class="top">
+            <div class="av" style="background:linear-gradient(135deg,#0D918B,#2FB3A6)">AR</div>
+            <div style="min-width:0">
+              <div class="nm">arch-review</div>
+              <div class="rl">契约成员 · 结构与边界裁定</div>
+            </div>
+            <span class="sp"></span>
+            <span class="dot idle"></span>
+          </div>
+          <div class="cap">
+            <span class="badge ok">可继续执行</span><span class="badge chip">role: child</span>
+          </div>
+          <div class="kv"><span>当前任务</span><b>T-097</b></div>
+          <div class="kv"><span>真实会话</span><b class="mono" style="font-size:var(--fs-11)">session-6e18f3c5…</b></div>
+          <div class="kv"><span>Run</span><b>—</b></div>
+          <div class="kv"><span>阶段</span><b>空闲</b></div>
+          <div class="kv"><span>最近工具</span><b>—</b></div>
+          <div class="kv"><span>轮次开始</span><b>—</b></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">查看执行详情</button>
+            <button class="btn sm">发送消息</button>
+            <button class="btn sm">中断</button>
+          </div>
+        </div>
+
+        <div class="member">
+          <div class="top">
+            <div class="av" style="background:linear-gradient(135deg,#DB9438,#E8A850)">RA</div>
+            <div style="min-width:0">
+              <div class="nm">reviewer-a</div>
+              <div class="rl">审核成员 · 独立技术审核</div>
+            </div>
+            <span class="sp"></span>
+            <span class="dot working"></span>
+          </div>
+          <div class="cap">
+            <span class="badge ok">可继续执行</span><span class="badge chip">role: reviewer</span>
+          </div>
+          <div class="kv"><span>当前任务</span><b>T-104</b></div>
+          <div class="kv"><span>真实会话</span><b class="mono" style="font-size:var(--fs-11)">session-b92e4d07…</b></div>
+          <div class="kv"><span>Run</span><b>run-77e2fa</b></div>
+          <div class="kv"><span>阶段</span><b>调用工具</b></div>
+          <div class="kv"><span>最近工具</span><b>read · 18:11:38</b></div>
+          <div class="kv"><span>轮次开始</span><b>18:09:02</b></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">查看执行详情</button>
+            <button class="btn sm">发送消息</button>
+            <button class="btn sm">中断</button>
+          </div>
+        </div>
+
+        <div class="member">
+          <div class="top">
+            <div class="av" style="background:linear-gradient(135deg,#7B61C9,#9C86E0)">RB</div>
+            <div style="min-width:0">
+              <div class="nm">reviewer-b</div>
+              <div class="rl">审核成员 · 性能与回归</div>
+            </div>
+            <span class="sp"></span>
+            <span class="dot idle"></span>
+          </div>
+          <div class="cap">
+            <span class="badge ok">可继续执行</span><span class="badge chip">role: reviewer</span>
+          </div>
+          <div class="kv"><span>当前任务</span><b>T-106</b></div>
+          <div class="kv"><span>真实会话</span><b class="mono" style="font-size:var(--fs-11)">session-3f81c2a0…</b></div>
+          <div class="kv"><span>Run</span><b>run-1b9d40</b></div>
+          <div class="kv"><span>阶段</span><b>空闲</b></div>
+          <div class="kv"><span>最近工具</span><b>bash · 17:40:02</b></div>
+          <div class="kv"><span>轮次开始</span><b>17:35:44</b></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">查看执行详情</button>
+            <button class="btn sm">发送消息</button>
+            <button class="btn sm">中断</button>
+          </div>
+        </div>
+
+        <div class="member" style="opacity:.72">
+          <div class="top">
+            <div class="av" style="background:linear-gradient(135deg,#9AA4AE,#B6BEC6)">OD</div>
+            <div style="min-width:0">
+              <div class="nm">ocr-dev</div>
+              <div class="rl">执行成员 · 凭证识别</div>
+            </div>
+            <span class="sp"></span>
+            <span class="dot error"></span>
+          </div>
+          <div class="cap">
+            <span class="badge err">无续执行权限</span><span class="badge chip">role: child</span>
+          </div>
+          <div class="kv"><span>当前任务</span><b>T-064</b></div>
+          <div class="kv"><span>真实会话</span><b class="mono" style="font-size:var(--fs-11)">session-a0d3c3e6…</b></div>
+          <div class="kv"><span>Run</span><b>run-9f21c4</b></div>
+          <div class="kv"><span>阶段</span><b style="color:var(--st-error)">执行失败 3 次</b></div>
+          <div class="kv"><span>最近工具</span><b style="color:var(--st-error)">bash · exit 1</b></div>
+          <div class="kv"><span>轮次开始</span><b>18:11:30</b></div>
+          <div class="banner err" style="margin-top:9px">
+            <span>⚠</span><span>派发窗口内不可用（idle 但无续执行权限）</span>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">查看执行详情</button>
+            <button class="btn sm" disabled>发送消息</button>
+            <button class="btn sm" disabled>中断</button>
+          </div>
+        </div>
+
+        <div class="member" style="opacity:.72">
+          <div class="top">
+            <div class="av" style="background:linear-gradient(135deg,#7C8B99,#98A5B1)">LE</div>
+            <div style="min-width:0">
+              <div class="nm">lead</div>
+              <div class="rl">主控成员 · 协调与派发</div>
+            </div>
+            <span class="sp"></span>
+            <span class="dot running"></span>
+          </div>
+          <div class="cap">
+            <span class="badge ok">可继续执行</span><span class="badge chip">role: root</span>
+          </div>
+          <div class="kv"><span>当前任务</span><b>协调</b></div>
+          <div class="kv"><span>真实会话</span><b class="mono" style="font-size:var(--fs-11)">session-91a0c7f2…</b></div>
+          <div class="kv"><span>Run</span><b>run-4c1d83</b></div>
+          <div class="kv"><span>阶段</span><b>执行中</b></div>
+          <div class="kv"><span>最近工具</span><b>read · 18:20:31</b></div>
+          <div class="kv"><span>轮次开始</span><b>18:02:14</b></div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">查看执行详情</button>
+            <button class="btn sm">发送消息</button>
+            <button class="btn sm">中断</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- interrupt confirmation -->
+      <div class="card" style="margin-top:14px;border-color:var(--st-warn-line)">
+        <div class="row">
+          <strong style="font-size:var(--fs-13)">中断成员</strong>
+          <span class="sp"></span>
+          <select class="btn" style="min-width:220px">
+            <option>ocr-dev · session-a0d3c3e6-04fd-4bbe-8464-5c628f478f6f</option>
+            <option>backend-dev · session-5b755e4e-2465-40f6-b26-cb12czf1cbbd</option>
+          </select>
+          <button class="btn danger">确认中断</button>
+        </div>
+        <p class="small muted" style="margin-top:8px;line-height:1.6">
+          中断不会自动更新任务账本、撤回产物或标记任务完成。
+        </p>
+      </div>
+
+      <div class="note-box" style="margin-top:16px">
+        <b>设计说明</b> · 成员卡把"身份—权限—负载—执行"四层信息固定在同一张卡上：
+        顶部色块+名字+角色，能力标签（是否可继续执行 / 会话角色），下面四行运行事实。
+        <b>无续执行权限</b>的成员整体降透明度并禁用操作按钮，而不是隐藏——
+        因为它解释了为什么 cmd-58c4 投递失败，是"成员在但不能用"，不是"成员不存在"。
+      </div>
+    </div>
+
+    <div class="pane-foot">
+      D:\projects\crm · 任务完成以账本及审核证据为准；此面板不是后台调度器。
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>项目组合 — DSH 团队指挥台高保真原型</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="host">
+    <div class="host-menu"><span>应用</span><span>编辑</span></div>
+    <div class="host-brand"><span class="glyph">DS</span>deepseek HARNESS</div>
+    <button class="host-new">新会话</button>
+    <nav class="host-nav">
+      <a class="on"><span class="ico">▦</span>工作台</a>
+      <a><span class="ico amber">◈</span>插件</a>
+      <a><span class="ico orange">◷</span>自动化任务</a>
+      <a><span class="ico">◐</span>记忆系统</a>
+    </nav>
+    <div class="host-sec">工作区</div>
+    <div class="host-ws"><span class="ico cyan">◈</span>agent-team</div>
+    <div class="host-ws" style="padding-left:34px"><span style="color:var(--atw-muted)">＋</span>新会话</div>
+    <div class="host-foot">设置</div>
+  </aside>
+
+  <nav class="rail" aria-label="管理工作区" style="width:212px;flex-basis:212px">
+    <div style="padding:2px 10px 14px;font-weight:650;font-size:var(--fs-13)">管理工作区</div>
+    <button class="rail-item"><strong>管理总览</strong><span class="hint">跨项目优先级与健康</span></button>
+    <button class="rail-item"><strong>决策中心</strong><span class="hint">核查事项并明确处理</span></button>
+    <button class="rail-item" aria-current="page"><strong>项目组合</strong><span class="hint">全部工作区状态</span></button>
+    <button class="rail-item"><strong>执行观察</strong><span class="hint">真实会话运行详情</span></button>
+    <button class="rail-item"><strong>处理记录</strong><span class="hint">决定 / 命令 / 结局</span></button>
+    <div style="margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--atw-line)" class="small muted">
+      <div>数据更新时间</div>
+      <div style="margin-top:3px;color:var(--atw-text)">2026/11/25 18:22:04</div>
+      <div style="margin-top:6px">版本 0.5.7 / overview+attention</div>
+      <div style="margin-top:3px">运行状态不代表任务完成</div>
+    </div>
+  </nav>
+
+  <div class="pane">
+    <div class="pane-head">
+      <div class="sp">
+        <h1>项目组合</h1>
+        <div class="sub">搜索与筛选工作区，进入项目查看完整上下文。</div>
+      </div>
+      <label class="row small muted" style="gap:6px">
+        <input type="checkbox" checked style="accent-color:var(--atw-accent)">5 秒同步
+      </label>
+      <button class="btn">刷新</button>
+    </div>
+
+    <div class="pane-body">
+
+      <!-- filters -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="row">
+          <input class="btn" style="flex:1;min-width:260px" placeholder="搜索项目、路径或 ID">
+          <select class="btn">
+            <option>全部项目（12）</option>
+            <option>需要关注（4）</option>
+            <option>执行中（5）</option>
+            <option>静默（3）</option>
+            <option>数据不可用（1）</option>
+          </select>
+          <span class="sp"></span>
+          <span class="small muted">数据更新时间 2026/11/25 18:22:04</span>
+        </div>
+      </div>
+
+      <!-- project cards -->
+      <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:var(--gap)">
+
+        <!-- CRM -->
+        <div class="card">
+          <div class="row" style="margin-bottom:4px">
+            <button class="link" style="font-size:var(--fs-14);font-weight:650">CRM 系统</button>
+            <span class="sp"></span>
+            <span class="badge warn">存在异常</span>
+          </div>
+          <div class="small muted mono clip">D:\projects\crm</div>
+          <div class="row tight" style="margin-top:9px">
+            <span class="badge chip">关注 2</span><span class="badge chip">决策 1</span>
+            <span class="badge chip">验收 1</span><span class="badge chip">阻塞 0</span>
+          </div>
+          <div class="row" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--atw-line)">
+            <span class="small muted">运行会话</span><b class="tabnum" style="font-size:var(--fs-13)">3</b>
+            <span class="sp"></span>
+            <span class="small muted">最近事件 18:21:03</span>
+          </div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-size:var(--fs-12);color:var(--atw-accent)">健康维度 · 5 项（2 异常 / 1 未知）</summary>
+            <div class="health-list">
+              <div class="health"><span class="k">任务健康</span><span class="v" style="color:var(--st-warn)">存在异常</span><span class="why">T-102 阻塞 18 分钟</span></div>
+              <div class="health"><span class="k">执行健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">3 个会话运行中</span></div>
+              <div class="health"><span class="k">协作健康</span><span class="v" style="color:var(--st-warn)">存在异常</span><span class="why">T-097 无人处理</span></div>
+              <div class="health"><span class="k">数据健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">账本可读</span></div>
+              <div class="health"><span class="k">交付健康</span><span class="v" style="color:var(--st-neutral)">未知</span><span class="why">无测试结果来源</span></div>
+            </div>
+            <div class="small muted" style="margin-top:8px">来源：tracker:tasks.json · runtime:session-index</div>
+          </details>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">进入项目</button>
+            <button class="btn sm">查看 2 项关注</button>
+          </div>
+        </div>
+
+        <!-- 财务审单 -->
+        <div class="card">
+          <div class="row" style="margin-bottom:4px">
+            <button class="link" style="font-size:var(--fs-14);font-weight:650">财务审单系统</button>
+            <span class="sp"></span>
+            <span class="badge warn">存在异常</span>
+          </div>
+          <div class="small muted mono clip">D:\projects\finance-review</div>
+          <div class="row tight" style="margin-top:9px">
+            <span class="badge chip">关注 2</span><span class="badge chip">决策 1</span>
+            <span class="badge chip">验收 1</span><span class="badge chip">阻塞 0</span>
+          </div>
+          <div class="row" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--atw-line)">
+            <span class="small muted">运行会话</span><b class="tabnum" style="font-size:var(--fs-13)">2</b>
+            <span class="sp"></span>
+            <span class="small muted">最近事件 18:19:47</span>
+          </div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-size:var(--fs-12);color:var(--atw-accent)">健康维度 · 5 项（1 异常）</summary>
+            <div class="health-list">
+              <div class="health"><span class="k">任务健康</span><span class="v" style="color:var(--st-warn)">存在异常</span><span class="why">1 个任务待验收</span></div>
+              <div class="health"><span class="k">执行健康</span><span class="v" style="color:var(--st-warn)">存在异常</span><span class="why">Agent 执行失败 3 次</span></div>
+              <div class="health"><span class="k">协作健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">成员负载均衡</span></div>
+              <div class="health"><span class="k">数据健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">账本可读</span></div>
+              <div class="health"><span class="k">交付健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">凭证识别已提交</span></div>
+            </div>
+          </details>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">进入项目</button>
+            <button class="btn sm">查看 2 项关注</button>
+          </div>
+        </div>
+
+        <!-- 数据看板 -->
+        <div class="card">
+          <div class="row" style="margin-bottom:4px">
+            <button class="link" style="font-size:var(--fs-14);font-weight:650">数据看板</button>
+            <span class="sp"></span>
+            <span class="badge warn">存在异常</span>
+          </div>
+          <div class="small muted mono clip">D:\projects\dashboard</div>
+          <div class="row tight" style="margin-top:9px">
+            <span class="badge chip">关注 1</span><span class="badge chip">验收 1</span>
+          </div>
+          <div class="row" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--atw-line)">
+            <span class="small muted">运行会话</span><b class="tabnum" style="font-size:var(--fs-13)">1</b>
+            <span class="sp"></span>
+            <span class="small muted">最近事件 18:15:22</span>
+          </div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-size:var(--fs-12);color:var(--atw-accent)">健康维度 · 5 项（全部正常）</summary>
+            <div class="health-list">
+              <div class="health"><span class="k">任务健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">3 个任务正常</span></div>
+              <div class="health"><span class="k">执行健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">1 个会话运行中</span></div>
+              <div class="health"><span class="k">协作健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">无长期未处理任务</span></div>
+              <div class="health"><span class="k">数据健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">账本可读</span></div>
+              <div class="health"><span class="k">交付健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">T-087 已提交</span></div>
+            </div>
+          </details>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">进入项目</button>
+            <button class="btn sm">查看 1 项关注</button>
+          </div>
+        </div>
+
+        <!-- agent-team -->
+        <div class="card">
+          <div class="row" style="margin-bottom:4px">
+            <button class="link" style="font-size:var(--fs-14);font-weight:650">agent-team</button>
+            <span class="sp"></span>
+            <span class="badge ok">正常</span>
+          </div>
+          <div class="small muted mono clip">D:\技术研发部\agent-team</div>
+          <div class="row tight" style="margin-top:9px">
+            <span class="muted small">无需处理</span>
+          </div>
+          <div class="row" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--atw-line)">
+            <span class="small muted">运行会话</span><b class="tabnum" style="font-size:var(--fs-13)">3</b>
+            <span class="sp"></span>
+            <span class="small muted">最近事件 18:17:18</span>
+          </div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-size:var(--fs-12);color:var(--atw-accent)">健康维度 · 5 项（全部正常）</summary>
+            <div class="health-list">
+              <div class="health"><span class="k">任务健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">无阻塞任务</span></div>
+              <div class="health"><span class="k">执行健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">3 个会话运行中</span></div>
+              <div class="health"><span class="k">协作健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">成员负载均衡</span></div>
+              <div class="health"><span class="k">数据健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">账本可读</span></div>
+              <div class="health"><span class="k">交付健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">12 个任务分组已归档</span></div>
+            </div>
+          </details>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">进入项目</button>
+          </div>
+        </div>
+
+        <!-- 知识库 -->
+        <div class="card">
+          <div class="row" style="margin-bottom:4px">
+            <button class="link" style="font-size:var(--fs-14);font-weight:650">知识库系统</button>
+            <span class="sp"></span>
+            <span class="badge neutral">静默</span>
+          </div>
+          <div class="small muted mono clip">D:\projects\knowledge-base</div>
+          <div class="row tight" style="margin-top:9px">
+            <span class="badge chip">关注 1</span>
+          </div>
+          <div class="row" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--atw-line)">
+            <span class="small muted">运行会话</span><b class="tabnum" style="font-size:var(--fs-13)">0</b>
+            <span class="sp"></span>
+            <span class="small muted">最近事件 17:12:08</span>
+          </div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-size:var(--fs-12);color:var(--atw-accent)">健康维度 · 5 项（1 异常 / 1 未知）</summary>
+            <div class="health-list">
+              <div class="health"><span class="k">任务健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">5 个任务无阻塞</span></div>
+              <div class="health"><span class="k">执行健康</span><span class="v" style="color:var(--st-warn)">存在异常</span><span class="why">最近工具调用报错</span></div>
+              <div class="health"><span class="k">协作健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">无异常</span></div>
+              <div class="health"><span class="k">数据健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">账本可读</span></div>
+              <div class="health"><span class="k">交付健康</span><span class="v" style="color:var(--st-neutral)">未知</span><span class="why">未接入测试来源</span></div>
+            </div>
+          </details>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">进入项目</button>
+            <button class="btn sm">查看 1 项关注</button>
+          </div>
+        </div>
+
+        <!-- 文档中心 (data unavailable) -->
+        <div class="card" style="border-color:var(--st-error-line);background:#FFFCFC">
+          <div class="row" style="margin-bottom:4px">
+            <button class="link" style="font-size:var(--fs-14);font-weight:650">文档中心</button>
+            <span class="sp"></span>
+            <span class="badge err">数据不可用</span>
+          </div>
+          <div class="small muted mono clip">D:\projects\doc-center</div>
+          <div class="row tight" style="margin-top:9px">
+            <span class="badge chip">数据 1</span>
+          </div>
+          <div class="row" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--atw-line)">
+            <span class="small muted">运行会话</span><b style="font-size:var(--fs-13);color:var(--st-neutral)">未知</b>
+            <span class="sp"></span>
+            <span class="small muted">最近事件 11/23 14:22</span>
+          </div>
+          <div class="banner err" style="margin-top:9px">
+            <span>⚠</span>
+            <span>读取超时 · 保留上次成功快照并标记过期（2026/11/23 14:22:09）</span>
+          </div>
+          <details style="margin-top:8px">
+            <summary style="cursor:pointer;font-size:var(--fs-12);color:var(--atw-accent)">健康维度 · 5 项（4 未知）</summary>
+            <div class="health-list">
+              <div class="health"><span class="k">任务健康</span><span class="v" style="color:var(--st-neutral)">未知</span><span class="why">数据不可读</span></div>
+              <div class="health"><span class="k">执行健康</span><span class="v" style="color:var(--st-neutral)">未知</span><span class="why">数据不可读</span></div>
+              <div class="health"><span class="k">协作健康</span><span class="v" style="color:var(--st-neutral)">未知</span><span class="why">数据不可读</span></div>
+              <div class="health"><span class="k">数据健康</span><span class="v" style="color:var(--st-error)">存在异常</span><span class="why">读取超时</span></div>
+              <div class="health"><span class="k">交付健康</span><span class="v" style="color:var(--st-neutral)">未知</span><span class="why">数据不可读</span></div>
+            </div>
+          </details>
+          <div class="row" style="margin-top:10px">
+            <button class="btn sm">进入项目</button>
+            <button class="btn sm">重试读取</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="row small muted" style="margin-top:12px">
+        <span>显示 6 / 12 个项目 · 没有关注事项的项目同样在此列出，不因安静而被隐藏</span>
+        <span class="sp"></span>
+        <button class="btn sm">加载其余 6 个</button>
+      </div>
+
+      <div class="note-box" style="margin-top:16px">
+        <b>设计说明</b> · 项目组合改为卡片式而非纯表格：每个项目需要同时展示关注计数、运行数、
+        健康维度三组信息，表格列会被挤到横向滚动。健康维度折叠默认收起，
+        避免 5×N 行淹没关键信号；「数据不可用」用红色边框+过期时间显式标出，不与静默混同。
+        <br>
+        <b>页脚明确写「显示 6 / 12」</b>，避免评审者把卡片数误当成项目总数。
+      </div>
+    </div>
+
+    <div class="pane-foot">
+      D:\技术研发部\agent-team · 观察时间 2026/11/25 18:21:56 · 运行状态不代表任务完成 · 此面板不是后台调度器
+    </div>
+  </div>
+</div>
+</body>
+</html>

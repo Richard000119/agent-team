@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>DSH 团队指挥台 — 高保真原型总览</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { background: var(--atw-bg); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 48px 32px 64px; }
+  .hero { margin-bottom: 40px; }
+  .hero h1 { font-size: 30px; font-weight: 680; letter-spacing: -.01em; }
+  .hero p { margin-top: 10px; color: var(--atw-muted); font-size: 14px; line-height: 1.7; max-width: 760px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .pcard { display: block; text-decoration: none; color: inherit; background: #fff;
+           border: 1px solid var(--atw-line); border-radius: 10px; overflow: hidden;
+           transition: border-color .12s, box-shadow .12s; }
+  .pcard:hover { border-color: var(--atw-accent); box-shadow: 0 2px 10px rgba(65,118,230,.10); }
+  .shot { aspect-ratio: 1687/1149; background: #F7F9FA; border-bottom: 1px solid var(--atw-line);
+          overflow: hidden; display: flex; align-items: flex-start; justify-content: center; }
+  .shot img { width: 100%; height: auto; display: block; }
+  .pcard .meta { padding: 12px 14px 14px; }
+  .pcard .meta b { font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .pcard .meta p { font-size: 12px; color: var(--atw-muted); line-height: 1.6; margin-top: 5px; }
+  .num { font-family: ui-monospace, monospace; font-size: 11px; color: var(--atw-accent-ink);
+         background: var(--atw-accent-wash); border: 1px solid #C6D6F8; border-radius: 4px;
+         padding: 1px 6px; }
+  .rules { margin-top: 44px; }
+  .rules ol { padding-left: 20px; }
+  .rules li { font-size: 13px; line-height: 1.8; color: var(--atw-text); margin-bottom: 6px; }
+  .rules li b { color: var(--atw-accent-ink); }
+  .rules li span { color: var(--atw-muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1>DSH 团队指挥台 — UX/UI 高保真原型</h1>
+    <p>
+      v0.5.7 · 8 个界面 · 严格沿用现有 DSW 设计系统令牌（主色 <span class="mono">#4176E6</span>，
+      文本 <span class="mono">#0F1115</span>，分隔线 <span class="mono">#E5E5E5</span>）·
+      2026-11-25
+    </p>
+    <p>
+      本原型把 v0.5 规格里<strong>已存在但还没被画出来</strong>的东西落到界面上：
+      优先级视觉化、5 维项目健康、Decision / Command / Outcome 三段对齐，
+      并修掉了现有构建里的任务分组侧栏灰砖与免责声明过载。
+    </p>
+  </div>
+
+  <div class="cards">
+
+    <a class="pcard" href="01-overview.html">
+      <div class="shot"><img src="shots/01-管理总览.png" alt="管理总览"></div>
+      <div class="meta">
+        <b><span class="num">01</span>管理总览</b>
+        <p>4 个管理指标 · 重点事项 Top5（P0–P3 角标）· 项目健康摘要 · 项目列表</p>
+      </div>
+    </a>
+
+    <a class="pcard" href="02-decisions.html">
+      <div class="shot"><img src="shots/02-决策中心.png" alt="决策中心"></div>
+      <div class="meta">
+        <b><span class="num">02</span>决策中心</b>
+        <p>按来源分类 · 事项列表与详情 · Decision-Command-Outcome 三段状态条 · 管理动作二次确认</p>
+      </div>
+    </a>
+
+    <a class="pcard" href="03-portfolio.html">
+      <div class="shot"><img src="shots/03-项目组合.png" alt="项目组合"></div>
+      <div class="meta">
+        <b><span class="num">03</span>项目组合</b>
+        <p>卡片式项目矩阵 · 折叠 5 维健康 · 「数据不可用」显式标红并保留过期快照</p>
+      </div>
+    </a>
+
+    <a class="pcard" href="04-execution.html">
+      <div class="shot"><img src="shots/04-执行观察.png" alt="执行观察"></div>
+      <div class="meta">
+        <b><span class="num">04</span>执行观察</b>
+        <p>执行详情抽屉 · 阶段轨迹 · 运行会话 · 最新活动 · 未接入字段明确标注</p>
+      </div>
+    </a>
+
+    <a class="pcard" href="05-records.html">
+      <div class="shot"><img src="shots/05-处理记录.png" alt="处理记录"></div>
+      <div class="meta">
+        <b><span class="num">05</span>处理记录</b>
+        <p>每条 Command 一张三段状态条 · 原因码与证据 · 失败项可原请求重试</p>
+      </div>
+    </a>
+
+    <a class="pcard" href="06-project.html">
+      <div class="shot"><img src="shots/06-当前项目-概览.png" alt="当前项目概览"></div>
+      <div class="meta">
+        <b><span class="num">06</span>当前项目 · 项目概览</b>
+        <p>修好灰砖的分组侧栏 · 会话网格 · 免责声明收敛为单一图例</p>
+      </div>
+    </a>
+
+    <a class="pcard" href="07-project-tasks.html">
+      <div class="shot"><img src="shots/07-当前项目-任务看板.png" alt="任务看板"></div>
+      <div class="meta">
+        <b><span class="num">07</span>当前项目 · 任务看板</b>
+        <p>待你决定横幅 · 4 列状态看板 · 每卡带执行者与 Run 标识</p>
+      </div>
+    </a>
+
+    <a class="pcard" href="08-project-agents.html">
+      <div class="shot"><img src="shots/08-当前项目-Agent团队.png" alt="Agent 团队"></div>
+      <div class="meta">
+        <b><span class="num">08</span>当前项目 · Agent 团队</b>
+        <p>成员卡：身份 / 权限 / 负载 / 执行四层 · 无续执行权限者降透明并禁用操作</p>
+      </div>
+    </a>
+
+  </div>
+
+  <div class="rules">
+    <div class="sec-title"><span>原型遵守的产品红线</span></div>
+    <ol>
+      <li><b>运行状态 ≠ 任务完成。</b> <span>所有"运行中 / 空闲 / 非运行"标签都不携带完成语义；
+        免责说明集中在页脚与单张图例，不再逐卡重复。</span></li>
+      <li><b>未知就是未知。</b> <span>没有数据源的字段显示"未知 / 未接入"，绝不显示 0 或推测值；
+        数据不可用的项目保留上次成功快照并标注过期时间。</span></li>
+      <li><b>Decision / Command / Outcome 三条独立记录。</b> <span>Decision 是你的意见，
+        Command 是投递记录，Outcome 只以真实执行证据为准；"已接收"明确标注不代表完成。</span></li>
+      <li><b>优先级只能来自规则或人工输入。</b> <span>普通会话文本永不自动升为 P0；
+        人工未给优先级时按服务规则定为 P2 并说明依据。</span></li>
+      <li><b>建议关注 ≠ 正式事项。</b> <span>观察类信息单独归类，不计入待决策数量，避免噪声稀释真问题。</span></li>
+      <li><b>不伪造管理数据。</b> <span>原型中没有预算、工期、进度百分比、历史趋势；
+        示例项目名、任务 ID、会话 ID、Run 标识均为虚构。</span></li>
+    </ol>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>管理总览 — DSH 团队指挥台高保真原型</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- host chrome -->
+  <aside class="host">
+    <div class="host-menu"><span>应用</span><span>编辑</span></div>
+    <div class="host-brand"><span class="glyph">DS</span>deepseek HARNESS</div>
+    <button class="host-new">新会话</button>
+    <nav class="host-nav">
+      <a class="on"><span class="ico">▦</span>工作台</a>
+      <a><span class="ico amber">◈</span>插件</a>
+      <a><span class="ico orange">◷</span>自动化任务</a>
+      <a><span class="ico">◐</span>记忆系统</a>
+    </nav>
+    <div class="host-sec">工作区</div>
+    <div class="host-ws"><span class="ico cyan">◈</span>agent-team</div>
+    <div class="host-ws" style="padding-left:34px"><span style="color:var(--atw-muted)">＋</span>新会话</div>
+    <div class="host-foot">设置</div>
+  </aside>
+
+  <!-- plugin rail (manager nav) -->
+  <nav class="rail" aria-label="管理工作区" style="width:212px;flex-basis:212px">
+    <div style="padding:2px 10px 14px;font-weight:650;font-size:var(--fs-13)">管理工作区</div>
+    <button class="rail-item" aria-current="page">
+      <strong>管理总览</strong><span class="hint">跨项目优先级与健康</span>
+    </button>
+    <button class="rail-item">
+      <strong>决策中心</strong><span class="hint">核查事项并明确处理</span>
+    </button>
+    <button class="rail-item">
+      <strong>项目组合</strong><span class="hint">全部工作区状态</span>
+    </button>
+    <button class="rail-item">
+      <strong>执行观察</strong><span class="hint">真实会话运行详情</span>
+    </button>
+    <button class="rail-item">
+      <strong>处理记录</strong><span class="hint">决定 / 命令 / 结局</span>
+    </button>
+    <div style="margin-top:auto;padding:12px 10px 0;border-top:1px solid var(--atw-line)" class="small muted">
+      <div>数据更新时间</div>
+      <div style="margin-top:3px;color:var(--atw-text)">2026/11/25 18:22:04</div>
+      <div style="margin-top:6px">版本 0.5.7 / overview+attention</div>
+      <div style="margin-top:3px">运行状态不代表任务完成</div>
+    </div>
+  </nav>
+
+  <!-- pane -->
+  <div class="pane">
+    <div class="pane-head">
+      <div class="sp">
+        <h1>管理总览</h1>
+        <div class="sub">聚焦需要你处理的事项，掌握跨项目进展。</div>
+      </div>
+      <label class="row small muted" style="gap:6px">
+        <input type="checkbox" checked style="accent-color:var(--atw-accent)">5 秒同步
+      </label>
+      <button class="btn">刷新</button>
+    </div>
+
+    <div class="pane-body">
+
+      <!-- ===== stat row ===== -->
+      <section class="grid cols-4" aria-label="管理汇总指标">
+        <div class="stat"><b>12</b><span>项目数</span><span class="note">已登记工作区</span></div>
+        <div class="stat accent"><b style="color:var(--atw-accent-ink)">4</b><span>需要关注项目</span><span class="note">含 1 项数据不可用</span></div>
+        <div class="stat"><b>5 / 3</b><span>待决策 / 验收</span><span class="note">正式事项 · 建议关注另计</span></div>
+        <div class="stat"><b>9</b><span>运行会话</span><span class="note">已知 · 3 个项目未覆盖</span></div>
+      </section>
+
+      <!-- ===== main grid: 重点事项 + 项目健康 ===== -->
+      <div class="grid cols-2-1" style="margin-top:16px">
+
+        <!-- 重点事项 -->
+        <section class="card">
+          <h3><span>需要你关注</span><span class="sp"></span>
+            <span class="badge neutral">正式事项 5</span>
+            <button class="btn sm">查看全部</button>
+          </h3>
+          <p class="small muted" style="margin-bottom:6px">
+            按管理优先级排序。优先级由规则与人工设置生成，普通会话文本不会自动升为 P0。
+          </p>
+
+          <article class="prio-item">
+            <div>
+              <div class="ttl"><span class="prio P0">P0</span>客户标签模块：Backend Agent 等待数据库结构确认</div>
+              <div class="meta">CRM 系统 · 任务账本 · 2026/11/25 18:04 · 12 分钟前</div>
+              <div class="why">T-102 已阻塞 18 分钟，依赖 T-097 的表结构确认；无 Agent 可继续推进。</div>
+              <div class="act">建议动作：<b>批准 T-097 结构并解除阻塞</b>，或改派 Backend Agent。</div>
+            </div>
+            <div class="go"><button class="btn sm">回复处理</button></div>
+          </article>
+
+          <article class="prio-item">
+            <div>
+              <div class="ttl"><span class="prio P0">P0</span>付款凭证识别：Agent 执行失败 3 次，等待人工判断是否重试</div>
+              <div class="meta">财务审单系统 · 运行时观测 · 2026/11/25 17:41 · 35 分钟前</div>
+              <div class="why">最近一次工具调用返回 exit code 1，前两次失败原因不同，无法判定为同一缺陷。</div>
+              <div class="act">建议动作：<b>查看失败证据后决定</b> 重试 / 终止 / 更换执行成员。</div>
+            </div>
+            <div class="go"><button class="btn sm">查看原因</button></div>
+          </article>
+
+          <article class="prio-item">
+            <div>
+              <div class="ttl"><span class="prio P1">P1</span>数据看板同步任务已提交，等待验收</div>
+              <div class="meta">数据看板 · 正式提交 · 2026/11/25 17:58 · 18 分钟前</div>
+              <div class="why">T-087 已提交产物并附测试报告；账本记录完整，等待人工确认。</div>
+              <div class="act">建议动作：<b>阅读提交摘要与测试证据后验收</b>，或退回修改。</div>
+            </div>
+            <div class="go"><button class="btn sm">查看原因</button></div>
+          </article>
+
+          <article class="prio-item">
+            <div>
+              <div class="ttl"><span class="prio P1">P1</span>知识库检索：最近一次工具调用返回错误</div>
+              <div class="meta">知识库系统 · 观察信息 · 2026/11/25 17:12 · 1 小时前</div>
+              <div class="why">当前没有证据证明任务失败——工具错误可能已被 Agent 自行处理。</div>
+              <div class="act">建议动作：<b>仅核查</b>；不作为正式待决策事项，也不计入完成度。</div>
+            </div>
+            <div class="go"><button class="btn sm">查看原因</button></div>
+          </article>
+
+          <article class="prio-item">
+            <div>
+              <div class="ttl"><span class="prio P2">P2</span>支付网关限流策略：需确认是否调整重试预算</div>
+              <div class="meta">财务审单系统 · 正式提交 · 2026/11/25 16:20 · 2 小时前</div>
+              <div class="why">人工提交的事项，尚未给出人工优先级，按服务规则定为 P2。</div>
+              <div class="act">建议动作：<b>补充优先级或直接给出处理意见</b>。</div>
+            </div>
+            <div class="go"><button class="btn sm">回复处理</button></div>
+          </article>
+
+          <div class="note-box" style="margin-top:14px">
+            <b>设计说明</b> · 重点事项只列 5 条并折叠详情，完整依据在决策中心展开；
+            「建议关注」不计入正式事项数量，避免观察噪声稀释真问题。
+          </div>
+        </section>
+
+        <!-- 项目健康 -->
+        <aside class="card">
+          <h3>项目健康</h3>
+          <div class="kpis">
+            <div class="kpi"><b>4</b><span>需关注</span></div>
+            <div class="kpi"><b>5</b><span>执行中</span></div>
+            <div class="kpi"><b>3</b><span>静默</span></div>
+            <div class="kpi"><b style="color:var(--st-error)">1</b><span>数据不可用</span></div>
+          </div>
+
+          <div style="margin-top:14px">
+            <div class="small muted" style="margin-bottom:7px;font-weight:600">状态分布</div>
+            <div class="meter" title="需关注 4 / 共 12"><i class="warn" style="width:33%"></i></div>
+            <div class="legend" style="margin-top:7px">
+              <span><i style="background:var(--st-warn-strong)"></i>需关注 4</span>
+              <span><i style="background:#22C55E"></i>正常 6</span>
+              <span><i style="background:#C3CBD2"></i>静默 1</span>
+              <span><i style="background:var(--st-error)"></i>不可用 1</span>
+            </div>
+          </div>
+
+          <div class="small muted" style="margin-top:16px;line-height:1.65">
+            <div style="font-weight:600;color:var(--atw-text);margin-bottom:5px">健康维度 · CRM 系统</div>
+            <div class="health-list">
+              <div class="health"><span class="k">任务健康</span><span class="v" style="color:var(--st-warn)">存在异常</span><span class="why">T-102 阻塞 18 分钟</span></div>
+              <div class="health"><span class="k">执行健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">3 个会话运行中</span></div>
+              <div class="health"><span class="k">协作健康</span><span class="v" style="color:var(--st-warn)">存在异常</span><span class="why">T-097 无人处理</span></div>
+              <div class="health"><span class="k">数据健康</span><span class="v" style="color:var(--st-ok)">正常</span><span class="why">账本可读</span></div>
+              <div class="health"><span class="k">交付健康</span><span class="v" style="color:var(--st-neutral)">未知</span><span class="why">无测试结果来源</span></div>
+            </div>
+          </div>
+
+          <div class="banner info" style="margin-top:14px">
+            <span>ℹ</span>
+            <span>数据覆盖：9 / 12 个项目可观察。健康标签可重叠；静默仅表示当前没有运行会话，不代表已完成。</span>
+          </div>
+
+          <div class="small muted" style="margin-top:10px;line-height:1.6">
+            消息与工具统计仅来自已载入会话的内存事件，不代表完整历史或计费。失败项目保留上次成功快照并标记过期。
+          </div>
+        </aside>
+      </div>
+
+      <!-- ===== project list ===== -->
+      <section style="margin-top:22px">
+        <div class="sec-title">
+          <span>项目</span><span class="hint">12 个工作区 · 搜索与筛选</span>
+        </div>
+        <div class="row" style="margin-bottom:10px">
+          <input class="btn" style="width:280px" placeholder="搜索项目、路径或 ID" value="">
+          <select class="btn"><option>全部项目</option><option>需要关注</option><option>执行中</option><option>数据不可用</option></select>
+          <span class="sp"></span>
+          <span class="small muted">数据更新时间 2026/11/25 18:22:04</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th style="width:26%">项目</th>
+                <th style="width:20%">关注 / 决策 / 验收 / 阻塞 / 数据</th>
+                <th style="width:9%">运行会话</th>
+                <th style="width:12%">健康</th>
+                <th style="width:14%">最近事件</th>
+                <th style="width:9%">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div class="stack"><button class="link">CRM 系统</button><span class="muted clip" style="max-width:220px">D:\projects\crm</span></div></td>
+                <td><div class="row tight"><span class="badge chip">关注 2</span><span class="badge chip">决策 1</span><span class="badge chip">验收 1</span></div></td>
+                <td class="tabnum">3</td>
+                <td><span class="badge warn">存在异常</span></td>
+                <td class="muted">2026/11/25 18:21:03</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+              <tr>
+                <td><div class="stack"><button class="link">财务审单系统</button><span class="muted clip" style="max-width:220px">D:\projects\finance-review</span></div></td>
+                <td><div class="row tight"><span class="badge chip">关注 2</span><span class="badge chip">决策 1</span><span class="badge chip">验收 1</span></div></td>
+                <td class="tabnum">2</td>
+                <td><span class="badge warn">存在异常</span></td>
+                <td class="muted">2026/11/25 18:19:47</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+              <tr>
+                <td><div class="stack"><button class="link">数据看板</button><span class="muted clip" style="max-width:220px">D:\projects\dashboard</span></div></td>
+                <td><div class="row tight"><span class="badge chip">关注 1</span><span class="badge chip">验收 1</span></div></td>
+                <td class="tabnum">1</td>
+                <td><span class="badge warn">存在异常</span></td>
+                <td class="muted">2026/11/25 18:15:22</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+              <tr>
+                <td><div class="stack"><button class="link">agent-team</button><span class="muted clip" style="max-width:220px">D:\技术研发部\agent-team</span></div></td>
+                <td><span class="muted small">无需处理</span></td>
+                <td class="tabnum">3</td>
+                <td><span class="badge ok">正常</span></td>
+                <td class="muted">2026/11/25 18:17:18</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+              <tr>
+                <td><div class="stack"><button class="link">知识库系统</button><span class="muted clip" style="max-width:220px">D:\projects\knowledge-base</span></div></td>
+                <td><div class="row tight"><span class="badge chip">关注 1</span></div></td>
+                <td class="tabnum">0</td>
+                <td><span class="badge neutral">静默</span></td>
+                <td class="muted">2026/11/25 17:12:08</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+              <tr>
+                <td><div class="stack"><button class="link">支付网关</button><span class="muted clip" style="max-width:220px">D:\projects\pay-gateway</span></div></td>
+                <td><div class="row tight"><span class="badge chip">关注 1</span><span class="badge chip">决策 1</span></div></td>
+                <td class="tabnum">0</td>
+                <td><span class="badge neutral">静默</span></td>
+                <td class="muted">2026/11/25 16:20:11</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+              <tr>
+                <td><div class="stack"><button class="link">文档中心</button><span class="muted clip" style="max-width:220px">D:\projects\doc-center</span></div></td>
+                <td><div class="row tight"><span class="badge chip">数据 1</span></div></td>
+                <td class="muted">未知</td>
+                <td><span class="badge err">数据不可用</span></td>
+                <td class="muted">2026/11/23 14:22:09</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+              <tr>
+                <td><div class="stack"><button class="link">人事系统</button><span class="muted clip" style="max-width:220px">D:\projects\hr</span></div></td>
+                <td><span class="muted small">无需处理</span></td>
+                <td class="tabnum">0</td>
+                <td><span class="badge neutral">静默</span></td>
+                <td class="muted">2026/11/24 09:02:44</td>
+                <td><button class="btn sm">进入项目</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:8px">
+          显示 8 / 12 个项目 · 没有事项的项目依然可以被找到。
+        </p>
+      </section>
+
+    </div>
+
+    <div class="pane-foot">
+      D:\技术研发部\agent-team · 观察时间 2026/11/25 18:21:56 · 运行状态不代表任务完成 · 此面板不是后台调度器
+    </div>
+  </div>
+</div>
+</body>
+</html>
