@@ -503,7 +503,7 @@ export function normalisePlanReference(input) {
   // `confirmationEvidenceRef`, cleared `confirmationUnknownReason`. Because the evidence
   // reference is free text, one hand-written registration could make a record look like a
   // host confirmation (Captain independently reproduced this; see
-  // projects/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
+  // tools/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
   //
   // This batch is a source-level + stubbed-interface batch: there is NO real host
   // confirmation to obtain, so keeping a caller-controlled `hostVerified` switch is more

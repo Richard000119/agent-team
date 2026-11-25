@@ -1199,7 +1199,7 @@ test('D-1 判别力：跨 mission 引用即使 plan id 已在本 mission 登记�
 // `confirmationUnknownReason`; the accompanying `confirmationEvidenceRef` was free text
 // with no authenticity check, so one manual registration could clear the unknown reason
 // code and make the record look host-verified. Captain independently reproduced it
-// (projects/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
+// (tools/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
 //
 // Fix: the channel is INTENTIONALLY CLOSED in this batch — every registration keeps
 // `PLAN_CONFIRMATION_NOT_HOST_VERIFIED`, and passing `hostVerified` at all is rejected.

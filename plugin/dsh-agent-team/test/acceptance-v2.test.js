@@ -1105,7 +1105,7 @@ test('T2-06 项目≠工作区：真实映射绑定宿主工作区（P4 D-1 rebi
   //     这比原断言更强：原断言只验证「没有已知工作区时的拒绝」，
   //     新断言同时验证「**有**已知工作区时映射正确」+「**未知**工作区仍然拒绝」。
   //
-  //   ⚠️ 证据：迁移前备份 projects/workbench-v11/reports/p4-mappings-pre-migration-2026-11-24T12-53-18-814Z.json
+  //   ⚠️ 证据：迁移前备份 tools/workbench-v11/reports/p4-mappings-pre-migration-2026-11-24T12-53-18-814Z.json
   //   （sha 43f90b2c…，与改前基线字节相同）；迁移后 sha 673936c8…、26 424 B、mtime 2026-11-24T20:53:18.827。
   const HOST_WORKSPACE_ID = '24730db3-5382-4239-b570-8ab946ad1bd5'
   const HOST_PROJECT_ID = '55ead5e5-eccb-4f87-bae9-c2acbba63684'

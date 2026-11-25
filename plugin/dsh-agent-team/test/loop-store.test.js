@@ -1317,7 +1317,7 @@ test('变异体对照：D-1 守门与正常路径调用同一个函数——把�
 //
 // The t3 defect: `rework()` compared only `missionId` and never `taskId`, so a caller
 // could pass a taskId belonging to a different task and the rework was accepted.
-// Captain independently reproduced it (projects/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
+// Captain independently reproduced it (tools/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
 //
 // The `submission` table has NO task_id column — a submission's task identity is derived
 // through its attempt. So the previous submission's taskId is resolved through its attempt.

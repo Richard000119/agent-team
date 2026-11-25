@@ -805,7 +805,7 @@ export function createLoopStore(options = {}) {
     //
     // t3 compared only `missionId` and never `taskId`, so a caller could pass a taskId
     // belonging to a different task and the rework was accepted (Captain independently
-    // reproduced this; see projects/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
+    // reproduced this; see tools/workbench-v11/artifacts/P3-005-captain-confirmed-defects.md).
     //
     // The `submission` table has NO task_id column: a submission's task identity is
     // derived through its attempt. So the previous submission's taskId is resolved by
