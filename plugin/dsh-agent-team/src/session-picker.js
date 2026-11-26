@@ -6,6 +6,8 @@ const PICKER_REASONS = Object.freeze({
   COMMAND_MESSAGE_DIRECTION_DENIED:'该方向不允许发送',MODEL_REQUIRED:'模型未就绪，暂不可发送',
   HOST_UNAVAILABLE:'宿主服务不可用',DELIVERY_UNAVAILABLE:'投递通道不可用',
   MANAGEMENT_FORBIDDEN:'当前身份无权发送',IDENTITY_REQUIRED:'当前身份无权发送',
+  OPERATION_CHANGED:'原操作状态已变化，请重新查证后再决定是否作废',
+  OPERATION_NOT_ABANDONABLE:'当前操作尚不能作废，请先查证原请求',
   STORAGE_UNAVAILABLE:'绑定数据不可用，请重新检测',
 });
 const pickerSlots=['overall-commander','project-commander'];

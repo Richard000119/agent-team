@@ -1890,6 +1890,24 @@ export function buildClient(React) {
     const canRepair = repairEligible && modelObservation?.sessionId === candidate && modelObservation.modelState === 'model-required' && !repairUnresolved
     const canEnsure = nextMode => !uncertain(rootWork) && !uncertain(bindWork) && !repairUnresolved
       && (!pendingCandidate || (nextMode === 'existing' && sessionId.trim() === candidate))
+    // A disabled button must say why. Every gate below mirrors one conjunct of
+    // canEnsure/bindRoot above so the operator never has to guess.
+    const ensureBlocked = uncertain(rootWork) ? rootWork.operation?.state==='unknown'
+      ? '上一步会话操作结果未知，可查证原请求或作废记录。'
+      : '上一步会话操作尚未查证，请先查证原请求。'
+      : uncertain(bindWork) ? '请先查证上一条绑定操作。确认尚未提交时可以作废。'
+      : repairUnresolved ? '模型修复结果未知，请先查证原修复请求。'
+      : pendingCandidate ? '已有创建成功的会话待绑定，请先完成绑定或核对原候选。'
+      : !capability?.roots?.inspect ? '工作区能力不足：inspect。'
+      : ''
+    const bindBlocked = !candidate ? '请先在①完成会话核对或创建；没有候选会话时不能绑定。'
+      : !bindAck ? '请先勾选「我已核对候选会话与上述角色绑定」。'
+      : !bindingsFresh ? '持久绑定尚未刷新完成，请稍候或点「刷新持久绑定」。'
+      : expectedRevision === null ? '角色版本未确认，请点「刷新持久绑定」后再试。'
+      : uncertain(rootWork) ? '上一步会话操作结果未知，请先查证或放弃。'
+      : uncertain(bindWork) ? '上一条绑定操作结果未知，请先查证或放弃。'
+      : !capability?.roots?.bind ? '工作区能力不足：roleBind。'
+      : ''
     async function discover(ticket) {
       setBindingsFresh(false)
       const result = await collaborationApi({ action: 'session-root-inspect', workspaceId })
@@ -2207,6 +2225,7 @@ export function buildClient(React) {
         candidate,bindAck,setBindAck,bindingsFresh,onBind:bindRoot,canOpenConversation,openConversation,button,
         pendingCandidate,onInspectEnsure:()=>inspectWork('ensure',rootWork),onInspectBind:()=>inspectWork('bind',bindWork),label,
         onAbandonEnsure:()=>abandonWork('ensure',rootWork),onAbandonBind:()=>abandonWork('bind',bindWork),
+        ensureBlocked,bindBlocked,
         candidateModelState,repairEligible,repairWork,canRepair,onCheckModel:checkModel,onRepairModel:repairModel,modelObservation,
       }),
       card('③ 指挥消息与关联回复',

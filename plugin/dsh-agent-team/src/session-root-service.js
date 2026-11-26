@@ -4,7 +4,7 @@ import {samePath, sessionDirectoryMatches} from './core.js'
 import {createSessionRootAdapter, rootError, sessionModelEvidence} from './session-root-adapter.js'
 import {rootFingerprint} from './session-root-store.js'
 
-const fail = (code,status = 400) => { throw rootError(code,status) }
+const fail = (code,status = 400,message = code) => { throw rootError(code,status,message) }
 const field = (value,name,limit = 200) => {
   if (typeof value !== 'string' || !value.trim() || value.length > limit) fail(`INVALID_${name}`)
   return value.trim()
@@ -28,17 +28,17 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     if (typeof authorizeWorkspace !== 'function') fail('WORKSPACE_AUTH_UNAVAILABLE',503)
     await authorizeWorkspace(id,operation)
     const item = registry.get(id)
-    if (!item) fail('WORKSPACE_FORBIDDEN',403)
+    if (!item) fail('WORKSPACE_FORBIDDEN',403,'注册表中不存在该工作区；请先在 DSH 中打开它')
     // The registry is keyed by workspace id, but a returned record is not obliged
     // to carry that id back (the persisted rows hold only path/title/sessionIds).
     // Treating a missing `id` as a mismatch rejected every real workspace, so use
     // the requested id as the identity unless the record contradicts it.
-    if (item.id !== undefined && item.id !== id) fail('WORKSPACE_FORBIDDEN',403)
-    if (typeof item.path !== 'string' || !item.path) fail('WORKSPACE_FORBIDDEN',403)
+    if (item.id !== undefined && item.id !== id) fail('WORKSPACE_FORBIDDEN',403,'工作区身份与注册表记录不符')
+    if (typeof item.path !== 'string' || !item.path) fail('WORKSPACE_FORBIDDEN',403,'注册表记录缺少工作区路径')
     let path
     try {
       path = await realpath(item.path)
-      if (!(await stat(path)).isDirectory()) fail('WORKSPACE_FORBIDDEN',403)
+      if (!(await stat(path)).isDirectory()) fail('WORKSPACE_FORBIDDEN',403,'注册的工作区路径不是目录')
     } catch (error) {
       // Do not re-wrap our own outcome. The earlier blanket catch turned every
       // probe failure (EPERM on a locked directory, EACCES, a transient fs error)
@@ -53,7 +53,12 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
   async function validateRoot(workspaceId,sessionId,call = {}) {
     call.signal?.throwIfAborted()
     const w = await workspace(workspaceId)
-    if (!Array.isArray(w.sessionIds) || !w.sessionIds.includes(sessionId)) fail('WORKSPACE_FORBIDDEN',403)
+    // Membership is evidence only when the registry actually publishes the list.
+    // A record that omits `sessionIds` says nothing about the session, and the
+    // old strict test turned that silence into a denial of every real session.
+    // Deny only on a contradiction: a published list without this session.
+    const listed = Array.isArray(w.sessionIds) ? w.sessionIds.includes(sessionId) : undefined
+    if (listed === false) fail('WORKSPACE_FORBIDDEN',403,'该会话不在这个工作区的会话列表中')
     if ((registry.archivedSessionIds ?? []).includes(sessionId)) fail('SESSION_ARCHIVED',409)
     let inspected
     try { inspected = await adapter.inspect(sessionId,call) }
@@ -61,8 +66,27 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     const header = inspected?.meta
     if (!header || header.id !== sessionId) fail('SESSION_NOT_FOUND',404)
     if (header.origin === 'subagent' || header.parentSession !== undefined) fail('ROOT_REQUIRED',403)
-    if (!await sessionDirectoryMatches(header.cwd,w.path)) fail('WORKSPACE_FORBIDDEN',403)
+    if (listed === undefined && header.cwd === undefined) fail('WORKSPACE_FORBIDDEN',403,'无法核验会话归属')
+    if (!await sessionDirectoryMatches(header.cwd,w.path)) fail('WORKSPACE_FORBIDDEN',403,`会话目录与该工作区不一致（会话 ${header.cwd}，工作区 ${w.path}）`)
     return {workspace:w,header,events:inspected.events ?? []}
+  }
+  // Which model a session is on is a durable fact about that session, so the session's
+  // own log is the authority. The selectModel echo is only a copy of the request, and
+  // hosts are free to answer with no echo at all; either way the log decides. When the
+  // host has not published the event yet the echo still stands in, but a selection we
+  // never asked for is never accepted, and nothing is invented when both are silent.
+  async function confirmSelection(workspaceId,sessionId,wanted,echo,call = {}) {
+    const info = await validateRoot(workspaceId,sessionId,call)
+    const evidence = sessionModelEvidence(info.events)
+    const matches = value => Boolean(value)
+      && value.provider === wanted.provider && value.model === wanted.model
+      && (wanted.reasoningEffort === undefined || value.reasoningEffort === wanted.reasoningEffort)
+    if (matches(evidence.selection)) return evidence.selection
+    const echoed = echo?.selected ?? echo?.data?.selected ?? null
+    if (matches(echoed)) return echoed
+    const seen = evidence.selection ? `${evidence.selection.provider}/${evidence.selection.model}` : '无'
+    const count = Array.isArray(info.events) ? info.events.length : 0
+    fail('MODEL_SELECTION_UNKNOWN',503,`模型未确认：请求 ${wanted.provider}/${wanted.model}；会话日志证据 ${seen}（读到 ${count} 条事件）；宿主回执 ${echoed ? `${echoed.provider}/${echoed.model}` : '无'}`)
   }
   async function validatedBinding(id,revision,call = {},requireModel = true) {
     let binding = store.getBinding(field(id,'BINDING_ID'))
@@ -198,8 +222,8 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     }
     try {
       const selected = await adapter.selectModel({sessionId:op.sessionId,...normalized.selection},call)
-      if (!selected?.selected?.provider || !selected.selected.model) throw rootError('MODEL_SELECTION_UNKNOWN',503)
-      op = store.update(op.actor,op.operationId,{modelState:'ready',selection:selected.selected,error:null,
+      const confirmed = await confirmSelection(normalized.workspaceId,op.sessionId,normalized.selection,selected,call)
+      op = store.update(op.actor,op.operationId,{modelState:'ready',selection:confirmed,error:null,
         modelSideEffect:'host-default-selection-save'})
     } catch (error) {
       op = store.update(op.actor,op.operationId,{modelState:'model-required',error:errorData(error)})
@@ -355,10 +379,8 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     if (!store.claim(op.actor,op.operationId)) return result(store.getOperation(op.actor,op.operationId),true)
     try {
       const receipt = await adapter.selectModel({sessionId,...selection},call)
-      const info = await validateRoot(workspaceId,sessionId,call)
-      const evidence = sessionModelEvidence(info.events)
-      if (!receipt?.selected || !evidence.selection || !['provider','model','reasoningEffort'].every(k => evidence.selection[k] === receipt.selected[k])) fail('MODEL_SELECTION_UNKNOWN',503)
-      op = store.update(op.actor,op.operationId,{state:'created',sessionId,...evidence,error:null,modelSideEffect:'host-default-selection-save'})
+      const confirmed = await confirmSelection(workspaceId,sessionId,selection,receipt,call)
+      op = store.update(op.actor,op.operationId,{state:'created',sessionId,modelState:'ready',selection:confirmed,error:null,modelSideEffect:'host-default-selection-save'})
     } catch (error) {
       op = store.update(op.actor,op.operationId,{state:'unknown',sessionId,modelState:'model-required',error:errorData(error)})
     }
@@ -405,8 +427,10 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
       || ['bindingId','revision','sessionId','workspaceId','slot'].some(key => binding[key] !== expectedEndpoint[key])
       || (expectedEndpoint.role !== undefined && expectedEndpoint.role !== binding.slot)) fail('BINDING_STALE',409)
     const w = registry.get(binding.workspaceId)
-    if (!w || (w.id !== undefined && w.id !== binding.workspaceId) || typeof w.path !== 'string' || !w.path
-      || !Array.isArray(w.sessionIds) || !w.sessionIds.includes(binding.sessionId)) fail('WORKSPACE_FORBIDDEN',403)
+    if (!w || (w.id !== undefined && w.id !== binding.workspaceId) || typeof w.path !== 'string' || !w.path) fail('WORKSPACE_FORBIDDEN',403,'注册表中不存在该工作区或记录缺少路径')
+    // Same rule as validateRoot: only a published list that omits the session is a
+    // contradiction. A registry that withholds `sessionIds` is not a denial.
+    if (Array.isArray(w.sessionIds) && !w.sessionIds.includes(binding.sessionId)) fail('WORKSPACE_FORBIDDEN',403,'该会话不在这个工作区的会话列表中')
     if ((registry.archivedSessionIds ?? []).includes(binding.sessionId)) fail('SESSION_ARCHIVED',409)
     return {...binding}
   }

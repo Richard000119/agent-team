@@ -235,6 +235,28 @@ test('fresh resolve checks membership, archive and header; scoped reads reject a
   await assert.rejects(h.service.resolveBinding(a.bindingId),code('WORKSPACE_FORBIDDEN'))
 })
 
+test('rc4 a registry that withholds sessionIds is silence, not a membership denial',async t=>{
+  const h=harness(t);h.put('a');const a=(await h.bind('a')).binding
+  // A published list without the session is a contradiction and stays a denial.
+  h.workspaces.get('project').sessionIds=[]
+  await assert.rejects(h.service.resolveBinding(a.bindingId),code('WORKSPACE_FORBIDDEN'))
+  // A record that publishes no list at all proves nothing. The strict test used to
+  // read that silence as a denial and rejected every real workspace, which is what
+  // produced WORKSPACE_FORBIDDEN on every ordinary bind against a live host.
+  delete h.workspaces.get('project').sessionIds
+  assert.equal((await h.service.resolveBinding(a.bindingId)).sessionId,'a')
+  // Evidence is still enforced the moment the two sides contradict each other.
+  h.workspaces.get('project').sessionIds=['a'];h.sessions.get('a').meta.cwd=h.otherPath
+  await assert.rejects(h.service.resolveBinding(a.bindingId),code('WORKSPACE_FORBIDDEN'))
+  // A denial now says what it denied, so the operator is not left guessing.
+  assert.equal(h.sessions.get('a').meta.cwd,h.otherPath)
+  await assert.rejects(h.service.resolveBinding(a.bindingId),error=>{
+    assert.equal(error.code,'WORKSPACE_FORBIDDEN')
+    assert.match(error.message,/不一致/)
+    return true
+  })
+})
+
 test('concurrent ensure calls elect one host dispatcher and allow conservative read during admission',async t=>{
   const h=harness(t);let release
   h.host.create=async input=>{h.calls.create.push(input);await new Promise(resolve=>{release=resolve});h.put(input.sessionId);return {sessionId:input.sessionId}}
@@ -614,4 +636,42 @@ test('abandon reports a conflict when the operation changes during authorization
   })
   await assert.rejects(racing.abandonRoot(owner,{operationId:'new'}),code('OPERATION_CHANGED'))
   assert.equal(h.store.getOperation('owner','new').sessionId,'recovered')
+})
+
+test('rc4 a selection is confirmed from the session log when the host echoes nothing',async t=>{
+  // Hosts are free to answer selectModel with no echo (the install here returns {}).
+  // The session's own log is the authority, so the repair must still settle to ready.
+  const h=harness(t),select=h.host.selectModel
+  h.host.selectModel=async input=>{await select(input);return {}}
+  const created=await h.service.ensureRoot(owner,newInput())
+  assert.equal(created.operation.state,'created',JSON.stringify(created.operation))
+  assert.equal(created.operation.modelState,'ready',JSON.stringify(created.operation))
+  assert.deepEqual(created.operation.selection,selection)
+})
+
+test('rc4 a selection the session log never published is still refused, with a readable reason',async t=>{
+  const h=harness(t)
+  h.host.selectModel=async()=>({selected:{provider:'p',model:'different'}})
+  const created=await h.service.ensureRoot(owner,newInput())
+  assert.equal(created.operation.state,'created')
+  assert.equal(created.operation.modelState,'model-required')
+  // modelRepair records the refusal on the operation instead of throwing, exactly like
+  // ensureRoot: a model it cannot confirm must not look like a crash to the panel.
+  const repaired=await h.service.modelRepair(owner,{workspaceId:'project',sessionId:created.sessionId,operationId:'repair',selection})
+  assert.equal(repaired.operation.state,'unknown')
+  assert.equal(repaired.operation.modelState,'model-required')
+  assert.equal(repaired.operation.error.code,'MODEL_SELECTION_UNKNOWN')
+  assert.match(repaired.operation.error.message,/会话日志证据 无/)
+  assert.match(repaired.operation.error.message,/宿主回执 p\/different/)
+})
+
+test('rc4 total silence about the selection is refused and names both sources',async t=>{
+  const h=harness(t)
+  h.host.selectModel=async()=>({})
+  const created=await h.service.ensureRoot(owner,newInput())
+  assert.equal(created.operation.state,'created')
+  assert.equal(created.operation.modelState,'model-required')
+  const repaired=await h.service.modelRepair(owner,{workspaceId:'project',sessionId:created.sessionId,operationId:'repair',selection})
+  assert.equal(repaired.operation.modelState,'model-required')
+  assert.match(repaired.operation.error.message,/宿主回执 无/)
 })

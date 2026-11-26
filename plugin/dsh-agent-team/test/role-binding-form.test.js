@@ -113,9 +113,56 @@ test('rc3 abandon is absent once the creation is committed and disabled without 
 })
 
 test('rc3 an uncertain bind offers its own abandon and a settled one does not',()=>{
-  const uncertainBind = formNodes({ bindWork: { operationId: 'bind-1', operation: { state: 'dispatching' } } })
+  const uncertainBind = formNodes({ bindWork: { operationId: 'bind-1', operation: { state: 'reserved' } } })
   assert.equal(buttonsNamed(uncertainBind, '放弃未完成绑定').length, 1)
   assert.equal(buttonsNamed(uncertainBind, '放弃未完成绑定')[0].disabled, false)
   const settled = formNodes({ bindWork: { operationId: 'bind-1', operation: { state: 'rejected', error: { code: 'SLOT_REVISION_CONFLICT' } } } })
   assert.equal(buttonsNamed(settled, '放弃未完成绑定').length, 0)
+})
+function allText(nodes) {
+  const out = []
+  const walk = value => {
+    if (value == null) return
+    if (typeof value === 'string') { out.push(value); return }
+    if (Array.isArray(value)) { value.forEach(walk); return }
+    if (typeof value === 'object') { if (typeof value.label === 'string') out.push(value.label); if (value.children) walk(value.children) }
+  }
+  walk(nodes)
+  return out.join('\n')
+}
+
+test('rc3 blocked actions explain themselves instead of only greying out',()=>{
+  const blocked = formNodes({
+    rootWork: { operationId: 'e1', operation: { state: 'unknown' } },
+    ensureBlocked: '上一步会话操作结果未知，请先「查证会话操作」或「放弃未完成操作」。',
+    bindBlocked: '请先在①完成会话核对或创建；没有候选会话时不能绑定。',
+  })
+  const text = allText(blocked)
+  assert.match(text, /新建\/核对暂不可用：上一步会话操作结果未知/)
+  assert.match(text, /暂不能保存绑定：请先在①完成会话核对或创建/)
+})
+
+test('rc3 existing mode asks for the session id and a busy request says so',()=>{
+  const text = allText(formNodes({ mode: 'existing', sessionId: '' }))
+  assert.match(text, /填好已有普通会话 ID 前「核对并复用」不可点/)
+  assert.equal(allText(formNodes({ mode: 'existing', sessionId: 'session-x' })).includes('填好已有普通会话 ID'), false)
+  assert.match(allText(formNodes({ busy: true })), /上一个请求仍在进行，按钮暂时禁用/)
+})
+
+test('rc3 a rejected record shows the requested id so the session stays reachable',()=>{
+  const text = allText(formNodes({ rootWork: { operationId: 'e1', operation: { state: 'rejected', requestedSessionId: 'session-d742c7c1-bb5d-4c10-a93d-356159bfab99', error: { code: 'ABANDONED_BY_OPERATOR' }, mayHaveHostSession: true } } }))
+  assert.match(text, /会话操作：rejected · session-d742c7c1-bb5d-4c10-a93d-356159bfab99/)
+})
+test('abandoned creation offers the original id for explicit verification',()=>{
+  const calls = []
+  const nodes = formNodes({
+    rootWork: { operationId: 'e1', operation: { state: 'rejected', requestedSessionId: 'original-session', error: { code: 'ABANDONED_BY_OPERATOR' } } },
+    setMode: mode => calls.push(mode),
+    setSessionId: id => calls.push(id),
+    setSelectionAck: ack => calls.push(ack),
+  })
+  const reuse = buttonsNamed(nodes, '填入原会话 ID')[0]
+  assert.equal(reuse.disabled, false)
+  reuse.onClick()
+  assert.deepEqual(calls, ['existing', 'original-session', false])
 })
