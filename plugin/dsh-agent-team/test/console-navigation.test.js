@@ -19,7 +19,7 @@ test('cockpit is the default surface and archive is the only secondary page',asy
  const headings=[];walk(root,node=>{if(node.type==='h2')headings.push(...node.children)})
  for(const label of ['待你决定','团队实时板','最近结局'])assert.ok(headings.includes(label),`cockpit zone ${label}`)
  const buttons=[];walk(root,node=>{if(node.type==='button')buttons.push(...node.children.filter(c=>typeof c==='string'))})
- for(const label of ['任务看板','下发任务分组','工具','档案','＋ 正式提交'])assert.ok(buttons.includes(label),`mission control ${label}`)
+ for(const label of ['任务看板','下发任务','工具','档案','＋ 正式提交'])assert.ok(buttons.includes(label),`mission control ${label}`)
  let rail=0;walk(root,node=>{if(node.props?.className==='atw-rail-item')rail++})
  assert.equal(rail,0,'no peer functional nav')
  slots=[];cursor=0;effects=[]

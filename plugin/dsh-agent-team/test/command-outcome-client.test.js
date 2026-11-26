@@ -1,3 +1,4 @@
+import {readClientSource} from '../scripts/client-bundle.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
@@ -16,7 +17,7 @@ import { randomUUID } from 'node:crypto'
 // `outcome` is succeeded|interrupted|failed|truncated|unknown and `reason` is the
 // backend code (awaiting-claim / delivered-not-claimed / claim-timeout /
 // claimed-without-terminal-event / subscription-unavailable / a turn/end reason).
-const source = await readFile(new URL('../src/client.js', import.meta.url), 'utf8')
+const source = readClientSource()
 const WORKSPACE = 'ws-one'
 const copy = value => JSON.parse(JSON.stringify(value))
 const ok = data => ({ ok: true, status: 200, json: async () => copy(data) })
