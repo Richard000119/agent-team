@@ -1,7 +1,8 @@
-import { readFile, writeFile, mkdir, rename, copyFile, constants as fsConstants } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, rename, copyFile, realpath, constants as fsConstants } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID, createHash } from 'node:crypto'
 import { fail, text, sessionView } from './core.js'
+import {createRootAuthority} from './root-authority.js'
 
 // Role vocabulary is NOT a global constant: the six development roles are only
 // the `dev` template (and the default for a project that never selected one).
@@ -98,7 +99,7 @@ function roleSlots(profile) {
 }
 function emptyProject() {
   const profile = defaultProfile()
-  return { profile, commander: null, roles: roleSlots(profile), history: [] }
+  return { profile, commander: null, roles: roleSlots(profile), rolePrompts:{},rolePromptHistory:[],history: [] }
 }
 function emptyModel() {
   // `dispatches` is the durable idempotency ledger of command delivery, keyed by
@@ -148,6 +149,34 @@ export function sameProfile(a, b) {
   if (a.id !== b.id || a.source !== b.source) return false
   if (a.roles.length !== b.roles.length) return false
   return a.roles.every((role, index) => role.key === b.roles[index].key && role.label === b.roles[index].label)
+}
+
+function promptObject(value,keys) {
+  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(key=>!keys.includes(key)))
+    throw fail('角色提示词字段不合法。',400,'ROLE_PROMPT_INVALID')
+}
+function validateRolePrompt(value,key) {
+  promptObject(value,['roleKey','responsibilities','inputs','artifacts','reporting','constraints','provenance'])
+  const validString=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max
+  if(value.roleKey!==key)throw fail('角色提示词 key 不匹配。',400,'ROLE_PROMPT_INVALID')
+  for(const field of ['responsibilities','inputs','artifacts','constraints'])
+    if(!Array.isArray(value[field])||value[field].length>20||value[field].some(v=>typeof v!=='string'||v.length>30000))throw fail('角色提示词列表超限或不合法。',400,'ROLE_PROMPT_INVALID')
+  promptObject(value.reporting,['to','cadence'])
+  if(!validString(value.reporting.to,200)||!validString(value.reporting.cadence,200))throw fail('角色汇报对象和周期必须明确。',400,'ROLE_PROMPT_INVALID')
+  if(value.provenance!==undefined){
+    const p=value.provenance
+    promptObject(p,['draftRequestId','kind','modelRoute','generatedAt','adoptedAt','targetOperationId'])
+    const stamp=v=>typeof v==='string'&&v.length<=50&&/^\d{4}-\d\d-\d\dT/.test(v)&&Number.isFinite(Date.parse(v))
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(p.draftRequestId)||p.kind!=='role-prompt'||!validString(p.modelRoute,200)||!stamp(p.generatedAt)||!stamp(p.adoptedAt)||Date.parse(p.adoptedAt)<Date.parse(p.generatedAt)||(p.targetOperationId!==undefined&&!validString(p.targetOperationId,200)))throw fail('角色草稿来源不合法。',400,'ROLE_PROMPT_INVALID')
+  }
+  if(Buffer.byteLength(JSON.stringify(value))>60000)throw fail('角色提示词过大。',413,'ROLE_PROMPT_TOO_LARGE')
+  return structuredClone(value)
+}
+function rolePromptMap(value,profile) {
+  promptObject(value,profile.roles.map(role=>role.key))
+  const result=Object.fromEntries(Object.entries(value).map(([key,prompt])=>[key,validateRolePrompt(prompt,key)]))
+  if(Buffer.byteLength(JSON.stringify(result))>300000)throw fail('角色提示词映射过大。',413,'ROLE_PROMPT_TOO_LARGE')
+  return result
 }
 
 function normalizeProfile(value, migrated) {
@@ -203,16 +232,22 @@ function normalizeHistoryEntry(value, fallbackKind) {
   if (typeof value.reason === 'string') entry.reason = value.reason
   if (typeof value.profileId === 'string') entry.profileId = value.profileId
   if (typeof value.fromProfileId === 'string') entry.fromProfileId = value.fromProfileId
+  if (typeof value.requestId === 'string'&&value.requestId.length<=200) entry.requestId = value.requestId
   return entry
 }
 
 function normalizeProject(value, migrated) {
-  const project = { profile: normalizeProfile(value?.profile, migrated), commander: null, roles: {}, history: [] }
+  const project = { profile: normalizeProfile(value?.profile, migrated), commander: null, roles: {}, rolePrompts:{},rolePromptHistory:[],history: [] }
   project.roles = roleSlots(project.profile)
   if (value && typeof value === 'object' && !Array.isArray(value)) {
     project.commander = normalizeBinding(value.commander)
     const roles = value.roles && typeof value.roles === 'object' && !Array.isArray(value.roles) ? value.roles : {}
     for (const role of project.profile.roles) project.roles[role.key] = normalizeBinding(roles[role.key])
+    if(value.rolePrompts!==undefined)project.rolePrompts=rolePromptMap(value.rolePrompts,project.profile)
+    if(Array.isArray(value.rolePromptHistory))project.rolePromptHistory=value.rolePromptHistory.slice(-50).map(entry=>{
+      if(!entry||!ROLE_KEY_PATTERN.test(entry.roleKey)||typeof entry.retiredAt!=='string')throw fail('角色提示词历史不可读取。',409,'ROLE_PROMPT_INVALID')
+      return {roleKey:entry.roleKey,prompt:validateRolePrompt(entry.prompt,entry.roleKey),retiredAt:entry.retiredAt,reason:'profile-role-removed',authority:'history'}
+    })
     if (Array.isArray(value.history)) {
       project.history = value.history
         .map(row => normalizeHistoryEntry(row))
@@ -398,7 +433,7 @@ function fingerprintOf(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex')
 }
 
-export function createOrgModel({ root, service, outcomes }) {
+export function createOrgModel({ root, controlRoot=root, service, outcomes, dispatchTask }) {
   const store = orgStore(root)
   const lookup = name => {
     try {
@@ -410,6 +445,7 @@ export function createOrgModel({ root, service, outcomes }) {
   const agents = () => lookup('agents')
   const sessions = () => lookup('sessions')
   const persistence = () => lookup('sessionPersistence')
+  const authority=createRootAuthority({controlRoot,registry:{get:id=>registry()?.get(id),list:()=>registry()?.list(),get archivedSessionIds(){return registry()?.archivedSessionIds??[]}},lookup})
   // Two host channels exist and they are not interchangeable (see
   // artifacts/V08-ORG-003-dispatch.md §0):
   //   - `sessionController.prompt({sessionId,...})` resumes and prompts ANY
@@ -433,7 +469,7 @@ export function createOrgModel({ root, service, outcomes }) {
     let workspace
     try { workspace = registry()?.get?.(workspaceId) } catch { workspace = undefined }
     if (!workspace || typeof workspace !== 'object') throw fail('未知工作区；请先在 DSH 中打开该工作区。', 403)
-    return workspace
+    return {...workspace,id:workspaceId}
   }
 
   function labelOf(workspace) {
@@ -547,9 +583,9 @@ export function createOrgModel({ root, service, outcomes }) {
     const view = sessionView(live?.session ?? live)
     return {
       sessionId: binding.sessionId,
-      declaredAt: binding.declaredAt,
-      declaredBy: binding.declaredBy,
-      source: binding.source,
+      declaredAt: binding.declaredAt??null,
+      declaredBy: binding.declaredBy??null,
+      source: binding.source??null,
       live: !!live,
       activity: live ? view.activity : 'inactive',
       header: {
@@ -617,7 +653,7 @@ export function createOrgModel({ root, service, outcomes }) {
       throw fail(`requestId「${requestId}」的回执不完整（迁移后旧回执已失效）；请更换新的 requestId 后重试。`, 409)
     }
     if (receipt.fingerprint !== fingerprint) {
-      throw fail('同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。', 409)
+      throw fail('同一 requestId 已用于不同的组织请求；请更换 requestId 后重试。', 409,'IDEMPOTENCY_CONFLICT')
     }
     return receipt.response
   }
@@ -654,22 +690,44 @@ export function createOrgModel({ root, service, outcomes }) {
 
   async function viewFor(data, workspace, readError, migrated, backupPath = null) {
     const project = projectOf(data, workspace.id)
+    const roots=await authority.inspect(workspace.id)
+    const commander=roots.bindings.find(b=>b.slot==='project-commander'&&b.scope===workspace.id)??null
+    const overall=roots.bindings.find(b=>b.slot==='overall-commander'&&b.scope==='*')??null
+    const rootView=async binding=>{
+      if(!binding)return null
+      const row={...await describe(binding,'main'),...binding,authority:'roots',legacy:false}
+      try{await authority.bound({workspaceId:binding.workspaceId,sessionId:binding.sessionId,revision:binding.revision})}
+      catch(error){row.delivery={...row.delivery,available:false,reason:error.message,code:error.code};row.unavailableReason=error.code}
+      return row
+    }
+    const commanderView=await rootView(commander),overallView=await rootView(overall)
     // A role is deliverable only through its bound project commander, so the
     // commander id is resolved once and handed to every role description.
-    const commanderId = project.commander?.sessionId ?? null
+    const commanderId = commander?.sessionId ?? null
     const roles = {}
-    for (const role of project.profile.roles) roles[role.key] = await describe(project.roles[role.key], 'role', commanderId)
+    for (const role of project.profile.roles) {
+      const row=await describe(project.roles[role.key], 'role', commanderId)
+      roles[role.key]=row?{...row,authority:'organization',legacy:false}:null
+      if(row && !commander)roles[role.key].delivery={...row.delivery,available:false,reason:'ROLE_NOT_BOUND',code:'ROLE_NOT_BOUND'}
+      else if(row && commanderView?.delivery?.available===false)roles[role.key].delivery={...row.delivery,available:false,
+        reason:commanderView.delivery.reason,code:commanderView.delivery.code??'HOST_UNAVAILABLE'}
+    }
     const result = {
       ok: true,
       workspaceId: workspace.id,
       org: {
         version: data.version,
         migratedFromV1: migrated === true,
-        overallCommander: await describe(data.overallCommander, 'main'),
+        overallCommander: overallView,
+        slotRevisions:roots.slotRevisions,
+        legacyBindings:{overallCommander:data.overallCommander?{...await describe(data.overallCommander,'main'),authority:'legacy',legacy:true}:null,
+          commander:project.commander?{...await describe(project.commander,'main'),authority:'legacy',legacy:true}:null},
         project: {
           workspaceId: workspace.id,
           profile: profileView(project.profile),
-          commander: await describe(project.commander, 'main'),
+          rolePrompts:structuredClone(project.rolePrompts),
+          rolePromptHistory:structuredClone(project.rolePromptHistory),
+          commander: commanderView,
           roles,
           history: project.history.slice(-VIEW_HISTORY),
           historyCount: project.history.length,
@@ -715,11 +773,53 @@ export function createOrgModel({ root, service, outcomes }) {
     const declaredBy = typeof body.declaredBy === 'string' && body.declaredBy.trim()
       ? body.declaredBy.trim().slice(0, 200)
       : null
-    return { requestId, kind, role, sessionId, workspaceId, declaredBy }
+    return { requestId, kind, role, sessionId, workspaceId, declaredBy,
+      ...(body.expectedRevision===undefined?{}:{expectedRevision:body.expectedRevision}),
+      ...(body.bindingId===undefined?{}:{bindingId:body.bindingId}),
+      ...(body.legacyOnly===undefined?{}:{legacyOnly:body.legacyOnly}) }
+  }
+
+  async function writeRoot(body,action) {
+    const input=requireWrite(body),slot=input.kind==='commander'?'project-commander':'overall-commander'
+    if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0)throw fail('请刷新绑定并提供 expectedRevision',400,'INVALID_REVISION')
+    const fingerprint=fingerprintOf({action,...input})
+    const before=await store.read()
+    const old=replay(before.data,input.requestId,fingerprint)
+    if(old)return {...old,replayed:true}
+    const beforeRoots=await authority.inspect(input.workspaceId)
+    const priorBinding=beforeRoots.bindings.find(b=>b.slot===slot&&(slot==='overall-commander'||b.scope===input.workspaceId))
+    const operationId=`org:${fingerprintOf({root:await realpath(root),workspaceId:input.workspaceId,requestId:input.requestId})}`
+    const rootInput={operationId,workspaceId:input.workspaceId,slot,sessionId:input.sessionId,expectedRevision:input.expectedRevision}
+    if(action==='org-unbind')rootInput.bindingId=text(input.bindingId,'bindingId',200)
+    const result=await authority.orgWrite(action,input,rootInput)
+    try {
+      return await store.mutate(async(data,readError,migrated,context)=>{
+        const previous=replay(data,input.requestId,fingerprint)
+        if(previous)return {...previous,replayed:true}
+        const workspace=await workspaceOf(input.workspaceId),project=ensureProject(data,workspace.id)
+        const entry={at:now(),action:action==='org-bind'?(priorBinding?'rebind':'bind'):'unbind',kind:input.kind,sessionId:input.sessionId,declaredBy:input.declaredBy,
+          authority:'roots',operationId,bindingId:(result.binding??result.revoked).bindingId,revision:(result.binding??result.revoked).revision}
+        if(input.kind==='overall-commander')data.history.push(entry)
+        else appendHistory(project,entry)
+        // Old org commander pointers remain historical hints; only role addressing
+        // is invalidated after an explicit change of commander authority.
+        let cleared=0
+        if(input.kind==='commander' && (action==='org-unbind'||priorBinding&&priorBinding.sessionId!==input.sessionId))for(const role of project.profile.roles){
+          if(project.roles[role.key]){cleared++;project.roles[role.key]=null;appendHistory(project,{...entry,action:'unbind',kind:'role',role:role.key,reason:'commander-changed'})}
+        }
+        const response={...await viewFor(data,workspace,readError,migrated,context?.backupPath),changed:!result.replayed,replayed:result.replayed,entry,notice:cleared?'项目指挥官变更，已解绑旧指挥官下的角色。':null,
+          rootOperationId:operationId,...result}
+        remember(data,input.requestId,fingerprint,response)
+        return response
+      })
+    }catch(error){
+      throw Object.assign(fail('角色权限已变更，组织历史未写入；请按原 operationId 查证并以原 requestId 补记。',503,'ORG_HISTORY_UNAVAILABLE'),{operationId,rootResult:result,cause:error})
+    }
   }
 
   async function bind(body) {
     const input = requireWrite(body)
+    if(input.kind!=='role')return writeRoot(body,'org-bind')
     const fingerprint = fingerprintOf({
       action: 'org-bind',
       workspaceId: input.workspaceId,
@@ -782,13 +882,17 @@ export function createOrgModel({ root, service, outcomes }) {
       } else {
         const project = ensureProject(data, workspace.id)
         const profileRole = requireProfileRole(project, input.role)
-        if (!project.commander) {
+        const roots=await authority.inspect(workspace.id)
+        const commander=roots.bindings.find(b=>b.slot==='project-commander'&&b.scope===workspace.id)
+        if (!commander) {
           throw fail('该项目尚未绑定项目指挥官；请先绑定项目指挥官，再绑定角色成员。', 409)
         }
         if (!header) {
           throw fail('无法确认角色会话的归属信息（宿主中查不到该会话的 header）；请选择当前可见的会话。', 403)
         }
-        if (header.parentSession !== project.commander.sessionId) {
+        await authority.bound({workspaceId:workspace.id,sessionId:commander.sessionId,revision:commander.revision},{requireModel:false})
+        const descendants=await lookup('subagents')?.listDescendants?.(commander.sessionId)
+        if (header.parentSession !== commander.sessionId || !descendants?.some(row=>row.kind==='child'&&row.id===input.sessionId&&row.parentId===commander.sessionId)) {
           throw fail('角色成员必须是项目指挥官的直接子会话；该会话的父会话与已绑定指挥官不一致。', 403)
         }
         const conflicts = project.profile.roles.filter(role =>
@@ -817,6 +921,7 @@ export function createOrgModel({ root, service, outcomes }) {
 
   async function unbind(body) {
     const input = requireWrite(body)
+    if(input.kind!=='role' && input.legacyOnly!==true)return writeRoot(body,'org-unbind')
     const fingerprint = fingerprintOf({
       action: 'org-unbind',
       workspaceId: input.workspaceId,
@@ -824,6 +929,7 @@ export function createOrgModel({ root, service, outcomes }) {
       role: input.role,
       sessionId: input.sessionId,
       declaredBy: input.declaredBy,
+      legacyOnly:input.legacyOnly===true,
     })
     return store.mutate(async (data, readError, migrated, context) => {
       const replayed = replay(data, input.requestId, fingerprint)
@@ -901,7 +1007,8 @@ export function createOrgModel({ root, service, outcomes }) {
         }
       }
       const viewResult = await viewFor(data, workspace, readError, migrated, context?.backupPath ?? null)
-      const response = { ...viewResult, changed, entry, notice }
+      const response = { ...viewResult, changed, entry, notice,
+        ...(input.legacyOnly===true?{legacyOnly:true,rootsUnchanged:true}:{}) }
       remember(data, input.requestId, fingerprint, response)
       return response
     })
@@ -921,30 +1028,39 @@ export function createOrgModel({ root, service, outcomes }) {
       ? body.declaredBy.trim().slice(0, 200)
       : null
     const next = buildProfile(profileId, body.roles)
+    const supplied=Object.hasOwn(body,'rolePrompts')?rolePromptMap(body.rolePrompts,next):null
     const fingerprint = fingerprintOf({
       action: 'org-profile',
       workspaceId,
       profileId: next.id,
       roles: next.roles.map(role => ({ key: role.key, label: role.label, order: role.order })),
       declaredBy,
+      ...(supplied!==null?{rolePrompts:supplied}:{}),
     })
     return store.mutate(async (data, readError, migrated, context) => {
       const replayed = replay(data, requestId, fingerprint)
-      if (replayed) return replayed
+      if (replayed) return supplied!==null?{...replayed,replayed:true}:replayed
       const workspace = await workspaceOf(workspaceId)
       const project = ensureProject(data, workspace.id)
       const previous = project.profile
+      const nextPrompts=Object.fromEntries(Object.entries(project.rolePrompts).filter(([key])=>next.roles.some(role=>role.key===key)))
+      if(supplied!==null)for(const [key,prompt] of Object.entries(supplied)){
+        if(prompt.provenance?.targetOperationId!==undefined&&prompt.provenance.targetOperationId!==requestId&&fingerprintOf(prompt)!==fingerprintOf(project.rolePrompts[key]??null))throw fail('采用来源必须关联本次实际保存的 requestId。',409,'TARGET_OPERATION_MISMATCH')
+        nextPrompts[key]=prompt
+      }
+      rolePromptMap(nextPrompts,next)
       let entry = null
       let changed = false
       let notice = null
       const unbound = []
-      if (sameProfile(previous, next)) {
+      if (sameProfile(previous, next)&&fingerprintOf(project.rolePrompts)===fingerprintOf(nextPrompts)) {
         notice = '当前项目已使用该模板；未重复写入。'
       } else {
         const slots = {}
         for (const role of next.roles) slots[role.key] = project.roles[role.key] ?? null
         for (const role of previous.roles) {
           if (next.roles.some(row => row.key === role.key)) continue
+          if(project.rolePrompts[role.key])project.rolePromptHistory.push({roleKey:role.key,prompt:structuredClone(project.rolePrompts[role.key]),retiredAt:now(),reason:'profile-role-removed',authority:'history'})
           const previousBinding = project.roles[role.key]
           if (!previousBinding) continue
           unbound.push({ key: role.key, label: role.label, sessionId: previousBinding.sessionId })
@@ -955,9 +1071,12 @@ export function createOrgModel({ root, service, outcomes }) {
         }
         project.profile = next
         project.roles = slots
+        project.rolePrompts = nextPrompts
+        project.rolePromptHistory=project.rolePromptHistory.slice(-50)
         entry = appendHistory(project, {
           at: now(), action: 'profile', kind: 'profile', role: null, sessionId: null,
           declaredBy, profileId: next.id, fromProfileId: previous.id, reason: 'profile-selected',
+          requestId,
         })
         changed = true
         if (unbound.length) {
@@ -967,137 +1086,24 @@ export function createOrgModel({ root, service, outcomes }) {
         }
       }
       const viewResult = await viewFor(data, workspace, readError, migrated, context?.backupPath ?? null)
-      const response = { ...viewResult, changed, entry, unbound, notice }
+      const response = { ...viewResult, changed, entry, unbound, notice,requestId,...(supplied!==null?{replayed:false}:{}) }
       remember(data, requestId, fingerprint, response)
       return response
     })
   }
 
-  // One confirmed, idempotent command delivery to a bound organization slot.
-  // The whole decision (bindings → deliverability → attribution → delivery →
-  // receipt) runs inside one store transaction so a rejected host call can never
-  // leave a local success receipt behind, and so the outcome registration is
-  // always ordered BEFORE the prompt the host may admit synchronously.
+  // Organization supplies profile/role addressing only. Every actual HTTP
+  // delivery delegates to the shared durable dispatcher. Historical dispatches
+  // stay untouched in org.json and are never used to authorize a new command.
   async function dispatch(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
-    if (body.confirmed !== true) throw fail('下发组织指令是写操作，请明确确认（confirmed:true）后重试。', 400)
-    const workspaceId = text(body.workspaceId, 'workspaceId', 200)
-    const requestId = text(body.requestId, 'requestId', 200)
-    const message = text(body.text, '指令内容', 30000)
-    const declaredBy = typeof body.declaredBy === 'string' && body.declaredBy.trim()
-      ? body.declaredBy.trim().slice(0, 200)
-      : null
-    let target = 'commander'
-    if (body.target !== undefined && body.target !== null && body.target !== '') {
-      if (typeof body.target !== 'string' || !body.target.trim()) throw fail('target 必须是 commander 或当前项目模板中的角色 key。', 400)
-      target = body.target.trim()
-    }
-    const workspace = await workspaceOf(workspaceId)
-    const fingerprint = fingerprintOf({ action: 'org-dispatch', workspaceId: workspace.id, target, text: message, declaredBy })
-    const textHash = createHash('sha256').update(message).digest('hex')
-    return store.mutate(async (data, readError) => {
-      const replayed = replayDispatch(data, requestId, fingerprint)
-      if (replayed) return replayed
-      if (readError) throw fail(`组织数据不可用，已拒绝下发：${readError}`, 409)
-      if (!Object.hasOwn(data.projects, workspace.id)) {
-        throw fail('该项目尚未落盘组织模型；请先绑定项目指挥官并完成一次写入后再下发指令。', 409)
-      }
-      const project = data.projects[workspace.id]
-      const commanderId = project.commander?.sessionId ?? null
-      let delivery
-      if (target === 'commander') {
-        if (!commanderId) throw fail('该项目尚未绑定项目指挥官；请先绑定项目指挥官后再下发指令。', 409)
-        const { header } = await headerOf(commanderId)
-        delivery = mainDelivery(commanderId, header)
-        if (!delivery.available) throw fail(`项目指挥官不可投递：${delivery.reason}`, 409)
-      } else {
-        const role = project.profile.roles.find(row => row.key === target)
-        if (!role) {
-          const available = project.profile.roles.map(row => row.key).join('、')
-          throw fail(`目标「${target}」不是当前项目模板里的角色；可用目标：commander、${available}。`, 400)
-        }
-        const binding = project.roles[target]
-        if (!binding) throw fail(`角色「${role.label}」尚未绑定会话；请先绑定该角色成员后再下发指令。`, 409)
-        const { header } = await headerOf(binding.sessionId)
-        delivery = roleDelivery(binding.sessionId, header, commanderId)
-        if (!delivery.available) throw fail(`目标角色不可投递：${delivery.reason}`, 409)
-      }
-      // Attribution first, delivery second. `agent/inbox/claimed` is a live-only
-      // dispatch, so a record registered after the host accepted the prompt could
-      // never attribute the turn to this requestId. A registration failure
-      // therefore refuses the delivery instead of sending an unattributable one.
-      const commandId = randomUUID()
-      try {
-        outcomes?.register?.({
-          requestId,
-          commandId,
-          workspaceId: workspace.id,
-          parentSessionId: delivery.parentSessionId,
-          childSessionId: delivery.childSessionId,
-          textHash,
-        })
-      } catch (error) {
-        throw fail(`结局归因注册失败，已拒绝投递：${error?.message ?? String(error)}`, 503)
-      }
-      const command = {
-        commandId,
-        requestId,
-        workspaceId: workspace.id,
-        target,
-        targetSessionId: delivery.childSessionId,
-        parentSessionId: delivery.parentSessionId,
-        mechanism: delivery.mechanism,
-        textHash,
-        declaredBy,
-        acceptedAt: now(),
-      }
-      try {
-        const signal = new AbortController().signal
-        if (delivery.mechanism === 'session-controller-prompt') {
-          await mainPrompt().prompt({
-            requestId,
-            sessionId: delivery.childSessionId,
-            mode: 'queue',
-            content: [{ type: 'text', text: message }],
-          }, signal)
-        } else {
-          await childPrompt().prompt({
-            parentSessionId: delivery.parentSessionId,
-            childSessionId: delivery.childSessionId,
-            requestId,
-            mode: 'continuable',
-            delivery: 'queue',
-            content: [{ type: 'text', text: message }],
-          }, signal)
-        }
-      } catch (error) {
-        // No receipt is written: the caller gets a failure and a replay of the
-        // same requestId will try the host again rather than replay a success.
-        throw fail(`宿主拒绝投递：${error?.message ?? String(error)}`, 503)
-      }
-      // The receipt is normalized to exactly the JSON that is written back, so a
-      // replay (which re-reads the file) returns a value deep-equal to the first
-      // result. `outcomes.describe()` legitimately carries `undefined`-valued
-      // evidence keys in memory; JSON drops those, and an unnormalized first
-      // response would differ from its own replay by those absent keys.
-      const response = JSON.parse(JSON.stringify({
-        ok: true,
-        workspaceId: workspace.id,
-        target,
-        command,
-        outcome: outcomes?.describe?.({ workspaceId: workspace.id, requestId }) ?? null,
-        delivery: {
-          mechanism: delivery.mechanism,
-          parentSessionId: delivery.parentSessionId,
-          childSessionId: delivery.childSessionId,
-          available: true,
-          reason: null,
-        },
-        accepted: true,
-      }))
-      rememberDispatch(data, requestId, fingerprint, response)
-      return response
-    })
+    if (body.confirmed !== true) throw fail('下发组织指令是写操作，请明确确认（confirmed:true）后重试。',400,'CONFIRM_REQUIRED')
+    text(body.requestId,'requestId',200);text(body.text,'指令内容',30000)
+    const workspace=await workspaceOf(body.workspaceId)
+    const {data,error}=await store.read()
+    if(error && body.target && body.target!=='commander')throw fail(`组织数据不可用，已拒绝角色寻址：${error}`,409,'ORG_ROLE_NOT_BOUND')
+    if(typeof dispatchTask!=='function')throw fail('统一下发服务不可用，已拒绝直接宿主投递',503,'DELIVERY_UNAVAILABLE')
+    return dispatchTask({...body,workspaceId:workspace.id},projectOf(data,workspace.id))
   }
 
   async function request(body) {

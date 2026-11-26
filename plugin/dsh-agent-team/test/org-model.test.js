@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile, stat, rm, readdir } from 'node:fs/
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createOrgModel, ORG_ROLES, ORG_TEMPLATES } from '../src/org-model.js'
+import {createSessionRootStore} from '../src/session-root-store.js'
 
 // Reproduce cordis' inject guard exactly like test/host-route-guard.test.js:
 // services declared in `inject` are reachable as properties; an undeclared
@@ -50,16 +51,32 @@ async function setup({ workspaceId = 'ws-1' } = {}) {
     },
     sessions: { get: () => undefined },
     sessionPersistence: { stat: async id => (headers.has(id) ? { header: headers.get(id) } : undefined) },
+    sessionController:{inspect:async id=>headers.has(id)?{meta:{id,...headers.get(id)},events:[]}:null},
+    subagents:{listDescendants:async parent=>[...headers].filter(([,header])=>header.parentSession===parent).map(([id])=>({kind:'child',id,parentId:parent,mode:'continuable'}))},
   }
   const ctx = guardedContext(services)
-  const model = createOrgModel({ root, service: name => ctx.get(name) })
+  const model = createOrgModel({ root,controlRoot:root,service: name => ctx.get(name) })
   function addSession({ id, parentSession = null, origin = 'user', title = id, liveSession = true }) {
     workspace.sessionIds.push(id)
-    headers.set(id, { title, cwd: root, parentSession, origin })
+    headers.set(id, { id,title,cwd:root,...(parentSession===null?{}:{parentSession}),origin })
     if (liveSession) live.add(id)
     return id
   }
-  const call = body => model.request({ workspaceId: workspace.id, ...body })
+  const revisionsByRequest=new Map()
+  const call = async body => {
+    const request={workspaceId:workspace.id,...body}
+    if(['org-bind','org-unbind'].includes(request.action)&&request.kind!=='role'&&request.legacyOnly!==true){
+      const store=createSessionRootStore({root,readOnly:true})
+      const slot=request.kind==='commander'?'project-commander':'overall-commander'
+      const key=slot==='overall-commander'?'overall-commander:*':`project-commander:${workspace.id}`
+      request.expectedRevision??=revisionsByRequest.get(request.requestId)??store.slotRevisions(workspace.id)[key]
+      revisionsByRequest.set(request.requestId,request.expectedRevision)
+      const current=store.listBindings().find(row=>row.slot===slot&&(slot==='overall-commander'||row.scope===workspace.id))
+      if(request.action==='org-unbind')request.bindingId??=current?.bindingId
+      store.close()
+    }
+    return model.request(request)
+  }
   const nextId = () => `req-${++sequence}`
   async function cleanup() { await rm(root, { recursive: true, force: true }) }
   return { root, workspace, headers, live, ctx, services, model, addSession, call, nextId, cleanup }
@@ -127,7 +144,8 @@ test('the dev template is the default and its six roles bind and read back', asy
     assert.equal(onDisk.version, 2)
     assert.equal(onDisk.projects[host.workspace.id].profile.id, 'dev')
     assert.equal(onDisk.projects[host.workspace.id].profile.source, 'default')
-    assert.equal(onDisk.projects[host.workspace.id].commander.sessionId, 'commander-1')
+    assert.equal(onDisk.projects[host.workspace.id].commander,null,'org history does not become a second authority')
+    assert.equal(view.org.project.commander.authority,'roots')
     for (const role of ORG_ROLES) {
       assert.equal(onDisk.projects[host.workspace.id].roles[role].sessionId, roleSession[role])
     }
@@ -395,7 +413,7 @@ test('a v1 org.json migrates to v2 exactly once and only when written', async ()
     const noop = await host.call({
       action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId(),
     })
-    assert.equal(noop.changed, false)
+    assert.equal(noop.changed, true,'explicit confirmation creates roots authority; legacy hint alone was not bound')
     const onDisk = await readOrg(host)
     assert.equal(onDisk.version, 2)
     assert.equal(onDisk.projects[host.workspace.id].profile.id, 'dev')
@@ -440,7 +458,7 @@ test('requestId replay returns the same result and a different payload conflicts
     }
     const first = await host.call(payload)
     const again = await host.call(payload)
-    assert.deepEqual(again, first)
+    assert.deepEqual(again,{...first,replayed:true})
     await rejectsWith(host.call({ ...payload, sessionId: 'commander-2' }), 409)
     await rejectsWith(host.call({ ...payload, declaredBy: 'someone-else' }), 409)
     const view = await host.call({ action: 'org' })
@@ -691,6 +709,8 @@ test('a version-less file whose project has a profile keeps the custom profile a
     assert.equal(view.org.project.history.filter(row => row.action === 'migrate').length, 0)
     assert.equal(await readFile(orgPath(host), 'utf8'), before, 'a read must not rewrite the file')
 
+    // Explicit roots confirmation precedes role writes; the legacy pointer itself grants nothing.
+    await host.call({action:'org-bind',kind:'commander',sessionId:'commander-1',confirmed:true,requestId:host.nextId()})
     const bound = await host.call({
       action: 'org-bind', kind: 'role', role: 'beta', sessionId: 'child-beta', confirmed: true, requestId: host.nextId(),
     })
@@ -739,19 +759,21 @@ test('a write over a corrupt file backs the original up, reports it, and recover
 
     const onDisk = await readOrg(host)
     assert.equal(onDisk.version, 2)
-    assert.equal(onDisk.projects[host.workspace.id].commander.sessionId, 'commander-1')
+    assert.equal(onDisk.projects[host.workspace.id].commander,null)
+    assert.equal(bound.org.project.commander.authority,'roots')
 
     // The recovered document is a normal v2 file: no second backup, no errors.
     const second = await host.call({
       action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId(),
     })
-    assert.equal(second.changed, false)
+    assert.equal(second.changed, true,'an explicit new bind advances the roots CAS revision')
+    assert.equal(second.binding.revision,2)
     assert.deepEqual(second.errors, [])
     assert.equal((await readdir(dir)).filter(name => name.startsWith('org.json.corrupt-')).length, 1)
   } finally { await host.cleanup() }
 })
 
-test('when the corrupt file cannot be backed up the write is refused with 409 and the original is untouched', async () => {
+test('unbackable org history remains untouched and exposes committed roots operation for original-ID repair', async () => {
   const host = await setup()
   try {
     host.addSession({ id: 'commander-1' })
@@ -766,9 +788,11 @@ test('when the corrupt file cannot be backed up the write is refused with 409 an
     await assert.rejects(host.call({
       action: 'org-bind', kind: 'commander', sessionId: 'commander-1', confirmed: true, requestId: host.nextId(),
     }), error => {
-      assert.equal(error.status, 409, error.message)
-      assert.match(error.message, /备份/)
-      assert.match(error.message, /本次写入已拒绝/)
+      assert.equal(error.status,503,error.message)
+      assert.equal(error.code,'ORG_HISTORY_UNAVAILABLE')
+      assert.equal(error.rootResult.binding.revision,1)
+      assert.ok(error.operationId)
+      assert.match(error.cause.message,/备份/)
       return true
     })
     assert.equal(await readFile(join(dir, 'org.json', 'keep.txt'), 'utf8'), 'original-content')
