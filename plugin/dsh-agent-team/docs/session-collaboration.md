@@ -1,6 +1,6 @@
 # 会话、消息与统一下发
 
-适用于源码 0.7.0-rc.2 的 workbench-next 增量，真实部署状态见[README](../README.md)。
+适用于源码 0.7.0-rc.3 的 workbench-next 增量，真实部署状态见[README](../README.md)。
 
 ## 工作区和启用
 

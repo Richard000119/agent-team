@@ -1250,7 +1250,10 @@ function buildClient(React) {
     const exactPayload=(a,b)=>{const normalize=value=>Array.isArray(value)?value.map(normalize):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,normalize(value[key])])):value;return JSON.stringify(normalize(a))===JSON.stringify(normalize(b))}
     const trustedRecovery=!!pending&&recovery?.readOnly===true&&recovery.workspaceId===workspaceId&&recovery.requestId===pending.requestId&&typeof recovery.payloadHash==='string'&&exactPayload(recovery.payload,pending)
     const safeReplay=trustedRecovery&&recovery.safeReplay===true&&recovery.identityCommitted===true
-    const canEndLegacy=trustedRecovery&&!pendingDecision&&recovery.canEndLegacyIntent===true
+    // A saved request that already carries an identityDecision still has to be
+    // abandonable: when the preview drifted, the old authorization can never be
+    // replayed and the panel would otherwise offer no way forward at all.
+    const canEndLegacy=trustedRecovery&&!safeReplay&&recovery.canEndLegacyIntent===true
     function endLegacyIntent(){if(!canEndLegacy||flight.current||previewFlight.current)return;try{const key='dsh-agent-team.enable.v1:'+workspaceId;globalThis.localStorage.removeItem(key);if(globalThis.localStorage.getItem(key)!==null)throw Error('旧意图未能结束');setPending(null);setPreview(null);setChoices({});setAck(false);setNotice('已显式结束本地旧意图；服务端原检查点保留。请重新只读预检，确认后使用新请求号。')}catch(error){setError(uiFailure(error))}}
     const pendingIssue=pending&&pending.workspaceId!==workspaceId&&!pending.corrupt?'工作区已切换，原请求属于其他工作区；请重新打开此工作区面板，不发送原请求。':pending?.corrupt?'原启用请求记录损坏，停止新写入；请保留原记录核查。':pending&&!pendingDecision?'旧 pending 请求缺少身份授权，不能给原请求号补入新 payload；原记录已保留。请由管理者核查原请求检查点，确认未执行或完成恢复后再处理，不能自动换号重试。':pending&&(!Array.isArray(pendingDecision.newProjectSlugs)||typeof pendingDecision.fingerprint!=='string')?'原启用请求身份授权损坏；保留记录并停止提交。':pending&&preview&&!safeReplay&&(pendingDecision.fingerprint!==fingerprint||JSON.stringify([...pendingDecision.newProjectSlugs].sort())!==JSON.stringify(candidates.map(row=>row.legacySlug).sort()))?'预检已漂移，原请求授权不再匹配。保留原请求和用户输入；禁止沿用旧授权或换 payload 重试，请核查检查点后安全恢复。':''
     const ws=snapshot?.workspace,identity=snapshot?.identity||workspaces.find(w=>w.id===workspaceId)?.identity

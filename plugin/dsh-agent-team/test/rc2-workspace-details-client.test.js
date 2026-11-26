@@ -97,3 +97,33 @@ test('changed fingerprint blocks saved request instead of mutating original auth
  const ui=harness({pending:original});await ui.flush();await ui.click('只读预检身份登记');ui.check(0);ui.check(1);ui.check(2);await ui.submit()
  assert.match(ui.text(),/预检已漂移/);assert.equal(ui.calls.some(c=>c.action==='workspace-enable'),false);assert.deepEqual(JSON.parse(ui.storage.get(key)),original)
 })
+
+test('a saved identity decision stays abandonable after the preview drifted',async()=>{
+ // Regression: a failed enable that already carried an identityDecision left the panel
+ // with both recovery paths closed (safeReplay needs a commit; ending the legacy intent
+ // required the absence of that very decision), so the enable button could never recover.
+ const original={action:'workspace-enable',workspaceId:'w',requestId:'drifted',confirmed:true,identityDecision:{fingerprint:'fp0',newProjectSlugs:['alpha','beta']}}
+ const recovery={readOnly:true,workspaceId:'w',requestId:original.requestId,payload:original,payloadHash:'server-hash',safeReplay:false,canEndLegacyIntent:true,identityCommitted:false}
+ const ui=harness({pending:original});await ui.flush()
+ ui.preview({workspace:{workspaceId:'w'},readOnly:true,dryRun:true,identityRegistration:{fingerprint:'fresh',candidates:[]},recovery})
+ await ui.click('只读预检身份登记')
+ assert.match(ui.text(),/预检已漂移/)
+ assert.equal(ui.submitDisabled(),true,'the drifted payload must still be refused')
+ await ui.click('结束旧意图并重新开始')
+ assert.equal(ui.storage.has(key),false)
+ assert.equal(ui.submitDisabled(),true,'a new preview is required after ending the intent')
+ await ui.click('只读预检身份登记');ui.check(0);await ui.submit()
+ const next=ui.calls.filter(c=>c.action==='workspace-enable').at(-1)
+ assert.equal(next.requestId,'new-id');assert.notEqual(next.requestId,original.requestId)
+ assert.deepEqual(next.identityDecision,{fingerprint:'fresh',newProjectSlugs:[]})
+})
+
+test('a replayable committed request is never offered for abandonment',async()=>{
+ const original={action:'workspace-enable',workspaceId:'w',requestId:'committed',confirmed:true,identityDecision:{fingerprint:'fp0',newProjectSlugs:['alpha','beta']}}
+ const recovery={readOnly:true,workspaceId:'w',requestId:original.requestId,payload:original,payloadHash:'server-hash',safeReplay:true,canEndLegacyIntent:true,identityCommitted:true}
+ const ui=harness({pending:original});await ui.flush()
+ ui.preview({workspace:{workspaceId:'w'},readOnly:true,dryRun:true,identityRegistration:{fingerprint:'post-commit',candidates:[]},recovery})
+ await ui.click('只读预检身份登记')
+ assert.equal(ui.nodes().some(n=>n.type==='button'&&n.children.includes('结束旧意图并重新开始')),false,'a committed identity must be replayed, not abandoned')
+ ui.check(0);assert.equal(ui.submitDisabled(),false)
+})

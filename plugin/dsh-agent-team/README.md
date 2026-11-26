@@ -4,17 +4,7 @@ DSH 原生工作台插件，支持注册工作区查看与启用、普通会话�
 
 ## 版本与交付状态
 
-当前源码清单版本为 **0.7.0-rc.2**。本轮修复跨工作区授权、已有会话模型保留与下发守门、初始化模型目录、显式项目登记和检查点恢复。正在重新回归及独立审查；rc.1 的代码/现场证据不能替代 rc.2 验收。未经确认不安装、不迁移真实账本或发布。
-
-| 对象 | 文档编制时状态 | 后续确认 |
-|---|---|---|
-| 源码版本 | 0.7.0-rc.2，以 package.json 为准 | 重新固定源码 manifest |
-| 冻结 tgz 版本/hash | 本轮尚未生成 | 016 记录绝对路径、大小、SHA256 |
-| 实际安装版本 | 本轮候选尚未安装核验 | 016 核安装结果和包内逐文件 hash |
-| 实际加载版本 | 本轮候选未验证 | 016 核能力响应、加载资源和界面 |
-| 发布状态 | 未发布，真实宿主证据待采 | 017 独审、018 同包晋级 |
-
-> 版本说明：rc.1 已有打包、安装和部分现场记录，但该候选在启用与绑定现场暴露缺陷。rc.2 包含产品代码变更，必须独立构建、打包并按新哈希重新验收；历史 bundle 哈希和测试数字不代表当前候选通过。实际安装与加载版本以宿主运行时及逐文件核验为准。
+当前源码清单版本为 **0.7.0-rc.3**。安装包移除了作者机器的路径，自动验证 Python，并包含工作区启用恢复和指挥角色模型守门修复。真实 DSH 安装、加载和跨机验收仍待执行，验收时以候选包 SHA-256 为准。
 
 历史 `0.5.8-session-link.1` 是普通会话协作候选快照，`0.5.2` 是更早的模型分派集成快照。其“17个JS”“tracker全由原工作区提供”“缺bootstrap”等描述仅适用当时版本。
 
@@ -34,7 +24,7 @@ DSH 侧栏选择「工作台 → 团队指挥台」。首页区分工作区、�
 
 | 配置 | 默认值 | 说明 |
 |---|---|---|
-| features.multiWorkspaceLedger | false | 开启后按注册工作区规范根路由；关闭保留单根兼容形态 |
+| features.multiWorkspaceLedger | 自动控制根为 true，显式控制根为 false | 开启后按注册工作区规范根路由；关闭保留单根兼容形态 |
 | features.unifiedCommandEntry | true | 统一指挥入口 |
 | features.unifiedDispatch | false | 新统一下发关闭；原ID查询/查证仍可用 |
 | features.aiDraft | false | AI生成关闭，人工表单可用 |
@@ -42,7 +32,7 @@ DSH 侧栏选择「工作台 → 团队指挥台」。首页区分工作区、�
 
 modelDispatch 的 allowedRoutes/allowedRootSessionIds/allowedWorkspaceIds 默认空数组，模型目录还与宿主目录取交集。默认值不等于宿主实际配置；开关不授予未注册路径/未绑定会话权限。通过正常插件配置和能力响应核实，不修改源码硬开。
 
-config.workspaceRoot 是控制根/单根兼容基址，多根目标来自宿主注册表。roots/messages 保持全局权威；业务账本、管理与结局记录按根隔离。新根启用从包内模板补缺，已启用根使用自己的 tracker 和数据，不要求所有项目依赖 agent-team 原根。
+未设置 `workspaceRoot` 时，Windows 使用 `%LOCALAPPDATA%/dsh-agent-team`，其他平台使用 `$XDG_DATA_HOME/dsh-agent-team`（未设置时使用 `~/.local/share/dsh-agent-team`）。控制根保存全局状态，多根目标来自 DSH 注册表。升级时，已有有效 `workspaceRoot` 可保留以沿用旧状态。跨机迁移时，如需保留全局记录，请备份控制根，完成迁移后明确配置目标路径，并核对工作区和会话绑定。roots/messages 保持全局权威；业务账本、管理与结局记录按根隔离。新根启用从包内模板补缺，已启用根使用自己的 tracker 和数据，不要求所有项目依赖 agent-team 原根。
 
 ## 解释状态
 
@@ -52,7 +42,7 @@ unknown、断网、超时、重启不证明未执行；清浏览器恢复记录�
 
 ## 运行与包资源
 
-宿主提供 Cordis、客户端连接与 React；Node 须支持 ESM 和 node:sqlite。config.python 指向真实 DSH bundled Python，避免系统 python 别名。cordis.patch.yml 含本机示例路径，部署时通过正常配置核实。
+宿主提供 Cordis、客户端连接与 React；Node 须支持 ESM 和 node:sqlite。Python 按 `config.python`、`DSH_PYTHON`、本机内置 Python、系统命令的顺序检测，要求 Python 3.10 以上且可导入 `sqlite3`。自定义安装位置可通过前两项指定。
 
 | 资源 | 用途 |
 |---|---|

@@ -140,6 +140,32 @@ function makeHost({ rows, controlRoot, features, python = PYTHON }) {
   return { ctx, registry: ctx.workspaceRegistry, post }
 }
 
+test('portable install enables a registered workspace with an independent control root', async () => {
+  const temp = await mkdtemp(join(tmpdir(), 'team-portable-'))
+  const root = join(temp, 'registered workspace')
+  const data = join(temp, 'user data')
+  const control = join(data, 'dsh-agent-team')
+  const envKey = process.platform === 'win32' ? 'LOCALAPPDATA' : 'XDG_DATA_HOME'
+  const previous = process.env[envKey]
+  process.env[envKey] = data
+  try {
+    await mkdir(root)
+    const host = makeHost({ rows: [{ id: 'portable', path: root, sessionIds: [] }] })
+    assert.deepEqual(readdirSync(root), [])
+    const enabled = await host.post({ action: 'workspace-enable', workspaceId: 'portable', requestId: 'enable-portable', confirmed: true })
+    assert.equal(enabled.status, 200, JSON.stringify(enabled.body))
+    assert.equal(existsSync(join(root, 'agent_team.py')), true)
+    assert.equal(existsSync(join(control, '.agent-team-manager', 'workspaces.json')), true)
+    assert.equal(existsSync(join(root, '.agent-team-manager', 'workspaces.json')), false)
+    const snapshot = await host.post({ action: 'snapshot', workspaceId: 'portable' })
+    assert.equal(snapshot.status, 200, JSON.stringify(snapshot.body))
+  } finally {
+    if (previous === undefined) delete process.env[envKey]
+    else process.env[envKey] = previous
+    await rm(temp, { recursive: true, force: true })
+  }
+})
+
 test('rc2: real lifecycle routes require explicit slug decisions, reject drift, and resume registration', async () => {
   const root = await trackerRoot('rc2-identity-', { initialized: false })
   const control = await mkdtemp(join(tmpdir(), 'rc2-identity-control-'))
@@ -337,7 +363,7 @@ test('INIT-01: pure reads create nothing; enable builds one structure and replay
   }
 })
 
-test('INIT-01: a failed enable is checkpointed and retryable; root A is never polluted; missing python is explicit', async () => {
+test('INIT-01: a failed enable is checkpointed and retryable; root A is never polluted; empty python falls back', async () => {
   const rootA = await trackerRoot('initfail-a-')
   const rootC = await mkdtemp(join(tmpdir(), 'initfail-c-'))
   const control = await mkdtemp(join(tmpdir(), 'initfail-control-'))
@@ -371,13 +397,17 @@ test('INIT-01: a failed enable is checkpointed and retryable; root A is never po
     const done = JSON.parse(await readFile(join(rootC, '.agent-team-manager', 'migrations', 'enable-en-c', 'checkpoint.json'), 'utf8'))
     assert.equal(done.stage, 'completed')
 
-    // Missing python: explicit PYTHON_UNAVAILABLE, zero writes, never the control root.
-    const empty = await mkdtemp(join(tmpdir(), 'initfail-nopy-'))
+    // Empty python: the resolver walks config -> DSH_PYTHON -> bundled runtime -> PATH
+    // names, so an empty (or stale) configured value is no longer a hard failure on a
+    // host that has an interpreter. The 503 PYTHON_UNAVAILABLE contract now belongs to
+    // the resolver's unresolved branch ('' -> core.js:92), asserted with injected
+    // candidates in test/python-resolver.test.js.
+    const empty = await mkdtemp(join(tmpdir(), 'initfallback-nopy-'))
     const noPy = makeHost({ rows: [{ id: 'ws-nopy', title: 'N', path: empty, sessionIds: [] }], controlRoot: control, features: MULTI, python: '' })
-    const denied = await noPy.post({ action: 'workspace-enable', workspaceId: 'ws-nopy', requestId: 'en-nopy', confirmed: true })
-    assert.equal(denied.status, 503)
-    assert.equal(denied.body.code, 'PYTHON_UNAVAILABLE')
-    assert.deepEqual(readdirSync(empty), [])
+    const fallback = await noPy.post({ action: 'workspace-enable', workspaceId: 'ws-nopy', requestId: 'en-nopy', confirmed: true })
+    assert.equal(fallback.status, 200, JSON.stringify(fallback.body))
+    assert.equal(fallback.body.workspace.initialized, true, 'an empty configured python falls back to a real interpreter')
+    assert.ok(existsSync(join(empty, '.agent-team-manager', 'workspace.json')))
     await rm(empty, { recursive: true, force: true })
   } finally {
     await rm(rootA, { recursive: true, force: true }); await rm(rootC, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
@@ -850,5 +880,39 @@ test('global index failure is rebuildable from the registry and local markers', 
     assert.equal(after.body.indexAvailable, true)
   } finally {
     await rm(rootA, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
+  }
+})
+
+test('rc2 recovery: a failed attempt that carried an identityDecision is abandonable before commit', async () => {
+  // Regression: abandonment used to require the absence of identityDecision. A failed
+  // enable that already carried one therefore closed both recovery paths (safeReplay
+  // needs a commit; ending the legacy intent was refused), stranding the panel.
+  const root = await mkdtemp(join(tmpdir(), 'rc1-decision-recovery-'))
+  const control = await mkdtemp(join(tmpdir(), 'rc1-decision-recovery-control-'))
+  const workspaceId = 'rc1d'
+  const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: false }), invalidate() {} }
+  const fresh = () => createWorkspaceLifecycle({ contexts, controlRoot: control })
+  try {
+    const preview = await fresh().request({ action: 'workspace-migration-preview', workspaceId })
+    const original = { action: 'workspace-enable', workspaceId, requestId: 'old-decision', confirmed: true, identityDecision: { fingerprint: preview.identityRegistration.fingerprint, newProjectSlugs: [] } }
+    const failed = createWorkspaceLifecycle({ contexts, controlRoot: control, templateDir: join(root, 'absent-template') })
+    await assert.rejects(failed.request(original), error => error.code === 'STORAGE_UNAVAILABLE')
+    const checkpoint = join(root, '.agent-team-manager/migrations/enable-old-decision/checkpoint.json'), before = sha(checkpoint)
+    const record = JSON.parse(await readFile(checkpoint, 'utf8'))
+    assert.equal(record.stage, 'failed')
+    assert.ok(!record.steps?.some(step => ['identity', 'marker', 'index'].includes(step.step)), 'the commit step must be absent')
+    const query = { action: 'workspace-migration-preview', workspaceId, enableRequestId: original.requestId }
+    const recovery = await fresh().request(query)
+    assert.equal(recovery.recovery.found, true)
+    assert.equal(recovery.recovery.safeReplay, false)
+    assert.equal(recovery.recovery.canEndLegacyIntent, true, 'an uncommitted failed attempt stays abandonable even with a saved identityDecision')
+    assert.deepEqual(recovery.recovery.payload, original)
+    assert.equal(sha(checkpoint), before, 'read-only recovery must not touch server history')
+    const second = await fresh().request({ action: 'workspace-migration-preview', workspaceId })
+    await fresh().request({ action: 'workspace-enable', workspaceId, requestId: 'explicit-new-id', confirmed: true, identityDecision: { fingerprint: second.identityRegistration.fingerprint, newProjectSlugs: [] } })
+    assert.equal((await fresh().request(query)).recovery.canEndLegacyIntent, false, 'a committed marker blocks abandonment proof')
+    assert.equal(sha(checkpoint), before, 'the abandoned request history is never deleted')
+  } finally {
+    await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
   }
 })

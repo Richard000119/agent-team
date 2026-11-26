@@ -506,7 +506,12 @@ export function createWorkspaceLifecycle(deps = {}) {
     if (record.fingerprint !== fingerprint) return base
     const identityCommitted = committedProofMatches(record, plan)
     const marker = readMarker(root)
-    const canEndLegacyIntent = !record.identityDecision && record.stage === 'failed' && !marker && !plan.loaded.exists &&
+    // A failed attempt that carried an identityDecision is still abandonable when the
+    // commit provably never happened: stage=failed, no identity/marker/index step, no
+    // marker, no mapping and no committed proof. Requiring the absence of
+    // identityDecision made both recovery paths unreachable (safeReplay needs a commit,
+    // abandonment was refused), so the panel had no way forward once the preview drifted.
+    const canEndLegacyIntent = record.stage === 'failed' && !marker && !plan.loaded.exists && !identityCommitted &&
       !record.steps?.some(step => ['identity', 'marker', 'index'].includes(step.step))
     return { ...base, payload, payloadHash: sha256Hex(JSON.stringify(payload)), fingerprint, identityCommitted,
       safeReplay: Boolean(record.identityDecision && identityCommitted), canEndLegacyIntent,
