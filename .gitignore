@@ -23,3 +23,18 @@ Thumbs.db
 
 # 安装备份含宿主状态与旧包副本，仅留磁盘不入库
 projects/workbench-install-052/artifacts/backup-*/
+
+# Agent 调度器运行时状态（每轮运行都会变，仅留磁盘不入库）
+.agent-teams/
+.agent-team-manager/
+.Codex/
+
+# 一次性 Agent 运行产物：全量回归日志与快照，单次就 300MB 量级
+projects/workbench-next/
+
+# 设计稿里 vendored 的浏览器工具（18MB，可用 npx playwright 还原）
+output/workbench-design/.tools/
+
+# 宿主源码快照与安装包副本（体积大，可由 npm 包与源码还原）
+projects/session-link-review/artifacts/**/host-source/
+projects/session-link-review/artifacts/**/*.tgz
