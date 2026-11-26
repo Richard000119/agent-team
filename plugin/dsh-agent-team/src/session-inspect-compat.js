@@ -85,7 +85,14 @@ function headerFromSources(candidate) {
   return candidate
 }
 
-export function createInspectCompat(service, {lookup, timeoutMs = DEFAULT_TIMEOUT_MS, eventBudget = DEFAULT_EVENT_BUDGET} = {}) {
+/**
+ * A host summary may carry `cwd` (SessionSummary.cwd is optional) while a live
+ * agent header always does. The plugin's root check needs it, so a source that
+ * publishes `cwd` outranks one that does not, even when it is the broader read.
+ */
+const hasCwd = (header) => typeof header?.cwd === 'string' && header.cwd.trim() !== ''
+
+export function createInspectCompat(service, {lookup, timeoutMs = DEFAULT_TIMEOUT_MS, eventBudget = DEFAULT_EVENT_BUDGET, diagnose} = {}) {
   const call = (method, payload, signal) => bounded(Promise.resolve().then(() => service[method](payload)), timeoutMs, signal)
 
   // Ordered narrow-to-broad. Each source is optional; a host that exposes none
@@ -117,12 +124,17 @@ export function createInspectCompat(service, {lookup, timeoutMs = DEFAULT_TIMEOU
   })
 
   async function readHeader(sessionId, signal) {
+    let incomplete = null
     for (const source of headerSources) {
       let header = null
       try { header = await source(sessionId, signal) } catch { header = null }
-      if (header) return header
+      if (!header) continue
+      // Keep looking once more so a cwd-bearing source can win; the caller still
+      // gets the id-verified header when no source publishes a cwd at all.
+      if (hasCwd(header)) return header
+      if (!incomplete) incomplete = header
     }
-    return null
+    return incomplete
   }
 
   async function readEvents(sessionId, signal) {
@@ -142,6 +154,13 @@ export function createInspectCompat(service, {lookup, timeoutMs = DEFAULT_TIMEOU
         readHeader(sessionId, signal).catch(() => null),
         readEvents(sessionId, signal).catch(() => []),
       ])
+      // One line per read, only when the composed view is short of what the
+      // root check needs: this is the difference between "host cannot answer"
+      // and "we read the wrong field" when a session fails to bind.
+      try {
+        if (!meta) diagnose?.('session-inspect-unavailable', {sessionId, sources: headerSources.length, events: events.length})
+        else if (!hasCwd(meta)) diagnose?.('session-inspect-without-cwd', {sessionId, keys: Object.keys(meta).slice(0, 12)})
+      } catch { /* diagnostics must never fail a read */ }
       return {meta, events}
     },
   }

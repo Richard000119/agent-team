@@ -58,3 +58,64 @@ test('bundle helper rejects extra exports and imports outside its explicit allow
   appendFileSync(join(directory,'src/client.js'),"\nimport extra from './not-allowed.js'\n")
   assert.throws(()=>bundle.readClientSource(),/Unsupported client dependency/)
 })
+
+function formNodes(overrides = {}) {
+  const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity).filter(child => child != null) })
+  const base = {
+    h, React: { createElement: h, Fragment: 'Fragment' }, busy: false,
+    workspaceId: 'w', workspaceLabel: id => String(id), capability: { roots: { inspect: true, create: true, bind: true } },
+    slot: 'project-commander', setSlot() {}, previous: null, expectedRevision: 0, label: value => String(value),
+    mode: 'new', setMode() {}, uncertain: rootOperationUncertain, rootWork: null, rootRows: [],
+    sessionId: 'session-d742c7c1', setSessionId() {}, title: '', setTitle() {}, catalogError: null,
+    providerOptions: [], provider: 'docode', chooseProvider() {}, modelOptions: [], model: 'gpt-6.1-sol', chooseModel() {},
+    effortOptions: [], effort: '', setEffort() {}, catalog: null, catalogGroups: [], selectionAck: true, setSelectionAck() {},
+    canEnsure: () => false, onEnsure() {}, bindWork: null, candidate: 'session-d742c7c1', bindAck: true, setBindAck() {},
+    bindingsFresh: true, onBind() {}, canOpenConversation: true, openConversation() {},
+    button: (label, onClick, disabled) => ({ label, disabled: !!disabled, onClick }),
+    pendingCandidate: false, onInspectEnsure() {}, onInspectBind() {}, onAbandonEnsure() {}, onAbandonBind() {},
+    candidateModelState: 'ready', repairEligible: false, repairWork: null, canRepair: false, onCheckModel() {}, onRepairModel() {}, modelObservation: null,
+  }
+  return renderRoleBindingForm({ ...base, ...overrides })
+}
+
+function buttonsNamed(nodes, label) {
+  const found = []
+  const walk = value => {
+    if (value == null || typeof value !== 'object') return
+    if (Array.isArray(value)) { value.forEach(walk); return }
+    if (typeof value.label === 'string' && value.label === label) found.push(value)
+    if (value.children) walk(value.children)
+  }
+  walk(nodes)
+  return found
+}
+
+test('rc3 an unknown ensure offers an operator abandon that unblocks the new-session button',()=>{
+  const unknown = { operationId: 'ensure-1', operation: { state: 'unknown', sessionId: 'session-d742c7c1' } }
+  const blocked = formNodes({ rootWork: unknown, canEnsure: () => false })
+  assert.equal(buttonsNamed(blocked, '新建普通会话')[0].disabled, true)
+  const abandon = buttonsNamed(blocked, '放弃未完成操作')
+  assert.equal(abandon.length, 1)
+  assert.equal(abandon[0].disabled, false)
+  const freed = formNodes({ rootWork: { operationId: 'ensure-1', operation: { state: 'rejected', error: { code: 'ABANDONED_BY_OPERATOR' }, sessionId: 'session-d742c7c1', mayHaveHostSession: true } }, canEnsure: () => true })
+  assert.equal(buttonsNamed(freed, '新建普通会话')[0].disabled, false)
+  assert.equal(buttonsNamed(freed, '放弃未完成操作').length, 0)
+})
+
+test('rc3 abandon is absent once the creation is committed and disabled without an operation id',()=>{
+  const created = formNodes({ rootWork: { operationId: 'ensure-1', operation: { state: 'created', sessionId: 'kept', modelState: 'model-required' } } })
+  assert.equal(buttonsNamed(created, '放弃未完成操作').length, 0)
+  assert.equal(buttonsNamed(created, '新建普通会话')[0].disabled, true)
+  const anonymous = formNodes({ rootWork: { operationId: '', operation: { state: 'unknown' } } })
+  const abandon = buttonsNamed(anonymous, '放弃未完成操作')
+  assert.equal(abandon.length, 1)
+  assert.equal(abandon[0].disabled, true)
+})
+
+test('rc3 an uncertain bind offers its own abandon and a settled one does not',()=>{
+  const uncertainBind = formNodes({ bindWork: { operationId: 'bind-1', operation: { state: 'dispatching' } } })
+  assert.equal(buttonsNamed(uncertainBind, '放弃未完成绑定').length, 1)
+  assert.equal(buttonsNamed(uncertainBind, '放弃未完成绑定')[0].disabled, false)
+  const settled = formNodes({ bindWork: { operationId: 'bind-1', operation: { state: 'rejected', error: { code: 'SLOT_REVISION_CONFLICT' } } } })
+  assert.equal(buttonsNamed(settled, '放弃未完成绑定').length, 0)
+})

@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os'
 
 registerHooks({resolve(specifier,context,next){
   if(specifier==='@deepseek-ai/schemastery')return {url:new URL('./p0-support/schema-stub.js',import.meta.url).href,shortCircuit:true}
-  if(specifier==='@deepseek-ai/dsh-tools')return {url:new URL('../../../projects/session-link-review/artifacts/SESS-002/host-source/dsh-tools/lib/types/schema.js',import.meta.url).href,shortCircuit:true}
+  if(specifier==='@deepseek-ai/dsh-tools')return {url:new URL('./helpers/task-dispatch-tool-stub.mjs',import.meta.url).href,shortCircuit:true}
   if(['@deepseek-ai/dsh-llm','@deepseek-ai/dsh-util-values'].includes(specifier))return {url:new URL('./helpers/session-link-host-deps.mjs',import.meta.url).href,shortCircuit:true}
   return next(specifier,context)
 }})

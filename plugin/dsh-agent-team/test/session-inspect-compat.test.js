@@ -135,3 +135,31 @@ test('asEvents accepts both wrapped records and bare events, and drops unknown s
   const events = asEvents({items: [selectionEvent('p', 'm'), {type: 'event', event: {type: 'request/header', data: {}}}, null, {nope: true}]})
   assert.deepEqual(events.map((event) => event.type), ['model/selection', 'request/header'])
 })
+
+test('a cwd-bearing source outranks an earlier summary without cwd', async () => {
+  const host = {
+    list: async () => ({items: [{sessionId: SESSION, agentAvailable: true, updatedAt: 1, running: false, blank: true}]}),
+    events: async () => ({records: []}),
+  }
+  const lookup = (key) => key === 'agents' ? {get: () => ({session: {header: {id: SESSION, cwd: 'D:\\work'}}})} : null
+  const {meta} = await withSessionInspect(host, {lookup}).inspect(SESSION)
+  assert.equal(meta.cwd, 'D:\\work')
+})
+
+test('a summary that publishes only sessionId is still returned so the root check can decide', async () => {
+  const gaps = []
+  const host = {
+    list: async () => ({items: [{sessionId: SESSION, agentAvailable: false, updatedAt: 1, running: false, blank: true}]}),
+    events: async () => ({records: []}),
+  }
+  const {meta} = await withSessionInspect(host, {diagnose: (kind, detail) => gaps.push([kind, detail])}).inspect(SESSION)
+  assert.equal(meta.id, SESSION)
+  assert.equal(meta.cwd, undefined)
+  assert.deepEqual(gaps.map(([kind]) => kind), ['session-inspect-without-cwd'])
+})
+
+test('a host that answers no source reports the gap instead of an empty header', async () => {
+  const gaps = []
+  await withSessionInspect({}, {diagnose: (kind) => gaps.push(kind)}).inspect(SESSION)
+  assert.deepEqual(gaps, ['session-inspect-unavailable'])
+})

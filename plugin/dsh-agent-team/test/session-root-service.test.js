@@ -567,3 +567,51 @@ test('rc2 existing uses roleBind without model creation services; inspect denial
   await assert.rejects(h.service.resolveBinding(b.bindingId),code('HOST_PERMISSION_DENIED'))
   await assert.rejects(h.service.list(owner,{workspaceId:'project'}),code('HOST_PERMISSION_DENIED'))
 })
+
+test('rc3 an unknown operation is abandonable and stops blocking a new attempt',async t=>{
+  const h=harness(t);h.host.create=async input=>{h.calls.create.push(input);if(h.calls.create.length>1){h.put(input.sessionId);return {sessionId:input.sessionId}}h.put('unexpected');return {sessionId:'unexpected'}}
+  const a=await h.service.ensureRoot(owner,newInput())
+  assert.equal(a.operation.state,'unknown')
+  const abandoned=await h.service.abandonRoot(owner,{operationId:'new'})
+  assert.equal(abandoned.abandoned,true)
+  assert.equal(abandoned.operation.state,'rejected')
+  assert.equal(abandoned.operation.error.code,'ABANDONED_BY_OPERATOR')
+  assert.equal(abandoned.operation.sessionId,'unexpected')
+  assert.equal(abandoned.operation.mayHaveHostSession,true)
+  assert.ok(abandoned.operation.abandonedAt)
+  const again=await h.service.abandonRoot(owner,{operationId:'new'})
+  assert.equal(again.abandoned,false)
+  const next=await h.service.ensureRoot(owner,newInput('next'))
+  assert.equal(next.operation.state,'created',JSON.stringify(next.operation))
+  assert.equal(h.calls.create.length,2)
+})
+
+test('rc3 abandon refuses a committed creation and leaves the receipt intact',async t=>{
+  const h=harness(t)
+  const a=await h.service.ensureRoot(owner,newInput())
+  assert.equal(a.operation.state,'created')
+  await assert.rejects(h.service.abandonRoot(owner,{operationId:'new'}),code('OPERATION_ALREADY_CREATED'))
+  const reread=await h.service.ensureRoot(owner,newInput())
+  assert.equal(reread.operation.state,'created')
+  assert.equal(reread.replayed,true)
+  assert.equal(reread.operation.abandonedAt,undefined)
+  assert.equal(h.calls.create.length,1)
+})
+
+test('rc3 abandon needs an existing operation and never touches the host',async t=>{
+  const h=harness(t)
+  await assert.rejects(h.service.abandonRoot(owner,{operationId:'missing'}),code('OPERATION_NOT_FOUND'))
+  assert.equal(h.calls.create.length,0);assert.equal(h.calls.inspect.length,0)
+})
+test('abandon reports a conflict when the operation changes during authorization',async t=>{
+  const h=harness(t)
+  h.host.create=async()=>({sessionId:'unexpected'})
+  const original=await h.service.ensureRoot(owner,newInput())
+  assert.equal(original.operation.state,'unknown')
+  const racing=createRootSessionService({
+    registry:h.registry,store:h.store,lookup:()=>undefined,
+    authorizeWorkspace:async()=>h.store.update('owner','new',{state:'created',sessionId:'recovered'}),
+  })
+  await assert.rejects(racing.abandonRoot(owner,{operationId:'new'}),code('OPERATION_CHANGED'))
+  assert.equal(h.store.getOperation('owner','new').sessionId,'recovered')
+})

@@ -188,3 +188,20 @@ test('reservation race applies record read authorization before returning anothe
   await assert.rejects(service.request('task-dispatch',{kind:'session',sessionId:'two'},input),{code:'MANAGEMENT_FORBIDDEN'})
   assert.equal(calls,1)
 })
+
+test('a registered ordinary session without cwd can be listed, bound and used for dispatch',async t=>{
+  const h=await dispatchFixture(t)
+  const root=h.sessions.get('root-a')
+  delete root.header.cwd
+  const listed=await h.post({contractVersion:1,action:'session-root-list',workspaceId:'a'},'/api/agent-team/session-link')
+  assert.equal(listed.status,200,JSON.stringify(listed.body))
+  assert.ok(listed.body.data.sessions.some(row=>row.sessionId==='root-a'))
+  await h.bind()
+  const sent=await h.send()
+  assert.equal(sent.status,200,JSON.stringify(sent.body))
+  assert.equal(h.prompts.length,1)
+  root.header.cwd=h.b.path
+  const denied=await h.send({operationId:'foreign-cwd'})
+  assert.equal(denied.status,403,JSON.stringify(denied.body))
+  assert.equal(h.prompts.length,1)
+})

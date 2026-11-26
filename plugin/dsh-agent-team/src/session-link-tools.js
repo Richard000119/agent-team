@@ -9,6 +9,7 @@ export const SESSION_LINK_ACTIONS = Object.freeze({
   'session-root-bind':{service:'roots',method:'bindRoot',tool:'session_root_bind',keys:['operationId','workspaceId','slot','sessionId','expectedRevision'],required:['operationId','workspaceId','slot','sessionId','expectedRevision']},
   'session-root-unbind':{service:'roots',method:'unbindRoot',tool:null,keys:['operationId','workspaceId','slot','sessionId','bindingId','expectedRevision'],required:['operationId','workspaceId','slot','sessionId','bindingId','expectedRevision']},
   'session-root-inspect':{service:'roots',method:'inspect',tool:'session_root_inspect',keys:['operationId','bindingId','workspaceId'],required:[]},
+  'session-root-abandon':{service:'roots',method:'abandonRoot',tool:null,keys:['operationId','workspaceId'],required:['operationId']},
   'session-root-list':{service:'roots',method:'list',tool:null,keys:['workspaceId'],required:['workspaceId']},
   'model-catalog':{service:'roots',method:'catalog',tool:null,keys:['workspaceId'],required:['workspaceId']},
   'session-root-model-check':{service:'roots',method:'modelCheck',tool:null,keys:['workspaceId','sessionId'],required:['workspaceId','sessionId']},

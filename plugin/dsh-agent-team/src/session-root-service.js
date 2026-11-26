@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {realpath, stat} from 'node:fs/promises'
-import {samePath} from './core.js'
+import {samePath, sessionDirectoryMatches} from './core.js'
 import {createSessionRootAdapter, rootError, sessionModelEvidence} from './session-root-adapter.js'
 import {rootFingerprint} from './session-root-store.js'
 
@@ -61,9 +61,7 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     const header = inspected?.meta
     if (!header || header.id !== sessionId) fail('SESSION_NOT_FOUND',404)
     if (header.origin === 'subagent' || header.parentSession !== undefined) fail('ROOT_REQUIRED',403)
-    let cwd
-    try { cwd = await realpath(header.cwd) } catch { fail('WORKSPACE_FORBIDDEN',403) }
-    if (!samePath(cwd,w.path)) fail('WORKSPACE_FORBIDDEN',403)
+    if (!await sessionDirectoryMatches(header.cwd,w.path)) fail('WORKSPACE_FORBIDDEN',403)
     return {workspace:w,header,events:inspected.events ?? []}
   }
   async function validatedBinding(id,revision,call = {},requireModel = true) {
@@ -303,11 +301,9 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
       }
       if (!meta || meta.id !== sessionId) continue
       if (meta.origin === 'subagent' || meta.parentSession !== undefined) continue
-      let cwd
-      try { cwd = await realpath(meta.cwd) } catch { continue }
-      if (!samePath(cwd,w.path)) continue
+      if (!await sessionDirectoryMatches(meta.cwd,w.path)) continue
       rows.push({sessionId,title:typeof meta.title === 'string' && meta.title ? meta.title : sessionId,
-        cwd,modelState:sessionModelEvidence(snapshot.events).modelState,binding:bound.get(sessionId) ?? null})
+        cwd:w.path,modelState:sessionModelEvidence(snapshot.events).modelState,binding:bound.get(sessionId) ?? null})
     }
     rows.sort((a,b) => (a.binding ? 1 : 0) - (b.binding ? 1 : 0) || a.title.localeCompare(b.title))
     return {workspaceId:w.id,path:w.path,sessions:rows}
@@ -368,6 +364,38 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     }
     return result(op,false)
   }
+  // Operator escape hatch: an attempt that can never be resolved (the host
+  // created a session and then stopped publishing it, or the process died
+  // mid-dispatch) used to freeze the whole panel, because "uncertain" blocks
+  // every other action and nothing could clear it. Abandoning rewrites only the
+  // local record: any host session is left untouched and its id stays in the
+  // returned operation, so the operator can still bind or delete it by hand.
+  // A committed creation is never abandonable — that receipt must be bound or
+  // have its model repaired, and destroying it would lose the only proof.
+  async function abandonRoot(auth,input,call = {}) {
+    shape(input,['operationId','workspaceId'])
+    identity(auth)
+    const op = store.getOperation(identity(auth),field(input.operationId,'OPERATION_ID'))
+    if (!op) fail('OPERATION_NOT_FOUND',404)
+    const workspaceId = op.input?.workspaceId ?? optional(input.workspaceId,'WORKSPACE_ID')
+    if (!workspaceId) fail('INVALID_WORKSPACE_ID')
+    await workspace(workspaceId,'session-root-abandon')
+    call.signal?.throwIfAborted()
+    if (op.state === 'created') fail('OPERATION_ALREADY_CREATED',409)
+    if (op.binding) fail('OPERATION_ALREADY_BOUND',409)
+    if (op.state === 'rejected') return {operation:op,abandoned:false}
+    const unknownCreation = op.action === 'ensure' && op.input?.mode === 'new' && op.state === 'unknown'
+    const uncommittedBinding = op.action === 'bind' && op.state === 'reserved'
+    if (!unknownCreation && !uncommittedBinding) fail('OPERATION_NOT_ABANDONABLE',409)
+    const operation = store.update(op.actor,op.operationId,{
+      state:'rejected',
+      error:{code:'ABANDONED_BY_OPERATOR',message:'操作结果无法核实，已作废本地记录；宿主会话未被删除'},
+      abandonedAt:new Date().toISOString(),
+      // Recorded, not resolved: a session may exist, and the operator needs to know.
+      mayHaveHostSession:typeof (op.sessionId ?? op.requestedSessionId) === 'string',
+    },{expectedVersion:op.version ?? 0, rejectVersionConflict:true})
+    return {operation,abandoned:true}
+  }
   // Last synchronous binding CAS after asynchronous host/model preparation.
   // No awaits or host calls: the caller invokes this in the same stack as prompt.
   function recheckBinding(id,revision,expectedEndpoint) {
@@ -382,7 +410,7 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     if ((registry.archivedSessionIds ?? []).includes(binding.sessionId)) fail('SESSION_ARCHIVED',409)
     return {...binding}
   }
-  return {ensureRoot,bindRoot,unbindRoot,inspect,list,catalog,modelCheck,modelRepair,recheckBinding,
+  return {ensureRoot,bindRoot,unbindRoot,inspect,list,catalog,modelCheck,modelRepair,abandonRoot,recheckBinding,
     resolveBinding:(id,revision,call) => validatedBinding(id,revision,call,call?.requireModel!==false),
     resolveSource:(auth,call) => source(auth,call)}
 }

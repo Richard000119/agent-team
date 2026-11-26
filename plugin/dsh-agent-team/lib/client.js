@@ -305,7 +305,7 @@ function renderRoleBindingForm({
   providerOptions,provider,chooseProvider,modelOptions,model,chooseModel,effortOptions,effort,
   setEffort,catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure,bindWork,
   candidate,bindAck,setBindAck,bindingsFresh,onBind,canOpenConversation,openConversation,button,
-  pendingCandidate,onInspectEnsure,onInspectBind,label,
+  pendingCandidate,onInspectEnsure,onInspectBind,onAbandonEnsure,onAbandonBind,label,
   candidateModelState,repairEligible,repairWork,canRepair,onCheckModel,onRepairModel,modelObservation,
 }) {
   const card = (heading,...children) => h('section',{className:'atw-manager-pane',style:{marginBottom:14}},h('h3',null,heading),...children)
@@ -347,7 +347,10 @@ function renderRoleBindingForm({
           (mode==='new'? !capability?.roots?.create||!selectionAck||!provider.trim()||!model.trim():!sessionId.trim())},
           mode==='new'?'创建并选择明确模型':'核对并复用（不创建）')),
       rootWork?h('div',null,h('p',null,`会话操作：${rootWork.operation?.state||'结果未知'} · ${rootWork.operation?.sessionId||rootWork.sessionId||'尚未确认会话 ID'} · 模型：${rootWork.operation?.modelState||'未确认'}`),
-        button('查证会话操作',onInspectEnsure,!capability?.roots?.inspect)):null,
+        button('查证会话操作',onInspectEnsure,!capability?.roots?.inspect),
+        uncertain(rootWork)?h(React.Fragment,null,
+          h('p',{className:'atw-muted'},'一直查不出结果时可作废这条本地记录：作废只清本地状态，不会删除任何已创建的会话；作废后仍可用上面的会话 ID 手动核对或绑定。'),
+          button('放弃未完成操作',onAbandonEnsure,!rootWork.operationId||rootWork.operation?.state!=='unknown'||busy)):null):null,
       candidate?h('div',{'aria-label':'候选模型核对与修复'},
         h('p',null,`候选模型：${candidateModelState || '未确认'}；模型重核只读，不改变宿主默认。`),
         button('模型重核（不选模）',onCheckModel,!capability?.roots?.inspect),
@@ -374,7 +377,8 @@ function renderRoleBindingForm({
         h('p',null,`绑定操作：${bindWork.operation?.binding?'已绑定':bindWork.operation?.state==='rejected'?'失败':'结果未知'} · 原请求 ${bindWork.operationId}`),
         bindWork.operation?.binding?h('p',null,`会话 ${bindWork.operation.binding.sessionId} · 版本 ${bindWork.operation.binding.revision}`):null,
         bindWork.operation?.error?h('p',{role:'alert'},bindWork.operation.error.code||'绑定失败，请查证原操作'):null,
-        button('查证绑定操作',onInspectBind,!capability?.roots?.inspect)):null),
+        button('查证绑定操作',onInspectBind,!capability?.roots?.inspect),
+        uncertain(bindWork)?button('放弃未完成绑定',onAbandonBind,!bindWork.operationId||busy):null):null),
   ]
 }
 
@@ -2861,6 +2865,18 @@ function buildClient(React) {
         await discover(ticket)
       })
     }
+    // Abandoning is the only way out of an attempt that can never be resolved.
+    // It rewrites the local record only, so a host session that may exist stays
+    // untouched and its id remains visible for a manual bind or delete.
+    function abandonWork(kind, work) {
+      if (!work?.operationId) return
+      run('root', async ticket => {
+        const result = await collaborationApi({ action: 'session-root-abandon', operationId: work.operationId })
+        if (!valid(ticket)) return
+        rememberWork(kind, { ...work, operation: result.operation, abandoned: result.abandoned === true })
+        await discover(ticket)
+      })
+    }
     function send(event) {
       event?.preventDefault()
       if (!bindingsFresh || journalError || !sourceReady || sourceSelection.current?.sessionId !== source.sessionId || sourceSelection.current?.revision !== source.revision || !body.trim() || body.length > 30000 || pendingMessage || (!replyTo && (!targetFresh || !permitted(target)))) return
@@ -2965,6 +2981,7 @@ function buildClient(React) {
         setEffort:value=>{setEffort(value);setSelectionAck(false)},catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure:ensureRoot,bindWork,
         candidate,bindAck,setBindAck,bindingsFresh,onBind:bindRoot,canOpenConversation,openConversation,button,
         pendingCandidate,onInspectEnsure:()=>inspectWork('ensure',rootWork),onInspectBind:()=>inspectWork('bind',bindWork),label,
+        onAbandonEnsure:()=>abandonWork('ensure',rootWork),onAbandonBind:()=>abandonWork('bind',bindWork),
         candidateModelState,repairEligible,repairWork,canRepair,onCheckModel:checkModel,onRepairModel:repairModel,modelObservation,
       }),
       card('③ 指挥消息与关联回复',

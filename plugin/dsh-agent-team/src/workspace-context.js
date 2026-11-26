@@ -49,6 +49,7 @@ export const OPERATION_CAPABILITY = Object.freeze({
   'context': 'ledgerRead', 'relation-read': 'ledgerRead', 'loop-read': 'ledgerRead',
   'command-outcome': 'ledgerRead', 'workspace-status': null, 'overview': null,
   'session-root-list': 'roleBind', 'session-root-inspect': 'roleBind', 'model-catalog': null,
+  'session-root-abandon': 'roleBind',
   'session-root-model-check': 'roleBind', 'session-root-model-repair': 'roleBind',
   'command-message-inspect': 'roleBind', 'command-message-reconcile': 'roleBind',
   'task-dispatch-status': 'ledgerRead', 'task-dispatch-reconcile': 'ledgerRead',

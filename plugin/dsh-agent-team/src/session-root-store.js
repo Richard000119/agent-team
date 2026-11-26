@@ -112,13 +112,16 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
       return true
     })
   }
-  function update(actor,id,patch,{expectedVersion} = {}) {
+  function update(actor,id,patch,{expectedVersion,rejectVersionConflict = false} = {}) {
     if (readOnly) readOnlyRefused()
     return transaction(() => {
       const op = getOperation(actor,id)
       if (!op) fail('OPERATION_NOT_FOUND',404)
       // A read-only host observation is valid only for the version it inspected.
-      if (expectedVersion !== undefined && (op.version ?? 0) !== expectedVersion) return op
+      if (expectedVersion !== undefined && (op.version ?? 0) !== expectedVersion) {
+        if (rejectVersionConflict) fail('OPERATION_CHANGED')
+        return op
+      }
       // A concurrent cold read cannot overwrite a committed positive receipt.
       if (op.state === 'created' && patch.state === 'unknown') return op
       return saveOperation({...op,...patch,actor,operationId:id,updatedAt:new Date().toISOString()})
@@ -130,6 +133,7 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
       const op = getOperation(actor,id)
       if (!op) fail('OPERATION_NOT_FOUND',404)
       if (op.binding) return {binding:op.binding,replayed:true}
+      if (op.state === 'rejected') fail('OPERATION_REJECTED')
       checkAuthority(authority)
       const scope = input.slot === 'overall-commander' ? '*' : input.workspaceId
       const previous = parse(db.prepare('SELECT value FROM bindings WHERE slot=? AND scope=?').get(input.slot,scope))

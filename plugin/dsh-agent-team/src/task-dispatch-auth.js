@@ -1,5 +1,5 @@
 import {realpath} from 'node:fs/promises'
-import {samePath} from './core.js'
+import {samePath,sessionDirectoryMatches} from './core.js'
 import {createSessionRootStore,createLazySessionRootStore} from './session-root-store.js'
 import {createRootSessionService} from './session-root-service.js'
 import {sessionModelEvidence} from './session-root-adapter.js'
@@ -47,10 +47,10 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
       inspected=await host.inspect(id,call.signal)
       header=inspected?.meta
     }
-    if(!header?.cwd)header=lookup('agents')?.get?.(id)?.session?.header??lookup('sessions')?.get?.(id)?.header??(await lookup('sessionPersistence')?.stat?.(id))?.header??header
-    if(!header||(header.id!==undefined&&header.id!==id))fail('SESSION_NOT_FOUND',404)
-    if(header.origin==='subagent'||header.parentSession)fail('ROOT_REQUIRED')
-    if(!samePath(await realpath(header.cwd),context.canonicalRoot))fail('WORKSPACE_FORBIDDEN')
+    if(!header)header=lookup('agents')?.get?.(id)?.session?.header??lookup('sessions')?.get?.(id)?.header??(await lookup('sessionPersistence')?.stat?.(id))?.header??header
+    if(!header||header.id!==id)fail('SESSION_NOT_FOUND',404)
+    if(header.origin==='subagent'||header.parentSession!==undefined)fail('ROOT_REQUIRED')
+    if(!await sessionDirectoryMatches(header.cwd,context.canonicalRoot))fail('WORKSPACE_FORBIDDEN')
     if(call.requireModel===true&&sessionModelEvidence(inspected?.events??[]).modelState!=='ready')fail('MODEL_REQUIRED',409)
     return header
   }

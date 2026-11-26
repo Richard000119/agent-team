@@ -17,6 +17,15 @@ export function samePath(a, b) {
   const clean = x => normalize(resolve(x)).replace(/[\\/]+$/, '')
   return process.platform === 'win32' ? clean(a).toLowerCase() === clean(b).toLowerCase() : clean(a) === clean(b)
 }
+// Callers must verify workspace registry membership before using a summary
+// without cwd. A published directory must match the canonical workspace root.
+export async function sessionDirectoryMatches(cwd, canonicalRoot) {
+  if (cwd === undefined) return true
+  if (typeof cwd !== 'string' || !cwd.trim()) return false
+  try { return samePath(await realpath(cwd), canonicalRoot) }
+  catch { return false }
+}
+
 // Canonical path comparison.
 //
 // `samePath` compares resolved STRINGS. On Windows that is not enough: the

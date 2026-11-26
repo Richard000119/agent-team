@@ -2090,6 +2090,18 @@ export function buildClient(React) {
         await discover(ticket)
       })
     }
+    // Abandoning is the only way out of an attempt that can never be resolved.
+    // It rewrites the local record only, so a host session that may exist stays
+    // untouched and its id remains visible for a manual bind or delete.
+    function abandonWork(kind, work) {
+      if (!work?.operationId) return
+      run('root', async ticket => {
+        const result = await collaborationApi({ action: 'session-root-abandon', operationId: work.operationId })
+        if (!valid(ticket)) return
+        rememberWork(kind, { ...work, operation: result.operation, abandoned: result.abandoned === true })
+        await discover(ticket)
+      })
+    }
     function send(event) {
       event?.preventDefault()
       if (!bindingsFresh || journalError || !sourceReady || sourceSelection.current?.sessionId !== source.sessionId || sourceSelection.current?.revision !== source.revision || !body.trim() || body.length > 30000 || pendingMessage || (!replyTo && (!targetFresh || !permitted(target)))) return
@@ -2194,6 +2206,7 @@ export function buildClient(React) {
         setEffort:value=>{setEffort(value);setSelectionAck(false)},catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure:ensureRoot,bindWork,
         candidate,bindAck,setBindAck,bindingsFresh,onBind:bindRoot,canOpenConversation,openConversation,button,
         pendingCandidate,onInspectEnsure:()=>inspectWork('ensure',rootWork),onInspectBind:()=>inspectWork('bind',bindWork),label,
+        onAbandonEnsure:()=>abandonWork('ensure',rootWork),onAbandonBind:()=>abandonWork('bind',bindWork),
         candidateModelState,repairEligible,repairWork,canRepair,onCheckModel:checkModel,onRepairModel:repairModel,modelObservation,
       }),
       card('③ 指挥消息与关联回复',

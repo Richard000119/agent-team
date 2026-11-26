@@ -29,7 +29,7 @@ export function renderRoleBindingForm({
   providerOptions,provider,chooseProvider,modelOptions,model,chooseModel,effortOptions,effort,
   setEffort,catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure,bindWork,
   candidate,bindAck,setBindAck,bindingsFresh,onBind,canOpenConversation,openConversation,button,
-  pendingCandidate,onInspectEnsure,onInspectBind,label,
+  pendingCandidate,onInspectEnsure,onInspectBind,onAbandonEnsure,onAbandonBind,ensureBlocked='',bindBlocked='',label,
   candidateModelState,repairEligible,repairWork,canRepair,onCheckModel,onRepairModel,modelObservation,
 }) {
   const card = (heading,...children) => h('section',{className:'atw-manager-pane',style:{marginBottom:14}},h('h3',null,heading),...children)
@@ -71,7 +71,10 @@ export function renderRoleBindingForm({
           (mode==='new'? !capability?.roots?.create||!selectionAck||!provider.trim()||!model.trim():!sessionId.trim())},
           mode==='new'?'创建并选择明确模型':'核对并复用（不创建）')),
       rootWork?h('div',null,h('p',null,`会话操作：${rootWork.operation?.state||'结果未知'} · ${rootWork.operation?.sessionId||rootWork.sessionId||'尚未确认会话 ID'} · 模型：${rootWork.operation?.modelState||'未确认'}`),
-        button('查证会话操作',onInspectEnsure,!capability?.roots?.inspect)):null,
+        button('查证会话操作',onInspectEnsure,!capability?.roots?.inspect),
+        uncertain(rootWork)?h(React.Fragment,null,
+          h('p',{className:'atw-muted'},'一直查不出结果时可作废这条本地记录：作废只清本地状态，不会删除任何已创建的会话；作废后仍可用上面的会话 ID 手动核对或绑定。'),
+          button('放弃未完成操作',onAbandonEnsure,!rootWork.operationId||rootWork.operation?.state!=='unknown'||busy)):null):null,
       candidate?h('div',{'aria-label':'候选模型核对与修复'},
         h('p',null,`候选模型：${candidateModelState || '未确认'}；模型重核只读，不改变宿主默认。`),
         button('模型重核（不选模）',onCheckModel,!capability?.roots?.inspect),
@@ -98,6 +101,7 @@ export function renderRoleBindingForm({
         h('p',null,`绑定操作：${bindWork.operation?.binding?'已绑定':bindWork.operation?.state==='rejected'?'失败':'结果未知'} · 原请求 ${bindWork.operationId}`),
         bindWork.operation?.binding?h('p',null,`会话 ${bindWork.operation.binding.sessionId} · 版本 ${bindWork.operation.binding.revision}`):null,
         bindWork.operation?.error?h('p',{role:'alert'},bindWork.operation.error.code||'绑定失败，请查证原操作'):null,
-        button('查证绑定操作',onInspectBind,!capability?.roots?.inspect)):null),
+        button('查证绑定操作',onInspectBind,!capability?.roots?.inspect),
+        uncertain(bindWork)?button('放弃未完成绑定',onAbandonBind,!bindWork.operationId||busy):null):null),
   ]
 }

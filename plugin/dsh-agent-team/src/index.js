@@ -73,7 +73,12 @@ function hostService(ctx, name) {
 // untouched, and the lookup given to the layer deliberately skips this wrapper
 // so the agent fallback cannot recurse.
 function sessionService(ctx) {
-  return withSessionInspect(hostService(ctx, 'sessionController'), { lookup: (key) => hostService(ctx, key) })
+  return withSessionInspect(hostService(ctx, 'sessionController'), {
+    lookup: (key) => hostService(ctx, key),
+    // Surface the composed-view gaps once per read: a session that binds to
+    // WORKSPACE_FORBIDDEN must be able to say whether the host omitted cwd.
+    diagnose: (kind, detail) => { try { ctx.logger?.warn?.('dsh-agent-team: %s %s', kind, JSON.stringify(detail)) } catch { /* logging must not fail a read */ } },
+  })
 }
 
 function serviceOf(ctx, name) {
