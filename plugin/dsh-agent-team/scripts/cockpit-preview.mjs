@@ -54,9 +54,10 @@ const origFetch = window.fetch.bind(window);
 window.fetch = (input, init) => origFetch(typeof input === 'string' && input.startsWith('/') ? 'http://127.0.0.1:${port}' + input : input, init);
 const client = window.__mod.factory(() => React);
 let Panel;
-client.apply({ desktopWorkbenches: { register: (e, c) => { Panel = c } }, effect: f => f() });
 const empty = { getSnapshot: () => ({ byId: {}, items: [] }), subscribe: () => () => {} };
-const ctx = { sessions: { list: empty }, workspaces: { list: empty }, remote: { session: {} } };
+const sessionsStore = { getSnapshot: () => ({ byId: { 'root-preview': { id: 'root-preview', parentId: null, cwd: ${JSON.stringify(ROOT)}, title: 'Commander 预览' } } }), subscribe: () => () => {} };
+const ctx = { sessions: { list: sessionsStore }, workspaces: { list: empty }, remote: { session: {} } };
+client.apply({ ...ctx, desktopWorkbenches: { register: (e, c) => { Panel = c } }, effect: f => f() });
 const service = { defaultWorkspace: () => ({ workspaceId: 'agent-team', path: ${JSON.stringify(ROOT)} }), currentSession: () => null };
 ReactDOM.createRoot(document.getElementById('root')).render(
   React.createElement(Panel, { active: true, service, entry: { id: 'preview' }, ctx }));
@@ -89,6 +90,9 @@ if (queue) {
   console.log('ESCAPE_CLOSES', open === 0)
 }
 await page.click('.atw-mission >> text=任务看板'); await page.waitForTimeout(900); await shot('03-任务看板弹窗-真实数据')
+await page.click('.atw-tabs >> text=Agent 团队'); await page.waitForTimeout(700); await shot('06-Agent身份条-真实数据')
+const bindEntry = await page.$('text=绑定为总指挥…')
+if (bindEntry) { await bindEntry.click(); await page.waitForTimeout(400); await shot('07-绑定确认抽屉-真实数据'); await page.keyboard.press('Escape'); await page.waitForTimeout(300) }
 await page.click('.atw-modal-head >> text=关闭'); await page.waitForTimeout(300)
 await page.click('.atw-mission >> text=工具'); await page.waitForTimeout(600); await shot('04-工具弹窗-真实数据')
 await page.click('.atw-modal-head >> text=关闭'); await page.waitForTimeout(300)

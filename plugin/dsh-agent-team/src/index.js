@@ -6,6 +6,7 @@ import { p0Store } from './p0-store.js'
 import { managerStore } from './manager-store.js'
 import { createCommandOutcomes } from './command-outcome.js'
 import { createOrgModel } from './org-model.js'
+import { createSessionLinkRuntime,isSessionLinkAction } from './session-link-runtime.js'
 import { createHash } from 'node:crypto'
 import { attentionStore } from './attention.js'
 import { taskSubmissionKey, taskAcceptanceView } from './management.js'
@@ -31,6 +32,7 @@ import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { realpath } from 'node:fs/promises'
+import { readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView } from './core.js'
 
@@ -54,7 +56,9 @@ export function apply(ctx, config) {
   const headers = {'cache-control':'no-store'}
   let calls = 0
   const pendingIds = new Map()
-  const version='0.5.7'
+  const version=JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).version
+  const sessionLink=createSessionLinkRuntime({lookup:key=>hostService(ctx,key),registry:ctx.workspaceRegistry,root:config.workspaceRoot})
+  ctx.effect?.(()=>()=>sessionLink.close())
   // Evidence class of the RESPONSE ITSELF, per the data model's T|C|D|U enum
   // (projects/workbench-upgrade/artifacts/requirements.md §1):
   //   T = real tool output from this run; C = static source check;
@@ -413,6 +417,18 @@ export function apply(ctx, config) {
   // Model-only dependencies remain optional; the existing plugin still loads.
   let modelStore
   ctx.effect?.(()=>()=>{modelStore?.close()})
+  // Connection's exact Fetch registry admits owner peers before invoking fetch.
+  // HTTP Auth is owner-on-behalf; it never asserts a model session identity.
+  ctx.connection.fetch.register({
+    path:'/api/agent-team/session-link',methods:['GET','POST'],requestBody:'buffered',
+    async fetch(request) {
+      if(request.method==='GET')return Response.json({ok:true,data:{capabilities:sessionLink.capabilities()}},{headers})
+      let body
+      try{body=await readBody(request)}catch(error){const status=error.status===413?413:400;return Response.json({ok:false,error:{code:status===413?'BODY_TOO_LARGE':'INVALID_JSON',message:error.message},status},{status,headers})}
+      const result=await sessionLink.request(body,{signal:request.signal})
+      return Response.json(result,{status:result.ok?200:result.status,headers})
+    }
+  })
   ctx.connection.fetch.register({
     path:'/api/agent-team/model-dispatch',methods:['POST'],requestBody:'buffered',
     async fetch(request){
@@ -454,13 +470,17 @@ export function apply(ctx, config) {
       try {
         if (request.method==='GET') {
           const workspaces = await workspacesList()
-          return Response.json({ok:true,version,capabilities,p0:p0.capabilities,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
+          return Response.json({ok:true,version,capabilities,sessionLink:sessionLink.capabilities(),p0:p0.capabilities,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
         }
         let body
         try { body = await readBody(request) } catch(error) {
           const response=await p0.handle(null)
           response.body.error.code=error.status===413?'BODY_TOO_LARGE':'INVALID_JSON'
           return Response.json(response.body,{status:error.status===413?413:400,headers})
+        }
+        if(isSessionLinkAction(body.action)){
+          const result=await sessionLink.request(body,{signal:request.signal})
+          return Response.json(result,{status:result.ok?200:result.status,headers})
         }
         if(typeof body.action==='string'&&body.action.startsWith('p0-')){
           const response=await p0.handle(body)
