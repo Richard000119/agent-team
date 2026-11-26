@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
-import { mkdir, rename, writeFile } from 'node:fs/promises'
+import { mkdir, rename, writeFile, readFile, open, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
+import {withStoreFileLock} from './store-file-lock.js'
 
 // Command outcome attribution for management dispatches.
 //
@@ -57,6 +58,33 @@ const CLAIMED_CHANNEL = 'agent/inbox/claimed'
 
 export function keyOf(workspaceId, requestId) {
   return `${workspaceId}\u0000${requestId}`
+}
+
+// Evidence advances within a stage too (spliced keeps state='registered').
+// Keep the first durable non-null fact when another process flushes an older
+// snapshot; stage rank alone cannot protect those facts.
+function mergeRecord(disk, local) {
+  if (!disk) return local
+  for (const key of ['workspaceId','requestId','commandId','childSessionId','parentSessionId','textHash']) {
+    if ((disk[key] ?? null) !== (local[key] ?? null)) {
+      throw Object.assign(Error('结局记录身份冲突'), {code:'REQUEST_ID_CONFLICT',status:409})
+    }
+  }
+  for (const key of ['messageId','turn','deliveryRpcId']) {
+    if (disk[key] != null && local[key] != null && disk[key] !== local[key]) {
+      throw Object.assign(Error('结局记录证据冲突'), {code:'REQUEST_ID_CONFLICT',status:409})
+    }
+  }
+  const rank = row => row.state === 'settled' ? 2 : row.state === 'claimed' ? 1 : 0
+  const primary = rank(local) > rank(disk) ? local : disk
+  const secondary = primary === local ? disk : local
+  const merged = {...secondary,...primary}
+  for (const key of ['messageId','turn','deliveredAt','deliveredSeq','deliverySource','deliveryRpcId',
+    'claimedAt','claimedSeq','claimSource','settledAt','settledSeq']) {
+    merged[key] = primary[key] ?? secondary[key] ?? null
+  }
+  merged.deliveryRpcMatch = disk.deliveryRpcMatch === true || local.deliveryRpcMatch === true
+  return merged
 }
 
 export function mapTurnEndReason(reason) {
@@ -192,6 +220,7 @@ function reduceSpliced(state, input) {
       const matchesRequest = rpcId !== null && record.requestId === rpcId
       const matchesMessage = messageId !== null && record.messageId === messageId
       if (!matchesRequest && !matchesMessage) continue
+      if (rpcId !== null && !matchesRequest) continue
       if (record.messageId !== null && messageId !== null && record.messageId !== messageId) continue
       const updated = {
         ...record,
@@ -234,6 +263,8 @@ function reduceClaimed(state, input) {
     const matchesRequest = rpcId !== null && record.requestId === rpcId
     const matchesMessage = messageId !== null && record.messageId === messageId
     if (!matchesRequest && !matchesMessage) continue
+    if (rpcId !== null && !matchesRequest) continue
+    if (record.messageId !== null && messageId !== null && record.messageId !== messageId) continue
     if (record.state === 'settled') continue
     if (record.state === 'claimed') {
       if (record.turn === turn) continue
@@ -341,6 +372,7 @@ function sanitizeRecord(raw) {
     parentSessionId: typeof raw.parentSessionId === 'string' ? raw.parentSessionId : null,
     childSessionId: raw.childSessionId,
     textHash: typeof raw.textHash === 'string' ? raw.textHash : null,
+    taskIdentity: raw.taskIdentity && typeof raw.taskIdentity==='object' ? raw.taskIdentity : null,
     state: STATE_VALUES.has(raw.state) ? raw.state : 'registered',
     registeredAt: typeof raw.registeredAt === 'string' ? raw.registeredAt : null,
     messageId: typeof raw.messageId === 'string' ? raw.messageId : null,
@@ -409,6 +441,13 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
 
   let state = loadSync()
   let chain = Promise.resolve()
+  let lastWrite = chain
+  // WB-NEXT-006 (005 review S1): a closed table must never observe or persist
+  // again. Without this, a stale table kept alive by a leaked fan-out listener
+  // would overwrite a reopened root's outcomes.json with an old snapshot
+  // (lost update) after invalidate/close.
+  let closed = false
+  let subscriptionDisposers = []
 
   function serialize() {
     return {
@@ -422,15 +461,45 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
   }
 
   function persist() {
-    chain = chain
+    // A closed table never queues new writes; already-queued writes still
+    // complete through flush() so close() never drops a committed record.
+    if (closed) return chain
+    lastWrite = chain
       .then(async () => {
         await mkdir(dir, { recursive: true })
-        const temp = join(dir, `outcomes-${randomUUID()}.tmp`)
-        await writeFile(temp, JSON.stringify(serialize(), null, 2), 'utf8')
-        await rename(temp, path)
+        await withStoreFileLock(join(dir, 'outcomes.lock'), async () => {
+          let disk = null
+          try {disk = JSON.parse(await readFile(path, 'utf8'))} catch(error) {
+            // Absent/corrupt legacy JSON is recoverable. Directory/permission
+            // faults must fail the durable acknowledgement, never look empty.
+            if (error.code && error.code !== 'ENOENT') throw error
+          }
+          const merged = {...(disk?.records ?? {})}
+          let conflict = null
+          for (const [key, row] of Object.entries(state.records)) {
+            try { merged[key] = mergeRecord(merged[key], row) }
+            catch(error) {
+              if(error.code!=='REQUEST_ID_CONFLICT')throw error
+              // Reject this write, but restore only the contradictory in-memory
+              // record to disk authority so it cannot poison unrelated requests.
+              // The rejecting lastWrite and errors[] still report the conflict.
+              state.records = {...state.records,[key]:merged[key]}
+              conflict ??= error
+            }
+          }
+          if(conflict)throw conflict
+          state.records = evict(merged)
+          const temp = join(dir, `outcomes-${randomUUID()}.tmp`)
+          try {
+            await writeFile(temp, JSON.stringify(serialize(), null, 2), 'utf8')
+            const handle = await open(temp, 'r+')
+            try {await handle.sync()} finally {await handle.close()}
+            await rename(temp, path)
+          } finally {await rm(temp, {force:true}).catch(() => {})}
+        })
       })
-      .catch(error => { recordError('write', error) })
-    return chain
+    chain = lastWrite.catch(error => { recordError('write', error) })
+    return lastWrite
   }
 
   function flush() { return chain }
@@ -443,7 +512,8 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     // Loading the plugin must not create a data file: only real command records
     // (or recorded read failures) are worth writing.
     if (Object.keys(state.records).length === 0 && state.errors.length === 0) return chain
-    return persist()
+    persist()
+    return chain
   }
 
   function installSubscription(ctx) {
@@ -462,8 +532,12 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
       const guard = name => (...args) => {
         try { observe(name, ...args) } catch (error) { recordError(`observe:${name}`, error) }
       }
-      ctx.on('session/event', guard('session/event'))
-      ctx.on('agent/inbox/claimed', guard('agent/inbox/claimed'))
+      // Capture the host's unsubscribe handles (cordis ctx.on returns a
+      // disposer). close() removes the listeners so an invalidated root's
+      // table stops receiving events (005 review S1).
+      const offSession = ctx.on('session/event', guard('session/event'))
+      const offClaimed = ctx.on('agent/inbox/claimed', guard('agent/inbox/claimed'))
+      subscriptionDisposers = [offSession, offClaimed].filter(off => typeof off === 'function')
       state.subscription = {
         available: true,
         mechanism: 'ctx.on',
@@ -484,6 +558,9 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
   }
 
   function observe(name, ...args) {
+    // A closed table is inert: it never reduces, never persists, and can
+    // therefore never overwrite a reopened root's snapshot (005 review S1).
+    if (closed) return { changed: false, ignored: 'closed' }
     const input = name === CLAIMED_CHANNEL
       ? eventFromClaimed(args[0], clock())
       : name === SESSION_CHANNEL
@@ -492,7 +569,7 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     if (input === null) return { changed: false, ignored: 'unhandled-channel' }
     const result = reduceEvent(state, input)
     state = { ...result.state, updatedAt: new Date(clock()).toISOString() }
-    if (result.changed) persist()
+    if (result.changed) {persist(); /* handled by chain; durable callers use lastWrite */}
     return { changed: result.changed, applied: result.applied ?? [], ignored: result.ignored ?? null }
   }
 
@@ -517,6 +594,7 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
   }
 
   function register(input = {}) {
+    if (closed) throw Object.assign(new Error('结局存储已关闭；请重新解析工作区上下文'), { code: 'STORAGE_UNAVAILABLE', status: 503 })
     if (typeof input.requestId !== 'string' || !input.requestId) throw Object.assign(new Error('requestId 不能为空'), { code: 'INVALID_REQUEST_ID' })
     if (typeof input.childSessionId !== 'string' || !input.childSessionId) throw Object.assign(new Error('childSessionId 不能为空'), { code: 'INVALID_CHILD_SESSION' })
     if (typeof input.workspaceId !== 'string' || !input.workspaceId) throw Object.assign(new Error('workspaceId 不能为空'), { code: 'INVALID_WORKSPACE' })
@@ -530,6 +608,7 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
       parentSessionId: typeof input.parentSessionId === 'string' ? input.parentSessionId : null,
       childSessionId: input.childSessionId,
       textHash: typeof input.textHash === 'string' ? input.textHash : null,
+      taskIdentity: input.taskIdentity ?? null,
       state: 'registered',
       registeredAt: new Date(clock()).toISOString(),
       messageId: null,
@@ -556,6 +635,21 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     return { ...record, duplicate: false }
   }
 
+  async function registerDurable(input) {
+    const record = register(input)
+    if (record.duplicate) {
+      if (['childSessionId','parentSessionId','textHash','commandId'].some(key => (record[key] ?? null) !== (input[key] ?? null))) {
+        throw Object.assign(Error('结局登记请求与原记录冲突'), {code:'REQUEST_ID_CONFLICT',status:409})
+      }
+      // An earlier asynchronous write may have failed; memory is not an ack.
+      persist()
+    }
+    try {await lastWrite} catch(error) {
+      throw Object.assign(Error(`结局持久登记失败：${error.message}`), {code:'STORAGE_UNAVAILABLE',status:503,cause:error})
+    }
+    return record
+  }
+
   function get({ workspaceId, requestId } = {}) {
     if (typeof workspaceId !== 'string' || typeof requestId !== 'string') return null
     const record = state.records[keyOf(workspaceId, requestId)]
@@ -573,6 +667,7 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
       parentSessionId: record.parentSessionId,
       childSessionId: record.childSessionId,
       textHash: record.textHash,
+      taskIdentity: record.taskIdentity,
       state: record.state,
       outcome: derived.outcome,
       reason: derived.reason,
@@ -608,10 +703,19 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     return rows.slice(0, size).map(record => describe({ workspaceId, requestId: record.requestId }))
   }
 
+  function disposeSubscription() {
+    for (const off of subscriptionDisposers) { try { off() } catch { /* ignore */ } }
+    subscriptionDisposers = []
+    if (state.subscription?.available === true) {
+      state.subscription = { ...state.subscription, available: false, reason: '订阅已随存储关闭移除（invalidate/close）' }
+    }
+  }
+
   return {
     path,
     dir,
     register,
+    registerDurable,
     get,
     describe,
     list,
@@ -622,9 +726,12 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     errors: () => state.errors.map(entry => ({ ...entry })),
     stats: () => ({ ...state.stats }),
     recordError,
-    reload: () => { state = loadSync() },
+    reload: () => { if (!closed) state = loadSync() },
     flush,
-    close: () => flush(),
+    // Close removes the shared-subscription listeners FIRST, then flushes the
+    // already-queued writes. After close the table is inert (005 review S1).
+    close: () => { closed = true; disposeSubscription(); return flush() },
+    disposeSubscription,
     claimTimeoutMs,
     limit,
     fileName,

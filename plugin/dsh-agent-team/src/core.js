@@ -2,7 +2,13 @@ import { spawn } from 'node:child_process'
 import { realpath } from 'node:fs/promises'
 import { resolve, normalize } from 'node:path'
 
-export function fail(message, status = 400) { return Object.assign(new Error(message), { status }) }
+export function fail(message, status = 400, code) {
+  const error = Object.assign(new Error(message), { status })
+  // WB-NEXT-005 (c6): rejection paths may carry a stable machine code beside
+  // the human message. Existing callers keep the message+status unchanged.
+  if (typeof code === 'string' && code) error.code = code
+  return error
+}
 export function text(value, name, limit = 4000) {
   if (typeof value !== 'string' || !value.trim() || value.length > limit) throw fail(`${name}不能为空，且不能超过 ${limit} 字符`)
   return value.trim()
@@ -79,12 +85,24 @@ export async function readBody(request) {
   return body
 }
 export function runBridge(python, bridge, workspace, payload) {
+  // WB-NEXT-005 (c6 §4, observation A): a missing python used to reach
+  // spawn(undefined) and surface as a raw 500 TypeError. Validate BEFORE
+  // spawn and report the structured capability error; never fall back to
+  // writing the control root.
+  if (typeof python !== 'string' || !python.trim()) {
+    return Promise.reject(fail('Python 未配置或不可用；无法执行任务工具。', 503, 'PYTHON_UNAVAILABLE'))
+  }
   return new Promise((resolveResult, reject) => {
-    const child = spawn(python, ['-X','utf8', bridge, '--workspace', workspace], {shell:false, windowsHide:true, stdio:['pipe','pipe','pipe'], env:{...process.env,PYTHONUTF8:'1'}})
+    let child
+    try {
+      child = spawn(python, ['-X','utf8', bridge, '--workspace', workspace], {shell:false, windowsHide:true, stdio:['pipe','pipe','pipe'], env:{...process.env,PYTHONUTF8:'1'}})
+    } catch (error) {
+      return reject(fail(`Python 启动失败：${error.message}`, 503, 'PYTHON_UNAVAILABLE'))
+    }
     const out = []; const err = []; let size = 0; let settled = false; let timer
     const done = (error, result) => { if (settled) return; settled = true; clearTimeout(timer); error ? reject(error) : resolveResult(result) }
     timer = setTimeout(() => { child.kill(); done(fail('任务工具超时；请核对状态后再重试，不要重复提交。', 504)) }, 30000)
-    child.on('error', error => done(fail(`Python 启动失败：${error.message}`, 503)))
+    child.on('error', error => done(fail(`Python 启动失败：${error.message}`, 503, 'PYTHON_UNAVAILABLE')))
     child.stdin.on('error', error => done(fail(`任务工具输入失败：${error.message}`, 503)))
     child.stdout.on('data', chunk => { size += chunk.length; if (size > 12000000) { child.kill(); done(fail('工作区快照过大，请使用 CLI 检查。', 413)) } else out.push(chunk) })
     child.stderr.on('data', chunk => { if (err.reduce((n,x)=>n+x.length,0) < 50000) err.push(chunk) })
