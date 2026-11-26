@@ -1,0 +1,216 @@
+[
+  {
+    "id": "dsh-agent-team@0.5.8-session-link.1",
+    "name": "dsh-agent-team",
+    "version": "0.5.8-session-link.1",
+    "size": 308696,
+    "unpackedSize": 1095921,
+    "shasum": "8553b4f35221f111bec32ed997618eb4d6643f7f",
+    "integrity": "sha512-LOJUtIJ75XVd6xccYCaV/WddfxQXZL8StZ97GIiaVdND124tLOyCZGAdYb1TFyzB2mPOv/G5VjeuW4dQHtveqg==",
+    "filename": "dsh-agent-team-0.5.8-session-link.1.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1062,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 10305,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 279,
+        "mode": 420
+      },
+      {
+        "path": "docs/session-collaboration.md",
+        "size": 8055,
+        "mode": 420
+      },
+      {
+        "path": "lib/client.js",
+        "size": 238336,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 1110,
+        "mode": 420
+      },
+      {
+        "path": "src/attention.js",
+        "size": 2187,
+        "mode": 420
+      },
+      {
+        "path": "src/bridge.py",
+        "size": 10311,
+        "mode": 420
+      },
+      {
+        "path": "src/client.js",
+        "size": 238230,
+        "mode": 420
+      },
+      {
+        "path": "src/command-message-service.js",
+        "size": 10515,
+        "mode": 420
+      },
+      {
+        "path": "src/command-message-store.js",
+        "size": 21761,
+        "mode": 420
+      },
+      {
+        "path": "src/command-outcome.js",
+        "size": 26139,
+        "mode": 420
+      },
+      {
+        "path": "src/core.js",
+        "size": 6876,
+        "mode": 420
+      },
+      {
+        "path": "src/evidence-index.js",
+        "size": 15480,
+        "mode": 420
+      },
+      {
+        "path": "src/host-readonly-store.js",
+        "size": 18423,
+        "mode": 420
+      },
+      {
+        "path": "src/index.js",
+        "size": 42241,
+        "mode": 420
+      },
+      {
+        "path": "src/legacy-adapters.js",
+        "size": 27372,
+        "mode": 420
+      },
+      {
+        "path": "src/loop-store.js",
+        "size": 41774,
+        "mode": 420
+      },
+      {
+        "path": "src/management.js",
+        "size": 10433,
+        "mode": 420
+      },
+      {
+        "path": "src/manager-store.js",
+        "size": 8303,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-adapter.js",
+        "size": 14700,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-api.js",
+        "size": 7249,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-store.js",
+        "size": 4799,
+        "mode": 420
+      },
+      {
+        "path": "src/observe.js",
+        "size": 5993,
+        "mode": 420
+      },
+      {
+        "path": "src/org-model.js",
+        "size": 51639,
+        "mode": 420
+      },
+      {
+        "path": "src/overview.js",
+        "size": 6825,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-adapter.js",
+        "size": 1437,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-api.js",
+        "size": 11199,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-contract.js",
+        "size": 11256,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-read.py",
+        "size": 8766,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.js",
+        "size": 2916,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.py",
+        "size": 48497,
+        "mode": 420
+      },
+      {
+        "path": "src/project-identity.js",
+        "size": 54720,
+        "mode": 420
+      },
+      {
+        "path": "src/relation-store.js",
+        "size": 85345,
+        "mode": 420
+      },
+      {
+        "path": "src/session-delivery.js",
+        "size": 7551,
+        "mode": 420
+      },
+      {
+        "path": "src/session-link-runtime.js",
+        "size": 6443,
+        "mode": 420
+      },
+      {
+        "path": "src/session-link-tools.js",
+        "size": 5660,
+        "mode": 420
+      },
+      {
+        "path": "src/session-root-adapter.js",
+        "size": 2050,
+        "mode": 420
+      },
+      {
+        "path": "src/session-root-service.js",
+        "size": 12806,
+        "mode": 420
+      },
+      {
+        "path": "src/session-root-store.js",
+        "size": 6878,
+        "mode": 420
+      }
+    ],
+    "entryCount": 40,
+    "bundled": []
+  }
+]

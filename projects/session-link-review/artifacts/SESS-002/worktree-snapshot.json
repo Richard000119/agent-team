@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-25T06:12:57.162Z",
+  "head": "1610b52cf71ea4e7601a151d0cd2cea3e25f3aa0",
+  "files": [
+    {
+      "file": "plugin-research/out/main/index.js",
+      "sha256": "54fa07455b71fffaf3b013a337bb5553e525f6c4e85413b55191a9a9b7d85253",
+      "tracked": true
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-delivery.js",
+      "sha256": "f9b56fe769cad43f46e42fb9e7e55368bc9afcf259b241005afe8680cdff3eba",
+      "tracked": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/command-message-store.js",
+      "sha256": "47fd260b1cb464e30369ef2a366cff03e128d25c6bef22b49e92250758b75783",
+      "tracked": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/command-message-service.js",
+      "sha256": "26313a125c2487b7fb78fd7cebeb04cfa8154a201be10d1818d488b27ea9e0c2",
+      "tracked": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-service.test.js",
+      "sha256": "5fa885f4b8a8d0d94c245a3827c28ecef85dd74debec3baa38944c08213b8b8c",
+      "tracked": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/mutation-command-message-check.mjs",
+      "sha256": "6f985883d8320dd68d4cbc2dd80545c94bf2364d08e26b85ab334e71955760e4",
+      "tracked": false
+    }
+  ]
+}

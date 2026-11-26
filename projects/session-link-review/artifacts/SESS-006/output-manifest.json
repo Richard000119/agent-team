@@ -1,0 +1,30 @@
+[
+  {
+    "Path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\client.js",
+    "Hash": "FC94A16F3BEF6A22C68AE35B7AFAB02FF28816F40D0462F72F4CA241968A71F2"
+  },
+  {
+    "Path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\lib\\client.js",
+    "Hash": "1D32B8C709DCBAEC7CB92FF88034C030D5D8640A9CED60AAA043D792F216126C"
+  },
+  {
+    "Path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\src\\command-message-store.js",
+    "Hash": "74F76AE8898679FF8F2010B21903D3F680D02AD92169472C65206306758C87A6"
+  },
+  {
+    "Path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\session-collaboration-client.test.js",
+    "Hash": "9652A0237B989F9AE2BC7550589A47DEC11F80E69CA688B0F370B75CE6BB9A0B"
+  },
+  {
+    "Path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\test\\command-message-constructor.test.js",
+    "Hash": "26762589B32F423F7672262939005B73D82A9F8F951C595F5F583AF44909532F"
+  },
+  {
+    "Path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\docs\\session-collaboration.md",
+    "Hash": "CB160B8059AEA4DB4059CE18B095EA21D53553868433BCEDF9D1FFBDCEF6A1F8"
+  },
+  {
+    "Path": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\README.md",
+    "Hash": "E84B394A74C07D9DF45DAD14A061A257272129BE9C51A680565284091B04E448"
+  }
+]

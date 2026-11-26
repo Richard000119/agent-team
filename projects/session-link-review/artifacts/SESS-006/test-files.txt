@@ -1,0 +1,9 @@
+test/client.test.js
+test/command-outcome-client.test.js
+test/manager-client.test.js
+test/model-client.test.js
+test/p0-client.test.js
+test/session-collaboration-client.test.js
+test/console-navigation.test.js
+test/decision-label.test.js
+test/task-acceptance-banner.test.js

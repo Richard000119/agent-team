@@ -1,0 +1,8 @@
+{
+  "baselineUnchanged": true,
+  "buildBytesMatch": true,
+  "buildSha256": "1d32b8c709dcbaec7cb92ff88034c030d5d8640a9ced60aaa043d792f216126c",
+  "javascriptSyntaxFiles": 125,
+  "pythonMemoryCompileFiles": 14,
+  "version": "0.5.8-session-link.1"
+}

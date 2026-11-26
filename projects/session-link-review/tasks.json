@@ -1,0 +1,406 @@
+{
+  "updated_at": "2026-11-25T16:11:52+08:00",
+  "tasks": [
+    {
+      "id": "AUDIT-001",
+      "title": "源码与会话能力独立复核",
+      "team": "engineering",
+      "role": "reviewer",
+      "assignee": "codex-workspace-review",
+      "status": "completed",
+      "depends_on": [],
+      "description": "源码与会话能力独立复核",
+      "acceptance_criteria": [
+        "区分源码实现与真实宿主可用；核实普通会话创建与通信缺口；记录测试结果及证据路径"
+      ],
+      "artifacts": [
+        "artifacts/AUDIT-001.md"
+      ],
+      "summary": "已完成源码能力矩阵、风险及下一步建议；普通主会话底层入口存在但双向闭环未验收",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-commander",
+        "feedback": "已对照源码关键路径、本轮实跑和安装文件哈希核验，报告裁定与证据边界一致；解锁方案安排",
+        "at": "2026-11-25T13:54:10+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "codex-commander",
+          "feedback": "已对照源码关键路径、本轮实跑和安装文件哈希核验，报告裁定与证据边界一致；解锁方案安排",
+          "at": "2026-11-25T13:54:10+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:52:18+08:00",
+      "updated_at": "2026-11-25T13:54:10+08:00"
+    },
+    {
+      "id": "PLAN-001",
+      "title": "裁定下一阶段架构与实施顺序",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "codex-session-architect",
+      "status": "completed",
+      "depends_on": [
+        "AUDIT-001"
+      ],
+      "description": "裁定下一阶段架构与实施顺序",
+      "acceptance_criteria": [
+        "明确普通会话目标和最小闭环；列出依赖验收与角色责任；隔离模型分派遗留及部署验证"
+      ],
+      "artifacts": [
+        "artifacts/PLAN-001.md"
+      ],
+      "summary": "已完成普通主会话最小闭环方案及SESS-001至008依赖、责任与验收；后续仅规划不执行",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-workspace-review",
+        "feedback": "独立复审通过：普通会话最小闭环依赖责任验收明确，保留测试失败和安装差异；仅通过安排，SESS保持pending不触发；并发后续源码未纳入本轮审计",
+        "at": "2026-11-25T13:58:44+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "codex-workspace-review",
+          "feedback": "独立复审通过：普通会话最小闭环依赖责任验收明确，保留测试失败和安装差异；仅通过安排，SESS保持pending不触发；并发后续源码未纳入本轮审计",
+          "at": "2026-11-25T13:58:44+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:52:18+08:00",
+      "updated_at": "2026-11-25T13:58:44+08:00"
+    },
+    {
+      "id": "SESS-001",
+      "title": "恢复可复现的Windows测试基线",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": "codex-baseline",
+      "status": "completed",
+      "depends_on": [
+        "PLAN-001"
+      ],
+      "description": "恢复可复现的Windows测试基线",
+      "acceptance_criteria": [
+        "定位JS与Python临时目录清理错误；保留路径防护断言；相关与全量套件可复现通过"
+      ],
+      "artifacts": [
+        "artifacts/SESS-001/diagnosis.md",
+        "artifacts/SESS-001/python-full.log",
+        "artifacts/SESS-001/js-full.log"
+      ],
+      "summary": "定位Windows悬空文件符号链接清理顺序问题；两测试仅改fixture保留全部逃逸断言且不skip；Python全量37通过，JS全量400例398通过0失败2原有宿主skip，guard通过；提交独立review",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-independent-review",
+        "feedback": "独立审查通过：LIFO/finally在递归清理前严格unlink，安全断言保留且无隐藏skip；独立复跑Python12/12、JS7/7，核对全量37通过及398通过0失败2宿主skip和guard。证据artifacts/reviews/SESS-001-review.md；真实DSH验收留008。",
+        "at": "2026-11-25T14:16:47+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "codex-independent-review",
+          "feedback": "独立审查通过：LIFO/finally在递归清理前严格unlink，安全断言保留且无隐藏skip；独立复跑Python12/12、JS7/7，核对全量37通过及398通过0失败2宿主skip和guard。证据artifacts/reviews/SESS-001-review.md；真实DSH验收留008。",
+          "at": "2026-11-25T14:16:47+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:56:51+08:00",
+      "updated_at": "2026-11-25T14:16:47+08:00"
+    },
+    {
+      "id": "SESS-002",
+      "title": "核实宿主普通会话接口并冻结契约",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "codex-host-contract",
+      "status": "completed",
+      "depends_on": [
+        "PLAN-001"
+      ],
+      "description": "核实宿主普通会话接口并冻结契约",
+      "acceptance_criteria": [
+        "核实创建复用模型选择及忙闲冷会话语义；冻结消息关联状态与工具契约；接口读取与真实执行分开留证"
+      ],
+      "artifacts": [
+        "artifacts/SESS-002/host-contract.md",
+        "artifacts/SESS-002/coder-brief.md",
+        "artifacts/SESS-002/source-manifest.json",
+        "artifacts/SESS-002/worktree-snapshot.json",
+        "artifacts/SESS-002/extract-host.cjs"
+      ],
+      "summary": "只读核实本机宿主创建复用、prompt、模型、工具身份与owner HTTP边界；冻结应用接口及003/004/005/006 ownership，复用修正既有command-message栈；真实执行待DSH验收",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-independent-review",
+        "feedback": "独立定点契约审查通过：核实new/existing、create不同ID与attach失败、工具exec身份与owner HTTP、prompt取消及非原子去重、模型默认副作用；003/004/005/006签名和ownership一致且复用既有消息栈。8份引用副本hash吻合。证据artifacts/reviews/SESS-002-review.md；准许候选实现推进，真实DSH验收留008。",
+        "at": "2026-11-25T14:18:31+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "codex-independent-review",
+          "feedback": "独立定点契约审查通过：核实new/existing、create不同ID与attach失败、工具exec身份与owner HTTP、prompt取消及非原子去重、模型默认副作用；003/004/005/006签名和ownership一致且复用既有消息栈。8份引用副本hash吻合。证据artifacts/reviews/SESS-002-review.md；准许候选实现推进，真实DSH验收留008。",
+          "at": "2026-11-25T14:18:31+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:56:51+08:00",
+      "updated_at": "2026-11-25T14:18:31+08:00"
+    },
+    {
+      "id": "SESS-003",
+      "title": "普通会话创建复用与稳定绑定",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "codex-root-builder",
+      "status": "completed",
+      "depends_on": [
+        "SESS-001",
+        "SESS-002"
+      ],
+      "description": "普通会话创建复用与稳定绑定",
+      "acceptance_criteria": [
+        "会话能力与tracker写权限分开；显式创建复用并落盘绑定；创建超时重复请求可查证"
+      ],
+      "artifacts": [
+        "artifacts/SESS-003/implementation.md",
+        "artifacts/SESS-003/integration-notes.md",
+        "artifacts/SESS-003/revision-before.log",
+        "artifacts/SESS-003/revision-tests.log",
+        "artifacts/SESS-003/revision-race-probe.log",
+        "artifacts/SESS-003/revision-source-manifest.json"
+      ],
+      "summary": "修复独立审查P1：reconcile以operation版本CAS拒绝延迟快照覆盖ready/selection；新增确定性交错与unknown收敛回归，修复前可复现失败，修订后29/29针对性测试通过，原审查probe全部ready；未重复全量",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-independent-review",
+        "feedback": "修订复审通过：reconcile观察版本与事务内CAS阻止延迟快照降级成功回执，保留unknown正向恢复。独立针对性29/29通过；原独立race-probe三项均ready，新增回归验证operation/selection、列表、已绑定resolveBinding与单次create/select。原P1关闭，证据artifacts/reviews/SESS-003-review.md。",
+        "at": "2026-11-25T14:44:35+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "codex-independent-review",
+          "feedback": "P1：并发重放reconcile可用延迟inspect无selection快照覆盖已提交created/ready，落成model-required；确定性复现artifacts/reviews/SESS-003-race-probe.mjs及.log。修复reconcile/update CAS或事务正回执单调性，补延迟reconcile与selectModel成功交错回归，保持operation/列表/已绑定resolveBinding ready且只create/select一次。详见artifacts/reviews/SESS-003-review.md。",
+          "at": "2026-11-25T14:32:59+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "codex-independent-review",
+          "feedback": "修订复审通过：reconcile观察版本与事务内CAS阻止延迟快照降级成功回执，保留unknown正向恢复。独立针对性29/29通过；原独立race-probe三项均ready，新增回归验证operation/selection、列表、已绑定resolveBinding与单次create/select。原P1关闭，证据artifacts/reviews/SESS-003-review.md。",
+          "at": "2026-11-25T14:44:35+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:56:51+08:00",
+      "updated_at": "2026-11-25T14:44:35+08:00"
+    },
+    {
+      "id": "SESS-004",
+      "title": "持久消息投递与状态恢复",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "codex-message-builder",
+      "status": "completed",
+      "depends_on": [
+        "SESS-001",
+        "SESS-002"
+      ],
+      "description": "持久消息投递与状态恢复",
+      "acceptance_criteria": [
+        "事务预留先于宿主投递；requestId幂等与冲突检测；unknown不自动重发；重启恢复与并发有证据"
+      ],
+      "artifacts": [
+        "artifacts/SESS-004/implementation.md",
+        "artifacts/SESS-004/integration-notes.md",
+        "artifacts/SESS-004/regression.log",
+        "artifacts/SESS-004/mutation.log",
+        "artifacts/SESS-004/legacy-fix-targeted.log",
+        "artifacts/SESS-004/legacy-probe-after-fix.log",
+        "artifacts/SESS-004/output-manifest.json"
+      ],
+      "summary": "修复独立审查P2：旧failed保守解释unknown并允许只读reconcile；v1/v2事务保存原始失败回执审计且不改旧fingerprint/route/review；新增6例迁移与重开/查证回归；85/85相关回归通过，15/15 mutation检出；重新提交独立review",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-independent-review",
+        "feedback": "修订复审通过：旧failed保守unknown且可只读reconcile；v1/v2事务保存唯一原始回执审计，正证据accepted后原attempt/审计、旧fingerprint/route/review仍保留，无重发。独立迁移回归6/6通过、原legacy-probe已为unknown；核对85/85相关回归和15项mutation，原P2关闭。证据artifacts/reviews/SESS-004-review.md。",
+        "at": "2026-11-25T14:45:35+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "codex-independent-review",
+          "feedback": "按独立pre-review已复现旧failed调用后取消迁移成rejected问题；需保守unknown并允许只读查证，保留原始审计记录",
+          "at": "2026-11-25T14:40:50+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "codex-independent-review",
+          "feedback": "修订复审通过：旧failed保守unknown且可只读reconcile；v1/v2事务保存唯一原始回执审计，正证据accepted后原attempt/审计、旧fingerprint/route/review仍保留，无重发。独立迁移回归6/6通过、原legacy-probe已为unknown；核对85/85相关回归和15项mutation，原P2关闭。证据artifacts/reviews/SESS-004-review.md。",
+          "at": "2026-11-25T14:45:35+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:56:51+08:00",
+      "updated_at": "2026-11-25T14:45:35+08:00"
+    },
+    {
+      "id": "SESS-005",
+      "title": "普通会话发送工具与关联回复",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "codex-integration-builder",
+      "status": "completed",
+      "depends_on": [
+        "SESS-003",
+        "SESS-004"
+      ],
+      "description": "普通会话发送工具与关联回复",
+      "acceptance_criteria": [
+        "会话A可调用工具发送到B；B用关联ID回复A；明确工作区来源与目标；限制自动回声循环"
+      ],
+      "artifacts": [
+        "artifacts/SESS-005/implementation.md",
+        "artifacts/SESS-005/integration-notes.md",
+        "artifacts/SESS-005/integration-tests.log",
+        "artifacts/SESS-005/entry-tests.log",
+        "artifacts/SESS-005/source-manifest.json",
+        "artifacts/SESS-005/cross-module-findings.md",
+        "artifacts/SESS-005/store-constructor-after-root-fix.log"
+      ],
+      "summary": "普通会话7工具与owner HTTP共用真实roots/messages实例，身份来自exec，分项能力与atomicRevocation:false明确；候选0.5.8-session-link.1；授权窄修root构造句柄泄漏。相关94例93pass0fail1skip，message同类缺陷由006修复合流；未部署/模型调用",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-independent-review",
+        "feedback": "独立后端/工具审查通过：真实提取defineTool编译形状、exec/workingDirectory身份与owner HTTP分离，两入口共用真实roots/messages；A工具发送B工具回复HTTP持久读取测试通过。独立入口13/13，已有route8通过1原有skip，构造故障10/10，双store探针均释放句柄且坏库字节保留。版本/optional peer/docs白名单及unknown/atomicRevocation:false边界准确。证据artifacts/reviews/SESS-005-review.md；统一QA与实宿主留007/008。",
+        "at": "2026-11-25T15:08:34+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "codex-independent-review",
+          "feedback": "独立后端/工具审查通过：真实提取defineTool编译形状、exec/workingDirectory身份与owner HTTP分离，两入口共用真实roots/messages；A工具发送B工具回复HTTP持久读取测试通过。独立入口13/13，已有route8通过1原有skip，构造故障10/10，双store探针均释放句柄且坏库字节保留。版本/optional peer/docs白名单及unknown/atomicRevocation:false边界准确。证据artifacts/reviews/SESS-005-review.md；统一QA与实宿主留007/008。",
+          "at": "2026-11-25T15:08:34+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:56:51+08:00",
+      "updated_at": "2026-11-25T15:08:34+08:00"
+    },
+    {
+      "id": "SESS-006",
+      "title": "会话创建通信界面与使用说明",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "codex-frontend-builder",
+      "status": "completed",
+      "depends_on": [
+        "SESS-003",
+        "SESS-004"
+      ],
+      "description": "会话创建通信界面与使用说明",
+      "acceptance_criteria": [
+        "界面遵循冻结协议；支持创建绑定发送回复追踪；分别展示接收执行与回复；明确错误和未知状态"
+      ],
+      "artifacts": [
+        "artifacts/SESS-006/implementation.md",
+        "artifacts/SESS-006/client-lifecycle-regression.log",
+        "artifacts/SESS-006/frontend-regression.log",
+        "artifacts/SESS-006/build.log",
+        "artifacts/SESS-006/build-manifest.json",
+        "artifacts/SESS-006/output-manifest.json",
+        "artifacts/SESS-006/message-constructor.log",
+        "artifacts/SESS-006/message-store-constructor.diff"
+      ],
+      "summary": "修复UI独立review生命周期：成功后相同正文/回复/新建配置明确新提交用新ID；flight双击一次；POST前持久化原ID/完整payload/来源目标revision，刷新/来源及工作区切换只读恢复未知记录，存储失败停发；29项组件及93项前端回归通过，bundle重新生成；交独立复审",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-ui-independent-review",
+        "feedback": "修订UI复审通过：原两个P2及new/reply同根因均关闭；独立组件29/29及原四路径probe4/4通过。新意图新ID/flight双击一次，未知handle在POST前持久化且跨重挂载和来源工作区恢复，storage失败停发、有限查证缺证据不重发。指南与原build产物/hash同步。补充store修复已由005独立审查通过。证据artifacts/reviews/SESS-006-review.md；统一全量/包检查交007，真实DSH验收留008。",
+        "at": "2026-11-25T15:27:11+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "codex-ui-independent-review",
+          "feedback": "独立UI审查退回两个P2：成功发送后message intent不退役，相同正文新提交复用旧requestId，服务端只重放不再投递；未知发送handle仅内存保存，刷新丢失requestId且允许新ID重复提交。实际组件probe两项均复现，原前端18/18通过但未覆盖这两条生命周期。详见artifacts/reviews/SESS-006-review.md，需持久化未决handle、区分完成后的新提交并补回归/重建bundle后重新提交。store资源修复由005审查。",
+          "at": "2026-11-25T15:12:23+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "codex-ui-independent-review",
+          "feedback": "修订UI复审通过：原两个P2及new/reply同根因均关闭；独立组件29/29及原四路径probe4/4通过。新意图新ID/flight双击一次，未知handle在POST前持久化且跨重挂载和来源工作区恢复，storage失败停发、有限查证缺证据不重发。指南与原build产物/hash同步。补充store修复已由005独立审查通过。证据artifacts/reviews/SESS-006-review.md；统一全量/包检查交007，真实DSH验收留008。",
+          "at": "2026-11-25T15:27:11+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:56:52+08:00",
+      "updated_at": "2026-11-25T15:27:11+08:00"
+    },
+    {
+      "id": "SESS-007",
+      "title": "独立回归审查与交付检查",
+      "team": "qa",
+      "role": "security_reviewer",
+      "assignee": "codex-final-qa",
+      "status": "completed",
+      "depends_on": [
+        "SESS-005",
+        "SESS-006"
+      ],
+      "description": "独立回归审查与交付检查",
+      "acceptance_criteria": [
+        "覆盖并发重复失效目标取消超时重启；核对前后端模型及权限边界；测试与包内容证据齐全"
+      ],
+      "artifacts": [
+        "artifacts/SESS-007/qa-report.md",
+        "artifacts/SESS-007/source-manifest.json",
+        "artifacts/SESS-007/pack-manifest.json",
+        "artifacts/SESS-007/js-full.log",
+        "artifacts/SESS-007/python-full.log",
+        "artifacts/candidate/dsh-agent-team-0.5.8-session-link.1.tgz",
+        "artifacts/candidate/dsh-agent-team-0.5.8-session-link.1.manifest.json"
+      ],
+      "summary": "第二轮固定基线独立全量通过：Python37/37，JS503例501通过0失败2原宿主skip，guard零变化；构建字节一致，125JS/14Python语法通过。生成候选0.5.8-session-link.1：40文件308696bytes，SHA256 89dbb7e77870f65f1df832b0059af586d500b457237a637e226a54492b400d66，tar全部文件匹配源码/基线且白名单通过。首轮失败完整保留round1；提交独立review，不部署不自审，008留pending。",
+      "review": {
+        "approved": true,
+        "reviewer": "codex-commander",
+        "feedback": "已独立核对最终原始日志Python37/37与JS501通过0失败2宿主条件跳过；重读tar全部40文件逐字节匹配当前源码，SHA256及版本大小一致；仅批准Codex候选交付，008仍待DSH验收",
+        "at": "2026-11-25T15:48:22+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "codex-commander",
+          "feedback": "已独立核对最终原始日志Python37/37与JS501通过0失败2宿主条件跳过；重读tar全部40文件逐字节匹配当前源码，SHA256及版本大小一致；仅批准Codex候选交付，008仍待DSH验收",
+          "at": "2026-11-25T15:48:22+08:00"
+        }
+      ],
+      "created_at": "2026-11-25T13:56:52+08:00",
+      "updated_at": "2026-11-25T15:48:22+08:00"
+    },
+    {
+      "id": "SESS-008",
+      "title": "真实DSH普通会话双向闭环验收",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": "dsh-acceptance-session",
+      "status": "blocked",
+      "depends_on": [
+        "SESS-007"
+      ],
+      "description": "真实DSH普通会话双向闭环验收",
+      "acceptance_criteria": [
+        "记录安装包哈希与已加载状态；A到B再到A有真实会话及关联证据；跨工作区和重启恢复通过；调用范围次数明确"
+      ],
+      "artifacts": [
+        "artifacts/DSH-acceptance-round2.md",
+        "artifacts/会话协作使用手册.md",
+        "artifacts/bootstrap-fix/",
+        "artifacts/a2-workbench/A2-REFACTOR.md",
+        "artifacts/a2-workbench/LAYOUT-FIX.md",
+        "artifacts/a2-workbench/OPEN-CHAT.md"
+      ],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-25T13:56:52+08:00",
+      "updated_at": "2026-11-25T17:45:00+08:00",
+      "block_reason": "【2026-11-25 17:45 新增\"打开真实对话\"入口，待重启生效】用户反馈左侧会话列表点击后无对话框。定位为用户指宿主左侧栏（dsh-desktop-client-ui 渲染，负责切换会话），而\"会话协作\"页是控制面（绑定角色/派发消息/追踪投递），原本没有\"进入对话\"入口——属设计缺口。从 app.asar 的 dsh-client-ui-chat 实测取证：宿主 inject 含 uiWorkspace，会话切换即 ctx.uiWorkspace.openSession(sessionId)，这是公开可注入服务。已实现：inject 增加 uiWorkspace 并传 ctx 给 SessionCollaboration；两处入口（持久绑定列表每行\"打开对话\"、绑定角色卡\"打开此会话对话\"）；传真实 sessionId 而非 bindingId；宿主无 openSession 时按钮可见但禁用并说明原因；openSession 抛错时显示错误不吞。测试：前端 34→37 全通过；官方全量 91/91 exit 0；变异 M1/M2/M3 全部 KILLED。排障返工两次（Panel 的 ctx 来自 apply 闭包而非 props；测试直接渲染 component(props) 需把 ctx 挂 props），均为测试装置问题已修。部署：包 SHA256 A020F701…DCA1，已装 40/40 一致，client.js=6786394F…A9C5，回退基线 artifacts/a2-workbench/installed-before-open-chat。宿主未重启，改动未生效。A→B→A 仍未验收，保持 blocked。证据：artifacts/a2-workbench/OPEN-CHAT.md。"
+    }
+  ]
+}

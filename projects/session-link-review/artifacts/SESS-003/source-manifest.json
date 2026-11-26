@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-25T06:31:08.966Z",
+  "files": [
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-adapter.js",
+      "sha256": "37133182493073b5c2b1139c11b881e146a3d2d075b9bb1e821c79b4d4fc7c7e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-store.js",
+      "sha256": "fb2c97e27d3165efe8046318b52e289de715579238fca5f6b272d371d6992cc0"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-service.js",
+      "sha256": "7dff90eb7ddbd87cc9ad929c90b68927eda5b466a60ec176d881d526cc6edb7c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-adapter.test.js",
+      "sha256": "3977314e954f9bf168a8dbbee97e923260f1a954c166d27458f45fbf05443dde"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-store.test.js",
+      "sha256": "b9736d38828d75a017baa4a80f824c3e6bb9e69f352aec6af8efea104ca10a6c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-service.test.js",
+      "sha256": "09e32ca46dd14aa451b994c2cf080a69e8d8fa0139521dde73427207ee3275de"
+    }
+  ]
+}

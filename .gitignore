@@ -38,3 +38,8 @@ output/workbench-design/.tools/
 # 宿主源码快照与安装包副本（体积大，可由 npm 包与源码还原）
 projects/session-link-review/artifacts/**/host-source/
 projects/session-link-review/artifacts/**/*.tgz
+
+# 同一份已装插件的重复整目录拷贝（a2-workbench 128 个 .js 等），只留文字证据
+projects/session-link-review/artifacts/a2-workbench/
+projects/session-link-review/artifacts/bootstrap-fix/
+projects/session-link-review/artifacts/install-0.5.8/

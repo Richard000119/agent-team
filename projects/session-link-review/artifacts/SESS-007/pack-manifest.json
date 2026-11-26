@@ -1,0 +1,211 @@
+{
+  "archive": "D:\\技术研发部\\agent-team\\projects\\session-link-review\\artifacts\\candidate\\dsh-agent-team-0.5.8-session-link.1.tgz",
+  "sha256": "89dbb7e77870f65f1df832b0059af586d500b457237a637e226a54492b400d66",
+  "size": 308696,
+  "version": "0.5.8-session-link.1",
+  "files": [
+    {
+      "file": "LICENSE",
+      "size": 1062,
+      "sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca"
+    },
+    {
+      "file": "README.md",
+      "size": 10305,
+      "sha256": "e84b394a74c07d9df45dad14a061a257272129be9c51a680565284091b04e448"
+    },
+    {
+      "file": "cordis.patch.yml",
+      "size": 279,
+      "sha256": "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52"
+    },
+    {
+      "file": "docs/session-collaboration.md",
+      "size": 8055,
+      "sha256": "cb160b8059aea4db4059ce18b095ea21d53553868433bcedf9d1ffbdcef6a1f8"
+    },
+    {
+      "file": "lib/client.js",
+      "size": 238336,
+      "sha256": "1d32b8c709dcbaec7cb92ff88034c030d5d8640a9ced60aaa043d792f216126c"
+    },
+    {
+      "file": "package.json",
+      "size": 1110,
+      "sha256": "f529e44818d0336512a166ddd4b30bd1c012b005eb9ea71b1250b7dd82cf36cd"
+    },
+    {
+      "file": "src/attention.js",
+      "size": 2187,
+      "sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006"
+    },
+    {
+      "file": "src/bridge.py",
+      "size": 10311,
+      "sha256": "3a29c4d202789062e76ccf5947167726ba51656116614edb72b78ae0857da73c"
+    },
+    {
+      "file": "src/client.js",
+      "size": 238230,
+      "sha256": "fc94a16f3bef6a22c68ae35b7afab02ff28816f40d0462f72f4ca241968a71f2"
+    },
+    {
+      "file": "src/command-message-service.js",
+      "size": 10515,
+      "sha256": "f7e7a7055bcc13ce61ef52312a7eb8359eda5553ea3795aaf4f943185e649edb"
+    },
+    {
+      "file": "src/command-message-store.js",
+      "size": 21761,
+      "sha256": "74f76ae8898679ff8f2010b21903d3f680d02ad92169472c65206306758c87a6"
+    },
+    {
+      "file": "src/command-outcome.js",
+      "size": 26139,
+      "sha256": "a9cdc6714441cd81a2f7220fd5e54c501f3580be93ac5a8663b36edb9bcffa7b"
+    },
+    {
+      "file": "src/core.js",
+      "size": 6876,
+      "sha256": "6e0d08932fff3abafbad68d92b886ae8147ca4602795fa8226ae3c7519e8c456"
+    },
+    {
+      "file": "src/evidence-index.js",
+      "size": 15480,
+      "sha256": "f6b6dc61e4318e1f89eb68d702729e3954ec6b8788a17430fea14b42269e8e3a"
+    },
+    {
+      "file": "src/host-readonly-store.js",
+      "size": 18423,
+      "sha256": "a76de560ff1c55e0647116afcc887944725d517f0edcbf7c15472544e32a540c"
+    },
+    {
+      "file": "src/index.js",
+      "size": 42241,
+      "sha256": "4d8fcb22288fabee9b282b14452fbd9733c722aee0b027ef7a7145e93c63071d"
+    },
+    {
+      "file": "src/legacy-adapters.js",
+      "size": 27372,
+      "sha256": "9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e"
+    },
+    {
+      "file": "src/loop-store.js",
+      "size": 41774,
+      "sha256": "1eee8b7ed270f1952a088d9ebab17d22a97103525270ea5237f9f479cbbe921b"
+    },
+    {
+      "file": "src/management.js",
+      "size": 10433,
+      "sha256": "9e633090f759289b78b98fd8c95b74c6d9e3426cc5716501cc8375f5886536df"
+    },
+    {
+      "file": "src/manager-store.js",
+      "size": 8303,
+      "sha256": "2ed8aece55cea7e82ca6e095692ee72224cdd565b9503c84b9be8aeadfe9e4a2"
+    },
+    {
+      "file": "src/model-dispatch-adapter.js",
+      "size": 14700,
+      "sha256": "1945e0c6403ab4bfbbc56555064b8de551b0568622636773c9948d006646ea82"
+    },
+    {
+      "file": "src/model-dispatch-api.js",
+      "size": 7249,
+      "sha256": "c3722e97c5a897385cf6cdb2a2f2da04a8895ac6d9ca9b52b60e20cd4ed3bc00"
+    },
+    {
+      "file": "src/model-dispatch-store.js",
+      "size": 4799,
+      "sha256": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3"
+    },
+    {
+      "file": "src/observe.js",
+      "size": 5993,
+      "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054"
+    },
+    {
+      "file": "src/org-model.js",
+      "size": 51639,
+      "sha256": "640b9a028e29df93fe41e835bd1765d19596dbd1148d4e4029850bcf0c8d041d"
+    },
+    {
+      "file": "src/overview.js",
+      "size": 6825,
+      "sha256": "373896b14871ec85cabf05823f4a79b5a2d51d608b74d53737796de181737863"
+    },
+    {
+      "file": "src/p0-adapter.js",
+      "size": 1437,
+      "sha256": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e"
+    },
+    {
+      "file": "src/p0-api.js",
+      "size": 11199,
+      "sha256": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18"
+    },
+    {
+      "file": "src/p0-contract.js",
+      "size": 11256,
+      "sha256": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0"
+    },
+    {
+      "file": "src/p0-read.py",
+      "size": 8766,
+      "sha256": "cba71932e8699b28a79063082d4f796e3135b72ca3f0ca5714636969b02883e0"
+    },
+    {
+      "file": "src/p0-store.js",
+      "size": 2916,
+      "sha256": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea"
+    },
+    {
+      "file": "src/p0-store.py",
+      "size": 48497,
+      "sha256": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c"
+    },
+    {
+      "file": "src/project-identity.js",
+      "size": 54720,
+      "sha256": "b500f15711c81b2769a59580c74016bc6d37678a5dbd075432777d9afa768a38"
+    },
+    {
+      "file": "src/relation-store.js",
+      "size": 85345,
+      "sha256": "ab01205320347a49bd9807e86586a5868c954f739d3e9adecda10389bb7c9617"
+    },
+    {
+      "file": "src/session-delivery.js",
+      "size": 7551,
+      "sha256": "38ac04e69ad49fdc1b49ca34bf1fbeb7d658aeebf7d3f1d82dadcf5d0241bd7e"
+    },
+    {
+      "file": "src/session-link-runtime.js",
+      "size": 6443,
+      "sha256": "7329a9e846df5ac78dd1787a2ed0fe3cc997d6765f3ad0753dc1ec9dc300b501"
+    },
+    {
+      "file": "src/session-link-tools.js",
+      "size": 5660,
+      "sha256": "e0d3f04bf7fab104e63e3bd17a5d8e3ed7b03f9f5ec26dd43c0ef8dc5b3568c8"
+    },
+    {
+      "file": "src/session-root-adapter.js",
+      "size": 2050,
+      "sha256": "37133182493073b5c2b1139c11b881e146a3d2d075b9bb1e821c79b4d4fc7c7e"
+    },
+    {
+      "file": "src/session-root-service.js",
+      "size": 12806,
+      "sha256": "6b030b32ae703286b8db2cbd6afb3027bea18f51e00e865adc67b46301085b65"
+    },
+    {
+      "file": "src/session-root-store.js",
+      "size": 6878,
+      "sha256": "04dd66614eaa0387e1a4dd48363af5012cd4c64d130ec741d8a6ff7f2510d6c3"
+    }
+  ],
+  "allFilesMatchSource": true,
+  "whitelistVerified": true,
+  "extractedOrExecuted": false
+}

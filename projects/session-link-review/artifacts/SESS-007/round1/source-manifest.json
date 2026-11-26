@@ -1,0 +1,836 @@
+{
+  "at": "2026-11-25T07:31:11.022140+00:00",
+  "scope": "all plugin files excluding node_modules/cache plus tracker and Python tests; preexisting changes included as sampled input",
+  "files": [
+    {
+      "file": "agent_team.py",
+      "size": 26786,
+      "sha256": "8f209f045374c893601cab7745603e143940bae7dcf1c728c9563b32111092e3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/cordis.patch.yml",
+      "size": 279,
+      "sha256": "4935a63f27d9d03a5277cafc44f8e61e7857b0932f5d950c631d4450bd85bc52"
+    },
+    {
+      "file": "plugin/dsh-agent-team/docs/session-collaboration.md",
+      "size": 8055,
+      "sha256": "cb160b8059aea4db4059ce18b095ea21d53553868433bcedf9d1ffbdcef6a1f8"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.1.0.tgz",
+      "size": 32505,
+      "sha256": "2f8669947c34bea490e5f81d933aaa1041d8759c304ceb10a27228fe56083498"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.1.1.tgz",
+      "size": 32505,
+      "sha256": "cbcbca0d2b1b20fd67567287e6682f63a33b125349924a20110434cc67b98d66"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.1.2.tgz",
+      "size": 32536,
+      "sha256": "3476726b5e44cfe0d49719a48c21afb973a66c67de4c7a6fb271b281d64d6846"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.2.0.tgz",
+      "size": 35874,
+      "sha256": "d11a0befcbbf3ddda7305b2c1db9aa40307b34ca529e17ade4cb7261e45d0987"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.2.1.tgz",
+      "size": 36075,
+      "sha256": "d503640788f891b5101b924af1affe69a3450cde1580bc4bd5562883a67e4384"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.3.0.tgz",
+      "size": 47115,
+      "sha256": "f098c13134f13ff2f1af430327dc6bd9ba5269ed0e064eef8f6d3637a5931c8e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.4.0.tgz",
+      "size": 54817,
+      "sha256": "153908a458fc5cd72b9750fe6f49a7292ee438060f9baf6de1401f61bd67e9a3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.0.tgz",
+      "size": 68185,
+      "sha256": "4e654ebb972a95cece7bebbd426cd1238081806449621e22d4e402ee78efde2d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.1.tgz",
+      "size": 68195,
+      "sha256": "7483e976073489e7c03f7c99909b98068dff4069a707da48e0c3e8a5cd46857c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.2.tgz",
+      "size": 174805,
+      "sha256": "d01237bf972a932e1e153ff14f273e5d4a8488e714734295ab226ad053254934"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.3.tgz",
+      "size": 175276,
+      "sha256": "dc4afc9285b0beaf33f7d6ba46f8c0c3dac87b8a3fdf56be40edee47753b7855"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.4.tgz",
+      "size": 175513,
+      "sha256": "91545ba08f441778bc6ef734c45bf9ecec00e792bcba9c07fed7cf7a56062680"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.5.tgz",
+      "size": 175623,
+      "sha256": "7ad21be2274e0239f7974ceceb3c3e820f5b1c4afb93b81827029b3052b1abe5"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.6.tgz",
+      "size": 176074,
+      "sha256": "79807f836285b2981097948fedea19dce74c58fbb51d1ea0adad9506d6bccc3e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/dsh-agent-team-0.5.7.tgz",
+      "size": 201035,
+      "sha256": "883679122100aeddf534e79ff92d465eb41d6310ec608f8cd63707f7fe555eee"
+    },
+    {
+      "file": "plugin/dsh-agent-team/lib/client.js",
+      "size": 238336,
+      "sha256": "1d32b8c709dcbaec7cb92ff88034c030d5d8640a9ced60aaa043d792f216126c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/LICENSE",
+      "size": 1062,
+      "sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca"
+    },
+    {
+      "file": "plugin/dsh-agent-team/package.json",
+      "size": 1110,
+      "sha256": "f529e44818d0336512a166ddd4b30bd1c012b005eb9ea71b1250b7dd82cf36cd"
+    },
+    {
+      "file": "plugin/dsh-agent-team/README.md",
+      "size": 10305,
+      "sha256": "e84b394a74c07d9df45dad14a061a257272129be9c51a680565284091b04e448"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/build.mjs",
+      "size": 601,
+      "sha256": "c32f6103ac4749a682f215b44c7f051c133f3f2f928c11ebd6279ef885f20865"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/capture-r5-failure.mjs",
+      "size": 2777,
+      "sha256": "39434ebe1ee8a1bc0f780d32d6a805709b3395226d2f9d04d790439801707259"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/check-contract-enum-parity.mjs",
+      "size": 3659,
+      "sha256": "c8d3a2d37e6e1e25dd4366c6f6fea3a84910394ebb5e49002d1eb715651d0ab4"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/final-acceptance-gate.mjs",
+      "size": 6273,
+      "sha256": "883109d894d34e89c6bcfa0d381744a62dcd4339e3ad5eeb3f91d63f4714215d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-report-sec78.mjs",
+      "size": 6318,
+      "sha256": "3928fd1bd2bea5d28597d91855982692297ec37e2ca05a5b4cf43f1b37e9e19a"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-report-sec9.mjs",
+      "size": 15149,
+      "sha256": "63f497a7cf19e6475e45de32b9adbe62f0a88f6726b370d0197660bf7fa9adc9"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-report-sec97.mjs",
+      "size": 4067,
+      "sha256": "522b5b6591963c4051ec561570d9db88d83620e6ebd0eccaf2ecc3f088645e14"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-report.mjs",
+      "size": 12624,
+      "sha256": "ed3ad2bf1dbc8620ec6b0b8016c032afba9f0cb3fa97077ec7b0b09d459cadc2"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-v09-01-body-sync.mjs",
+      "size": 6072,
+      "sha256": "82798faa7be319b4399302a3d81fd28bdc29fa164ec921d9453b1f797d39a3a7"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-v09-02-enums.mjs",
+      "size": 12581,
+      "sha256": "74335b1f3f8522cbf07d2f67a4e58bab708c2cc87f3f27c7ed6afb991d347521"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-v09-03-backup.mjs",
+      "size": 10564,
+      "sha256": "8e868563290201dc746cd5782f8a06e5097997079ecff395da5ac30b62c1818d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-v09-03-boundary.mjs",
+      "size": 5702,
+      "sha256": "de11eade68ed7301457c7237a815399fe1db13416dbf691bc03295560609d857"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/fix2-v09-05-supersede.mjs",
+      "size": 4564,
+      "sha256": "cbab36eb1b45443276bbd5f5f2ebdf954c5f17bfab469e547f936367dc204216"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/negative-ledger-deletion.mjs",
+      "size": 8863,
+      "sha256": "ec474bc493694e76b790d2c85aed5ee778d12c39c6555fdf4262356c3f0677c8"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/pack-candidate.mjs",
+      "size": 6375,
+      "sha256": "f2616abc3e0821d20927678b686281f248df9a3e75f5fcd5bf7140e59fc3c513"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/repro-stage2-evidence.mjs",
+      "size": 6996,
+      "sha256": "e542c2d4d9222ce4a706c1a31632bc48d72a83b65bc2a5f746566eb652dc4c3d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/retest-stage2.mjs",
+      "size": 6407,
+      "sha256": "4684ab99295671782d95e77ce800f5c06b2f0372c0ccd27feedb83b71a4f6126"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/verify-r5-final.mjs",
+      "size": 11276,
+      "sha256": "2e8a6dda585b65960c5e1fc148ee68824e303f07139b86d4eb30afae838e32e8"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/verify-round2-consistency.mjs",
+      "size": 6992,
+      "sha256": "608f42ac288d7cdc26469bbc70d145b1343875e28b3b14cc381b3c1f4c48ccb0"
+    },
+    {
+      "file": "plugin/dsh-agent-team/scripts/verify-round2-discriminating-power.mjs",
+      "size": 7563,
+      "sha256": "a3157fe723fdda64a4b2fc3ac99187e4b03de697dee7ecd7d780d387a74987ba"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/attention.js",
+      "size": 2187,
+      "sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/bridge.py",
+      "size": 10311,
+      "sha256": "3a29c4d202789062e76ccf5947167726ba51656116614edb72b78ae0857da73c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/client.js",
+      "size": 238230,
+      "sha256": "fc94a16f3bef6a22c68ae35b7afab02ff28816f40d0462f72f4ca241968a71f2"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/command-message-service.js",
+      "size": 10515,
+      "sha256": "f7e7a7055bcc13ce61ef52312a7eb8359eda5553ea3795aaf4f943185e649edb"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/command-message-store.js",
+      "size": 21761,
+      "sha256": "74f76ae8898679ff8f2010b21903d3f680d02ad92169472c65206306758c87a6"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/command-outcome.js",
+      "size": 26139,
+      "sha256": "a9cdc6714441cd81a2f7220fd5e54c501f3580be93ac5a8663b36edb9bcffa7b"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/core.js",
+      "size": 6876,
+      "sha256": "6e0d08932fff3abafbad68d92b886ae8147ca4602795fa8226ae3c7519e8c456"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/evidence-index.js",
+      "size": 15480,
+      "sha256": "f6b6dc61e4318e1f89eb68d702729e3954ec6b8788a17430fea14b42269e8e3a"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/host-readonly-store.js",
+      "size": 18423,
+      "sha256": "a76de560ff1c55e0647116afcc887944725d517f0edcbf7c15472544e32a540c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/index.js",
+      "size": 42241,
+      "sha256": "4d8fcb22288fabee9b282b14452fbd9733c722aee0b027ef7a7145e93c63071d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/legacy-adapters.js",
+      "size": 27372,
+      "sha256": "9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/loop-store.js",
+      "size": 41774,
+      "sha256": "1eee8b7ed270f1952a088d9ebab17d22a97103525270ea5237f9f479cbbe921b"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/management.js",
+      "size": 10433,
+      "sha256": "9e633090f759289b78b98fd8c95b74c6d9e3426cc5716501cc8375f5886536df"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/manager-store.js",
+      "size": 8303,
+      "sha256": "2ed8aece55cea7e82ca6e095692ee72224cdd565b9503c84b9be8aeadfe9e4a2"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/model-dispatch-adapter.js",
+      "size": 14700,
+      "sha256": "1945e0c6403ab4bfbbc56555064b8de551b0568622636773c9948d006646ea82"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/model-dispatch-api.js",
+      "size": 7249,
+      "sha256": "c3722e97c5a897385cf6cdb2a2f2da04a8895ac6d9ca9b52b60e20cd4ed3bc00"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/model-dispatch-store.js",
+      "size": 4799,
+      "sha256": "e6b53d160a920f2cfaf675d669488c88d516233227e4bb05505b32bf549028d3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/observe.js",
+      "size": 5993,
+      "sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/org-model.js",
+      "size": 51639,
+      "sha256": "640b9a028e29df93fe41e835bd1765d19596dbd1148d4e4029850bcf0c8d041d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/overview.js",
+      "size": 6825,
+      "sha256": "373896b14871ec85cabf05823f4a79b5a2d51d608b74d53737796de181737863"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/p0-adapter.js",
+      "size": 1437,
+      "sha256": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/p0-api.js",
+      "size": 11199,
+      "sha256": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/p0-contract.js",
+      "size": 11256,
+      "sha256": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/p0-read.py",
+      "size": 8766,
+      "sha256": "cba71932e8699b28a79063082d4f796e3135b72ca3f0ca5714636969b02883e0"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/p0-store.js",
+      "size": 2916,
+      "sha256": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/p0-store.py",
+      "size": 48497,
+      "sha256": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/project-identity.js",
+      "size": 54720,
+      "sha256": "b500f15711c81b2769a59580c74016bc6d37678a5dbd075432777d9afa768a38"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/relation-store.js",
+      "size": 85345,
+      "sha256": "ab01205320347a49bd9807e86586a5868c954f739d3e9adecda10389bb7c9617"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-delivery.js",
+      "size": 7551,
+      "sha256": "38ac04e69ad49fdc1b49ca34bf1fbeb7d658aeebf7d3f1d82dadcf5d0241bd7e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-link-runtime.js",
+      "size": 6443,
+      "sha256": "7329a9e846df5ac78dd1787a2ed0fe3cc997d6765f3ad0753dc1ec9dc300b501"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-link-tools.js",
+      "size": 5660,
+      "sha256": "e0d3f04bf7fab104e63e3bd17a5d8e3ed7b03f9f5ec26dd43c0ef8dc5b3568c8"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-adapter.js",
+      "size": 2050,
+      "sha256": "37133182493073b5c2b1139c11b881e146a3d2d075b9bb1e821c79b4d4fc7c7e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-service.js",
+      "size": 12806,
+      "sha256": "6b030b32ae703286b8db2cbd6afb3027bea18f51e00e865adc67b46301085b65"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-store.js",
+      "size": 6878,
+      "sha256": "04dd66614eaa0387e1a4dd48363af5012cd4c64d130ec741d8a6ff7f2510d6c3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/aaa-acceptance-v2-guard-baseline.test.js",
+      "size": 2570,
+      "sha256": "87cfb6f66bdc95042c23f4feadc88296a2289f33df25bebedd366a7f80eb8175"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/acceptance-v2-doubles.mjs",
+      "size": 6469,
+      "sha256": "7f6ff65095948531bb4368d3c0caecae3887800145f598a906c1e9349bcd8462"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/acceptance-v2-fixtures.mjs",
+      "size": 45619,
+      "sha256": "7b8b85d861668a79ec29de0db82b41fb57b28881fbb3c0ec2738d37e663410f0"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/acceptance-v2-guard.test.js",
+      "size": 4189,
+      "sha256": "47bc21ff45020a6e530a74126e1b0f82cd4fed12dd8ec1a4d29c4ef843d0b5d3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/acceptance-v2.test.js",
+      "size": 98729,
+      "sha256": "a848a80795efd1c20ecb325367b0b74b92cba140413718b2e4acc05c639fc8d4"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/client.test.js",
+      "size": 2117,
+      "sha256": "5f8c91ae3c3bd32e19cdfd57eefa9a32da69f33e1a0f25886144c8146373f680"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-constructor.test.js",
+      "size": 4377,
+      "sha256": "26762589b32f423f7672262939005b73d82a9f8f951c595f5f583af44909532f"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-fixtures.mjs",
+      "size": 2401,
+      "sha256": "199eb987c74d3534f07965ac13335dbe9f7960eb7a982d026ed27dcf5916726e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-legacy.test.js",
+      "size": 5716,
+      "sha256": "eaff81c62eafb2fe31fc0d25f03cf6fed04d0ab33f1dfdc3697ac0aad7642f01"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-process.mjs",
+      "size": 1189,
+      "sha256": "76e9a082f5d064011b923fb9f6c722eef8c0cb5cbd9d74c8af02b5fedc52a47c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-recovery.test.js",
+      "size": 3283,
+      "sha256": "5b1c272b5c1facf07c139d3f5434c1907b6fe06111b43e09e4ee343b1cc60583"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-service.test.js",
+      "size": 13530,
+      "sha256": "917c809391cf47f2ba9051331a65237827bead984fddd1d8eca47a1b82156a14"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-store.test.js",
+      "size": 3402,
+      "sha256": "20cedceeeb220e2563f384450e5bdbbcd8f2a93cb024c70bc2c03066da6736b0"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-v1.sql",
+      "size": 1226,
+      "sha256": "a4efed48a08a68a6d0cd1720c6a0d20b7ffe23e995663e6e1518265f5e989552"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-outcome-client.test.js",
+      "size": 30684,
+      "sha256": "9d4275e74957d50a4726378604303a7d67fd34ca8ed486e0a09c3738881d32b3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-outcome.test.js",
+      "size": 33228,
+      "sha256": "e3c7b6f4b04e1a0cee85fb89fdbe0562493688009205302b81effe13a574eacf"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/console-navigation.test.js",
+      "size": 2101,
+      "sha256": "f9bbcef4830ad48a6dc7ae42e11954c06d352fdc4b8ac62e5e2a9bf8877ab4af"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/core.test.js",
+      "size": 5744,
+      "sha256": "54efbf70510845580e8f651fa51b2d90b0793e58f4f454af88460576489924c9"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/decision-label.test.js",
+      "size": 4522,
+      "sha256": "f29faaeb94af69e24d1fd21f3d5965dc6ecda886bb5ed56875f5eff562a9c3e3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/evidence-index.test.js",
+      "size": 11296,
+      "sha256": "d1e8a8cc2124b82f5290c135ad90d248d4df153f5693497830b77bef5a0da383"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/fixtures/p0-contract/canonical-golden.json",
+      "size": 503,
+      "sha256": "5e688906fb5daf64203bb6efd91651e93cf287e01cbaa48851ce9988fe1a8ec5"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/fixtures/p0-contract/errors.json",
+      "size": 307,
+      "sha256": "34055fee1cfea7db73969051d715c0da23ab504eb5d4b7e4320923ba5fa6edae"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/fixtures/p0-contract/incomplete.json",
+      "size": 752,
+      "sha256": "0cdf7de52a55231db93febb5d5b056a66fb90727e6acaf3b4200efb2a41733de"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/fixtures/p0-contract/manifest.json",
+      "size": 2123,
+      "sha256": "f5bca69ccbdd913cc4c6d5e2982c653b7547e41bb8192d7d2df2331560a9df57"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/fixtures/p0-contract/snapshot.json",
+      "size": 18145,
+      "sha256": "0c83372fcef68564e870b91d47ad8cfa8b110f3eafce54ffe5bbe17f2c5a17bb"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/fixtures/p0-contract/valid-plan.json",
+      "size": 29342,
+      "sha256": "25141f9db81224257bf12ddc142b691f691b49ca72d23d4601ec934f767f9df5"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/health-evidence.test.js",
+      "size": 13335,
+      "sha256": "0411bc336f915e7286b6805f4c831dd1dafbfbdf232d208f0d1b5ebee5678da6"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/p0-extra-cases.js",
+      "size": 4102,
+      "sha256": "196058ea6fdd5854d7d4a36b27a507b79d949af69a28482ca0701b46eff1ea2a"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/p0-fixture.js",
+      "size": 6758,
+      "sha256": "ace2eb0072108326318095a707087f8107f126ab23d5d2fe3232273412c1e4c5"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/p0-generate-fixtures.js",
+      "size": 1508,
+      "sha256": "fb1561ca24d3d8ea02cf8f2eba65ae3db7776a40c014a8b49f35c1dcf2f8d473"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/p0-probe.js",
+      "size": 3628,
+      "sha256": "8188e723565977715c274324b7bbdb3656803c5486e65207175b1c0337397f59"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/p0-process.js",
+      "size": 266,
+      "sha256": "c41d8a7838125770093bccdd6d9897d40aea6fd780e232d0de4509f3d7b5d564"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/session-link-host-deps.mjs",
+      "size": 658,
+      "sha256": "e90e9b31fee9802bec9e6b9543577ecbba212ff2ca45d293ec2d827e5fa79815"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/host-route-guard.test.js",
+      "size": 8923,
+      "sha256": "cc2b967ee7afc7f6f50ab1bd78ca7f5ed3652b29404e89017a57679b13956e16"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/host.test.js",
+      "size": 7109,
+      "sha256": "f6d4d0d85269b2cc7cdfb29254416fdf66396c37f677fe51dffe2f34cb50d0dc"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/legacy-adapters.test.js",
+      "size": 21832,
+      "sha256": "f9dd0a0837ddc82058f2531e249824085f226772ed3b616c1de89f902e3aa30a"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/loop-store.test.js",
+      "size": 71035,
+      "sha256": "bf0fa235bfdaa6e6807618abf49702fa259f5bf01bdf395c988d2f4c4036e6c7"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/management-acceptance.test.js",
+      "size": 5324,
+      "sha256": "34e12a63d27094827f18cc3d40f568744d5e9acc803847bd275df8de486a7cdf"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/management-rules.test.js",
+      "size": 5896,
+      "sha256": "24b7d1602b3858671558b5bc85e5254254fab6be2711041b91ecbceb17e1b157"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/management.test.js",
+      "size": 2347,
+      "sha256": "23c94c17ee38833aad62d4233077a781e92742ac9ba5b1aa6db5557b7c3e668d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/manager-client.test.js",
+      "size": 1794,
+      "sha256": "768ff2add707dea1108b5f6f2b487a39fcbab2f3f61ecc1d49d9e925ee75550d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/manager-store-concurrency.test.js",
+      "size": 19769,
+      "sha256": "5260db19831fdc4bf5078161489fbb908e921ff9a3f9bf8429c98adada947c63"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/manager-store-lock.test.js",
+      "size": 5558,
+      "sha256": "88ba37a286f591752b6d442efa017e893a2774f57831899b14d06b36d29bd0ec"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/manager-store.test.js",
+      "size": 1310,
+      "sha256": "9dc2ede1b667d4a89e93a0a6629c5e8065f078f603d70fcf8627f6bc562de576"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/model-client.test.js",
+      "size": 48761,
+      "sha256": "8ac4170564b772d81f277c5d038b26b0942841b14d061e0547d14cca8fcb790c"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/model-dispatch-api.test.js",
+      "size": 16936,
+      "sha256": "148b92641ec9d2945846282319b2570b72f9495929bb79ff5555f30d1883c8c5"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/model-dispatch-signal.test.js",
+      "size": 5708,
+      "sha256": "bb681446669c815772bae00c6a9297d7489bdd5de8052ac4258f7f3d31f02c71"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/model-dispatch-store.test.js",
+      "size": 7232,
+      "sha256": "7a190348130adc75eabe6768b55b9c43546461836eafeb087c82bb9fd00dc092"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/model-dispatch-timeout-abort.test.js",
+      "size": 8100,
+      "sha256": "8fce7f46e0f700ba08e8a0fa2b5500e3e084b47b006c0a24cef526354ae60677"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/model-dispatch.test.js",
+      "size": 14094,
+      "sha256": "978d22821812d3fdf290f98ee4f12260eca3f6fc0d9c269b9834bc2c1d537221"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/mutation-command-message-check.mjs",
+      "size": 4326,
+      "sha256": "90083474ebef8e2c4d66e61a698af16cd8bfae5afb3d3d9659422efdab981f4f"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/mutation-dispatch-cancel-check.mjs",
+      "size": 3881,
+      "sha256": "e8ba7cbbad14fe02dd44eaaffd749e9841db5ac1b0ad76637df7c5164b0afe6b"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/mutation-p0-fixture-check.mjs",
+      "size": 3440,
+      "sha256": "f2104d4dbd3bc650d853a82abb22893d510cf2c89d064d4b81bd0ad1666c7e52"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/mutation-signal-check.mjs",
+      "size": 3210,
+      "sha256": "8ca6aa23c229a5e0f76809d482f0a9559b3aec21e675a7deb89ab4fd594ec076"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/observe.test.js",
+      "size": 2172,
+      "sha256": "6015205125590fdb76a22f099dc3ab9fac5b49e9f2378d13618b7fb2f2e8abeb"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/org-dispatch.test.js",
+      "size": 22028,
+      "sha256": "a37b2b0a9586b1322dbdd97461263e87d384a8186417ea26f3e5e713322f92fc"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/org-model.test.js",
+      "size": 42553,
+      "sha256": "f60879e9d03ea10b66f8af1fa124500eb91dfe5c216757b6173603e5b8fde62a"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/p0-adapter.test.js",
+      "size": 3126,
+      "sha256": "26b2774ef262634810aa9055a7f99711fad88818cce9d5cbdaabc6c0e5baa1fc"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/p0-api.test.js",
+      "size": 11846,
+      "sha256": "b3f2bb2f723a207103902b0b752acbb9de286555267cd563508e6408863d5a2a"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/p0-client.test.js",
+      "size": 19267,
+      "sha256": "c649424ccaeff47b9a26900fc1b4846323c455db27df59dbe0d7a75dc08aa40b"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/p0-contract.test.js",
+      "size": 2858,
+      "sha256": "fc9687db34bcf573a0f8622e496569a0c9d73d605b7290ec8c32be44f87db5dc"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/p0-host.test.js",
+      "size": 3521,
+      "sha256": "ef2bc7015f323fdda0902873c8fc6be27e24be767a60281457e3e786f15b488e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/p0-store.test.js",
+      "size": 8790,
+      "sha256": "cecdd9d94b9bd44ad9a3b3658363482341be1a350924fb2807c72146e05ae491"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/p0-support/schema-stub.js",
+      "size": 165,
+      "sha256": "7d07b5ceb22c1b8ae2eb9635ceb732786f950beb3525c4fc233a3d10cc68cdd7"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/project-identity.test.js",
+      "size": 27379,
+      "sha256": "d2edfcce635f20b9df2190d942a5dd073c95ac8ef9cb69995c8441e23eb8f3e5"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/relation-store.test.js",
+      "size": 61944,
+      "sha256": "4d3b86be6f440ad62c989c15d1e5a102ab532aab79ec339338bc01b12a09d42b"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/run-suite.mjs",
+      "size": 6087,
+      "sha256": "77f291e57810897bf0b6a91426d0e2b3eeb31d6a0e6824bd2d97141901689195"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-collaboration-client.test.js",
+      "size": 34766,
+      "sha256": "9652a0237b989f9ae2bc7550589a47dec11f80e69ca688b0f370b75ce6bb9a0b"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-delivery.test.js",
+      "size": 2047,
+      "sha256": "fead11de80c67c643cb5f8d902070f88641dd5e8148b97cf94e1731dabedd10f"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-link-integration.test.js",
+      "size": 19103,
+      "sha256": "06a4ec3b88eb1b97d1279af652c3b8c08ba6dac205a3cff7cb3f35a7986ac3c3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-link-store-lifecycle.test.js",
+      "size": 1385,
+      "sha256": "2f67b315d44b268c3b35297433b5ebbf65c0efbd5aa703e19410d7da94b1cd4e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-adapter.test.js",
+      "size": 2067,
+      "sha256": "3977314e954f9bf168a8dbbee97e923260f1a954c166d27458f45fbf05443dde"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-service.test.js",
+      "size": 18838,
+      "sha256": "7a846794707676b8fa175af7d440870a2167e10a891042678a750d21fae28964"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-store.test.js",
+      "size": 6955,
+      "sha256": "6822ff76009c5c420c499245cd2a9f757303d718ae4bce7a378c56f8ab89589d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/task-acceptance-banner.test.js",
+      "size": 11659,
+      "sha256": "0a074f6799e39f9d80e4289e7c01cad384770487412aec22f76a3885dedb7517"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/task-acceptance-malformed.test.js",
+      "size": 9806,
+      "sha256": "7c0a5c65a99c88de87a3ee8314e0a37b6a02ab3b0bf74cae6e326280f541c592"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/task-acceptance-reason.test.js",
+      "size": 27127,
+      "sha256": "4ab7c9cf65ba095d813ffaad97e6abc1ed629aff87d8d9bd120ef666cf435eb8"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/task-acceptance-route.test.js",
+      "size": 18692,
+      "sha256": "11ee658c806b9343fe206730e64c75c9d0ffd470d0ece0cbe3db0eb8a2ae55dc"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/task-acceptance.test.js",
+      "size": 5498,
+      "sha256": "0c6fd7cde90a61ac9c9475c2c5c0e2edcd83cf8581ac59981c20c1de062de99b"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/zzz-acceptance-v2-guard-final.test.js",
+      "size": 13961,
+      "sha256": "0b7e2ad53272d2e3d2165eb1a67ea3036b2542326d6da564280c96004f63956d"
+    },
+    {
+      "file": "tests/apply_dispatch_cancelled_guard.py",
+      "size": 2764,
+      "sha256": "9e6fc8fd4285aaf4a3d866db2580ca1b215da1c75a7ddd0f3f5bc1d00a582de6"
+    },
+    {
+      "file": "tests/apply_dispatch_timeout_abort.py",
+      "size": 4008,
+      "sha256": "e6e4f520e80bc3b5876945ecd4f0933c41ce3a1aedb716ce3befc458e58fa8d9"
+    },
+    {
+      "file": "tests/apply_p0_fixture_fix.py",
+      "size": 2657,
+      "sha256": "732e4d07f48933ce525047fc03e3a63a785a3eb97416d71ee764f2ecaf98855f"
+    },
+    {
+      "file": "tests/apply_signal_fix.py",
+      "size": 2810,
+      "sha256": "213ca7e6bf80be5dc495261727eac4317425d16982183ea72775ad9d718b238b"
+    },
+    {
+      "file": "tests/apply_signal_fix_index.py",
+      "size": 3456,
+      "sha256": "08593af4b1f2fb0c88c72b97ab48e860e9bff62d2c90540512a530aa224972ac"
+    },
+    {
+      "file": "tests/mutation_d13_check.py",
+      "size": 4512,
+      "sha256": "ee16d0928c974b09ba1883cc806115812d89fa052af7e4b4e7d22e5abb931941"
+    },
+    {
+      "file": "tests/restore_lf_endings.py",
+      "size": 1430,
+      "sha256": "b2c2a7c77400ba5ca1a97d12f620995d5dc4001074dfd6451993ccb7762ae088"
+    },
+    {
+      "file": "tests/test_agent_team.py",
+      "size": 11402,
+      "sha256": "0ac67572cc927e662483110ebae1d839ef129aa13d853ef0cec868db6c77ed2e"
+    },
+    {
+      "file": "tests/test_d13_half_initialised_projects.py",
+      "size": 13951,
+      "sha256": "a9493410a6446ea1474f93acb02c2f92ce26d8395f2f4a48ae7576c99d9c9746"
+    },
+    {
+      "file": "tests/test_plugin_bridge.py",
+      "size": 11727,
+      "sha256": "d8c27bc97ecfe53707a3f0fe7994bece9b8c14b164c2789fc0065c6335be9b6d"
+    }
+  ]
+}

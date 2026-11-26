@@ -1,0 +1,8 @@
+{
+  "created": false,
+  "reason": "JavaScript full suite failed: model-dispatch-api.test.js:27 expects 2 routes after 3 routes are registered",
+  "version": "0.5.8-session-link.1",
+  "archive": null,
+  "sha256": null,
+  "files": []
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "path": "plugin\\dsh-agent-team\\src\\session-delivery.js",
+    "sha256": "38AC04E69AD49FDC1B49CA34BF1FBEB7D658AEEBF7D3F1D82DADCF5D0241BD7E"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\src\\command-message-store.js",
+    "sha256": "F10F7B509ED12A22984678C69411244BBADF95CBE32F797439F2A00706A2FB16"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\src\\command-message-service.js",
+    "sha256": "F7E7A7055BCC13CE61EF52312A7EB8359EDA5553EA3795AAF4F943185E649EDB"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\command-message-service.test.js",
+    "sha256": "917C809391CF47F2BA9051331A65237827BEAD984FDDD1D8ECA47A1B82156A14"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\command-message-store.test.js",
+    "sha256": "20CEDCEEEB220E2563F384450E5BDBBCD8F2A93CB024C70BC2C03066DA6736B0"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\command-message-recovery.test.js",
+    "sha256": "5B1C272B5C1FACF07C139D3F5434C1907B6FE06111B43E09E4EE343B1CC60583"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\command-message-legacy.test.js",
+    "sha256": "EAFF81C62EAFB2FE31FC0D25F03CF6FED04D0AB33F1DFDC3697AC0AAD7642F01"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\session-delivery.test.js",
+    "sha256": "FEAD11DE80C67C643CB5F8D902070F88641DD5E8148B97CF94E1731DABEDD10F"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\command-message-fixtures.mjs",
+    "sha256": "199EB987C74D3534F07965AC13335DBE9F7960EB7A982D026ED27DCF5916726E"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\command-message-process.mjs",
+    "sha256": "76E9A082F5D064011B923FB9F6C722EEF8C0CB5CBD9D74C8AF02B5FEDC52A47C"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\mutation-command-message-check.mjs",
+    "sha256": "90083474EBEF8E2C4D66E61A698AF16CD8BFAE5AFB3D3D9659422EFDAB981F4F"
+  },
+  {
+    "path": "plugin\\dsh-agent-team\\test\\command-message-v1.sql",
+    "sha256": "A4EFED48A08A68A6D0CD1720C6A0D20B7FFE23E995663E6E1518265F5E989552"
+  }
+]

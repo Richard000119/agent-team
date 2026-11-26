@@ -1,0 +1,32 @@
+--- a/plugin/dsh-agent-team/src/command-message-store.js
++++ b/plugin/dsh-agent-team/src/command-message-store.js
+@@ -85,6 +85,10 @@
+   if (existsSync(file) && lstatSync(file).isSymbolicLink()) fail('PATH_FORBIDDEN', 403)
+ 
+   const db = new DatabaseSync(file)
++  // Enclose every step after allocation, including initial PRAGMA/BEGIN and
++  // post-migration statement preparation. A throwing factory cannot hand its
++  // handle to the runtime's normal dispose path.
++  try {
+   db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; PRAGMA journal_mode=DELETE;')
+   db.exec('BEGIN IMMEDIATE')
+   try {
+@@ -156,7 +160,7 @@
+   }
+   db.exec('PRAGMA user_version=2;')
+   db.exec('COMMIT')
+-  } catch (error) { db.exec('ROLLBACK'); db.close(); throw error }
++  } catch (error) { try { db.exec('ROLLBACK') } catch { /* preserve the primary initialization error */ } throw error }
+ 
+   function transaction(fn) {
+     db.exec('BEGIN IMMEDIATE')
+@@ -482,4 +486,9 @@
+     get,
+     thread,
+   }
++  } catch (error) {
++    // Closing never deletes/rebuilds the file. Keep the original error even if
++    // cleanup also fails, rather than masking its diagnostic with a close error.
++    try { db.close() } finally { throw error }
++  }
+ }

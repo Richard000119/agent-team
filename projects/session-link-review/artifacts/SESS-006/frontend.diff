@@ -1,0 +1,810 @@
+diff --git a/plugin/dsh-agent-team/README.md b/plugin/dsh-agent-team/README.md
+index c46b1bf..d721547 100644
+--- a/plugin/dsh-agent-team/README.md
++++ b/plugin/dsh-agent-team/README.md
+@@ -1,5 +1,7 @@
+ # 团队指挥台
+ 
++当前工作区候选为 **0.5.8-session-link.1**：顶部新增“会话协作”，支持普通根会话的新建/已有核对、独立角色绑定、owner 人工代发、关联回复与 unknown 查证。操作路径、模型选择会修改宿主全局默认值的说明及状态含义见包内[普通会话协作使用指南](docs/session-collaboration.md)。此候选尚未安装、重启或通过真实 DSH 普通会话与 GUI 验收；不以模块测试或 UI 入口代替真实验收。下方保留既有版本历史。
++
+ v0.4控制台采用左侧五页导航：管理总览、决策中心、项目组合、执行观察、处理记录。总览优先关键指标和重点事项，决策采用列表与详情布局，项目用紧凑列表比较，执行观察提供跨项目会话。窄屏导航横排、内容单栏。页面完整框架记录于工作区的团队指挥台页面设计文档。
+ 
+ 默认管理总览汇总所有工作区待决策、待验收、阻塞与数据异常；正式决策来自明确提交，工具协议error/isError仅列建议关注。管理事项存储在配置目录的 .agent-team-manager/attention.json，回复解决仅保存决定，不自动发送Agent。提供版本能力握手，旧后端缺少overview时提示结束任务后重启Harness。观察失败保留上次成功数据并标过期。
+diff --git a/plugin/dsh-agent-team/lib/client.js b/plugin/dsh-agent-team/lib/client.js
+index ff9d846..37e0268 100644
+--- a/plugin/dsh-agent-team/lib/client.js
++++ b/plugin/dsh-agent-team/lib/client.js
+@@ -4,6 +4,7 @@ const API = '/api/agent-team'
+ // The model dispatch contract has its own exact route. It is never reached through
+ // the legacy command / agent-message / context-save surface.
+ const MODEL_API = '/api/agent-team/model-dispatch'
++const SESSION_LINK_API = '/api/agent-team/session-link'
+ const MODEL_ERROR_CODES = ['CHOICE_REQUIRED', 'INVALID_ACTION', 'UNKNOWN_FIELD', 'MISSING_FIELD', 'REQUEST_ID_REQUIRED', 'CONFIRM_REQUIRED', 'OWNER_REQUIRED', 'ROUTE_NOT_ALLOWED', 'PREVIEW_NOT_FOUND', 'DISPATCH_NOT_FOUND', 'SOURCE_OR_TEMPLATE_CHANGED', 'PREVIEW_HASH_MISMATCH', 'REQUEST_ID_CONFLICT', 'PENDING_DISPATCH_EXISTS', 'DISPATCH_DISABLED', 'BACKEND_UNAVAILABLE', 'DISPATCH_UNAVAILABLE', 'MODEL_SERVICES_UNAVAILABLE', 'TASK_BINDING_UNAVAILABLE']
+ const MODEL_ERROR_TEXT = {
+   CHOICE_REQUIRED: '必须显式选择一个可用模型；本期不支持继承父/主模型，也不回落默认模型。',
+@@ -158,6 +159,21 @@ async function modelApi(body, signal) {
+     return data?.data
+   } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
+ }
++async function collaborationApi(body, signal) {
++  const controller = new AbortController()
++  const abort = () => controller.abort()
++  signal?.addEventListener('abort', abort, { once: true })
++  if (signal?.aborted) controller.abort()
++  const timer = setTimeout(abort, 30000)
++  try {
++    const response = await fetch(SESSION_LINK_API, { method: body ? 'POST' : 'GET',
++      headers: body ? { 'Content-Type': 'application/json' } : undefined,
++      body: body ? JSON.stringify({ contractVersion: 1, ...body }) : undefined, signal: controller.signal })
++    const result = await response.json()
++    if (!response.ok || result?.ok !== true) throw Object.assign(new Error(result?.error?.message || `HTTP ${response.status}`), { code: result?.error?.code, status: response.status })
++    return result.data
++  } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
++}
+ const MANAGER_CSS = `
+ .atw .atw-manager-badges{display:flex;gap:4px;flex-wrap:wrap;min-width:150px}.atw .atw-mini-badge{font-size:11px;padding:2px 5px;border-radius:4px;background:var(--atw-bg);border:1px solid var(--atw-line);white-space:nowrap}.atw .atw-manager{width:100%;max-width:none;margin:0;padding:0;display:flex;flex:1;min-width:0;min-height:0;height:100%;overflow:hidden}.atw .atw-manager-nav{width:195px;flex:0 0 195px;padding:18px 12px;background:var(--atw-card);border-right:1px solid var(--atw-line);display:flex;flex-direction:column;gap:5px}.atw .atw-manager-nav-title{padding:2px 9px 14px}.atw .atw-manager-nav button{width:100%;text-align:left;background:transparent;border-color:transparent}.atw .atw-manager-nav button[aria-current=page],.atw .atw-manager-mobile-nav button[aria-current=page]{background:color-mix(in srgb,var(--atw-accent) 10%,var(--atw-card));color:var(--atw-accent);font-weight:650}.atw .atw-manager-nav-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--atw-line);overflow-wrap:anywhere}.atw .atw-manager-content{flex:1;min-width:0;padding:22px;overflow:auto}.atw .atw-manager-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.atw .atw-manager-top h2{font-size:20px}.atw .atw-manager-top p{margin-top:3px}.atw .atw-manager .atw-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px}.atw .atw-manager .atw-stat{border-radius:6px;padding:11px 14px}.atw .atw-manager .atw-stat b{font-size:23px}.atw .atw-manager-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px;margin-bottom:18px}.atw .atw-manager-pane{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:6px;padding:14px;min-width:0}.atw .atw-manager-pane>h3{margin-bottom:10px}.atw .atw-priority{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--atw-line)}.atw .atw-priority:first-of-type{border-top:0}.atw .atw-priority p{grid-column:1/-1}.atw .atw-manager-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atw .atw-manager-count{padding:9px;border:1px solid var(--atw-line);border-radius:5px}.atw .atw-manager-count b{display:block;font-size:19px}.atw .atw-manager-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.atw .atw-manager-tools input{flex:1;min-width:170px}.atw .atw-table-wrap{overflow:auto;border:1px solid var(--atw-line);border-radius:6px;background:var(--atw-card)}.atw .atw-table{width:100%;border-collapse:collapse;text-align:left}.atw .atw-table th,.atw .atw-table td{padding:9px 10px;border-bottom:1px solid var(--atw-line);vertical-align:top}.atw .atw-table th{font-size:11px;color:var(--atw-muted);font-weight:600;white-space:nowrap}.atw .atw-table tr:last-child td{border-bottom:0}.atw .atw-link{border:0!important;padding:0!important;background:transparent!important;color:var(--atw-accent)!important;text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-clip{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-decision-layout{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(0,1.5fr);border:1px solid var(--atw-line);background:var(--atw-card);border-radius:6px;min-height:330px}.atw .atw-decision-list{border-right:1px solid var(--atw-line);overflow:auto;max-height:65vh}.atw .atw-decision-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--atw-line);border-radius:0;background:transparent;padding:12px}.atw .atw-decision-row[aria-current=true]{background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw .atw-decision-detail{padding:18px;min-width:0}.atw .atw-decision-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.atw .atw-decision-detail form{margin-top:14px}.atw .atw-manager-mobile-nav{display:none}.atw .atw-session-row{padding:12px 0;border-top:1px solid var(--atw-line)}.atw .atw-session-row:first-child{border-top:0}.atw .atw-manager .atw-tabs{overflow:auto}.atw .atw-manager .atw-tab{white-space:nowrap}
+ @container (max-width:850px){.atw .atw-manager-nav{width:160px;flex-basis:160px}.atw .atw-manager-content{padding:15px}.atw .atw-manager-grid{grid-template-columns:1fr}}
+@@ -1318,12 +1334,347 @@ function buildClient(React) {
+             h('li', null, '④ 供应商实际执行证明：未知（supplierExecution=unknown）。')),
+           h('p', { className: 'atw-muted' }, '本页不继承父/主模型，不静默换模；价格与可用性未知。候选实现独审 ≠ 真实运行创建 ≠ 本次请求模型证据 ≠ 供应商证明。')))))
+   }
++  function SessionCollaboration({ workspaceId, workspaces, active }) {
++    const storageKey = `dsh-agent-team.collaboration.v1:${workspaceId}`
++    // Bindings are globally unique. Keep one journal across workspace selectors
++    // so choosing the same source in another view cannot bypass its uncertainty.
++    const messageStorageKey = 'dsh-agent-team.collaboration.messages.v1'
++    function readMessageJournal() {
++      try {
++        if (typeof globalThis.localStorage?.getItem !== 'function' || typeof globalThis.localStorage?.setItem !== 'function') throw new Error('本地持久存储不可用')
++        const raw = globalThis.localStorage.getItem(messageStorageKey)
++        if (!raw) return { records: {}, error: '' }
++        const value = JSON.parse(raw)
++        if (value?.version !== 1 || !value.records || typeof value.records !== 'object' || Array.isArray(value.records)) throw new Error('发送恢复记录格式不完整')
++        for (const [id, row] of Object.entries(value.records)) {
++          if (!row?.workspaceId || row.sourceBindingId !== id || !row.requestId || row.payload?.requestId !== row.requestId || row.payload?.sourceBindingId !== id || !['command-message-send', 'command-message-reply'].includes(row.payload?.action) || typeof row.payload?.body !== 'string' || row.source?.bindingId !== id || !row.source?.workspaceId || !row.source?.sessionId || !row.target?.sessionId) throw new Error('发送恢复记录不能确认，已停止新发送')
++        }
++        return { records: value.records, error: '' }
++      } catch (error) { return { records: {}, error: error.message } }
++    }
++    const saved = () => { try { const value = JSON.parse(globalThis.localStorage?.getItem(storageKey) || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {} } catch { return {} } }
++    const [bindings, setBindings] = useState([])
++    const [bindingsFresh, setBindingsFresh] = useState(false)
++    const [capability, setCapability] = useState(null)
++    const [rootError, setRootError] = useState('')
++    const [messageError, setMessageError] = useState('')
++    const [notice, setNotice] = useState('')
++    const [busy, setBusy] = useState(false)
++    const [detection, setDetection] = useState(0)
++    const [mode, setMode] = useState('existing')
++    const [sessionId, setSessionId] = useState('')
++    const [provider, setProvider] = useState('')
++    const [model, setModel] = useState('')
++    const [effort, setEffort] = useState('')
++    const [title, setTitle] = useState('')
++    const [selectionAck, setSelectionAck] = useState(false)
++    const [slot, setSlot] = useState('project-commander')
++    const [bindAck, setBindAck] = useState(false)
++    const [rootWork, setRootWork] = useState(() => saved().ensure || null)
++    const [bindWork, setBindWork] = useState(() => saved().bind || null)
++    const [sourceId, setSourceId] = useState('')
++    const [target, setTarget] = useState(null)
++    const [body, setBody] = useState('')
++    const [replyTo, setReplyTo] = useState(null)
++    const [items, setItems] = useState([])
++    const [pendingMessage, setPendingMessage] = useState(null)
++    const [journalError, setJournalError] = useState(() => readMessageJournal().error)
++    const [pendingCount, setPendingCount] = useState(() => Object.keys(readMessageJournal().records).length)
++    const alive = useRef(true), generation = useRef(0), flight = useRef(false)
++    const sourceSelection = useRef(null)
++    const latest = useRef({ workspaceId, sourceId, active })
++    latest.current = { workspaceId, sourceId, active }
++    const valid = (ticket, source) => alive.current && generation.current === ticket && latest.current.workspaceId === workspaceId && latest.current.active && (source === undefined || latest.current.sourceId === source)
++    function saveMessageHandle(selected, handle, expectedId) {
++      try {
++        const journal = readMessageJournal()
++        if (journal.error) throw new Error(journal.error)
++        const existing = journal.records[selected]
++        if (existing && existing.requestId !== expectedId) throw new Error('该来源已有另一条未决发送，不能覆盖其请求标识')
++        if (handle) journal.records[selected] = handle
++        else delete journal.records[selected]
++        const encoded = JSON.stringify({ version: 1, records: journal.records })
++        globalThis.localStorage.setItem(messageStorageKey, encoded)
++        if (globalThis.localStorage.getItem(messageStorageKey) !== encoded) throw new Error('发送记录未能持久保存')
++        if (alive.current) { setJournalError(''); setPendingCount(Object.keys(journal.records).length) }
++      } catch (error) {
++        if (alive.current) setJournalError(`持久发送记录不可用，已停止新发送：${error.message}`)
++        throw error
++      }
++    }
++    function restoreMessageHandle(selected) {
++      const journal = readMessageJournal()
++      setJournalError(journal.error); setPendingCount(Object.keys(journal.records).length)
++      const handle = journal.records[selected] || null
++      setPendingMessage(handle)
++      if (handle) {
++        setBody(handle.payload.body); setTarget(handle.target)
++        setReplyTo(handle.payload.replyToMessageId ? { messageId: handle.payload.replyToMessageId, senderSessionId: handle.target.sessionId } : null)
++      }
++      return handle
++    }
++    function matchingReceipt(handle, message) {
++      return message?.messageId && message.requestId === handle.requestId && message.senderSessionId === handle.source.sessionId && message.recipientSessionId === handle.target.sessionId && message.body === handle.payload.body
++    }
++    function recordMessageReceipt(handle, message) {
++      if (!matchingReceipt(handle, message)) throw new Error('回执未能对应原始来源、目标和请求，请继续查证')
++      const resolved = ['accepted', 'rejected'].includes(message.deliveryState)
++      const next = { ...handle, messageId: message.messageId, deliveryState: message.deliveryState }
++      saveMessageHandle(handle.sourceBindingId, resolved ? null : next, handle.requestId)
++      return resolved ? null : next
++    }
++    const rememberWork = (kind, value) => {
++      try {
++        if (typeof globalThis.localStorage?.setItem !== 'function') throw new Error('存储不可用')
++        const raw = globalThis.localStorage.getItem(storageKey)
++        const previous = raw ? JSON.parse(raw) : {}
++        if (!previous || typeof previous !== 'object' || Array.isArray(previous)) throw new Error('原操作恢复记录无法确认')
++        const encoded = JSON.stringify({ ...previous, [kind]: value })
++        globalThis.localStorage.setItem(storageKey, encoded)
++        if (globalThis.localStorage.getItem(storageKey) !== encoded) throw new Error('写入未持久保存')
++      } catch (error) { throw new Error(`操作恢复记录无法安全保存，请查证原操作：${error.message}`) }
++      if (kind === 'ensure') setRootWork(value); else setBindWork(value)
++    }
++    const uncertain = work => work && (!work.operation || ['reserved', 'dispatching', 'unknown'].includes(work.operation.state))
++    const source = bindings.find(row => row.bindingId === sourceId)
++    const workspaceLabel = id => workspaces.find(row => row.id === id)?.title || id
++    const label = row => `${row.slot === 'overall-commander' ? '总指挥' : '项目指挥'} · ${workspaceLabel(row.workspaceId)} · ${row.sessionId} · 版本 ${row.revision}${row.modelState !== 'ready' ? ' · 待设置模型' : ''}`
++    const currentTarget = bindings.find(row => row.bindingId === target?.bindingId)
++    const targetFresh = target && currentTarget?.revision === target.revision && currentTarget?.sessionId === target.sessionId
++    const permitted = row => source && row.sessionId !== source.sessionId && row.slot !== source.slot && row.modelState === 'ready'
++    const previous = bindings.find(row => row.slot === slot && (slot === 'overall-commander' || row.workspaceId === workspaceId))
++    const candidate = rootWork?.operation?.state === 'created' ? rootWork.operation.sessionId || rootWork.sessionId : null
++    async function discover(ticket) {
++      setBindingsFresh(false)
++      const result = await collaborationApi({ action: 'session-root-inspect' })
++      if (!Array.isArray(result?.bindings)) throw new Error('持久绑定响应不完整，暂不能确认路由。')
++      if (valid(ticket)) { setBindings(array(result.bindings)); setBindingsFresh(true); setRootError('') }
++      return result
++    }
++    async function loadMessages(ticket = generation.current, selected = sourceId) {
++      if (!selected) return
++      try {
++        const result = await collaborationApi({ action: 'command-message-inspect', sourceBindingId: selected, limit: 200 })
++        if (!Array.isArray(result?.items)) throw new Error('消息记录响应不完整，请稍后查证。')
++        if (valid(ticket, selected)) {
++          setItems(array(result.items)); setMessageError('')
++          const journal = readMessageJournal()
++          if (journal.error) throw new Error(journal.error)
++          const handle = journal.records[selected]
++          const match = handle && result.items.find(row => matchingReceipt(handle, row))
++          if (match) {
++            const next = recordMessageReceipt(handle, match)
++            setPendingMessage(next)
++            if (!next) { setBody(''); setReplyTo(null) }
++          }
++        }
++        return array(result.items)
++      } catch (error) { if (valid(ticket, selected)) setMessageError(`${error.code || '读取失败'}：${error.message}`); return null }
++    }
++    useEffect(() => { alive.current = true; return () => { alive.current = false; generation.current++ } }, [])
++    useEffect(() => {
++      const ticket = ++generation.current
++      if (!active) return
++      setCapability(null); setBindingsFresh(false); setRootError('')
++      restoreMessageHandle(sourceId)
++      ;(async () => {
++        try {
++          const result = await collaborationApi()
++          if (!valid(ticket)) return
++          const caps = result?.capabilities
++          setCapability(caps)
++          if (caps?.roots?.inspect) await discover(ticket)
++          else setRootError(caps?.roots?.reason || '普通会话读取能力不可用。')
++        } catch (error) { if (valid(ticket)) setRootError(`${error.code || '连接失败'}：${error.message}`) }
++      })()
++      return () => { generation.current++ }
++    }, [workspaceId, active, detection])
++    useEffect(() => { if (active && sourceId && capability?.messages?.inspect) loadMessages(generation.current, sourceId) }, [active, workspaceId, sourceId, capability])
++    useEffect(() => {
++      const original = sourceSelection.current
++      if (original && (source?.revision !== original.revision || source?.sessionId !== original.sessionId)) {
++        chooseSource(''); setMessageError('来源绑定已变化，请重新明确选择人工代发来源。')
++      }
++    }, [bindings])
++    function chooseSource(id) {
++      sourceSelection.current = bindings.find(row => row.bindingId === id) || null
++      generation.current++; latest.current = { ...latest.current, sourceId: id }
++      setSourceId(id); setTarget(null); setBody(''); setReplyTo(null); setItems([]); setPendingMessage(null); setMessageError(''); setNotice('')
++      restoreMessageHandle(id)
++    }
++    // Synchronous guard protects double clicks before React has rerendered.
++    async function run(channel, operation) {
++      if (flight.current || !active) return
++      flight.current = true; setBusy(true); setNotice('')
++      const ticket = generation.current, selected = sourceId
++      try { await operation(ticket, selected) }
++      catch (error) {
++        if (valid(ticket, channel === 'message' ? selected : undefined)) {
++          const text = `${error.code || '结果未知'}：${error.message}`
++          if (channel === 'message') setMessageError(text); else setRootError(text)
++        }
++      } finally { flight.current = false; if (alive.current) setBusy(false) }
++    }
++    function ensureRoot(event) {
++      event?.preventDefault()
++      if (!workspaceId || uncertain(rootWork) || !capability?.roots?.inspect || (mode === 'new' && (!capability.roots.create || !selectionAck || !provider.trim() || !model.trim())) || (mode === 'existing' && !sessionId.trim())) return
++      const input = { workspaceId, mode, modelPolicy: mode === 'new' ? 'explicit' : 'preserve',
++        ...(mode === 'existing' ? { sessionId: sessionId.trim() } : { selection: { provider: provider.trim(), model: model.trim(), ...(effort.trim() ? { reasoningEffort: effort.trim() } : {}) } }),
++        ...(title.trim() ? { title: title.trim() } : {}) }
++      run('root', async ticket => {
++        const operationId = requestId()
++        const work = { input, operationId }
++        rememberWork('ensure', work)
++        let result
++        try { result = await collaborationApi({ action: 'session-root-ensure', operationId, ...input }) }
++        catch (error) {
++          if (valid(ticket) && error.status && error.status < 500) rememberWork('ensure', { ...work, operation: { state: 'rejected', error: { code: error.code } } })
++          throw error
++        }
++        if (!valid(ticket)) return
++        rememberWork('ensure', { ...work, ...result }); setBindAck(false)
++        if (result.operation?.sessionId || result.sessionId) setSessionId(result.operation?.sessionId || result.sessionId)
++        setRootError(result.operation?.error ? `会话操作详情：${result.operation.error.code || asText(result.operation.error)}` : result.operation?.state === 'rejected' ? '会话操作未成功：rejected' : '')
++        setNotice(result.operation?.state === 'created' ? '会话已核对；请在下一步明确绑定角色。' : '创建结果未知，请只查证，不重复创建。')
++      })
++    }
++    function bindRoot(event) {
++      event?.preventDefault()
++      if (!candidate || !bindAck || uncertain(bindWork) || !capability?.roots?.bind) return
++      const input = { workspaceId, slot, sessionId: candidate, expectedRevision: previous?.revision || 0 }
++      run('root', async ticket => {
++        const operationId = requestId()
++        const work = { input, operationId }; rememberWork('bind', work)
++        let result
++        try { result = await collaborationApi({ action: 'session-root-bind', operationId, ...input }) }
++        catch (error) {
++          if (valid(ticket) && error.status && error.status < 500) { rememberWork('bind', { ...work, operation: { state: 'rejected', error: { code: error.code } } }); setBindAck(false); await discover(ticket) }
++          throw error
++        }
++        if (!valid(ticket)) return
++        rememberWork('bind', { ...work, operation: { state: 'created', binding: result.binding } }); setBindAck(false)
++        await discover(ticket)
++        if (valid(ticket)) setNotice('角色绑定已保存；请选择人工代发来源。')
++      })
++    }
++    function inspectWork(kind, work) {
++      run('root', async ticket => {
++        const result = await collaborationApi({ action: 'session-root-inspect', operationId: work.operationId })
++        if (!valid(ticket)) return
++        rememberWork(kind, { ...work, ...result })
++        await discover(ticket)
++      })
++    }
++    function send(event) {
++      event?.preventDefault()
++      if (!bindingsFresh || journalError || !source || source.modelState !== 'ready' || sourceSelection.current?.sessionId !== source.sessionId || sourceSelection.current?.revision !== source.revision || !body.trim() || body.length > 30000 || pendingMessage || (!replyTo && (!targetFresh || !permitted(target)))) return
++      if (replyTo ? !capability?.messages?.reply : !capability?.messages?.send) return
++      const input = replyTo ? { replyToMessageId: replyTo.messageId, body } : { targetBindingId: target.bindingId, expectedRevision: target.revision, body, kind: 'request' }
++      const action = replyTo ? 'command-message-reply' : 'command-message-send'
++      run('message', async (ticket, selected) => {
++        const journal = readMessageJournal()
++        if (journal.error) { setJournalError(journal.error); throw new Error(journal.error) }
++        if (journal.records[selected]) { restoreMessageHandle(selected); throw new Error('原发送仍待查证，不创建新的请求标识') }
++        // A fresh deliberate submission owns a fresh ID. Only this in-flight
++        // lifetime retains it, durably, BEFORE any POST may reach the backend.
++        const key = requestId()
++        const handle = { workspaceId, sourceBindingId: selected, requestId: key, source, target: replyTo ? items.find(row => row.messageId === replyTo.messageId)?.source : target,
++          payload: { action, sourceBindingId: selected, requestId: key, ...input }, createdAt: new Date().toISOString() }
++        if (!handle.target?.sessionId) throw new Error('不能确认原回复端点，请重新读取消息记录')
++        saveMessageHandle(selected, handle)
++        setPendingMessage(handle)
++        let result
++        try { result = await collaborationApi({ action, sourceBindingId: selected, requestId: key, ...input }) }
++        catch (error) {
++          if (error.status && error.status < 500) { saveMessageHandle(selected, null, key); if (valid(ticket, selected)) setPendingMessage(null) }
++          throw error
++        }
++        // Persist late receipts in their original workspace/source, even after
++        // unmount; only the current matching view may consume the UI update.
++        const next = recordMessageReceipt(handle, result?.message)
++        if (!valid(ticket, selected)) return
++        setPendingMessage(next); if (!next) { setBody(''); setReplyTo(null) }; setMessageError('')
++        setItems(old => [result.message, ...old.filter(row => row.messageId !== result.message.messageId)])
++        setNotice(result.message.deliveryState === 'unknown' ? '投递结果未知；仅可查证，不会自动重发。' : '消息已保存；接收、执行与回复状态分别显示。')
++      })
++    }
++    function reconcile(messageId) {
++      run('message', async (ticket, selected) => {
++        const result = await collaborationApi({ action: 'command-message-reconcile', sourceBindingId: selected, messageId })
++        const journal = readMessageJournal()
++        if (journal.error) throw new Error(journal.error)
++        const handle = journal.records[selected]
++        const next = handle && matchingReceipt(handle, result.message) ? recordMessageReceipt(handle, result.message) : handle
++        if (valid(ticket, selected)) {
++          setItems(old => [result.message, ...old.filter(row => row.messageId !== messageId)])
++          setPendingMessage(next || null); if (handle && !next) { setBody(''); setReplyTo(null) }
++        }
++      })
++    }
++    const button = (text, onClick, disabled = false) => h('button', { type: 'button', onClick, disabled: busy || disabled }, text)
++    const field = (text, value, onChange, options = {}) => h('label', { className: 'atw-field' }, h('span', null, text), h('input', { value, 'aria-label': text, disabled: busy, onChange: event => onChange(event.target.value), ...options }))
++    const card = (heading, ...children) => h('section', { className: 'atw-manager-pane', style: { marginBottom: 14 } }, h('h3', null, heading), ...children)
++    const stateLabel = (kind, value) => ({ delivery: { reserved: '已预留', dispatching: '投递中，结果待确认', accepted: '宿主已接收（不代表执行完成）', rejected: '明确拒绝', unknown: '结果未知' }, execution: { unknown: '未观测', claimed: '已领取', running: '运行中', ended: '已结束（需核对结果）' }, response: { pending: '尚无关联回复', replied: '已有持久回复' } }[kind]?.[value] || '未知')
++    return h('main', { className: 'atw-main', 'aria-label': '会话协作', 'aria-busy': busy },
++      h('h2', null, '会话协作'),
++      h('p', { className: 'atw-banner' }, '此页由你以 owner 人工代发，不代表任何模型会话已认证调用。普通会话能力与任务账本分开；无需先创建任务分组。'),
++      h('p', { className: 'atw-muted' }, '候选功能：当前尚待真实 DSH 验收。接收不等于执行；重绑不能原子撤销已验证到旧端点的投递。'),
++      notice ? h('p', { role: 'status', 'aria-live': 'polite', className: 'atw-banner' }, notice) : null,
++      card('服务能力', h('p', null, `会话管理：${capability?.roots?.inspect ? '可读取' : '不可用 / 检测中'} · 消息：${capability?.messages?.available ? '可用' : '不可用 / 检测中'} · 会话工具：${capability?.tools?.available ? '已注册（仍待真实可见性验收）' : '不可用'}`),
++        capability?.messages?.reason ? h('p', null, asText(capability.messages.reason)) : null,
++        capability?.tools?.reason ? h('p', null, asText(capability.tools.reason)) : null,
++        rootError ? h('p', { role: 'alert', className: 'atw-error' }, rootError, ' 操作结果不明时请查证原操作，不要重新创建。') : null,
++        button('重新检测服务', () => setDetection(value => value + 1)), button('刷新持久绑定', () => run('root', ticket => discover(ticket)), !capability?.roots?.inspect),
++        ...bindings.map(row => h('p', { key: row.bindingId, className: 'atw-id' }, label(row)))),
++      card('① 新建或核对已有普通会话',
++        h('div', { className: 'atw-row' }, button('核对已有会话', () => { setMode('existing'); setSelectionAck(false) }, !!uncertain(rootWork)), button('新建普通会话', () => { setMode('new'); setSelectionAck(false) }, !!uncertain(rootWork))),
++        h('form', { onSubmit: ensureRoot },
++          h('p', null, `工作区：${workspaceLabel(workspaceId) || '请先选择已登记工作区'}`),
++          mode === 'existing' ? h(React.Fragment, null, h('p', null, '只验证并复用所填根会话，不存在时不会创建。'), field('已有普通会话 ID', sessionId, setSessionId, { required: true })) : h(React.Fragment, null,
++            field('提供商', provider, value => { setProvider(value); setSelectionAck(false) }, { required: true }), field('模型', model, value => { setModel(value); setSelectionAck(false) }, { required: true }), field('推理强度（可选）', effort, value => { setEffort(value); setSelectionAck(false) }),
++            h('label', null, h('input', { type: 'checkbox', checked: selectionAck, disabled: busy, onChange: event => setSelectionAck(event.target.checked) }), ' 我明确选择此模型，并知悉宿主 selectModel 会在后台修改全局默认模型。')),
++          field('显示标题（可选）', title, setTitle),
++          h('button', { type: 'submit', disabled: busy || !!uncertain(rootWork) || !workspaceId || !capability?.roots?.inspect || (mode === 'new' ? !capability?.roots?.create || !selectionAck || !provider.trim() || !model.trim() : !sessionId.trim()) }, mode === 'new' ? '创建并选择明确模型' : '核对并复用（不创建）')),
++        rootWork ? h('div', null, h('p', null, `会话操作：${rootWork.operation?.state || '结果未知'} · ${rootWork.operation?.sessionId || rootWork.sessionId || '尚未确认会话 ID'} · 模型：${rootWork.operation?.modelState || '未确认'}`), button('查证会话操作', () => inspectWork('ensure', rootWork), !capability?.roots?.inspect)) : null,
++        h('p', { className: 'atw-muted' }, '新建后模型选择失败会保留会话 ID；请先在 DSH 设置模型，再通过已有会话核对恢复，不重复创建。')),
++      card('② 明确绑定角色',
++        h('form', { onSubmit: bindRoot }, h('p', { className: 'atw-id' }, `候选根会话：${candidate || '先完成上一步核对'}`),
++          h('label', { className: 'atw-field' }, h('span', null, '绑定角色'), h('select', { 'aria-label': '绑定角色', value: slot, disabled: busy, onChange: event => { setSlot(event.target.value); setBindAck(false) } }, h('option', { value: 'project-commander' }, '项目指挥'), h('option', { value: 'overall-commander' }, '总指挥（可选，全局唯一）'))),
++          h('p', null, previous ? `将替换：${label(previous)}` : '该角色当前没有绑定。'),
++          h('label', null, h('input', { type: 'checkbox', checked: bindAck, disabled: busy, onChange: event => setBindAck(event.target.checked) }), ' 我已核对候选会话与上述角色绑定。'),
++          h('button', { type: 'submit', disabled: busy || !candidate || !bindAck || !!uncertain(bindWork) || !capability?.roots?.bind }, '保存角色绑定')),
++        bindWork ? button('查证绑定操作', () => inspectWork('bind', bindWork), !capability?.roots?.inspect) : null),
++      card('③ 人工代发与关联回复',
++        h('label', { className: 'atw-field' }, h('span', null, '人工代发来源'), h('select', { 'aria-label': '人工代发来源', value: sourceId, onChange: event => chooseSource(event.target.value) }, h('option', { value: '' }, '请明确选择来源绑定'), ...bindings.map(row => h('option', { key: row.bindingId, value: row.bindingId, disabled: row.modelState !== 'ready' }, label(row))))),
++        h('form', { onSubmit: send },
++          replyTo ? h('div', null, h('p', { className: 'atw-id' }, `关联回复：${replyTo.messageId} → ${replyTo.senderSessionId}`), button('取消关联回复', () => { setReplyTo(null); setBody('') })) : h('label', { className: 'atw-field' }, h('span', null, '消息目标'), h('select', { 'aria-label': '消息目标', value: target?.bindingId || '', disabled: busy || !source, onChange: event => setTarget(bindings.find(row => row.bindingId === event.target.value) || null) }, h('option', { value: '' }, '请选择明确目标'), ...bindings.filter(permitted).map(row => h('option', { key: row.bindingId, value: row.bindingId }, label(row))))),
++          target && !targetFresh ? h('p', { role: 'alert' }, '目标绑定已变化，请重新选择目标。') : null,
++          h('label', { className: 'atw-field' }, h('span', null, '消息正文'), h('textarea', { 'aria-label': '消息正文', value: body, maxLength: 30000, rows: 5, disabled: busy || !!pendingMessage, onChange: event => setBody(event.target.value) })),
++          h('button', { type: 'submit', disabled: busy || !!journalError || !bindingsFresh || !!pendingMessage || !source || source.modelState !== 'ready' || !body.trim() || (replyTo ? !capability?.messages?.reply : !capability?.messages?.send || !targetFresh || !permitted(target)) }, replyTo ? '人工发送关联回复' : '人工代发消息')),
++        messageError ? h('p', { role: 'alert', className: 'atw-error' }, messageError) : null,
++        journalError ? h('p', { role: 'alert', className: 'atw-error' }, journalError, ' 请恢复本地存储后重新检测服务；当前不会发送。') : null,
++        pendingCount ? h('p', { role: 'status' }, `有 ${pendingCount} 项持久发送记录待查证；请选择对应来源，不会因刷新或切换自动重发。`) : null,
++        pendingMessage ? h('div', null, h('p', { role: 'status' }, '本次发送结果未知。请读取消息记录查证；不会自动重发。'),
++          h('p', { className: 'atw-id' }, `原请求：${pendingMessage.requestId} · ${pendingMessage.source.sessionId} → ${pendingMessage.target.sessionId} · 目标版本 ${pendingMessage.target.revision}`),
++          h('p', { className: 'atw-muted' }, '查不到记录时仍保持未知并禁止隐式新发；新建另一请求可能重复执行，需人工核查。'),
++          pendingMessage.messageId ? button('查证原请求投递', () => reconcile(pendingMessage.messageId), !capability?.messages?.reconcile) : null) : null,
++        button('读取消息记录', () => run('message', (ticket, selected) => loadMessages(ticket, selected)), !sourceId || !capability?.messages?.inspect),
++        ...items.map(message => h('article', { key: message.messageId, className: 'atw-session-row' },
++          h('p', { className: 'atw-id' }, `消息：${message.messageId} · 来源：${message.senderSessionId} → 目标：${message.recipientSessionId}`),
++          h('p', null, `投递：${stateLabel('delivery', message.deliveryState)} · 执行：${stateLabel('execution', message.executionState)} · 回复：${stateLabel('response', message.responseState)}`),
++          h('p', null, `来源类型：${message.actor?.kind === 'owner-on-behalf' ? '人工代发' : message.actor?.kind === 'session' ? '会话工具' : '未知（历史来源未标注）'} · 绑定版本 ${message.source?.revision ?? '未知'} → ${message.target?.revision ?? '未知'}`),
++          message.replyToMessageId ? h('p', { className: 'atw-id' }, `关联原消息：${message.replyToMessageId}；本回复默认无需再回复。`) : null,
++          h('pre', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, message.body),
++          message.failureCode ? h('p', null, `${message.failureCode}：${message.failureMessage || '请核对投递记录'}`) : null,
++          message.deliveryState === 'unknown' ? button('查证投递', () => reconcile(message.messageId), !capability?.messages?.reconcile) : null,
++          source?.sessionId === message.recipientSessionId ? button('关联回复', () => { setReplyTo(message); setBody('') }, !!pendingMessage || !capability?.messages?.reply) : null))))
++  }
+   function Panel({ ctx, service, entry, active, conversation }) {
+     const sessions = useStore(ctx.sessions?.list)
+     const hostWorkspaces = useStore(ctx.workspaces?.list)
+     const [workspaces, setWorkspaces] = useState([])
+     const [workspaceId, setWorkspaceId] = useState(() => preference().workspaceId || '')
+-    const [mode, setMode] = useState(() => ['project', 'p0', 'model'].includes(preference().mode) ? preference().mode : 'manager')
++    const [mode, setMode] = useState(() => ['project', 'p0', 'model', 'collaboration'].includes(preference().mode) ? preference().mode : 'manager')
+     const [capabilities, setCapabilities] = useState(null)
+     const [catalogError, setCatalogError] = useState('')
+     const [projectAuto, setProjectAuto] = useState(true)
+@@ -1741,12 +2092,13 @@ function buildClient(React) {
+       h('header', { className: 'atw-header' },
+         h('div', { className: 'atw-brand' }, h('span', { className: 'atw-mark', 'aria-hidden': true }, 'AT'), h('div', null, h('h1', null, '团队指挥台'), h('p', { className: 'atw-muted' }, '项目观察 × 任务分组账本 × 真实 Agent 协作'))),
+         h('span', { className: 'atw-spacer' }),
+-        h('nav', { className: 'atw-row', 'aria-label': '工作台视图' }, button('管理总览', () => setMode('manager'), false, 'atw-mode', { 'aria-pressed': mode === 'manager' }), button('当前项目', () => setMode('project'), false, 'atw-mode', { 'aria-pressed': mode === 'project' }), button('P0项目准备', () => setMode('p0'), false, 'atw-mode', { 'aria-pressed': mode === 'p0' }), button('模型分派', () => setMode('model'), false, 'atw-mode', { 'aria-pressed': mode === 'model' })),
+-        h('select', { 'aria-label': '切换项目工作区', value: workspaces.some(item => item.id === workspaceId) ? workspaceId : '', disabled: busy || !workspaces.length, onChange: e => enterProject(e.target.value), style: { maxWidth: 300 } }, !workspaces.length ? h('option', { value: '' }, '暂无可用工作区') : null, ...workspaces.map(item => h('option', { key: item.id, value: item.id }, item.title || item.path || item.id))),
++        h('nav', { className: 'atw-row', 'aria-label': '工作台视图' }, button('管理总览', () => setMode('manager'), false, 'atw-mode', { 'aria-pressed': mode === 'manager' }), button('当前项目', () => setMode('project'), false, 'atw-mode', { 'aria-pressed': mode === 'project' }), button('P0项目准备', () => setMode('p0'), false, 'atw-mode', { 'aria-pressed': mode === 'p0' }), button('模型分派', () => setMode('model'), false, 'atw-mode', { 'aria-pressed': mode === 'model' }), button('会话协作', () => setMode('collaboration'), false, 'atw-mode', { 'aria-pressed': mode === 'collaboration' })),
++        h('select', { 'aria-label': '切换项目工作区', value: workspaces.some(item => item.id === workspaceId) ? workspaceId : '', disabled: busy || !workspaces.length, onChange: e => mode === 'collaboration' ? switchWorkspace(e.target.value) : enterProject(e.target.value), style: { maxWidth: 300 } }, !workspaces.length ? h('option', { value: '' }, '暂无可用工作区') : null, ...workspaces.map(item => h('option', { key: item.id, value: item.id }, item.title || item.path || item.id))),
+         mode === 'project' ? h(React.Fragment, null, h('label', { className: 'atw-row' }, h('input', { type: 'checkbox', checked: projectAuto, onChange: e => setProjectAuto(e.target.checked) }), '自动刷新'), button(loading ? '刷新中…' : '刷新', () => { if (workspaceId && workspaces.length) refresh(); else setCatalogVersion(x => x + 1) }, loading), h('span', { className: 'atw-muted' }, lastRefresh ? `更新 ${new Date(lastRefresh).toLocaleTimeString()}` : projectAuto ? '每 5 秒同步' : '自动刷新已暂停')) : null),
+       h('div', { className: 'atw-body', hidden: mode !== 'manager', style: mode !== 'manager' ? { display: 'none' } : undefined }, h(Manager, { active: active !== false && mode === 'manager', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities, workspaces, onProject: enterProject })),
+       h('div', { className: 'atw-body', hidden: mode !== 'p0', style: mode !== 'p0' ? { display: 'none' } : undefined }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && mode === 'p0' })),
+       h('div', { className: 'atw-body', hidden: mode !== 'model', style: mode !== 'model' ? { display: 'none' } : undefined }, h(ModelDispatch, { workspaceId, rootSessionId: rootId, roots, enabled: !!workspaceId, active: active !== false && mode === 'model' })),
++      h('div', { className: 'atw-body', hidden: mode !== 'collaboration', style: mode !== 'collaboration' ? { display: 'none' } : undefined }, h(SessionCollaboration, { key: workspaceId, workspaceId, workspaces, active: active !== false && mode === 'collaboration' })),
+       mode === 'project' ? h(React.Fragment, null, h('div', { className: 'atw-body' }, h('nav', { className: 'atw-sidebar', 'aria-label': '项目导航' }, h('div', { className: 'atw-sidebar-head' }, h('strong', null, '任务分组'), button('+ 新建', () => open('project'), !workspace?.tracker)), ...projects.map(item => h('button', { type: 'button', key: item.slug, className: 'atw-project', disabled: busy, 'aria-current': item.slug === slug, onClick: () => { setSlug(item.slug); setDrawer(null); setTeam(''); setSearch('') } }, h('strong', null, item.slug), h('span', { className: 'atw-muted' }, `${array(item.tasks).length} 个任务 · ${item.metadata?.status === 'completed' ? '已完成' : item.metadata?.status || 'active'}`))), !projects.length ? h('p', { className: 'atw-muted', style: { padding: 8 } }, workspace?.tracker ? loading ? '读取任务分组中…' : '暂无任务分组' : '此工作区未启用任务账本；可在项目概览中只读观察会话。') : null),
+       h('main', { className: 'atw-main', 'aria-busy': loading || busy }, !drawer && formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null, notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null, ...snapshotErrors.map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.slug || '任务分组'}：${asText(item.error || item)}`)),
+       h('div', { className: 'atw-title' }, h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', null, workspace?.title || workspace?.path || '选择项目工作区'), h('p', { className: 'atw-muted' }, workspace?.path || '观察该工作区会话；账本按任务分组管理。')), workspace?.tracker && project ? button('下发任务分组…', () => { setTab('agents'); prepareSend() }, false, 'atw-primary') : null),
+diff --git a/plugin/dsh-agent-team/src/client.js b/plugin/dsh-agent-team/src/client.js
+index 67f6bb1..7e03772 100644
+--- a/plugin/dsh-agent-team/src/client.js
++++ b/plugin/dsh-agent-team/src/client.js
+@@ -3,6 +3,7 @@ const API = '/api/agent-team'
+ // The model dispatch contract has its own exact route. It is never reached through
+ // the legacy command / agent-message / context-save surface.
+ const MODEL_API = '/api/agent-team/model-dispatch'
++const SESSION_LINK_API = '/api/agent-team/session-link'
+ const MODEL_ERROR_CODES = ['CHOICE_REQUIRED', 'INVALID_ACTION', 'UNKNOWN_FIELD', 'MISSING_FIELD', 'REQUEST_ID_REQUIRED', 'CONFIRM_REQUIRED', 'OWNER_REQUIRED', 'ROUTE_NOT_ALLOWED', 'PREVIEW_NOT_FOUND', 'DISPATCH_NOT_FOUND', 'SOURCE_OR_TEMPLATE_CHANGED', 'PREVIEW_HASH_MISMATCH', 'REQUEST_ID_CONFLICT', 'PENDING_DISPATCH_EXISTS', 'DISPATCH_DISABLED', 'BACKEND_UNAVAILABLE', 'DISPATCH_UNAVAILABLE', 'MODEL_SERVICES_UNAVAILABLE', 'TASK_BINDING_UNAVAILABLE']
+ const MODEL_ERROR_TEXT = {
+   CHOICE_REQUIRED: '必须显式选择一个可用模型；本期不支持继承父/主模型，也不回落默认模型。',
+@@ -157,6 +158,21 @@ async function modelApi(body, signal) {
+     return data?.data
+   } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
+ }
++async function collaborationApi(body, signal) {
++  const controller = new AbortController()
++  const abort = () => controller.abort()
++  signal?.addEventListener('abort', abort, { once: true })
++  if (signal?.aborted) controller.abort()
++  const timer = setTimeout(abort, 30000)
++  try {
++    const response = await fetch(SESSION_LINK_API, { method: body ? 'POST' : 'GET',
++      headers: body ? { 'Content-Type': 'application/json' } : undefined,
++      body: body ? JSON.stringify({ contractVersion: 1, ...body }) : undefined, signal: controller.signal })
++    const result = await response.json()
++    if (!response.ok || result?.ok !== true) throw Object.assign(new Error(result?.error?.message || `HTTP ${response.status}`), { code: result?.error?.code, status: response.status })
++    return result.data
++  } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort) }
++}
+ const MANAGER_CSS = `
+ .atw .atw-manager-badges{display:flex;gap:4px;flex-wrap:wrap;min-width:150px}.atw .atw-mini-badge{font-size:11px;padding:2px 5px;border-radius:4px;background:var(--atw-bg);border:1px solid var(--atw-line);white-space:nowrap}.atw .atw-manager{width:100%;max-width:none;margin:0;padding:0;display:flex;flex:1;min-width:0;min-height:0;height:100%;overflow:hidden}.atw .atw-manager-nav{width:195px;flex:0 0 195px;padding:18px 12px;background:var(--atw-card);border-right:1px solid var(--atw-line);display:flex;flex-direction:column;gap:5px}.atw .atw-manager-nav-title{padding:2px 9px 14px}.atw .atw-manager-nav button{width:100%;text-align:left;background:transparent;border-color:transparent}.atw .atw-manager-nav button[aria-current=page],.atw .atw-manager-mobile-nav button[aria-current=page]{background:color-mix(in srgb,var(--atw-accent) 10%,var(--atw-card));color:var(--atw-accent);font-weight:650}.atw .atw-manager-nav-foot{margin-top:auto;padding:12px 8px 0;border-top:1px solid var(--atw-line);overflow-wrap:anywhere}.atw .atw-manager-content{flex:1;min-width:0;padding:22px;overflow:auto}.atw .atw-manager-top{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}.atw .atw-manager-top h2{font-size:20px}.atw .atw-manager-top p{margin-top:3px}.atw .atw-manager .atw-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 16px}.atw .atw-manager .atw-stat{border-radius:6px;padding:11px 14px}.atw .atw-manager .atw-stat b{font-size:23px}.atw .atw-manager-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:14px;margin-bottom:18px}.atw .atw-manager-pane{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:6px;padding:14px;min-width:0}.atw .atw-manager-pane>h3{margin-bottom:10px}.atw .atw-priority{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 0;border-top:1px solid var(--atw-line)}.atw .atw-priority:first-of-type{border-top:0}.atw .atw-priority p{grid-column:1/-1}.atw .atw-manager-counts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.atw .atw-manager-count{padding:9px;border:1px solid var(--atw-line);border-radius:5px}.atw .atw-manager-count b{display:block;font-size:19px}.atw .atw-manager-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.atw .atw-manager-tools input{flex:1;min-width:170px}.atw .atw-table-wrap{overflow:auto;border:1px solid var(--atw-line);border-radius:6px;background:var(--atw-card)}.atw .atw-table{width:100%;border-collapse:collapse;text-align:left}.atw .atw-table th,.atw .atw-table td{padding:9px 10px;border-bottom:1px solid var(--atw-line);vertical-align:top}.atw .atw-table th{font-size:11px;color:var(--atw-muted);font-weight:600;white-space:nowrap}.atw .atw-table tr:last-child td{border-bottom:0}.atw .atw-link{border:0!important;padding:0!important;background:transparent!important;color:var(--atw-accent)!important;text-align:left;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-clip{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.atw .atw-decision-layout{display:grid;grid-template-columns:minmax(230px,.9fr) minmax(0,1.5fr);border:1px solid var(--atw-line);background:var(--atw-card);border-radius:6px;min-height:330px}.atw .atw-decision-list{border-right:1px solid var(--atw-line);overflow:auto;max-height:65vh}.atw .atw-decision-row{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--atw-line);border-radius:0;background:transparent;padding:12px}.atw .atw-decision-row[aria-current=true]{background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw .atw-decision-detail{padding:18px;min-width:0}.atw .atw-decision-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}.atw .atw-decision-detail form{margin-top:14px}.atw .atw-manager-mobile-nav{display:none}.atw .atw-session-row{padding:12px 0;border-top:1px solid var(--atw-line)}.atw .atw-session-row:first-child{border-top:0}.atw .atw-manager .atw-tabs{overflow:auto}.atw .atw-manager .atw-tab{white-space:nowrap}
+ @container (max-width:850px){.atw .atw-manager-nav{width:160px;flex-basis:160px}.atw .atw-manager-content{padding:15px}.atw .atw-manager-grid{grid-template-columns:1fr}}
+@@ -1317,12 +1333,347 @@ export function buildClient(React) {
+             h('li', null, '④ 供应商实际执行证明：未知（supplierExecution=unknown）。')),
+           h('p', { className: 'atw-muted' }, '本页不继承父/主模型，不静默换模；价格与可用性未知。候选实现独审 ≠ 真实运行创建 ≠ 本次请求模型证据 ≠ 供应商证明。')))))
+   }
++  function SessionCollaboration({ workspaceId, workspaces, active }) {
++    const storageKey = `dsh-agent-team.collaboration.v1:${workspaceId}`
++    // Bindings are globally unique. Keep one journal across workspace selectors
++    // so choosing the same source in another view cannot bypass its uncertainty.
++    const messageStorageKey = 'dsh-agent-team.collaboration.messages.v1'
++    function readMessageJournal() {
++      try {
++        if (typeof globalThis.localStorage?.getItem !== 'function' || typeof globalThis.localStorage?.setItem !== 'function') throw new Error('本地持久存储不可用')
++        const raw = globalThis.localStorage.getItem(messageStorageKey)
++        if (!raw) return { records: {}, error: '' }
++        const value = JSON.parse(raw)
++        if (value?.version !== 1 || !value.records || typeof value.records !== 'object' || Array.isArray(value.records)) throw new Error('发送恢复记录格式不完整')
++        for (const [id, row] of Object.entries(value.records)) {
++          if (!row?.workspaceId || row.sourceBindingId !== id || !row.requestId || row.payload?.requestId !== row.requestId || row.payload?.sourceBindingId !== id || !['command-message-send', 'command-message-reply'].includes(row.payload?.action) || typeof row.payload?.body !== 'string' || row.source?.bindingId !== id || !row.source?.workspaceId || !row.source?.sessionId || !row.target?.sessionId) throw new Error('发送恢复记录不能确认，已停止新发送')
++        }
++        return { records: value.records, error: '' }
++      } catch (error) { return { records: {}, error: error.message } }
++    }
++    const saved = () => { try { const value = JSON.parse(globalThis.localStorage?.getItem(storageKey) || '{}'); return value && typeof value === 'object' && !Array.isArray(value) ? value : {} } catch { return {} } }
++    const [bindings, setBindings] = useState([])
++    const [bindingsFresh, setBindingsFresh] = useState(false)
++    const [capability, setCapability] = useState(null)
++    const [rootError, setRootError] = useState('')
++    const [messageError, setMessageError] = useState('')
++    const [notice, setNotice] = useState('')
++    const [busy, setBusy] = useState(false)
++    const [detection, setDetection] = useState(0)
++    const [mode, setMode] = useState('existing')
++    const [sessionId, setSessionId] = useState('')
++    const [provider, setProvider] = useState('')
++    const [model, setModel] = useState('')
++    const [effort, setEffort] = useState('')
++    const [title, setTitle] = useState('')
++    const [selectionAck, setSelectionAck] = useState(false)
++    const [slot, setSlot] = useState('project-commander')
++    const [bindAck, setBindAck] = useState(false)
++    const [rootWork, setRootWork] = useState(() => saved().ensure || null)
++    const [bindWork, setBindWork] = useState(() => saved().bind || null)
++    const [sourceId, setSourceId] = useState('')
++    const [target, setTarget] = useState(null)
++    const [body, setBody] = useState('')
++    const [replyTo, setReplyTo] = useState(null)
++    const [items, setItems] = useState([])
++    const [pendingMessage, setPendingMessage] = useState(null)
++    const [journalError, setJournalError] = useState(() => readMessageJournal().error)
++    const [pendingCount, setPendingCount] = useState(() => Object.keys(readMessageJournal().records).length)
++    const alive = useRef(true), generation = useRef(0), flight = useRef(false)
++    const sourceSelection = useRef(null)
++    const latest = useRef({ workspaceId, sourceId, active })
++    latest.current = { workspaceId, sourceId, active }
++    const valid = (ticket, source) => alive.current && generation.current === ticket && latest.current.workspaceId === workspaceId && latest.current.active && (source === undefined || latest.current.sourceId === source)
++    function saveMessageHandle(selected, handle, expectedId) {
++      try {
++        const journal = readMessageJournal()
++        if (journal.error) throw new Error(journal.error)
++        const existing = journal.records[selected]
++        if (existing && existing.requestId !== expectedId) throw new Error('该来源已有另一条未决发送，不能覆盖其请求标识')
++        if (handle) journal.records[selected] = handle
++        else delete journal.records[selected]
++        const encoded = JSON.stringify({ version: 1, records: journal.records })
++        globalThis.localStorage.setItem(messageStorageKey, encoded)
++        if (globalThis.localStorage.getItem(messageStorageKey) !== encoded) throw new Error('发送记录未能持久保存')
++        if (alive.current) { setJournalError(''); setPendingCount(Object.keys(journal.records).length) }
++      } catch (error) {
++        if (alive.current) setJournalError(`持久发送记录不可用，已停止新发送：${error.message}`)
++        throw error
++      }
++    }
++    function restoreMessageHandle(selected) {
++      const journal = readMessageJournal()
++      setJournalError(journal.error); setPendingCount(Object.keys(journal.records).length)
++      const handle = journal.records[selected] || null
++      setPendingMessage(handle)
++      if (handle) {
++        setBody(handle.payload.body); setTarget(handle.target)
++        setReplyTo(handle.payload.replyToMessageId ? { messageId: handle.payload.replyToMessageId, senderSessionId: handle.target.sessionId } : null)
++      }
++      return handle
++    }
++    function matchingReceipt(handle, message) {
++      return message?.messageId && message.requestId === handle.requestId && message.senderSessionId === handle.source.sessionId && message.recipientSessionId === handle.target.sessionId && message.body === handle.payload.body
++    }
++    function recordMessageReceipt(handle, message) {
++      if (!matchingReceipt(handle, message)) throw new Error('回执未能对应原始来源、目标和请求，请继续查证')
++      const resolved = ['accepted', 'rejected'].includes(message.deliveryState)
++      const next = { ...handle, messageId: message.messageId, deliveryState: message.deliveryState }
++      saveMessageHandle(handle.sourceBindingId, resolved ? null : next, handle.requestId)
++      return resolved ? null : next
++    }
++    const rememberWork = (kind, value) => {
++      try {
++        if (typeof globalThis.localStorage?.setItem !== 'function') throw new Error('存储不可用')
++        const raw = globalThis.localStorage.getItem(storageKey)
++        const previous = raw ? JSON.parse(raw) : {}
++        if (!previous || typeof previous !== 'object' || Array.isArray(previous)) throw new Error('原操作恢复记录无法确认')
++        const encoded = JSON.stringify({ ...previous, [kind]: value })
++        globalThis.localStorage.setItem(storageKey, encoded)
++        if (globalThis.localStorage.getItem(storageKey) !== encoded) throw new Error('写入未持久保存')
++      } catch (error) { throw new Error(`操作恢复记录无法安全保存，请查证原操作：${error.message}`) }
++      if (kind === 'ensure') setRootWork(value); else setBindWork(value)
++    }
++    const uncertain = work => work && (!work.operation || ['reserved', 'dispatching', 'unknown'].includes(work.operation.state))
++    const source = bindings.find(row => row.bindingId === sourceId)
++    const workspaceLabel = id => workspaces.find(row => row.id === id)?.title || id
++    const label = row => `${row.slot === 'overall-commander' ? '总指挥' : '项目指挥'} · ${workspaceLabel(row.workspaceId)} · ${row.sessionId} · 版本 ${row.revision}${row.modelState !== 'ready' ? ' · 待设置模型' : ''}`
++    const currentTarget = bindings.find(row => row.bindingId === target?.bindingId)
++    const targetFresh = target && currentTarget?.revision === target.revision && currentTarget?.sessionId === target.sessionId
++    const permitted = row => source && row.sessionId !== source.sessionId && row.slot !== source.slot && row.modelState === 'ready'
++    const previous = bindings.find(row => row.slot === slot && (slot === 'overall-commander' || row.workspaceId === workspaceId))
++    const candidate = rootWork?.operation?.state === 'created' ? rootWork.operation.sessionId || rootWork.sessionId : null
++    async function discover(ticket) {
++      setBindingsFresh(false)
++      const result = await collaborationApi({ action: 'session-root-inspect' })
++      if (!Array.isArray(result?.bindings)) throw new Error('持久绑定响应不完整，暂不能确认路由。')
++      if (valid(ticket)) { setBindings(array(result.bindings)); setBindingsFresh(true); setRootError('') }
++      return result
++    }
++    async function loadMessages(ticket = generation.current, selected = sourceId) {
++      if (!selected) return
++      try {
++        const result = await collaborationApi({ action: 'command-message-inspect', sourceBindingId: selected, limit: 200 })
++        if (!Array.isArray(result?.items)) throw new Error('消息记录响应不完整，请稍后查证。')
++        if (valid(ticket, selected)) {
++          setItems(array(result.items)); setMessageError('')
++          const journal = readMessageJournal()
++          if (journal.error) throw new Error(journal.error)
++          const handle = journal.records[selected]
++          const match = handle && result.items.find(row => matchingReceipt(handle, row))
++          if (match) {
++            const next = recordMessageReceipt(handle, match)
++            setPendingMessage(next)
++            if (!next) { setBody(''); setReplyTo(null) }
++          }
++        }
++        return array(result.items)
++      } catch (error) { if (valid(ticket, selected)) setMessageError(`${error.code || '读取失败'}：${error.message}`); return null }
++    }
++    useEffect(() => { alive.current = true; return () => { alive.current = false; generation.current++ } }, [])
++    useEffect(() => {
++      const ticket = ++generation.current
++      if (!active) return
++      setCapability(null); setBindingsFresh(false); setRootError('')
++      restoreMessageHandle(sourceId)
++      ;(async () => {
++        try {
++          const result = await collaborationApi()
++          if (!valid(ticket)) return
++          const caps = result?.capabilities
++          setCapability(caps)
++          if (caps?.roots?.inspect) await discover(ticket)
++          else setRootError(caps?.roots?.reason || '普通会话读取能力不可用。')
++        } catch (error) { if (valid(ticket)) setRootError(`${error.code || '连接失败'}：${error.message}`) }
++      })()
++      return () => { generation.current++ }
++    }, [workspaceId, active, detection])
++    useEffect(() => { if (active && sourceId && capability?.messages?.inspect) loadMessages(generation.current, sourceId) }, [active, workspaceId, sourceId, capability])
++    useEffect(() => {
++      const original = sourceSelection.current
++      if (original && (source?.revision !== original.revision || source?.sessionId !== original.sessionId)) {
++        chooseSource(''); setMessageError('来源绑定已变化，请重新明确选择人工代发来源。')
++      }
++    }, [bindings])
++    function chooseSource(id) {
++      sourceSelection.current = bindings.find(row => row.bindingId === id) || null
++      generation.current++; latest.current = { ...latest.current, sourceId: id }
++      setSourceId(id); setTarget(null); setBody(''); setReplyTo(null); setItems([]); setPendingMessage(null); setMessageError(''); setNotice('')
++      restoreMessageHandle(id)
++    }
++    // Synchronous guard protects double clicks before React has rerendered.
++    async function run(channel, operation) {
++      if (flight.current || !active) return
++      flight.current = true; setBusy(true); setNotice('')
++      const ticket = generation.current, selected = sourceId
++      try { await operation(ticket, selected) }
++      catch (error) {
++        if (valid(ticket, channel === 'message' ? selected : undefined)) {
++          const text = `${error.code || '结果未知'}：${error.message}`
++          if (channel === 'message') setMessageError(text); else setRootError(text)
++        }
++      } finally { flight.current = false; if (alive.current) setBusy(false) }
++    }
++    function ensureRoot(event) {
++      event?.preventDefault()
++      if (!workspaceId || uncertain(rootWork) || !capability?.roots?.inspect || (mode === 'new' && (!capability.roots.create || !selectionAck || !provider.trim() || !model.trim())) || (mode === 'existing' && !sessionId.trim())) return
++      const input = { workspaceId, mode, modelPolicy: mode === 'new' ? 'explicit' : 'preserve',
++        ...(mode === 'existing' ? { sessionId: sessionId.trim() } : { selection: { provider: provider.trim(), model: model.trim(), ...(effort.trim() ? { reasoningEffort: effort.trim() } : {}) } }),
++        ...(title.trim() ? { title: title.trim() } : {}) }
++      run('root', async ticket => {
++        const operationId = requestId()
++        const work = { input, operationId }
++        rememberWork('ensure', work)
++        let result
++        try { result = await collaborationApi({ action: 'session-root-ensure', operationId, ...input }) }
++        catch (error) {
++          if (valid(ticket) && error.status && error.status < 500) rememberWork('ensure', { ...work, operation: { state: 'rejected', error: { code: error.code } } })
++          throw error
++        }
++        if (!valid(ticket)) return
++        rememberWork('ensure', { ...work, ...result }); setBindAck(false)
++        if (result.operation?.sessionId || result.sessionId) setSessionId(result.operation?.sessionId || result.sessionId)
++        setRootError(result.operation?.error ? `会话操作详情：${result.operation.error.code || asText(result.operation.error)}` : result.operation?.state === 'rejected' ? '会话操作未成功：rejected' : '')
++        setNotice(result.operation?.state === 'created' ? '会话已核对；请在下一步明确绑定角色。' : '创建结果未知，请只查证，不重复创建。')
++      })
++    }
++    function bindRoot(event) {
++      event?.preventDefault()
++      if (!candidate || !bindAck || uncertain(bindWork) || !capability?.roots?.bind) return
++      const input = { workspaceId, slot, sessionId: candidate, expectedRevision: previous?.revision || 0 }
++      run('root', async ticket => {
++        const operationId = requestId()
++        const work = { input, operationId }; rememberWork('bind', work)
++        let result
++        try { result = await collaborationApi({ action: 'session-root-bind', operationId, ...input }) }
++        catch (error) {
++          if (valid(ticket) && error.status && error.status < 500) { rememberWork('bind', { ...work, operation: { state: 'rejected', error: { code: error.code } } }); setBindAck(false); await discover(ticket) }
++          throw error
++        }
++        if (!valid(ticket)) return
++        rememberWork('bind', { ...work, operation: { state: 'created', binding: result.binding } }); setBindAck(false)
++        await discover(ticket)
++        if (valid(ticket)) setNotice('角色绑定已保存；请选择人工代发来源。')
++      })
++    }
++    function inspectWork(kind, work) {
++      run('root', async ticket => {
++        const result = await collaborationApi({ action: 'session-root-inspect', operationId: work.operationId })
++        if (!valid(ticket)) return
++        rememberWork(kind, { ...work, ...result })
++        await discover(ticket)
++      })
++    }
++    function send(event) {
++      event?.preventDefault()
++      if (!bindingsFresh || journalError || !source || source.modelState !== 'ready' || sourceSelection.current?.sessionId !== source.sessionId || sourceSelection.current?.revision !== source.revision || !body.trim() || body.length > 30000 || pendingMessage || (!replyTo && (!targetFresh || !permitted(target)))) return
++      if (replyTo ? !capability?.messages?.reply : !capability?.messages?.send) return
++      const input = replyTo ? { replyToMessageId: replyTo.messageId, body } : { targetBindingId: target.bindingId, expectedRevision: target.revision, body, kind: 'request' }
++      const action = replyTo ? 'command-message-reply' : 'command-message-send'
++      run('message', async (ticket, selected) => {
++        const journal = readMessageJournal()
++        if (journal.error) { setJournalError(journal.error); throw new Error(journal.error) }
++        if (journal.records[selected]) { restoreMessageHandle(selected); throw new Error('原发送仍待查证，不创建新的请求标识') }
++        // A fresh deliberate submission owns a fresh ID. Only this in-flight
++        // lifetime retains it, durably, BEFORE any POST may reach the backend.
++        const key = requestId()
++        const handle = { workspaceId, sourceBindingId: selected, requestId: key, source, target: replyTo ? items.find(row => row.messageId === replyTo.messageId)?.source : target,
++          payload: { action, sourceBindingId: selected, requestId: key, ...input }, createdAt: new Date().toISOString() }
++        if (!handle.target?.sessionId) throw new Error('不能确认原回复端点，请重新读取消息记录')
++        saveMessageHandle(selected, handle)
++        setPendingMessage(handle)
++        let result
++        try { result = await collaborationApi({ action, sourceBindingId: selected, requestId: key, ...input }) }
++        catch (error) {
++          if (error.status && error.status < 500) { saveMessageHandle(selected, null, key); if (valid(ticket, selected)) setPendingMessage(null) }
++          throw error
++        }
++        // Persist late receipts in their original workspace/source, even after
++        // unmount; only the current matching view may consume the UI update.
++        const next = recordMessageReceipt(handle, result?.message)
++        if (!valid(ticket, selected)) return
++        setPendingMessage(next); if (!next) { setBody(''); setReplyTo(null) }; setMessageError('')
++        setItems(old => [result.message, ...old.filter(row => row.messageId !== result.message.messageId)])
++        setNotice(result.message.deliveryState === 'unknown' ? '投递结果未知；仅可查证，不会自动重发。' : '消息已保存；接收、执行与回复状态分别显示。')
++      })
++    }
++    function reconcile(messageId) {
++      run('message', async (ticket, selected) => {
++        const result = await collaborationApi({ action: 'command-message-reconcile', sourceBindingId: selected, messageId })
++        const journal = readMessageJournal()
++        if (journal.error) throw new Error(journal.error)
++        const handle = journal.records[selected]
++        const next = handle && matchingReceipt(handle, result.message) ? recordMessageReceipt(handle, result.message) : handle
++        if (valid(ticket, selected)) {
++          setItems(old => [result.message, ...old.filter(row => row.messageId !== messageId)])
++          setPendingMessage(next || null); if (handle && !next) { setBody(''); setReplyTo(null) }
++        }
++      })
++    }
++    const button = (text, onClick, disabled = false) => h('button', { type: 'button', onClick, disabled: busy || disabled }, text)
++    const field = (text, value, onChange, options = {}) => h('label', { className: 'atw-field' }, h('span', null, text), h('input', { value, 'aria-label': text, disabled: busy, onChange: event => onChange(event.target.value), ...options }))
++    const card = (heading, ...children) => h('section', { className: 'atw-manager-pane', style: { marginBottom: 14 } }, h('h3', null, heading), ...children)
++    const stateLabel = (kind, value) => ({ delivery: { reserved: '已预留', dispatching: '投递中，结果待确认', accepted: '宿主已接收（不代表执行完成）', rejected: '明确拒绝', unknown: '结果未知' }, execution: { unknown: '未观测', claimed: '已领取', running: '运行中', ended: '已结束（需核对结果）' }, response: { pending: '尚无关联回复', replied: '已有持久回复' } }[kind]?.[value] || '未知')
++    return h('main', { className: 'atw-main', 'aria-label': '会话协作', 'aria-busy': busy },
++      h('h2', null, '会话协作'),
++      h('p', { className: 'atw-banner' }, '此页由你以 owner 人工代发，不代表任何模型会话已认证调用。普通会话能力与任务账本分开；无需先创建任务分组。'),
++      h('p', { className: 'atw-muted' }, '候选功能：当前尚待真实 DSH 验收。接收不等于执行；重绑不能原子撤销已验证到旧端点的投递。'),
++      notice ? h('p', { role: 'status', 'aria-live': 'polite', className: 'atw-banner' }, notice) : null,
++      card('服务能力', h('p', null, `会话管理：${capability?.roots?.inspect ? '可读取' : '不可用 / 检测中'} · 消息：${capability?.messages?.available ? '可用' : '不可用 / 检测中'} · 会话工具：${capability?.tools?.available ? '已注册（仍待真实可见性验收）' : '不可用'}`),
++        capability?.messages?.reason ? h('p', null, asText(capability.messages.reason)) : null,
++        capability?.tools?.reason ? h('p', null, asText(capability.tools.reason)) : null,
++        rootError ? h('p', { role: 'alert', className: 'atw-error' }, rootError, ' 操作结果不明时请查证原操作，不要重新创建。') : null,
++        button('重新检测服务', () => setDetection(value => value + 1)), button('刷新持久绑定', () => run('root', ticket => discover(ticket)), !capability?.roots?.inspect),
++        ...bindings.map(row => h('p', { key: row.bindingId, className: 'atw-id' }, label(row)))),
++      card('① 新建或核对已有普通会话',
++        h('div', { className: 'atw-row' }, button('核对已有会话', () => { setMode('existing'); setSelectionAck(false) }, !!uncertain(rootWork)), button('新建普通会话', () => { setMode('new'); setSelectionAck(false) }, !!uncertain(rootWork))),
++        h('form', { onSubmit: ensureRoot },
++          h('p', null, `工作区：${workspaceLabel(workspaceId) || '请先选择已登记工作区'}`),
++          mode === 'existing' ? h(React.Fragment, null, h('p', null, '只验证并复用所填根会话，不存在时不会创建。'), field('已有普通会话 ID', sessionId, setSessionId, { required: true })) : h(React.Fragment, null,
++            field('提供商', provider, value => { setProvider(value); setSelectionAck(false) }, { required: true }), field('模型', model, value => { setModel(value); setSelectionAck(false) }, { required: true }), field('推理强度（可选）', effort, value => { setEffort(value); setSelectionAck(false) }),
++            h('label', null, h('input', { type: 'checkbox', checked: selectionAck, disabled: busy, onChange: event => setSelectionAck(event.target.checked) }), ' 我明确选择此模型，并知悉宿主 selectModel 会在后台修改全局默认模型。')),
++          field('显示标题（可选）', title, setTitle),
++          h('button', { type: 'submit', disabled: busy || !!uncertain(rootWork) || !workspaceId || !capability?.roots?.inspect || (mode === 'new' ? !capability?.roots?.create || !selectionAck || !provider.trim() || !model.trim() : !sessionId.trim()) }, mode === 'new' ? '创建并选择明确模型' : '核对并复用（不创建）')),
++        rootWork ? h('div', null, h('p', null, `会话操作：${rootWork.operation?.state || '结果未知'} · ${rootWork.operation?.sessionId || rootWork.sessionId || '尚未确认会话 ID'} · 模型：${rootWork.operation?.modelState || '未确认'}`), button('查证会话操作', () => inspectWork('ensure', rootWork), !capability?.roots?.inspect)) : null,
++        h('p', { className: 'atw-muted' }, '新建后模型选择失败会保留会话 ID；请先在 DSH 设置模型，再通过已有会话核对恢复，不重复创建。')),
++      card('② 明确绑定角色',
++        h('form', { onSubmit: bindRoot }, h('p', { className: 'atw-id' }, `候选根会话：${candidate || '先完成上一步核对'}`),
++          h('label', { className: 'atw-field' }, h('span', null, '绑定角色'), h('select', { 'aria-label': '绑定角色', value: slot, disabled: busy, onChange: event => { setSlot(event.target.value); setBindAck(false) } }, h('option', { value: 'project-commander' }, '项目指挥'), h('option', { value: 'overall-commander' }, '总指挥（可选，全局唯一）'))),
++          h('p', null, previous ? `将替换：${label(previous)}` : '该角色当前没有绑定。'),
++          h('label', null, h('input', { type: 'checkbox', checked: bindAck, disabled: busy, onChange: event => setBindAck(event.target.checked) }), ' 我已核对候选会话与上述角色绑定。'),
++          h('button', { type: 'submit', disabled: busy || !candidate || !bindAck || !!uncertain(bindWork) || !capability?.roots?.bind }, '保存角色绑定')),
++        bindWork ? button('查证绑定操作', () => inspectWork('bind', bindWork), !capability?.roots?.inspect) : null),
++      card('③ 人工代发与关联回复',
++        h('label', { className: 'atw-field' }, h('span', null, '人工代发来源'), h('select', { 'aria-label': '人工代发来源', value: sourceId, onChange: event => chooseSource(event.target.value) }, h('option', { value: '' }, '请明确选择来源绑定'), ...bindings.map(row => h('option', { key: row.bindingId, value: row.bindingId, disabled: row.modelState !== 'ready' }, label(row))))),
++        h('form', { onSubmit: send },
++          replyTo ? h('div', null, h('p', { className: 'atw-id' }, `关联回复：${replyTo.messageId} → ${replyTo.senderSessionId}`), button('取消关联回复', () => { setReplyTo(null); setBody('') })) : h('label', { className: 'atw-field' }, h('span', null, '消息目标'), h('select', { 'aria-label': '消息目标', value: target?.bindingId || '', disabled: busy || !source, onChange: event => setTarget(bindings.find(row => row.bindingId === event.target.value) || null) }, h('option', { value: '' }, '请选择明确目标'), ...bindings.filter(permitted).map(row => h('option', { key: row.bindingId, value: row.bindingId }, label(row))))),
++          target && !targetFresh ? h('p', { role: 'alert' }, '目标绑定已变化，请重新选择目标。') : null,
++          h('label', { className: 'atw-field' }, h('span', null, '消息正文'), h('textarea', { 'aria-label': '消息正文', value: body, maxLength: 30000, rows: 5, disabled: busy || !!pendingMessage, onChange: event => setBody(event.target.value) })),
++          h('button', { type: 'submit', disabled: busy || !!journalError || !bindingsFresh || !!pendingMessage || !source || source.modelState !== 'ready' || !body.trim() || (replyTo ? !capability?.messages?.reply : !capability?.messages?.send || !targetFresh || !permitted(target)) }, replyTo ? '人工发送关联回复' : '人工代发消息')),
++        messageError ? h('p', { role: 'alert', className: 'atw-error' }, messageError) : null,
++        journalError ? h('p', { role: 'alert', className: 'atw-error' }, journalError, ' 请恢复本地存储后重新检测服务；当前不会发送。') : null,
++        pendingCount ? h('p', { role: 'status' }, `有 ${pendingCount} 项持久发送记录待查证；请选择对应来源，不会因刷新或切换自动重发。`) : null,
++        pendingMessage ? h('div', null, h('p', { role: 'status' }, '本次发送结果未知。请读取消息记录查证；不会自动重发。'),
++          h('p', { className: 'atw-id' }, `原请求：${pendingMessage.requestId} · ${pendingMessage.source.sessionId} → ${pendingMessage.target.sessionId} · 目标版本 ${pendingMessage.target.revision}`),
++          h('p', { className: 'atw-muted' }, '查不到记录时仍保持未知并禁止隐式新发；新建另一请求可能重复执行，需人工核查。'),
++          pendingMessage.messageId ? button('查证原请求投递', () => reconcile(pendingMessage.messageId), !capability?.messages?.reconcile) : null) : null,
++        button('读取消息记录', () => run('message', (ticket, selected) => loadMessages(ticket, selected)), !sourceId || !capability?.messages?.inspect),
++        ...items.map(message => h('article', { key: message.messageId, className: 'atw-session-row' },
++          h('p', { className: 'atw-id' }, `消息：${message.messageId} · 来源：${message.senderSessionId} → 目标：${message.recipientSessionId}`),
++          h('p', null, `投递：${stateLabel('delivery', message.deliveryState)} · 执行：${stateLabel('execution', message.executionState)} · 回复：${stateLabel('response', message.responseState)}`),
++          h('p', null, `来源类型：${message.actor?.kind === 'owner-on-behalf' ? '人工代发' : message.actor?.kind === 'session' ? '会话工具' : '未知（历史来源未标注）'} · 绑定版本 ${message.source?.revision ?? '未知'} → ${message.target?.revision ?? '未知'}`),
++          message.replyToMessageId ? h('p', { className: 'atw-id' }, `关联原消息：${message.replyToMessageId}；本回复默认无需再回复。`) : null,
++          h('pre', { style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } }, message.body),
++          message.failureCode ? h('p', null, `${message.failureCode}：${message.failureMessage || '请核对投递记录'}`) : null,
++          message.deliveryState === 'unknown' ? button('查证投递', () => reconcile(message.messageId), !capability?.messages?.reconcile) : null,
++          source?.sessionId === message.recipientSessionId ? button('关联回复', () => { setReplyTo(message); setBody('') }, !!pendingMessage || !capability?.messages?.reply) : null))))
++  }
+   function Panel({ ctx, service, entry, active, conversation }) {
+     const sessions = useStore(ctx.sessions?.list)
+     const hostWorkspaces = useStore(ctx.workspaces?.list)
+     const [workspaces, setWorkspaces] = useState([])
+     const [workspaceId, setWorkspaceId] = useState(() => preference().workspaceId || '')
+-    const [mode, setMode] = useState(() => ['project', 'p0', 'model'].includes(preference().mode) ? preference().mode : 'manager')
++    const [mode, setMode] = useState(() => ['project', 'p0', 'model', 'collaboration'].includes(preference().mode) ? preference().mode : 'manager')
+     const [capabilities, setCapabilities] = useState(null)
+     const [catalogError, setCatalogError] = useState('')
+     const [projectAuto, setProjectAuto] = useState(true)
+@@ -1740,12 +2091,13 @@ export function buildClient(React) {
+       h('header', { className: 'atw-header' },
+         h('div', { className: 'atw-brand' }, h('span', { className: 'atw-mark', 'aria-hidden': true }, 'AT'), h('div', null, h('h1', null, '团队指挥台'), h('p', { className: 'atw-muted' }, '项目观察 × 任务分组账本 × 真实 Agent 协作'))),
+         h('span', { className: 'atw-spacer' }),
+-        h('nav', { className: 'atw-row', 'aria-label': '工作台视图' }, button('管理总览', () => setMode('manager'), false, 'atw-mode', { 'aria-pressed': mode === 'manager' }), button('当前项目', () => setMode('project'), false, 'atw-mode', { 'aria-pressed': mode === 'project' }), button('P0项目准备', () => setMode('p0'), false, 'atw-mode', { 'aria-pressed': mode === 'p0' }), button('模型分派', () => setMode('model'), false, 'atw-mode', { 'aria-pressed': mode === 'model' })),
+-        h('select', { 'aria-label': '切换项目工作区', value: workspaces.some(item => item.id === workspaceId) ? workspaceId : '', disabled: busy || !workspaces.length, onChange: e => enterProject(e.target.value), style: { maxWidth: 300 } }, !workspaces.length ? h('option', { value: '' }, '暂无可用工作区') : null, ...workspaces.map(item => h('option', { key: item.id, value: item.id }, item.title || item.path || item.id))),
++        h('nav', { className: 'atw-row', 'aria-label': '工作台视图' }, button('管理总览', () => setMode('manager'), false, 'atw-mode', { 'aria-pressed': mode === 'manager' }), button('当前项目', () => setMode('project'), false, 'atw-mode', { 'aria-pressed': mode === 'project' }), button('P0项目准备', () => setMode('p0'), false, 'atw-mode', { 'aria-pressed': mode === 'p0' }), button('模型分派', () => setMode('model'), false, 'atw-mode', { 'aria-pressed': mode === 'model' }), button('会话协作', () => setMode('collaboration'), false, 'atw-mode', { 'aria-pressed': mode === 'collaboration' })),
++        h('select', { 'aria-label': '切换项目工作区', value: workspaces.some(item => item.id === workspaceId) ? workspaceId : '', disabled: busy || !workspaces.length, onChange: e => mode === 'collaboration' ? switchWorkspace(e.target.value) : enterProject(e.target.value), style: { maxWidth: 300 } }, !workspaces.length ? h('option', { value: '' }, '暂无可用工作区') : null, ...workspaces.map(item => h('option', { key: item.id, value: item.id }, item.title || item.path || item.id))),
+         mode === 'project' ? h(React.Fragment, null, h('label', { className: 'atw-row' }, h('input', { type: 'checkbox', checked: projectAuto, onChange: e => setProjectAuto(e.target.checked) }), '自动刷新'), button(loading ? '刷新中…' : '刷新', () => { if (workspaceId && workspaces.length) refresh(); else setCatalogVersion(x => x + 1) }, loading), h('span', { className: 'atw-muted' }, lastRefresh ? `更新 ${new Date(lastRefresh).toLocaleTimeString()}` : projectAuto ? '每 5 秒同步' : '自动刷新已暂停')) : null),
+       h('div', { className: 'atw-body', hidden: mode !== 'manager', style: mode !== 'manager' ? { display: 'none' } : undefined }, h(Manager, { active: active !== false && mode === 'manager', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities, workspaces, onProject: enterProject })),
+       h('div', { className: 'atw-body', hidden: mode !== 'p0', style: mode !== 'p0' ? { display: 'none' } : undefined }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && mode === 'p0' })),
+       h('div', { className: 'atw-body', hidden: mode !== 'model', style: mode !== 'model' ? { display: 'none' } : undefined }, h(ModelDispatch, { workspaceId, rootSessionId: rootId, roots, enabled: !!workspaceId, active: active !== false && mode === 'model' })),
++      h('div', { className: 'atw-body', hidden: mode !== 'collaboration', style: mode !== 'collaboration' ? { display: 'none' } : undefined }, h(SessionCollaboration, { key: workspaceId, workspaceId, workspaces, active: active !== false && mode === 'collaboration' })),
+       mode === 'project' ? h(React.Fragment, null, h('div', { className: 'atw-body' }, h('nav', { className: 'atw-sidebar', 'aria-label': '项目导航' }, h('div', { className: 'atw-sidebar-head' }, h('strong', null, '任务分组'), button('+ 新建', () => open('project'), !workspace?.tracker)), ...projects.map(item => h('button', { type: 'button', key: item.slug, className: 'atw-project', disabled: busy, 'aria-current': item.slug === slug, onClick: () => { setSlug(item.slug); setDrawer(null); setTeam(''); setSearch('') } }, h('strong', null, item.slug), h('span', { className: 'atw-muted' }, `${array(item.tasks).length} 个任务 · ${item.metadata?.status === 'completed' ? '已完成' : item.metadata?.status || 'active'}`))), !projects.length ? h('p', { className: 'atw-muted', style: { padding: 8 } }, workspace?.tracker ? loading ? '读取任务分组中…' : '暂无任务分组' : '此工作区未启用任务账本；可在项目概览中只读观察会话。') : null),
+       h('main', { className: 'atw-main', 'aria-busy': loading || busy }, !drawer && formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null, notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null, ...snapshotErrors.map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.slug || '任务分组'}：${asText(item.error || item)}`)),
+       h('div', { className: 'atw-title' }, h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', null, workspace?.title || workspace?.path || '选择项目工作区'), h('p', { className: 'atw-muted' }, workspace?.path || '观察该工作区会话；账本按任务分组管理。')), workspace?.tracker && project ? button('下发任务分组…', () => { setTab('agents'); prepareSend() }, false, 'atw-primary') : null),

@@ -1,0 +1,11 @@
+{
+  "at": "2026-11-25T07:39:16.822Z",
+  "compared": 166,
+  "differences": [
+    {
+      "file": "plugin/dsh-agent-team/test/model-dispatch-api.test.js",
+      "baseline": "148b92641ec9d2945846282319b2570b72f9495929bb79ff5555f30d1883c8c5",
+      "current": "674a3ce87e3a49ce901a14350b1f58d49cbd65cfac3e3ffcfe767c5706ccee66"
+    }
+  ]
+}

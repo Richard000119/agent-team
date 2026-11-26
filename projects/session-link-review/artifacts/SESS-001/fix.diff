@@ -1,0 +1,80 @@
+diff --git a/plugin/dsh-agent-team/test/evidence-index.test.js b/plugin/dsh-agent-team/test/evidence-index.test.js
+index 7818708..83f6dca 100644
+--- a/plugin/dsh-agent-team/test/evidence-index.test.js
++++ b/plugin/dsh-agent-team/test/evidence-index.test.js
+@@ -1,7 +1,7 @@
+ import test from 'node:test'
+ import assert from 'node:assert/strict'
+ import { createHash } from 'node:crypto'
+-import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, truncate, writeFile } from 'node:fs/promises'
++import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, truncate, unlink, writeFile } from 'node:fs/promises'
+ import { tmpdir } from 'node:os'
+ import { join } from 'node:path'
+ import { registerHooks } from 'node:module'
+@@ -125,21 +125,18 @@ test('绝对路径、父级越界与符号链接逃逸判 invalid-path', async (
+   assert.equal(entries[3].reason, 'absolute-path')
+   assert.equal(result.summary.invalidPath, 4)
+ 
+-  // 越界符号链接：Windows 无符号链接权限时仅跳过该子用例，测试整体仍 PASS。
++  // Remove the link before recursive workspace cleanup can delete its target.
++  // Dangling file reparse points are not unlinkable on some Windows runtimes.
+   const link = join(project, 'artifacts', 'escape.txt')
+-  let linked = false
++  await symlink(outside, link, 'file')
+   try {
+-    await symlink(outside, link, 'file')
+-    linked = true
+-  } catch (error) {
+-    t.diagnostic(`跳过越界符号链接子用例：当前环境无法创建符号链接（${error.code || error.message}）`)
+-  }
+-  if (linked) {
+     const linkedResult = await index(project, [{ id: 'T-3-link', artifacts: ['artifacts/escape.txt'] }])
+     const item = linkedResult.tasks[0].artifacts[0]
+     assert.equal(item.status, 'invalid-path')
+     assert.equal(item.reason, 'symlink-escape')
+     assert.equal(item.sha256, null, '越界链接不得被读取或哈希')
++  } finally {
++    await unlink(link)
+   }
+ })
+ 
+diff --git a/tests/test_plugin_bridge.py b/tests/test_plugin_bridge.py
+index 0a255cd..a8b41ca 100644
+--- a/tests/test_plugin_bridge.py
++++ b/tests/test_plugin_bridge.py
+@@ -22,6 +22,10 @@ class PluginBridgeTests(unittest.TestCase):
+     def setUp(self):
+         self.tmp = tempfile.TemporaryDirectory()
+         self.addCleanup(self.tmp.cleanup)
++        self.symlinks = []
++        # LIFO cleanups: remove links while their targets still exist. Some
++        # Windows runtimes cannot unlink a dangling file reparse point.
++        self.addCleanup(self.cleanup_symlinks)
+         self.root = Path(self.tmp.name).resolve()
+         shutil.copyfile(ROOT / "agent_team.py", self.root / "agent_team.py")
+         self.module = bridge.load_tracker(self.root)
+@@ -55,10 +59,12 @@ class PluginBridgeTests(unittest.TestCase):
+         return response
+ 
+     def symlink(self, link, target, directory=False):
+-        try:
+-            link.symlink_to(target, target_is_directory=directory)
+-        except OSError as exc:
+-            self.skipTest(f"Symlink creation unavailable: {exc}")
++        link.symlink_to(target, target_is_directory=directory)
++        self.symlinks.append(link)
++
++    def cleanup_symlinks(self):
++        for link in reversed(self.symlinks):
++            link.unlink()
+ 
+     def test_snapshot_metadata_tasks_goal_recent_events_and_locks(self):
+         self.add()
+@@ -181,6 +187,7 @@ class PluginBridgeTests(unittest.TestCase):
+         self.command("finish-project", "demo", "--summary", "bad", ok=False)
+         self.assertFalse((outside / "final.md").exists())
+         reports.unlink()
++        self.symlinks.remove(reports)
+         reports.mkdir()
+         lock = self.project / ".agent-team.lock"
+         if lock.exists():

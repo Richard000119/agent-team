@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-25T07:04:00.242Z",
+  "files": [
+    {
+      "file": "plugin/dsh-agent-team/src/index.js",
+      "sha256": "4d8fcb22288fabee9b282b14452fbd9733c722aee0b027ef7a7145e93c63071d"
+    },
+    {
+      "file": "plugin/dsh-agent-team/package.json",
+      "sha256": "f529e44818d0336512a166ddd4b30bd1c012b005eb9ea71b1250b7dd82cf36cd"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-link-tools.js",
+      "sha256": "e0d3f04bf7fab104e63e3bd17a5d8e3ed7b03f9f5ec26dd43c0ef8dc5b3568c8"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-link-runtime.js",
+      "sha256": "7329a9e846df5ac78dd1787a2ed0fe3cc997d6765f3ad0753dc1ec9dc300b501"
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-store.js",
+      "sha256": "04dd66614eaa0387e1a4dd48363af5012cd4c64d130ec741d8a6ff7f2510d6c3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-link-integration.test.js",
+      "sha256": "06a4ec3b88eb1b97d1279af652c3b8c08ba6dac205a3cff7cb3f35a7986ac3c3"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-link-store-lifecycle.test.js",
+      "sha256": "2f67b315d44b268c3b35297433b5ebbf65c0efbd5aa703e19410d7da94b1cd4e"
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/session-link-host-deps.mjs",
+      "sha256": "e90e9b31fee9802bec9e6b9543577ecbba212ff2ca45d293ec2d827e5fa79815"
+    }
+  ]
+}

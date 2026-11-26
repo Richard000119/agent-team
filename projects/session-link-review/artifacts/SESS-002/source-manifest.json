@@ -1,0 +1,3022 @@
+{
+  "archive": "C:\\Users\\Administrator\\AppData\\Local\\Programs\\DSH Desktop\\resources\\app.asar",
+  "readOnlySource": true,
+  "extractedAt": "2026-11-25T06:07:49.189Z",
+  "files": [
+    {
+      "file": "desktop-workbenches/client.js",
+      "size": 243405,
+      "sha256": "176ec720b960eebf6bd3bb7a0197fda58542163cbefb2e0d971301dacab00ffc"
+    },
+    {
+      "file": "desktop-workbenches/index.js",
+      "size": 14954,
+      "sha256": "72cdebfc9c6808be813bf77e8a8d7f6ab928c0b337809aa7987ed4c018313d48"
+    },
+    {
+      "file": "desktop-workbenches/package.json",
+      "size": 1096,
+      "sha256": "71e86e2857426f5ecd631e7f65b4fcedcb2bb8a94d3d4644be49ef4346fd486e"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/client.js",
+      "size": 169809,
+      "sha256": "cbd5f24fdba0f28424bd6376d12081253d48b7948e1c605ab95ccc1401620587"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/index.js",
+      "size": 148875,
+      "sha256": "88c5320dfcd5dbaf20d6490c53a4f5913517d7bb5fb1ce07417e85eb813d1c31"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/typert.host.js",
+      "size": 367403,
+      "sha256": "97358184c74213271a39aeafb62741d6dd4cb837ff0c89aabf665996f3e42f2f"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/typert.remote-client.js",
+      "size": 224728,
+      "sha256": "9b2e76d3cdc5779f5b543c6e7db542d4271b372a7247beb2ab05da7c99d556f9"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/agent.js",
+      "size": 28640,
+      "sha256": "8dc8c7d323c566d19717e004148f28b879886a8e8b9b40448cb6b1a342bf3d99"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/archived-session-gate.js",
+      "size": 2271,
+      "sha256": "cec5adf587c03dca75558d7318bec7ba46be7f7fcc949588e8113508382e014b"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/assistant-stream.js",
+      "size": 3113,
+      "sha256": "a84d92140a15061c0e227bf9233dba1cd7a56ba6ca2b4211ccebae635123cf82"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/catalog.js",
+      "size": 4939,
+      "sha256": "3f71ebe196d6b6ec6930ed6af81fc00f065e795d5718690d7d2b76bfc98431af"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/contract/events.js",
+      "size": 3902,
+      "sha256": "11326d2c2fbde3d070e4100dcfdbe7189b7c516d7864ec3ad66ce310220ece7e"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/contract/session.js",
+      "size": 46,
+      "sha256": "ee044e5b21c3aea4359782b5fa8259c30c07887c6e9205796a96a8ba23ea7c82"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/contract/sessions.js",
+      "size": 47,
+      "sha256": "7ac43ca48c0c616c458e7a4984ba4f8abf8a1b30e13181e8a9f79167a7e424e6"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/contract/snapshot.js",
+      "size": 47,
+      "sha256": "85a67be6f1b8b6754888d1d139c6d70b294df5524ff2a539124be37c53c576ac"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/index.js",
+      "size": 2838,
+      "sha256": "bd545a3174508f0cd781a3d3798234109664752d67f5b62c1ef527f24f90137b"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/ordered-baseline.js",
+      "size": 1801,
+      "sha256": "0e8b972f2a51a3897d02961212ca43f0f4985680ba6dd5e53991a22ef7350fd7"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/scope.js",
+      "size": 1796,
+      "sha256": "5dff532d848c5ccfb14006a52554f62bc7f779a3a52219efad131c1b4bf349a7"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/session-wire-event.js",
+      "size": 1978,
+      "sha256": "d32fa6b71dd3ab0c36344e56876c016d0322ec8642f1994cf96d1d6a87f935ca"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/assistant-stream.js",
+      "size": 8260,
+      "sha256": "719ece3e9749d395595b55b61534839e3018b358f1fa7bc66e9af6046bc58589"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/history-records.js",
+      "size": 880,
+      "sha256": "f79eae6266257545fccb7194810f323490244c57363e66824a321daafa1788e0"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/lineage.js",
+      "size": 2036,
+      "sha256": "205e72499f0aba0c1e8906361b6919f7be0b338b1683782fcf96ddd9d115578b"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/manager.js",
+      "size": 38217,
+      "sha256": "49bb6ba38a145da133d9af8204d0abfbe8bb645834fe0b14d63087fa8dab78b1"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/notifier.js",
+      "size": 3078,
+      "sha256": "fe4983f05f26b4d2efe85747863c38fb4b916e5a79cdaacb7cbe8fdce1c47350"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/projection-store.js",
+      "size": 6803,
+      "sha256": "027de778b5f4f95c8c209a1701c8ec17a2f7c52511627d67039045cadf15d00c"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/remotes.js",
+      "size": 286,
+      "sha256": "ef976356c0753ebfc986809b4a314b68df2d35fb39bbe81c40cf0cc2e3133cea"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/service.js",
+      "size": 25416,
+      "sha256": "e5fe725de63bd5576345ac84f75950773a434b530249978e5508b651a9ccb7bf"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/sessions/session.js",
+      "size": 38957,
+      "sha256": "880409eecfdd697076790365558addf879e1fcdfdeeb29c276058233739238b2"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/time-zone.js",
+      "size": 557,
+      "sha256": "8747a547c82fc03743179b4194a979762784be9b318efa1d41b5a904d4488c1d"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/client/transport.js",
+      "size": 5627,
+      "sha256": "ee4679f56c57b00ffb624a2a93bd3b7fcecd121a169e5117c661090c9cc92417"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/commands.js",
+      "size": 32528,
+      "sha256": "d70c565a805126daf4d157d9a152a4e2fa8b43b91a1da09b709d938ceae19903"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/control.js",
+      "size": 3307,
+      "sha256": "41167027c6cbbd04ad0f5b91921a16da883863f0cd8f7da93dc1985e15859969"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/file-references.js",
+      "size": 4105,
+      "sha256": "e3d8fb568b8f53c48d11ac2134875a0fe225ebed1f83b20b35051303e00d1571"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/history.js",
+      "size": 19450,
+      "sha256": "a58ffb911a14d39ca4131c301b1cea4773540d2acb7e81b3cfa17df51a8f0b78"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/index.js",
+      "size": 38795,
+      "sha256": "22e1f47bf2e384a22788e079b250c836cc927266550c9cba5f1cbf3c77bb0151"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/list.js",
+      "size": 14670,
+      "sha256": "a85aa9154e6bc1ec5c17ba484c0524c8ac21189cd5c6ac6dd9f0f96e2bf82891"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/media-references.js",
+      "size": 3215,
+      "sha256": "7257ba91acb8128179aae28e2c4ecd316c2f9880858ec3feed7a1fa5105b7e61"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/model-selection-projection.js",
+      "size": 2544,
+      "sha256": "b299f5d7436dffce6ab0d45197b106ab689cf48ff94ae9a4a11ab902c86400e5"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/remote-events.js",
+      "size": 52,
+      "sha256": "4107bd2407269bbf2f531d3284ebb7840a889b1cc364050515e3e3a4a686cd01"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/skill-catalog.js",
+      "size": 10974,
+      "sha256": "d86ec460b6d3ef629e621163c6f7a07e9aa237d0bd6dbb4dfd954d6ea17fddc1"
+    },
+    {
+      "file": "dsh-api-session-controller/lib/types/types.js",
+      "size": 258,
+      "sha256": "933fe63cada3bd5126d2a96ca042524dd1b2ada286fc0c49c0967a0927312bd2"
+    },
+    {
+      "file": "dsh-api-session-controller/locale/en.json",
+      "size": 58,
+      "sha256": "a05124e3b01484003ec99fe64620b1e609a712b7a6efcd73b8f58a9c0bf5293b"
+    },
+    {
+      "file": "dsh-api-session-controller/locale/zh.json",
+      "size": 146,
+      "sha256": "c075106d908cef46ada710dd96e7bad93f18e82b83faae7b784a275a914808f4"
+    },
+    {
+      "file": "dsh-api-session-controller/package.json",
+      "size": 6164,
+      "sha256": "a4c9b386c5f43d16f32aa7a4926a9cf32ac76d2fe68f33cc285b3af0e2a554a5"
+    },
+    {
+      "file": "dsh-client-ui-session/lib/client.js",
+      "size": 39988,
+      "sha256": "c2aee5c41e606b62f845ff65bb9db8874a1ea4e21dfec8551ca70a9e36767311"
+    },
+    {
+      "file": "dsh-client-ui-session/lib/index.js",
+      "size": 185,
+      "sha256": "86697fb35c36abc9dc10acb651e43a61106198df89ca1a0a7c4eb5026f316d4c"
+    },
+    {
+      "file": "dsh-client-ui-session/locale/en.json",
+      "size": 46,
+      "sha256": "b55af0064c8f40610140c17fd48bdf69632dd38e227aba6815cba7d6310b5b23"
+    },
+    {
+      "file": "dsh-client-ui-session/locale/zh.json",
+      "size": 132,
+      "sha256": "1eedf25abddd123fa7c602e2c7293d2f06244e737349d593beb678499689ec3a"
+    },
+    {
+      "file": "dsh-client-ui-session/package.json",
+      "size": 1859,
+      "sha256": "970ddb5afbebac6f3628c1eefa04175a050d2acdaa23c03c83692f69bad4a3f6"
+    },
+    {
+      "file": "dsh-tools/lib/index.js",
+      "size": 162201,
+      "sha256": "1e53932e7c4213ea24a7d87f06960b7a7702cb21f8a5741c97242b4a470a442a"
+    },
+    {
+      "file": "dsh-tools/lib/types/index.js",
+      "size": 66231,
+      "sha256": "d8cf8e1400e1b923684324546e46d6408bec140002430150b34099ae95a365c8"
+    },
+    {
+      "file": "dsh-tools/lib/types/json-schema.js",
+      "size": 25604,
+      "sha256": "912e04e68c2455cbb77651031449574f992720c90311e6cbecb1d35020bc1072"
+    },
+    {
+      "file": "dsh-tools/lib/types/presentation.js",
+      "size": 347,
+      "sha256": "253894265253e38fa9db12f3696d9dac9fd2bed1363c04ce3f95c0f19a6c16da"
+    },
+    {
+      "file": "dsh-tools/lib/types/ptc-calls.js",
+      "size": 2487,
+      "sha256": "29a6cc1e141c383294ca28bc2df8eccddd2df18ba3af8bd6f5f29b1390a0ab6f"
+    },
+    {
+      "file": "dsh-tools/lib/types/ptc.js",
+      "size": 40037,
+      "sha256": "20f9a70b8c794299ab54280cdc96a9cdd2791cc71a2b385e829a591237d01fd7"
+    },
+    {
+      "file": "dsh-tools/lib/types/py-types.js",
+      "size": 48075,
+      "sha256": "37fe51ab4acc0a8cb971dc7825173e036e9cc1dd26c57f8541bfd1c77d77ec7e"
+    },
+    {
+      "file": "dsh-tools/lib/types/schema.js",
+      "size": 15573,
+      "sha256": "c3dd33029e3f80e6ab9ad9b0d853ba80b88177c1c2423080a94a2db91e6f33f9"
+    },
+    {
+      "file": "dsh-tools/lib/types/testing.js",
+      "size": 978,
+      "sha256": "c6784f546e950dc38323baaad4009bb197eb25acf3a16adaa2893a44c7b7a650"
+    },
+    {
+      "file": "dsh-tools/lib/types/ts-types.js",
+      "size": 15569,
+      "sha256": "f6aea037453c8e42402fabaf5cdaca1f0d299d92a5f4ec20c6329d0e4599c6c7"
+    },
+    {
+      "file": "dsh-tools/lib/types/types.js",
+      "size": 161,
+      "sha256": "d53c54d32353419ece121f485a5534ee054842b74ebab7b4a4d3325545d0179a"
+    },
+    {
+      "file": "dsh-tools/locale/en.json",
+      "size": 41,
+      "sha256": "e5702c5d44298301f0814ea45d93b9787ff945784be8ef7a4d90307bb4113054"
+    },
+    {
+      "file": "dsh-tools/locale/zh.json",
+      "size": 125,
+      "sha256": "fee882a7a8482ac683f6f0cf12c053637684dac59c9ae1cc86bd5f044862cbdc"
+    },
+    {
+      "file": "dsh-tools/package.json",
+      "size": 2383,
+      "sha256": "13adfd07328b98cd248054efb17be7895ba9db0e01ab87f4adca3d4c6385d636"
+    },
+    {
+      "file": "dsh-tool-subagent/lib/index.js",
+      "size": 33853,
+      "sha256": "de7b10aaf52b1b1616d13a831a9ece1f820b8a6302fe94667f31b6d641b2f46e"
+    },
+    {
+      "file": "dsh-tool-subagent/lib/model-selection-settings.js",
+      "size": 2845,
+      "sha256": "c0fcbd2ff5efa182802c892209460b271489e3b363c6afd1b62321507657d2d8"
+    },
+    {
+      "file": "dsh-tool-subagent/locale/en.json",
+      "size": 49,
+      "sha256": "14020f72f2999c7546e33c9abce486f1666585ca3b9225ef370b4a664fd17453"
+    },
+    {
+      "file": "dsh-tool-subagent/locale/model-selection-settings/en.json",
+      "size": 74,
+      "sha256": "94d60461619298da9266a9cee5fd9faadbd168e878f22cd7292142f2f7e147b0"
+    },
+    {
+      "file": "dsh-tool-subagent/locale/model-selection-settings/zh.json",
+      "size": 66,
+      "sha256": "748b9713b65da1a791833587bdb21f9a233c572540f32fbfac6949dfe3dcb3a9"
+    },
+    {
+      "file": "dsh-tool-subagent/locale/zh.json",
+      "size": 144,
+      "sha256": "307a037580f862648051fda6bc1ae72385daf1884c8df6054c7d796bbc559fc2"
+    },
+    {
+      "file": "dsh-tool-subagent/package.json",
+      "size": 2545,
+      "sha256": "7d0516274d1ef23f794fe9579604fb57fb91abc40010336295904d1929c457a3"
+    },
+    {
+      "file": "dsh-agent-loop/lib/index.js",
+      "size": 74599,
+      "sha256": "cf57e3ecd487ac5c2553455aaa5cef2c6fb41e6bd61be5aa455675d1d7193033"
+    },
+    {
+      "file": "dsh-agent-loop/locale/en.json",
+      "size": 46,
+      "sha256": "623bd21dbacb0ab21a2330cfe3f65ecdb8c0c144532d3a46082dbf08875073fd"
+    },
+    {
+      "file": "dsh-agent-loop/locale/zh.json",
+      "size": 155,
+      "sha256": "4640bf1aa06b93d73759094420d93afe75777658c77fe5c5ab57f47d73937ce0"
+    },
+    {
+      "file": "dsh-agent-loop/package.json",
+      "size": 1986,
+      "sha256": "158d0cce6603c36272aa16011d98fa9fb70c0253e35e0c96b3a1e187a31651dc"
+    },
+    {
+      "file": "dsh-api-gateway/lib/client.browser.js",
+      "size": 84127,
+      "sha256": "3043de82334846a3a5654b7317830c5403f90e9aeca692d3c15e30e01d16505d"
+    },
+    {
+      "file": "dsh-api-gateway/lib/client.node.js",
+      "size": 72821,
+      "sha256": "aca973689c3ee34524c8bd7de9c901f5a839e29bc15d4816a6dc5e2fb0e64e9f"
+    },
+    {
+      "file": "dsh-api-gateway/lib/index.js",
+      "size": 74266,
+      "sha256": "4fbe460fec585ebc2cf2887261f6c33f024081a539d9fb5d6557a9002324b23f"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/access.js",
+      "size": 6845,
+      "sha256": "d34e4eb389886576bf4b7a4da55e14305041b54ee09bd3913d580ec3404fdff7"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/client/index.js",
+      "size": 30042,
+      "sha256": "ce0013c1065279e15dcc6d30d0aa0dfae4c84e39ba6f5581daa0d0382cc2d0dc"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/client/journal-stream.js",
+      "size": 16203,
+      "sha256": "8fe06849fcf8cf5d18724ca1f655eeae18854337c82ecb744cbba5bffa3de5a2"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/client/remote-events.js",
+      "size": 10712,
+      "sha256": "85c3b4f5962fa30e33e4f637215524796d58ba5d37734eafe6257bd1c7da3f4c"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/client/remote-stream.js",
+      "size": 7970,
+      "sha256": "54fe1b564617a4150017f2bee8e804a55633713d46a89c3659b6104039fd3410"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/client/snapshot-stream.js",
+      "size": 2735,
+      "sha256": "fbf09be6eeb0f2bf2bc8188b5912780350e06922e7ea4930cf9d5182c31ab195"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/client/stream-client.js",
+      "size": 19254,
+      "sha256": "3368e17435e688f51798dc71d430f023b966a22d2c32bb81bebe2564bc6b9835"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/index.js",
+      "size": 62622,
+      "sha256": "c962a56f93da759ab065c06618887758baae3a425f409153ab709b9a859423d3"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/remote-error-codes.js",
+      "size": 276,
+      "sha256": "3d9b2069f82388fb520379bd297d91e408d630e5fd9579bb5c199ba91670f0c0"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/stream-protocol.js",
+      "size": 10542,
+      "sha256": "ab4d8d638062a3f0e2330229550342eafe517ae0bbc47d433df4f7618b5bf5ac"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/stream-server.js",
+      "size": 16324,
+      "sha256": "70a3ca051b0dc7ebcd686f78cb90dcad3d01a6c7028aeedc4929700dfe5eb0b2"
+    },
+    {
+      "file": "dsh-api-gateway/lib/types/types.js",
+      "size": 175,
+      "sha256": "08e0cee093e668f6b7c727a2b2416807d0c51a672c8f8d0d58c0a547cfaea47c"
+    },
+    {
+      "file": "dsh-api-gateway/locale/en.json",
+      "size": 47,
+      "sha256": "16c842cbf46292c91a1a171f0f78185c14fc386ebbefa231341ba3bf7574150c"
+    },
+    {
+      "file": "dsh-api-gateway/locale/zh.json",
+      "size": 140,
+      "sha256": "da4c349ac5a6a198e04bea766b80d692f28a6c9ae302aacef4cdfeab9ab52094"
+    },
+    {
+      "file": "dsh-api-gateway/package.json",
+      "size": 2293,
+      "sha256": "cdd792971be1af259f099f204b22de2614c87a44be456566fa9160d380efe129"
+    },
+    {
+      "file": "dsh-agent/lib/index.js",
+      "size": 28257,
+      "sha256": "7b59cf82c2784c25bdce4e3e24e5e5303b02b9f1003efacf50255492d17baf8b"
+    },
+    {
+      "file": "dsh-agent/lib/types/archive-admission.js",
+      "size": 1570,
+      "sha256": "d42fbc10fbf357f1343d4c57eab55d3c7a6bd53fe20a29469cf0b1b67e55c4dd"
+    },
+    {
+      "file": "dsh-agent/lib/types/consumed-work.js",
+      "size": 4089,
+      "sha256": "e20ac9e88d81db3f5e25908a50ad4532cd1d93f410ad5ec4933ef9aa24da5c2d"
+    },
+    {
+      "file": "dsh-agent/lib/types/dispatch.js",
+      "size": 4736,
+      "sha256": "f29567a8eb2f04aaf34523e597d52e46f0fb5bed273db4bf7fa25bc38e2877da"
+    },
+    {
+      "file": "dsh-agent/lib/types/index.js",
+      "size": 22357,
+      "sha256": "cc5de4b13b26bc1c5383c7c9300a074f267b69fe129a0bf74d1fd4ab695f1c52"
+    },
+    {
+      "file": "dsh-agent/lib/types/model-selection.js",
+      "size": 4084,
+      "sha256": "47f758ea21ebf7544b4633d2ef8cbe5afafddf3b4aaf9892276cda9e98af11e7"
+    },
+    {
+      "file": "dsh-agent/lib/types/projection.js",
+      "size": 49,
+      "sha256": "43ab89acd14b20b3c2a85c8307f236b38dfa27671dd31b703554777270abc534"
+    },
+    {
+      "file": "dsh-agent/lib/types/runtime-types.js",
+      "size": 239,
+      "sha256": "72347f43fb79c35cff8565b6428c6d7b96a78267cf8994ea3ffd0830a83a21d2"
+    },
+    {
+      "file": "dsh-agent/lib/types/types.js",
+      "size": 170,
+      "sha256": "f4ef7228255d5f64ba546ed2a2b6be63601b77c7b58ac3a58a74f4e8f970cb30"
+    },
+    {
+      "file": "dsh-agent/locale/en.json",
+      "size": 41,
+      "sha256": "c6c65a47ec5536cc9e08146aad920229d0af584deb5d78876c0299d5927dc3cf"
+    },
+    {
+      "file": "dsh-agent/locale/zh.json",
+      "size": 128,
+      "sha256": "46aa2bef292d2bd277af584c8df8e98716284f289fa83293ae2a6db83c6e9cc1"
+    },
+    {
+      "file": "dsh-agent/package.json",
+      "size": 1978,
+      "sha256": "4f3d36d223b60d0fbf416a2e790eac4fb4638382bcbe6b783e465f79e245b516"
+    },
+    {
+      "file": "dsh-session/lib/index.js",
+      "size": 94982,
+      "sha256": "2f5dd07cb5c744a29abbb8003a8a4cefd9e582c6e2538074ca299a0ddd02a3bf"
+    },
+    {
+      "file": "dsh-session/lib/types/fork.js",
+      "size": 1321,
+      "sha256": "72ca7ae2cce506eb607e565f2e6b15fc6e3c2663de8403f79e37fc3a469e34cf"
+    },
+    {
+      "file": "dsh-session/lib/types/index.js",
+      "size": 61624,
+      "sha256": "59cced30c7ee65813c62f4858c2fc15c8c636df96507b60c15543468178b72f2"
+    },
+    {
+      "file": "dsh-session/lib/types/known-event-types.js",
+      "size": 2923,
+      "sha256": "f2adf39f26ecf7cc84bceaef1dcf8210395a13aa02e16828df1038a27a404edd"
+    },
+    {
+      "file": "dsh-session/lib/types/preparation.js",
+      "size": 1303,
+      "sha256": "78dea29f5e11a4d220945a572b3eb26cb66460e6a368a423bf597c3ef05a5faa"
+    },
+    {
+      "file": "dsh-session/lib/types/repair.js",
+      "size": 9120,
+      "sha256": "ee2e02d4e924bf01af621c38c27e030b89eaa8e0abfdf801a6220eca95aa2038"
+    },
+    {
+      "file": "dsh-session/lib/types/request-header.js",
+      "size": 2595,
+      "sha256": "3f73ee59af794df50df159a9c45c606f0fbce364c482b371831d1e8f26b87aea"
+    },
+    {
+      "file": "dsh-session/lib/types/seq-ranges.js",
+      "size": 2790,
+      "sha256": "68a127c76affa98edeeb50e302eb43f154f4d24f7d04cb95ba8b323e88f3d09e"
+    },
+    {
+      "file": "dsh-session/lib/types/surface.js",
+      "size": 26100,
+      "sha256": "ebe8920a22fca8d987cbacab94c9db92f71df44863f58370a1be559155be734e"
+    },
+    {
+      "file": "dsh-session/lib/types/tool-history.js",
+      "size": 3894,
+      "sha256": "2d2c4f4cbb6717aa2f487af52ce6a81e2002ce2c768cb5a4210c867ec49a0e95"
+    },
+    {
+      "file": "dsh-session/lib/types/types.js",
+      "size": 2748,
+      "sha256": "91723a2522999e2c8b6c455796ad699794a6f0abfcb44d9cb883edb13142ff9b"
+    },
+    {
+      "file": "dsh-session/locale/en.json",
+      "size": 43,
+      "sha256": "b201655c72e1dc61d393b46dae7bf5cb45463b8f94b2db390c98dc6f78210e28"
+    },
+    {
+      "file": "dsh-session/locale/zh.json",
+      "size": 128,
+      "sha256": "705afb5363274b498b805fb013311970793f9fc355dc1ad13995e69dc5a31ecf"
+    },
+    {
+      "file": "dsh-session/package.json",
+      "size": 1576,
+      "sha256": "06c940188426e4c21ea84fad21c7fda49febfd1f209368b79323410313f909ad"
+    },
+    {
+      "file": "dsh-working-directory/lib/index.js",
+      "size": 6916,
+      "sha256": "af5bb7f33c52efe018da19c39c54e07b5a3ac804fff83f8a68e341f411ecf703"
+    },
+    {
+      "file": "dsh-working-directory/package.json",
+      "size": 1817,
+      "sha256": "5be831b1fadee0ffb8c7e6f8b49ed06ae77cc28a17d3e263fda226702212b5b5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/compile.js",
+      "size": 3008,
+      "sha256": "7c4c8bcf404a1c7749cd6f4d765a2882f048c6ae045c8702b2a9e2c79d48ea9b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/index.js",
+      "size": 422,
+      "sha256": "32e7efd49a94a765f6d10a1a0a3c02c50c246def17c80c6f0225f85525d98505"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/locales/index.js",
+      "size": 40,
+      "sha256": "0b98ccbe349eb9774d8c96fa381335cef127140996f91a4eea47b7742b55f51d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/locales/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/mini/index.js",
+      "size": 99,
+      "sha256": "92f42fea7c90ec3f2f623a923d8798d2a316cb4ff93d6399084065b9214365de"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/mini/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/package.json",
+      "size": 3582,
+      "sha256": "40686219a114622974c68250e119af7badd676e879db372da978c4d454a59700"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/compile.ts",
+      "size": 2867,
+      "sha256": "ed9b1077dd1e037b406177446bb4f78a25720d8f76bc97c6530005515f292458"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/index.ts",
+      "size": 422,
+      "sha256": "32e7efd49a94a765f6d10a1a0a3c02c50c246def17c80c6f0225f85525d98505"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/locales/index.ts",
+      "size": 40,
+      "sha256": "0b98ccbe349eb9774d8c96fa381335cef127140996f91a4eea47b7742b55f51d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/mini/index.ts",
+      "size": 99,
+      "sha256": "92f42fea7c90ec3f2f623a923d8798d2a316cb4ff93d6399084065b9214365de"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/ZodError.ts",
+      "size": 9530,
+      "sha256": "3e8d3124e975396d9b3567dad69d27b1899b4db0d0cb14e06bfff87f2f497706"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/datetime.ts",
+      "size": 1908,
+      "sha256": "0d1a81e5608b286c1843aaecb20bd7d1f62b6674a610a51dc7d1043bed05963d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/discriminatedUnion.ts",
+      "size": 1593,
+      "sha256": "33e4f792dbfdc735a72f92fcc117d3dbaea8e7ff3937d523bef3df44814805d3"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/index.ts",
+      "size": 1582,
+      "sha256": "27f4322ad98e28575d5849a7612c6acea55cd5be8a1571d1885a656e8a9d5620"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/ipv4.ts",
+      "size": 1818,
+      "sha256": "3ef475926d7e95a5880cd9d7bd780f98642189010046bb9748e27e50360da333"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/object.ts",
+      "size": 1623,
+      "sha256": "ea0f6d4b3e2c6f47bf1739a53473997da4aaacc1e5f59e57f00cfb6b7f59a4e5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/primitives.ts",
+      "size": 3489,
+      "sha256": "706d51c7048aff5108dd71b33b5c66d354a6856be0a48b23bc32e55d284c31d0"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/realworld.ts",
+      "size": 1157,
+      "sha256": "9bcc944a5e875ca191ca10542c113dde3c754e45a196400726f251b045e14215"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/string.ts",
+      "size": 1257,
+      "sha256": "ed17ef186249dc4f1da01a2d5e0bd3c87da6d0d2dcad89e8afa05e0920d98536"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/benchmarks/union.ts",
+      "size": 1525,
+      "sha256": "9eec8e3e58cb4d3dd76be11874187f71a99c27e06c639de0cc9d8d928687fe0a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/errors.ts",
+      "size": 305,
+      "sha256": "cb8debd524102d5a38dbaadd72b220f68349dbac51ac9663569c1807f64b3772"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/external.ts",
+      "size": 205,
+      "sha256": "5d26d2e47e2352def36f89a3e8bf8581da22b7f857e07ef3114cd52cf4813445"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/helpers/enumUtil.ts",
+      "size": 604,
+      "sha256": "dffcb43b363e6804128c415c128c32dbbda302049cfce7662b2f0e17eeae044e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/helpers/errorUtil.ts",
+      "size": 476,
+      "sha256": "8ce327ed4155d40dc14745da798336fc8dea05dccdcd15b36629c9ee3116ffe3"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/helpers/parseUtil.ts",
+      "size": 5279,
+      "sha256": "cb94690c02dce392b98ca364de0d4b24f42db715fbb1759a08bcfb7fa6674645"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/helpers/partialUtil.ts",
+      "size": 1019,
+      "sha256": "68848db44869461bc20373abdcd002e32cb3759e2d5801ba3d9894d2c23db0b1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/helpers/typeAliases.ts",
+      "size": 135,
+      "sha256": "d3cfde44f8089768ebb08098c96d01ca260b88bccf238d55eee93f1c620ff5a5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/helpers/util.ts",
+      "size": 6206,
+      "sha256": "df1b9ea5a29a591f273555e240142431617e686aa6a97f172193770c26841a52"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/index.ts",
+      "size": 99,
+      "sha256": "3db2efd285e7328d8014b54a7fce3f4861ebcdc655df40517092ed0050983617"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/locales/en.ts",
+      "size": 5134,
+      "sha256": "f729055c5f4acb839084e5c66c80bdecca02a78df6b048224e56e634322cb223"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/standard-schema.ts",
+      "size": 2678,
+      "sha256": "e14e38f67bfc8d76e208366f639b73b3292f2bd46c97a44f43535c2389927ece"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/Mocker.ts",
+      "size": 1341,
+      "sha256": "b7732bb15ed6ab38f61dd4a15f088af109b0a99eccb50cdd9f542a17bb935f5e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/all-errors.test.ts",
+      "size": 4717,
+      "sha256": "ac1e032526bd4dcb874880df7c28f7a1b60b1b850f68da95df28ead0317527e8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/anyunknown.test.ts",
+      "size": 673,
+      "sha256": "fac8ebb9d3007f7ef1ea320eed85b22b3248fde6bb1fe645a1a513b69442c014"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/array.test.ts",
+      "size": 1939,
+      "sha256": "e7d3813182c59e511d350bebbd2a25b349868cc73d057b23b1d85a4d927b3711"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/async-parsing.test.ts",
+      "size": 12639,
+      "sha256": "45f829362cc917d9505e244ea0d9a06d71a1953747dc31e57780388e82ad5afa"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/async-refinements.test.ts",
+      "size": 1603,
+      "sha256": "cfd6752223678338c949f1716deeff8c18807f31343d6a4544f494d10e5acf60"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/base.test.ts",
+      "size": 782,
+      "sha256": "989d8ff33e43dbeb3d08d8f659a3269d22fb573a86d48c72da58ab84e484e532"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/bigint.test.ts",
+      "size": 1977,
+      "sha256": "799b38ffff2d2a977493846e127d6f76e5cdb346d8886a2d2c76616253170f45"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/branded.test.ts",
+      "size": 1734,
+      "sha256": "d0d7213caa6b727fe72a4bd99631984c4038ecbe8f67001840b447ca4b2085b0"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/catch.test.ts",
+      "size": 6550,
+      "sha256": "e4b1727836b5cdca66337af180a756fab2b712f61d49d17326a90c0a54080be5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/coerce.test.ts",
+      "size": 6650,
+      "sha256": "30dec33039db38b3c2baecbee09c74afc1d9adc68a6229a35628a1bac4539db9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/complex.test.ts",
+      "size": 2497,
+      "sha256": "d3d971894c68f8b357b86232f8d9336622f86abb38f8b718f4064427a9021d82"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/custom.test.ts",
+      "size": 950,
+      "sha256": "6837c23478b39dc6304a98bbbba4a1df9b973d40f6243f0939bfbc339d96b01d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/date.test.ts",
+      "size": 983,
+      "sha256": "7d352eab070ae8f4fcbc61674f6b238159699ec4b96754ec1aac0cac74091c34"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/deepmasking.test.ts",
+      "size": 5215,
+      "sha256": "8b6cef1cdb8eb422ebb50b24e4f88742f13eaf0abf83b08a3980f2406a4b6ac6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/default.test.ts",
+      "size": 3527,
+      "sha256": "92067a119b984ab2750a1eba8e1a5573276aeaed95056e9e283f4a3bb54e5d5e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/description.test.ts",
+      "size": 1323,
+      "sha256": "f1b75327fd817bb63c3b2e3be0ff9aff7511e2a391713756d8cb26cbfd3d5aa5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/discriminated-unions.test.ts",
+      "size": 8537,
+      "sha256": "5bd00d9f7eeac9dd60faa03af58b5a915040f54b93ff77c4eab0d4a18f8b9e9c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/enum.test.ts",
+      "size": 2737,
+      "sha256": "3fcf9f740cd53f52431abda4c61a3732dde44c3a9f1033159e9c0c92fcebd09a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/error.test.ts",
+      "size": 18262,
+      "sha256": "85b1b59f81856fb530f6d40460f89c1a08df5c15ad6f52e0077768174cc1fe98"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/firstparty.test.ts",
+      "size": 2391,
+      "sha256": "9906d7da8e62f7b9b7e5cd9553bea0872ad8a0b259214034108cec8a624cfc1d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/firstpartyschematypes.test.ts",
+      "size": 788,
+      "sha256": "9be5a0881151df777293172088b2039ed7e1e6f4a98a7557cdd0211f108c9b96"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/function.test.ts",
+      "size": 6734,
+      "sha256": "86530ee38e4aaec27b5bc28f525139019d7f872cbddcccf38c031d6202728eb5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/generics.test.ts",
+      "size": 1523,
+      "sha256": "d1a4c54239acff333f76231084c48133257fefe14f504d0cab055979b5a9e723"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/instanceof.test.ts",
+      "size": 1154,
+      "sha256": "b11897351fcf312dee317408b7aa27929ba37538c468588429f4f4ae3c5fa4ce"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/intersection.test.ts",
+      "size": 3777,
+      "sha256": "127e438ca422efb068196319f5d5b6386c90d25592de352ae63c5866906977cc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/language-server.source.ts",
+      "size": 1275,
+      "sha256": "aeb84d6fb14e6511a3509a0545770d869986f397ee02da640730d4ff97c6be4a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/language-server.test.ts",
+      "size": 8315,
+      "sha256": "f4119e34886d39f665ab083d91bb4b08faae20f6b11d69bbf99d797389cfb2bc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/literal.test.ts",
+      "size": 1063,
+      "sha256": "a22faed6c08e04c75d6bb0180d5e1fafc4645b15445a479f338016ee4855c362"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/map.test.ts",
+      "size": 3545,
+      "sha256": "bb52432835e9fa70a94f444fc9e7c2d8e6ac5eb905cc3b8ae54846e52fa57360"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/masking.test.ts",
+      "size": 85,
+      "sha256": "557f4bc4d8f4ab29afd87f07cf70fa4de60d765fc86fbc5eb4b788f34dd825a2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/mocker.test.ts",
+      "size": 389,
+      "sha256": "46f64d2995e29c5838189ed10cd1b185b44c33dbc21418364a80ac19f285362b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/nan.test.ts",
+      "size": 708,
+      "sha256": "6a8dd316585ebc82ea125b63700d981485111b91421a69f2acecf0fc1df1a223"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/nativeEnum.test.ts",
+      "size": 2344,
+      "sha256": "6f64363193a447f71a8aa5440461bdb5451c6c4433fb4fca785ef4798d5b52fb"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/nullable.test.ts",
+      "size": 1172,
+      "sha256": "c51336535632e1404455bca333ccafc143191600047251a3e3e13f551693c516"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/number.test.ts",
+      "size": 6373,
+      "sha256": "d56a65ec9bc03482c2b23eecb97c5213b564b5aaafeaf205d2a1f54a2c91e1d8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/object-augmentation.test.ts",
+      "size": 569,
+      "sha256": "69777e89506b2d8157c98e176dde94a7c664db7228485c52a18154ac4b794382"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/object-in-es5-env.test.ts",
+      "size": 778,
+      "sha256": "687d2c52ddaaca24ab3d3e301cba042a7560888570af23b50a0597d3012d500c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/object.test.ts",
+      "size": 11829,
+      "sha256": "4d60993f67cdc60e600bb6ecc0cb59e6b6dd479479165fb20bf56c2c14b6534b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/optional.test.ts",
+      "size": 1222,
+      "sha256": "0edb7a6478e931bf256f3d71d1367d2b8199b4082101dba97cc306e4dc3c92c9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/parseUtil.test.ts",
+      "size": 869,
+      "sha256": "822a6d836b05ab38eadf26592420eba6be694dc7c1d654388efbb601af00c288"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/parser.test.ts",
+      "size": 1125,
+      "sha256": "7c8b720c921618f6c89eb08eae80ba45602fa04dafe9c7b9b861512954d70f9b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/partials.test.ts",
+      "size": 7044,
+      "sha256": "edffc60d54ac33d1404f04653a70fd7c491a4a526bb9544c390b177defb2464a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/pickomit.test.ts",
+      "size": 3622,
+      "sha256": "cd05293952b5fb0ca26eeb9ba6cd69a26f58fa5c62eb35f9ce1eb1ac9e00ccd6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/pipeline.test.ts",
+      "size": 823,
+      "sha256": "b285aac721b744da8c5a0a093c9ed57244643e1e333df576922e67bfaa9e16ab"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/preprocess.test.ts",
+      "size": 4530,
+      "sha256": "7433e95a0504f7a250b7beaac30a5e8f500c315d99b3badb978a0b28ed7a61dd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/primitive.test.ts",
+      "size": 12215,
+      "sha256": "d0214e93de931a8e6b89b3cb89df1cbf7299d6be00abcdde71ffdcb811953dea"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/promise.test.ts",
+      "size": 2490,
+      "sha256": "c03c19525c56cea7808d982bd23ba89b5a48db13934e8d4824e13ee0a249d19b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/readonly.test.ts",
+      "size": 4560,
+      "sha256": "3b9f69a7a08a2d2e085d0ae0c385906bdc9cf0d79065a84c0c67dafba0f6c3db"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/record.test.ts",
+      "size": 3735,
+      "sha256": "ebefc7ad59b2246787408efe7aaf2f7beec0b5c90c70e79990dcbf241c2d6c95"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/recursive.test.ts",
+      "size": 3946,
+      "sha256": "9ccc037ef698ceeb4e6986e02aaee71ff318c4dc0f875b9253bff6ba14db9137"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/refine.test.ts",
+      "size": 8172,
+      "sha256": "2f3a329952b6f0109028a142225d719b05307a18f7395297711f725b599933f8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/safeparse.test.ts",
+      "size": 628,
+      "sha256": "5aa7597109dea6647d0ab022a4aab694c44acfeae53386ea6366b806fbd3e872"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/set.test.ts",
+      "size": 4788,
+      "sha256": "eeadd9dabd30b857c5de8526503cb1e5c8b6aa45a99c4708958ca1f822bb3da2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/standard-schema.test.ts",
+      "size": 2587,
+      "sha256": "f74076e43f44c887b3bf7d26d5ec686b8070359e63fe373e6c45b6c7708c025c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/string.test.ts",
+      "size": 65967,
+      "sha256": "70dd4d5052952443065227d19f51f536b2ea30d51e8bc25624582789a2fe0fc3"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/transformer.test.ts",
+      "size": 5687,
+      "sha256": "e3da81596e0077326f442153a741c9ba25669b8b5eb025a8ea7fc1eb0106faf7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/tuple.test.ts",
+      "size": 2691,
+      "sha256": "e8a48c8791387c94076c7eee8c9b7e18712a45356c7167f7c43bedd54544614f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/unions.test.ts",
+      "size": 1540,
+      "sha256": "0c32f20d663b30438bb8ff834b7f066722160720a25a90e6513a66b9baa4604d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/validations.test.ts",
+      "size": 3826,
+      "sha256": "10ae103a7c7d9e5ce8bdacf9ef30bc44a52cdadf64fe365f492d27dcb432b482"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/tests/void.test.ts",
+      "size": 349,
+      "sha256": "6bdad3b7ba624eb3bd03c0bfea611de46c10aba62d03df9bd2ba49bafedc15cb"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v3/types.ts",
+      "size": 160442,
+      "sha256": "73b9529564a34fc028a5a62c17e09148747b737039b78b124e84254cb886411a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4-mini/index.ts",
+      "size": 99,
+      "sha256": "92f42fea7c90ec3f2f623a923d8798d2a316cb4ff93d6399084065b9214365de"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/checks.ts",
+      "size": 761,
+      "sha256": "69b22321bc8e86f2175750051ab1f69d411b750c2b43d34a8995a6cdd957d981"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/coerce.ts",
+      "size": 1503,
+      "sha256": "9cf6429965d7d55dc4e50999af50cbad5b57b5f3372bba13038133aba62ba600"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/compat.ts",
+      "size": 2820,
+      "sha256": "b392388b3657b8f1fe33a0b0754fe35d2e3f95369c3a25a6517cf746b517b279"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/deep-partial.ts",
+      "size": 3615,
+      "sha256": "1062f37dcd0689481c69d6af005eb05299818f1383e8c524fdd877d3b12dd6bd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/errors.ts",
+      "size": 4129,
+      "sha256": "69e92c3ef064c4acf839b694b7c1ec2679440006fa554372f6ff40e35ba47b40"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/external.ts",
+      "size": 1467,
+      "sha256": "f6e2d95bdbf70bee98dc63481c1b32d5bf61912bc33ab8db6b18c9ba27518f76"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/from-json-schema.ts",
+      "size": 35757,
+      "sha256": "1b27140e0709c0cc65786808c2f929289c980bc6c3142264860bdffac8b0cdf6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/in-out.ts",
+      "size": 2731,
+      "sha256": "2f483a2fc77ea92e1e049eae34e8415e563ffbdf662b7c97d0d31b4d0a4739f1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/index.ts",
+      "size": 178,
+      "sha256": "7a336836fdf518f78f89673745c982818d032c4819d40cf226b92c0cde87037f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/iso.ts",
+      "size": 753,
+      "sha256": "ff9a91c925ea4ad50f216b2969d8ca2cc6c586aaad37e5e112353eb64a055993"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/parse.ts",
+      "size": 3565,
+      "sha256": "e68cc3082aba565ba2b9edb803a094720530f6c3924df841f581da03eccefe19"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/schemas.ts",
+      "size": 102780,
+      "sha256": "549d005c83f5c377f88ef58e0fcf5b8b0c9d118e909497ee2599f7f65ad25679"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/anyunknown.test.ts",
+      "size": 639,
+      "sha256": "c5fbbcc05862414d2bf8d8c33e90b15f07d2542e56408e668bc4ab8dcdae5758"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/apply.test.ts",
+      "size": 2576,
+      "sha256": "5384fbde3b0cf374f9e99a9cb0253fd189ee35d5ac472302cb6ce385ba51ad72"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/array.test.ts",
+      "size": 7260,
+      "sha256": "c6925981bf2221d203301cd72c78146d00a9de1c6ddf1776aae8097cc0c069ea"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/assignability.test.ts",
+      "size": 13272,
+      "sha256": "168a80f59b4dff3616d0f33f51f0987ee5d5a8ceee516cf8ea07c900e4a3f08e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/async-parsing.test.ts",
+      "size": 12311,
+      "sha256": "5854e0b2712dea24b27f8d0b5dad384e06eaa785539e1388df941fb4fe6ff80b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/async-refinements.test.ts",
+      "size": 1867,
+      "sha256": "ac573cf82efdba4cf92c86ac959f63177c4622338609848869f778c0d125cdb2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/base.test.ts",
+      "size": 179,
+      "sha256": "0401d2c75ed792b13bf811fc77801c485b89671460a4d52439cf1908fe94f2b7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/bigint.test.ts",
+      "size": 3496,
+      "sha256": "af72ad505c2380020d1ea751dac58e9e742ea15ba59292e0ea863a9c0b15560e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/brand.test.ts",
+      "size": 3574,
+      "sha256": "55f5c431d7c776573120301b55e7ff13494a15e196005985cc721b84257ca28d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/catch.test.ts",
+      "size": 17642,
+      "sha256": "3644d88c50507c5d7f3af13aebffe1055a4f18dbe07b9d516206bd5c61fc2964"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/coalesce.test.ts",
+      "size": 743,
+      "sha256": "e03d0cc88ac34605b99061da2e0ce22a7e7fbca0467819096994bcf63bb5b8f9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/codec-examples.test.ts",
+      "size": 19026,
+      "sha256": "64ea0cfab61208ea2c0ad18b49c3866fca3e8bac5d7106e1450a5c8967ecd4b0"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/codec.test.ts",
+      "size": 23693,
+      "sha256": "6c783776b5ad4bdc54cf8f0e808abe4d52fbac41f85bd587b91f737f90fd3838"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/coerce.test.ts",
+      "size": 7736,
+      "sha256": "b1c494141f3120e5f4253c2bbe1131468d32281e8a9513f27fb40fee3142b55a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/continuability.test.ts",
+      "size": 8100,
+      "sha256": "a0345be39217545996c3d3df9c2a7cef3be8d99e3ea3855e4a3cf99a0f8a74fc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/credit-card.test.ts",
+      "size": 2935,
+      "sha256": "983620062c46e983d8108a12bad725e901adce0dd040fedd7a916318e27212ff"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/custom.test.ts",
+      "size": 1215,
+      "sha256": "130ec42a9e192f5b4f43a890303921cb0ec7f1e878a4f0d6a1aacfe863ff1b91"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/cyclic-data.test.ts",
+      "size": 29321,
+      "sha256": "ca50d363e84275e3a0ad3f0fcd9f6acfe679e6e74fe3cde2b9e9928c16099338"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/date.test.ts",
+      "size": 2491,
+      "sha256": "5c9ea7fb807e69747e7b2df0c99324bc40881e810c2d9360cfa45a663226b022"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/datetime.test.ts",
+      "size": 13212,
+      "sha256": "aaf4fc7c420b41b1e43dbe6ff49246787d8b81b9622b5c22a578fa9ed9407621"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/deep-partial.test.ts",
+      "size": 15726,
+      "sha256": "4c6bae7d02cbeaeca76671e6328d894ba607b9ffad8d3bf44387ac8609e843ae"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/default-locale.test.ts",
+      "size": 1424,
+      "sha256": "ad38da355b411ca8791d1336bac0f31d0db23365a0a33a648bdf1e45e2523bc5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/default.test.ts",
+      "size": 11860,
+      "sha256": "2f2a231effff39008d22e8ebf4664c180b701a651249f5c1e50ca2e998507a50"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/describe-meta-checks.test.ts",
+      "size": 965,
+      "sha256": "158dfd02d9ef87993a87d70a6365cf83082cb6125bb7c94433361b07864bffbf"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/description.test.ts",
+      "size": 1294,
+      "sha256": "c7f59501ffad7792ae76c178e6098de70c3da062280dc788f3354187335cfd8f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/detached-methods.test.ts",
+      "size": 7350,
+      "sha256": "5477808ca68e9e56baa5d91dc381bfa8d33c6b3e3bfd1e9470b1507841ba68c8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/discriminated-unions.test.ts",
+      "size": 31176,
+      "sha256": "5508b46b5b954fab1cd3d74a2639655953204ce9a0ec0bfd8d040c596573bc92"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/enum.test.ts",
+      "size": 9202,
+      "sha256": "91bcb5c07aa21fceafdd4b0a04ce9bdbd37e399470805041f73e6a5c0af5fc8f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/error-utils.test.ts",
+      "size": 25220,
+      "sha256": "93a76bd25d79b664db49a1a80412ebbde238ba78a9649fd7e1d8f001232e0cad"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/error.test.ts",
+      "size": 37041,
+      "sha256": "13df559513e678f84446052f0f583d2e02cf1d211e61a18027d3e33fc333f470"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/file.test.ts",
+      "size": 2641,
+      "sha256": "3c6d15d9c9230a1047e2036aa7c56ee9bed22d8b91dccab6c7afeec42fe978e9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/firstparty.test.ts",
+      "size": 3117,
+      "sha256": "a4da9b1534d1ad3bedc68b944999d27c7390306462ae77895b96b159b2f9c33f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/fix-json-issue.test.ts",
+      "size": 771,
+      "sha256": "91b2334b6cf9e57d3842b0e9ba624ae68938d1955d292277f54f566b487adcdf"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/from-json-schema.test.ts",
+      "size": 50490,
+      "sha256": "5ea2b7bf02920a7bb8709f1d2db0bb4d304e40bbc4927b2d6ca40f488c79ec31"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/function.test.ts",
+      "size": 9817,
+      "sha256": "4a380dc4ecc644f2c43d35d82a3418ea89012d921cbd700afa98f3ef8c2dfe2a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/generics.test.ts",
+      "size": 2162,
+      "sha256": "e4dc0d13796ff0d0ef8b5286dd168afec62ddeef66fae429cc9860b2bbd8f80b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/global-config.test.ts",
+      "size": 1688,
+      "sha256": "d31469b2c5a24a2cdd9b0b16808dc281af92ea909b0cc592263b359bda5a061a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/hash.test.ts",
+      "size": 3197,
+      "sha256": "f4dadf0ac9de4336d98ae79a55db08cdb001d5d599ddbb78b479799f1bc2598c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/iban.test.ts",
+      "size": 3320,
+      "sha256": "0e944591fc4439c9f81c192c783f1e730ca8b9066ceaaa9e51998ee63e030f0a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/in-out.test.ts",
+      "size": 6568,
+      "sha256": "db9399140eb6d50935859c54a13a2c69f596ec99d8e6258b8991b744f8931154"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/index.test.ts",
+      "size": 32011,
+      "sha256": "52522aad898f07f642ec140ec2c100442f4756d7cf2eea9240ae95034c8659b7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/instance-footprint.test.ts",
+      "size": 12511,
+      "sha256": "3b866ec4b7d312abf125e10a3b0d71bb033583c95003d84625380db46de4f8de"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/instanceof.test.ts",
+      "size": 5252,
+      "sha256": "5c2621d92cb30e7018a30130a854358a20c273eac175335d5d7733b5179f0b58"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/intersection.test.ts",
+      "size": 11616,
+      "sha256": "ab45c516d48746f98b0ae3ce134bec2c58215323925c7c04a3dfd7cc179f6e70"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/issue-schema.test.ts",
+      "size": 6188,
+      "sha256": "f2388901641c3b9cc47dd45aa8243f64da1c35b4ae8383f63460571c41bd2e9b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/jitless-allows-eval.test.ts",
+      "size": 1869,
+      "sha256": "67d3f2156db456e647957649c64a199b29ba99ff1ee98af968e31a4c9cf64ce2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/json.test.ts",
+      "size": 3327,
+      "sha256": "290deec902da7e61afbfed997cf5b85316a8e272df11759c1f21ec7dab03dc69"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/lazy.test.ts",
+      "size": 6334,
+      "sha256": "144106643f20783d2ad26e18885d38d2bfde0a1c0f6546d0aef4c728373e6be0"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/literal.test.ts",
+      "size": 3571,
+      "sha256": "8224146e246ff4fb7645f0408aad59f121a3d422d5a6cf7357aa61b270eaa70d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/locales_ka.test.ts",
+      "size": 1639,
+      "sha256": "ee0d37eb64e595252599f93566c96bea701bcbf6e54f26d5a205e07bd3824e75"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/locales_ro.test.ts",
+      "size": 944,
+      "sha256": "0d3417af99256eff7bd6fc9c62fc88c6ad5218d1ebdc67560fd991ae741b122d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/map.test.ts",
+      "size": 8031,
+      "sha256": "f48f8374f6883a3c9415cff52a2094a445add96ad345ffe38d80b41ec71ce8fc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/nan.test.ts",
+      "size": 645,
+      "sha256": "2ff494cc0c8c785f29b0b4c2eff2e93b3f829b518266d78a05ee40fea9ffc11a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/nested-refine.test.ts",
+      "size": 3623,
+      "sha256": "8e3f3492563a93adaded8b352e03a087f1c5c2f6a5fbc853ca4e2706ea006799"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/nonoptional.test.ts",
+      "size": 2841,
+      "sha256": "f14e374f6e33d7ada15398cde5248cb66f3c946c9734382f467c3c7ea4f5fc44"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/nullable.test.ts",
+      "size": 591,
+      "sha256": "a749dc3a8ca78ac05c94abd82958c692b492e4ed6d93c6c05ad1b9a769067850"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/number.test.ts",
+      "size": 12614,
+      "sha256": "c6f2a2d9b1321ee27fe3e599a4efba03ef41d8437c27790489fd8f51ae54cc95"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/object.test.ts",
+      "size": 34445,
+      "sha256": "5e139a69b9cebcc67890497a804a3e3750088420b726f65f6da78247d5e5e77b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/optin-ladder.test.ts",
+      "size": 10887,
+      "sha256": "9412e2e568ee94f41f9991234320cd0f71d53d3e48b21fc9bba01fd9926df783"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/optional.test.ts",
+      "size": 13365,
+      "sha256": "c958b8d4fb659d959c909251ac6a6ae4275498804854e27136df71f97d69f6c1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/partial.test.ts",
+      "size": 15852,
+      "sha256": "a5f539606cddd38fd5f0d73f59edf8fbb049a2ae319ed56d2ff8f9e27aa28efa"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/pickomit.test.ts",
+      "size": 6885,
+      "sha256": "2b5f364388752e5b8557af42787b8abb22a1725e59d9d7351aa4760060088531"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/pipe.test.ts",
+      "size": 2338,
+      "sha256": "9383a52f0f85e97ff34e7bd485bedf2c1a5ef3ffd37ace47001de7b885b7adfd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/prefault.test.ts",
+      "size": 2064,
+      "sha256": "3350163af45504b6785285f148da357adbea11425a21142df763d65a10f472c1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/preprocess-types.test.ts",
+      "size": 2497,
+      "sha256": "09ae6044b3bd8cf90b778475fa210432cc284c72bd57c5670745fb338d36cbac"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/preprocess.test.ts",
+      "size": 9304,
+      "sha256": "8b8b4ac142419034e0a057e42f9f0d84890fb69c772a9059e10276b2c47e9611"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/primitive.test.ts",
+      "size": 7649,
+      "sha256": "b5a2f74d03039eff1d20229ab35594d1e9a808dc50b943e802724525338f9f1f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/promise.test.ts",
+      "size": 2324,
+      "sha256": "ff9f2225dda8e05a63b4e8b9008c5ee71b1fb0bfa00f80f627f31631e7bacf7a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/properties.test.ts",
+      "size": 10597,
+      "sha256": "201efe92cc6125f46ca8f02cc4a915d82c96545bb21c410429d7cde911a4e9d5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/prototypes.test.ts",
+      "size": 498,
+      "sha256": "c6e493d089995c8aecc728b99bd2dbcb6f56137be4537c3e2fd657838c582ebc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/readonly.test.ts",
+      "size": 8951,
+      "sha256": "e701a03d4f5615a225676234d6677604bffc3b9a5bfe554ed1c814d2807e498f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/record.test.ts",
+      "size": 27855,
+      "sha256": "22d4f2d89e157ffe815f4604f3d483b1d128096164bb0fb1da64e82ab1ff2f66"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/recursive-types.test.ts",
+      "size": 17757,
+      "sha256": "85a4ba922e3397992148c2ff609e91b047ab68470477f1a4399f69c47b95f76f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/redos.test.ts",
+      "size": 3317,
+      "sha256": "e515a16c139663489b69d9bcd910d0e54868ab83a0dfe35c173f85f407f80cd7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/refine.test.ts",
+      "size": 20070,
+      "sha256": "26af8831e71a9c05015e6bf916eb408d30bfae22954a25513e6a7bca03a57a13"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/registries.test.ts",
+      "size": 7391,
+      "sha256": "ae7641a0f26d86d3c2e79e83699a41f84f0292da050a0d33e373c40a859d1514"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/set.test.ts",
+      "size": 5975,
+      "sha256": "5ecbe038347cbd60ef98396ab2c3d41ef31db684c8c98f82adaa86f7d774c127"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/standard-schema.test.ts",
+      "size": 4745,
+      "sha256": "ff669d33eb572b11977fc1b5a1be867dba68698d845f8cbc6757e97f3780eb25"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/string-formats.test.ts",
+      "size": 3700,
+      "sha256": "d6b61815603bbfc8a7acaeac23d88773195c45991c7b85dffc85e23f24b37640"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/string.test.ts",
+      "size": 88304,
+      "sha256": "2c5f6b5ea14572c2ed5a436a009e0cb883e910e4e7dde348ec9c9e3eaacd5e29"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/stringbool.test.ts",
+      "size": 4324,
+      "sha256": "36c5ef1d814662b3a2a9915d84cff8106074e086f3948ee57f22436e5461502e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/template-literal.test.ts",
+      "size": 38058,
+      "sha256": "53fca223d08bdfff44d0cf7a614b329ae6115ae6e27a215691e0dbf41a9c9e19"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/to-json-schema-methods.test.ts",
+      "size": 10100,
+      "sha256": "2c3df06e0757019a6fa226d954653d8627055f723d69c5cc49083cdfa6c1b6a2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/to-json-schema.test.ts",
+      "size": 143352,
+      "sha256": "9fb2ad76cccf5d7de5cedb79ec746a550d48ffc77a32abc0757e4d8ba7acd761"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/transform.test.ts",
+      "size": 8676,
+      "sha256": "9ede5ae08caa09a485836baf417dd4d7b786209ccdef7b30beb6182911df8eab"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/tuple.test.ts",
+      "size": 19262,
+      "sha256": "ce5ebbc5bb07273b060aa4d9075ab4989b23126392576c84fb14cb0b96bb83fb"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/union.test.ts",
+      "size": 8856,
+      "sha256": "7f1d4f00de28ed9b156d8ea9cb5a39cb88baa160d158a6530ad4c676ea41f0fe"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/url.test.ts",
+      "size": 402,
+      "sha256": "a8371c6100e0399d593c7a0539a776e53513f095a667bbecfbf8e7aa5d0e5e21"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/validate.test.ts",
+      "size": 24991,
+      "sha256": "c9ef19097002fd2c815aee94f5119b256478d969d89563c48ffc4f3468635a11"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/validations.test.ts",
+      "size": 6748,
+      "sha256": "9275e09498de1c82dc7a957de92442db900c582cae14441dc3aa947a81c6997c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/classic/tests/void.test.ts",
+      "size": 306,
+      "sha256": "a1e5ff5f759a09e192764d4f153443bc5735cf8b6db6d810e21f0dddb414e805"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/api.ts",
+      "size": 58068,
+      "sha256": "a8e49587beae04113a685786dfd20a087794d290e0cfb23124c76b187f0ff8d5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/checks.ts",
+      "size": 36260,
+      "sha256": "e22f118f477319a08e086f5495fe9ea3920dc0fbc60d4f5d409007666ed6b14f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/compile.ts",
+      "size": 97567,
+      "sha256": "6fffa6c5613d8d1c603b6792e24e2e8d0cb42b5c71e2cca3e03348d888808749"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/core.ts",
+      "size": 9731,
+      "sha256": "356567df601d464998d17ae2e34d0d33c90aba36ae703596f2ccf23b3337a353"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/doc.ts",
+      "size": 1535,
+      "sha256": "255fabfab8cec6c8485b201bf12ebf7a2cde2bb341b8862e0872066d561722c4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/errors.ts",
+      "size": 18857,
+      "sha256": "ad19a7ec2af7abc5ed11a0ba279a015272adff8d2548ac531fc9216b0a37112a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/index.ts",
+      "size": 690,
+      "sha256": "2a0e452323aa5b75b7d7de4879289e2579b9dd2d6af291c0416ba6806ca2199d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/json-schema-generator.ts",
+      "size": 4647,
+      "sha256": "8404f82a03975ac4ad31072332a46a5f94468db308b7369d6dccd0d11f882c87"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/json-schema-processors.ts",
+      "size": 40186,
+      "sha256": "9873ad3d2336b18a24643fedfca4e7df31dd14b69ddb29a15f5d302dc3945717"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/json-schema.ts",
+      "size": 3861,
+      "sha256": "633d28210ea2e86270d47a6d14a61792280fe5b7677731f00ea320862338356a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/memoizer.ts",
+      "size": 12238,
+      "sha256": "e4fad51e398d3268f7193ebad6021467a374f8fa66b603c06ba620c46fd613e5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/parse.ts",
+      "size": 12572,
+      "sha256": "855bda0c95d79be1562fb1f48db4eefb7697276675b7debeb389aaba1b61e9e6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/regexes.ts",
+      "size": 11816,
+      "sha256": "33f80961fdf2938141716866555ff3085177da5e8dddd293fdd59078faf21c22"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/registries.ts",
+      "size": 3373,
+      "sha256": "699d7991cefa6282b97537b67e7a701465e50107b02d216b8da271a95672c47f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/schemas.ts",
+      "size": 179907,
+      "sha256": "aa28d48bacfde4bddb2bfdda582506f64801733797429ec65fcf8ec8a9e3f11c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/standard-schema.ts",
+      "size": 6324,
+      "sha256": "7f9ce0873e08c80de2f2a9f6d4968c2c6b2b1541058ca849a8ddd6e66edabaeb"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/cached.test.ts",
+      "size": 1512,
+      "sha256": "1c6f7cdb64c201170f372b2c6b741a3c87c32fe6c6be50c8db0ad37fcd5c4408"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/compile-differential.test.ts",
+      "size": 38472,
+      "sha256": "f5355ef6d0383b4f3cfb588c1845acf6d86f77221a55aacea4e3d557ce3b8e24"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/compile-generative.test.ts",
+      "size": 15364,
+      "sha256": "c8ff89c7684e18ec5bf77919b3a3e8a68228285925fba224ed6ccac4e788ee66"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/compile-global.test.ts",
+      "size": 3818,
+      "sha256": "373f03a87b6a9340ff8f1ea3091969ca87cd551cb9965a08628847e7e5f14942"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/compile-off-by-default.test.ts",
+      "size": 1705,
+      "sha256": "b909274f994e98c3e8ad42e70399eda35616e4b7e94a3b222d5e5d87f8efd9e7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/compile-stats.test.ts",
+      "size": 1370,
+      "sha256": "0bccec3883d3c55da8150389f50ecb6e26a44f5e46f1c3f3a301145d3fd0e599"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/compile.test.ts",
+      "size": 65533,
+      "sha256": "401c7f56cec0b061f697163f354f3627747ee77b0ba5e7e9b2745e792b7d742a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/email-regex.test.ts",
+      "size": 4423,
+      "sha256": "0dc4449b92d0444431f9c9b1065e67b7beca8e05969ff5d06b5cd32f8ff5f7d6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/extend.test.ts",
+      "size": 1407,
+      "sha256": "4054a484af74303035b47f26f1c8d66cca6fae3454c0f9fb720b298c512aca68"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/index.test.ts",
+      "size": 1176,
+      "sha256": "f9a514f603c4350f532d14c5a3fd4748935c4ffb1ab90fa8e8df8671163a7524"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/be.test.ts",
+      "size": 3778,
+      "sha256": "d6c1dbf1710130c39d58aa149c5f33cea1e445f05fda5fff6c6e6393358d699d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/el.test.ts",
+      "size": 9065,
+      "sha256": "e4ce131b4cabbef622fabc993ae15f2699de73bf992b5a68c8a1404ec851e0a6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/en.test.ts",
+      "size": 828,
+      "sha256": "47ca30449996a5ac057cec09f9df1f937ba4a4fa580a0512daec2b7985cad51f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/es.test.ts",
+      "size": 6903,
+      "sha256": "ef5e92c5e85d719b1a9d053d147c5ebc754607c965cc23bd5c7b14189de03611"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/fr.test.ts",
+      "size": 2669,
+      "sha256": "89c59d9efbb88d05a88cef46f394f2f488058123cea7b59135b0ab6792ea46aa"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/he.test.ts",
+      "size": 14310,
+      "sha256": "6551ebb8d72ba1590aebb260b66eb8e4e61b64fd075b2785071f86156c427e53"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/hr.test.ts",
+      "size": 6233,
+      "sha256": "36cc00cbb5e67d9bc801c3a72bcc39ac3b080585ca34d47bbe314e9e3ab41010"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/nl.test.ts",
+      "size": 1032,
+      "sha256": "d5dc058d2ef32676fb3d154f19d4b193c6e0ac16bbd109ba7409fba643f05bf3"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/parity.test.ts",
+      "size": 2583,
+      "sha256": "5150aed75ec659b665f04c3f0a36da6199b411b404cfd077057f7917bb4686c8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/ru.test.ts",
+      "size": 3759,
+      "sha256": "1944b0643c6ef9e194e5256515363d9f475eacb7339ff1745a7629ca38109dd8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/tg.test.ts",
+      "size": 5291,
+      "sha256": "9fda5aa82e48ca03e497eff23d41736c0888421a80e1f3a01675fbc397d9459d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/tk.test.ts",
+      "size": 3332,
+      "sha256": "d97c8dd4efdb2865941ad031ca8164299debc9a8e66d0abcdde8e0e08d1d46cf"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/tr.test.ts",
+      "size": 3326,
+      "sha256": "0bda1f663f8412363eac54bf91f031e769f7c4a950a094e365abc5c6ee123c33"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/locales/uz.test.ts",
+      "size": 5287,
+      "sha256": "6545408a2d71920a472a70ff02811910c283bd00a93e4f5b7869fad9253d7f32"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/polyfill-collision.test.ts",
+      "size": 2341,
+      "sha256": "0697d47015783bdfc6c62bc3f04d7ba444d21a4a7ccbaea13137ecfb6a891d82"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/record-constructor.test.ts",
+      "size": 4574,
+      "sha256": "e1d5009d4e3a8d428bf769819aac90939d5be584da4cf41879fcfc534f62e21d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/recursive-tuples.test.ts",
+      "size": 1418,
+      "sha256": "de7ba7681619983d9cfe832e550fb18ae85aeae8a35c8114b7b510789670415f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/treeshake.test.ts",
+      "size": 2519,
+      "sha256": "d6dedd9072d964152396621faaddf5bfbcb31a43ed14a727d91f7b684d900f0a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/tests/url-no-canparse.test.ts",
+      "size": 1379,
+      "sha256": "f0f8cc6b126be6aae0381b144164a2596f298984b89c0ea9b09cfe3abbd5abca"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/to-json-schema.ts",
+      "size": 35026,
+      "sha256": "bbc4ee56fc139e213ec85c7971b4d8633366097c5d7103250abfc451d8af5b46"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/util.ts",
+      "size": 47792,
+      "sha256": "25caa6c0148375045cf253bec7c0edcef3662484799fdc0a16054b68fc7ade64"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/versions.ts",
+      "size": 83,
+      "sha256": "c89cfb42ece4b2d769fca21682a313b44ed2ea9210eb71a0bb40e5fbdc948b91"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/visit.ts",
+      "size": 7388,
+      "sha256": "50eccca5d40454c54cc2a62ee4839a271cb595bedbc248360e964755b33ddeae"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/core/zsf.ts",
+      "size": 6677,
+      "sha256": "975e61b52c8de9fad0a0086952b9ee8a1abbacfa4489659529c53e80dd78094e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/index.ts",
+      "size": 351,
+      "sha256": "5ba6cdbd3839d2a9df5c6d91d2121ef680f3d22fd60ee9d2c0b4611b7cb49a65"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ar.ts",
+      "size": 5175,
+      "sha256": "8f3dc34008ab50a9dc27c4980e96f1b78383cf48122ea9ca7df1b2d66e48f8dd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/az.ts",
+      "size": 4468,
+      "sha256": "e1392d0ee7fdf78b94077f307ecd5cefe59227a33242bc70f9da3a480cef3cbb"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/be.ts",
+      "size": 6574,
+      "sha256": "07bbd3c9361601c8de09be7ac9f240a137eb8da288d5e2b6b4fcf4a0b9f2f522"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/bg.ts",
+      "size": 5635,
+      "sha256": "4d9665dcc4d49a73ab93235fbd9be1938eb9cba3f04be0a63eec8e7be1afdbcd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/bn.ts",
+      "size": 5502,
+      "sha256": "751faecb4e3213e73c8ebcf44829d3f1493d1d28079938ff914eb9b24fabafc9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ca.ts",
+      "size": 4676,
+      "sha256": "57a5a3598f5cadb476fce0bea70a4bbda87f51d4443d2b8d73cbdc72f875d57a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ckb.ts",
+      "size": 5599,
+      "sha256": "0296fa8cc4c336f519a6c099b9b3d582fb0a8e15364f714978bcb46e8407677c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/cs.ts",
+      "size": 4698,
+      "sha256": "1ff8a41153c6a08976342f4202e6dc069acf53b56eb3602d4666e3ba05b0ecd9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/da.ts",
+      "size": 4713,
+      "sha256": "02c6d4db3a5960c3822de0abfe15bf0dafc7755458ca53c3f579d510aceb957d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/de.ts",
+      "size": 4533,
+      "sha256": "dab0270c030a825698323c99d7c6517bb9742c4d254c1f01e220285a6b053cf4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/el.ts",
+      "size": 5469,
+      "sha256": "9d70bb60584af9c6cbda1e3a1eee4162209f9e28bc5c6b5041495f5d3c2a2cf8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/en.ts",
+      "size": 5055,
+      "sha256": "22d8e46563c33c13375244a83995677073cff5f0f88e24049d3f8bb4d7a9cf4f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/eo.ts",
+      "size": 4542,
+      "sha256": "9ea15b5ed4f728f38325f863e78415ccf66477198a64ee69aece9912c6f74bfc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/es.ts",
+      "size": 5256,
+      "sha256": "b25116477649609c7d532c4ee22ce09f373a795f4ebaf5f38142c71699cdae31"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/fa.ts",
+      "size": 5105,
+      "sha256": "38cf4d7269cb5a9dead6d48066bdf0ac2518712ce51dd77d3e0a64ca5ab7350b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/fi.ts",
+      "size": 4767,
+      "sha256": "9fd6da921bf6da55ad5fcf0e2543922fede615b9aaebe5bba789af9a7a665f29"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/fr-CA.ts",
+      "size": 4517,
+      "sha256": "233d00a8ec68bf9d988675e379c281c67c78f2444e0061f7797423c928b019df"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/fr.ts",
+      "size": 5141,
+      "sha256": "79fda91282fb54e7b388784557936cd7a68cf4d5203816deea086d9496afb1eb"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/gu.ts",
+      "size": 5684,
+      "sha256": "81b8a138f55d1ad7311f51a91fc020d0523b1bc88d378cc95cdce1052d75ba28"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/he.ts",
+      "size": 11617,
+      "sha256": "8d6a4453663899446d3c2bdd06a382bcb836aa1bee0116ec384f6b3acb0b83b4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/hi.ts",
+      "size": 5679,
+      "sha256": "a0caa2d4f133a9363355669a85bea02bd428e304961d84c7d9b530ffd87b09d6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/hr.ts",
+      "size": 4896,
+      "sha256": "1bf07fd954cbeaa4afe2b06560c97e91fbc4e888f7fb62d7ba50ae1b819a77ad"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/hu.ts",
+      "size": 4641,
+      "sha256": "192857ba247f588351c62bb84bd0bf4d7b78e46ad082922903fd58a0b1eb370b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/hy.ts",
+      "size": 6351,
+      "sha256": "2daf4b5df141717444feb8475fdb74f90e4193d1690ab18c6a536954f11b227d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/id.ts",
+      "size": 4535,
+      "sha256": "02b234ff8786aeeb560dd19cbef552521149e5dd3f0a033dd93e56a613fd4530"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/index.ts",
+      "size": 2607,
+      "sha256": "7ea85250d1e7bd9459cda61f38c78757a410d561a5421bb3f08019bba79c9849"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/is.ts",
+      "size": 4579,
+      "sha256": "85ea51176770ec71e2829746c4ffc16df156908161977a4490a16b0b5f0a8ce6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/it.ts",
+      "size": 4534,
+      "sha256": "3c91126b908026228dd41d7754ba6c401aceea01c2b89e68f8c61228416580b0"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ja.ts",
+      "size": 4818,
+      "sha256": "841d8b5350911cced54cda381fd1acaa69ba7d023f06254c26b15ad538ea855d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ka.ts",
+      "size": 6266,
+      "sha256": "84fa802ab4fd3c94495806dcca73f8c5a0901ef645a180b5cc0dabd037f1e98d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/kh.ts",
+      "size": 198,
+      "sha256": "b55c1375cf0fbb40248ccc5d940074ef1448d38902ef0c8017d7ebda43649efb"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/km.ts",
+      "size": 6240,
+      "sha256": "1fbca3729d2f1a475b6a4e2a3d287c205813b906b94600277c514b7f896a2542"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/kn.ts",
+      "size": 6241,
+      "sha256": "53cb3310ff40b82757cd4f43175f2daa594725accafa22cd9866a02e9cc0b69d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ko.ts",
+      "size": 4847,
+      "sha256": "565aea8402f0e1c7c39af43e0a23a05ff769660da85191eb145042e0dcfc4f27"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/lt.ts",
+      "size": 7791,
+      "sha256": "bc5f8396029833478ee4a74d4888b97cf15026a1687c09a1440a1de3bb1967ac"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/mk.ts",
+      "size": 5149,
+      "sha256": "827a95a00ab306082df7792bf958a7b7f94f87a2d4b7ffd6ad065596ea71e47b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ms.ts",
+      "size": 4437,
+      "sha256": "dfad6d4063b198e6664b9d045978f942db09b1bb078a1756809f05627a6c5fb8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ne.ts",
+      "size": 5578,
+      "sha256": "a6f10647fa9084f8df41d48f3b787b287bbff77f492f9993cc0e582f76f6604b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/nl.ts",
+      "size": 4693,
+      "sha256": "8733fa51a006330c23f60003740f1720c631fd32214074afce7a23828be50ea2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/nn.ts",
+      "size": 4440,
+      "sha256": "8589793e7d1feb512bfeab85a0f8bb998a69119c1011e2f60fbd762e5870b653"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/no.ts",
+      "size": 4455,
+      "sha256": "2a3c05d58495df958cf71181879b6dd013337451087a8230976f8917ff35ded6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ota.ts",
+      "size": 4475,
+      "sha256": "e7e4305c15fb8b57ef1975a2701af33489739aa87354bd327df1727766796e41"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/pl.ts",
+      "size": 4923,
+      "sha256": "18ecb9f581dc4a9d45a468c2023c7eb9f36d1f63d24518ce1c6a2dd5721a6269"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ps.ts",
+      "size": 4874,
+      "sha256": "1e43186f3758f59605533bbb39c5be06e8546e8c17e234e56fdb61dc5b3c538b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/pt-BR.ts",
+      "size": 6927,
+      "sha256": "4b64865c766750882e0d3da9cbd657ce721a9657a9196bc12edf7c3e976b7052"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/pt.ts",
+      "size": 6925,
+      "sha256": "9beac770911a5013a22ba0f3fc375510034c4b2d75d07d6dd54c8ed68dbbca3a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ro.ts",
+      "size": 4629,
+      "sha256": "8f364a128a82468cf742f8237b7b7a0c3eb5daa83edfd1801db7ed63e6253037"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ru.ts",
+      "size": 6662,
+      "sha256": "31902a10970555863ef95eea696bca5bc61aabae9a532872dfe65cd2bd1d8831"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/sk.ts",
+      "size": 4695,
+      "sha256": "ed4387c311559fb758a496f21658bdb3e1dd247edcf36c9d8d4d9f412105f5d1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/sl.ts",
+      "size": 4528,
+      "sha256": "acc2bb4722dca877579f1025ce76f8fb8f11cc946372c8bbe1d2cb78a7d07fb8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/sv.ts",
+      "size": 4607,
+      "sha256": "f9d0a9173eee13cb025acc4e192506f5412390358ce150ac53de8b7ad5e3749e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ta.ts",
+      "size": 6405,
+      "sha256": "e3ee3dbb0bc4ee2312c32478cfce5b2da5706909f3df9a1f83f0ebe2f7f16eb6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/tg.ts",
+      "size": 5401,
+      "sha256": "808d6774b1fb221e0b3fef1168d8c890a62a2911742145b674aba97878753a89"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/th.ts",
+      "size": 6297,
+      "sha256": "bbf02fa01f440576a45954dce7615f61afbdcb13e27859b63df20e0844238ef7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/tk.ts",
+      "size": 4248,
+      "sha256": "9df5e7d837194ea516f56aa680fef7b9d8534debabff03a267bb4470d1a8b36f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/tr.ts",
+      "size": 4403,
+      "sha256": "1cdad4fe0754f95efca7cb766e289e837249d132ab6775b216a3c9d9fff21f65"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ua.ts",
+      "size": 198,
+      "sha256": "46a90664b22f2b079c7ee1d36c957df8b39442717c3df68c8bbb6a0df20eadce"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/uk.ts",
+      "size": 5428,
+      "sha256": "2f3bfa99b0959bd9e645c26ef004d2cbed6ca981c8cd28b08ddb30cf89f79ee2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/ur.ts",
+      "size": 5244,
+      "sha256": "fd9fed34de1888fa006f36ae228f3385eac9bd4c364fbb1b2a309de744fb88f4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/uz.ts",
+      "size": 4603,
+      "sha256": "bd772a8ff0634044de5b8824d2f135358478b369c636a29e4f44ce9ace3c5078"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/vi.ts",
+      "size": 4734,
+      "sha256": "1ed47fe024c08b8a21ad8aa9eda5cadabdf92bef07c04e67c22e6ac04fdcb9c7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/yo.ts",
+      "size": 4626,
+      "sha256": "12dd45c3bc7c79ece78dd20c2f639a152ab98ebe3cf0949867b2e52a521878c9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/zh-CN.ts",
+      "size": 4377,
+      "sha256": "c7265e386c93bd9e3d841b033ed98b4a4fd656aaabc10d6eed33b933b2244743"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/locales/zh-TW.ts",
+      "size": 4441,
+      "sha256": "ff27f6e1e577393d98dd5fdfaa21dc6c1359bea9d77fe4ceaf17b94c4e48973d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/checks.ts",
+      "size": 736,
+      "sha256": "c4f16c0e97aa6f0385c0bd147a0438f522343797d72f4cf0cb466213e0b74635"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/coerce.ts",
+      "size": 1182,
+      "sha256": "f9c2a48957a89038bdec5fb122045cf887a1b9e44243c07cce318a1a54123de9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/deep-partial.ts",
+      "size": 3512,
+      "sha256": "53fdabe094cba9445262a127c94d73da31bc272ace239a3c1405a0094ba7dde9"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/external.ts",
+      "size": 1133,
+      "sha256": "d74f4f1edc940635758e2da91e7995bae3697e0c85e4ee40ea13ee6cee3f3cdd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/in-out.ts",
+      "size": 2144,
+      "sha256": "07a59ae15726dff6e12b845c9b53bb7fa9e4107ed01258e0a5468889def108c2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/index.ts",
+      "size": 81,
+      "sha256": "455d93e660b61feec18cd4c31e2f394627546ae8ab31f9bacdab6318112ac31c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/iso.ts",
+      "size": 2239,
+      "sha256": "e3718bdd5cca94e376dc3a7b45b16554ba8526a8bea5dbfc7145504cdbfd8b2d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/parse.ts",
+      "size": 235,
+      "sha256": "fa9db38ac2b7ab03f92639aa13c070cf079178ce5f6e8d54f7b838cc944d6773"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/schemas.ts",
+      "size": 65690,
+      "sha256": "6160bf841ad310cdedc20d78374a68f379d2b078bde5cd90efd739548e1f9e7e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/apply.test.ts",
+      "size": 1959,
+      "sha256": "8291c9e771647d69d675be5e5958ad8805fc4e9cbc70004affb849db6e7852bd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/assignability.test.ts",
+      "size": 4891,
+      "sha256": "3fb22ce19754cb1dabdd84e4e0bf01e8bc9ee1df1e81191b71102b382ae9e0be"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/brand.test.ts",
+      "size": 3209,
+      "sha256": "3b1fa34adaf81944b3f4ab98a77954eb64aa9e1d94f95ad2d0091aa51f03671c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/checks.test.ts",
+      "size": 4911,
+      "sha256": "42fb2e1f00e2f7f58fde697f6ae738df32de8b9edae8445603a9d2b7c8868571"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/codec.test.ts",
+      "size": 20002,
+      "sha256": "01ad2b4079e70ab5aa2cd6ea9a3b48ebefb4504f46d4f78449e5828fa123091b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/computed.test.ts",
+      "size": 1034,
+      "sha256": "cf8c36f1a99cfb5564a740b6f14cb449ed75ac60d5933dbe68c2bc975105bfc7"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/cyclic-data.test.ts",
+      "size": 2087,
+      "sha256": "abc2faad21a3847a4ba9e58585ec15bf1aeca5ceb0d2a4cfc87e354107b4d458"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/deep-partial.test.ts",
+      "size": 2037,
+      "sha256": "159718d2904acda1e15b8379f6bc4cc7a182751d9024e5d4702da41d091b680a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/error.test.ts",
+      "size": 1068,
+      "sha256": "3ec15895c1200ec5a27ef44b85eb17c06f050ac06b80c7bda0c90a74a5d8a322"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/functions.test.ts",
+      "size": 401,
+      "sha256": "a85841182037f4ce0526109c4dd8e1facf1034528b4fe3cc8e8e5d15b309af36"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/index.test.ts",
+      "size": 35836,
+      "sha256": "903c1b35ff7f8324993234955f8ddb8fb2378fdb8f57933f2188e854bee72eea"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/number.test.ts",
+      "size": 4230,
+      "sha256": "ffc0bc791529479eacd741121ca16e38559a8e42b924b7602d54d472a15b0c47"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/object.test.ts",
+      "size": 9808,
+      "sha256": "6ecebad090619fa9e9b89fc4df2f8887f61319acf63f2d5dfc9931076dbd5283"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/prototypes.test.ts",
+      "size": 867,
+      "sha256": "53d57aa1c4401cbe1958be7521b65c72ff55cf4993b1ae57543f4138f2c1e2e1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/recursive-types.test.ts",
+      "size": 8031,
+      "sha256": "0835f6c8d4b76f0a0692963896abb22c5aa4cff944cab2f9f9d009fbe0d804ce"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/standard-schema.test.ts",
+      "size": 1395,
+      "sha256": "7354f57b6f3fbfaca4ea117220c101a095a7cf8ac529650e756befbce8817ae5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/src/v4/mini/tests/string.test.ts",
+      "size": 14836,
+      "sha256": "8132e4988ae80731d8d2dcc5b2df43d489e4e6456e14a2050454c1b0cc1d7517"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/ZodError.js",
+      "size": 5061,
+      "sha256": "33501c7133427477cc5307d8b0c9149329d8488099194e8a3729b44763abc2d4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/errors.js",
+      "size": 243,
+      "sha256": "d40831f478288d76e82bbbcc3b7e95c8513b6e76471f2d49a37c979bc57d492d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/external.js",
+      "size": 205,
+      "sha256": "5d26d2e47e2352def36f89a3e8bf8581da22b7f857e07ef3114cd52cf4813445"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/helpers/enumUtil.js",
+      "size": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/helpers/errorUtil.js",
+      "size": 368,
+      "sha256": "1b08878f171ff69b9ff14cff1d6636da00b02271d75bf591235ffe0c39fb51fe"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/helpers/parseUtil.js",
+      "size": 3601,
+      "sha256": "b57484013bb360bac2e334d58fcd5f6cbfa63ffcc7d8ff3dbbb3380ca659b956"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/helpers/partialUtil.js",
+      "size": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/helpers/typeAliases.js",
+      "size": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/helpers/util.js",
+      "size": 4055,
+      "sha256": "906ef685e5853d496e293ee8f8a2bb8b1ed2d078a1bcdfedb2dfd61d75b6330c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/index.js",
+      "size": 99,
+      "sha256": "3db2efd285e7328d8014b54a7fce3f4861ebcdc655df40517092ed0050983617"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/locales/en.js",
+      "size": 5602,
+      "sha256": "51a6dcc5d4bd52a64da127c012c6c963395c1d9a343ad75d4a8eca662fc8b205"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/standard-schema.js",
+      "size": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v3/types.js",
+      "size": 131408,
+      "sha256": "d7214e1dacf9e6e70c9ca80247717b4be13b240510428fef132b7da3260d1a32"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4-mini/index.js",
+      "size": 99,
+      "sha256": "92f42fea7c90ec3f2f623a923d8798d2a316cb4ff93d6399084065b9214365de"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4-mini/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/checks.js",
+      "size": 663,
+      "sha256": "78a162d29e06001b4d919e1ed08f6e7d0d665bba0ef983201373745410d7b354"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/coerce.js",
+      "size": 550,
+      "sha256": "fb2efe3b6eacc475c77cbb571b5fb8650d92a10f316dc869e49b722973d83c3c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/compat.js",
+      "size": 1090,
+      "sha256": "0e948b101771cc0e7b753e54b3f5b486929d3db9bd4c09d98fe4ce86271bcf7b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/deep-partial.js",
+      "size": 543,
+      "sha256": "0abffcc9838e04dc6f091229c1d522fbfd43aab9563316b52d3eb8ff2bacf26d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/errors.js",
+      "size": 2532,
+      "sha256": "d32f7c1ef8e2c70072f6f0ec8ba7081bbc331353cc3a7cb4429e5ece91409543"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/external.js",
+      "size": 1101,
+      "sha256": "c6b584ae70ba4e7132b2cd78c23ea4ecedc9828abf999edee312372e1fb453d6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/from-json-schema.js",
+      "size": 38171,
+      "sha256": "31dc999a26cb6928f5e99ea564d648567e85cf9aa47565198fb6186dbd6c070e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/in-out.js",
+      "size": 2190,
+      "sha256": "34370913842ff02d14a9796b11c5ec2af160bdb35a7148edc286e9a9c6fb5c17"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/index.js",
+      "size": 177,
+      "sha256": "978a923075be24db9051635ccd2c21ade18d7a6b5ce0fe6e0029660072073398"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/iso.js",
+      "size": 556,
+      "sha256": "deaa026b7c5302e59719f401248e7866691d8d8a892884dd2b6868b1cb7252d8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/parse.js",
+      "size": 1057,
+      "sha256": "11941573401bbef138842c7a523dff554873343fccbf0e8b0a144259d2d703f1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/classic/schemas.js",
+      "size": 53481,
+      "sha256": "3523e8e3a2ba30d08c2c456855f2af14109bec8da52b7b74d3461c1787d93142"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/api.js",
+      "size": 28912,
+      "sha256": "c9a72778d40b3c9c5d04672f9628a69b7c1975b8283cbf3e46408c44afed3457"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/checks.js",
+      "size": 17982,
+      "sha256": "efb49537bdf94e2143e3ecc1e863694fc2cc678e729f8c8c5da660f87dc24231"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/compile.js",
+      "size": 92238,
+      "sha256": "77e558eaab646f306acb2d39dd1006d4f2baba99efdbaea315d8ca503a9574e5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/core.js",
+      "size": 6637,
+      "sha256": "db75715d529e69c9dec49651c020aa8b67a9620e76024c8a46e917ed8b111ff4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/doc.js",
+      "size": 1290,
+      "sha256": "be4c1b1a1ad247cc70f360a572060edd7e0cea24252c3a319f33d247899c5643"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/errors.js",
+      "size": 10871,
+      "sha256": "a0c95ef2f7085b5bc2931f7b566f524b26a0360c8df741e3f87f923745cf9792"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/index.js",
+      "size": 690,
+      "sha256": "2a0e452323aa5b75b7d7de4879289e2579b9dd2d6af291c0416ba6806ca2199d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/json-schema-generator.js",
+      "size": 3857,
+      "sha256": "beaeab6faa654e99e443b8a9f5d8a4adc08cd8226f92a0cd32477a58ecfa1807"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/json-schema-processors.js",
+      "size": 36734,
+      "sha256": "213067dd8d68ba2512735d34760ac799acd369534fde3d7a9520b8ac7d5509d6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/json-schema.js",
+      "size": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/memoizer.js",
+      "size": 12692,
+      "sha256": "58855d062313c246c4abc754a06bdf5325a500ea6bda3b2a22e7226f6d92f53e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/parse.js",
+      "size": 8267,
+      "sha256": "fb05b91ec260f3f484f7c00a177b6126ceb8fd1b09dc90b1200afdffd4d98efd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/regexes.js",
+      "size": 10984,
+      "sha256": "5ba289d538a54ad837b45001844c7be2ef862368085ecd98a4a71e4567c8787d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/registries.js",
+      "size": 1540,
+      "sha256": "f04d4b2c0bc5b4ac2d6610ea34edf2e5260eade18f20976b79916dcdbeb9fa4d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/schemas.js",
+      "size": 108793,
+      "sha256": "fa8409319c557f337bd6ea1b2417154fe8f5a4d98b218cbbd78ba380fd49a7ea"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/standard-schema.js",
+      "size": 11,
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/to-json-schema.js",
+      "size": 29036,
+      "sha256": "f7ec172df379db00cb4f4d02e882c5d2a97a7d71330559c48ffb14bd77d438a0"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/util.js",
+      "size": 34567,
+      "sha256": "0cfe52fc763302e19be30d5161e52893b221867776bfc97569988d859f6008d2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/versions.js",
+      "size": 70,
+      "sha256": "182eb18bf4f28ffc80c7d910d9acd8e48adbff9173867ece0953ecd40c89db0e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/core/visit.js",
+      "size": 7146,
+      "sha256": "86aa1e7c15a6f8a1c613fb7830e0b0e5ced108e08fe5494af92f0987d3036f02"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/index.js",
+      "size": 351,
+      "sha256": "5ba6cdbd3839d2a9df5c6d91d2121ef680f3d22fd60ee9d2c0b4611b7cb49a65"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ar.js",
+      "size": 5358,
+      "sha256": "0d89177313bbebea4159b249a92f232f2867da4b6f474b2f4c968c3588053e0f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/az.js",
+      "size": 4664,
+      "sha256": "f1725c62ec9e68c4844a1e745cd4e82e9a886fa597a719c134754615a1f64285"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/be.js",
+      "size": 6952,
+      "sha256": "4f8cf3325a48d8bf0bed8f46c04ebc08c41c541427d5ac351893eaac8e98ef5e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/bg.js",
+      "size": 5978,
+      "sha256": "ce65301be7693012f641957f62f19123979e35d00c050437ef68f191cd93b1f4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/bn.js",
+      "size": 5702,
+      "sha256": "37703806c80dadea9e7415cefc6fa6e662f6b03d7daf73f33499e18eb590e336"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ca.js",
+      "size": 4867,
+      "sha256": "0bfaa87fe2edbd4be9d9d73e33c91e2002549d64ca065314b2364bd713a02108"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ckb.js",
+      "size": 5904,
+      "sha256": "8afac29de622aaf0b811f0d0c10514fe446ec4f1523294115baec8e0a7712c22"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/cs.js",
+      "size": 4916,
+      "sha256": "1db241a3190cb70fd8fd57f4c7be06d5251332f16c40022e2b634eb3e2fb8972"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/da.js",
+      "size": 4950,
+      "sha256": "fa9b6bbce8d2ad9d85daa71e75993bcd51e826afb8ee9eb955bbc15b46d475cd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/de.js",
+      "size": 4734,
+      "sha256": "f3ccf2e1f00e799fe0d8552c1902daa424da456068835e40001bd36186194579"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/el.js",
+      "size": 5639,
+      "sha256": "07535355cd7abbe117e1449008a7d1401391b4c967104c7c633da4ea98e95039"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/en.js",
+      "size": 5262,
+      "sha256": "fb56617627ec59b823eea0ee1537b67c4eb42b53b3451e7a07ae6bfa540e3780"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/eo.js",
+      "size": 4746,
+      "sha256": "fb8f3b02e81d0ca8667ab17d4b166ee3415566eabfd2f78babf452b763518462"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/es.js",
+      "size": 5547,
+      "sha256": "71b042b8634094ff4dc99fd10f7be4f488b4469c0bf44e5aeac5640d5d84066c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/fa.js",
+      "size": 5305,
+      "sha256": "0f67e8121f346bf119abcd16fb865cadc397206a01988209c7a9ee604bd77774"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/fi.js",
+      "size": 4967,
+      "sha256": "0ebadd732463c42549b48d76a1bb3c9b67dc885c78850820a6fc58b77c4ef5b4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/fr-CA.js",
+      "size": 4708,
+      "sha256": "7c8c99a27d518d442a3e958ff71e0d372a3b43341795eca57f1cb8c1223ee889"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/fr.js",
+      "size": 5373,
+      "sha256": "e34d9d893adcd98cbcfbc87c1d475b46a36521a8896d185f39bf33f9b1387509"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/gu.js",
+      "size": 5884,
+      "sha256": "8f9bba45af094c57b7dad01072ca198ce8735898ac8dbd315c937284eabe7ad2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/he.js",
+      "size": 12345,
+      "sha256": "80c2e81506311f5b129ffbb6e08bcdbb8540ce818a2c5360ec26c967640a0a1c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/hi.js",
+      "size": 5885,
+      "sha256": "865ddb2a4a4afcf9c53fce2f526010102daee70c805cef9fc0ceae9d2b69edaf"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/hr.js",
+      "size": 5147,
+      "sha256": "4c0d5ac43e6035f446c2d3625bc79c5bedd22a345b69337b6201fac22edf4b0e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/hu.js",
+      "size": 4832,
+      "sha256": "5b99fdf5a45bd1a1cb9b2c1b9f9c22ca50d66c9e715d152f07daebc573bd768e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/hy.js",
+      "size": 6670,
+      "sha256": "4a08370484cc2da7d656791abce8b214ed8fbaa2cf89c70effde15996e4770da"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/id.js",
+      "size": 4718,
+      "sha256": "e4f3d0726d644526580b7f279ae49b30fe126d4424b18590c63d5a87b470ceef"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/index.js",
+      "size": 2607,
+      "sha256": "7ea85250d1e7bd9459cda61f38c78757a410d561a5421bb3f08019bba79c9849"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/is.js",
+      "size": 4777,
+      "sha256": "204f00e682514df209294ef5f69298bbb7276b465db77faea80230b4a049b30e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/it.js",
+      "size": 4735,
+      "sha256": "7394c19b67a68793bac31c72bf7f043109d584453edfdb97bd493bfd04a1421c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ja.js",
+      "size": 5012,
+      "sha256": "657aa0036a14aad419e374298270aa304936f9f8ba194b4d4e16e287ecb9fc23"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ka.js",
+      "size": 6466,
+      "sha256": "a681b6796fe34496ac75f870aedd5e7bc1a5b9be23df7b1a28abc629c43ad392"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/kh.js",
+      "size": 111,
+      "sha256": "78c3d1991041bb8c8fc0f7c5d745aae422d4c2e4e8f30bae44f3fef4765900a8"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/km.js",
+      "size": 6443,
+      "sha256": "4983acfdbe4903471afd6314cb165a2e42e9b88c5e07a5250668ef31eb80ed76"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/kn.js",
+      "size": 6451,
+      "sha256": "7ff4c54010a5e3eb0485e88236bb43f9f9939e04f3298e8652d0d935fc1a1f5e"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ko.js",
+      "size": 5069,
+      "sha256": "6558600289a45c2ca028c277a50946586425cc17f0e873aa0f546c90a2029e41"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/lt.js",
+      "size": 8182,
+      "sha256": "97b6131243ad3e01ae8abe0098e8d9367fc43c9b7986f7a5b20d0ad7985b1a1d"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/mk.js",
+      "size": 5348,
+      "sha256": "c792f2848aa54a87721036373ff2ec6938b76fea4d5dd11ef2627475f5325bbf"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ms.js",
+      "size": 4634,
+      "sha256": "5c6778a871521cbbbd21042c4b5076455f57cbfbece097b0450d412d0b167d12"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ne.js",
+      "size": 5764,
+      "sha256": "7a31fd0b6b44340df3c09fa58739beb47e8c08db6dbe46caf2ae368741b338fe"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/nl.js",
+      "size": 4902,
+      "sha256": "c1f44c6b3b2838371d0308dfd69db97bf682a626aa99af7ea16f9f867d377460"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/nn.js",
+      "size": 4641,
+      "sha256": "c43a0130c5340c9a0093f36164eead8b3066d44d005fc4072a5294789206603c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/no.js",
+      "size": 4656,
+      "sha256": "72f1902a80e7884db2944f63bfb01564a38df8195d5d56f61976c0efbd626932"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ota.js",
+      "size": 4680,
+      "sha256": "6b78beb6418e27c2f86c2b9709971c79d2c38b411f870e3cf62edadc7b49c1f1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/pl.js",
+      "size": 5113,
+      "sha256": "b94f7e04da2d3b2771a2498dff0f8da92786b9914c00458a29224bc5e6d12ec1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ps.js",
+      "size": 5074,
+      "sha256": "f874327fb007e8e93dfb31ef7ada79f946f7a33fc5557d488213850ad3fe293b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/pt-BR.js",
+      "size": 6979,
+      "sha256": "f492e6a8f3e7b564debafbe0426d2b3fa43b5a2fc78a6e7bd55280145b138681"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/pt.js",
+      "size": 6979,
+      "sha256": "af99c43c0f3a08517fa231209fb835352f3fd9d70ea508956f46855ecd5a35d2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ro.js",
+      "size": 4845,
+      "sha256": "5d109fd58cd9547ece43857c6923d98dcba455f13187823411211435c47700b2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ru.js",
+      "size": 7049,
+      "sha256": "4e0eb28655345b5b1309824a2bf6978d54f420fb0190e0577bdeb23a6293a426"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/sk.js",
+      "size": 4913,
+      "sha256": "fc6fa630f0a4bb8eafc55b65c2a0dd38fd06cc4774d26d19ab1591a4831011de"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/sl.js",
+      "size": 4718,
+      "sha256": "2b6026ce40ca8d9d1aea897fc8ef13d5c8a311a8e223ad51204466c8f2cc8e3b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/sv.js",
+      "size": 4805,
+      "sha256": "7e0d142c449df66b54177bb42737b5f932512e990ed68c2a0a8dffd2e8b9c328"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ta.js",
+      "size": 6618,
+      "sha256": "c1bdc78bc095df9cf07c5255fd3865b77904b5f2b214f86a7f9afa106ac11e51"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/tg.js",
+      "size": 5599,
+      "sha256": "21cb5547602ebb5035fa9c9f3bea54b77d48abd093ce634c74246215c7c80206"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/th.js",
+      "size": 6500,
+      "sha256": "cd92d92975c4e8188803a7f7fe52227cba8ad6260755fb000d46bb07f7f5bf7a"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/tk.js",
+      "size": 4418,
+      "sha256": "dc814687b34680bc9d745680ce2245ea6314e009cbe861daea3e8359eb20bc9b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/tr.js",
+      "size": 4599,
+      "sha256": "189f23c8453069d2c7158e014cc10f4359214d77bb064a888bfc2e56db25d8c5"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ua.js",
+      "size": 111,
+      "sha256": "9391169ffbc72f777a83230b6ffcc3f4cf46ab5945ec540de9ef4609dca1f4cc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/uk.js",
+      "size": 5619,
+      "sha256": "19f041c603560a875bfc162636f9d40032bc41828b1b9d00f232d6f9768a0506"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/ur.js",
+      "size": 5447,
+      "sha256": "f1028cf5397c93ca38f1b282299dca46f5439251b8772fd39901e1246500c4fd"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/uz.js",
+      "size": 4805,
+      "sha256": "766eced229accfe5216a50adc4ca747abb403e15d9b24f330d46b1f5c4235fdc"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/vi.js",
+      "size": 4925,
+      "sha256": "6a4c090f14738bfd6fe0eb70ea1192f22df4204c50ddc12820becb06b7a725c2"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/yo.js",
+      "size": 4810,
+      "sha256": "fcb5f447c46a51d08c61e5d129b9efde795131fee29f2398051ca5f91c5b05c6"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/zh-CN.js",
+      "size": 4583,
+      "sha256": "1e2126360ec80d47cf03df58c00eff062d6dfb555983717911a49457d4d84431"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/locales/zh-TW.js",
+      "size": 4633,
+      "sha256": "65c0f93ee9a7f8d74744e17d19406d2a3ba467afb623be963e6a5b8ef00dbec1"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/checks.js",
+      "size": 676,
+      "sha256": "3fbf0aa59f99b6e4d640cd2b062cff9537530af3f5bfed4f862a7f18a9caa839"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/coerce.js",
+      "size": 690,
+      "sha256": "52d5c50a16ff2a4a6c1615cf6933be996c2fc20c7a7cc42221ab00a56a1072a4"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/deep-partial.js",
+      "size": 476,
+      "sha256": "dd49d549ae82ef175a20a0e6398770cd4968d3dc713da67ca3dd3ec94b869458"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/external.js",
+      "size": 923,
+      "sha256": "ab008c757db2d32840bdfc270ad433010d8a71eac5c2dce9a7509dcee087cd68"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/in-out.js",
+      "size": 1623,
+      "sha256": "161b1b012a5354ad990f4ba6181835d4a186d79055df35a5004036f83c17f66b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/index.js",
+      "size": 81,
+      "sha256": "455d93e660b61feec18cd4c31e2f394627546ae8ab31f9bacdab6318112ac31c"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/iso.js",
+      "size": 1311,
+      "sha256": "24acf58a401645baaab9846987e5387cdf7c9e659e2e0aa3b3b6b8ac5555a5ed"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/parse.js",
+      "size": 207,
+      "sha256": "b87374f4e821d583f699d83e4b74ac59e4a5a782c510959187a0ba209145d76b"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/mini/schemas.js",
+      "size": 32600,
+      "sha256": "372400089efa8498c47f6bb1f2bd82a657145a17ada2b70e9e85a21438135bdf"
+    },
+    {
+      "file": "dsh-working-directory/node_modules/zod/v4/package.json",
+      "size": 127,
+      "sha256": "3e3125b5a537a24c3632c1c5c09640ce7bcb3935901b127ad8ae3c37a27f133f"
+    },
+    {
+      "file": "dsh-client-connection/lib/client.browser.js",
+      "size": 60601,
+      "sha256": "dfc3544eb894c74b340a4c4c63a8c125fd2e983df9efed5885712574af994e62"
+    },
+    {
+      "file": "dsh-client-connection/lib/client.node.js",
+      "size": 23247,
+      "sha256": "62c25782fbdf395d17107933fc4ff18338b0896513740c5fd8305ed5c90bb039"
+    },
+    {
+      "file": "dsh-client-connection/lib/index.js",
+      "size": 44434,
+      "sha256": "0ebcca7583e082716f79b0b55bc1749d48269cc8db2989b043b321b57abd3684"
+    },
+    {
+      "file": "dsh-client-connection/locale/en.json",
+      "size": 46,
+      "sha256": "5a56253386fe2b3f49cf168788b3673cc2985b1b5833dca4b2302cd8470ca0ef"
+    },
+    {
+      "file": "dsh-client-connection/locale/zh.json",
+      "size": 140,
+      "sha256": "3738e489124919fb718ed19a7bc0d158fd10920d848e62a3f55fe7f5a845adfe"
+    },
+    {
+      "file": "dsh-client-connection/package.json",
+      "size": 1767,
+      "sha256": "e08f7cd5c92b3315f6be6a1aea603379fd12d2e373e8dccff44538c007e73862"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/client.js",
+      "size": 25175,
+      "sha256": "b224860524506709a4b87beb5478ad8f157af5875dcce3c04376695a4c7bfe1e"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/index.js",
+      "size": 17165,
+      "sha256": "a912d21fcf1be495c36f797b9d37cc5671a6c3e9b1da9b0d07217db2330d4b00"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/typert.host.js",
+      "size": 17188,
+      "sha256": "d5cd00d138f3c2efbc893d0d50aeb6c8086df12f6ea419f3244f8b38422f18ac"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/typert.remote-client.js",
+      "size": 5877,
+      "sha256": "ccfbf22a1c5eb8f372a646189e329c0ea41dc3c82b66d36958ebafeb7eec07f4"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/types/client/index.js",
+      "size": 1326,
+      "sha256": "4f30327067ea51529130bdbf03a90972c1a328910c32b9ac3b03cca9229e6da4"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/types/client/mount.js",
+      "size": 3688,
+      "sha256": "50004cca680870aaa626e9db244edd351659e76bf8c866532722452e94e63132"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/types/client/state.js",
+      "size": 6820,
+      "sha256": "db201dcb2f4a3d21b6173623a9f904dba8866c464fe96fa206ae8e5f8390d886"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/types/index.js",
+      "size": 20434,
+      "sha256": "6587ef981c5ba32db82cd2a98f6da5fdcbbfd2e7528ea3fc3276415aea2b8e1f"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/types/snapshot.js",
+      "size": 400,
+      "sha256": "ab187efc9172f0a1d7b8fd3db15e06a2106bbb272d8338d72fee3563a39f4f81"
+    },
+    {
+      "file": "dsh-api-remote-access/lib/types/types.js",
+      "size": 236,
+      "sha256": "ee5c3b78c745b8250979fcd942fdbc5b34f6284657999da80a599e1aadc651c1"
+    },
+    {
+      "file": "dsh-api-remote-access/package.json",
+      "size": 2151,
+      "sha256": "16fd946cf8ae043eb3b429d663f9893ca8aa157ed62c6c8308ae4ee6d35237b5"
+    }
+  ]
+}

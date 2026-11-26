@@ -1,0 +1,26 @@
+ M plugin-research/index.json
+ M plugin/dsh-agent-team/src/model-dispatch-api.js
+ M plugin/dsh-agent-team/test/evidence-index.test.js
+ M plugin/dsh-agent-team/test/model-dispatch-signal.test.js
+ M tests/test_plugin_bridge.py
+?? .Codex/
+?? .agent-team-manager/
+?? .agent-teams/
+?? build_weekly_report.py
+?? plugin/dsh-agent-team/projects/
+?? plugin/dsh-agent-team/src/command-message-service.js
+?? plugin/dsh-agent-team/src/command-message-store.js
+?? plugin/dsh-agent-team/src/session-delivery.js
+?? plugin/dsh-agent-team/src/session-root-adapter.js
+?? plugin/dsh-agent-team/src/session-root-service.js
+?? plugin/dsh-agent-team/src/session-root-store.js
+?? plugin/dsh-agent-team/test/command-message-service.test.js
+?? plugin/dsh-agent-team/test/model-dispatch-timeout-abort.test.js
+?? plugin/dsh-agent-team/test/mutation-command-message-check.mjs
+?? plugin/dsh-agent-team/test/mutation-dispatch-cancel-check.mjs
+?? projects/session-link-review/
+?? tests/apply_dispatch_cancelled_guard.py
+?? tests/apply_dispatch_timeout_abort.py
+?? tools/session-link-sync-board.ps1
+?? tools/workbench-v11/artifacts/P4-012-legacy-inventory.md
+?? weekly_content_w3_nov.json

@@ -1,0 +1,155 @@
+{
+  "trackedExit": 0,
+  "trackedScope": [
+    "plugin/dsh-agent-team/src/index.js",
+    "plugin/dsh-agent-team/src/client.js",
+    "plugin/dsh-agent-team/lib/client.js",
+    "plugin/dsh-agent-team/package.json",
+    "plugin/dsh-agent-team/README.md",
+    "plugin/dsh-agent-team/test/evidence-index.test.js",
+    "plugin/dsh-agent-team/test/model-dispatch-api.test.js",
+    "tests/test_plugin_bridge.py"
+  ],
+  "untracked": [
+    {
+      "file": "plugin/dsh-agent-team/docs/session-collaboration.md",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/command-message-service.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/command-message-store.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-delivery.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-link-runtime.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-link-tools.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-adapter.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-service.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/src/session-root-store.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-constructor.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-fixtures.mjs",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-legacy.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-process.mjs",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-recovery.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-service.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-store.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/command-message-v1.sql",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/helpers/session-link-host-deps.mjs",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/model-dispatch-timeout-abort.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/mutation-command-message-check.mjs",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/mutation-dispatch-cancel-check.mjs",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-collaboration-client.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-delivery.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-link-integration.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-link-store-lifecycle.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-adapter.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-service.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    },
+    {
+      "file": "plugin/dsh-agent-team/test/session-root-store.test.js",
+      "exit": 1,
+      "whitespaceDiagnostics": false
+    }
+  ]
+}
