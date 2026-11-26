@@ -1,73 +1,291 @@
-# DSH Agent Team MVP
+# DSH 团队指挥台
 
-一个适合在 DeepSeek Harness (DSH) 中使用的层级式多 Agent 协作 MVP。
+> 给 DeepSeek Harness（DSH）加一个**单屏指挥舱**：把散落在多个工作区里的项目、会话、任务与回执，收成一条「看得见目标、查得到证据、发得出去、追得回来」的管理闭环。
+> 所有推理都复用 DSH 已配置的模型，不需要新密钥；不改 DSH 安装包，不起额外服务。
 
-## 能做什么
+| 项 | 值 |
+|---|---|
+| 源码版本 | `0.7.0-rc.1`（以 `plugin/dsh-agent-team/package.json` 为准） |
+| 当前装盘版本 | `0.6.0-cockpit.3`（与源码字节不同，不能互相推断运行内容） |
+| 发布状态 | 未发布；冻结、现场验收、晋级按 016–018 推进 |
+| 运行时真值 | `/api/agent-team` 的 `capabilities` 响应，而不是本文 |
 
-- Commander 负责项目目标、任务拆解和最终汇总
-- Team Lead 负责团队内部拆解、分派和审核
-- Worker Agent 负责具体执行
-- Reviewer 负责验证结果
-- `agent_team.py` 负责持久化项目、团队、任务和报告
-- 所有状态保存在当前目录，便于 DSH 子 Agent 共享
+一句话说完边界：**它是让「人做决定、Agent 干活、证据可核」的指挥台，不是后台常驻调度器，也不是文件系统的安全隔离边界。**
 
-## 快速开始
+---
 
-要求：Windows + Python 3.10+（DSH 桌面版自带 Python，无须另装依赖）。
+## 1. 仓库里有什么
+
+三块内容，可单独使用，也可组合使用：
+
+| 组成 | 位置 | 说明 |
+|---|---|---|
+| **团队指挥台**（DSH 工作台插件） | [`plugin/dsh-agent-team/`](plugin/dsh-agent-team/) | 本体。后端服务 + 单屏指挥舱前端，作为 DSH 的「工作台」加载 |
+| **任务账本 CLI** | [`agent_team.py`](agent_team.py)、[`team.cmd`](team.cmd)、[`protocols/`](protocols/)、[`teams/`](teams/) | 每轮项目账本的写入者：纯文件状态、角色提示词、项目级跨进程锁 |
+| **设计与审计资料** | 根目录各 `*.md`、[`output/workbench-design/`](output/workbench-design/)、[`projects/`](projects/) | 页面设计、缺陷清单、验收报告，以及各轮真实运行留下的项目账本 |
+
+两者的关系不是「二选一」：指挥台的账本读写经 `src/bridge.py` 调用**目标工作区自己的** `agent_team.py`（新根启用时从 `templates/` 补缺，缺文件会明确报 `Workspace tracker missing`），而 CLI 是同一份协议的本地入口。所以「项目 = 一个 DSH 工作区、任务 = 可验收实体」这个概念，插件和 CLI 必须一致。
+
+---
+
+## 2. 能力地图
+
+指挥台不是一堆按钮的集合，而是十二条互相咬合的能力。每条都标注了**它保证什么、不保证什么**。
+
+| 能力 | 做什么 | 明确不做什么 |
+|---|---|---|
+| **工作区与项目身份** | 列出 DSH 已注册工作区，展示注册/授权/可写/已启用四态及原因；目录名、slug 不能替代稳定身份 | 查看不初始化目标根；不进注册表就不被承认 |
+| **启用与迁移** | 需要账本写入时显式启用；新根从包内模板补缺，已有文件不覆盖、不复制别区身份 | 启用不自动建任务、不自动下发 |
+| **指挥创建与绑定** | 核对已有普通根会话，或显式选模型后新建；再单独绑定项目指挥 / 全局总指挥 | 创建不自动绑定；绑定不自动发送 |
+| **统一任务下发** | 「目标 → 正文 → 确认/回执」三步；服务端先持久登记正文 hash，再投递，最后复核原调用者与目标 | 重复点击共用同一次意图，不产生第二次下发 |
+| **四维追踪** | 登记 / 投递 / 执行 / 业务审核四个维度分开呈现 | `accepted` 只表示宿主接收，不等于干活；`succeeded` 只表示回合正常结束 |
+| **组织与角色** | 项目模板角色绑定真实会话；`org-dispatch` 与指挥台走同一个下发服务 | 没绑定就发 = `ORG_ROLE_NOT_BOUND`，不猜默认人 |
+| **指挥消息** | 人工代发，明确来源身份与对向目标；单条 30000 字符，默认每来源每分钟 30 条、每会话 8 hop | 项目↔项目、总↔总、自发一律拒绝；来源不能靠正文自称 |
+| **AI 草稿** | 任务、组织角色、消息表单里生成只读预览；采用时只填本地表单 | 不自动保存、不自动发送；默认关闭 |
+| **任务账本与验收** | 六状态看板、产物原文、独立技术审核、独立用户验收 | 技术审核 ≠ 用户验收；交付一变，原验收即过期 |
+| **观察与执行详情** | 真实 Runtime 阶段（工具调用/工作中/空闲/未知）、最近工具与事件 | 不从普通文本猜「测试中/审核中」，不主动恢复冷会话 |
+| **档案** | 处理记录（Command）、决策、证据链，供复盘追溯 | 只读，追溯不改变任何状态 |
+| **项目准备与模型分派** | 本地计划草稿与校验；显式模型预览 → 冻结正文 → 确认执行 | 草稿不是已创建任务；候选负责人不是已分配成员；无来源即未知 |
+
+---
+
+## 3. 界面结构
+
+打开后默认是**一屏**，不是五页导航：
+
+- **指挥舱（首页）**：待你决定 / 团队实时板 / 最近结局，外加「创建·绑定指挥」「下发任务」两个主入口
+- **项目指挥台**：项目概览 · 项目背景 · 任务看板 · Agent 团队 · 最近事件（五个 tab，任务分组在内容区切换）
+- **档案**：处理记录、决策与证据链，只读
+- **宽弹窗钻取**：任务看板、执行详情、工具调用、决策链、创建/绑定指挥、会话协作
+- **辅助面板**：会话协作（绑定 + 人工消息）、模型分派（显式预览）
+
+交互约束是硬要求：刷新不抢焦点、不清空草稿、不跳回顶部；切区清目标，旧响应不能覆盖新页；失败保稿但不授权旧目标。
+
+---
+
+## 4. 状态口径
+
+这张表是产品的诚实底线 —— 任何结论都必须有来源，缺来源就写「未知」，不换算成零、不换算成成功。
+
+| 状态 | 准确含义 |
+|---|---|
+| `accepted` | 宿主**接收**了请求，仅此而已 |
+| `succeeded` | 那一轮回合**正常结束**，不代表任务成功 |
+| `unknown` | 无法确认。断网、超时、重启、回执不匹配都不证明「没执行」 |
+| `task.review` | 独立 Reviewer 对验收标准与产物的技术审核 |
+| `task.userAcceptance` | 针对某次 `submissionKey` 的用户意向；交付变化后即过期 |
+| `identityVerified: false` | 未认证的人工意向 —— 不能冒充已认证用户验收，也不能拼成「整体通过」 |
+| 陈旧 | 读取失败保留最后成功快照与时间，超过 60 秒标「已过期」 |
+
+不可逆的动作语义：`unknown` 一律按**原 ID 查证**（status / reconcile），不自动重发；清浏览器恢复记录不撤销服务端已接收的操作。
+
+### 4.1 常见故障码
+
+界面不会只说「失败了」，而是给可执行的码（以下取自 `src/client.js` 的提示表）：
+
+| 码 | 含义 | 该怎么做 |
+|---|---|---|
+| `OWNER_REQUIRED` | 当前会话不是该工作区的授权所有者 | 换到注册的根会话，或让所有者操作 |
+| `WORKSPACE_NOT_INITIALIZED` | 该工作区还没启用团队协作 | 核对路径后显式「启用」，不要靠重试 |
+| `ROLE_NOT_BOUND` / `ORG_ROLE_NOT_BOUND` | 会话没有指挥身份 / 该角色尚未绑定 | 先核对绑定，再下发 |
+| `BINDING_STALE` | 指挥绑定已变化，旧预览停用 | 重新准备预览并再次人工确认 |
+| `CONFIRM_REQUIRED` | 没有明确确认 | 补齐确认字段，不会「默认执行」 |
+| `REQUEST_ID_CONFLICT` | 同一请求 ID 被用于不同载荷 | 换新 ID 或核对是哪一次请求 |
+| `PENDING_DISPATCH_EXISTS` | 该任务已有未完成的分派 | 先查原记录，不要重复创建 |
+| `DISPATCH_DISABLED` | 统一下发/模型分派开关没开 | 按配置开启，或继续用只读查证 |
+| `UNKNOWN_FIELD` | 请求带了不被允许的字段（含目录写入目标） | 去掉该字段；工作区只能由注册表解析 |
+| `STORAGE_UNAVAILABLE` | 存储不可用（锁超时、库损坏、路径不可写） | 先查原操作，恢复存储后再按原 ID 重试 |
+| `OPERATION_NOT_FOUND` | 原 ID 查证不到这次操作 | 这是**查证结论**，不是失败；此时才允许显式修正 |
+| `PYTHON_UNAVAILABLE` | `config.python` 未配置或不可用 | 指向真实 DSH bundled Python |
+
+---
+
+## 5. 快速开始
+
+### 5.1 一次完整流程（五步）
+
+1. **选工作区**：侧栏「工作台 → 团队指挥台」，选中已注册工作区；核对注册 / 授权 / 可写 / 已启用四态。
+2. **要写账本就启用**：查看不初始化目录；需要写任务时点「启用团队协作」，失败按 code 与检查点沿原 `requestId` 重试。
+3. **建/核会话并绑定**：核对已有普通根会话（或显式选模型新建），再单独绑定项目指挥 / 全局总指挥。创建 ≠ 绑定。
+4. **下发**：首页「下发任务」，按「目标 → 正文 → 确认/回执」提交；任务关联可选，核不实就不猜。
+5. **核回执**：登记 / 投递 / 执行 / 业务审核分开看；`unknown` 用原 ID 查证，不重发；要验收就进任务看板走独立技术审核与用户验收。
+
+### 5.2 装上指挥台（DSH 侧）
+
+```bat
+:: 在插件目录冻结候选包（--ignore-scripts 避免 prepack 重写已冻结的 bundle）
+cd plugin\dsh-agent-team
+mkdir D:\abs\dist
+npm pack --ignore-scripts --pack-destination D:\abs\dist
+```
+
+然后在 DSH「工作台市场 → 我的工作台」用 Plugin Manager 的 bundle 入口选这个 tgz，按提示「重启 Harness」再刷新页面。若侧栏没有「工作台」入口，先到「设置 → 通用」启用工作台功能。升级、回滚与哈希核对见 [upgrade-rollback.md](plugin/dsh-agent-team/docs/upgrade-rollback.md)。
+
+插件配置最小集（`cordis.patch.yml`，实际部署请用正常配置通道核实）：
+
+```yaml
+workspaceRoot: <控制根>        # 单根兼容基址；多根目标来自宿主注册表
+python: <DSH bundled python>   # 必须指向真实 bundled Python，别用系统 python 别名
+modelDispatch:
+  enabled: false
+```
+
+### 5.3 只用 CLI 账本（不装插件）
+
+要求 Windows + DSH 自带 Python 3.10+（`team.cmd` 会自己找到它）。
 
 ```bat
 team.cmd init
 team.cmd create-project "实现一个 Todo API，包含设计、实现、测试和审查" --slug todo-api
-team.cmd seed-demo todo-api
-team.cmd status todo-api
-```
-
-查看 DSH 可直接使用的角色提示词：
-
-```bat
-team.cmd prompt commander todo-api
-team.cmd prompt team-lead todo-api --team engineering
-team.cmd prompt worker todo-api --task ENG-001
-team.cmd prompt reviewer todo-api --task QA-001
-```
-
-命令行任务操作：
-
-```bat
+team.cmd add-task todo-api ENG-001 "实现 Todo API" --team engineering --role developer --acceptance "接口可调用|测试通过"
 team.cmd ready todo-api
-team.cmd ready todo-api --team engineering
-team.cmd start-task todo-api PROD-001 --assignee product-analyst
-team.cmd complete-task todo-api PROD-001 --summary "需求已明确" --artifact artifacts/requirements.md
-team.cmd review-task todo-api PROD-001 --approve --reviewer product-lead --feedback "验收标准完整"
-team.cmd report todo-api product --summary "产品需求已审核"
-team.cmd finish-project todo-api --summary "需求、实现、测试与独立审核均已核实"
+team.cmd start-task todo-api ENG-001 --assignee developer
+team.cmd complete-task todo-api ENG-001 --summary "实现完成" --artifact artifacts/todo.md
+team.cmd review-task todo-api ENG-001 --approve --reviewer reviewer --feedback "证据齐全"
+team.cmd finish-project todo-api --summary "全部任务通过独立审核"
 ```
 
-Worker 的完成提交必须包含项目内已有产物，并进入审核状态；`complete-task` 不会直接标记完成。被拒绝的任务可重新启动，修订原因会保存在审核历史中。`start-task` 和所有任务读改写命令使用项目级跨进程锁，减少多个 DSH Agent 并行更新时的冲突。
+`complete-task` 只把任务推到 `review`，不会直接标完成；被拒绝的任务可重新启动，原因留在审核历史里。所有读改写走项目级跨进程锁，多个 Agent 并行时状态不会互相覆盖。
 
-## 在 DSH 中使用
+### 5.4 开发与验证
 
-1. 在当前工作区打开本项目。
-2. 在 DSH 当前主会话执行 `team.cmd prompt commander todo-api`，将完整输出作为 Commander 的工作指令。
-3. Commander 读取项目目标与任务账本，然后通过 DSH `subagent` 工具创建 Team Lead；将 `team.cmd prompt team-lead todo-api --team <团队>` 的输出交给对应 Team Lead。
-4. 当前 DSH 运行时只允许一层子会话。Team Lead 输出成员任务简报，由 Commander 创建实际 Worker 和 Reviewer 直属会话；团队负责人负责业务分组、协调和结果复核。Worker 使用 `team.cmd prompt worker todo-api --task <任务ID>`，独立 Reviewer 使用 `team.cmd prompt reviewer ...`。
-5. 成员执行 `team.cmd start-task`，把产物写入 `projects/<slug>/artifacts/`，再用 `team.cmd complete-task` 提交审核。
-6. Reviewer 必须用不同于任务 assignee 的身份审核。Team Lead 或 Commander 核实审核结果，并运行 `team.cmd status` / `team.cmd ready`。
-7. 全部任务及 QA 证据通过后运行 `team.cmd finish-project`，由 Commander 汇总最终交付。
+```bat
+cd plugin\dsh-agent-team
+node scripts\build.mjs     :: 生成 lib/client.js（不要手改这个文件）
+npm test                   :: node --test test/*.test.js
+```
 
-DSH 子 Agent 共享同一工作区时，可并行执行不同任务；依赖未完成的任务不会被启动。多个 Agent 同时操作时，CLI 会串行化项目状态更新。
+---
 
-## 目录
+## 6. 配置与特征开关
+
+默认值意在「升级后行为不变」，能力靠显式开关打开：
+
+| 配置 | 默认 | 说明 |
+|---|---|---|
+| `features.multiWorkspaceLedger` | `false` | 关闭＝单根兼容形态；开启＝按注册工作区规范根路由，业务账本与管理/结局记录按根隔离 |
+| `features.unifiedCommandEntry` | `true` | 统一指挥入口 |
+| `features.unifiedDispatch` | `false` | 新统一下发关闭；原 ID 查询与查证仍可用 |
+| `features.aiDraft` | `false` | AI 生成关闭，人工表单可用 |
+| `modelDispatch.enabled` | `false` | 独立的模型分派能力 |
+| `modelDispatch.allowedRoutes / allowedRootSessionIds / allowedWorkspaceIds` | `[]` | 空数组＝不放行；模型目录还要与宿主目录取交集 |
+
+两条铁律：**默认值不等于宿主实际配置**；**开关不授予未注册路径或未绑定会话的权限**。要确认实际情况，读 `/api/agent-team` 的 `features` 与 `capabilities`，不要改源码硬开。
+
+---
+
+## 7. 架构与落盘位置
+
+### 7.1 HTTP 路由
+
+| 路由 | 方法 | 用途 |
+|---|---|---|
+| `/api/agent-team` | GET/POST | 主路由：能力探测 + 账本、观察、组织、下发、工作区生命周期等动作 |
+| `/api/agent-team/session-link` | GET/POST | 会话协作：根会话绑定、指挥消息、回复与审核 |
+| `/api/agent-team/ai-draft` | POST | AI 草稿生成（只读，默认关闭） |
+| `/api/agent-team/model-dispatch` | POST | 模型分派：catalog / task-source / prepare / confirm / status |
+
+能力清单（`capabilities`）：`task-acceptance`、`observe`、`overview`、`attention`、`management-actions`、`project-context`、`execution-details`、`p0-contract-v1`、`command-outcome`、`org-model`、`org-dispatch`，运行时再追加 `task-dispatch-status`、`task-dispatch-reconcile`，开启统一下发时追加 `task-dispatch`。
+
+### 7.2 服务端模块（`src/*.js`，按职责分组）
+
+| 分组 | 代表模块 | 职责 |
+|---|---|---|
+| 存储底座 | `core.js`、`store-file-lock.js`、`manager-store.js` | 稳定错误码、跨进程文件锁（含 Windows EPERM 竞争）、原子写与 fsync |
+| 会话根 | `session-root-adapter/store/service.js`、`root-authority.js` | roots 权威、代际 generation、谁可以代表根会话写入 |
+| 会话协作 | `session-link-runtime/tools.js`、`session-delivery.js` | 把根会话/交付/命令消息装配成运行时，暴露联动工具 |
+| 命令消息 | `command-message-store/service.js` | 消息、回合、审核三段状态机（SQLite，含旧库就地迁移） |
+| 任务下发 | `task-dispatch-auth/service.js` | 授权对象、幂等 operationId、unknown 只查不重发 |
+| 工作区 | `workspace-context.js`、`workspace-lifecycle.js` | 按根惰性打开存储、能力与原因码；启用/迁移/回滚 |
+| 组织 | `org-model.js` | 项目模板角色与真实会话绑定 |
+| AI 草稿 | `ai-draft-host/service/route.js` | 只调宿主已配置路由，拒绝 URL/凭据/目录参数 |
+| 账本与观察 | `project-identity.js`、`relation-store.js`、`loop-store.js`、`observe.js`、`evidence-index.js` | 任务身份、关系与循环、观察、产物证据索引 |
+| 模型分派 | `model-dispatch-adapter/api/store.js` | 显式模型预览 → 冻结 → 确认；超时/取消落到真实 `AbortSignal` |
+| 前端源码 | `client.js`、`draft-editor*.js`、`dispatch-form.js`、`org-binding-form.js`、`role-binding-form.js`、`session-picker.js` | 单屏指挥舱与各表单模块，由 `scripts/client-bundle.mjs` 打包 |
+| Python 桥 | `bridge.py`、`p0-read.py`、`p0-store.py` | 三个兄弟脚本必须在同目录 |
+
+### 7.3 数据落盘（均在目标工作区根下，本地不入库）
+
+| 目录 | 文件 | 内容 |
+|---|---|---|
+| `.agent-team-manager/` | `management.json`、`outcomes.json` | 管理记录与结局证据 |
+| `.agent-team-session-roots/` | `roots.sqlite3` | 根会话绑定与代际 |
+| `.agent-team-command-messages/` | `messages.sqlite3` | 指挥消息、回合与审核 |
+| `.agent-team-model-dispatch/` | `dispatch.sqlite3` | 分派预览与回执 |
+| `.agent-team-workbench-p0/` | `p0.sqlite3` | 项目准备的本地计划 |
+
+打包模板在同目录 [`templates/`](plugin/dsh-agent-team/templates/)：`tracker/agent_team.py` 与 `tracker/teams/teams.yaml`，供新空根启用时补缺。
+
+---
+
+## 8. 验证现状
+
+| 项 | 结果 |
+|---|---|
+| 插件 JS 用例 | 789 例：**787 通过 / 1 跳过 / 1 失败** |
+| 唯一失败 | `test/host.test.js` —— 已装 profile 里 `@deepseek-ai/schemastery` 是空目录（环境缺依赖），与代码无关 |
+| Python 桥用例 | `tests/test_plugin_bridge.py`（需自备 Python 环境） |
+| 客户端打包 | `node scripts/build.mjs` 连跑两次 SHA256 一致（`822e314b…`） |
+| 干净克隆 | 相对导入闭包可解析；抽样用例 32/32 通过 |
+
+仍缺的真实证据：同一候选包在真实 DSH 上的安装/加载、模型与跨区闭环、重启、原生 200% 缩放与系统弹层，须按[现场验收卡](plugin/dsh-agent-team/docs/host-acceptance.md)现场采证，自动化测试替代不了。
+
+---
+
+## 9. 边界与不承诺
+
+- **不是后台调度器**：协调会话必须持续运行，DSH 停了就没有人推进。
+- **不是安全边界**：共享工作区的 Agent 能直接改文件；角色与 CLI 名称是约定，不是认证。
+- **不伪造模型调用**：推理与工具调用始终由 DSH 完成，本仓库只编排、记录与校验。
+- **不自动重发**：`unknown` 只按原 ID 查证；只有可信的明确前置拒绝且查证为 `OPERATION_NOT_FOUND` 时，才提供显式修正与新确认。
+- **没有跨库 exactly-once**：已提交动作的副作用须按实际回执核查。
+- **不猜**：缺事件、缺身份、缺来源一律显示未知；没有来源的数量不显示为 `0`，也不给项目打综合健康分。
+- **不改宿主**：不修改 DSH 安装包；真实页面、权限、缩放、重启等证据只能现场采证，不能用自动化测试冒充验收。
+
+---
+
+## 10. 文档索引
+
+| 文档 | 内容 |
+|---|---|
+| [会话与下发](plugin/dsh-agent-team/docs/session-collaboration.md) | 工作区启用、创建与绑定、四维追踪、指挥消息与回复审核 |
+| [AI 草稿](plugin/dsh-agent-team/docs/ai-drafts.md) | 能力边界、开关、上下文与审计路径 |
+| [升级迁移回退](plugin/dsh-agent-team/docs/upgrade-rollback.md) | 打包、安装、哈希核对与回滚 |
+| [真实 DSH 验收卡](plugin/dsh-agent-team/docs/host-acceptance.md) | 现场采证清单与证据口径 |
+| [团队指挥台缺陷清单](团队指挥台缺陷清单-0.6.0-cockpit.3.md) | 按代码行号与运行时数据取证的缺陷列表 |
+| [页面设计](团队指挥台页面设计.md)、[v0.5 改造方案](团队指挥台v0.5改造方案.md)、[agent 工作台](agent工作台.md) | 信息架构与设计依据 |
+| [`output/workbench-design/`](output/workbench-design/) | v0.6 指挥舱原型、12 张截图与逐页校验 |
+| [`protocols/`](protocols/) | 角色与任务状态协议（Commander / Team Lead / Worker / Reviewer） |
+
+---
+
+## 11. 目录
 
 ```text
-protocols/                 角色和结果协议
-projects/<slug>/           项目状态、任务、报告和产物
-teams/                     团队定义
-agent_team.py              本地状态 CLI
+agent_team.py               本地任务账本 CLI（文件状态 + 跨进程锁）
+team.cmd                    上面那个 CLI 的 Windows 启动器
+protocols/                  角色与任务状态协议
+teams/teams.yaml            产品 / 工程 / 测试 三团队定义
+projects/<slug>/            每轮真实运行的项目账本与产物
+
+plugin/dsh-agent-team/      DSH 工作台插件（指挥台本体）
+  src/                      服务、存储、会话、下发、AI、前端模块
+  lib/client.js             宿主加载的预构建客户端（由 scripts/build.mjs 生成）
+  templates/tracker/        新空根启用用的脚手架
+  docs/                     会话协作 / AI 草稿 / 升级回退 / 现场验收
+  test/                     789 例 JS 用例与夹具
+
+output/workbench-design/    v0.6 指挥舱设计稿与截图
+tools/                      本地运维脚本
 ```
 
-## 设计边界
+---
 
-这是一个 DSH 编排 MVP，不会伪造模型调用，也不会修改 DSH 安装包。它将任务协议、状态和提示词标准化，Agent 的实际推理和工具调用仍由 DSH 完成。
+## 12. 怎么读这个仓库
 
-生产化时可继续增加：数据库、Web 看板、自动调度、权限网关、队列、超时和审计。
+- **想用起来**：先看第 5 节，再读[会话与下发](plugin/dsh-agent-team/docs/session-collaboration.md)。
+- **想判断可信度**：看第 4 节状态口径和第 8 节验证现状，再翻[缺陷清单](团队指挥台缺陷清单-0.6.0-cockpit.3.md)。
+- **想改代码**：从 `plugin/dsh-agent-team/src/index.js` 的 `apply()` 进，路由、特征开关、依赖注入都在那里；前端从 `src/client.js` 的 `buildClient` 进。
+- **想发布**：按[升级迁移回退](plugin/dsh-agent-team/docs/upgrade-rollback.md)冻结候选 → 安装核对 → 现场验收 → 同包晋级。
+
+许可证：[MIT](LICENSE)。
