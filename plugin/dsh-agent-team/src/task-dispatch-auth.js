@@ -1,0 +1,128 @@
+import {realpath} from 'node:fs/promises'
+import {samePath} from './core.js'
+import {createSessionRootStore,createLazySessionRootStore} from './session-root-store.js'
+import {createRootSessionService} from './session-root-service.js'
+
+const fail=(code,status=403)=>{throw Object.assign(Error(code),{code,status})}
+export function createTaskDispatchAuthorization({registry,lookup,controlRoot}) {
+  async function withRoots(run) {
+    const store=createLazySessionRootStore({root:controlRoot})
+    try{return await run(store,createRootSessionService({registry,lookup,store}))}finally{store.close()}
+  }
+  // Re-read synchronously after the final awaited topology lookup. Pin the
+  // original endpoint so a same-session rebind cannot inherit this operation.
+  function recheckRoot(binding,call={}) {
+    const store=createSessionRootStore({root:controlRoot,readOnly:true})
+    try{
+      const current=store.bySession(binding.sessionId)
+      if(!current)fail('ROLE_NOT_BOUND',409)
+      if(['bindingId','sessionId','workspaceId','revision','slot','scope'].some(key=>current[key]!==binding[key]))
+        throw Object.assign(Error('BINDING_STALE'),{code:'BINDING_STALE',status:409,currentRevision:current.revision})
+      const workspace=registry.get(current.workspaceId)
+      if(!workspace||(workspace.id!==undefined&&workspace.id!==current.workspaceId)||!(workspace.sessionIds??[]).includes(current.sessionId))fail('WORKSPACE_FORBIDDEN')
+      if((registry.archivedSessionIds??[]).includes(current.sessionId))fail('SESSION_ARCHIVED',409)
+      if(call.requireModel!==false&&store.modelStateFor(current.sessionId)!=='ready')fail('MODEL_REQUIRED',409)
+      return current
+    }finally{store.close()}
+  }
+  const sameBinding=(left,right)=>left&&right&&['bindingId','sessionId','workspaceId','revision','slot','scope'].every(key=>left[key]===right[key])
+  // Target resolution can await host inspection. Revalidate the complete
+  // session caller endpoint after that work, then synchronously re-read both
+  // pinned bindings so revocation/rebind cannot slip into the host call window.
+  async function finalRecheck(auth,context,sourceBinding,targetBinding,call={}) {
+    if(sourceBinding) {
+      const current=await caller(auth,context,null,{...call,requireModel:true})
+      if(!sameBinding(sourceBinding,current))fail('BINDING_STALE',409)
+      recheckRoot(sourceBinding,{...call,requireModel:true})
+    }
+    if(targetBinding)recheckRoot(targetBinding,call)
+  }
+  async function root(context,id,call={}) {
+    const row=registry.get(context.workspaceId)
+    if(!row||(row.id!==undefined&&row.id!==context.workspaceId)||!(row.sessionIds??[]).includes(id))fail('WORKSPACE_FORBIDDEN')
+    if((registry.archivedSessionIds??[]).includes(id))fail('SESSION_ARCHIVED',409)
+    let header
+    const host=lookup('sessionController')
+    if(typeof host?.inspect==='function')header=(await host.inspect(id,call.signal))?.meta
+    if(!header?.cwd)header=lookup('agents')?.get?.(id)?.session?.header??lookup('sessions')?.get?.(id)?.header??(await lookup('sessionPersistence')?.stat?.(id))?.header??header
+    if(!header||(header.id!==undefined&&header.id!==id))fail('SESSION_NOT_FOUND',404)
+    if(header.origin==='subagent'||header.parentSession)fail('ROOT_REQUIRED')
+    if(!samePath(await realpath(header.cwd),context.canonicalRoot))fail('WORKSPACE_FORBIDDEN')
+    return header
+  }
+  async function caller(auth,context,command,call={}) {
+    if(auth?.kind==='owner')return
+    if(auth?.kind!=='session'||!auth.sessionId||!auth.cwd||!auth.originalCwd)fail('IDENTITY_REQUIRED')
+    return withRoots(async(store,roots)=>{
+      const binding=store.bySession(auth.sessionId)
+      if(!binding)fail('ROLE_NOT_BOUND',409)
+      if(binding.slot!=='overall-commander'&&binding.workspaceId!==context.workspaceId)fail('MANAGEMENT_FORBIDDEN')
+      const workspace=registry.get(binding.workspaceId)
+      if(!workspace||!samePath(await realpath(workspace.path),await realpath(auth.originalCwd))||!samePath(await realpath(auth.cwd),await realpath(auth.originalCwd)))fail('IDENTITY_REQUIRED')
+      // Root ownership is checked without requiring the model to remain ready
+      // for a status query. Dispatch's target check applies the model write gate.
+      await root({workspaceId:binding.workspaceId,canonicalRoot:await realpath(workspace.path)},auth.sessionId,call)
+      const resolved=await roots.resolveBinding(binding.bindingId,binding.revision,{...call,requireModel:call.requireModel===true})
+      if(command?.actor?.kind==='session'&&command.actor.sessionId!==auth.sessionId&&binding.slot!=='overall-commander')fail('MANAGEMENT_FORBIDDEN')
+      return resolved
+    })
+  }
+  async function boundRoot(context,id,call) {
+    await root(context,id,call)
+    return withRoots(async(store,roots)=>{
+      const binding=store.bySession(id)
+      if(!binding)fail('ROLE_NOT_BOUND',409)
+      if(binding.workspaceId!==context.workspaceId||!['overall-commander','project-commander'].includes(binding.slot))fail('MANAGEMENT_FORBIDDEN')
+      return roots.resolveBinding(binding.bindingId,binding.revision,{...call,requireModel:call?.requireModel!==false})
+    })
+  }
+  async function target(auth,context,input,call={}) {
+    const sourceBinding=await caller(auth,context,null,{...call,requireModel:true})
+    const sourcePath=sourceBinding?registry.get(sourceBinding.workspaceId)?.path:null
+    const targetPath=registry.get(context.workspaceId)?.path
+    let binding,result
+    if(input.kind==='commander') {
+      binding=await withRoots((store,roots)=>roots.resolveBinding(input.bindingId,input.expectedRevision,call))
+      if(binding.workspaceId!==context.workspaceId)fail('WORKSPACE_FORBIDDEN')
+      result={sessionId:binding.sessionId,mechanism:'session-controller-prompt',bindingId:binding.bindingId,revision:binding.revision}
+    } else if(input.kind==='session') {
+      await root(context,input.sessionId,call)
+      if(auth.kind==='session')binding=await boundRoot(context,input.sessionId,call)
+      else binding=await withRoots(async(store,roots)=>{const binding=store.bySession(input.sessionId);return binding?await roots.resolveBinding(binding.bindingId,binding.revision,call):null})
+      result={sessionId:input.sessionId,mechanism:'session-controller-prompt'}
+    } else {
+      binding=await boundRoot(context,input.rootSessionId,call)
+      const descendants=await lookup('subagents')?.listDescendants?.(input.rootSessionId)
+      const child=descendants?.find(row=>row.kind==='child'&&row.id===input.childSessionId&&row.parentId===input.parentSessionId&&row.mode==='continuable')
+      if(!child||(registry.archivedSessionIds??[]).includes(input.childSessionId))fail('MANAGEMENT_FORBIDDEN')
+      // A continuation can only be delivered by its real live parent.
+      result={sessionId:input.childSessionId,parentSessionId:input.parentSessionId,rootSessionId:input.rootSessionId,
+        mechanism:'subagent-prompt',bindingId:binding.bindingId,revision:binding.revision}
+    }
+    await finalRecheck(auth,context,sourceBinding,binding,call)
+    // Trusted in-memory capability only: never serialized into the route,
+    // fingerprint, command ledger or owner/tool response.
+    return Object.defineProperty(result,'recheckAuthorization',{value:()=>{
+      if(!targetPath||!samePath(registry.get(context.workspaceId)?.path??'',targetPath))fail('WORKSPACE_FORBIDDEN')
+      if(sourceBinding&&(!sourcePath||!samePath(registry.get(sourceBinding.workspaceId)?.path??'',sourcePath)))fail('IDENTITY_REQUIRED')
+      if(sourceBinding)recheckRoot(sourceBinding,{...call,requireModel:true})
+      if(binding)recheckRoot(binding,call)
+      if(input.kind!=='member'&&!(registry.get(context.workspaceId)?.sessionIds??[]).includes(result.sessionId))fail('WORKSPACE_FORBIDDEN')
+      if((registry.archivedSessionIds??[]).includes(result.sessionId))fail('SESSION_ARCHIVED',409)
+      call.signal?.throwIfAborted()
+    }})
+  }
+  async function commander(workspaceId) {
+    return withRoots(async(store)=>{
+      const binding=store.listBindings().find(row=>row.slot==='project-commander'&&row.workspaceId===workspaceId)
+      if(!binding)fail('ROLE_NOT_BOUND',409)
+      return binding
+    })
+  }
+  async function rootSession(workspaceId,sessionId,call={}) {
+    const workspace=registry.get(workspaceId)
+    if(!workspace)fail('WORKSPACE_FORBIDDEN',403)
+    return boundRoot({workspaceId,canonicalRoot:await realpath(workspace.path)},sessionId,call)
+  }
+  return {target,read:caller,commander,rootSession,recheckRoot}
+}
