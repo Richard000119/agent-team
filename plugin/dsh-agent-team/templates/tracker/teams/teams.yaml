@@ -1,0 +1,14 @@
+version: 1
+teams:
+  product:
+    name: 产品团队
+    lead_role: product_lead
+    member_roles: [analyst, researcher]
+  engineering:
+    name: 工程团队
+    lead_role: engineering_lead
+    member_roles: [architect, developer, reviewer]
+  qa:
+    name: 测试与质量团队
+    lead_role: qa_lead
+    member_roles: [test_engineer, security_reviewer]
