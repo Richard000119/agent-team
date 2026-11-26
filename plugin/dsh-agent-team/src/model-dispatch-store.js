@@ -7,12 +7,30 @@ export function taskOccupancyKey(ref) {
  if(!ref||keys.some(k=>typeof ref[k]!=='string'||!ref[k]))fail('TASK_BINDING_UNAVAILABLE',409)
  return sha256(canonical(Object.fromEntries(keys.map(k=>[k,ref[k]]))))
 }
-export function createDispatchStore({root}) {
+// WB-NEXT-005 (c1 §2.6): `readOnly:true` opens the EXISTING database through a
+// read-only URI and never mkdirs/creates/WALs. Missing file -> empty view +
+// reason; write entry points refuse. Only the writable open creates storage.
+export function createDispatchStore({root,readOnly=false}) {
  root=realpathSync(root)
  const directory=join(root,'.agent-team-model-dispatch')
+ const file=join(directory,'dispatch.sqlite3')
+ if(readOnly){
+  const refused=()=>fail('STORAGE_UNAVAILABLE',503)
+  if(existsSync(directory)&&lstatSync(directory).isSymbolicLink())fail('PATH_FORBIDDEN',403)
+  if(existsSync(file)&&lstatSync(file).isSymbolicLink())fail('PATH_FORBIDDEN',403)
+  if(!existsSync(file))return {readOnly:true,absent:true,reason:'STORE_ABSENT',close(){},get:()=>null,recover:refused,prepare:refused,reserve:refused,update:refused}
+  const roDb=new DatabaseSync(`file:${file.replace(/\\/g,'/')}?mode=ro&immutable=1`)
+  try{
+   roDb.exec('PRAGMA query_only=ON;')
+   const v=roDb.prepare('PRAGMA user_version').get().user_version
+   if(v!==2)fail('SCHEMA_UNSUPPORTED',503)
+   return {readOnly:true,absent:false,close(){roDb.close()},
+    get(id){const row=roDb.prepare('SELECT value FROM records WHERE id=?').get(id);return row?JSON.parse(row.value):null},
+    recover:refused,prepare:refused,reserve:refused,update:refused}
+  }catch(error){try{roDb.close()}catch{};throw error}
+ }
  mkdirSync(directory,{recursive:true})
  if(lstatSync(directory).isSymbolicLink())fail('PATH_FORBIDDEN',403)
- const file=join(directory,'dispatch.sqlite3')
  if(existsSync(file)&&lstatSync(file).isSymbolicLink())fail('PATH_FORBIDDEN',403)
  if(existsSync(file)){
   const probe=new DatabaseSync(file,{readOnly:true})

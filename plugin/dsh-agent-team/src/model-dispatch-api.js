@@ -26,7 +26,7 @@ export function createModelDispatchApi({store,adapter,authorize,readAuth,resolve
    if(c.parentPolicy&&!c.parentPolicy.some(r=>r.provider===selection.provider&&r.model===selection.model))fail('ROUTE_NOT_ALLOWED',403)
    const s=await source(input,c)
    if(s.taskVersionToken!==input.expectedTaskVersionToken)fail('SOURCE_OR_TEMPLATE_CHANGED',409)
-   const preview={catalogHash:adapter.catalog?sha256(JSON.stringify(await adapter.catalog())):null,workspaceId:input.workspaceId,rootSessionId:input.rootSessionId,taskRef:input.taskRef,selectionResolved:selection,selectionSource:'explicit',...s,contextFingerprint:c.fingerprint,binding:{workspaceId:input.workspaceId,rootSessionId:input.rootSessionId},expiresAt:now()+ttlMs}
+   const preview={catalogHash:adapter.catalog?sha256(JSON.stringify(await adapter.catalog())):null,workspaceId:input.workspaceId,rootSessionId:input.rootSessionId,taskRef:input.taskRef,selectionResolved:selection,selectionSource:'explicit',...s,contextFingerprint:c.fingerprint,binding:c.binding??{workspaceId:input.workspaceId,rootSessionId:input.rootSessionId},expiresAt:now()+ttlMs}
    return {ok:true,data:publicPreview(store.prepare(input.requestId,fingerprint(input),preview))}
   }
   if(input.action==='confirm'){
@@ -45,14 +45,38 @@ export function createModelDispatchApi({store,adapter,authorize,readAuth,resolve
    if(p.promptHash!==`sha256:${sha256(Buffer.from(p.promptText,'utf8'))}`)fail('SOURCE_OR_TEMPLATE_CHANGED',409)
    if(adapter.catalog&&sha256(JSON.stringify(await adapter.catalog()))!==p.catalogHash)fail('SOURCE_OR_TEMPLATE_CHANGED',409)
    if(canonical(await adapter.resolveSelection(p.selectionResolved))!==canonical(p.selectionResolved))fail('SOURCE_OR_TEMPLATE_CHANGED',409)
+   if((await createCapabilities(p)).fingerprint!==c.fingerprint)fail('BINDING_STALE',409)
    const {dispatch,created}=store.reserve(p.previewId,input.requestId,fingerprint(input))
    if(!created)return {ok:true,data:dispatch}
+   if((await createCapabilities(p)).fingerprint!==c.fingerprint)fail('BINDING_STALE',409)
    try{
+    // The dispatch must be cancellable from BOTH sides: a client disconnect
+    // (the caller-supplied `signal`) and an internal timeout. Promise.race
+    // alone only settles the race - it does NOT stop the adapter, so the host
+    // could keep creating the child session after the response had returned.
+    // An internal controller is composed with the caller's signal so the
+    // signal actually handed to adapter.dispatch is aborted on either path.
+    const controller=new AbortController()
+    const abort=reason=>{if(!controller.signal.aborted)controller.abort(reason)}
+    if(signal){if(signal.aborted)abort(signal.reason);else signal.addEventListener('abort',()=>abort(signal.reason),{once:true})}
     let timer
-    const result=await Promise.race([adapter.dispatch({parent:c.parent,cwd:c.cwd,prompt:p.promptText,selection:p.selectionResolved,childId:dispatch.childId,maxDepth:c.maxDepth,signal}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('unknown')),dispatchTimeoutMs)})]).finally(()=>clearTimeout(timer))
+    const beforeActivation=async()=>{
+     try{
+      controller.signal.throwIfAborted()
+      if((await createCapabilities(p)).fingerprint!==c.fingerprint)fail('BINDING_STALE',409)
+      controller.signal.throwIfAborted()
+     }catch(error){error.activationAuthorizationRejected=true;throw error}
+    }
+    const result=await Promise.race([adapter.dispatch({parent:c.parent,cwd:c.cwd,prompt:p.promptText,selection:p.selectionResolved,childId:dispatch.childId,maxDepth:c.maxDepth,signal:controller.signal,beforeActivation}),new Promise((_,reject)=>{timer=setTimeout(()=>{abort(new Error('dispatch timeout'));reject(new Error('unknown'))},dispatchTimeoutMs)})]).finally(()=>clearTimeout(timer))
     if(result?.childId!==dispatch.childId)throw new Error('child mismatch')
+    // A cancelled dispatch must never be recorded as `accepted`. The adapter
+    // may still resolve with the pre-reserved childId after the abort (that is
+    // what a host that observes the cancellation and returns a receipt does),
+    // and the childId check alone would then record a delivery that was
+    // explicitly cancelled.
+    if(controller.signal.aborted)return {ok:true,data:store.get(dispatch.dispatchId)}
     return {ok:true,data:store.update(dispatch.dispatchId,{status:'accepted'})}
-   }catch{return {ok:true,data:store.get(dispatch.dispatchId)}}
+   }catch(error){if(error.activationAuthorizationRejected)throw error;return {ok:true,data:store.get(dispatch.dispatchId)}}
   }
   if(input.action==='status'){
    const d=store.get(input.dispatchId)
@@ -62,8 +86,8 @@ export function createModelDispatchApi({store,adapter,authorize,readAuth,resolve
    return {ok:true,data:{...d,hostRequestModel:null,verificationStatus:'unavailable',supplierExecution:'unknown'}}
   }
  }catch(error){
-  const codes=['INVALID_ACTION','UNKNOWN_FIELD','MISSING_FIELD','REQUEST_ID_REQUIRED','OWNER_REQUIRED','CHOICE_REQUIRED','ROUTE_NOT_ALLOWED','SOURCE_OR_TEMPLATE_CHANGED','PREVIEW_NOT_FOUND','PREVIEW_HASH_MISMATCH','CONFIRM_REQUIRED','REQUEST_ID_CONFLICT','DISPATCH_NOT_FOUND','PENDING_DISPATCH_EXISTS','DISPATCH_DISABLED','BACKEND_UNAVAILABLE','TASK_BINDING_UNAVAILABLE']
+  const codes=['ROLE_NOT_BOUND','BINDING_STALE','BINDING_NOT_FOUND','MODEL_REQUIRED','SESSION_ARCHIVED','WORKSPACE_FORBIDDEN','ROOT_REQUIRED','ROOT_SERVICE_UNAVAILABLE','STORAGE_UNAVAILABLE','SCHEMA_UNSUPPORTED','PARENT_NOT_LIVE','DEPTH_UNAVAILABLE','BINDING_REQUIRED','INVALID_ACTION','UNKNOWN_FIELD','MISSING_FIELD','REQUEST_ID_REQUIRED','OWNER_REQUIRED','CHOICE_REQUIRED','ROUTE_NOT_ALLOWED','SOURCE_OR_TEMPLATE_CHANGED','PREVIEW_NOT_FOUND','PREVIEW_HASH_MISMATCH','CONFIRM_REQUIRED','REQUEST_ID_CONFLICT','DISPATCH_NOT_FOUND','PENDING_DISPATCH_EXISTS','DISPATCH_DISABLED','BACKEND_UNAVAILABLE','TASK_BINDING_UNAVAILABLE']
   const code=codes.includes(error.code)?error.code:'DISPATCH_UNAVAILABLE'
-  return {ok:false,status:error.status??503,error:{code,message:'Model dispatch request rejected',...(code==='PENDING_DISPATCH_EXISTS'?{dispatchId:error.dispatchId}:{})}}
+  return {ok:false,status:error.status??503,error:{code,message:'Model dispatch request rejected',...(Number.isSafeInteger(error.currentRevision)?{currentRevision:error.currentRevision}:{}),...(code==='PENDING_DISPATCH_EXISTS'?{dispatchId:error.dispatchId}:{})}}
  }}}
 }

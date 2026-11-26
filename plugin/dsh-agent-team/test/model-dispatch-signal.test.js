@@ -105,7 +105,13 @@ test('the API forwards a real AbortSignal to the adapter, and the host signal ga
   assert.ok(seen.signal, 'the adapter must receive a signal')
   assert.equal(typeof seen.signal.throwIfAborted, 'function',
     'the signal must be an AbortSignal, not undefined')
-  assert.equal(seen.signal, ac.signal, "the caller's signal must be forwarded verbatim")
+  // The API composes its own controller with the caller's signal so that BOTH
+  // a client disconnect and an internal timeout can cancel the activation
+  // (see model-dispatch-timeout-abort.test.js). The contract is therefore
+  // "a live, non-aborted signal reaches the adapter" - not "the caller's
+  // signal object is forwarded verbatim".
+  assert.equal(seen.signal.aborted, false,
+    'the adapter must receive a signal that is not aborted')
 
   // And the host's own gate must accept it (this is what used to throw).
   assert.equal(confirmed.ok, true, `confirm must succeed: ${JSON.stringify(confirmed.error)}`)
@@ -139,7 +145,6 @@ test('an already-aborted signal cancels before the child session is created', as
   })
 
   assert.equal(seen.calls, 1, 'the adapter must have been called')
-  assert.equal(seen.signal, ac.signal)
   assert.equal(seen.signal.aborted, true, 'the signal must be observable as aborted')
   // The dispatch must not report success when the caller had already cancelled.
   assert.notEqual(confirmed.data?.status, 'accepted',

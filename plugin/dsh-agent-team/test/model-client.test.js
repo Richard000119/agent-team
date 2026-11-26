@@ -1,3 +1,4 @@
+import {readClientSource} from '../scripts/client-bundle.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
@@ -8,7 +9,7 @@ import { randomUUID } from 'node:crypto'
 // The fetch stub routes by URL: /api/agent-team is the P0 read source and
 // /api/agent-team/model-dispatch is the exact model dispatch route. Every other
 // URL is a control trap and must never be reached.
-const source = await readFile(new URL('../src/client.js', import.meta.url), 'utf8')
+const source = readClientSource()
 const copy = x => JSON.parse(JSON.stringify(x))
 const WORKSPACE = 'fixture-root'
 const ROOT_SESSION = 'root-session-1'
@@ -171,6 +172,7 @@ async function harness(options = {}) {
           if (confirmMode === 'network') throw new Error('network down')
           if (confirmMode === 'unknown') return ok({ ...copy(dispatchData), status: 'unknown' })
           if (confirmMode === 'changed') return fail('SOURCE_OR_TEMPLATE_CHANGED', 409)
+          if (['BINDING_STALE','ROLE_NOT_BOUND','WORKSPACE_FORBIDDEN','MANAGEMENT_FORBIDDEN'].includes(confirmMode)) return fail(confirmMode,409)
           if (confirmMode === 'pending') return { ok: false, status: 409, json: async () => ({ ok: false, error: { code: 'PENDING_DISPATCH_EXISTS', message: 'Model dispatch request rejected', dispatchId: 'dispatch-existing' } }) }
           // The REAL server re-verifies the frozen source on confirm
           // (src/model-dispatch-api.js:44): if the source changed since the
@@ -710,6 +712,14 @@ test('R3-A after a prepare 409 one click refreshes the source and re-prepares su
   assert.equal(ui.counts().confirmCalls, 1, 'confirm works after the in-place re-prepare')
   assert.equal(ui.controls(), 0)
 })
+
+test('011 roots errors retire the old preview and require fresh prepare plus human confirmation',async t=>{
+  for(const code of ['BINDING_STALE','ROLE_NOT_BOUND','WORKSPACE_FORBIDDEN','MANAGEMENT_FORBIDDEN'])await t.test(code,async()=>{
+    const ui=await harness({confirmMode:code});await ui.click('读取模型目录');await ui.choose('localhost','MiniMax-M3');await ui.click('读取任务来源');await ui.click('准备冻结预览');await ui.checkConfirm();await ui.click('确认创建并下发');
+    assert.ok(ui.text().includes(code));assert.ok(ui.text().includes('预览已过期'));await ui.clickDisabled('确认创建并下发');assert.equal(ui.counts().confirmCalls,1);
+    ui.setConfirmMode('accepted');await ui.click('刷新来源并重新准备');await ui.clickDisabled('确认创建并下发');assert.equal(ui.counts().confirmCalls,1);await ui.checkConfirm();await ui.click('确认创建并下发');assert.equal(ui.counts().confirmCalls,2);assert.equal(ui.controls(),0);
+  });
+});
 
 test('R3-B after a confirm 409 one click refreshes the source and re-prepares successfully', async () => {
   const ui = await harness()
