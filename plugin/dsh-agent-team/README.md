@@ -1,101 +1,65 @@
 # 团队指挥台
 
-v0.4控制台采用左侧五页导航：管理总览、决策中心、项目组合、执行观察、处理记录。总览优先关键指标和重点事项，决策采用列表与详情布局，项目用紧凑列表比较，执行观察提供跨项目会话。窄屏导航横排、内容单栏。页面完整框架记录于工作区的团队指挥台页面设计文档。
+DSH 原生工作台插件，支持注册工作区查看与启用、普通会话创建/绑定、任务下发、持久回执查证和 AI 草稿。所有推理复用 DSH 已配置模型，无需新密钥。协调会话须持续运行；插件不是后台常驻调度器，也不是共享文件系统的安全隔离边界。
 
-默认管理总览汇总所有工作区待决策、待验收、阻塞与数据异常；正式决策来自明确提交，工具协议error/isError仅列建议关注。管理事项存储在配置目录的 .agent-team-manager/attention.json，回复解决仅保存决定，不自动发送Agent。提供版本能力握手，旧后端缺少overview时提示结束任务后重启Harness。观察失败保留上次成功数据并标过期。
+## 版本与交付状态
 
-DSH 原生工作台插件。每个已注册工作区代表一个项目，可直接观察已有会话，不需创建新 Commander。项目概览统计会话数、运行中、已加载会话的消息与工具调用，并展示最近事件。冷会话只列身份，不主动加载。统计仅当前内存事件，排除 fork 继承事件，不是完整历史或计费数据。
+当前源码清单版本为 **0.6.0-cockpit.3**。workbench-next 的功能分项已通过代码和隔离测试审查，最终集成回归、文档审查、候选冻结、真实 DSH 验收和发布仍按 014–018 推进。
 
-功能：项目创建、任务新增与看板、验收/依赖/审核历史、文本产物、最近事件、真实 Commander/成员状态、用户主动发送执行指令与成员消息/中断。
+| 对象 | 文档编制时状态 | 后续确认 |
+|---|---|---|
+| 源码版本 | 0.6.0-cockpit.3，以 package.json 为准 | 016 固定源码 manifest |
+| 冻结 tgz 版本/hash | 本轮尚未生成 | 016 记录绝对路径、大小、SHA256 |
+| 实际安装版本 | 本轮候选尚未安装核验 | 016 核安装结果和包内逐文件 hash |
+| 实际加载版本 | 本轮候选未验证 | 016 核能力响应、加载资源和界面 |
+| 发布状态 | 未发布，真实宿主证据待采 | 017 独审、018 同包晋级 |
 
-所有推理复用 DSH 已配置模型，无需额外密钥。无会话也能浏览项目；需要执行时点击创建 Commander，再发送指令。后台不会自行调度。
+历史 `0.5.8-session-link.1` 是普通会话协作候选快照，`0.5.2` 是更早的模型分派集成快照。其“17个JS”“tracker全由原工作区提供”“缺bootstrap”等描述仅适用当时版本。旧安装、旧包和本轮源码即使版本字面量相同，也不能推断运行内容相同。
 
-本机安装配置在 cordis.patch.yml，包含任务账本可信目录与 bundled Python 路径。观察可选择 DSH 所有已注册工作区；任务账本写入、产物与成员控制仍限定配置的 tracker 工作区。Python bridge 复用该目录中的 agent_team.py 与项目锁，允许的写操作经过原 CLI 验证。工作区代码属于可信本地代码；本插件不是文件隔离或身份权限系统。
+## 开始使用
 
-构建：node scripts/build.mjs；打包：npm pack。客户端由宿主提供 React，运行时不用前端构建服务器。安装应使用 Plugin Manager installBundle 的绝对 tgz 路径并 enabled:true；检查返回 application，只有 applied 表示当前已应用，restart-required 需要用户在当前任务结束后重启 Harness。
+DSH 侧栏选择「工作台 → 团队指挥台」。首页区分工作区、项目身份、任务分组，显示全局/本区事项；主入口为「创建/绑定指挥」「下发任务」。待决定默认前五，可展开；历史会话收在「全部会话」，团队板依据真实拓扑、运行和可信近期事件显示。
 
-成员状态来自 DSH subagents/session 服务：运行、空闲、非运行不能替代账本审核状态。成员继续执行需要其真实父 Agent 可用，错误会直接显示。首次安装尚未取得实际 GUI 验证时，不应声称界面可用。
+1. 选择已注册工作区，检查注册、授权、可写、已启用四态。查看不初始化目标根；需要账本写入时核对后显式启用。
+2. 新建或核对已有普通根会话，确认模型，再单独绑定项目指挥或全局总指挥。无任务分组也能协作。
+3. 首页直接下发与当前任务预填进入同一三步表单：目标、正文、确认/回执。任务关联可选。
+4. 分别核对登记、投递、执行和业务审核，unknown 按原 ID 查询，不自动重发。
+5. 在任务、组织角色、消息表单使用 AI 预览；采用只填本地表单，创建/保存/发送另行确认。
 
----
+详见[会话与下发](docs/session-collaboration.md)、[AI草稿](docs/ai-drafts.md)、[升级迁移回退](docs/upgrade-rollback.md)、[真实DSH验收卡](docs/host-acceptance.md)。
 
-## 发布说明（候选包 v0.5.2）
+## 默认配置
 
-> 本节由 INTEGRATE-001 集成发布清单与候选构建核验写入；版本号随后由 V07-PKG-001 授权提升为 `0.5.2`（仅改版本字面量，未改逻辑）。
+| 配置 | 默认值 | 说明 |
+|---|---|---|
+| features.multiWorkspaceLedger | false | 开启后按注册工作区规范根路由；关闭保留单根兼容形态 |
+| features.unifiedCommandEntry | true | 统一指挥入口 |
+| features.unifiedDispatch | false | 新统一下发关闭；原ID查询/查证仍可用 |
+| features.aiDraft | false | AI生成关闭，人工表单可用 |
+| modelDispatch.enabled | false | 独立模型分派能力 |
 
-### 发布状态声明（先读这一段）
+modelDispatch 的 allowedRoutes/allowedRootSessionIds/allowedWorkspaceIds 默认空数组，模型目录还与宿主目录取交集。默认值不等于宿主实际配置；开关不授予未注册路径/未绑定会话权限。通过正常插件配置和能力响应核实，不修改源码硬开。
 
-- **本包是候选包（candidate）。** 它由集成流程生成并逐字节核验过，但**尚未安装、尚未部署、尚未在真实宿主中启用**。
-- **本包未经过真实 GUI 验证、未经过真实 HTTP/Schema 验证、未做任何真实付费或业务模型探针。** 打包核验只覆盖「包内容正确 + 包内代码可解析 + 关键模块可导入并产出一致结果」。
-- 本节不声称模型分派「已上线」「已生效」「已证明」。模型分派相关能力见下方《模型分派（候选）》小节，其中的验收边界逐条列出。
-- 包内不含测试、`node_modules`、作者/Reviewer 探针脚本、构建脚本或任何字节码文件。
+config.workspaceRoot 是控制根/单根兼容基址，多根目标来自宿主注册表。roots/messages 保持全局权威；业务账本、管理与结局记录按根隔离。新根启用从包内模板补缺，已启用根使用自己的 tracker 和数据，不要求所有项目依赖 agent-team 原根。
 
-### 包内容（发布白名单）
+## 解释状态
 
-包名 `dsh-agent-team`，版本以 `package.json` 的 `version` 字段为准（本候选为 `0.5.2`），并与 `src/index.js` 中 `apply()` 里的 `version` 常量保持一致。包内仅含运行必需文件：
+宿主 accepted 仅接收；回合 succeeded 仅正常结束。task.review、task.userAcceptance、消息审核分别有来源。identityVerified:false 明示未认证人工意向，不能充当已认证用户验收或整体通过。缺事件/身份/来源显示未知；读取失败保留快照和时间，超过60秒标陈旧。失败刷新不授权旧目标。
 
-| 路径 | 作用 |
+unknown、断网、超时、重启不证明未执行；清浏览器恢复记录不能撤销已接收操作。真实供应商执行、安装加载、模型及跨区闭环、重启、原生200%缩放和OS交互须对同一候选包现场验收。
+
+## 运行与包资源
+
+宿主提供 Cordis、客户端连接与 React；Node 须支持 ESM 和 node:sqlite。config.python 指向真实 DSH bundled Python，避免系统 python 别名。cordis.patch.yml 含本机示例路径，部署时通过正常配置核实。
+
+| 资源 | 用途 |
 |---|---|
-| `package.json` | 插件清单与入口声明 |
-| `src/*.js`（17 个） | 插件服务端与前端源模块 |
-| `src/bridge.py` | Python bridge 入口，由 `src/index.js` 以 `new URL('./bridge.py', import.meta.url)` 定位 |
-| `src/p0-read.py` | P0 只读采集脚本，由 `src/p0-adapter.js` 以 `new URL('./p0-read.py', import.meta.url)` 定位；也被 `src/p0-store.py` 以 `Path(__file__).with_name('p0-read.py')` 同目录加载 |
-| `src/p0-store.py` | P0 草稿事务库脚本，由 `src/p0-store.js` 以 `new URL('./p0-store.py', import.meta.url)` 定位 |
-| `lib/client.js` | 预构建客户端 bundle（由 `src/client.js` 经 wrapper 变换生成） |
-| `cordis.patch.yml` | 宿主安装补丁（工作区根目录与 bundled Python 路径） |
-| `README.md`、`LICENSE` | 说明与许可 |
+| src/*.js | 服务、存储、会话、下发、AI、客户端模块，按实际包清单计数 |
+| src/bridge.py、src/p0-read.py、src/p0-store.py | 三个兄弟脚本须保留同目录关系 |
+| templates/tracker/agent_team.py、templates/tracker/teams/teams.yaml | 新空根启用模板 |
+| lib/client.js | 宿主加载的预构建客户端 |
+| package.json、cordis.patch.yml、docs/*.md、README、LICENSE | 清单、配置及操作文档 |
 
-**三个 Python 脚本必须在同一个 `src/` 目录内**：`src/p0-store.py` 用 `Path(__file__).with_name('p0-read.py')` 加载同目录兄弟文件，拆散即失效。
+开发构建用 `node scripts/build.mjs`。受限 bundle 组合 client、draft-editor/state、role-binding、org-binding、session-picker、dispatch-form 等模块，不能只复制 client.js；运行包不需要开发服务器。测试、构建脚本、node_modules、真实账本、报告、字节码不应入包。
 
-包内**不含**：`test/`、`node_modules/`、`projects/`、`reports/`、`artifacts/`、探针或诊断 `*.mjs`、`scripts/`、`__pycache__/`、`*.pyc`、`*.tgz`。
-
-### 运行依赖
-
-- **Node.js**：插件为 ESM（`"type": "module"`），使用 `node:sqlite`（`node:sqlite` 需较新的 Node 版本）、`node:crypto`、`node:fs/promises`、`node:child_process`。
-- **bundled Python**：由 `cordis.patch.yml` 的 `config.python` 指定，指向 DSH 自带的 Python（本机为 `C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe`）。插件以该解释器运行 `src/bridge.py`、`src/p0-read.py`、`src/p0-store.py`。**该路径必须指向真实存在的解释器**，否则相关能力返回存储不可用。
-- **`@deepseek-ai/schemastery`**：`dependencies`（`^3.18.5`），用于配置 schema。
-- **peerDependencies**：`@deepseek-ai/cordis`（`>=4.0.2 <5.0.0-0`）、`@deepseek-ai/dsh-client-connection`（`>=0.1.5-rc.2 <0.3.0-0`）。两者由宿主提供，不由本包携带。
-- **React**：由宿主提供，前端不使用独立构建服务器。
-
-### 非包内资源（由工作区提供）
-
-下列资源**不是包内文件**，运行时从配置的 tracker 工作区（`config.workspaceRoot`）读取，缺失则相关能力不可用：
-
-- **`agent_team.py`**：任务账本 CLI 实现。`src/bridge.py` 与模型分派 resolver 都从工作区根加载它。
-- **`.agent-team-workbench-p0/p0.sqlite3`**：P0 草稿与绑定状态的 SQLite 库，只读打开。
-- `projects/<slug>/`（`project.json`、`tasks.json`、`goal.md`）：模型分派冻结正文与版本 token 的来源。
-
-### 默认配置
-
-`modelDispatch` 的 schema 默认值为：
-
-```json
-{"enabled": false, "allowedRoutes": [], "allowedRootSessionIds": [], "allowedWorkspaceIds": []}
-```
-
-**「默认配置」不等于「宿主当前已启用的配置」。** 上面是**插件自身的默认值**；宿主实际生效的是安装时由 `cordis.patch.yml` 与用户配置注入的 `modelDispatch` 值，本次集成核验**没有**读取、也没有验证宿主当前是否启用了模型分派。即使宿主显式配置为 `enabled: true`，在 `allowedRoutes` 为空时模型目录交集为空，仍然无法选择路由。
-
-### 已知限制
-
-- **P0 契约 schema 1 只读、拒绝迁移**：既有草稿按 `contractVersion: 1` 只读呈现，不做结构迁移。
-- **`accepted` 状态持续占用**：一次分派被置为 `accepted` 后，同一任务的占用不会自动释放，需要显式处理。
-- **`hostRequestModel` 恒为 `null`**、`verificationStatus` 恒为 `unavailable`、`supplierExecution` 恒为 `unknown`：本次请求实际使用的模型与供应商实际执行情况**没有证据**，界面据此显示「未知」，不会用推测值填充。
-- **生产 confirm authority 未接入**：`src/index.js` 中该能力被刻意保持断开，没有 HTTP 或配置开关可以启用它；因此生产确认路径返回 503，而非放行。
-- **模型目录为动态目录**：`allowedRoutes` 与宿主模型目录取交集，目录为空或不含允许路由时无可选模型。
-- 无真实计费探针、无真实 owner/非 owner 场景验证。
-
-### 模型分派（候选）
-
-本版**包含候选的模型分派前端与后端**，但它**只是候选实现**，验收边界如下：
-
-- **explicit-only**：只接受显式的 `provider` + `model` 选择。**不实现继承父/主模型，不回落父会话模型，不静默换模**；服务端对非 explicit 请求返回 `400 CHOICE_REQUIRED`。
-- **默认关闭**：默认 `modelDispatch.enabled=false` 且 allowlist 为空（见《默认配置》）。目录接口在 `enabled=false` 时返回 `status: 'unavailable'`、`reason: 'DISABLED'`。
-- **`runtimeDispatchAccepted` 未验**：真实运行中「分派被接收并创建子会话」这一状态**没有**被验收过。候选实现中的 `accepted` 状态来自隔离测试与模拟后端，**不能**据此声称真实分派已生效。
-- **`hostRequestModel=null`**、`verificationStatus=unavailable`、`supplierExecution=unknown` 不变。
-- **未做真实 GUI / HTTP / Schema 验证**，**未做真实供应商执行验证**，**未发真实付费探针**。
-- **不是模型分派已上线、已生效或已证明。** 它是随包发布的候选代码，安装与真实运行验收尚未进行。
-
-### 打包与核验注意
-
-- 打包必须使用 **`npm pack --ignore-scripts`**（dry-run 同样要加）。本包的 `prepack` 会执行 `node scripts/build.mjs` 并重写 `lib/client.js`；不加 `--ignore-scripts` 会污染已冻结的 bundle。
-- `--pack-destination` 应使用**工作区绝对路径**，避免相对路径被按当前工作目录解析而落进插件目录。
-- Python 语法检查用内存 `compile(source, path, 'exec')`；`python -m py_compile` 会在 `__pycache__` 写入 `.pyc`。
+候选在受控源码上构建验证一次，随后 `npm pack --ignore-scripts --pack-destination <绝对目录>`，dry-run 同样加 --ignore-scripts。普通 npm pack 会执行 prepack 重写 bundle，不能用于已冻结候选。正常安装经 DSH Plugin Manager 的 bundle 入口选择同一绝对 tgz，核 application 后再核实际加载，见升级指南。
