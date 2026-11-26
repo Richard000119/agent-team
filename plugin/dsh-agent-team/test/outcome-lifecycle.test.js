@@ -135,7 +135,7 @@ test('S1 (route level): migration-apply invalidates the root; later events settl
       listDescendants: async () => [{ kind: 'child', id: 'child-ws-a', parentId: 'root-a', mode: 'continuable', label: 'W', activity: 'inactive' }],
       prompt: async () => ({ messageId: 'msg-1' }), interruptByParent: () => {},
     },
-    sessionController: { inspect: async id => ({ meta: { id,...headerFor(id) } }), prompt: async () => ({ messageId: 'msg-1' }) },
+    sessionController: { inspect: async id => ({ meta: { id,...headerFor(id) }, events:[{type:'model/selection',data:{provider:'fixture',model:'model'}}] }), prompt: async () => ({ messageId: 'msg-1' }) },
     logger: { warn: () => {} },
     on: (name, fn) => { const list = hostListeners.get(name) ?? []; list.push(fn); hostListeners.set(name, list); return () => { const l = hostListeners.get(name); const i = l.indexOf(fn); if (i >= 0) l.splice(i, 1) } },
   }

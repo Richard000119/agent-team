@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto'
 import {realpath, stat} from 'node:fs/promises'
 import {samePath} from './core.js'
-import {createSessionRootAdapter, rootError} from './session-root-adapter.js'
+import {createSessionRootAdapter, rootError, sessionModelEvidence} from './session-root-adapter.js'
 import {rootFingerprint} from './session-root-store.js'
 
 const fail = (code,status = 400) => { throw rootError(code,status) }
@@ -17,14 +17,16 @@ function shape(input,keys) {
 const missing = error => ['session/not-found','SESSION_NOT_FOUND','SESSION_QUERY_SESSION_NOT_FOUND'].includes(error?.code)
 const errorData = error => ({code:error?.code ?? 'HOST_OUTCOME_UNKNOWN',message:String(error?.message ?? error).slice(0,500)})
 
-export function createRootSessionService({lookup,registry,store,adapter = createSessionRootAdapter({lookup})} = {}) {
+export function createRootSessionService({lookup,registry,store,authorizeWorkspace,adapter = createSessionRootAdapter({lookup})} = {}) {
   if (!registry?.get || !store) fail('ROOT_SERVICE_UNAVAILABLE',503)
   function identity(auth) {
     if (auth?.kind === 'owner') return 'owner'
     if (auth?.kind !== 'session') fail('IDENTITY_REQUIRED',403)
     return `session:${field(auth.sessionId,'SESSION_ID')}`
   }
-  async function workspace(id) {
+  async function workspace(id,operation = 'session-root-inspect') {
+    if (typeof authorizeWorkspace !== 'function') fail('WORKSPACE_AUTH_UNAVAILABLE',503)
+    await authorizeWorkspace(id,operation)
     const item = registry.get(id)
     if (!item) fail('WORKSPACE_FORBIDDEN',403)
     // The registry is keyed by workspace id, but a returned record is not obliged
@@ -68,10 +70,11 @@ export function createRootSessionService({lookup,registry,store,adapter = create
     let binding = store.getBinding(field(id,'BINDING_ID'))
     if (!binding) fail('BINDING_NOT_FOUND',404)
     if (revision !== undefined && (!Number.isSafeInteger(revision) || revision !== binding.revision)) throw Object.assign(rootError('BINDING_STALE',409),{currentRevision:binding.revision})
-    await validateRoot(binding.workspaceId,binding.sessionId,call)
+    await workspace(binding.workspaceId,requireModel ? 'session-root-bind' : 'session-root-inspect')
+    const info = await validateRoot(binding.workspaceId,binding.sessionId,call)
     const fresh=store.getBinding(binding.bindingId)
     if(!fresh || fresh.revision!==binding.revision || fresh.sessionId!==binding.sessionId) fail('BINDING_STALE',409)
-    binding = {...binding,modelState:store.modelStateFor(binding.sessionId)}
+    binding = {...binding,modelState:sessionModelEvidence(info.events).modelState}
     if (requireModel && binding.modelState !== 'ready') fail('MODEL_REQUIRED',409)
     return binding
   }
@@ -129,7 +132,7 @@ export function createRootSessionService({lookup,registry,store,adapter = create
     try {
       const info = await validateRoot(op.input.workspaceId,op.requestedSessionId,call)
       if (op.input.agentPreset !== undefined && info.header.agentPreset !== op.input.agentPreset) fail('CREATE_IDENTITY_MISMATCH',409)
-      const selection = [...info.events].reverse().find(e => e.type === 'model/selection')?.data
+      const {selection} = sessionModelEvidence(info.events)
       const ready = selection && ['provider','model','reasoningEffort'].every(key => selection[key] === op.input.selection[key])
       return store.update(op.actor,op.operationId,{state:'created',sessionId:op.requestedSessionId,
         modelState:ready ? 'ready' : 'model-required',selection:ready ? selection : null,error:null},
@@ -156,7 +159,7 @@ export function createRootSessionService({lookup,registry,store,adapter = create
       if (input.selection.reasoningEffort !== undefined) normalized.selection.reasoningEffort = field(input.selection.reasoningEffort,'EFFORT')
     }
     const authority = await management(auth,undefined,call)
-    await workspace(normalized.workspaceId)
+    await workspace(normalized.workspaceId,input.mode === 'existing' ? 'session-root-bind' : 'session-root-ensure')
     call.signal?.throwIfAborted()
     const reserved = reserve(auth,normalized.operationId,'ensure',normalized,
       {requestedSessionId:input.mode === 'new' ? `session-${randomUUID()}` : normalized.sessionId})
@@ -171,8 +174,7 @@ export function createRootSessionService({lookup,registry,store,adapter = create
     if (input.mode === 'existing') {
       try {
         const info = await validateRoot(normalized.workspaceId,normalized.sessionId,call)
-        const hasSelection = info.events.some(e => e.type === 'model/selection' && e.data?.provider && e.data?.model)
-        const modelState = store.modelStateFor(normalized.sessionId) === 'model-required' && !hasSelection ? 'model-required' : 'ready'
+        const {modelState} = sessionModelEvidence(info.events)
         op = store.update(op.actor,op.operationId,{state:'created',sessionId:normalized.sessionId,modelState,error:null})
       } catch (error) {
         op = store.update(op.actor,op.operationId,{state:'rejected',error:errorData(error)})
@@ -212,12 +214,13 @@ export function createRootSessionService({lookup,registry,store,adapter = create
       slot:input.slot,sessionId:field(input.sessionId,'SESSION_ID'),expectedRevision:input.expectedRevision}
     if (!['overall-commander','project-commander'].includes(input.slot)) fail('INVALID_SLOT')
     if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0) fail('INVALID_REVISION')
+    await workspace(normalized.workspaceId,'session-root-bind')
     const bootstrapped = await bootstrap(auth,normalized.slot,normalized.workspaceId,normalized.sessionId)
     const authority = bootstrapped ? null : await management(auth,input.slot,call)
     const reservation = reserve(auth,normalized.operationId,'bind',normalized)
     if (reservation.operation.binding) return {binding:reservation.operation.binding,replayed:true}
-    await validateRoot(normalized.workspaceId,normalized.sessionId,call)
-    return store.bind(identity(auth),normalized.operationId,{...normalized,modelState:store.modelStateFor(normalized.sessionId)},authority)
+    const info = await validateRoot(normalized.workspaceId,normalized.sessionId,call)
+    return store.bind(identity(auth),normalized.operationId,{...normalized,modelState:sessionModelEvidence(info.events).modelState},authority)
   }
   async function unbindRoot(auth,input,call={}) {
     shape(input,['operationId','workspaceId','slot','sessionId','bindingId','expectedRevision'])
@@ -226,7 +229,7 @@ export function createRootSessionService({lookup,registry,store,adapter = create
     if(!['overall-commander','project-commander'].includes(input.slot))fail('INVALID_SLOT')
     if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0)fail('INVALID_REVISION')
     const authority=await management(auth,input.slot,call)
-    await workspace(normalized.workspaceId)
+    await workspace(normalized.workspaceId,'session-root-bind')
     const reservation=reserve(auth,normalized.operationId,'unbind',normalized)
     if(reservation.operation.revoked)return {revoked:reservation.operation.revoked,replayed:true}
     // Revocation must remain possible for archived/dead/model-required roots.
@@ -248,21 +251,32 @@ export function createRootSessionService({lookup,registry,store,adapter = create
         : revisions
     }
     if (input.operationId === undefined && input.bindingId === undefined) {
-      output.bindings = store.listBindings().filter(binding => !caller
+      output.bindings = await Promise.all(store.listBindings().filter(binding => !caller
         || caller.slot === 'overall-commander' || caller.bindingId === binding.bindingId)
-        .map(binding=>({...binding,modelState:store.modelStateFor(binding.sessionId)}))
+        .map(async binding => {
+          await workspace(binding.workspaceId)
+          let modelState = 'model-required'
+          try { modelState = sessionModelEvidence((await validateRoot(binding.workspaceId,binding.sessionId,call)).events).modelState }
+          catch (error) { if (error?.status === 403 && error.code !== 'ROOT_REQUIRED') throw error }
+          return {...binding,modelState}
+        }))
     }
     if (input.operationId !== undefined) {
       const op = store.getOperation(identity(auth),field(input.operationId,'OPERATION_ID'))
       if (!op) fail('OPERATION_NOT_FOUND',404)
+      await workspace(op.input.workspaceId)
       output.operation = await reconcile(op,call)
     }
     if (input.bindingId !== undefined) {
       const binding = store.getBinding(field(input.bindingId,'BINDING_ID'))
       if (!binding) fail('BINDING_NOT_FOUND',404)
       if (caller && caller.slot !== 'overall-commander' && caller.bindingId !== binding.bindingId) fail('READ_FORBIDDEN',403)
+      await workspace(binding.workspaceId)
       // Inspect remains usable for explaining stale/archived bindings; it does not authorize delivery.
-      output.binding = {...binding,modelState:store.modelStateFor(binding.sessionId)}
+      let modelState = 'model-required'
+      try { modelState = sessionModelEvidence((await validateRoot(binding.workspaceId,binding.sessionId,call)).events).modelState }
+      catch (error) { if (error?.status === 403 && error.code !== 'ROOT_REQUIRED') throw error }
+      output.binding = {...binding,modelState}
     }
     return output
   }
@@ -273,7 +287,7 @@ export function createRootSessionService({lookup,registry,store,adapter = create
   async function list(auth,input,call = {}) {
     shape(input,['workspaceId'])
     identity(auth)
-    const w = await workspace(field(input.workspaceId,'WORKSPACE_ID'))
+    const w = await workspace(field(input.workspaceId,'WORKSPACE_ID'),'session-root-list')
     const inspected = lookup('sessionController')
     if (typeof inspected?.inspect !== 'function') fail('HOST_UNAVAILABLE',503)
     const archived = new Set(registry.archivedSessionIds ?? [])
@@ -282,15 +296,18 @@ export function createRootSessionService({lookup,registry,store,adapter = create
     const rows = []
     for (const sessionId of [...new Set(w.sessionIds ?? [])]) {
       if (archived.has(sessionId)) continue
-      let meta
-      try { meta = (await inspected.inspect(sessionId))?.meta } catch { continue }
+      let snapshot,meta
+      try { snapshot = await adapter.inspect(sessionId,call);meta = snapshot?.meta } catch (error) {
+        if (error?.status === 403 || /forbidden|denied|permission/i.test(error?.code ?? '')) throw error
+        continue
+      }
       if (!meta || meta.id !== sessionId) continue
       if (meta.origin === 'subagent' || meta.parentSession !== undefined) continue
       let cwd
       try { cwd = await realpath(meta.cwd) } catch { continue }
       if (!samePath(cwd,w.path)) continue
       rows.push({sessionId,title:typeof meta.title === 'string' && meta.title ? meta.title : sessionId,
-        cwd,modelState:store.modelStateFor(sessionId),binding:bound.get(sessionId) ?? null})
+        cwd,modelState:sessionModelEvidence(snapshot.events).modelState,binding:bound.get(sessionId) ?? null})
     }
     rows.sort((a,b) => (a.binding ? 1 : 0) - (b.binding ? 1 : 0) || a.title.localeCompare(b.title))
     return {workspaceId:w.id,path:w.path,sessions:rows}
@@ -299,8 +316,9 @@ export function createRootSessionService({lookup,registry,store,adapter = create
   // so the operator never has to type a route by hand. Shape is normalized here
   // and nowhere else; the raw host result stays unexposed.
   async function catalog(auth,input,call = {}) {
-    shape(input,[])
+    shape(input,['workspaceId'])
     identity(auth)
+    await workspace(field(input.workspaceId,'WORKSPACE_ID'),'model-catalog')
     const host = lookup('sessionController')
     if (typeof host?.modelCatalog !== 'function') fail('MODEL_CATALOG_UNAVAILABLE',503)
     let raw
@@ -317,7 +335,54 @@ export function createRootSessionService({lookup,registry,store,adapter = create
     })
     return {contractVersion:1,groups,changesHostDefault:true}
   }
-  return {ensureRoot,bindRoot,unbindRoot,inspect,list,catalog,
+  async function modelCheck(auth,input,call = {}) {
+    shape(input,['workspaceId','sessionId'])
+    if (identity(auth) !== 'owner') fail('MANAGEMENT_FORBIDDEN',403)
+    const workspaceId = field(input.workspaceId,'WORKSPACE_ID'), sessionId = field(input.sessionId,'SESSION_ID')
+    const info = await validateRoot(workspaceId,sessionId,call)
+    return {workspaceId,sessionId,...sessionModelEvidence(info.events),changesHostDefault:false}
+  }
+  async function modelRepair(auth,input,call = {}) {
+    shape(input,['workspaceId','sessionId','operationId','selection'])
+    if (identity(auth) !== 'owner') fail('MANAGEMENT_FORBIDDEN',403)
+    const workspaceId = field(input.workspaceId,'WORKSPACE_ID'),sessionId = field(input.sessionId,'SESSION_ID')
+    const operationId = field(input.operationId,'OPERATION_ID')
+    shape(input.selection,['provider','model','reasoningEffort'])
+    const selection = {provider:field(input.selection.provider,'PROVIDER'),model:field(input.selection.model,'MODEL')}
+    if (input.selection.reasoningEffort !== undefined) selection.reasoningEffort = field(input.selection.reasoningEffort,'EFFORT')
+    await workspace(workspaceId,'session-root-model-repair')
+    await validateRoot(workspaceId,sessionId,call)
+    // Explicit operator intent only; never replay a timed-out selectModel mutation.
+    const reserved = reserve(auth,operationId,'model-repair',{workspaceId,sessionId,selection})
+    let op = reserved.operation
+    if (op.state !== 'reserved') return result(op,true)
+    if (!store.claim(op.actor,op.operationId)) return result(store.getOperation(op.actor,op.operationId),true)
+    try {
+      const receipt = await adapter.selectModel({sessionId,...selection},call)
+      const info = await validateRoot(workspaceId,sessionId,call)
+      const evidence = sessionModelEvidence(info.events)
+      if (!receipt?.selected || !evidence.selection || !['provider','model','reasoningEffort'].every(k => evidence.selection[k] === receipt.selected[k])) fail('MODEL_SELECTION_UNKNOWN',503)
+      op = store.update(op.actor,op.operationId,{state:'created',sessionId,...evidence,error:null,modelSideEffect:'host-default-selection-save'})
+    } catch (error) {
+      op = store.update(op.actor,op.operationId,{state:'unknown',sessionId,modelState:'model-required',error:errorData(error)})
+    }
+    return result(op,false)
+  }
+  // Last synchronous binding CAS after asynchronous host/model preparation.
+  // No awaits or host calls: the caller invokes this in the same stack as prompt.
+  function recheckBinding(id,revision,expectedEndpoint) {
+    const binding = store.getBinding(field(id,'BINDING_ID'))
+    if (!binding) fail('BINDING_NOT_FOUND',404)
+    if (!Number.isSafeInteger(revision) || binding.revision !== revision || !expectedEndpoint
+      || ['bindingId','revision','sessionId','workspaceId','slot'].some(key => binding[key] !== expectedEndpoint[key])
+      || (expectedEndpoint.role !== undefined && expectedEndpoint.role !== binding.slot)) fail('BINDING_STALE',409)
+    const w = registry.get(binding.workspaceId)
+    if (!w || (w.id !== undefined && w.id !== binding.workspaceId) || typeof w.path !== 'string' || !w.path
+      || !Array.isArray(w.sessionIds) || !w.sessionIds.includes(binding.sessionId)) fail('WORKSPACE_FORBIDDEN',403)
+    if ((registry.archivedSessionIds ?? []).includes(binding.sessionId)) fail('SESSION_ARCHIVED',409)
+    return {...binding}
+  }
+  return {ensureRoot,bindRoot,unbindRoot,inspect,list,catalog,modelCheck,modelRepair,recheckBinding,
     resolveBinding:(id,revision,call) => validatedBinding(id,revision,call,call?.requireModel!==false),
     resolveSource:(auth,call) => source(auth,call)}
 }

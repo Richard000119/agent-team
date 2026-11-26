@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile, stat, rm, readdir } from 'node:fs/
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createOrgModel, ORG_ROLES, ORG_TEMPLATES } from '../src/org-model.js'
+import {createWorkspaceContextFactory} from '../src/workspace-context.js'
 import {createSessionRootStore} from '../src/session-root-store.js'
 
 // Reproduce cordis' inject guard exactly like test/host-route-guard.test.js:
@@ -32,6 +33,9 @@ function guardedContext(services) {
 
 async function setup({ workspaceId = 'ws-1' } = {}) {
   const root = await mkdtemp(join(tmpdir(), 'team-org-'))
+  await mkdir(join(root,'.agent-team-manager'),{recursive:true})
+  await writeFile(join(root,'.agent-team-manager','workspace.json'),'{}')
+  await writeFile(join(root,'agent_team.py'),'# temporary tracker fixture\n')
   const workspace = { id: workspaceId, title: '测试工作区', path: root, sessionIds: [] }
   const headers = new Map()
   const live = new Set()
@@ -51,11 +55,12 @@ async function setup({ workspaceId = 'ws-1' } = {}) {
     },
     sessions: { get: () => undefined },
     sessionPersistence: { stat: async id => (headers.has(id) ? { header: headers.get(id) } : undefined) },
-    sessionController:{inspect:async id=>headers.has(id)?{meta:{id,...headers.get(id)},events:[]}:null},
+    sessionController:{inspect:async id=>headers.has(id)?{meta:{id,...headers.get(id)},events:[{type:'model/selection',data:{provider:'p',model:'m'}}]}:null},
     subagents:{listDescendants:async parent=>[...headers].filter(([,header])=>header.parentSession===parent).map(([id])=>({kind:'child',id,parentId:parent,mode:'continuable'}))},
   }
   const ctx = guardedContext(services)
-  const model = createOrgModel({ root,controlRoot:root,service: name => ctx.get(name) })
+  const contexts=createWorkspaceContextFactory({registry:services.workspaceRegistry,controlRoot:root,python:'unused-python',lookup:name=>ctx.get(name)})
+  const model = createOrgModel({ root,controlRoot:root,service: name => ctx.get(name),authorizeWorkspace:(id,operation)=>contexts.resolveContext(id,operation) })
   function addSession({ id, parentSession = null, origin = 'user', title = id, liveSession = true }) {
     workspace.sessionIds.push(id)
     headers.set(id, { id,title,cwd:root,...(parentSession===null?{}:{parentSession}),origin })
@@ -78,7 +83,7 @@ async function setup({ workspaceId = 'ws-1' } = {}) {
     return model.request(request)
   }
   const nextId = () => `req-${++sequence}`
-  async function cleanup() { await rm(root, { recursive: true, force: true }) }
+  async function cleanup() { await contexts.close(); await rm(root, { recursive: true, force: true }) }
   return { root, workspace, headers, live, ctx, services, model, addSession, call, nextId, cleanup }
 }
 
@@ -797,7 +802,7 @@ test('unbackable org history remains untouched and exposes committed roots opera
     })
     assert.equal(await readFile(join(dir, 'org.json', 'keep.txt'), 'utf8'), 'original-content')
     assert.equal((await stat(join(dir, 'org.json'))).isDirectory(), true)
-    assert.deepEqual(await readdir(dir), ['org.json'], 'no backup and no temp file may appear when the backup fails')
+    assert.deepEqual(await readdir(dir), ['org.json', 'workspace.json'], 'no backup and no temp file may appear when the backup fails')
   } finally { await host.cleanup() }
 })
 

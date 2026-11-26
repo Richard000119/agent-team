@@ -89,21 +89,18 @@ c.close()
   }catch{fail('TASK_BINDING_UNAVAILABLE',409)}
  }
 }
-export function createHostReadAuth({ctx,controlRoot,allowedRootSessionIds=[],allowedWorkspaceIds=[],resolveAuthorizedWorkspace}) {
+export function createHostReadAuth({ctx,controlRoot,allowedRootSessionIds=[],allowedWorkspaceIds=[],resolveAuthorizedWorkspace,authorizeWorkspace}) {
  return async input=>{
   if(!scopeAllowed(allowedRootSessionIds,allowedWorkspaceIds,input))fail('OWNER_REQUIRED',403)
-  try {
-   const workspace=await resolveAuthorizedWorkspace(input.workspaceId),registered=service(ctx,'workspaceRegistry').get(input.workspaceId),parent=service(ctx,'agents').get(input.rootSessionId)
-   if(!registered||!registered.sessionIds.includes(input.rootSessionId)||!parent||parent.id!==input.rootSessionId)fail('OWNER_REQUIRED',403)
-   const cwd=await realpath(workspace.root),header=parent.session?.header
-   if(!header||header.parentSession||header.origin==='subagent'||await realpath(registered.path)!==cwd||await realpath(header.cwd)!==cwd)fail('OWNER_REQUIRED',403)
-  }catch{fail('OWNER_REQUIRED',403)}
-  const binding=await createRootAuthority({controlRoot,registry:service(ctx,'workspaceRegistry'),lookup:name=>service(ctx,name)}).bound({workspaceId:input.workspaceId,sessionId:input.rootSessionId,revision:input.binding?.revision})
+  // Catalog reads use durable host evidence, not current-chat liveness.
+  const workspace=await resolveAuthorizedWorkspace(input.workspaceId),registered=service(ctx,'workspaceRegistry')?.get(input.workspaceId)
+  if(!registered||!registered.sessionIds?.includes(input.rootSessionId)||await realpath(registered.path)!==await realpath(workspace.root))fail('OWNER_REQUIRED',403)
+  const binding=await createRootAuthority({controlRoot,registry:service(ctx,'workspaceRegistry'),lookup:name=>service(ctx,name),authorizeWorkspace}).bound({workspaceId:input.workspaceId,sessionId:input.rootSessionId,revision:input.binding?.revision})
   if(input.binding?.bindingId && binding.bindingId!==input.binding.bindingId)fail('BINDING_STALE',409)
   return true
  }
 }
-export function createHostDispatchContext({ctx,controlRoot,enabled=false,allowedRootSessionIds=[],allowedWorkspaceIds=[],allowedRoutes=[],resolveAuthorizedWorkspace,ownerEvidence,backendName='spawn'}) {
+export function createHostDispatchContext({ctx,controlRoot,enabled=false,allowedRootSessionIds=[],allowedWorkspaceIds=[],allowedRoutes=[],resolveAuthorizedWorkspace,ownerEvidence,backendName='spawn',authorizeWorkspace}) {
  return async function resolveContext(input){
   if(!enabled)fail('DISPATCH_DISABLED',503)
   if(!ownerEvidence||ownerEvidence.kind!=='host-owner-route'||ownerEvidence.scope!=='owner')fail('OWNER_REQUIRED',403)
@@ -120,7 +117,7 @@ export function createHostDispatchContext({ctx,controlRoot,enabled=false,allowed
   const maxDepth=service(ctx,'subagents').resolveMaxDepth()
   if(!Number.isInteger(maxDepth)||maxDepth<1)fail('DEPTH_UNAVAILABLE',409)
   const parentPolicy=service(ctx,'sessionProjections').stateOf(session,'subagentModelSelectionPolicy')??null
-  const rootsBinding=await createRootAuthority({controlRoot,registry:service(ctx,'workspaceRegistry'),lookup:name=>service(ctx,name)})
+  const rootsBinding=await createRootAuthority({controlRoot,registry:service(ctx,'workspaceRegistry'),lookup:name=>service(ctx,name),authorizeWorkspace})
     .bound({workspaceId:input.workspaceId,sessionId:input.rootSessionId,revision:input.binding?.revision})
   if(input.binding?.bindingId && rootsBinding.bindingId!==input.binding.bindingId)fail('BINDING_STALE',409)
   const binding={workspaceId:input.workspaceId,canonicalRoot:cwd,rootSessionId:input.rootSessionId,

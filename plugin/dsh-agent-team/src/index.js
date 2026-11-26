@@ -69,6 +69,7 @@ export function apply(ctx, config) {
   let taskDispatcher
   const version=JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).version
   const sessionLink=createSessionLinkRuntime({lookup:key=>hostService(ctx,key),registry:ctx.workspaceRegistry,root:config.workspaceRoot,
+    authorizeWorkspace:async(workspaceId,operation)=>contexts.resolveContext(workspaceId,operation),
     taskDispatch:(...args)=>runTaskDispatch(...args),dispatchEnabled:()=>flags.unifiedDispatch===true})
   ctx.effect?.(()=>()=>sessionLink.close())
   // Evidence class of the RESPONSE ITSELF, per the data model's T|C|D|U enum
@@ -106,7 +107,7 @@ export function apply(ctx, config) {
   // roles of the project's selected profile). The role set comes from the profile,
   // never from a fixed list. Host services go through hostService so an undeclared
   // cordis service is reached via ctx.get instead of throwing on property access.
-  const org=createOrgModel({root:config.workspaceRoot,controlRoot:config.workspaceRoot,service:name=>hostService(ctx,name),outcomes,dispatchTask:(...args)=>dispatchOrg(...args)})
+  const org=createOrgModel({root:config.workspaceRoot,controlRoot:config.workspaceRoot,service:name=>hostService(ctx,name),outcomes,dispatchTask:(...args)=>dispatchOrg(...args),authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)})
   const store=attentionStore(config.workspaceRoot)
   // WB-NEXT-005 (c1 §2, c3 §4): incremental feature flags. Default
   // multiWorkspaceLedger=false keeps the single-root behaviour compatible.
@@ -122,10 +123,10 @@ export function apply(ctx, config) {
   // remover so close/invalidate detaches the table's listeners (005 review S1).
   const outcomeListeners=new Map([['session/event',new Set()],['agent/inbox/claimed',new Set()]])
   let outcomeSubscriptionAvailable=false
-  // The shared fan-out is installed ONLY under multiWorkspaceLedger; the default
-  // single-root regime keeps the legacy global outcomes subscription untouched
-  // (exactly one session/event + one agent/inbox/claimed listener, as before).
-  if(multi()){
+  // Session dispatch routes by the selected workspace even when legacy ledger
+  // views remain single-root. Its per-root outcome stores need subscriptions in
+  // both regimes; pure subscription does not initialize a target workspace.
+  {
     try{
       if(typeof ctx.on==='function'){
         ctx.on('session/event',(session,event)=>{for(const listener of outcomeListeners.get('session/event'))listener(session,event)})
@@ -155,7 +156,7 @@ export function apply(ctx, config) {
   const rootResolvers=new WeakMap()
   function orgFor(context){
     let model=rootOrgModels.get(context.stores)
-    if(!model){model=createOrgModel({root:context.canonicalRoot,controlRoot:config.workspaceRoot,service:name=>hostService(ctx,name),outcomes:context.stores.outcomes,dispatchTask:(...args)=>dispatchOrg(...args)});rootOrgModels.set(context.stores,model)}
+    if(!model){model=createOrgModel({root:context.canonicalRoot,controlRoot:config.workspaceRoot,service:name=>hostService(ctx,name),outcomes:context.stores.outcomes,dispatchTask:(...args)=>dispatchOrg(...args),authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)});rootOrgModels.set(context.stores,model)}
     return model
   }
   // AI drafts are a separate, read-only model capability. Resolve every
@@ -189,6 +190,11 @@ export function apply(ctx, config) {
   // flag the legacy single-root resolution and global stores are used unchanged;
   // under multiWorkspaceLedger the context factory routes by canonical root.
   async function routeStores(body,operation,{legacy='tracker'}={}){
+    if(operation==='command-outcome' || operation==='overview') {
+      const context=await contexts.resolveContext(body.workspaceId,operation)
+      const row=ctx.workspaceRegistry.get(context.workspaceId)
+      return {workspace:{id:context.workspaceId,title:row?.title,path:context.canonicalRoot},stores:context.stores,context}
+    }
     if(multi()){
       const context=await contexts.resolveContext(body.workspaceId,operation)
       const row=ctx.workspaceRegistry.get(context.workspaceId)
@@ -200,20 +206,15 @@ export function apply(ctx, config) {
       :await resolveWorkspace(ctx.workspaceRegistry,body.workspaceId,config.workspaceRoot)
     return {workspace,stores:{manager:metadata,attention:store,outcomes,p0:plans},context:null}
   }
-  const taskAuth=createTaskDispatchAuthorization({registry:ctx.workspaceRegistry,lookup:key=>hostService(ctx,key),controlRoot:config.workspaceRoot})
+  const taskAuth=createTaskDispatchAuthorization({registry:ctx.workspaceRegistry,lookup:key=>hostService(ctx,key),controlRoot:config.workspaceRoot,authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)})
   taskDispatcher=createTaskDispatchService({
     resolveContext:async(workspaceId,action,call)=>{
       const legacyRoute=call?.legacyRoute
-      const ws=await routeStores({workspaceId},legacyRoute??action,{legacy:legacyRoute==='agent-message'?'any':'tracker'})
-      // The default regime keeps legacy stores in place. New dispatch still
-      // requires the frozen registered/initialized/capability gates.
-      if(!multi()&&!legacyRoute&&action==='task-dispatch'){
-        const probe=await contexts.resolveContext(workspaceId,'workspace-status')
-        if(!probe.capabilities.roleBind)throw fail('工作区绑定能力不可用',503,'CAPABILITY_UNAVAILABLE')
-        if(!probe.initialized)throw fail('工作区尚未启用团队协作',409,'WORKSPACE_NOT_INITIALIZED')
-        if(!probe.writable)throw fail('工作区不可写',403,'ROOT_NOT_WRITABLE')
-        if(!outcomes.subscription().available)throw fail('结局订阅不可用',503,'OUTCOME_SUBSCRIPTION_UNAVAILABLE')
-      }
+      // Session control targets the selected authorized workspace regardless of
+      // the legacy task-ledger routing flag. Stores remain rooted at that target.
+      const context=await contexts.resolveContext(workspaceId,legacyRoute??action)
+      const row=ctx.workspaceRegistry.get(workspaceId)
+      const ws={workspace:{id:workspaceId,title:row?.title,path:context.canonicalRoot},stores:context.stores,context}
       return {workspaceId,canonicalRoot:ws.workspace.path,stores:ws.stores,identity:ws.context?.identity}
     },
     authorizeTarget:(...args)=>taskAuth.target(...args),authorizeRead:(...args)=>taskAuth.read(...args),
@@ -305,14 +306,12 @@ export function apply(ctx, config) {
         result.errors.push({error:storeError})
       }
       try {
-        if(multi()){
-          const commands=[]
-          for(const w of workspaces){
-            try{const c=await contexts.resolveContext(w.id,'overview');commands.push(...await c.stores.manager.commands())}
-            catch{ /* per-root isolation */ }
-          }
-          result.commands=commands
-        }else result.commands=await metadata.commands()
+        const commands=[]
+        for(const w of workspaces){
+          try{const c=await contexts.resolveContext(w.id,'overview');commands.push(...await c.stores.manager.commands())}
+          catch(error){result.errors.push({workspaceId:w.id,error:`管理命令记录读取失败：${error.message}`})}
+        }
+        result.commands=commands
       } catch(error){result.commands=[];result.errors.push({error:`管理命令记录读取失败：${error.message}`})}
       return result
     })().finally(()=>{overviewFlight=null})
@@ -628,7 +627,7 @@ export function apply(ctx, config) {
       const services={agents:hostService(ctx,'agents'),sessionController:hostService(ctx,'sessionController'),llm:hostService(ctx,'llm'),sessionProjections:hostService(ctx,'sessionProjections')}
       if(!services.agents?.get)return rejected('MODEL_SERVICES_UNAVAILABLE',503)
       try{
-        const scope={ctx,controlRoot:config.workspaceRoot,allowedRoutes:settings.allowedRoutes??[],allowedRootSessionIds:settings.allowedRootSessionIds??[],allowedWorkspaceIds:settings.allowedWorkspaceIds??[],resolveAuthorizedWorkspace:async id=>{const w=await resolveAnyWorkspace(ctx.workspaceRegistry,id);return {...w,root:w.path}}}
+        const scope={ctx,controlRoot:config.workspaceRoot,authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action),allowedRoutes:settings.allowedRoutes??[],allowedRootSessionIds:settings.allowedRootSessionIds??[],allowedWorkspaceIds:settings.allowedWorkspaceIds??[],resolveAuthorizedWorkspace:async id=>{const w=await resolveAnyWorkspace(ctx.workspaceRegistry,id);return {...w,root:w.path}}}
         const readAuth=createHostReadAuth(scope)
         // Check visible scope before opening storage on fresh requests. Confirm/status
         // authorize the stored preview before returning any persistent handle.
@@ -668,7 +667,7 @@ export function apply(ctx, config) {
         if(['task-dispatch','task-dispatch-status','task-dispatch-reconcile'].includes(body.action)){
           const {action,...input}=body
           try{return Response.json(await runTaskDispatch(action,{kind:'owner'},input,{signal:request.signal}),{headers})}
-          catch(error){return Response.json({ok:false,error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message},status:error.status??503,...(error.command?{command:error.command}:{})},{status:error.status??503,headers})}
+          catch(error){return Response.json({ok:false,error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message,...(error.capability?{capability:error.capability}:{}),...(error.reasons?{reasons:error.reasons}:{})},status:error.status??503,...(error.command?{command:error.command}:{})},{status:error.status??503,headers})}
         }
         if(isSessionLinkAction(body.action)){
           const result=await sessionLink.request(body,{signal:request.signal})

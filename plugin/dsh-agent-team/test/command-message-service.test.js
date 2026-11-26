@@ -1,7 +1,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createCommandMessageService, renderMessage} from '../src/command-message-service.js'
-import {auth, request, harness} from './command-message-fixtures.mjs'
+import {auth, request, harness as baseHarness} from './command-message-fixtures.mjs'
+
+// Standalone roots must implement the same mandatory synchronous final gate.
+function harness(t, options) {
+  const h = baseHarness(t, options)
+  h.roots.recheckBinding = (id, revision, endpoint) => {
+    const binding = h.roots.bindings[id]
+    const reject = code => { throw Object.assign(Error(code), {code}) }
+    if (!binding) reject('BINDING_NOT_FOUND')
+    if (binding.invalid) reject(binding.invalid)
+    if (binding.revision !== revision || ['bindingId','revision','sessionId','workspaceId','slot'].some(key => binding[key] !== endpoint[key])) reject('BINDING_STALE')
+    return {...binding}
+  }
+  return h
+}
 
 test('v1 persists source/target/revision and uses stable message ID with real AbortSignal', async t => {
   const h = harness(t)
@@ -18,6 +32,62 @@ test('v1 persists source/target/revision and uses stable message ID with real Ab
   assert.equal(message.attempts.length, 1)
   assert.equal(message.attempts[0].status, 'accepted')
   assert.match(renderMessage(message), /command_message_reply/)
+})
+
+for (const endpoint of ['a', 'b']) test(`final synchronous gate catches ${endpoint} binding revocation after preparation`, async t => {
+  const h = harness(t), deliver = h.delivery.deliver
+  h.delivery.deliver = input => deliver({...input, prepareDispatch: async () => {
+    const gate = await input.prepareDispatch()
+    h.roots.bindings[endpoint].revision++
+    return gate
+  }})
+  const {message} = await h.service.send(auth('sa'), request())
+  assert.equal(message.deliveryState, 'rejected')
+  assert.equal(message.failureCode, 'BINDING_STALE')
+  assert.equal(h.calls.length, 0)
+  // A rebind invalidates the pinned payload. Retrying the SAME request id must never
+  // reach the host again, but the two endpoints surface it differently: a stale
+  // target revision still matches the stored record and replays its rejection, while
+  // a changed source snapshot no longer matches and is refused as a key conflict.
+  if (endpoint === 'b') {
+    const replay = await h.service.send(auth('sa'), request())
+    assert.equal(replay.replayed, true)
+    assert.equal(replay.message.deliveryState, 'rejected')
+  } else {
+    await assert.rejects(h.service.send(auth('sa'), request()), error => error.code === 'IDEMPOTENCY_CONFLICT')
+  }
+  assert.equal(h.calls.length, 0)
+})
+
+for (const endpoint of ['a', 'b']) test(`final preparation catches ${endpoint} model withdrawal in scheduling window`, async t => {
+  const h = harness(t), deliver = h.delivery.deliver
+  h.delivery.deliver = input => {
+    h.roots.bindings[endpoint].modelState = 'model-required'
+    return deliver(input)
+  }
+  const {message} = await h.service.send(auth('sa'), request())
+  assert.equal(message.deliveryState, 'rejected')
+  assert.equal(message.failureCode, 'MODEL_REQUIRED')
+  assert.equal(h.calls.length, 0)
+})
+
+test('missing final roots support fails closed and reply shares final preparation', async t => {
+  const h = harness(t)
+  const original = await h.service.send(auth('sa'), request())
+  const deliver = h.delivery.deliver
+  h.delivery.deliver = input => {
+    h.roots.bindings.a.modelState = 'model-required'
+    return deliver(input)
+  }
+  const reply = await h.service.reply(auth('sb'), {requestId:'final-reply', replyToMessageId:original.message.messageId, body:'reply'})
+  assert.equal(reply.message.failureCode, 'MODEL_REQUIRED')
+  assert.equal(reply.message.deliveryState, 'rejected')
+  assert.equal(h.calls.length, 1)
+  h.roots.bindings.a.modelState = 'ready'
+  delete h.roots.recheckBinding
+  const denied = await h.service.send(auth('sa'), request('unsupported'))
+  assert.equal(denied.message.failureCode, 'HOST_UNAVAILABLE')
+  assert.equal(h.calls.length, 1)
 })
 
 test('legacy single-object API rejects body identity even with legacy resolvers', async t => {

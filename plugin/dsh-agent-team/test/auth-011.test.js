@@ -10,7 +10,13 @@ import {createHostReadAuth,createHostDispatchContext} from '../src/model-dispatc
 import {createModelDispatchApi} from '../src/model-dispatch-api.js'
 import {createDispatchStore} from '../src/model-dispatch-store.js'
 import {createHash} from 'node:crypto'
-import {dispatchFixture} from './task-dispatch-fixtures.mjs'
+import {dispatchFixture as baseDispatchFixture} from './task-dispatch-fixtures.mjs'
+import {createWorkspaceContextFactory} from '../src/workspace-context.js'
+async function dispatchFixture(t,options){
+  const h=await baseDispatchFixture(t,options)
+  for(const session of h.sessions.values())session.events.push({type:'model/selection',data:{provider:'p',model:'m'}})
+  return h
+}
 
 test('roots revoke persists monotonic CAS across restart, replay cannot revoke replacement',async t=>{
   const root=await mkdtemp(join(tmpdir(),'revoke-'));t.after(()=>rm(root,{recursive:true,force:true}))
@@ -44,11 +50,17 @@ async function modelFixture(t){
   const base=await mkdtemp(join(tmpdir(),'model-roots-'));t.after(()=>rm(base,{recursive:true,force:true}))
   const root=join(base,'business'),control=join(base,'control');await mkdir(root);await mkdir(control)
   const registry={get:id=>id==='w'?{id,path:root,sessionIds:['r','other']}:null,archivedSessionIds:[]}
-  const sessions=new Map(['r','other'].map(id=>[id,{header:{id,cwd:root},events:[]}]))
-  const services={workspaceRegistry:registry,agents:{get:id=>sessions.has(id)?{id,session:sessions.get(id),options:{provider:'p',model:'m'}}:null},sessionController:{inspect:async id=>({meta:sessions.get(id)?.header,events:[]})},
+  const sessions=new Map(['r','other'].map(id=>[id,{header:{id,cwd:root},events:[{type:'model/selection',data:{provider:'p',model:'m'}}]}]))
+  const services={workspaceRegistry:registry,agents:{get:id=>sessions.has(id)?{id,session:sessions.get(id),options:{provider:'p',model:'m'}}:null},sessionController:{inspect:async id=>({meta:sessions.get(id)?.header,events:sessions.get(id)?.events??[]})},
     sessionProjections:{stateOf:()=>null},subagents:{getProvider:()=>({capabilities:{agentOptions:true,depthLimit:true},prepareContinuable(){throw Error('no activation')}}),resolveMaxDepth:()=>1}}
-  const ctx={get:name=>services[name]},scope={ctx,controlRoot:control,allowedRootSessionIds:['r'],allowedWorkspaceIds:['w'],resolveAuthorizedWorkspace:async()=>({root})}
-  const auth=createRootAuthority({controlRoot:control,registry,lookup:name=>services[name]})
+  await mkdir(join(root,'.agent-team-manager'))
+  await writeFile(join(root,'.agent-team-manager','workspace.json'),'{}')
+  await writeFile(join(root,'agent_team.py'),'# temporary tracker fixture\n')
+  const contexts=createWorkspaceContextFactory({registry,controlRoot:control,python:'unused-python',lookup:name=>services[name]})
+  t.after(()=>contexts.close())
+  const authorizeWorkspace=(id,operation)=>contexts.resolveContext(id,operation)
+  const ctx={get:name=>services[name]},scope={ctx,authorizeWorkspace,controlRoot:control,allowedRootSessionIds:['r'],allowedWorkspaceIds:['w'],resolveAuthorizedWorkspace:async()=>({root})}
+  const auth=createRootAuthority({controlRoot:control,registry,lookup:name=>services[name],authorizeWorkspace})
   const read=createHostReadAuth(scope),context=createHostDispatchContext({...scope,enabled:true,ownerEvidence:{kind:'host-owner-route',scope:'owner'}})
   const bind=(sessionId='r',expectedRevision=0)=>auth.bind({operationId:`bind-${sessionId}-${expectedRevision}`,workspaceId:'w',slot:'project-commander',sessionId,expectedRevision})
   return {base,root,control,registry,sessions,services,scope,auth,read,context,bind,input:{workspaceId:'w',rootSessionId:'r'}}
@@ -192,8 +204,45 @@ test('model ready gate and wrong workspace binding fail before host, preserving 
   const h=await modelFixture(t);await h.bind()
   let s=createSessionRootStore({root:h.control})
   s.reserve({actor:'owner',operationId:'model-unknown',fingerprint:'m',action:'ensure',input:{mode:'new'},sessionId:'r',modelState:'model-required'})
-  s.close();await assert.rejects(h.read(h.input),{code:'MODEL_REQUIRED'});await assert.rejects(h.context(h.input),{code:'MODEL_REQUIRED'})
+  s.close();h.sessions.get('r').events=[];await assert.rejects(h.read(h.input),{code:'MODEL_REQUIRED'});await assert.rejects(h.context(h.input),{code:'MODEL_REQUIRED'})
   const otherScope={...h.scope,allowedWorkspaceIds:[],resolveAuthorizedWorkspace:async()=>({root:h.root})}
   h.services.workspaceRegistry={get:id=>({id,path:h.root,sessionIds:['r']}),archivedSessionIds:[]}
   await assert.rejects(createHostReadAuth(otherScope)({workspaceId:'foreign',rootSessionId:'r'}),{code:'WORKSPACE_FORBIDDEN'})
+})
+
+
+test('catalog reads a cold bound root via durable inspection; member dispatch still requires live parent',async t=>{
+  const h=await modelFixture(t);await h.bind()
+  h.services.agents={get:()=>undefined}
+  assert.equal(await h.read(h.input),true)
+  await assert.rejects(h.context(h.input),{code:'PARENT_NOT_LIVE'})
+  h.sessions.get('r').events=[]
+  await assert.rejects(h.read(h.input),{code:'MODEL_REQUIRED'})
+})
+
+test('store ready never replaces host model evidence and absent context authority fails closed',async t=>{
+  const h=await modelFixture(t);await h.bind()
+  h.sessions.get('r').events=[]
+  await assert.rejects(h.read(h.input),{code:'MODEL_REQUIRED'})
+  await assert.rejects(h.context(h.input),{code:'MODEL_REQUIRED'})
+  const unsafe=createRootAuthority({controlRoot:h.control,registry:h.registry,lookup:name=>h.services[name]})
+  await assert.rejects(unsafe.bound({workspaceId:'w',sessionId:'r'}),{code:'WORKSPACE_AUTH_UNAVAILABLE'})
+  h.sessions.get('r').events=[{type:'request/header',data:{header:{config:{provider:'p',model:'m'}}}}]
+  assert.equal(await h.read(h.input),true)
+})
+
+test('actual org entry rejects unknown model, forged or archived roots and never prompts',async t=>{
+  const h=await dispatchFixture(t);await h.bind()
+  const body={action:'org-dispatch',workspaceId:'a',requestId:'security',text:'x',confirmed:true}
+  h.sessions.get('root-a').events=[]
+  assert.equal((await h.post(body)).body.code,'MODEL_REQUIRED')
+  h.sessions.get('root-a').events=[{type:'model/selection',data:{provider:'p',model:'m'}}]
+  h.registry.archivedSessionIds.push('root-a')
+  assert.equal((await h.post(body)).body.code,'SESSION_ARCHIVED')
+  h.registry.archivedSessionIds.length=0
+  h.sessions.get('root-a').header.parentSession='forged-parent'
+  assert.equal((await h.post(body)).body.code,'ROOT_REQUIRED')
+  delete h.sessions.get('root-a').header.parentSession
+  assert.equal((await h.post({...body,workspaceId:'forged'})).status,403)
+  assert.equal(h.prompts.length,0)
 })

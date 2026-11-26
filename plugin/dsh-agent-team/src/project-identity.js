@@ -61,6 +61,8 @@ export const REASON = Object.freeze({
   P0_STORE_ABSENT: 'P0_STORE_ABSENT',
   P0_STORE_UNREADABLE: 'P0_STORE_UNREADABLE',
   P0_STORE_MISSING_BINDING: 'P0_STORE_MISSING_BINDING',
+  IDENTITY_AMBIGUOUS: 'IDENTITY_AMBIGUOUS',
+  P0_IDENTITY_CONFLICT: 'P0_IDENTITY_CONFLICT',
 })
 
 /** Import status for one observed project directory. */
@@ -293,6 +295,7 @@ export function listProjectDirs(root) {
   try {
     entries = readdirSync(projectsDir, { withFileTypes: true })
   } catch (err) {
+    if (err.code === 'ENOENT') return [] // A fresh root is a valid read-only empty preview.
     throw identityFault('PROJECTS_DIR_UNREADABLE', 500, `无法读取 projects/: ${err.message}`)
   }
   return entries
@@ -401,6 +404,7 @@ export function observationFingerprint(observations) {
     hasLedger: o.hasLedger,
     missingLedgerFiles: o.missingLedgerFiles,
     issues: o.issues,
+    ledgerHashes: o.presentLedgerFiles.map(name => [name, createHash('sha256').update(readFileSync(join(o.projectDir, name))).digest('hex')]),
   }))
   return sha256Hex(JSON.stringify(rows))
 }
@@ -503,12 +507,8 @@ function locatorKey(slug) {
  *
  * @param {{observed: object[], mapping: object, p0: object, workspace: object, now: () => string, rng?: () => string}} input
  */
-export function analyseProjects({ observed, mapping, p0, workspace, now, rng = opaqueId }) {
+export function analyseProjects({ observed, mapping, p0, workspace, now, rng = opaqueId, newProjectSlugs = [] }) {
   const missionBySlug = new Map(mapping.missions.map((m) => [m.legacySlug, m]))
-  const p0ByLocator = new Map()
-  for (const m of p0.missions ?? []) {
-    p0ByLocator.set(locatorKey(String(m.locator).replace(/^projects\//i, '')), m)
-  }
   const usedMissionIds = new Set(mapping.missions.map((m) => m.missionId))
   const workspaceId = workspace.workspaceId
   // A "first backfill" is a run of the untouched mapping document: no identity has
@@ -524,6 +524,44 @@ export function analyseProjects({ observed, mapping, p0, workspace, now, rng = o
   const rows = []
   for (const project of observed) {
     const existing = missionBySlug.get(project.legacySlug) ?? null
+    const p0Matches = (p0.missions ?? []).filter(m => locatorKey(String(m.locator).replace(/^projects\//i, '')) === locatorKey(project.legacySlug))
+    const p0Mission = p0Matches.length === 1 ? p0Matches[0] : null
+    const authorityIssues = []
+    if (p0Matches.length > 1) authorityIssues.push('p0 同目录存在多个身份：停止采用，不得显式登记绕过冲突')
+    if (p0Mission && !p0Mission.active) authorityIssues.push('p0 中该 mission 身份已失活（生成代际更替）')
+    if (p0Mission && (!p0Mission.workspaceKey || !p0Mission.entityId || !p0Mission.generation ||
+        !(p0.bindings ?? []).some(binding => binding.workspace_key === p0Mission.workspaceKey) ||
+        (p0.missions ?? []).filter(m => m.workspaceKey === p0Mission.workspaceKey && m.entityId === p0Mission.entityId).length !== 1)) {
+      authorityIssues.push('p0 身份引用缺失、未绑定工作区或 entity 引用不唯一')
+    }
+    if (existing && p0Mission?.sourceOrigin?.originCreatedAt && project.createdAt &&
+        p0Mission.sourceOrigin.originCreatedAt !== project.createdAt) {
+      authorityIssues.push('已有映射的 p0 originCreatedAt 与账本冲突（GENERATION_CONFLICT）')
+    }
+    if (existing?.p0) {
+      const ref = existing.p0
+      const entityMatches = (p0.missions ?? []).filter(m => m.workspaceKey === ref.workspaceKey && m.entityId === ref.entityId)
+      if (!p0.available || !p0Mission || entityMatches.length !== 1 ||
+          !ref.workspaceKey || !ref.entityId || !ref.generation || !ref.locator ||
+          p0Mission.workspaceKey !== ref.workspaceKey || p0Mission.entityId !== ref.entityId ||
+          p0Mission.generation !== ref.generation || p0Mission.locator !== ref.locator ||
+          locatorKey(String(ref.locator).replace(/^projects\//i, '')) !== locatorKey(project.legacySlug) ||
+          existing.missionId !== deriveMissionIdFromEntity({ workspaceKey: ref.workspaceKey, entityId: ref.entityId })) {
+        authorityIssues.push('已有映射的 p0 身份引用/代际/locator 与权威不一致：保留原映射，拒绝重键')
+      }
+    } else if (existing && p0Mission) {
+      authorityIssues.push('无 p0 引用的已有映射现出现 p0 身份：不得静默关联或重键')
+    } else if (existing?.missionIdSource === 'p0-identity-derived') {
+      authorityIssues.push('p0 派生映射缺少 p0 身份引用')
+    }
+    if (authorityIssues.length) {
+      rows.push({ legacySlug: project.legacySlug, observed: project, action: ACTION.STOP,
+        reasonCode: REASON.P0_IDENTITY_CONFLICT, status: IMPORT_STATUS.NEEDS_ATTENTION,
+        issues: [...project.issues, ...authorityIssues], mission: existing, p0Mission,
+        projectId: existing?.projectId ?? null, missionId: existing?.missionId ?? null,
+        missionIdSource: existing?.missionIdSource ?? null })
+      continue
+    }
     if (existing) {
       const issues = [...project.issues]
       if (project.createdAt && existing.createdAt && project.createdAt !== existing.createdAt) {
@@ -551,8 +589,8 @@ export function analyseProjects({ observed, mapping, p0, workspace, now, rng = o
       continue
     }
 
-    const p0Mission = p0ByLocator.get(locatorKey(project.legacySlug)) ?? null
     const issues = [...project.issues]
+    let reasonCode = null
     let action = ACTION.NEW
     let missionId = null
     let missionIdSource = null
@@ -587,8 +625,13 @@ export function analyseProjects({ observed, mapping, p0, workspace, now, rng = o
       issues.push(`p0 不可用（${p0.unknownReason}${p0.detail ? `: ${p0.detail}` : ''}）：无法确认身份是否已登记，拒绝生成`)
       action = ACTION.STOP
     } else if (!isFirstBackfill) {
-      issues.push('映射中已有其它 mission 但 p0 未登记本目录：无法区分“新建项目”与“身份丢失”，不自动生成（V09-02 §7-10）')
-      action = ACTION.STOP
+      if (newProjectSlugs.includes(project.legacySlug) && project.issues.length === 0 && project.createdAt && project.mappedStatus && workspaceId) {
+        missionIdSource = 'explicit-new-project'
+      } else {
+        reasonCode = REASON.IDENTITY_AMBIGUOUS
+        issues.push('映射中已有其它 mission 但 p0 未登记本目录：无法区分“新建项目”与“身份丢失”，不自动生成（V09-02 §7-10）')
+        action = ACTION.STOP
+      }
     } else {
       missionIdSource = 'mint-unregistered'
     }
@@ -614,6 +657,7 @@ export function analyseProjects({ observed, mapping, p0, workspace, now, rng = o
       legacySlug: project.legacySlug,
       observed: project,
       action,
+      reasonCode,
       status:
         action === ACTION.STOP
           ? IMPORT_STATUS.NEEDS_ATTENTION
@@ -1141,6 +1185,31 @@ export function renderPreview({ root, mappingPath, mappingBefore, rows, merged, 
 // Orchestration
 // ---------------------------------------------------------------------------
 
+// Private plan provenance: callers cannot replace the authority reader or proof by
+// changing public preview fields. This is not a security boundary against same-process code.
+const authorityPlans = new WeakMap()
+const validatedAuthority = Symbol('validated-p0-authority')
+
+/** Includes WAL/journal state, not SHM (reader locks can change SHM without data changes).
+ * These byte witnesses detect drift, not an atomic cross-store transaction. */
+function p0FilesFingerprint(path) {
+  if (!path) return null
+  return sha256Hex(JSON.stringify(['', '-wal', '-journal'].map(suffix => {
+    try { return [suffix, sha256Hex(readFileSync(path + suffix))] }
+    catch (err) { if (err.code === 'ENOENT') return [suffix, null]; throw err }
+  })))
+}
+
+/** Order-independent logical witness, including bindings and every mission row. */
+function p0LogicalFingerprint(p0) {
+  const stable = value => {
+    if (Array.isArray(value)) return value.map(stable).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+    if (value && typeof value === 'object') return Object.fromEntries(Object.keys(value).sort().map(key => [key, stable(value[key])]))
+    return value
+  }
+  return sha256Hex(JSON.stringify(stable(p0)))
+}
+
 /**
  * Build the plan for the current disk state without writing anything.
  *
@@ -1154,6 +1223,7 @@ export async function buildImportPlan({
   mappingPath,
   env,
   now = () => new Date().toISOString(),
+  identityDecision = null,
 } = {}) {
   const wsRoot = normaliseRoot(root)
   const workspace = normaliseWorkspaceEnvironment(env)
@@ -1180,8 +1250,38 @@ export async function buildImportPlan({
 
   const observed = listProjectDirs(wsRoot).map((dir) => observeProjectDir(wsRoot, dir))
   const fingerprint = observationFingerprint(observed)
+  const p0FileFingerprint = p0FilesFingerprint(p0DbPath)
   const p0 = await readP0MissionIdentities(p0DbPath, readSql, {})
-  const rows = analyseProjects({ observed, mapping: base, p0, workspace, now })
+  if (p0FilesFingerprint(p0DbPath) !== p0FileFingerprint) {
+    throw identityFault('OBSERVATION_CHANGED', 409, '读取 p0 快照期间 DB/WAL/journal 已变化；请重新预检')
+  }
+  const initialRows = analyseProjects({ observed, mapping: base, p0, workspace, now })
+  const registrationFingerprint = sha256Hex(JSON.stringify({ root: wsRoot, workspaceId: workspace.workspaceId, fingerprint, mapping: loaded.sha256, p0 }))
+  const candidates = initialRows.filter(row => row.reasonCode === REASON.IDENTITY_AMBIGUOUS && row.observed.hasMetadata &&
+    row.observed.issues.length === 0 && row.observed.createdAt && row.observed.mappedStatus && workspace.workspaceId &&
+    p0.available && !row.p0Mission && (base.projects.length > 0 || base.missions.length > 0))
+    .map(row => ({ legacySlug: row.legacySlug, action: 'register-new-project', createdAt: row.observed.createdAt,
+      issues: [...row.issues], reason: '目录有有效项目元数据，但未在现有身份映射及 p0 中登记；需确认是新项目，不能自动推断。' }))
+  let newProjectSlugs = []
+  if (identityDecision !== null) {
+    if (!identityDecision || typeof identityDecision !== 'object' || Array.isArray(identityDecision) ||
+      Object.keys(identityDecision).some(key => !['fingerprint', 'newProjectSlugs'].includes(key)) ||
+      !Array.isArray(identityDecision.newProjectSlugs) || (candidates.length > 0 && identityDecision.newProjectSlugs.length === 0) ||
+      identityDecision.newProjectSlugs.some(slug => typeof slug !== 'string') ||
+      new Set(identityDecision.newProjectSlugs).size !== identityDecision.newProjectSlugs.length) {
+      throw identityFault('IDENTITY_DECISION_INVALID', 400, 'decision 必须包含明确、不重复的 newProjectSlugs')
+    }
+    if (identityDecision.fingerprint !== registrationFingerprint) {
+      throw identityFault('OBSERVATION_CHANGED', 409, '身份预检指纹不匹配；请重新预检')
+    }
+    const allowed = new Set(candidates.map(row => row.legacySlug))
+    if (identityDecision.newProjectSlugs.some(slug => !allowed.has(slug))) {
+      throw identityFault('IDENTITY_DECISION_INVALID', 400, 'decision 包含未知或不适用的项目')
+    }
+    newProjectSlugs = identityDecision.newProjectSlugs
+  }
+  const rows = newProjectSlugs.length ? analyseProjects({ observed, mapping: base, p0, workspace, now, newProjectSlugs }) : initialRows
+  const identityRegistration = { fingerprint: registrationFingerprint, candidates }
   const merged = mergePlanIntoMapping(base, rows, { workspace, now })
   merged.createdAt = baseCreatedAt
   merged.derivation = merged.derivation ?? base.derivation
@@ -1196,7 +1296,10 @@ export async function buildImportPlan({
     now: now(),
     fingerprint,
   })
-  return { root: wsRoot, mappingPath: mPath, loaded, base, rows, mapping: merged, preview, p0, workspace, fingerprint }
+  const plan = { root: wsRoot, mappingPath: mPath, loaded, base, rows, mapping: merged, preview, p0, workspace, fingerprint, identityRegistration,
+    p0FileFingerprint, p0DbPath }
+  authorityPlans.set(plan, { readSql, p0DbPath, files: p0FileFingerprint, logical: p0LogicalFingerprint(p0) })
+  return plan
 }
 
 /**
@@ -1208,12 +1311,32 @@ export async function buildImportPlan({
  * @param {object} plan result of buildImportPlan
  * @param {{now?: () => string, allowPartial?: boolean, expectedFingerprint?: string}} [opts]
  */
-export function commitImportPlan(plan, { now = () => new Date().toISOString(), allowPartial = false, expectedFingerprint } = {}) {
+export function commitImportPlan(plan, { now = () => new Date().toISOString(), allowPartial = false, expectedFingerprint,
+  readP0SnapshotSync = null, [validatedAuthority]: authorityValidated = false } = {}) {
+  const authority = authorityPlans.get(plan)
+  if (!authority) throw identityFault('P0_AUTHORITY_REVALIDATION_REQUIRED', 409, '计划缺少本进程权威快照；请重新预检')
   if (expectedFingerprint && expectedFingerprint !== plan.fingerprint) {
     throw identityFault('OBSERVATION_CHANGED', 409, `预览后磁盘已变化：expected=${expectedFingerprint} current=${plan.fingerprint}，请重新 preview`)
   }
+  const currentP0 = p0FilesFingerprint(authority.p0DbPath)
+  if (currentP0 !== authority.files) {
+    throw identityFault('OBSERVATION_CHANGED', 409, '提交前 p0 DB/WAL/journal 已漂移；请重新预检')
+  }
+  if (!authorityValidated && authority.readSql) {
+    if (typeof readP0SnapshotSync !== 'function') {
+      throw identityFault('P0_AUTHORITY_REVALIDATION_REQUIRED', 409, '同步提交无法重读异步 p0 权威；请使用 commitImportPlanSafe 或提供 readP0SnapshotSync')
+    }
+    const snapshot = readP0SnapshotSync()
+    if (snapshot?.then || p0LogicalFingerprint(snapshot) !== authority.logical) {
+      throw identityFault('OBSERVATION_CHANGED', 409, '提交前 p0 逻辑权威已漂移；请重新预检')
+    }
+  }
+  const current = listProjectDirs(plan.root).map(dir => observeProjectDir(plan.root, dir))
+  if (observationFingerprint(current) !== plan.fingerprint || loadMappingDocument(plan.mappingPath).sha256 !== plan.loaded.sha256) {
+    throw identityFault('OBSERVATION_CHANGED', 409, '提交前账本或映射已漂移；请重新预检')
+  }
   const stopped = plan.rows.filter((r) => r.action === ACTION.STOP)
-  if (stopped.length > 0 && !allowPartial) {
+  if (stopped.some(row => row.reasonCode === REASON.P0_IDENTITY_CONFLICT) || (stopped.length > 0 && !allowPartial)) {
     throw identityFault(
       'IMPORT_INCOMPLETE',
       409,
@@ -1224,12 +1347,34 @@ export function commitImportPlan(plan, { now = () => new Date().toISOString(), a
   if (!plan.preview.validation.ok) {
     throw identityFault('MAPPING_INVALID', 409, `不变量自检失败，拒绝写入: ${JSON.stringify(plan.preview.validation.violations)}`)
   }
+  if (p0FilesFingerprint(authority.p0DbPath) !== authority.files) {
+    throw identityFault('OBSERVATION_CHANGED', 409, '写入前 p0 DB/WAL/journal 已漂移；请重新预检')
+  }
   const saved = saveMappingDocument(plan.mappingPath, plan.mapping, {
     allowedRoot: plan.root,
     corrupt: plan.loaded.corrupt,
     now,
   })
   return { saved, mapping: plan.mapping, stats: computeStats(plan.mapping) }
+}
+
+/**
+ * Async fail-closed commit path for the lifecycle adapter. The supplied lock MUST
+ * serialize with every p0 writer; absent that integration this only checks for
+ * detectable drift and cannot promise race-free cross-database CAS.
+ */
+export async function commitImportPlanSafe(plan, { now, allowPartial = false, expectedFingerprint,
+  readSql = null, withP0AuthorityLock = null } = {}) {
+  const authority = authorityPlans.get(plan)
+  if (!authority) throw identityFault('P0_AUTHORITY_REVALIDATION_REQUIRED', 409, '计划缺少本进程权威快照；请重新预检')
+  const commit = async ({readSql: lockedReadSql} = {}) => {
+    const current = await readP0MissionIdentities(authority.p0DbPath, lockedReadSql ?? readSql ?? authority.readSql, {})
+    if (p0LogicalFingerprint(current) !== authority.logical || p0FilesFingerprint(authority.p0DbPath) !== authority.files) {
+      throw identityFault('OBSERVATION_CHANGED', 409, '提交前 p0 权威（含 DB/WAL/journal）已漂移；请重新预检')
+    }
+    return commitImportPlan(plan, { now, allowPartial, expectedFingerprint, [validatedAuthority]: true })
+  }
+  return typeof withP0AuthorityLock === 'function' ? withP0AuthorityLock(commit) : commit()
 }
 
 /** Lookup helpers for downstream stores (P2-004 adapters). */

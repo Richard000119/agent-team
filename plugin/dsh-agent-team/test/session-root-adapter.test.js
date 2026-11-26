@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {createSessionRootAdapter} from '../src/session-root-adapter.js'
+import {createSessionRootAdapter,sessionModelEvidence} from '../src/session-root-adapter.js'
 
 test('missing host services fail closed and never use a fallback transport',async()=>{
   const adapter=createSessionRootAdapter({lookup:()=>undefined})
@@ -32,4 +32,14 @@ test('abort after entering host is unknown and inspect receives a genuine signal
   const promise=adapter.inspect('a',{signal:control.signal});control.abort()
   await assert.rejects(promise,e=>e.code==='HOST_OUTCOME_UNKNOWN')
   assert.ok(received instanceof AbortSignal);assert.equal(received.aborted,true)
+})
+
+
+test('rc2 model evidence mirrors pending and last-used projection; invalid latest intent is not historic ready',()=>{
+  const select=data=>({type:'model/selection',data}),request=config=>({type:'request/header',data:{header:{config}}})
+  const a={provider:'p',model:'a'},b={provider:'p',model:'b'}
+  assert.equal(sessionModelEvidence([]).modelState,'model-required')
+  assert.deepEqual(sessionModelEvidence([select(a),request(a),request(b)]).selection,b)
+  assert.deepEqual(sessionModelEvidence([request(b),select(a)]).selection,a)
+  assert.equal(sessionModelEvidence([select(a),select({})]).modelState,'model-required')
 })

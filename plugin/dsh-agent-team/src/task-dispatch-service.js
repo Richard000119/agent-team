@@ -96,7 +96,7 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
       return response(context,reserved.command,true)
     }
     let command=reserved.command
-    let beforeDispatch
+    let prepareDispatch
     try {
       if(typeof outcomes.registerDurable!=='function')fail('STORAGE_UNAVAILABLE',503)
       await outcomes.registerDurable({workspaceId:input.workspaceId,requestId:input.operationId,commandId:command.id,
@@ -105,19 +105,26 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
       // original route immediately before touching the host.
       const fresh=await authorizeTarget(auth,context,input.target,{signal})
       if(canonical(fresh)!==canonical(target))fail('BINDING_STALE',409)
-      beforeDispatch=()=>{
-        target.recheckAuthorization?.()
-        fresh.recheckAuthorization?.()
-        if(signal.aborted)fail('DELIVERY_ABORTED_BEFORE_DISPATCH',409)
+      prepareDispatch=async()=>{
+        const gates=[]
+        if(target.recheckAuthorization)gates.push(await target.recheckAuthorization())
+        if(fresh.recheckAuthorization)gates.push(await fresh.recheckAuthorization())
+        return ()=>{
+          for(const gate of gates)gate?.()
+          if(signal.aborted)fail('DELIVERY_ABORTED_BEFORE_DISPATCH',409)
+        }
       }
-      beforeDispatch()
+      // Complete asynchronous model revalidation before entering the delivery
+      // scheduler. The returned gate is purely synchronous at the host edge.
+      const finalGate=await prepareDispatch()
+      finalGate()
     } catch(error) {
       error.command=await manager.finishDelivery(command.id,{status:'rejected',delivery:{status:'rejected',accepted:false,failureCode:error.code??'STORAGE_UNAVAILABLE'},error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message}})
       throw error
     }
     let result
     if(target.mechanism==='session-controller-prompt') {
-      try{result=await delivery.deliver({requestId:input.operationId,sessionId:target.sessionId,text:input.text,signal,beforeDispatch})}
+      try{result=await delivery.deliver({requestId:input.operationId,sessionId:target.sessionId,text:input.text,signal,prepareDispatch})}
       catch(error){result={status:'unknown',accepted:false,failureCode:'DELIVERY_EXCEPTION',failureMessage:error.message}}
     } else {
       const controller=new AbortController()
@@ -128,10 +135,12 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
       let invoked=false
       try {
         const resultHost=await Promise.race([
-          Promise.resolve().then(()=>{
+          Promise.resolve().then(async()=>{
             controller.signal.throwIfAborted()
             if(typeof memberPrompt!=='function')fail('DELIVERY_UNAVAILABLE',503)
-            beforeDispatch()
+            const finalGate=await prepareDispatch()
+            finalGate()
+            controller.signal.throwIfAborted()
             invoked=true
             return memberPrompt({parentSessionId:target.parentSessionId,childSessionId:target.sessionId,requestId:input.operationId,
               mode:'continuable',delivery:call.intent?.delivery==='steer'?'steer':'queue',content:[{type:'text',text:input.text}],clientTimeZone:input.clientTimeZone},controller.signal)

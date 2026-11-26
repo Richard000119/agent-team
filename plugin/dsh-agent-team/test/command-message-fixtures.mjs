@@ -29,6 +29,17 @@ export function fakeRoots() {
       if (revision !== undefined && found.revision !== revision) error('BINDING_STALE')
       return {...found}
     },
+    // The production service requires this synchronous last gate; a fixture that
+    // omitted it would silently exercise a rejected-before-host path instead.
+    recheckBinding(id, revision, endpoint) {
+      const found = bindings[id]
+      if (!found) error('BINDING_NOT_FOUND')
+      if (found.invalid) error(found.invalid)
+      if (found.modelState !== 'ready') error('MODEL_REQUIRED')
+      if (found.revision !== revision || !endpoint
+        || ['bindingId','revision','sessionId','workspaceId','slot'].some(key => found[key] !== endpoint[key])) error('BINDING_STALE')
+      return {...found}
+    },
   }
 }
 export const request = (key = 'k1', extra = {}) => ({requestId: key, targetBindingId: 'b', expectedRevision: 1, body: 'report blockers', ...extra})

@@ -306,6 +306,7 @@ function renderRoleBindingForm({
   setEffort,catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure,bindWork,
   candidate,bindAck,setBindAck,bindingsFresh,onBind,canOpenConversation,openConversation,button,
   pendingCandidate,onInspectEnsure,onInspectBind,label,
+  candidateModelState,repairEligible,repairWork,canRepair,onCheckModel,onRepairModel,modelObservation,
 }) {
   const card = (heading,...children) => h('section',{className:'atw-manager-pane',style:{marginBottom:14}},h('h3',null,heading),...children)
   const field = (label,value,onChange,options={}) => h('label',{className:'atw-field'},h('span',null,label),h('input',{value,'aria-label':label,disabled:busy,onChange:event=>onChange(event.target.value),...options}))
@@ -316,6 +317,12 @@ function renderRoleBindingForm({
     ? `现任：${label(previous)} · 工作区 ${workspaceLabel(previous.workspaceId)} · 版本 ${expectedRevision ?? '待刷新'}`
     : expectedRevision === 0 ? '该角色当前没有绑定。' : '角色版本尚未确认，请刷新持久绑定。'
   const modelOptionsCount = catalogGroups.reduce((total,group)=>total+(group.models || []).length,0)
+  const modelFields = () => h(React.Fragment,null,catalogError?h('p',{role:'alert',className:'atw-error'},catalogError):null,
+    selectField('提供商',provider,chooseProvider,providerOptions,catalog?'请选择提供商':'目录不可用'),
+    selectField('模型',model,chooseModel,modelOptions,!provider?'请先选择提供商':'请选择模型'),
+    effortOptions.length?selectField('推理强度（可选）',effort,setEffort,effortOptions,'使用默认强度'):null,
+    catalog?h('p',{className:'atw-muted'},`目录 ${catalogGroups.length} 个提供商 · ${modelOptionsCount} 个模型`):null,
+    h('label',null,h('input',{type:'checkbox',checked:selectionAck,disabled:busy,onChange:event=>setSelectionAck(event.target.checked)}),' 我明确选择此模型，并知悉宿主 selectModel 会在后台修改全局默认模型。'))
   return [
     card('选择指挥角色',
       h('label',{className:'atw-field'},h('span',null,'绑定角色'),h('select',{'aria-label':'绑定角色',value:slot,disabled:busy||!!uncertain(bindWork),onChange:event=>setSlot(event.target.value)},
@@ -326,7 +333,7 @@ function renderRoleBindingForm({
       h('div',{className:'atw-row'},button('核对已有会话',()=>{setMode('existing');setSelectionAck(false)},!!uncertain(rootWork)),
         button('新建普通会话',()=>{setMode('new');setSelectionAck(false)},!!uncertain(rootWork)||!canEnsure('new'))),
       h('form',{onSubmit:onEnsure},h('p',null,`工作区：${workspaceLabel(workspaceId)||'请先选择已登记工作区'}`),
-        mode==='existing'?h(React.Fragment,null,h('p',null,'只验证并复用所填根会话，不存在时不会创建。'),
+        mode==='existing'?h(React.Fragment,null,h('p',null,'只验证并复用所填根会话，不存在时不会创建。保留原模型，无需重新选择；模型无法确认仍可绑定，但暂不可下发。'),
           rootRows.length?selectField('从本工作区选择根会话',sessionId,setSessionId,rootRows.map(row=>({value:row.id,label:row.label})),'请选择会话'):null,
           field('已有普通会话 ID',sessionId,setSessionId,{required:true})):
           h(React.Fragment,null,catalogError?h('p',{role:'alert',className:'atw-error'},catalogError):null,
@@ -341,11 +348,23 @@ function renderRoleBindingForm({
           mode==='new'?'创建并选择明确模型':'核对并复用（不创建）')),
       rootWork?h('div',null,h('p',null,`会话操作：${rootWork.operation?.state||'结果未知'} · ${rootWork.operation?.sessionId||rootWork.sessionId||'尚未确认会话 ID'} · 模型：${rootWork.operation?.modelState||'未确认'}`),
         button('查证会话操作',onInspectEnsure,!capability?.roots?.inspect)):null,
+      candidate?h('div',{'aria-label':'候选模型核对与修复'},
+        h('p',null,`候选模型：${candidateModelState || '未确认'}；模型重核只读，不改变宿主默认。`),
+        button('模型重核（不选模）',onCheckModel,!capability?.roots?.inspect),
+        repairEligible?h(React.Fragment,null,
+          h('p',null,'仅修复原创建成功的会话，不重建。请先模型重核，再明确选择模型修复；修复会修改宿主全局默认模型。'),
+          mode==='existing'?modelFields():null,
+          button('选择模型修复原会话',onRepairModel,!canRepair||!capability?.roots?.create||!selectionAck||!provider.trim()||!model.trim()))
+          :h('p',null,'已有普通会话保留原模型；本入口不为它自动选模。'),
+        repairWork?h('div',null,h('p',{className:'atw-id'},`模型修复原请求：${repairWork.operationId} · ${repairWork.input?.sessionId} · ${repairWork.operation?.state || 'unknown'}`),
+          repairWork.operation?.error?h('p',{role:'alert'},repairWork.operation.error.code || '模型修复待核对'):null,
+          uncertain(repairWork)?h('p',null,'修复结果未知；只查证原号和模型重核，禁止重复提交，绝不重建。'):null):null,
+        modelObservation?h('p',null,`模型重核：${modelObservation.modelState} · ${modelObservation.selection?.provider || '未确认'} / ${modelObservation.selection?.model || '未确认'}`):null):null,
       h('p',{className:'atw-muted'},pendingCandidate
         ?'已有创建成功的会话待绑定。请重试绑定或核对此会话；完成前不能新建另一会话。'
-        :'新建后模型选择失败会保留会话 ID；请先在 DSH 设置模型，再通过已有会话核对恢复，不重复创建。')),
+        :'新建后模型选择失败会保留会话 ID；请使用模型重核/选择修复入口，不重复创建。')),
     card('② 明确绑定角色',h('form',{onSubmit:onBind},h('p',{className:'atw-id'},`候选根会话：${candidate||'先完成上一步核对'}`),
-      h('p',null,`角色：${slot==='overall-commander'?'总指挥（全局唯一）':'项目指挥'} · 工作区 ${workspaceLabel(workspaceId)} · 模型 ${rootWork?.operation?.modelState==='ready'?'就绪':'待设置（仍可绑定，暂不可发送）'}`),
+      h('p',null,`角色：${slot==='overall-commander'?'总指挥（全局唯一）':'项目指挥'} · 工作区 ${workspaceLabel(workspaceId)} · 模型 ${candidateModelState==='ready'?'就绪':'待设置（仍可绑定，暂不可发送）'}`),
       h('p',null,previous?`将替换：${label(previous)}`:'该角色当前没有绑定。'),
       h('label',null,h('input',{type:'checkbox',checked:bindAck,disabled:busy,onChange:event=>setBindAck(event.target.checked)}),' 我已核对候选会话与上述角色绑定。'),
       h('button',{type:'submit',disabled:busy||!candidate||!bindAck||!bindingsFresh||expectedRevision===null||!!uncertain(rootWork)||!!uncertain(bindWork)||!capability?.roots?.bind},'保存角色绑定')),
@@ -1206,25 +1225,61 @@ function buildClient(React) {
   }
   function WorkspaceDetails({workspaceId,workspaces,onEnabled}) {
     const [snapshot,setSnapshot]=useState(null),[error,setError]=useState(''),[ack,setAck]=useState(false),[busy,setBusy]=useState(false),[pending,setPending]=useState(()=>{try{const value=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.enable.v1:'+workspaceId)||'null');return value===null?null:value?.action==='workspace-enable'&&value.workspaceId===workspaceId&&typeof value.requestId==='string'&&value.requestId&&value.confirmed===true?value:{corrupt:true}}catch{return {corrupt:true}}}),[notice,setNotice]=useState('')
-    const flight=useRef(false),alive=useRef(true)
-    useEffect(()=>{alive.current=true;read();return()=>{alive.current=false}},[workspaceId])
+    const [preview,setPreview]=useState(null),[choices,setChoices]=useState({}),[previewBusy,setPreviewBusy]=useState(false)
+    const flight=useRef(false),alive=useRef(true),previewFlight=useRef(false),scope=useRef(workspaceId),previewEpoch=useRef(0)
+    scope.current=workspaceId
+    useEffect(()=>{alive.current=true;setPreview(null);setAck(false);read();return()=>{alive.current=false}},[workspaceId])
+    async function inspect(){
+      if(flight.current||previewFlight.current)return
+      const target=workspaceId;previewEpoch.current++;previewFlight.current=true;setPreviewBusy(true);setPreview(null);setAck(false);setError('')
+      try{
+        const next=await api({action:'workspace-migration-preview',workspaceId:target,...(pending&&!pending.corrupt?{enableRequestId:pending.requestId}:{})}),registration=next.identityRegistration
+        if(next.workspace?.workspaceId!==target||next.readOnly!==true||next.dryRun!==true||typeof registration?.fingerprint!=='string'||!registration.fingerprint||!Array.isArray(registration.candidates))throw Error('预检范围或身份登记契约不完整，停止启用')
+        const slugs=registration.candidates.map(row=>row?.legacySlug)
+        if(slugs.some(slug=>typeof slug!=='string'||!slug.trim())||new Set(slugs).size!==slugs.length)throw Error('预检候选目录缺失或重复，停止启用')
+        if(alive.current&&scope.current===target)setPreview({...next,authorizationEpoch:previewEpoch.current})
+      }catch(error){if(alive.current&&scope.current===target)setError('只读预检失败：'+uiFailure(error)+'；用户输入已保留，旧授权失效，请重新预检。')}
+      finally{previewFlight.current=false;if(alive.current&&scope.current===target)setPreviewBusy(false)}
+    }
     async function read(){try{const next=await api({action:'workspace-status',workspaceId});if(next.workspace?.workspaceId!==workspaceId)throw Error('工作区状态范围不符');if(alive.current){setSnapshot(next);setError('')}}catch(error){if(alive.current)setError(uiFailure(error))}}
     async function copy(value){try{await globalThis.navigator.clipboard.writeText(String(value));setNotice('已复制')}catch(error){setError('复制失败：'+error.message)}}
-    async function enable(event){event.preventDefault();if(!ack||flight.current||pending?.corrupt)return;flight.current=true;setBusy(true);setError('');try{
-      const body=pending||{action:'workspace-enable',workspaceId,requestId:requestId(),confirmed:true};const key='dsh-agent-team.enable.v1:'+workspaceId,encoded=JSON.stringify(body)
+    const registration=preview?.identityRegistration,candidates=registration?.candidates||[],fingerprint=registration?.fingerprint
+    const authorizationKey=preview?fingerprint+':'+preview.authorizationEpoch:null
+    const allHandled=!!preview&&candidates.every(row=>choices[row.legacySlug]===authorizationKey)
+    const pendingDecision=pending?.identityDecision,recovery=preview?.recovery
+    const exactPayload=(a,b)=>{const normalize=value=>Array.isArray(value)?value.map(normalize):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().map(key=>[key,normalize(value[key])])):value;return JSON.stringify(normalize(a))===JSON.stringify(normalize(b))}
+    const trustedRecovery=!!pending&&recovery?.readOnly===true&&recovery.workspaceId===workspaceId&&recovery.requestId===pending.requestId&&typeof recovery.payloadHash==='string'&&exactPayload(recovery.payload,pending)
+    const safeReplay=trustedRecovery&&recovery.safeReplay===true&&recovery.identityCommitted===true
+    const canEndLegacy=trustedRecovery&&!pendingDecision&&recovery.canEndLegacyIntent===true
+    function endLegacyIntent(){if(!canEndLegacy||flight.current||previewFlight.current)return;try{const key='dsh-agent-team.enable.v1:'+workspaceId;globalThis.localStorage.removeItem(key);if(globalThis.localStorage.getItem(key)!==null)throw Error('旧意图未能结束');setPending(null);setPreview(null);setChoices({});setAck(false);setNotice('已显式结束本地旧意图；服务端原检查点保留。请重新只读预检，确认后使用新请求号。')}catch(error){setError(uiFailure(error))}}
+    const pendingIssue=pending&&pending.workspaceId!==workspaceId&&!pending.corrupt?'工作区已切换，原请求属于其他工作区；请重新打开此工作区面板，不发送原请求。':pending?.corrupt?'原启用请求记录损坏，停止新写入；请保留原记录核查。':pending&&!pendingDecision?'旧 pending 请求缺少身份授权，不能给原请求号补入新 payload；原记录已保留。请由管理者核查原请求检查点，确认未执行或完成恢复后再处理，不能自动换号重试。':pending&&(!Array.isArray(pendingDecision.newProjectSlugs)||typeof pendingDecision.fingerprint!=='string')?'原启用请求身份授权损坏；保留记录并停止提交。':pending&&preview&&!safeReplay&&(pendingDecision.fingerprint!==fingerprint||JSON.stringify([...pendingDecision.newProjectSlugs].sort())!==JSON.stringify(candidates.map(row=>row.legacySlug).sort()))?'预检已漂移，原请求授权不再匹配。保留原请求和用户输入；禁止沿用旧授权或换 payload 重试，请核查检查点后安全恢复。':''
+    const ws=snapshot?.workspace,identity=snapshot?.identity||workspaces.find(w=>w.id===workspaceId)?.identity
+    const canEnable=ack&&(safeReplay||allHandled)&&!pendingIssue&&ws?.workspaceId===workspaceId&&preview?.workspace?.workspaceId===workspaceId&&(ws?.initialized===false||safeReplay)&&ws.registered===true&&ws.authorized===true&&ws.writable===true&&!Object.values(snapshot?.reasons||{}).includes('PYTHON_UNAVAILABLE')
+    async function enable(event){event.preventDefault();if(!canEnable||flight.current||previewFlight.current)return;flight.current=true;setBusy(true);setError('');try{
+      const body=pending||{action:'workspace-enable',workspaceId,requestId:requestId(),confirmed:true,identityDecision:{fingerprint,newProjectSlugs:candidates.map(row=>row.legacySlug)}};const key='dsh-agent-team.enable.v1:'+workspaceId,encoded=JSON.stringify(body)
       if(!globalThis.localStorage?.setItem)throw Error('无法保存启用请求，请恢复本地存储')
       globalThis.localStorage.setItem(key,encoded);if(globalThis.localStorage.getItem(key)!==encoded)throw Error('启用请求无法持久保存');setPending(body)
-      const result=await api(body);if(alive.current){setNotice(result.replayed?'已回放原启用请求':'启用操作已返回，请重新检测四态');setAck(false);await read();onEnabled?.()}
-    }catch(error){if(alive.current)setError(uiFailure(error)+(error.detail?' · 检查点：'+asText(error.detail):'')+'；原请求号保留，重试仍使用原请求号。')}finally{flight.current=false;if(alive.current)setBusy(false)}}
-    const ws=snapshot?.workspace,identity=snapshot?.identity||workspaces.find(w=>w.id===workspaceId)?.identity
+      const result=await api(body);if(alive.current){setNotice((result.replayed?'已回放原启用请求':'启用操作已返回，请重新检测四态')+(result.checkpoint?' · 检查点：'+asText(result.checkpoint):''));setAck(false);setPreview(null);await read();onEnabled?.()}
+    }catch(error){if(alive.current){setPreview(null);setAck(false);setError(uiFailure(error)+(error.detail?' · 检查点：'+asText(error.detail):'')+'；原请求号与完整 payload 保留，用户输入保留但旧授权失效，必须重新只读预检。')}}finally{flight.current=false;if(alive.current)setBusy(false)}}
     return h('section',{'aria-label':'工作区状态与身份'},h('p',null,'工作区 · '+(workspaces.find(w=>w.id===workspaceId)?.title||workspaceId)),h('p',{className:'atw-id'},'workspaceId：'+workspaceId),h('button',{type:'button',onClick:()=>copy(workspaceId)},'复制工作区 ID'),
       h('p',{className:'atw-id'},'规范根路径：'+(ws?.canonicalRoot||'未知')),ws?.canonicalRoot?h('button',{type:'button',onClick:()=>copy(ws.canonicalRoot)},'复制规范根路径'):null,
       h('p',{className:'atw-id'},'项目身份：'+(identity?.projectId||'身份未知（历史记录）')),identity?.projectId?h('button',{type:'button',onClick:()=>copy(identity.projectId)},'复制项目身份'):h('p',null,uiReason(identity?.unknownReason||'IDENTITY_UNKNOWN')),
       h('div',{className:'atw-identity-grid'},...Object.entries({registered:'已注册',authorized:'已授权',writable:'可写',initialized:'已启用'}).map(([key,label])=>h('p',{key},label+'：'+(typeof ws?.[key]==='boolean'?(ws[key]?'是':'否'):'未知')))),
       h('h3',null,'能力与原因'),...Object.entries(snapshot?.capabilities||{}).map(([key,value])=>h('p',{key},key+'：'+(value?'可用':'不可用')+(snapshot.reasons?.[key]?' · '+uiReason(snapshot.reasons[key]):''))),
       h('button',{type:'button',disabled:busy,onClick:read},'重新检测工作区'),
-      ws?.initialized===false?h('form',{onSubmit:enable},h('h3',null,'启用团队协作'),h('p',null,'将在所选工作区补齐运行文件、导入既有身份并登记启用标记；保留已有文件，不自动创建或下发任务。'),Object.values(snapshot.reasons||{}).includes('PYTHON_UNAVAILABLE')?h('p',{role:'status'},uiReason('PYTHON_UNAVAILABLE')):null,pending?.requestId?h('p',{className:'atw-id'},'原启用请求：'+pending.requestId):null,h('label',null,h('input',{type:'checkbox',checked:ack,disabled:busy,onChange:e=>setAck(e.target.checked)}),'我确认仅在上述工作区启用团队协作'),h('button',{type:'submit',disabled:busy||!ack||ws.registered!==true||ws.authorized!==true||ws.writable!==true||Object.values(snapshot.reasons||{}).includes('PYTHON_UNAVAILABLE')||pending?.corrupt},pending?'重试原启用请求':'确认启用团队协作')):null,
-      pending?.corrupt?h('p',{role:'alert'},'原启用请求记录损坏，停止新写入；请保留原记录核查。'):null,error?h('p',{role:'alert'},error):null,notice?h('p',{role:'status'},notice):null)
+      ws?.initialized===false||pending&&!pending.corrupt?h('form',{onSubmit:enable},h('h3',null,'启用团队协作'),h('p',null,'先只读预检目录与身份原因，再逐项确认将新增的项目身份。启用保留已有文件，不移动目录、不自动创建或下发任务。'),
+        h('button',{type:'button',disabled:busy||previewBusy,onClick:inspect},previewBusy?'只读预检中…':'只读预检身份登记'),
+        preview?h('section',{'aria-label':'身份登记预检'},h('p',null,'预检目录：'+(preview.workspace.canonicalRoot||ws.canonicalRoot||'未知')),h('p',{className:'atw-id'},'身份预检指纹：'+fingerprint),
+          ...candidates.map(row=>h('div',{key:row.legacySlug},h('p',null,'目录：'+(row.directory||row.path||row.rel||'projects/'+row.legacySlug)),h('p',null,'原因：'+asText(row.reason||row.issues||'缺少项目身份，需显式登记')),h('p',null,'将新增身份：'+asText(row.projectId||row.proposedProjectId||('新项目 · '+row.legacySlug))),h('label',null,h('input',{type:'checkbox',checked:!!choices[row.legacySlug],disabled:busy||previewBusy,onChange:e=>setChoices(old=>({...old,[row.legacySlug]:e.target.checked?authorizationKey:false}))}),'我确认这是待登记的新项目 · '+row.legacySlug),choices[row.legacySlug]&&choices[row.legacySlug]!==authorizationKey?h('p',{role:'status'},'此前选择已保留，但预检授权已失效；请取消后重新勾选确认。'):null)),
+          !candidates.length?h('p',null,'无待登记的新项目身份。'):null,
+          ...(preview.importPreview?.stopped||[]).map((row,index)=>h('p',{key:'stop'+index},'待处理目录：'+row.legacySlug+' · '+asText(row.issues))),
+          ...(preview.conflicts||[]).map((row,index)=>h('p',{key:'conflict'+index},'预检原因：'+asText(row.message||row.kind||row)))):h('p',{role:'status'},'尚无有效预检，不能提交；此前输入保留但不构成授权。'),
+        Object.values(snapshot?.reasons||{}).includes('PYTHON_UNAVAILABLE')?h('p',{role:'status'},uiReason('PYTHON_UNAVAILABLE')):null,
+        pending?.requestId?h('p',{className:'atw-id'},'原启用请求：'+pending.requestId+'；恢复仅重放已保存的完整 payload，不更换请求号。'):null,
+        canEndLegacy?h('button',{type:'button',disabled:busy||previewBusy,onClick:endLegacyIntent},'结束旧意图并重新开始'):null,
+        safeReplay?h('p',{role:'status'},'服务端检查点证明身份已提交且 mapping / p0 / ledger 一致；仅允许回放原 payload。'):null,
+        h('label',null,h('input',{type:'checkbox',checked:ack,disabled:busy||previewBusy||!preview,onChange:e=>setAck(e.target.checked)}),'我确认仅在上述工作区启用团队协作'),h('button',{type:'submit',disabled:busy||previewBusy||!canEnable},pending?'重试原启用请求':'确认启用团队协作')):null,
+      pendingIssue?h('p',{role:'alert'},pendingIssue):null,error?h('p',{role:'alert'},error):null,notice?h('p',{role:'status'},notice):null)
   }
   function Manager({ active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onTools, onArchive, onBack }) {
     const [data, setData] = useState(null)
@@ -2456,6 +2511,8 @@ function buildClient(React) {
     const [bindAck, setBindAck] = useState(false)
     const [rootWork, setRootWork] = useState(() => saved().ensure || null)
     const [bindWork, setBindWork] = useState(() => saved().bind || null)
+    const [modelObservation, setModelObservation] = useState(null)
+    const [repairWork, setRepairWork] = useState(() => saved().repair || null)
     const [sourceId, setSourceId] = useState('')
     const [target, setTarget] = useState(null)
     const [sourceQuery, setSourceQuery] = useState('')
@@ -2558,7 +2615,7 @@ function buildClient(React) {
         globalThis.localStorage.setItem(storageKey, encoded)
         if (globalThis.localStorage.getItem(storageKey) !== encoded) throw new Error('写入未持久保存')
       } catch (error) { throw new Error(`操作恢复记录无法安全保存，请查证原操作：${error.message}`) }
-      if (kind === 'ensure') setRootWork(value); else setBindWork(value)
+      if (kind === 'ensure') setRootWork(value); else if (kind === 'repair') setRepairWork(value); else setBindWork(value)
     }
     const uncertain = rootOperationUncertain
     const source = bindings.find(row => row.bindingId === sourceId)
@@ -2593,7 +2650,13 @@ function buildClient(React) {
     const candidateReceipt = rootWork?.operation?.state === 'created' ? rootWork : rootWork?.creationReceipt
     const candidate = candidateReceipt?.operation?.sessionId || candidateReceipt?.sessionId || null
     const pendingCandidate = roleCandidatePending({rootWork,bindWork,bindings})
-    const canEnsure = nextMode => !uncertain(rootWork) && !uncertain(bindWork)
+    const creationReceipt = rootWork?.creationReceipt || rootWork
+    const repairEligible = creationReceipt?.input?.mode === 'new' && creationReceipt?.operation?.state === 'created' && candidate === (creationReceipt.operation.sessionId || creationReceipt.sessionId)
+    const candidateModelState = modelObservation?.sessionId === candidate ? modelObservation.modelState
+      : repairWork?.input?.sessionId === candidate ? repairWork.operation?.modelState : rootWork?.operation?.modelState
+    const repairUnresolved = !!repairWork && uncertain(repairWork) && !repairWork.checked
+    const canRepair = repairEligible && modelObservation?.sessionId === candidate && modelObservation.modelState === 'model-required' && !repairUnresolved
+    const canEnsure = nextMode => !uncertain(rootWork) && !uncertain(bindWork) && !repairUnresolved
       && (!pendingCandidate || (nextMode === 'existing' && sessionId.trim() === candidate))
     async function discover(ticket) {
       setBindingsFresh(false)
@@ -2647,7 +2710,7 @@ function buildClient(React) {
           setCapability(caps)
           if (caps?.model?.catalog) {
             try {
-              const modelCatalog = await collaborationApi({ action: 'model-catalog' })
+              const modelCatalog = await collaborationApi({ action: 'model-catalog', workspaceId })
               if (valid(ticket)) { setCatalog(modelCatalog); setCatalogError('') }
             } catch (error) { if (valid(ticket)) { setCatalog(null); setCatalogError(`${error.code || '模型目录不可用'}：${error.message}`) } }
           } else if (valid(ticket)) { setCatalog(null); setCatalogError('宿主未提供模型目录，无法以下拉方式选择模型。') }
@@ -2711,10 +2774,61 @@ function buildClient(React) {
           throw error
         }
         if (!valid(ticket)) return
-        rememberWork('ensure', { ...work, ...result }); setBindAck(false)
+        rememberWork('ensure', { ...work, ...result }); setBindAck(false); setModelObservation(null)
+        // A new candidate must not inherit another session's repair observation.
+        if (!pendingCandidate) rememberWork('repair', null)
         if (result.operation?.sessionId || result.sessionId) setSessionId(result.operation?.sessionId || result.sessionId)
         setRootError(result.operation?.error ? `会话操作详情：${result.operation.error.code || asText(result.operation.error)}` : result.operation?.state === 'rejected' ? '会话操作未成功：rejected' : '')
-        setNotice(result.operation?.state === 'created' ? '会话已核对；请在下一步明确绑定角色。' : '创建结果未知，请只查证，不重复创建。')
+        setNotice(result.operation?.state === 'created'
+          ? result.operation?.modelState === 'model-required'
+            ? '会话已核对；可绑定角色，但模型待确认，确认前不可下发。'
+            : '会话已核对；请在下一步明确绑定角色。'
+          : result.operation?.state === 'rejected'
+            ? '会话操作已明确拒绝；请修正原因后重新核对，不会自动创建会话。'
+            : '创建结果未知，请只查证，不重复创建。')
+      })
+    }
+    function checkModel() {
+      if (!candidate || !capability?.roots?.inspect) return
+      run('root', async ticket => {
+        // Unknown mutations are inspected using their original ID, never replayed.
+        let observedRepair = repairWork
+        if (repairWork?.input?.sessionId === candidate) {
+          const receipt = await collaborationApi({action:'session-root-inspect',operationId:repairWork.operationId})
+          if (!valid(ticket)) return
+          observedRepair = {...repairWork,...receipt}
+          rememberWork('repair', observedRepair)
+        }
+        const observation = await collaborationApi({action:'session-root-model-check',workspaceId,sessionId:candidate})
+        if (!valid(ticket)) return
+        if (observation.workspaceId !== workspaceId || observation.sessionId !== candidate || !['ready','model-required'].includes(observation.modelState) || observation.changesHostDefault !== false) throw new Error('模型核对响应范围无法确认')
+        setModelObservation(observation); setSelectionAck(false)
+        if (observedRepair?.input?.sessionId === candidate) rememberWork('repair',{...observedRepair,checked:['created','unknown','rejected'].includes(observedRepair.operation?.state),observation})
+        await discover(ticket)
+        if (valid(ticket)) setNotice(observation.modelState === 'ready' ? '模型重核就绪；未选择模型，也未修改宿主默认。' : '模型重核仍待设置；保留原会话，可明确选择修复，不会重建。')
+      })
+    }
+    function repairModel() {
+      const recorded = saved().repair
+      // Read the durable gate too: a stale event handler must not re-submit an
+      // unknown request after the first async turn has already completed.
+      if (recorded && uncertain(recorded) && !recorded.checked) return
+      if (!canRepair || !selectionAck || !provider.trim() || !model.trim() || !capability?.roots?.create) return
+      run('root', async ticket => {
+        const input = {workspaceId,sessionId:candidate,selection:{provider:provider.trim(),model:model.trim(),...(effort.trim()?{reasoningEffort:effort.trim()}:{})}}
+        const work = {operationId:requestId(),input,...(recorded ? {previousRepairs:[...(recorded.previousRepairs || []),{operationId:recorded.operationId,input:recorded.input,operation:recorded.operation,checked:recorded.checked,observation:recorded.observation}]} : {})}
+        rememberWork('repair',work); setModelObservation(null); setSelectionAck(false)
+        let result
+        try { result = await collaborationApi({action:'session-root-model-repair',operationId:work.operationId,...input}) }
+        catch (error) {
+          if (valid(ticket)) rememberWork('repair',{...work,operation:{state:'unknown',sessionId:candidate,modelState:'model-required',error:{code:error.code || 'RECEIPT_UNKNOWN'}}})
+          throw error
+        }
+        if (!valid(ticket)) return
+        rememberWork('repair',{...work,...result})
+        setNotice(result.operation?.state === 'created' && result.operation?.modelState === 'ready'
+          ? '原会话模型修复成功；未创建另一会话。' : '模型修复结果未知；保留原请求号，请先模型重核与查证，不会重复选模或重建。')
+        await discover(ticket)
       })
     }
     function bindRoot(event) {
@@ -2834,7 +2948,8 @@ function buildClient(React) {
       card('服务能力', h('p', null, `会话管理：${capability?.roots?.inspect ? '可读取' : '不可用 / 检测中'} · 消息：${capability?.messages?.available ? '可用' : '不可用 / 检测中'} · 会话工具：${capability?.tools?.available ? '已注册（仍待真实可见性验收）' : '不可用'}`),
         capability?.messages?.reason ? h('p', null, asText(capability.messages.reason)) : null,
         capability?.tools?.reason ? h('p', null, asText(capability.tools.reason)) : null,
-        rootError ? h('p', { role: 'alert', className: 'atw-error' }, rootError, ' 操作结果不明时请查证原操作，不要重新创建。') : null,
+        rootError ? h('p', { role: 'alert', className: 'atw-error' }, rootError,
+          uncertain(rootWork) || uncertain(bindWork) ? ' 操作结果不明时请查证原操作，不要重新创建。' : '') : null,
         button('重新检测服务', () => setDetection(value => value + 1)), button('刷新持久绑定', () => run('root', ticket => discover(ticket)), !capability?.roots?.inspect),
         ...bindings.map(row => h('div', { key: row.bindingId, className: 'atw-row' },
           h('span', { className: 'atw-id' }, label(row)),
@@ -2847,6 +2962,7 @@ function buildClient(React) {
         setEffort:value=>{setEffort(value);setSelectionAck(false)},catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure:ensureRoot,bindWork,
         candidate,bindAck,setBindAck,bindingsFresh,onBind:bindRoot,canOpenConversation,openConversation,button,
         pendingCandidate,onInspectEnsure:()=>inspectWork('ensure',rootWork),onInspectBind:()=>inspectWork('bind',bindWork),label,
+        candidateModelState,repairEligible,repairWork,canRepair,onCheckModel:checkModel,onRepairModel:repairModel,modelObservation,
       }),
       card('③ 指挥消息与关联回复',
         bindingPicker('source'),

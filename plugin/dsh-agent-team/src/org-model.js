@@ -433,7 +433,7 @@ function fingerprintOf(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex')
 }
 
-export function createOrgModel({ root, controlRoot=root, service, outcomes, dispatchTask }) {
+export function createOrgModel({ root, controlRoot=root, service, outcomes, dispatchTask, authorizeWorkspace }) {
   const store = orgStore(root)
   const lookup = name => {
     try {
@@ -445,7 +445,7 @@ export function createOrgModel({ root, controlRoot=root, service, outcomes, disp
   const agents = () => lookup('agents')
   const sessions = () => lookup('sessions')
   const persistence = () => lookup('sessionPersistence')
-  const authority=createRootAuthority({controlRoot,registry:{get:id=>registry()?.get(id),list:()=>registry()?.list(),get archivedSessionIds(){return registry()?.archivedSessionIds??[]}},lookup})
+  const authority=createRootAuthority({controlRoot,registry:{get:id=>registry()?.get(id),list:()=>registry()?.list(),get archivedSessionIds(){return registry()?.archivedSessionIds??[]}},lookup,authorizeWorkspace})
   // Two host channels exist and they are not interchangeable (see
   // artifacts/V08-ORG-003-dispatch.md §0):
   //   - `sessionController.prompt({sessionId,...})` resumes and prompts ANY

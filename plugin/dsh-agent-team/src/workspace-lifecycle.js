@@ -30,9 +30,10 @@ import { randomUUID, createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { text, samePath } from './core.js'
+import { withIdentityCommitLock } from './identity-commit-lock.js'
 import {
-  buildImportPlan, commitImportPlan, loadMappingDocument, findProjectByWorkspaceId,
-  DEFAULT_MAPPING_PATH, LEDGER_FILES, sha256Hex,
+  buildImportPlan, commitImportPlanSafe, loadMappingDocument, findProjectByWorkspaceId,
+  DEFAULT_MAPPING_PATH, LEDGER_FILES, sha256Hex, listProjectDirs, observeProjectDir, observationFingerprint,
 } from './project-identity.js'
 
 export const WORKSPACE_ACTIONS = Object.freeze([
@@ -73,10 +74,63 @@ function atomicWriteJsonSync(path, value) {
   renameSync(tmp, path)
 }
 
-// Read-only SQL executor over an EXISTING sqlite file (never creates, never WAL).
+// Never open the authority with SQLite: even mode=ro can create a missing shm,
+// while immutable=1 silently ignores committed WAL. Only SQLite's disposable
+// private copy may create/recover sidecars. No credentials or other files copy.
 function withReadOnlyDb(file, fn) {
-  const db = new DatabaseSync(readOnlyUri(file))
-  try { db.exec('PRAGMA query_only=ON;'); return fn(db) } finally { try { db.close() } catch { /* ignore */ } }
+  const fs = process.getBuiltinModule('node:fs')
+  const path = process.getBuiltinModule('node:path')
+  const os = process.getBuiltinModule('node:os')
+  const source = path.resolve(file)
+  const changed = () => fail('OBSERVATION_CHANGED', 409, 'SQLite authority changed during read-only observation')
+  const capture = () => ['', '-wal', '-journal'].map(suffix => {
+    const name = `${source}${suffix}`
+    let stat
+    try { stat = fs.lstatSync(name, { bigint: true }) } catch (error) {
+      if (suffix && error.code === 'ENOENT') return { suffix, signature: null }
+      throw error
+    }
+    if (!stat.isFile() || stat.isSymbolicLink()) fail('PATH_FORBIDDEN', 403, 'SQLite observation requires regular DB/WAL/journal files')
+    const bytes = fs.readFileSync(name)
+    const signature = [stat.dev, stat.ino, stat.size, stat.mtimeNs, stat.ctimeNs,
+      createHash('sha256').update(bytes).digest('hex')].join(':')
+    return { suffix, signature, bytes }
+  })
+  const before = capture()
+  const signatures = rows => JSON.stringify(rows.map(row => [row.suffix, row.signature]))
+  const baseline = signatures(before)
+  const assertUnchanged = () => { if (signatures(capture()) !== baseline) changed() }
+  // Scratch location for disposable copies. Defaults to the OS temp directory; an
+  // override exists so a test can isolate its own snapshots from concurrent readers
+  // in other test files (asserting cleanup against a shared tmpdir is inherently racy).
+  const base = fs.realpathSync(process.env.DSH_SQLITE_PREVIEW_ROOT || os.tmpdir())
+  const temp = fs.mkdtempSync(path.join(base, 'dsh-sqlite-preview-'))
+  const owner = fs.lstatSync(temp)
+  let db
+  try {
+    fs.chmodSync(temp, 0o700)
+    const copy = path.join(temp, 'snapshot.sqlite3')
+    for (const row of before) if (row.bytes) fs.writeFileSync(`${copy}${row.suffix}`, row.bytes, { flag: 'wx', mode: 0o600 })
+    assertUnchanged()
+    // No immutable URI: SQLite must replay committed frames from the copied WAL.
+    db = new DatabaseSync(copy)
+    db.exec('PRAGMA query_only=ON; BEGIN;')
+    const result = fn(db, assertUnchanged)
+    if (result && typeof result.then === 'function') throw new TypeError('SQLite snapshot callback must be synchronous')
+    assertUnchanged()
+    return result
+  } finally {
+    try { if (db) db.close() } finally {
+      // Verify the exact owned absolute directory before recursive removal. Never
+      // follow a replaced path or remove any source/control-root directory.
+      const current = fs.lstatSync(temp)
+      if (path.dirname(temp) !== base || !path.basename(temp).startsWith('dsh-sqlite-preview-') ||
+          current.isSymbolicLink() || !current.isDirectory() || current.dev !== owner.dev || current.ino !== owner.ino || fs.realpathSync(temp) !== temp) {
+        fail('PATH_FORBIDDEN', 403, 'SQLite temporary snapshot ownership lost; refusing cleanup')
+      }
+      fs.rmSync(temp, { recursive: true })
+    }
+  }
 }
 
 const SQLITE_OBJECTS = Object.freeze([
@@ -224,6 +278,7 @@ export function createWorkspaceLifecycle(deps = {}) {
   const flags = { ...(deps.flags ?? {}) }
   const templateDir = deps.templateDir ?? DEFAULT_TEMPLATE_DIR
   const flights = new Map()   // pathKey(root) -> migrationId (in-flight apply)
+  const previews = new Map() // read-only previews are ephemeral; no filesystem writes
 
   const markerPath = root => join(root, MARKER_REL)
   const indexPath = () => join(controlRoot, INDEX_REL)
@@ -327,7 +382,8 @@ export function createWorkspaceLifecycle(deps = {}) {
 
   function checkpointFor(root, migrationId, kind, extra = {}) {
     const path = join(root, '.agent-team-manager', 'migrations', migrationId, 'checkpoint.json')
-    const record = { migrationId, kind, canonicalRoot: root, stage: 'in-progress', steps: [], startedAt: iso(), ...extra }
+    const previous = readJsonFile(path)
+    const record = { migrationId, kind, canonicalRoot: root, stage: 'in-progress', steps: previous.data?.steps ?? [], startedAt: previous.data?.startedAt ?? iso(), ...extra }
     const write = () => atomicWriteJsonSync(path, record)
     write()
     return {
@@ -379,17 +435,98 @@ export function createWorkspaceLifecycle(deps = {}) {
   function p0ReadSql(root) {
     const file = join(root, '.agent-team-workbench-p0', 'p0.sqlite3')
     if (!existsSync(file)) return null
-    return async sql => withReadOnlyDb(file, db => db.prepare(sql).all())
+    // buildImportPlan awaits these SELECTs separately. Materialize both on one
+    // connection/transaction, then release ALL temporary resources synchronously.
+    // Reusing this reader is allowed only while the captured authority is intact.
+    const identityQueries = [
+      'SELECT workspace_key, project_id, registry_id, canonical_path, revision FROM bindings',
+      "SELECT workspace_key, locator, entity_id, generation, active, parent_mission_id, source_origin_json FROM identities WHERE kind='mission'",
+    ]
+    let cache = null
+    let assertUnchanged = null
+    return async (sql, params = []) => {
+      if (typeof sql !== 'string' || !/^\s*(SELECT|WITH)\b/i.test(sql)) fail('P0_AUTHORITY_READ_ONLY', 409, 'Preview reader accepts SELECT queries only')
+      assertUnchanged?.()
+      const key = JSON.stringify([sql, params])
+      if (!cache) {
+        cache = withReadOnlyDb(file, (db, verify) => {
+          const rows = new Map()
+          for (const query of new Set([...identityQueries, sql])) rows.set(JSON.stringify([query, query === sql ? params : []]), db.prepare(query).all(...(query === sql ? params : [])))
+          assertUnchanged = verify
+          return rows
+        })
+      }
+      if (!cache.has(key)) cache.set(key, withReadOnlyDb(file, db => {
+        assertUnchanged()
+        return db.prepare(sql).all(...params)
+      }))
+      assertUnchanged()
+      return cache.get(key).map(row => ({ ...row }))
+    }
   }
 
-  async function importIdentities(root, workspaceId, { expectedFingerprint } = {}) {
+  function enablePayload(workspaceId, requestId, profileId, identityDecision) {
+    return { action: 'workspace-enable', workspaceId, requestId, confirmed: true, ...(profileId === null ? {} : { profileId }), ...(identityDecision ? { identityDecision } : {}) }
+  }
+
+  function ledgerObservationFingerprint(root) {
+    // Exclude only the module's mapping-storage-only directory. Its creation by
+    // mapping commit is not an external ledger change; all real directories,
+    // including malformed/empty ones, remain in the fingerprint.
+    return observationFingerprint(listProjectDirs(root).map(dir => observeProjectDir(root, dir)).filter(row => !(row.isStorageDir && !row.hasLedger)))
+  }
+
+  function identityProof(plan) {
+    // Recovery outlives the commit lock: closing its last SQLite connection may
+    // checkpoint/remove WAL without changing authority. Persist the logical p0
+    // snapshot (bindings, entity/generation/active, etc.); commitImportPlanSafe
+    // separately retains its DB/WAL byte CAS while the lock is held.
+    return { mappingSha256: plan.loaded.sha256, observationFingerprint: plan.fingerprint, ledgerFingerprint: ledgerObservationFingerprint(plan.root), p0Fingerprint: sha256Hex(JSON.stringify(plan.p0)) }
+  }
+
+  function committedProofMatches(record, plan) {
+    const saved = record?.steps?.filter(step => step.step === 'identity').at(-1)?.detail
+    const prepared = record?.steps?.filter(step => step.step === 'identity-prepared').at(-1)?.detail
+    const current = identityProof(plan)
+    // A prepared record is written BEFORE commit. Only the exact planned mapping
+    // plus unchanged ledger and p0 authority can establish that commit succeeded.
+    const proof = saved?.recoveryProof ?? (prepared && { ...prepared, mappingSha256: prepared.plannedMappingSha256 })
+    return Boolean(!plan.rows.some(row => row.reasonCode === 'P0_IDENTITY_CONFLICT') &&
+      proof && proof.mappingSha256 === current.mappingSha256 &&
+      (proof.observationFingerprint === current.observationFingerprint || proof.ledgerFingerprint && proof.ledgerFingerprint === current.ledgerFingerprint) && proof.p0Fingerprint === current.p0Fingerprint)
+  }
+
+  async function enableRecovery(root, workspaceId, requestId, plan) {
+    const loaded = readJsonFile(join(root, '.agent-team-manager', 'migrations', `enable-${requestId}`, 'checkpoint.json'))
+    const record = loaded.data
+    const base = { readOnly: true, workspaceId, requestId, found: loaded.exists, stage: record?.stage ?? null, safeReplay: false, canEndLegacyIntent: false }
+    if (loaded.corrupt || !record || record.kind !== 'enable' || record.workspaceId !== workspaceId || record.requestId !== requestId || !samePath(record.canonicalRoot, root)) return base
+    const payload = enablePayload(workspaceId, requestId, record.profileId ?? null, record.identityDecision)
+    const fingerprint = sha256Hex(JSON.stringify({ workspaceId, profileId: record.profileId ?? null, ...(record.identityDecision ? { identityDecision: record.identityDecision } : {}) }))
+    if (record.fingerprint !== fingerprint) return base
+    const identityCommitted = committedProofMatches(record, plan)
+    const marker = readMarker(root)
+    const canEndLegacyIntent = !record.identityDecision && record.stage === 'failed' && !marker && !plan.loaded.exists &&
+      !record.steps?.some(step => ['identity', 'marker', 'index'].includes(step.step))
+    return { ...base, payload, payloadHash: sha256Hex(JSON.stringify(payload)), fingerprint, identityCommitted,
+      safeReplay: Boolean(record.identityDecision && identityCommitted), canEndLegacyIntent,
+      proof: identityCommitted ? identityProof(plan) : null }
+  }
+
+  async function importIdentities(root, workspaceId, { expectedFingerprint, identityDecision = null, recovery = null, onPrepare = null, authority } = {}) {
     const input = {
       root,
-      readSql: p0ReadSql(root),
-      p0DbPath: join(root, '.agent-team-workbench-p0', 'p0.sqlite3'),
+      readSql: authority.readSql,
+      p0DbPath: authority.p0DbPath,
       env: { workspaceId, source: 'host:registry' },
     }
-    const plan = await buildImportPlan(input)
+    let plan = await buildImportPlan(input)
+    if (identityDecision) {
+      if (committedProofMatches(recovery, plan) &&
+        JSON.stringify(recovery.identityDecision) === JSON.stringify(identityDecision)) {
+        // The original commit already succeeded; do not re-authorize an existing slug.
+      } else plan = await buildImportPlan({ ...input, identityDecision })
+    }
     // The mapping document lives in projects/workbench-v10/ (DEFAULT_MAPPING_PATH).
     // On a root where that directory is module-owned storage ONLY (no legacy ledger,
     // `isStorageDir` flag), the frozen analyser emits a stop row "not a project
@@ -398,14 +535,25 @@ export function createWorkspaceLifecycle(deps = {}) {
     // still refuses. Any other stop row keeps the default refusal.
     const stopped = plan.rows.filter(r => r.action === 'stop')
     const storageOnlyStops = stopped.length > 0 && stopped.every(r => r.observed?.isStorageDir === true && r.observed?.hasLedger === false)
-    const committed = commitImportPlan(plan, {
+    const preparedProof = { ...identityProof(plan), plannedMappingSha256: sha256Hex(`${JSON.stringify(plan.mapping, null, 2)}\n`) }
+    onPrepare?.(preparedProof)
+    const committed = await commitImportPlanSafe(plan, {
+      readSql: authority.readSql,
       ...(expectedFingerprint ? { expectedFingerprint } : {}),
       ...(storageOnlyStops ? { allowPartial: true } : {}),
     })
     const added = plan.rows.filter(r => r.action === 'new').length
     const adopted = plan.rows.filter(r => r.action === 'adopt').length
     const existing = plan.rows.filter(r => r.action === 'existing').length
-    return { plan, committed, added, adopted, existing, input }
+    const post = await buildImportPlan(input)
+    const recoveryProof = identityProof(post)
+    if (recoveryProof.mappingSha256 !== committed.saved.sha256 ||
+        recoveryProof.ledgerFingerprint !== preparedProof.ledgerFingerprint ||
+        recoveryProof.p0Fingerprint !== preparedProof.p0Fingerprint ||
+        post.rows.some(row => row.reasonCode === 'P0_IDENTITY_CONFLICT')) {
+      fail('OBSERVATION_CHANGED', 409, '提交后身份权威或账本已漂移；拒绝记录恢复证明')
+    }
+    return { plan, committed, added, adopted, existing, input, registrationFingerprint: post.identityRegistration.fingerprint, recoveryProof }
   }
 
   function identityPreserved(before, after) {
@@ -459,17 +607,25 @@ export function createWorkspaceLifecycle(deps = {}) {
     if (body.confirmed !== true) fail('CONFIRM_REQUIRED', 400, '请显式确认启用团队协作')
     const requestId = safeId(body.requestId, 'requestId')
     const profileId = body.profileId === undefined || body.profileId === null ? null : text(body.profileId, 'profileId', 200)
-    const fingerprint = sha256Hex(JSON.stringify({ workspaceId: text(body.workspaceId, 'workspaceId', 200), profileId }))
+    const identityDecision = body.identityDecision ?? null
+    const fingerprint = sha256Hex(JSON.stringify({ workspaceId: text(body.workspaceId, 'workspaceId', 200), profileId, ...(identityDecision ? { identityDecision } : {}) }))
     // Step 1 — R1 special probe: registered+authorized+writable+python; skips
     // TRACKER_ABSENT and initialized (empty root can be enabled).
     const context = await contexts.resolveContext(body.workspaceId, 'workspace-enable')
     const root = context.canonicalRoot
+    return withIdentityCommitLock(root, async authority => {
     const marker = readMarker(root)
     if (context.initialized && marker) {
       // Idempotent replay: never create a second structure. Same requestId with a
       // different payload is a conflict; any other requestId is a no-op receipt.
       if (marker.requestId === requestId && marker.fingerprint && marker.fingerprint !== fingerprint) {
         fail('REQUEST_ID_CONFLICT', 409, '同一 requestId 不能用于不同的启用请求')
+      }
+      if (identityDecision && marker.requestId !== requestId) fail('IDENTITY_DECISION_INVALID', 400, '已启用工作区的登记请使用 migration-apply')
+      if (identityDecision) {
+        const recovery = readJsonFile(join(root, '.agent-team-manager', 'migrations', `enable-${requestId}`, 'checkpoint.json')).data
+        const current = await buildImportPlan({ root, readSql: authority.readSql, p0DbPath: authority.p0DbPath, env: { workspaceId: context.workspaceId, source: 'host:registry' } })
+        if (!committedProofMatches(recovery, current)) fail('OBSERVATION_CHANGED', 409, '登记回放前身份已漂移；请重新预检')
       }
       const entry = await upsertIndex(context, marker)   // replay also repairs a failed index step
       return {
@@ -486,7 +642,7 @@ export function createWorkspaceLifecycle(deps = {}) {
     if (prior.exists && !prior.corrupt && prior.data.fingerprint && prior.data.fingerprint !== fingerprint) {
       fail('REQUEST_ID_CONFLICT', 409, '同一 requestId 不能用于不同的启用请求')
     }
-    const checkpoint = checkpointFor(root, migrationId, 'enable', { workspaceId: context.workspaceId, requestId, fingerprint })
+    const checkpoint = checkpointFor(root, migrationId, 'enable', { workspaceId: context.workspaceId, requestId, fingerprint, profileId, identityDecision })
     try {
       checkpoint.step('reserve', { requestId, fingerprint, resumed: prior.exists })
       // Step 3 — tracker runtime deps from the bundled template.
@@ -500,8 +656,8 @@ export function createWorkspaceLifecycle(deps = {}) {
       const violations = projectSymlinkViolations(root)
       if (violations.length > 0) fail('PATH_FORBIDDEN', 403, `项目目录不允许符号链接：${violations.join('、')}`)
       // Step 5 — identity import: adopt only, never regenerate (c1 §1.4).
-      const { plan, committed, added, adopted, existing } = await importIdentities(root, context.workspaceId, { expectedFingerprint: undefined })
-      checkpoint.step('identity', { added, adopted, existing, mappingSha256: committed.saved.sha256 })
+      const { plan, committed, added, adopted, existing, registrationFingerprint, recoveryProof } = await importIdentities(root, context.workspaceId, { identityDecision, recovery: prior.data, authority, onPrepare: detail => checkpoint.step('identity-prepared', detail) })
+      checkpoint.step('identity', { added, adopted, existing, mappingSha256: committed.saved.sha256, registrationFingerprint, recoveryProof })
       // Step 6 — enable marker.
       const written = writeMarkerIfAbsent(root, { requestId, fingerprint, mappingVersion: plan.mapping.schemaVersion, source: 'enable' })
       checkpoint.step('marker', { enabledAt: written.enabledAt })
@@ -527,12 +683,15 @@ export function createWorkspaceLifecycle(deps = {}) {
       contexts.invalidate(context.workspaceId)
       throw error
     }
+    })
   }
 
   // ---- workspace-migration-preview (dry-run; target root zero write) ----
 
   async function preview(body) {
     const migrationId = body.migrationId === undefined || body.migrationId === null ? randomUUID() : safeId(body.migrationId, 'migrationId')
+    const recoveryRequestId = body.enableRequestId ?? body.requestId
+    if (recoveryRequestId !== undefined && recoveryRequestId !== null) safeId(recoveryRequestId, 'enableRequestId')
     const context = await contexts.resolveContext(body.workspaceId, 'workspace-migration-preview')
     const root = context.canonicalRoot
     const objects = collectObjects(root, { strict: false })
@@ -544,10 +703,12 @@ export function createWorkspaceLifecycle(deps = {}) {
     for (const rel of projectSymlinkViolations(root)) conflicts.push({ kind: 'PATH_FORBIDDEN', workspaceId: context.workspaceId, rel, message: '项目目录不允许符号链接' })
     for (const object of objects) if (object.error) conflicts.push({ kind: object.error.code, workspaceId: context.workspaceId, rel: object.rel, message: object.error.message })
     // Import plan (read-only) gives the observation fingerprint apply commits against.
-    let importPreview = null, fingerprint = null
+    let importPreview = null, fingerprint = null, identityRegistration = null, recovery = null
     try {
       const plan = await buildImportPlan({ root, readSql: p0ReadSql(root), p0DbPath: join(root, '.agent-team-workbench-p0', 'p0.sqlite3'), env: { workspaceId: context.workspaceId, source: 'host:registry' } })
       fingerprint = plan.fingerprint
+      identityRegistration = plan.identityRegistration
+      if (recoveryRequestId) recovery = await enableRecovery(root, context.workspaceId, recoveryRequestId, plan)
       importPreview = {
         rows: plan.rows.length,
         added: plan.rows.filter(r => r.action === 'new').length,
@@ -606,11 +767,11 @@ export function createWorkspaceLifecycle(deps = {}) {
       ...(o.slug ? { slug: o.slug, missionId: (mapping?.missions ?? []).find(m => m.legacySlug === o.slug)?.missionId ?? null } : {}),
       ...(o.error ? { error: o.error } : {}),
     }))
-    const logPath = writeLog(migrationId, { stage: 'preview', workspaceId: context.workspaceId, canonicalRoot: root, ownership, conflicts, aliases, p0Aliases, fingerprint })
+    previews.set(`${context.workspaceId}/${migrationId}`, { fingerprint, canonicalRoot: root })
     return {
-      ok: true, dryRun: true, migrationId,
+      ok: true, dryRun: true, readOnly: true, migrationId,
       workspace: { workspaceId: context.workspaceId, canonicalRoot: root, initialized: context.initialized },
-      ownership, conflicts, aliases, p0Aliases, importPreview, fingerprint, logPath,
+      ownership, conflicts, aliases, p0Aliases, importPreview, fingerprint, identityRegistration, recovery, logPath: null,
       notice: 'dry-run 只读：目标根零落盘；冲突列明，不静默覆盖。',
     }
   }
@@ -648,19 +809,26 @@ export function createWorkspaceLifecycle(deps = {}) {
     const migrationId = safeId(body.migrationId, 'migrationId')
     const context = await contexts.resolveContext(body.workspaceId, 'workspace-migration-apply')
     const root = context.canonicalRoot
+    return withIdentityCommitLock(root, async authority => {
     const key = pathKey(root)
     if (flights.has(key)) fail('MIGRATION_IN_PROGRESS', 409, '该工作区已有迁移正在进行；请等待完成或按检查点重试')
+    const identityDecision = body.identityDecision ?? null
+    const operationFingerprint = sha256Hex(JSON.stringify({ workspaceId: context.workspaceId, identityDecision, expectedFingerprint: body.expectedFingerprint ?? null }))
+    const checkpointPath = join(root, '.agent-team-manager', 'migrations', migrationId, 'checkpoint.json')
+    const prior = readJsonFile(checkpointPath)
+    if (prior.data?.operationFingerprint && prior.data.operationFingerprint !== operationFingerprint) fail('REQUEST_ID_CONFLICT', 409, '同一 migrationId 不能用于不同的迁移请求')
     flights.set(key, migrationId)
-    const checkpoint = checkpointFor(root, migrationId, 'migration', { workspaceId: context.workspaceId })
+    const checkpoint = checkpointFor(root, migrationId, 'migration', { workspaceId: context.workspaceId, identityDecision, operationFingerprint })
     try {
       const log = readLog(migrationId)
       checkpoint.step('resolved', { previewFingerprint: log?.fingerprint ?? null })
       // Live path policy: a violating root is never written as an authorized identity.
       const violations = projectSymlinkViolations(root)
       if (violations.length > 0) fail('PATH_FORBIDDEN', 403, `项目目录不允许符号链接：${violations.join('、')}`)
-      const expectedFingerprint = body.expectedFingerprint ?? log?.fingerprint ?? undefined
-      const { plan, committed, added, adopted, existing, input } = await importIdentities(root, context.workspaceId, { expectedFingerprint })
-      checkpoint.step('identity', { added, adopted, existing, mappingSha256: committed.saved.sha256 })
+      const expectedFingerprint = prior.data?.steps?.some(step => step.step === 'identity') ? log?.fingerprint : body.expectedFingerprint ?? log?.fingerprint ?? previews.get(`${context.workspaceId}/${migrationId}`)?.fingerprint
+      const { plan, committed, added, adopted, existing, input, registrationFingerprint, recoveryProof } = await importIdentities(root, context.workspaceId, { expectedFingerprint, identityDecision, recovery: prior.data, authority, onPrepare: detail => checkpoint.step('identity-prepared', detail) })
+      checkpoint.step('identity', { added, adopted, existing, mappingSha256: committed.saved.sha256, registrationFingerprint, recoveryProof })
+      writeLog(migrationId, { fingerprint: plan.fingerprint })
       const preserved = identityPreserved(plan.loaded.mapping, committed.mapping)
       if (!preserved.ok) fail('MAPPING_INVALID', 409, `迁移改变了既有身份，拒绝应用：${preserved.changed.join('、')}`)
       checkpoint.step('verify-identity', preserved)
@@ -717,6 +885,7 @@ export function createWorkspaceLifecycle(deps = {}) {
     } finally {
       flights.delete(key)
     }
+    })
   }
 
   async function request(body) {

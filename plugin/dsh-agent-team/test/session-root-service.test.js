@@ -1,11 +1,12 @@
-﻿import test from 'node:test'
+import test from 'node:test'
 import assert from 'node:assert/strict'
-import {mkdtempSync,mkdirSync,rmSync} from 'node:fs'
+import {mkdtempSync,mkdirSync,rmSync,writeFileSync,unlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createRootSessionService} from '../src/session-root-service.js'
 import {createSessionRootStore} from '../src/session-root-store.js'
 import {rootError} from '../src/session-root-adapter.js'
+import {createWorkspaceContextFactory} from '../src/workspace-context.js'
 import {createSessionLinkRuntime} from '../src/session-link-runtime.js'
 
 const owner = {kind:'owner'}
@@ -18,10 +19,11 @@ function harness(t) {
   const otherPath = join(root,'other'); mkdirSync(otherPath)
   const workspaces = new Map([['project',{id:'project',path:projectPath,sessionIds:[]}],['other',{id:'other',path:otherPath,sessionIds:[]}]])
   const registry = {get:id=>workspaces.get(id),archivedSessionIds:[]}
+  for (const path of [projectPath,otherPath]) {mkdirSync(join(path,'.agent-team-manager'));writeFileSync(join(path,'.agent-team-manager','workspace.json'),'{}');writeFileSync(join(path,'agent_team.py'),'# fixture')}
   const sessions = new Map(), calls = {create:[],inspect:[],select:[]}
   function put(id,workspaceId = 'project',header = {}) {
     const w = workspaces.get(workspaceId)
-    sessions.set(id,{meta:{id,cwd:w.path,...header},inheritedEventCount:0,events:[]})
+    sessions.set(id,{meta:{id,cwd:w.path,...header},inheritedEventCount:0,events:id.startsWith('session-') ? [] : [{type:'request/header',data:{header:{config:selection}}}]})
     if (!w.sessionIds.includes(id)) w.sessionIds.push(id)
     return sessions.get(id)
   }
@@ -31,14 +33,16 @@ function harness(t) {
     async selectModel(input) { calls.select.push(input); const {sessionId,...selected} = input; sessions.get(sessionId).events.push({type:'model/selection',data:selected}); return {selected} },
   }
   const store = createSessionRootStore({root})
-  const lookup = name => name === 'sessionController' ? host : null
-  const service = createRootSessionService({lookup,registry,store})
+  const lookup = name => ({sessionController:host,llm:{resolveCallConfig:async value=>value},agentDefaultModel:{currentSelection:()=>selection}})[name]
+  const contexts = createWorkspaceContextFactory({registry,controlRoot:root,python:'fixture-python',lookup})
+  const authorizeWorkspace = (id,operation) => contexts.resolveContext(id,operation)
+  const service = createRootSessionService({lookup,registry,store,authorizeWorkspace})
   t.after(()=>{store.close();rmSync(root,{recursive:true,force:true})})
   async function bind(id,slot = 'project-commander',workspaceId = 'project',operationId = `bind-${id}`,expectedRevision = 0,auth = owner) {
     return service.bindRoot(auth,{operationId,workspaceId,slot,sessionId:id,expectedRevision})
   }
   const auth = id => ({kind:'session',sessionId:id,cwd:sessions.get(id)?.meta.cwd,originalCwd:sessions.get(id)?.meta.cwd})
-  return {root,projectPath,otherPath,workspaces,registry,sessions,calls,put,host,store,service,bind,auth}
+  return {authorizeWorkspace,root,projectPath,otherPath,workspaces,registry,sessions,calls,put,host,store,service,bind,auth}
 }
 const code = expected => error => error.code === expected
 
@@ -67,7 +71,7 @@ test('ROLE-03 concurrent service takeovers elect one and owner route preserves c
   assert.equal(results.filter(result=>result.status==='fulfilled').length,1)
   const failure=results.find(result=>result.status==='rejected').reason
   assert.equal(failure.code,'BINDING_STALE');assert.equal(failure.status,409);assert.equal(failure.currentRevision,2)
-  const runtime=createSessionLinkRuntime({root:h.root,registry:h.registry,lookup:name=>name==='sessionController'?h.host:null})
+  const runtime=createSessionLinkRuntime({root:h.root,registry:h.registry,authorizeWorkspace:h.authorizeWorkspace,lookup:name=>name==='sessionController'?h.host:null})
   try {
     const error=await runtime.request({contractVersion:1,action:'session-root-bind',workspaceId:'project',slot:'overall-commander',sessionId:'overall',expectedRevision:1,operationId:'stale-over-http'})
     assert.equal(error.status,409);assert.equal(error.error.code,'BINDING_STALE');assert.equal(error.error.currentRevision,2)
@@ -269,7 +273,7 @@ test('empty inspect lists persisted visible bindings without client-side IDs',as
   // A separate connection can discover the same durable IDs after UI restart.
   const reopened=createSessionRootStore({root:h.root})
   try {
-    const fresh=createRootSessionService({lookup:()=>h.host,registry:h.registry,store:reopened})
+    const fresh=createRootSessionService({lookup:()=>h.host,registry:h.registry,store:reopened,authorizeWorkspace:h.authorizeWorkspace})
     const rows=(await fresh.inspect(owner,{})).bindings
     assert.equal(rows.length,3);assert.ok(rows.some(b=>b.bindingId===overall.bindingId))
     assert.equal(h.calls.create.length,0)
@@ -412,7 +416,7 @@ test('list returns only ordinary root sessions of the named workspace',async t=>
   assert.equal(r.workspaceId,'project')
   assert.deepEqual(r.sessions.map(row=>row.sessionId).sort(),['alpha','beta'])
   const alpha=r.sessions.find(row=>row.sessionId==='alpha')
-  // A session this plugin never touched has no pending model selection, so it is ready.
+  // The host request/header is positive model evidence for this existing session.
   assert.equal(alpha.title,'Alpha');assert.equal(alpha.modelState,'ready');assert.equal(alpha.binding,null)
 })
 
@@ -445,7 +449,7 @@ test('catalog normalizes host groups and never exposes raw input',async t=>{
     {bad:true},
     null
   ]
-  const r=await h.service.catalog(owner,{})
+  const r=await h.service.catalog(owner,{workspaceId:'project'})
   assert.equal(r.contractVersion,1);assert.equal(r.changesHostDefault,true)
   assert.deepEqual(r.groups.map(g=>g.id),['localhost','qwen-token-plan-cn'])
   const local=r.groups[0]
@@ -460,11 +464,11 @@ test('catalog normalizes host groups and never exposes raw input',async t=>{
 
 test('catalog reports a stable failure when the host has no catalog',async t=>{
   const h=harness(t)
-  await assert.rejects(h.service.catalog(owner,{}),code('MODEL_CATALOG_UNAVAILABLE'))
+  await assert.rejects(h.service.catalog(owner,{workspaceId:'project'}),code('MODEL_CATALOG_UNAVAILABLE'))
   h.host.modelCatalog=async()=>{throw new Error('boom')}
-  await assert.rejects(h.service.catalog(owner,{}),code('MODEL_CATALOG_UNAVAILABLE'))
+  await assert.rejects(h.service.catalog(owner,{workspaceId:'project'}),code('MODEL_CATALOG_UNAVAILABLE'))
   h.host.modelCatalog=async()=>({groups:[]})
-  assert.deepEqual((await h.service.catalog(owner,{})).groups,[])
+  assert.deepEqual((await h.service.catalog(owner,{workspaceId:'project'})).groups,[])
 })
 
 // --- workspace resolution tolerates a registry record without an id ----------
@@ -510,4 +514,56 @@ test('a business rejection keeps its own code instead of being re-wrapped',async
   // otherPath resolves fine, so this assertion proves the probe itself succeeded;
   // the test below pins the wrapped form for a genuine fs failure.
   assert.equal(error,null)
+})
+
+
+test('rc2 unknown model binds but neither source nor target delivery can use cached ready',async t=>{
+  const h=harness(t);h.put('unknown').events=[]
+  const ensured=await h.service.ensureRoot(owner,existing('unknown'))
+  assert.equal(ensured.operation.modelState,'model-required')
+  const b=(await h.bind('unknown')).binding
+  assert.equal(b.modelState,'model-required')
+  await assert.rejects(h.service.resolveBinding(b.bindingId),code('MODEL_REQUIRED'))
+  await assert.rejects(h.service.resolveSource({...owner,sourceBindingId:b.bindingId}),code('MODEL_REQUIRED'))
+  h.sessions.get('unknown').events.push({type:'request/header',data:{header:{config:selection}}})
+  assert.equal((await h.service.resolveBinding(b.bindingId)).modelState,'ready')
+  h.sessions.get('unknown').events=[]
+  await assert.rejects(h.service.resolveBinding(b.bindingId),code('MODEL_REQUIRED'))
+  assert.equal(h.calls.select.length,0)
+})
+
+test('rc2 original created session can be checked and explicitly repaired without recreate',async t=>{
+  const h=harness(t),select=h.host.selectModel
+  h.host.selectModel=async()=>{throw Error('not configured')}
+  const created=await h.service.ensureRoot(owner,newInput())
+  assert.equal(created.operation.modelState,'model-required')
+  const input={workspaceId:'project',sessionId:created.sessionId}
+  assert.equal((await h.service.modelCheck(owner,input)).modelState,'model-required')
+  await assert.rejects(h.service.modelRepair(h.auth(created.sessionId),{...input,operationId:'repair',selection}),code('MANAGEMENT_FORBIDDEN'))
+  h.host.selectModel=select
+  const repaired=await h.service.modelRepair(owner,{...input,operationId:'repair',selection})
+  assert.equal(repaired.sessionId,created.sessionId);assert.equal(repaired.operation.modelState,'ready')
+  assert.equal((await h.service.modelRepair(owner,{...input,operationId:'repair',selection})).replayed,true)
+  assert.equal((await h.service.modelCheck(owner,input)).modelState,'ready')
+  assert.equal(h.calls.create.length,1);assert.equal(h.calls.select.length,1)
+})
+
+test('rc2 real workspace marker gate blocks ensure existing and bind before mutation',async t=>{
+  const h=harness(t);h.put('root')
+  unlinkSync(join(h.projectPath,'.agent-team-manager','workspace.json'))
+  await assert.rejects(h.service.ensureRoot(owner,existing('root')),code('WORKSPACE_NOT_INITIALIZED'))
+  await assert.rejects(h.bind('root'),code('WORKSPACE_NOT_INITIALIZED'))
+  assert.equal(h.store.getOperation('owner','existing'),null)
+  assert.equal(h.store.listBindings().length,0)
+  assert.equal(h.calls.create.length,0);assert.equal(h.calls.select.length,0)
+})
+
+test('rc2 existing uses roleBind without model creation services; inspect denial never falls back',async t=>{
+  const h=harness(t);h.put('cold');delete h.host.create;delete h.host.selectModel
+  const e=await h.service.ensureRoot(owner,existing('cold'))
+  assert.equal(e.operation.state,'created')
+  const b=(await h.bind('cold')).binding
+  h.host.inspect=async()=>{throw rootError('HOST_PERMISSION_DENIED',403)}
+  await assert.rejects(h.service.resolveBinding(b.bindingId),code('HOST_PERMISSION_DENIED'))
+  await assert.rejects(h.service.list(owner,{workspaceId:'project'}),code('HOST_PERMISSION_DENIED'))
 })

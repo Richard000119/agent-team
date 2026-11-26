@@ -10,7 +10,7 @@ import {join} from 'node:path'
 export const isSessionLinkAction=action=>typeof action==='string' && (action.startsWith('session-root-') || action.startsWith('command-message-'))
 const fail=(code,status=503)=>{throw Object.assign(new Error(code),{code,status})}
 
-export function createSessionLinkRuntime({lookup,registry,root,taskDispatch,dispatchEnabled=()=>false,loadTools = ()=>import('@deepseek-ai/dsh-tools')} = {}) {
+export function createSessionLinkRuntime({lookup,registry,root,authorizeWorkspace,taskDispatch,dispatchEnabled=()=>false,loadTools = ()=>import('@deepseek-ai/dsh-tools')} = {}) {
   let rootStore,messageStore,roots,messages,registration,rootStorageError,messageStorageError,disposed=false
   // WB-NEXT-005 (c1 §2.6 / c3 §1.3): a pure read (inspect/list) against a root
   // whose database does not exist yet opens the READ-ONLY empty view instead of
@@ -44,7 +44,7 @@ export function createSessionLinkRuntime({lookup,registry,root,taskDispatch,disp
       try {
         if (roots) { try { rootStore?.close() } catch {} ; roots=undefined }
         rootStore=createLazySessionRootStore({root})
-        roots=createRootSessionService({lookup,registry,store:rootStore})
+        roots=createRootSessionService({lookup,registry,store:rootStore,authorizeWorkspace})
       } catch(error) {
         rootStore?.close();rootStore=roots=undefined
         rootStorageError=error
@@ -68,6 +68,13 @@ export function createSessionLinkRuntime({lookup,registry,root,taskDispatch,disp
     try {
       const spec=validateSessionLinkInput(action,input)
       if(disposed) fail('DISPOSED')
+      if (['modelCheck','modelRepair'].includes(spec.method) && auth?.kind !== 'owner') fail('MANAGEMENT_FORBIDDEN',403)
+      if (input.workspaceId !== undefined) {
+        if (typeof authorizeWorkspace !== 'function') fail('WORKSPACE_AUTH_UNAVAILABLE')
+        const operation = action === 'session-root-ensure' && input.mode === 'existing' || action === 'session-root-unbind' ? 'session-root-bind'
+          : action === 'session-root-model-check' ? 'session-root-inspect' : action === 'session-root-model-repair' ? 'session-root-model-repair' : action
+        await authorizeWorkspace(input.workspaceId,operation)
+      }
       if(spec.service==='dispatch') {
         if(typeof taskDispatch!=='function')fail('DELIVERY_UNAVAILABLE')
         return {ok:true,data:await taskDispatch(action,auth,input,{...call,signal:call.signal?AbortSignal.any([lifetime.signal,call.signal]):lifetime.signal})}

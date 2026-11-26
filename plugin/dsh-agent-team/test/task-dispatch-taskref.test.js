@@ -19,7 +19,7 @@ test('actual HTTP verifies a real CLI TaskRef and refuses forged generation/proj
   const workspace={id:'fixture-root',path:f.root,sessionIds:['root']},header={id:'root',cwd:f.root}
   const ctx={connection:{fetch:{register:route=>routes.set(route.path,route)}},workspaceRegistry:{get:id=>id===workspace.id?workspace:null,list:()=>[workspace]},
     sessions:{get:()=>({header})},sessionPersistence:{},subagents:{listDescendants:async()=>[]},
-    sessionController:{inspect:async()=>({meta:header}),prompt:async input=>{calls.push(input);return {accepted:true}}},
+    sessionController:{inspect:async()=>({meta:header,events:[{type:'model/selection',data:{provider:'fixture',model:'model'}}]}),prompt:async input=>{calls.push(input);return {accepted:true}}},
     on:()=>()=>{},effect:fn=>disposers.push(fn()),logger:{warn(){}}}
   apply(ctx,{workspaceRoot:f.root,python,features:{multiWorkspaceLedger:true,unifiedDispatch:true}})
   const post=async patch=>{

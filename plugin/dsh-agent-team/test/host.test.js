@@ -1,6 +1,6 @@
-﻿import test from 'node:test'
+import test, {after} from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile,mkdtemp,rm } from 'node:fs/promises'
+import { readFile,mkdtemp,rm,mkdir,writeFile,copyFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -16,23 +16,29 @@ import { seedRootBinding } from './helpers/roots-binding.js'
 // When the plugin is absent, these tests are skipped — not failed.
 const profile = process.env.DSH_PROFILE_DIR
 const installedEntry = profile ? resolve(profile, 'node_modules/dsh-agent-team/src/index.js') : null
-const installed = !!(installedEntry && existsSync(installedEntry))
+// Legacy installed-package smoke is opt-in and is NOT rc2 H evidence.
+const installed = process.env.TEAM_TEST_INSTALLED_HOST === '1' && !!(installedEntry && existsSync(installedEntry))
 if (installed) {
  const host = await import(pathToFileURL(installedEntry))
- const root = resolve('../..')
+ const {fixture,python}=await import('./helpers/p0-fixture.js')
+ const {root}=await fixture()
+ await writeFile(resolve(root,'.agent-team-manager/workspace.json'),'{}')
+ const foreignRoot=await mkdtemp(resolve(tmpdir(),'team-host-foreign-'))
+ after(async()=>{await rm(root,{recursive:true,force:true});await rm(foreignRoot,{recursive:true,force:true})})
  const row = {id:'workspace-test',title:'Team',path:root,sessionIds:['root','cold']}
- const other = {id:'other',title:'Other project',path:'C:/Windows',sessionIds:['foreign']}
+ const other = {id:'other',title:'Other project',path:foreignRoot,sessionIds:['foreign']}
  let route
  let delivered = 0
  const ctx = {
   connection:{fetch:{register:r=>{route=r}}},
   workspaceRegistry:{get:id=>id===row.id?row:id===other.id?other:undefined,list:()=>[row,other]},
   sessions:{get:id=>id==='root'?{header:{cwd:root},snapshotEvents:()=>[{type:'turn/start'}]}:undefined},
-  sessionPersistence:{stat:async id=>({header:{cwd:id==='foreign'?'C:/Windows':root}})},
+  sessionPersistence:{stat:async id=>({header:{cwd:id==='foreign'?foreignRoot:root}})},
   subagents:{listDescendants:async()=>[{kind:'child',id:'child',parentId:'root',mode:'continuable',label:'Worker',activity:'inactive'}],prompt:async()=>{delivered++;return {messageId:'msg-1'}},interruptByParent:()=>{}},
+  sessionController:{inspect:async id=>({meta:{id,cwd:root},events:[{type:'model/selection',data:{provider:'fixture',model:'fixture-model'}}]})},
   logger:{warn:()=>{}}
  }
- host.apply(ctx,{workspaceRoot:root,python:process.env.TEAM_TEST_PYTHON})
+ host.apply(ctx,{workspaceRoot:root,python})
  const post = body=>route.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({workspaceId:row.id,...body})}))
  test('installed host registers route and snapshots real workspace through bridge',async()=>{
   assert.equal(route.path,'/api/agent-team')
@@ -40,7 +46,7 @@ if (installed) {
   assert.equal(get.defaultWorkspaceId,row.id)
   const r = await post({action:'snapshot'}); assert.equal(r.status,200)
   const result = await r.json(); assert.equal(result.ok,true)
-  assert.equal(result.projects.find(p=>p.slug==='team-smoke').metadata.status,'completed')
+  assert.equal(result.projects.find(p=>p.slug==='crm-options').metadata.status,'active')
  })
  test('all registered workspace projects are observable but tracker writes stay scoped',async()=>{
   const data=await (await route.fetch(new Request('http://test/api/agent-team'))).json()
@@ -73,9 +79,12 @@ if (installed) {
  test('host only controls catalogued child and deduplicates requests',async()=>{
   const sandbox=await mkdtemp(resolve(tmpdir(),'team-host-child-'))
   try{
+   await mkdir(resolve(sandbox,'.agent-team-manager'),{recursive:true})
+   await writeFile(resolve(sandbox,'.agent-team-manager/workspace.json'),'{}')
+   await copyFile(resolve(root,'agent_team.py'),resolve(sandbox,'agent_team.py'))
    let localRoute;let delivered=0
    const workspace={id:'child-scope',path:sandbox,title:'Child scope',sessionIds:['root']}
-   host.apply({...ctx,get:name=>name==='sessionController'?{inspect:async id=>({meta:{id,cwd:sandbox}}),prompt:async()=>{delivered++;return {accepted:true}}}:undefined,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[{type:'turn/start'}]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{delivered++;return {messageId:'msg-1'}}}},{workspaceRoot:sandbox,python:process.env.TEAM_TEST_PYTHON})
+   host.apply({...ctx,get:name=>name==='sessionController'?{inspect:async id=>({meta:{id,cwd:sandbox},events:[{type:'model/selection',data:{provider:'fixture',model:'fixture-model'}}]}),prompt:async()=>{delivered++;return {accepted:true}}}:undefined,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[{type:'turn/start'}]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{delivered++;return {messageId:'msg-1'}}}},{workspaceRoot:sandbox,python})
    seedRootBinding(sandbox,workspace.id,'root')
    const call=body=>localRoute.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({workspaceId:workspace.id,...body})}))
    const agents = await (await call({action:'agents',rootSessionId:'root'})).json()
@@ -90,9 +99,12 @@ if (installed) {
  test('management dispatch confirms scope and persists idempotent receipt independently of outcome',async()=>{
   const sandbox=await mkdtemp(resolve(tmpdir(),'team-host-actions-'))
   try{
+   await mkdir(resolve(sandbox,'.agent-team-manager'),{recursive:true})
+   await writeFile(resolve(sandbox,'.agent-team-manager/workspace.json'),'{}')
+   await copyFile(resolve(root,'agent_team.py'),resolve(sandbox,'agent_team.py'))
    let localRoute;let count=0
    const workspace={id:'isolated',path:sandbox,title:'Isolated',sessionIds:['root']}
-   host.apply({...ctx,get:name=>name==='sessionController'?{inspect:async id=>({meta:{id,cwd:sandbox}}),prompt:async()=>{count++;return {accepted:true}}}:undefined,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{count++;return {messageId:'accepted'}}}},{workspaceRoot:sandbox,python:process.env.TEAM_TEST_PYTHON})
+   host.apply({...ctx,get:name=>name==='sessionController'?{inspect:async id=>({meta:{id,cwd:sandbox},events:[{type:'model/selection',data:{provider:'fixture',model:'fixture-model'}}]}),prompt:async()=>{count++;return {accepted:true}}}:undefined,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{count++;return {messageId:'accepted'}}}},{workspaceRoot:sandbox,python})
    seedRootBinding(sandbox,workspace.id,'root')
    const call=body=>localRoute.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({workspaceId:workspace.id,...body})}))
    const decision=await (await call({action:'attention',operation:'create',kind:'blocked',title:'Missing context',detail:'Need API contract',priority:'P0'})).json()
@@ -109,5 +121,5 @@ if (installed) {
   }finally{await rm(sandbox,{recursive:true,force:true})}
  })
 } else {
- test('installed host smoke requires the plugin to be installed in the profile',{skip:'requires DSH_PROFILE_DIR with dsh-agent-team installed in it'},()=>{})
+ test('installed host smoke requires the plugin to be installed in the profile',{skip:'legacy installed-package smoke: explicitly set TEAM_TEST_INSTALLED_HOST=1; not rc2 H evidence'},()=>{})
 }

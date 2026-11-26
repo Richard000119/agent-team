@@ -15,6 +15,7 @@ import {
   assertMappingPath,
   buildImportPlan,
   commitImportPlan,
+  commitImportPlanSafe,
   computeStats,
   deriveMissionIdForUnregisteredMission,
   deriveMissionIdFromEntity,
@@ -215,7 +216,7 @@ test('幂等：二次执行不新增行，既有身份逐字不变', async (t) =
   }
   const plan1 = await buildImportPlan({ ...opts, now: () => '2026-02-01T00:00:00.000Z' })
   assert.equal(plan1.preview.counts.added, 4, JSON.stringify(plan1.rows.map((r) => [r.legacySlug, r.action, r.issues])))
-  const committed1 = commitImportPlan(plan1, { now: () => '2026-02-01T00:00:01.000Z' })
+  const committed1 = await commitImportPlanSafe(plan1, { now: () => '2026-02-01T00:00:01.000Z' })
   const doc1 = JSON.parse(readFileSync(plan1.mappingPath, 'utf8'))
   const ledgerAfter1 = ledgerHashes(ws)
   assert.equal(committed1.stats.missions, 4)
@@ -228,7 +229,7 @@ test('幂等：二次执行不新增行，既有身份逐字不变', async (t) =
   assert.equal(plan2.preview.counts.added, 0, '二次运行不得新增身份')
   assert.equal(plan2.preview.counts.adopted, 0)
   assert.equal(plan2.preview.counts.existing, 4)
-  const committed2 = commitImportPlan(plan2, { now: () => '2026-02-02T00:00:01.000Z' })
+  const committed2 = await commitImportPlanSafe(plan2, { now: () => '2026-02-02T00:00:01.000Z' })
   const doc2 = JSON.parse(readFileSync(plan2.mappingPath, 'utf8'))
   assert.equal(committed2.stats.missions, 4)
   assert.deepEqual(doc2.missions, doc1.missions, '既有 mission 行必须逐字不变')
@@ -240,7 +241,7 @@ test('幂等：二次执行不新增行，既有身份逐字不变', async (t) =
   const run2Bytes = readFileSync(plan2.mappingPath, 'utf8')
   const plan3 = await buildImportPlan({ ...opts, now: () => '2026-02-03T00:00:00.000Z' })
   assert.equal(plan3.preview.counts.added, 0)
-  commitImportPlan(plan3, { now: () => '2026-02-03T00:00:01.000Z' })
+  await commitImportPlanSafe(plan3, { now: () => '2026-02-03T00:00:01.000Z' })
   assert.equal(readFileSync(plan3.mappingPath, 'utf8'), run2Bytes, '空转运行必须不改变映射文件任何字节')
 
   assert.equal(plan3.mapping.missions.length, 4)
@@ -258,7 +259,7 @@ test('迁移不写任何旧账本文件（T2-01 的模块级证据）', async (t
     p0DbPath: stubP0File(ws),
     now: () => '2026-02-01T00:00:00.000Z',
   })
-  const saved = commitImportPlan(plan, { now: () => '2026-02-01T00:00:01.000Z' })
+  const saved = await commitImportPlanSafe(plan, { now: () => '2026-02-01T00:00:01.000Z' })
   assert.deepEqual(ledgerHashes(ws), before, '旧账本 sha256 必须零变化')
   assert.ok(existsSync(plan.mappingPath))
   assert.equal(plan.mappingPath, join(ws, DEFAULT_MAPPING_PATH))
@@ -390,7 +391,7 @@ test('停止规则：身份丢失/不可读来源/失活身份一律不自动生
     ],
     missions: [{ missionId: UUID_B, projectId: UUID_A, legacySlug: 'already', status: 'active', createdAt: '2026-01-01T00:00:00+08:00', p0: null }],
   }
-  const p0 = { available: true, unknownReason: null, path: 'p', detail: null, bindings: [{}], missions: [] }
+  const p0 = { available: true, unknownReason: null, path: 'p', detail: null, bindings: [{ workspace_key: 'WSKEY-0001' }], missions: [] }
   const rows = analyseProjects({ observed, mapping, p0, workspace, now: () => '2026-02-01T00:00:00.000Z' })
   assert.equal(rows[1].action, ACTION.STOP, '映射非空且 p0 未登记 => 不补造')
   assert.match(rows[1].issues.join(' '), /身份丢失/)
@@ -439,7 +440,7 @@ test('p0 不可读/失活/时间戳冲突时停止（不静默改号）', () => 
       available: true,
       unknownReason: null,
       detail: null,
-      bindings: [{}],
+      bindings: [{ workspace_key: 'WSKEY-0001' }],
       missions: [{ workspaceKey: 'WSKEY-0001', locator: 'projects/alpha', entityId: UUID_A, generation: 'g', active: false, parentMissionId: null, sourceOrigin: { originCreatedAt: '2026-01-01T00:00:00+08:00' } }],
     },
     workspace,
@@ -455,7 +456,7 @@ test('p0 不可读/失活/时间戳冲突时停止（不静默改号）', () => 
       available: true,
       unknownReason: null,
       detail: null,
-      bindings: [{}],
+      bindings: [{ workspace_key: 'WSKEY-0001' }],
       missions: [{ workspaceKey: 'WSKEY-0001', locator: 'projects/alpha', entityId: UUID_A, generation: 'g', active: true, parentMissionId: null, sourceOrigin: { originCreatedAt: '2025-12-31T00:00:00+08:00' } }],
     },
     workspace,
@@ -483,7 +484,7 @@ test('采纳 p0 身份：大小写不敏感匹配 locator，legacySlug 保留目
       available: true,
       unknownReason: null,
       detail: null,
-      bindings: [{}],
+      bindings: [{ workspace_key: 'WSKEY-0001' }],
       missions: [{ workspaceKey: 'WSKEY-0001', locator: 'projects/workbench-p0', entityId: UUID_A, generation: 'g', active: true, parentMissionId: null, sourceOrigin: { originCreatedAt: '2026-01-01T00:00:00+08:00' } }],
     },
     workspace,
@@ -559,4 +560,116 @@ test('observeProjectDir 只读，且 slug 漂移与非法 status 会被记录', 
   assert.ok(observed.issues.some((i) => i.includes('不是合法 JSON') === false && i.includes('不一致')))
   assert.ok(observed.issues.some((i) => i.includes('不在 V09-02 §6 词表')))
   assert.equal(readdirSync(dir).includes('project.json'), true)
+})
+
+// Real planner/committer over isolated temp roots; injected SQL is deliberately
+// mutable to exercise authority changes that byte-only hashing cannot observe.
+async function authorityFixture(t) {
+  const ws = tempWorkspace(t)
+  writeLedger(ws, 'alpha')
+  writeLedger(ws, 'workbench-v10')
+  const p0 = fakeP0({ missions: [{ slug: 'alpha', entityId: UUID_A }] })
+  const opts = { root: ws, p0DbPath: stubP0File(ws), readSql: makeReadSql(p0), env: { workspaceId: 'HOST-IDENTITY' } }
+  const plan = await buildImportPlan(opts)
+  await commitImportPlanSafe(plan)
+  return { ws, p0, opts, mappingPath: plan.mappingPath }
+}
+
+for (const [name, mutate] of [
+  ['inactive', p0 => { p0.missions[0].active = false }],
+  ['duplicate locator active + inactive', p0 => { p0.missions.push({ ...p0.missions[0], entity_id: UUID_B, active: false }) }],
+  ['generation', p0 => { p0.missions[0].generation = 'replacement-generation' }],
+  ['entity reference', p0 => { p0.missions[0].entity_id = UUID_B }],
+  ['moved locator', p0 => { p0.missions[0].locator = 'projects/moved' }],
+]) {
+  test(`existing mapping rejects p0 ${name} without deleting/rekeying`, async t => {
+    const f = await authorityFixture(t)
+    const before = readFileSync(f.mappingPath, 'utf8')
+    mutate(f.p0)
+    const plan = await buildImportPlan(f.opts)
+    const row = plan.rows.find(row => row.legacySlug === 'alpha')
+    assert.equal(row.action, ACTION.STOP)
+    assert.equal(row.reasonCode, REASON.P0_IDENTITY_CONFLICT)
+    assert.ok(row.issues.length)
+    assert.deepEqual(plan.mapping.missions, plan.base.missions)
+    assert.deepEqual(plan.identityRegistration.candidates, [])
+    await assert.rejects(commitImportPlanSafe(plan, { allowPartial: true }), err => err.code === 'IMPORT_INCOMPLETE')
+    assert.equal(readFileSync(f.mappingPath, 'utf8'), before)
+  })
+}
+
+for (const [name, mutate] of [
+  ['logical injection', f => { f.p0.missions[0].generation = 'changed-without-file-write' }],
+  ['DB bytes', f => writeFileSync(f.opts.p0DbPath, 'changed')],
+  ['WAL creation', f => writeFileSync(`${f.opts.p0DbPath}-wal`, 'new WAL generation')],
+  ['rollback journal creation', f => writeFileSync(`${f.opts.p0DbPath}-journal`, 'pending change')],
+]) {
+  test(`plan-to-commit p0 ${name} refuses stale write`, async t => {
+    const f = await authorityFixture(t)
+    const before = readFileSync(f.mappingPath, 'utf8')
+    const plan = await buildImportPlan(f.opts)
+    mutate(f)
+    await assert.rejects(commitImportPlanSafe(plan), err => err.code === 'OBSERVATION_CHANGED')
+    assert.equal(readFileSync(f.mappingPath, 'utf8'), before)
+  })
+}
+
+test('WAL already present and changed after plan is rejected by synchronous commit too', async t => {
+  const f = await authorityFixture(t)
+  writeFileSync(`${f.opts.p0DbPath}-wal`, 'wal-before')
+  const plan = await buildImportPlan(f.opts)
+  writeFileSync(`${f.opts.p0DbPath}-wal`, 'wal-after')
+  assert.throws(() => commitImportPlan(plan), err => err.code === 'OBSERVATION_CHANGED')
+})
+
+test('sync commit fails closed without logical revalidation and async lock encloses re-read/write', async t => {
+  const f = await authorityFixture(t)
+  const plan = await buildImportPlan(f.opts)
+  assert.throws(() => commitImportPlan(plan), err => err.code === 'P0_AUTHORITY_REVALIDATION_REQUIRED')
+  let locked = false
+  let reads = 0
+  const result = await commitImportPlanSafe(plan, {
+    withP0AuthorityLock: async callback => {
+      locked = true
+      try { return await callback() } finally { locked = false }
+    },
+    readSql: async sql => { assert.equal(locked, true); reads++; return f.opts.readSql(sql) },
+  })
+  assert.ok(result.saved)
+  assert.equal(reads, 2)
+  assert.equal(locked, false)
+})
+
+test('authority file drift during planning rejects mixed snapshot', async t => {
+  const ws = tempWorkspace(t)
+  writeLedger(ws, 'alpha')
+  const p0DbPath = stubP0File(ws)
+  const p0 = fakeP0()
+  const reader = makeReadSql(p0)
+  await assert.rejects(buildImportPlan({ root: ws, p0DbPath, readSql: async sql => {
+    if (/FROM bindings/.test(sql)) writeFileSync(`${p0DbPath}-wal`, 'writer raced snapshot')
+    return reader(sql)
+  } }), err => err.code === 'OBSERVATION_CHANGED')
+})
+
+test('fresh root without projects previews read-only without mkdir', async t => {
+  const ws = mkdtempSync(join(tmpdir(), 'dsh-empty-identity-'))
+  t.after(() => rmSync(ws, { recursive: true, force: true }))
+  const before = readdirSync(ws)
+  const plan = await buildImportPlan({ root: ws })
+  assert.equal(plan.preview.counts.rows, 0)
+  assert.equal(plan.preview.validation.ok, true)
+  assert.deepEqual(readdirSync(ws), before)
+  assert.equal(existsSync(join(ws, 'projects')), false)
+})
+
+test('registration candidates are only identity ambiguity, never a p0 conflict STOP', async t => {
+  const f = await authorityFixture(t)
+  writeLedger(f.ws, 'new-project')
+  writeLedger(f.ws, 'broken-project')
+  writeFileSync(join(f.ws, 'projects', 'broken-project', 'project.json'), '{}')
+  f.p0.missions.push({ ...f.p0.missions[0], entity_id: UUID_B, active: false })
+  const plan = await buildImportPlan(f.opts)
+  assert.deepEqual(plan.identityRegistration.candidates.map(row => row.legacySlug), ['new-project'])
+  assert.equal(plan.rows.find(row => row.legacySlug === 'new-project').reasonCode, REASON.IDENTITY_AMBIGUOUS)
 })

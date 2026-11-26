@@ -22,8 +22,9 @@ export async function dispatchFixture(t,{multi=false,enabled=true,subscription=t
     await writeFile(join(row.path,'.agent-team-manager','workspace.json'),'{}')
   }
   const rows=new Map([['a',a],['b',b]]),sessions=new Map(),definitions=new Map(),routes=new Map(),listeners=new Map(),disposers=[]
-  sessions.set('root-a',{header:{id:'root-a',cwd:a.path},events:[]})
-  sessions.set('root-b',{header:{id:'root-b',cwd:b.path},events:[]})
+  const modelEvents=()=>[{type:'model/selection',data:{provider:'p',model:'m'}}]
+  sessions.set('root-a',{header:{id:'root-a',cwd:a.path},events:modelEvents()})
+  sessions.set('root-b',{header:{id:'root-b',cwd:b.path},events:modelEvents()})
   sessions.set('child-a',{header:{id:'child-a',cwd:a.path,parentSession:'root-a',origin:'subagent'},events:[]})
   const agents=new Map([...sessions].map(([id,session])=>[id,{id,session}]))
   const prompts=[],beforePrompt=[]
@@ -33,7 +34,7 @@ export async function dispatchFixture(t,{multi=false,enabled=true,subscription=t
     prompts.push({request,signal,channel})
     const sessionId=request.sessionId??request.childSessionId
     const row=sessionId==='root-b'?b:a
-    const fileRoot=multi?row.path:a.path
+    const fileRoot=row.path
     const ledger=JSON.parse(await readFile(join(fileRoot,'.agent-team-manager','management.json'),'utf8'))
     const outcomes=JSON.parse(await readFile(join(fileRoot,'.agent-team-manager','outcomes.json'),'utf8'))
     beforePrompt.push({ledger,outcomes})

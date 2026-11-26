@@ -63,7 +63,7 @@ function makeHost({ rows, controlRoot, features, python = PYTHON }) {
       interruptByParent: () => {},
     },
     // taskDispatch capability requires roleBind, which probes sessionController.inspect.
-    sessionController: { inspect: async id => ({ meta: { id, ...headerFor(id) } }), prompt: async () => ({ messageId: 'msg-1' }) },
+    sessionController: { inspect: async id => ({ meta: { id, ...headerFor(id) }, events:[{type:'model/selection',data:{provider:'fixture',model:'model'}}] }), prompt: async () => ({ messageId: 'msg-1' }) },
     logger: { warn: () => {} },
     on: () => () => {},
   }

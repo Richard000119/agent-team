@@ -7,6 +7,7 @@ import {createTaskDispatchService} from '../src/task-dispatch-service.js'
 import {managerStore} from '../src/manager-store.js'
 import {createCommandOutcomes} from '../src/command-outcome.js'
 import {createSessionRootStore} from '../src/session-root-store.js'
+import {createSessionDelivery} from '../src/session-delivery.js'
 
 test('receipt persistence failure returns unknown, retains original reservation and never redelivers',async t=>{
   const h=await dispatchFixture(t),path=join(h.a.path,'.agent-team-manager','management.json'),backup=path+'.backup'
@@ -73,6 +74,7 @@ test('model-required source denies tool writes while original-ID status stays re
   const store=createSessionRootStore({root:h.a.path})
   store.reserve({actor:'fixture',operationId:'created-without-model',fingerprint:'fixture',action:'ensure',input:{mode:'new'},sessionId:'root-a',modelState:'model-required'})
   store.close()
+  h.sessions.get('root-a').events = [] // No current host model proof; journal declarations cannot grant execution.
   const sent=await h.tool('task_dispatch',{workspaceId:'a',operationId:'blocked-model',target:{kind:'session',sessionId:'root-a'},text:'go',confirmed:true})
   assert.equal(sent.error.code,'MODEL_REQUIRED')
   assert.equal((await h.tool('task_dispatch_status',{workspaceId:'a',operationId:'op-1'})).ok,true)
@@ -94,6 +96,83 @@ test('binding takeover during durable registration is rechecked before host disp
   assert.ok(result.status>=400,JSON.stringify(result.body));assert.equal(h.prompts.length,0)
   assert.equal((await h.status()).body.command.status,'rejected')
   assert.equal((await h.send({target:{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}})).body.replayed,true)
+})
+
+test('model withdrawal in final host inspection rejects prepared unbound and bound ordinary delivery',async t=>{
+  for(const bound of [false,true]) {
+    const h=await dispatchFixture(t)
+    const binding=bound?await h.bind():null
+    const inspect=h.controller.inspect;let prepared=false,withdrawn=false
+    const controllerPrompt=h.controller.prompt
+    // The adapter resolves prompt only after service preparation. Withdraw at
+    // the next host model inspection, i.e. inside the final delivery guard.
+    Object.defineProperty(h.controller,'prompt',{configurable:true,get(){if(new Error().stack.includes('session-delivery.js'))prepared=true;return controllerPrompt}})
+    h.controller.inspect=async(id,...rest)=>{
+      if(prepared&&id==='root-a') {withdrawn=true;h.sessions.get(id).events=[]}
+      return inspect(id,...rest)
+    }
+    const target=bound?{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}:{kind:'session',sessionId:'root-a'}
+    const result=await h.send({target})
+    assert.equal(withdrawn,true,'final host inspection must run after delivery preparation')
+    assert.equal(result.status,200,JSON.stringify(result.body))
+    assert.equal(result.body.command.status,'rejected');assert.equal(result.body.delivery.failureCode,'MODEL_REQUIRED')
+    assert.equal(h.prompts.length,0)
+    assert.equal((await h.status()).body.command.status,'rejected')
+    assert.equal((await h.send({target})).body.replayed,true);assert.equal(h.prompts.length,0)
+  }
+})
+
+test('real member entry awaits final model inspection and rejects withdrawal before host',async t=>{
+  const h=await dispatchFixture(t);await h.bind()
+  const inspect=h.controller.inspect;let durableInspections=0
+  h.controller.inspect=async(id,...rest)=>{
+    const ledger=await readFile(join(h.a.path,'.agent-team-manager','management.json'),'utf8').then(JSON.parse).catch(()=>null)
+    if(id==='root-a'&&ledger?.commands?.length&&++durableInspections===6)h.sessions.get(id).events=[]
+    return inspect(id,...rest)
+  }
+  const result=await h.send({target:{kind:'member',rootSessionId:'root-a',parentSessionId:'root-a',childSessionId:'child-a'}})
+  assert.equal(durableInspections,6)
+  assert.equal(result.status,200,JSON.stringify(result.body))
+  assert.equal(result.body.command.status,'rejected');assert.equal(result.body.delivery.failureCode,'MODEL_REQUIRED')
+  assert.equal(h.prompts.length,0);assert.equal((await h.status()).body.command.status,'rejected')
+})
+
+for(const member of [false,true])test(`final awaited preparation keeps synchronous gate at host edge (${member?'member':'ordinary'})`,async t=>{
+  const h=await dispatchFixture(t),manager=managerStore(h.a.path),outcomes=createCommandOutcomes({root:h.a.path})
+  let preparations=0,hostCalls=0,allowed=true
+  const abort=new AbortController()
+  const service=createTaskDispatchService({resolveContext:async()=>({stores:{manager,outcomes}}),authorizeRead:async()=>{},
+    authorizeTarget:async()=>Object.defineProperty({sessionId:member?'child-a':'root-a',parentSessionId:'root-a',mechanism:member?'subagent-prompt':'session-controller-prompt'},'recheckAuthorization',{value:async()=>{
+      await Promise.resolve()
+      if(++preparations===4)allowed=false // Delivery scheduler's final awaited preparation.
+      return ()=>{if(!allowed)throw Object.assign(Error('revoked'),{code:'BINDING_STALE'})}
+    }}),
+    delivery:createSessionDelivery({lookup:()=>({prompt(){hostCalls++;return {accepted:true}}})}),
+    memberPrompt(){hostCalls++;return {accepted:true}}})
+  t.after(async()=>{await service.close();await outcomes.close()})
+  const target=member?{kind:'member',rootSessionId:'root-a',parentSessionId:'root-a',childSessionId:'child-a'}:{kind:'session',sessionId:'root-a'}
+  const result=await service.request('task-dispatch',{kind:'owner'},{workspaceId:'a',operationId:'final-gate',target,text:'go',confirmed:true},{signal:abort.signal})
+  assert.equal(preparations,4);assert.equal(hostCalls,0)
+  assert.equal(result.command.status,'rejected');assert.equal(result.delivery.failureCode,'BINDING_STALE')
+})
+
+test('session delivery retains synchronous beforeDispatch compatibility without microtask gap',async()=>{
+  let allowed=true,calls=0
+  const delivery=createSessionDelivery({lookup:()=>({prompt(){assert.equal(allowed,true);calls++;return {accepted:true}}})})
+  const result=await delivery.deliver({requestId:'legacy',sessionId:'s',text:'go',beforeDispatch(){queueMicrotask(()=>{allowed=false})}})
+  assert.equal(result.status,'accepted');assert.equal(calls,1)
+  const failed=await delivery.deliver({requestId:'legacy-reject',sessionId:'s',text:'go',beforeDispatch(){throw Object.assign(Error('stale'),{code:'BINDING_STALE'})}})
+  assert.equal(failed.status,'rejected');assert.equal(failed.failureCode,'BINDING_STALE');assert.equal(calls,1)
+})
+
+test('ordinary delivery abort during async preparation never calls host after late resolution',async()=>{
+  const abort=new AbortController();let calls=0,release,entered
+  const started=new Promise(resolve=>{entered=resolve})
+  const delivery=createSessionDelivery({lookup:()=>({prompt(){calls++;return {accepted:true}}})})
+  const sending=delivery.deliver({requestId:'cancel-prepare',sessionId:'s',text:'go',signal:abort.signal,prepareDispatch:async()=>{entered();await new Promise(resolve=>{release=resolve});return ()=>{}}})
+  await started;abort.abort()
+  assert.equal((await sending).status,'rejected');release()
+  await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,0)
 })
 
 test('reservation race applies record read authorization before returning another callers receipt',async t=>{

@@ -360,6 +360,30 @@ test('capabilities matrix, 18 reason keys and the R1 special probe', async () =>
   }
 })
 
+test('rc2 session ensure and bind share initialized gate independently of multi-ledger flag', async () => {
+  const root = await trackerRoot('ctx-rc2-bind-', {initialized:false})
+  const control = await tempRoot('ctx-rc2-control-')
+  const registry = makeRegistry([{id:'target',path:root,sessionIds:[]}])
+  const host = {inspect(){},create(){},selectModel(){}}
+  const factory = makeFactory(registry,control,{flags:{multiWorkspaceLedger:false},lookup:name=>({sessionController:host,llm:{resolveCallConfig(){}},agentDefaultModel:{currentSelection(){}}})[name]})
+  try {
+    for (const action of ['session-root-ensure','session-root-bind']) {
+      await assert.rejects(factory.resolveContext('target',action),e=>e.code==='WORKSPACE_NOT_INITIALIZED')
+    }
+    assert.equal(existsSync(join(control,'.agent-team-session-roots')),false)
+    await mkdir(join(root,'.agent-team-manager'),{recursive:true})
+    await writeFile(join(root,'.agent-team-manager','workspace.json'),JSON.stringify({schemaVersion:1}))
+    for (const action of ['session-root-ensure','session-root-bind']) {
+      const context = await factory.resolveContext('target',action)
+      assert.equal(context.initialized,true)
+      assert.equal(context.workspaceId,'target')
+    }
+  } finally {
+    await factory.close()
+    await rm(root,{recursive:true,force:true}); await rm(control,{recursive:true,force:true})
+  }
+})
+
 test('mapping identity is read per root and never fabricated on a missing mapping', async () => {
   const rootA = await trackerRoot('ctx-map-')
   const control = await tempRoot('ctx-map-control-')

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { mkdtemp, rm } from 'node:fs/promises'
-import { rmSync } from 'node:fs'
+import { rmSync, mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { seedRootBinding } from './helpers/roots-binding.js'
@@ -14,8 +14,8 @@ import { seedRootBinding } from './helpers/roots-binding.js'
 //    with `ctx.agents` / `ctx.llm` / `ctx.sessionController` / `ctx.sessionProjections`
 //    accessed directly, so the model-dispatch route answered DISPATCH_UNAVAILABLE
 //    in the live host while every test stayed green.
-// 2. the model-dispatch read gate requires a REAL live parent session
-//    (registered.sessionIds + agents.get + header.cwd), not just allowlist ids.
+// 2. model directory reads require registered roots with durable host model
+//    evidence; actual child activation additionally requires a REAL live parent.
 //
 // The guard is reproduced here: undeclared services throw on property access and
 // are reachable only through `ctx.get(name)`.
@@ -29,6 +29,9 @@ const REPO = resolve(process.cwd(), '../..')
 // into the repository — invisible to `git status` because `*.sqlite3` is
 // gitignored.
 const ROOT = await mkdtemp(join(tmpdir(), 'team-route-guard-'))
+mkdirSync(join(ROOT, '.agent-team-manager'), { recursive: true })
+writeFileSync(join(ROOT, '.agent-team-manager', 'workspace.json'), '{}')
+copyFileSync(join(REPO, 'agent_team.py'), join(ROOT, 'agent_team.py'))
 process.on('exit', () => { try { rmSync(ROOT, { recursive: true, force: true }) } catch {} })
 const PYTHON = process.env.TEAM_TEST_PYTHON || process.env.DSH_TEST_PYTHON
 // Workspace id the P0 store was bound to. Set WORKBENCH_WORKSPACE_ID to run the
@@ -92,7 +95,7 @@ function makeHost({ injectList = declaredInject, workspaceId = 'ws-1', rootSessi
     },
     llm: { resolveCallConfig: async selection => selection },
     sessionController: {
-      inspect: async id => ({ meta: { id, cwd: ROOT } }),
+      inspect: async id => ({ meta: { id, cwd: ROOT }, events: [{ type: 'model/selection', data: { provider: 'localhost', model: 'MiniMax-M3' } }] }),
       modelCatalog: async () => {
         catalogCalls.count++
         return { groups: [
@@ -152,11 +155,20 @@ test('model-dispatch keeps the explicit owner gate', { skip }, async () => {
   const notAllowed = await post(route, { action: 'catalog', workspaceId: host.workspaceId, rootSessionId: 'someone-else' })
   assert.equal(notAllowed.status, 403)
   assert.equal((await notAllowed.json()).error.code, 'OWNER_REQUIRED')
-  // A dead parent session must stay rejected even when its id is allowlisted.
-  const host2 = makeHost({ rootSessionId: 'dead-root' })
+  // Directory reads require durable root/model evidence, not an active Agent.
+  const host2 = makeHost({ workspaceId: 'ws-cold', rootSessionId: 'dead-root' })
+  seedRootBinding(ROOT, host2.workspaceId, host2.rootSessionId)
   host2.services.agents.get = () => undefined
-  const dead = await post(host2.routes.get('/api/agent-team/model-dispatch'), { action: 'catalog', workspaceId: host2.workspaceId, rootSessionId: 'dead-root' })
-  assert.equal(dead.status, 403)
+  const route2 = host2.routes.get('/api/agent-team/model-dispatch')
+  const cold = await post(route2, { action: 'catalog', workspaceId: host2.workspaceId, rootSessionId: 'dead-root' })
+  assert.equal(cold.status, 200)
+  const dead = await post(route2, { action: 'task-source', workspaceId: host2.workspaceId, rootSessionId: 'dead-root', taskRef: {} })
+  assert.equal(dead.status, 409)
+  assert.equal((await dead.json()).error.code, 'PARENT_NOT_LIVE')
+  host2.services.sessionController.inspect = async id => ({ meta: { id, cwd: ROOT }, events: [] })
+  const unknown = await post(route2, { action: 'catalog', workspaceId: host2.workspaceId, rootSessionId: 'dead-root' })
+  assert.equal(unknown.status, 409)
+  assert.equal((await unknown.json()).error.code, 'MODEL_REQUIRED', 'store-seeded ready cannot prove an unknown model')
 })
 
 test('p0-read reaches the real store and reports the registered binding', { skip: skip || (BOUND_WORKSPACE ? false : 'set WORKBENCH_WORKSPACE_ID to run against this installation') }, async () => {

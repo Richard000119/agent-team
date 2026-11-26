@@ -3,7 +3,7 @@ import {createRootSessionService} from './session-root-service.js'
 
 const fail=(code,status=409)=>{throw Object.assign(Error(code),{code,status})}
 // Always open the single control-root authority. Pure reads never create or migrate it.
-export function createRootAuthority({controlRoot,registry,lookup}) {
+export function createRootAuthority({controlRoot,registry,lookup,authorizeWorkspace}) {
   async function use(write,run) {
     if(!controlRoot)fail('ROOT_SERVICE_UNAVAILABLE',503)
     const store=createSessionRootStore({root:controlRoot,readOnly:!write})
@@ -13,7 +13,7 @@ export function createRootAuthority({controlRoot,registry,lookup}) {
       if(!session?.header)fail('SESSION_NOT_FOUND',404)
       return {meta:session.header,events:[]}
     }}
-    try{return await run(store,createRootSessionService({registry,lookup,store,adapter}))}finally{store.close()}
+    try{return await run(store,createRootSessionService({registry,lookup,store,adapter,authorizeWorkspace}))}finally{store.close()}
   }
   return {
     inspect:workspaceId=>use(false,(store)=>({bindings:store.listBindings().map(b=>({...b,modelState:store.modelStateFor(b.sessionId)})),slotRevisions:store.slotRevisions(workspaceId)})),

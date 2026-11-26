@@ -26,7 +26,7 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
       file, readOnly: true, absent: true, reason: 'STORE_ABSENT',
       reserve: readOnlyRefused, claim: readOnlyRefused, update: readOnlyRefused, bind: readOnlyRefused, unbind: readOnlyRefused,
       getOperation: () => null, getBinding: () => null, bySession: () => null,
-      modelStateFor: () => 'ready', slotRevisions: workspaceId => ({'overall-commander:*':0,...(workspaceId ? {[`project-commander:${workspaceId}`]:0} : {})}), listBindings: () => [], close() {},
+      modelStateFor: () => 'model-required', slotRevisions: workspaceId => ({'overall-commander:*':0,...(workspaceId ? {[`project-commander:${workspaceId}`]:0} : {})}), listBindings: () => [], close() {},
     }
   } else {
     mkdirSync(directory, {recursive:true})
@@ -177,7 +177,7 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
     const op = rows.map(parse).find(op => op.action === 'ensure'
       && (op.input.mode === 'new' || op.state === 'created')
       && (op.sessionId === sessionId || op.requestedSessionId === sessionId))
-    return op ? op.modelState ?? 'model-required' : 'ready'
+    return op ? op.modelState ?? 'model-required' : 'model-required'
   }
   function slotRevisions(workspaceId) {
     const revisions = {'overall-commander:*': slotRevision('overall-commander','*')}

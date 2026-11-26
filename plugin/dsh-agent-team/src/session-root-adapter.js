@@ -3,6 +3,25 @@ export function rootError(code, status = 400, message = code) {
   return Object.assign(new Error(message), {code, status})
 }
 
+// Mirrors the host durable modelSelection projection (pending intent, then last request).
+// Never consult deployment defaults: they are not evidence for this session.
+export function sessionModelEvidence(events = []) {
+  let pending = null, lastUsed = null
+  const route = value => value && typeof value.provider === 'string' && value.provider.trim()
+    && typeof value.model === 'string' && value.model.trim()
+    ? {provider:value.provider,model:value.model,...(value.reasoningEffort === undefined ? {} : {reasoningEffort:String(value.reasoningEffort)})} : null
+  const same = (a,b) => a && b && ['provider','model','reasoningEffort'].every(key => a[key] === b[key])
+  for (const event of events) {
+    if (event.type === 'model/selection') pending = route(event.data)
+    if (event.type === 'request/header') {
+      lastUsed = route(event.data?.header?.config)
+      if (same(pending,lastUsed)) pending = null
+    }
+  }
+  const selection = pending ?? lastUsed
+  return {modelState:selection ? 'ready' : 'model-required',selection}
+}
+
 export function createSessionRootAdapter({lookup, timeoutMs = 30000} = {}) {
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw rootError('INVALID_TIMEOUT')
   function controller(method) {

@@ -49,6 +49,7 @@ export const OPERATION_CAPABILITY = Object.freeze({
   'context': 'ledgerRead', 'relation-read': 'ledgerRead', 'loop-read': 'ledgerRead',
   'command-outcome': 'ledgerRead', 'workspace-status': null, 'overview': null,
   'session-root-list': 'roleBind', 'session-root-inspect': 'roleBind', 'model-catalog': null,
+  'session-root-model-check': 'roleBind', 'session-root-model-repair': 'roleBind',
   'command-message-inspect': 'roleBind', 'command-message-reconcile': 'roleBind',
   'task-dispatch-status': 'ledgerRead', 'task-dispatch-reconcile': 'ledgerRead',
   'p0-read': 'ledgerRead', 'p0-draft-get': 'ledgerRead', 'p0-request-get': 'ledgerRead',
@@ -355,7 +356,8 @@ export function createWorkspaceContextFactory(deps = {}) {
         reject('CAPABILITY_UNAVAILABLE', 503, `工作区能力不足：${required}（${reasons[required] ?? '未知原因'}）`, gateExtra)
       }
       // Step 5 — initialization / writability gate.
-      if (required === 'ledgerWrite' || required === 'taskDispatch') {
+      if (required === 'ledgerWrite' || required === 'taskDispatch'
+        || ['session-root-ensure','session-root-bind','session-root-model-repair'].includes(operation)) {
         if (!entry.initialized) { entry.probeDirty = true; reject('WORKSPACE_NOT_INITIALIZED', 409, '工作区尚未启用团队协作；请先执行 workspace-enable', gateExtra) }
         if (!entry.writable) { entry.probeDirty = true; reject('ROOT_NOT_WRITABLE', 403, '工作区根目录不可写', gateExtra) }
       }

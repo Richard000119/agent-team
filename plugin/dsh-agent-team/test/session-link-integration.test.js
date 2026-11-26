@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {registerHooks} from 'node:module'
-import {mkdtempSync,mkdirSync,rmSync,existsSync,readFileSync} from 'node:fs'
+import {mkdtempSync,mkdirSync,rmSync,existsSync,readFileSync,writeFileSync,unlinkSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createSessionLinkRuntime} from '../src/session-link-runtime.js'
@@ -22,13 +22,14 @@ const {defineTool}=await import('@deepseek-ai/dsh-tools')
 async function fixture(t,{missingTools=false,missingController=false,missingWorkingDirectory=false,missingModel=false}={}) {
   const root=mkdtempSync(join(tmpdir(),'session-link-host-'))
   const pathA=join(root,'alpha'),pathB=join(root,'beta');mkdirSync(pathA);mkdirSync(pathB)
+  for (const path of [pathA,pathB]) {mkdirSync(join(path,'.agent-team-manager'));writeFileSync(join(path,'.agent-team-manager','workspace.json'),'{}');writeFileSync(join(path,'agent_team.py'),'# fixture')}
   const a={id:'wa',title:'Alpha',path:pathA,sessionIds:['sa']},b={id:'wb',title:'Beta',path:pathB,sessionIds:['sb']}
   const rows=new Map([['wa',a],['wb',b]])
   const registry={get:id=>rows.get(id),list:()=>[a,b],archivedSessionIds:[]}
   const sessions=new Map(),agents=new Map(),definitions=new Map(),routes=new Map(),disposers=[],listeners=new Map()
   const calls={create:[],select:[],prompt:[]}
   const put=(id,w)=>{
-    const session={header:{id,cwd:w.path},events:[],snapshotEvents(){return this.events}}
+    const session={header:{id,cwd:w.path},events:id.startsWith('session-') ? [] : [{type:'request/header',data:{header:{config:{provider:'p',model:'m'}}}}],snapshotEvents(){return this.events}}
     sessions.set(id,session);agents.set(id,{id,session});if(!w.sessionIds.includes(id))w.sessionIds.push(id)
     return session
   }
@@ -114,7 +115,7 @@ test('ordinary A tool sends to B; B replies through tool; HTTP observes same per
   assert.equal(rendered[0].type,'text');assert.equal(JSON.parse(rendered[0].text).data.message.messageId,message.messageId)
 })
 
-test('non-tracker workspaces support owner binding/discovery/new creation and actual root tools',async t=>{
+test('enabled workspaces support owner binding/discovery/new creation and actual root tools',async t=>{
   const h=await fixture(t);await h.ready();const {alpha}=await h.bind()
   const discover=await h.post({action:'session-root-inspect'})
   assert.equal(discover.data.data.bindings.length,2)
@@ -206,12 +207,10 @@ test('message review rejects a sender rebound to the same session, archive, and 
   assert.equal(rebound.status,200)
   const review={action:'command-message-review',sourceBindingId:alpha.bindingId,messageId,decision:'accepted'}
   assert.equal((await h.post(review)).data.error.code,'BINDING_STALE')
-  const store=createSessionRootStore({root:h.root})
-  try{
-    store.reserve({actor:'owner',operationId:'model-repair',fingerprint:'model-repair',action:'ensure',input:{mode:'new'},sessionId:'sa',modelState:'model-required'})
-    assert.equal((await h.post(review)).data.error.code,'MODEL_REQUIRED')
-    store.update('owner','model-repair',{modelState:'ready'})
-  }finally{store.close()}
+  const evidence=h.sessions.get('sa').events
+  h.sessions.get('sa').events=[]
+  assert.equal((await h.post(review)).data.error.code,'MODEL_REQUIRED')
+  h.sessions.get('sa').events=evidence
   h.registry.archivedSessionIds.push('sa')
   assert.equal((await h.post(review)).data.error.code,'SESSION_ARCHIVED')
   h.registry.archivedSessionIds.length=0
@@ -260,7 +259,7 @@ test('missing model services keep inspect/bind available but deny new creation a
   assert.equal(caps.roots.reason,'MODEL_SERVICES_UNAVAILABLE')
   await h.bind()
   const created=await h.post({action:'session-root-ensure',operationId:'new',workspaceId:'wa',mode:'new',modelPolicy:'explicit',selection:{provider:'p',model:'m'}})
-  assert.equal(created.status,503);assert.equal(created.data.error.code,'MODEL_SERVICES_UNAVAILABLE')
+  assert.equal(created.status,503);assert.equal(created.data.error.code,'CAPABILITY_UNAVAILABLE')
   assert.equal(h.calls.create.length,0)
 })
 
@@ -296,4 +295,105 @@ test('candidate manifest matches reported version and declares tools optional',a
   const meta=await h.request(undefined,{path:'/api/agent-team'})
   assert.equal(meta.data.version,pkg.version)
   assert.equal(pkg.peerDependenciesMeta['@deepseek-ai/dsh-tools'].optional,true)
+})
+
+
+test('rc2 HTTP and actual root tools cannot bypass missing workspace marker',async t=>{
+  const h=await fixture(t);await h.ready()
+  const marker=join(h.registry.get('wa').path,'.agent-team-manager','workspace.json')
+  unlinkSync(marker)
+  const bind={operationId:'blocked-bind',workspaceId:'wa',slot:'overall-commander',sessionId:'sa',expectedRevision:0}
+  assert.equal((await h.post({action:'session-root-bind',...bind})).data.error.code,'WORKSPACE_NOT_INITIALIZED')
+  assert.equal((await h.tool('session_root_bind',bind)).error.code,'WORKSPACE_NOT_INITIALIZED')
+  const ensure={operationId:'blocked-existing',workspaceId:'wa',mode:'existing',modelPolicy:'preserve',sessionId:'sa'}
+  assert.equal((await h.post({action:'session-root-ensure',...ensure})).data.error.code,'WORKSPACE_NOT_INITIALIZED')
+  assert.equal((await h.tool('session_root_ensure',ensure)).error.code,'WORKSPACE_NOT_INITIALIZED')
+  assert.equal(existsSync(join(h.root,'.agent-team-session-roots')),false)
+  assert.deepEqual(h.calls,{create:[],select:[],prompt:[]})
+})
+
+test('rc2 owner can catalog without commander and repair original created session through HTTP only',async t=>{
+  const h=await fixture(t);await h.ready()
+  h.controller.modelCatalog=async()=>({groups:[{id:'p',models:[{id:'m'}]}]})
+  const catalog=await h.post({action:'model-catalog',workspaceId:'wb'})
+  assert.equal(catalog.status,200);assert.equal(catalog.data.data.groups[0].id,'p')
+  assert.equal((await h.post({action:'model-catalog'})).status,400)
+  const select=h.controller.selectModel
+  h.controller.selectModel=async()=>{throw Error('temporary model failure')}
+  const create=await h.post({action:'session-root-ensure',operationId:'recover-create',workspaceId:'wb',mode:'new',modelPolicy:'explicit',selection:{provider:'p',model:'m'}})
+  const sessionId=create.data.data.sessionId
+  assert.equal(create.data.data.operation.modelState,'model-required')
+  assert.equal(h.definitions.has('session_root_model_check'),false);assert.equal(h.definitions.has('session_root_model_repair'),false)
+  const check=()=>h.post({action:'session-root-model-check',workspaceId:'wb',sessionId})
+  assert.equal((await check()).data.data.modelState,'model-required')
+  h.controller.selectModel=select
+  const repair={action:'session-root-model-repair',operationId:'recover-model',workspaceId:'wb',sessionId,selection:{provider:'p',model:'m'}}
+  assert.equal((await h.post(repair)).data.data.operation.modelState,'ready')
+  assert.equal((await h.post(repair)).data.data.replayed,true)
+  assert.equal((await check()).data.data.modelState,'ready')
+  assert.equal(h.calls.create.length,1);assert.equal(h.calls.select.length,1)
+})
+
+for (const transport of ['HTTP','tool']) for (const endpoint of ['sa','sb']) {
+  test(`message final schedule ${transport} refuses ${endpoint} model withdrawal with zero prompts`,async t=>{
+    const h=await fixture(t);await h.ready();const {alpha,beta}=await h.bind()
+    const inspect=h.controller.inspect
+    // Withdraw only AFTER preparation started: the first inspection of the endpoint
+    // session happens while the request resolves it, the later ones while the final
+    // gate re-verifies. capabilities() is probed per request, so arming on `prompt`
+    // access would withdraw before the request even begins.
+    let armed=false,seen=0
+    h.controller.inspect=async id=>{
+      const snapshot=await inspect(id)
+      if(armed && id===endpoint && ++seen>=2) snapshot.events=[]
+      return snapshot
+    }
+    const input={requestId:'final-model',targetBindingId:beta.bindingId,expectedRevision:1,body:'no unknown model'}
+    armed=true
+    const result=transport==='tool' ? await h.tool('command_message_send',input)
+      : (await h.post({action:'command-message-send',sourceBindingId:alpha.bindingId,...input})).data
+    assert.equal(result.ok,true,JSON.stringify(result))
+    assert.equal(result.data.message.deliveryState,'rejected')
+    assert.equal(result.data.message.failureCode,'MODEL_REQUIRED')
+    assert.equal(h.calls.prompt.length,0)
+  })
+  test(`message final schedule ${transport} refuses ${endpoint} binding withdrawal after model inspection`,async t=>{
+    const h=await fixture(t);await h.ready();const {alpha,beta}=await h.bind()
+    const inspect=h.controller.inspect
+    let armed=false,seen=0,revoked=false
+    h.controller.inspect=async id=>{
+      const snapshot=await inspect(id)
+      if(armed && id==='sb' && ++seen>=2 && !revoked){
+        revoked=true
+        const store=createSessionRootStore({root:h.root})
+        try{
+          const binding=endpoint==='sa'?alpha:beta
+          store.reserve({actor:'owner',operationId:'final-revoke',fingerprint:'test-final-revoke'})
+          store.unbind('owner','final-revoke',{...binding,expectedRevision:binding.revision})
+        } finally {store.close()}
+      }
+      return snapshot
+    }
+    const input={requestId:'final-binding',targetBindingId:beta.bindingId,expectedRevision:1,body:'no revoked binding'}
+    armed=true
+    const result=transport==='tool' ? await h.tool('command_message_send',input)
+      : (await h.post({action:'command-message-send',sourceBindingId:alpha.bindingId,...input})).data
+    assert.equal(revoked,true)
+    assert.equal(result.ok,true,JSON.stringify(result))
+    assert.equal(result.data.message.deliveryState,'rejected')
+    assert.ok(['BINDING_NOT_FOUND','BINDING_STALE'].includes(result.data.message.failureCode))
+    assert.equal(h.calls.prompt.length,0)
+  })
+}
+
+test('rc2 HTTP/tool delivery re-inspect trusted models and reject unknown while binding is allowed',async t=>{
+  const h=await fixture(t);await h.ready();h.sessions.get('sb').events=[]
+  const {alpha,beta}=await h.bind()
+  assert.equal(beta.modelState,'model-required')
+  const input={requestId:'no-default',targetBindingId:beta.bindingId,expectedRevision:1,body:'must not send'}
+  assert.equal((await h.tool('command_message_send',input)).error.code,'MODEL_REQUIRED')
+  assert.equal((await h.post({action:'command-message-send',sourceBindingId:alpha.bindingId,...input})).data.error.code,'MODEL_REQUIRED')
+  assert.equal(h.calls.prompt.length,0)
+  h.controller.inspect=async()=>{throw Object.assign(Error('denied'),{code:'HOST_PERMISSION_DENIED',status:403})}
+  assert.equal((await h.post({action:'session-root-list',workspaceId:'wb'})).data.error.code,'HOST_PERMISSION_DENIED')
 })

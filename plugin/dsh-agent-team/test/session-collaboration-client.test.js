@@ -82,6 +82,12 @@ function harness(t, options = {}) {
         if (options.loseRootReceiptAfterCommit?.(input, operation)) throw Error('root receipt lost after backend commit')
         return response({operation, sessionId: operation.sessionId, replayed: false})
       }
+      case 'session-root-model-check': return response({workspaceId:input.workspaceId,sessionId:input.sessionId,modelState:'model-required',selection:null,changesHostDefault:false})
+      case 'session-root-model-repair': {
+        const operation = {state:'created',sessionId:input.sessionId,modelState:'ready',selection:input.selection}
+        operations.set(input.operationId,operation)
+        return response({operation,sessionId:input.sessionId,replayed:false})
+      }
       case 'session-root-bind': {
         const binding = {bindingId: 'new-binding', workspaceId: input.workspaceId, slot: input.slot, sessionId: input.sessionId, revision: input.expectedRevision + 1, modelState: 'ready'}
         bindings = [...bindings.filter(row => row.slot !== input.slot || (input.slot !== 'overall-commander' && row.workspaceId !== input.workspaceId)), binding]
@@ -188,6 +194,27 @@ test('entry discovers durable bindings with no ledger and leaves source explicit
   assert.match(h.text(), /owner 人工代发/)
   assert.match(h.text(), /无需先创建任务分组/)
   assert.match(h.text(), /会话工具：不可用/)
+})
+
+test('rc2 explicit rejection is not presented as unknown creation', async t => {
+  const h = harness(t, {intercept(input, {response}) {
+    if (input?.action === 'session-root-ensure') return response({operation: {state:'rejected',error:{code:'SESSION_NOT_IN_WORKSPACE'}}})
+  }})
+  await h.settle()
+  h.input('已有普通会话 ID','wrong-root'); h.submit('核对并复用（不创建）'); await h.settle()
+  assert.match(h.text(), /会话操作已明确拒绝/)
+  assert.doesNotMatch(h.text(), /创建结果未知/)
+  assert.equal(h.createdRoots.length,0)
+})
+
+test('rc2 created session with unresolved model explains bind-only state', async t => {
+  const h = harness(t, {intercept(input, {response}) {
+    if (input?.action === 'session-root-ensure') return response({operation: {state:'created',sessionId:'existing-root',modelState:'model-required'}})
+  }})
+  await h.settle()
+  h.input('已有普通会话 ID','existing-root'); h.submit('核对并复用（不创建）'); await h.settle()
+  assert.match(h.text(), /可绑定角色，但模型待确认/)
+  assert.doesNotMatch(h.text(), /创建结果未知/)
 })
 
 test('ROLE-01/03 another workspace defaults to project commander and global takeover uses the inspected slot',async t=>{
@@ -642,6 +669,131 @@ test('model repair can verify only the retained candidate and preserves the orig
   const repaired=JSON.parse(h.storage.get('dsh-agent-team.collaboration.v1:wa')).ensure
   assert.deepEqual(repaired.creationReceipt,original);assert.equal(h.createdRoots.length,1);assert.equal(h.button('新建普通会话').props.disabled,true)
 })
+
+test('model UI unknown existing model can bind while messaging remains unavailable', async t => {
+  const h=harness(t,{intercept:async(input,{response})=>input?.action==='session-root-ensure'
+    ?response({operation:{state:'created',sessionId:input.sessionId,modelState:'model-required'}}):null})
+  await h.settle();h.input('已有普通会话 ID','existing-unknown');h.submit('核对并复用（不创建）');await h.settle()
+  h.check('已核对候选会话',true)
+  assert.equal(h.button('保存角色绑定').props.disabled,false)
+  assert.match(h.text(),/仍可绑定，暂不可发送/)
+  assert.equal(h.button('发送消息').props.disabled,true)
+  assert.throws(()=>h.button('选择模型修复原会话'))
+  h.click('模型重核（不选模）');await h.settle()
+  assert.equal(h.action('session-root-model-check').length,1)
+  assert.equal(h.action('session-root-model-repair').length,0)
+  assert.equal(h.action('session-root-ensure').length,1)
+})
+
+async function failedModelCandidate(t,options={}) {
+  const h=harness(t,{...options,intercept:async(input,context)=>{
+    if(input?.action==='session-root-ensure') {
+      const operation={state:'created',sessionId:'original-created',modelState:'model-required',error:{code:'MODEL_SELECTION_FAILED'}}
+      context.operations.set(input.operationId,operation)
+      return context.response({operation,sessionId:operation.sessionId})
+    }
+    return options.intercept?.(input,context)
+  }})
+  await h.settle();h.click('新建普通会话');h.select('提供商','provider-a');h.select('模型','model-a');h.check('我明确选择此模型',true)
+  h.submit('创建并选择明确模型');await h.settle()
+  return h
+}
+
+test('model UI recheck has no selection side effect and explicit repair never ensures or creates again',async t=>{
+  const h=await failedModelCandidate(t)
+  assert.equal(h.button('选择模型修复原会话').props.disabled,true,'check is mandatory before repair')
+  const original=JSON.parse(h.storage.get('dsh-agent-team.collaboration.v1:wa')).ensure
+  h.click('模型重核（不选模）');await h.settle()
+  assert.deepEqual(h.action('session-root-model-check')[0].input,{contractVersion:1,action:'session-root-model-check',workspaceId:'wa',sessionId:'original-created'})
+  assert.equal(h.action('session-root-model-repair').length,0)
+  assert.equal(h.action('session-root-ensure').length,1)
+  h.check('我明确选择此模型',true);h.click('选择模型修复原会话');await h.settle()
+  const repaired=h.action('session-root-model-repair')
+  assert.equal(repaired.length,1);assert.equal(repaired[0].input.sessionId,'original-created')
+  assert.deepEqual(repaired[0].input.selection,{provider:'provider-a',model:'model-a',reasoningEffort:'low'})
+  assert.equal(h.action('session-root-ensure').length,1)
+  assert.match(h.text(),/原会话模型修复成功/)
+  assert.equal(h.button('新建普通会话').props.disabled,true)
+  const persisted=JSON.parse(h.storage.get('dsh-agent-team.collaboration.v1:wa'))
+  assert.deepEqual(persisted.ensure,original);assert.equal(persisted.repair.operationId,repaired[0].input.operationId)
+})
+
+test('model UI unknown repair persists original request and repeated click or remount never replays selection',async t=>{
+  const storage=new Map(),operations=new Map()
+  const h=await failedModelCandidate(t,{storage,operations,intercept:async(input,{response})=>{
+    if(input?.action==='session-root-model-repair') return response({operation:{state:'unknown',sessionId:input.sessionId,modelState:'model-required'},sessionId:input.sessionId,replayed:false})
+  }})
+  h.click('模型重核（不选模）');await h.settle();h.check('我明确选择此模型',true)
+  const staleClick=h.button('选择模型修复原会话').props.onClick
+  staleClick();staleClick();h.render();await h.settle()
+  const original=h.action('session-root-model-repair')[0].input.operationId
+  operations.set(original,{state:'unknown',sessionId:'original-created',modelState:'model-required'})
+  staleClick();await h.settle()
+  assert.equal(h.action('session-root-model-repair').length,1)
+  assert.equal(h.button('选择模型修复原会话').props.disabled,true)
+  assert.match(h.text(),new RegExp(original))
+  h.unmount();const next=harness(t,{storage,operations});await next.settle()
+  assert.equal(next.action('session-root-model-repair').length,0)
+  assert.equal(next.button('新建普通会话').props.disabled,true)
+  next.click('模型重核（不选模）');await next.settle()
+  assert.ok(next.action('session-root-inspect').some(row=>row.input.operationId===original))
+  assert.equal(next.action('session-root-model-repair').length,0)
+  assert.equal(JSON.parse(storage.get('dsh-agent-team.collaboration.v1:wa')).repair.operationId,original)
+})
+
+test('model UI repair journal is durable before POST and storage failure prevents untracked repair',async t=>{
+  let deny=false
+  const h=await failedModelCandidate(t,{failStorageWrite:(key,value)=>deny&&key==='dsh-agent-team.collaboration.v1:wa'&&!!JSON.parse(value).repair})
+  h.click('模型重核（不选模）');await h.settle();h.check('我明确选择此模型',true);deny=true
+  h.click('选择模型修复原会话');await h.settle()
+  assert.equal(h.action('session-root-model-repair').length,0)
+  assert.match(h.text(),/操作恢复记录无法安全保存/)
+})
+
+test('model UI lost repair receipt retains durable payload and only original-ID checks recover',async t=>{
+  const h=await failedModelCandidate(t,{intercept:async(input,{operations})=>{
+    if(input?.action==='session-root-model-repair') {
+      const stored=JSON.parse(h.storage.get('dsh-agent-team.collaboration.v1:wa')).repair
+      assert.equal(stored.operationId,input.operationId)
+      assert.deepEqual(stored.input.selection,input.selection)
+      operations.set(input.operationId,{state:'created',sessionId:input.sessionId,modelState:'ready'})
+      throw Error('repair receipt lost')
+    }
+  }})
+  h.click('模型重核（不选模）');await h.settle();h.check('我明确选择此模型',true);h.click('选择模型修复原会话');await h.settle()
+  const original=h.action('session-root-model-repair')[0].input.operationId
+  assert.equal(h.button('选择模型修复原会话').props.disabled,true)
+  h.click('模型重核（不选模）');await h.settle()
+  assert.ok(h.action('session-root-inspect').some(row=>row.input.operationId===original))
+  assert.equal(h.action('session-root-model-repair').length,1)
+  assert.equal(h.action('session-root-ensure').length,1)
+})
+
+test('model UI catalog works in an authorized workspace with no bound sessions',async t=>{
+  const h=harness(t,{intercept:async(input,{response})=>input?.action==='session-root-inspect'&&!input.operationId
+    ?response({bindings:[],slotRevisions:{'overall-commander:*':0,'project-commander:wa':0}}):null})
+  await h.settle();h.click('新建普通会话')
+  assert.equal(h.action('model-catalog')[0].input.workspaceId,'wa')
+  assert.deepEqual(h.options('提供商'),['','provider-a','provider-b'])
+})
+
+test('model UI late check and repair responses cannot overwrite a switched workspace',async t=>{
+  for(const action of ['session-root-model-check','session-root-model-repair']) {
+    const gate=deferred();let hold=false
+    const h=await failedModelCandidate(t,{intercept:async(input,{response})=>{
+      if(hold&&input?.action===action)return gate.promise.then(()=>response(action==='session-root-model-check'
+        ?{workspaceId:'wa',sessionId:'original-created',modelState:'ready',selection:{provider:'old-provider',model:'old-model'},changesHostDefault:false}
+        :{operation:{state:'created',sessionId:'old-repaired-session',modelState:'ready'},sessionId:'old-repaired-session'}))
+    }})
+    if(action==='session-root-model-repair'){h.click('模型重核（不选模）');await h.settle();h.check('我明确选择此模型',true)}
+    hold=true;h.click(action==='session-root-model-check'?'模型重核（不选模）':'选择模型修复原会话')
+    await h.switchWorkspace('wb');gate.resolve();await h.settle()
+    assert.doesNotMatch(h.text(),/old-provider|old-repaired-session|模型重核就绪|原会话模型修复成功/)
+    assert.match(h.text(),/工作区：B/)
+    assert.equal(storageRepair(h.storage,'wb'),undefined)
+  }
+})
+const storageRepair=(storage,id)=>JSON.parse(storage.get(`dsh-agent-team.collaboration.v1:${id}`)||'{}').repair
 
 // --- A2 shell, election and catalog-driven selects ---------------------------
 test('tools live in one wide modal with three tabs and the cockpit is the default surface', async t => {

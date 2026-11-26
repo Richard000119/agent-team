@@ -51,13 +51,20 @@ export function createCommandMessageService({store, delivery, roots, readEvidenc
     if (sender.role === ROLES.OVERALL && target.role === ROLES.OVERALL) fail('COMMAND_MESSAGE_DIRECTION_DENIED', 403)
   }
   async function dispatch(auth, message, call) {
-    // Fresh checks pin the original route; they are not an atomic cross-db lease.
-    try {
-      const freshSource = await source(auth, {}, call)
-      const freshTarget = snapshot(await roots.resolveBinding(message.target.bindingId, message.target.revision, call))
+    async function prepareDispatch() {
+      if (typeof roots.recheckBinding !== 'function') fail('HOST_UNAVAILABLE', 503)
+      const freshSource = await source(auth, {}, {...call, requireModel: true})
+      const freshTarget = snapshot(await roots.resolveBinding(message.target.bindingId, message.target.revision, {...call, requireModel: true}))
       if (!sameEndpoint(freshSource, message.source) || !sameEndpoint(freshTarget, message.target)) fail('BINDING_STALE', 409)
       direction(freshSource, freshTarget)
-      if (call?.signal?.aborted) fail('DELIVERY_ABORTED_BEFORE_DISPATCH', 409)
+      return () => {
+        roots.recheckBinding(message.source.bindingId, message.source.revision, message.source)
+        roots.recheckBinding(message.target.bindingId, message.target.revision, message.target)
+        if (call?.signal?.aborted) fail('DELIVERY_ABORTED_BEFORE_DISPATCH', 409)
+      }
+    }
+    try {
+      (await prepareDispatch())()
     } catch (error) {
       return store.recordDelivery(message.messageId, {requestId: message.messageId, targetSessionId: message.recipientSessionId,
         status: 'rejected', failureCode: error.code ?? 'VALIDATION_FAILED', failureMessage: error.message})
@@ -67,7 +74,7 @@ export function createCommandMessageService({store, delivery, roots, readEvidenc
     let result
     try {
       result = await delivery.deliver({requestId: message.messageId, sessionId: message.recipientSessionId,
-        text: renderMessage(message), mode: 'queue', signal: call?.signal})
+        text: renderMessage(message), mode: 'queue', signal: call?.signal, prepareDispatch})
     } catch (error) { result = {status: 'unknown', failureCode: 'DELIVERY_EXCEPTION', failureMessage: error.message} }
     if (!['accepted', 'rejected', 'unknown'].includes(result?.status)) result = {status: 'unknown', failureCode: 'DELIVERY_UNCONFIRMED'}
     try {

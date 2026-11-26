@@ -122,7 +122,7 @@ import {
   ID_NAMESPACE,
   STORAGE_PROJECT_SLUG,
   buildImportPlan,
-  commitImportPlan,
+  commitImportPlanSafe,
   computeStats,
   validateMapping,
   uuidv5,
@@ -238,7 +238,7 @@ test('T2-01 旧账本零破坏：逐文件 sha256 比对差异数=0，1 字节�
       readSql: p0.readSql,
       now: fixedNow,
     })
-    const committed = commitImportPlan(plan, { now: fixedNow })
+    const committed = await commitImportPlanSafe(plan, { now: fixedNow })
 
     // 迁移后：临时根的逐文件 sha256
     const tmpAfter = snapshotLedgers({ root: tmpRoot })

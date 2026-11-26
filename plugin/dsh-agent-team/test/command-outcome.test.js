@@ -1,7 +1,7 @@
 import test from 'node:test'
 import {seedRootBinding} from './helpers/roots-binding.js'
 import assert from 'node:assert/strict'
-import { mkdir,mkdtemp,readFile,realpath,rm,stat,writeFile } from 'node:fs/promises'
+import { copyFile,mkdir,mkdtemp,readFile,realpath,rm,stat,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { registerHooks } from 'node:module'
@@ -415,8 +415,12 @@ async function makeHost({root,withSubscription=true,agents,descendants}={}){
   const disposers=[]
   hostCleanup.set(root,async()=>{for(const dispose of disposers.reverse())await dispose?.()})
   const workspaceRoot = await realpath(root)
+  await mkdir(join(workspaceRoot,'.agent-team-manager'),{recursive:true})
+  await writeFile(join(workspaceRoot,'.agent-team-manager','workspace.json'),'{}')
+  await copyFile(new URL('../../../agent_team.py',import.meta.url),join(workspaceRoot,'agent_team.py'))
   const otherRoot = join(workspaceRoot,'elsewhere')
   await mkdir(otherRoot,{recursive:true})
+  await copyFile(join(workspaceRoot,'agent_team.py'),join(otherRoot,'agent_team.py'))
   const workspace = {id:WS,title:'Outcome WS',path:workspaceRoot,sessionIds:[PARENT]}
   const other = {id:'ws-other',title:'Other',path:otherRoot,sessionIds:[]}
   const handlers = new Map()
@@ -441,7 +445,7 @@ async function makeHost({root,withSubscription=true,agents,descendants}={}){
     workspaceRegistry:{get:id=>id===workspace.id?workspace:id===other.id?other:undefined,list:()=>[workspace,other]},
     sessions:{get:id=>id===PARENT?{header:{cwd:workspaceRoot},snapshotEvents:()=>[]}:undefined},
     sessionPersistence:{stat:async()=>({header:{cwd:workspaceRoot}})},
-    sessionController:{inspect:async id=>({meta:{id,cwd:workspaceRoot}})},
+    sessionController:{inspect:async id=>({meta:{id,cwd:workspaceRoot},events:[{type:'request/header',data:{header:{config:{provider:'fixture',model:'fixture-model'}}}}]})},
     subagents:{
       listDescendants:async()=>descendants??[{kind:'child',id:CHILD,parentId:PARENT,depth:1,mode:'continuable',label:'Worker',activity:'inactive'}],
       interruptByParent:()=>{},
@@ -465,12 +469,14 @@ async function makeHost({root,withSubscription=true,agents,descendants}={}){
   if(withSubscription){
     ctx.on = (name,listener) => {
       calls.listeners.push({name,phase:'apply'})
-      handlers.set(name,listener)
-      return ()=>{handlers.delete(name)}
+      const previous=handlers.get(name)
+      const combined=(...args)=>{previous?.(...args);listener(...args)}
+      handlers.set(name,combined)
+      return ()=>{if(handlers.get(name)===combined)handlers.delete(name)}
     }
   }
 
-  apply(ctx,{workspaceRoot:workspaceRoot,python:PYTHON})
+  apply(ctx,{workspaceRoot:workspaceRoot,python:PYTHON,features:{multiWorkspaceLedger:true}})
 
   const route = routes.get('/api/agent-team')
   assert.ok(route,'/api/agent-team registered')
@@ -501,7 +507,7 @@ test('apply() installs both live subscriptions before any request and advertises
   const root = await mkdtemp(join(tmpdir(),'team-outcome-apply-'))
   try{
     const host = await makeHost({root})
-    assert.deepEqual(host.calls.listeners,[{name:'session/event',phase:'apply'},{name:'agent/inbox/claimed',phase:'apply'}])
+    assert.deepEqual(host.calls.listeners,[{name:'session/event',phase:'apply'},{name:'agent/inbox/claimed',phase:'apply'},{name:'session/event',phase:'apply'},{name:'agent/inbox/claimed',phase:'apply'}], 'legacy and workspace fan-out subscriptions are both installed before requests')
     const meta = await host.get()
     assert.ok(meta.capabilities.includes('command-outcome'))
     // Loading the plugin must not create the data file from a bare subscription.
@@ -613,15 +619,16 @@ test('command-outcome is read-only, workspace-authorized and lists recent rows n
   }finally{await disposeTestRoot(root)}
 })
 
-test('without ctx.on the host still answers and marks every outcome unknown',async()=>{
+test('without ctx.on dispatch fails the subscription capability gate while outcome reads remain unknown',async()=>{
   const root = await mkdtemp(join(tmpdir(),'team-outcome-degrade-'))
   try{
     const host = await makeHost({root,withSubscription:false})
     const build = await makeDispatch(host)
     const response = await host.post(build())
-    assert.equal(response.status,200)
-    assert.equal(response.body.outcome.outcome,OUTCOME.UNKNOWN)
-    assert.equal(response.body.outcome.reason,'subscription-unavailable')
+    assert.equal(response.status,503,JSON.stringify(response.body))
+    assert.equal(response.body.code,'CAPABILITY_UNAVAILABLE')
+    assert.equal(response.body.reasons.taskDispatch,'OUTCOME_SUBSCRIPTION_UNAVAILABLE')
+    assert.equal(host.calls.prompt,0,'earlier capability gate must prevent delivery without subscriptions')
     const read = await host.post({action:'command-outcome'})
     assert.equal(read.status,200)
     assert.equal(read.body.subscription.available,false)

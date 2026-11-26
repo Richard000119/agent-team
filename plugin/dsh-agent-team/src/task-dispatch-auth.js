@@ -2,12 +2,13 @@ import {realpath} from 'node:fs/promises'
 import {samePath} from './core.js'
 import {createSessionRootStore,createLazySessionRootStore} from './session-root-store.js'
 import {createRootSessionService} from './session-root-service.js'
+import {sessionModelEvidence} from './session-root-adapter.js'
 
 const fail=(code,status=403)=>{throw Object.assign(Error(code),{code,status})}
-export function createTaskDispatchAuthorization({registry,lookup,controlRoot}) {
+export function createTaskDispatchAuthorization({registry,lookup,controlRoot,authorizeWorkspace}) {
   async function withRoots(run) {
     const store=createLazySessionRootStore({root:controlRoot})
-    try{return await run(store,createRootSessionService({registry,lookup,store}))}finally{store.close()}
+    try{return await run(store,createRootSessionService({registry,lookup,store,authorizeWorkspace}))}finally{store.close()}
   }
   // Re-read synchronously after the final awaited topology lookup. Pin the
   // original endpoint so a same-session rebind cannot inherit this operation.
@@ -21,7 +22,6 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot}) {
       const workspace=registry.get(current.workspaceId)
       if(!workspace||(workspace.id!==undefined&&workspace.id!==current.workspaceId)||!(workspace.sessionIds??[]).includes(current.sessionId))fail('WORKSPACE_FORBIDDEN')
       if((registry.archivedSessionIds??[]).includes(current.sessionId))fail('SESSION_ARCHIVED',409)
-      if(call.requireModel!==false&&store.modelStateFor(current.sessionId)!=='ready')fail('MODEL_REQUIRED',409)
       return current
     }finally{store.close()}
   }
@@ -41,13 +41,17 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot}) {
     const row=registry.get(context.workspaceId)
     if(!row||(row.id!==undefined&&row.id!==context.workspaceId)||!(row.sessionIds??[]).includes(id))fail('WORKSPACE_FORBIDDEN')
     if((registry.archivedSessionIds??[]).includes(id))fail('SESSION_ARCHIVED',409)
-    let header
+    let header,inspected
     const host=lookup('sessionController')
-    if(typeof host?.inspect==='function')header=(await host.inspect(id,call.signal))?.meta
+    if(typeof host?.inspect==='function') {
+      inspected=await host.inspect(id,call.signal)
+      header=inspected?.meta
+    }
     if(!header?.cwd)header=lookup('agents')?.get?.(id)?.session?.header??lookup('sessions')?.get?.(id)?.header??(await lookup('sessionPersistence')?.stat?.(id))?.header??header
     if(!header||(header.id!==undefined&&header.id!==id))fail('SESSION_NOT_FOUND',404)
     if(header.origin==='subagent'||header.parentSession)fail('ROOT_REQUIRED')
     if(!samePath(await realpath(header.cwd),context.canonicalRoot))fail('WORKSPACE_FORBIDDEN')
+    if(call.requireModel===true&&sessionModelEvidence(inspected?.events??[]).modelState!=='ready')fail('MODEL_REQUIRED',409)
     return header
   }
   async function caller(auth,context,command,call={}) {
@@ -86,7 +90,7 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot}) {
       if(binding.workspaceId!==context.workspaceId)fail('WORKSPACE_FORBIDDEN')
       result={sessionId:binding.sessionId,mechanism:'session-controller-prompt',bindingId:binding.bindingId,revision:binding.revision}
     } else if(input.kind==='session') {
-      await root(context,input.sessionId,call)
+      await root(context,input.sessionId,{...call,requireModel:true})
       if(auth.kind==='session')binding=await boundRoot(context,input.sessionId,call)
       else binding=await withRoots(async(store,roots)=>{const binding=store.bySession(input.sessionId);return binding?await roots.resolveBinding(binding.bindingId,binding.revision,call):null})
       result={sessionId:input.sessionId,mechanism:'session-controller-prompt'}
@@ -102,14 +106,25 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot}) {
     await finalRecheck(auth,context,sourceBinding,binding,call)
     // Trusted in-memory capability only: never serialized into the route,
     // fingerprint, command ledger or owner/tool response.
-    return Object.defineProperty(result,'recheckAuthorization',{value:()=>{
-      if(!targetPath||!samePath(registry.get(context.workspaceId)?.path??'',targetPath))fail('WORKSPACE_FORBIDDEN')
-      if(sourceBinding&&(!sourcePath||!samePath(registry.get(sourceBinding.workspaceId)?.path??'',sourcePath)))fail('IDENTITY_REQUIRED')
-      if(sourceBinding)recheckRoot(sourceBinding,{...call,requireModel:true})
-      if(binding)recheckRoot(binding,call)
-      if(input.kind!=='member'&&!(registry.get(context.workspaceId)?.sessionIds??[]).includes(result.sessionId))fail('WORKSPACE_FORBIDDEN')
-      if((registry.archivedSessionIds??[]).includes(result.sessionId))fail('SESSION_ARCHIVED',409)
-      call.signal?.throwIfAborted()
+    return Object.defineProperty(result,'recheckAuthorization',{value:async()=>{
+      // Host model evidence can be withdrawn independently of binding revision.
+      // Finish every async check before returning the synchronous final gate.
+      if(sourceBinding) {
+        const workspace=registry.get(sourceBinding.workspaceId)
+        if(!workspace)fail('IDENTITY_REQUIRED')
+        await root({workspaceId:sourceBinding.workspaceId,canonicalRoot:await realpath(workspace.path)},sourceBinding.sessionId,{...call,requireModel:true})
+      }
+      const modelSessionId=input.kind==='member'?input.rootSessionId:result.sessionId
+      await root(context,modelSessionId,{...call,requireModel:true})
+      return ()=>{
+        if(!targetPath||!samePath(registry.get(context.workspaceId)?.path??'',targetPath))fail('WORKSPACE_FORBIDDEN')
+        if(sourceBinding&&(!sourcePath||!samePath(registry.get(sourceBinding.workspaceId)?.path??'',sourcePath)))fail('IDENTITY_REQUIRED')
+        if(sourceBinding)recheckRoot(sourceBinding,{...call,requireModel:true})
+        if(binding)recheckRoot(binding,call)
+        if(input.kind!=='member'&&!(registry.get(context.workspaceId)?.sessionIds??[]).includes(result.sessionId))fail('WORKSPACE_FORBIDDEN')
+        if((registry.archivedSessionIds??[]).includes(result.sessionId))fail('SESSION_ARCHIVED',409)
+        call.signal?.throwIfAborted()
+      }
     }})
   }
   async function commander(workspaceId) {

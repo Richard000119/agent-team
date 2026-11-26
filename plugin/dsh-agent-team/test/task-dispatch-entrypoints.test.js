@@ -18,6 +18,20 @@ test('actual apply owner route durably writes hash/identity/outcome before ordin
   assert.equal(h.prompts.length,1)
 })
 
+test('owner ordinary unbound sessions require current host model evidence, not deployment defaults',async t=>{
+  const h=await dispatchFixture(t)
+  h.sessions.get('root-a').events=[]
+  const refused=await h.send()
+  assert.equal(refused.status,409,JSON.stringify(refused.body))
+  assert.equal(refused.body.error.code,'MODEL_REQUIRED');assert.equal(h.prompts.length,0)
+  h.sessions.get('root-a').events=[{type:'model/selection',data:{provider:'p',model:'known-unbound'}}]
+  const sent=await h.send({operationId:'known-unbound'})
+  assert.equal(sent.status,200,JSON.stringify(sent.body));assert.equal(sent.body.command.status,'accepted')
+  assert.equal(h.prompts.length,1);assert.equal(h.prompts[0].request.sessionId,'root-a')
+  const wrong=await h.send({operationId:'wrong-owner',workspaceId:'b'})
+  assert.equal(wrong.status,403);assert.equal(h.prompts.length,1)
+})
+
 test('default unifiedDispatch flag disables new delivery but status remains advertised; no host call',async t=>{
   const h=await dispatchFixture(t,{enabled:false})
   assert.equal((await h.send()).body.error.code,'DISPATCH_DISABLED')
@@ -136,8 +150,21 @@ test('invalid fields, uninitialized root, unbound member and absent subscription
   for(const patch of [{confirmed:false},{text:'x'.repeat(30001)},{cwd:h.a.path},{target:{kind:'session',sessionId:'child-a'}},{taskRef:{workspaceId:'b'}}])assert.ok((await h.send(patch)).status>=400)
   assert.equal((await h.send({target:{kind:'member',rootSessionId:'root-a',parentSessionId:'root-a',childSessionId:'child-a'}})).body.error.code,'ROLE_NOT_BOUND')
   const h2=await dispatchFixture(t,{subscription:false})
-  assert.equal((await h2.send()).body.error.code,'OUTCOME_SUBSCRIPTION_UNAVAILABLE')
+  const unavailable=await h2.send()
+  assert.equal(unavailable.body.error.code,'CAPABILITY_UNAVAILABLE')
+  assert.equal(unavailable.body.error.reasons?.taskDispatch ?? unavailable.body.reasons?.taskDispatch,'OUTCOME_SUBSCRIPTION_UNAVAILABLE')
   assert.equal(h.prompts.length+h2.prompts.length,0)
+})
+
+test('rc2 owner manages and dispatches to selected B while legacy ledger flag is off',async t=>{
+  const h=await dispatchFixture(t,{multi:false})
+  const binding=await h.bind('root-b','b')
+  const sent=await h.send({workspaceId:'b',operationId:'cross-selected-b',target:{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}})
+  assert.equal(sent.status,200,JSON.stringify(sent.body))
+  assert.equal(h.prompts[0].request.sessionId,'root-b')
+  const bLedger=JSON.parse(await readFile(join(h.b.path,'.agent-team-manager','management.json'),'utf8'))
+  assert.equal(bLedger.commands[0].operationId,'cross-selected-b')
+  await assert.rejects(readFile(join(h.a.path,'.agent-team-manager','management.json'),'utf8'),e=>e.code==='ENOENT')
 })
 
 test('existing overview commands enumerates durable history after restart without a local operation journal',async t=>{

@@ -74,7 +74,7 @@ export function createSessionDelivery({lookup, timeoutMs = 30000} = {}) {
    * caller records the failure against the message and keeps the ledger
    * truthful. It throws only for a programming error (missing arguments).
    */
-  async function deliver({requestId, sessionId, text, signal = null, mode = 'queue', beforeDispatch} = {}) {
+  async function deliver({requestId, sessionId, text, signal = null, mode = 'queue', beforeDispatch, prepareDispatch} = {}) {
     if (typeof requestId !== 'string' || !requestId) {
       throw fail('DELIVERY_REQUEST_ID_REQUIRED', 400, '投递缺少 requestId')
     }
@@ -112,11 +112,15 @@ export function createSessionDelivery({lookup, timeoutMs = 30000} = {}) {
     try {
       if (signal?.aborted) return outcome('rejected', 'DELIVERY_ABORTED_BEFORE_DISPATCH', '调用前已取消')
       const result = await Promise.race([
-        Promise.resolve().then(() => {
-          // Trusted synchronous guard, after all scheduling and immediately
-          // before the host side effect. It never comes from request JSON.
+        Promise.resolve().then(async () => {
           if(composed.aborted)throw fail('DELIVERY_ABORTED_BEFORE_DISPATCH',409,'调用前已取消')
+          // New async preparation returns a synchronous gate. Keep the legacy
+          // beforeDispatch hook synchronous: awaiting it would open a new
+          // microtask window after callers' final ownership/revision checks.
+          const finalGate = prepareDispatch ? await prepareDispatch() : null
+          finalGate?.()
           beforeDispatch?.()
+          if(composed.aborted)throw fail('DELIVERY_ABORTED_BEFORE_DISPATCH',409,'调用前已取消')
           invoked=true
           return controller.prompt({
           requestId,

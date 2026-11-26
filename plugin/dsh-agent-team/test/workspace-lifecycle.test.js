@@ -12,6 +12,7 @@ import { createCommandOutcomes } from '../src/command-outcome.js'
 import { createSessionRootStore } from '../src/session-root-store.js'
 import { createCommandMessageStore } from '../src/command-message-store.js'
 import { p0Store } from '../src/p0-store.js'
+import { withIdentityCommitLock, IDENTITY_COMMIT_LOCK_DIRECTORY } from '../src/identity-commit-lock.js'
 import { assessRestore, collectObjects, createWorkspaceLifecycle } from '../src/workspace-lifecycle.js'
 
 // WB-NEXT-006 — workspace enable + legacy-data compatible migration, route level.
@@ -138,6 +139,93 @@ function makeHost({ rows, controlRoot, features, python = PYTHON }) {
   const post = async body => { const response = await route.fetch(new Request('http://test/api/agent-team', { method: 'POST', body: JSON.stringify(body) })); return { status: response.status, body: await response.json() } }
   return { ctx, registry: ctx.workspaceRegistry, post }
 }
+
+test('rc2: real lifecycle routes require explicit slug decisions, reject drift, and resume registration', async () => {
+  const root = await trackerRoot('rc2-identity-', { initialized: false })
+  const control = await mkdtemp(join(tmpdir(), 'rc2-identity-control-'))
+  const host = makeHost({ rows: [{ id: 'ws-rc2', path: root, sessionIds: [] }], controlRoot: control, features: MULTI })
+  try {
+    await seedP0(root, 'ws-rc2')
+    assert.equal((await host.post({ action: 'workspace-enable', workspaceId: 'ws-rc2', requestId: 'initial', confirmed: true })).status, 200)
+    const dir = join(root, 'projects', 'new-one')
+    await cp(join(root, 'projects', 'legacy'), dir, { recursive: true })
+    const meta = JSON.parse(await readFile(join(dir, 'project.json'), 'utf8'))
+    meta.slug = 'new-one'
+    await writeFile(join(dir, 'project.json'), JSON.stringify(meta))
+    const bytes = sha(join(dir, 'tasks.json'))
+    const preview = () => host.post({ action: 'workspace-migration-preview', workspaceId: 'ws-rc2', migrationId: 'register' })
+    const beforeControl = readdirSync(join(control, '.agent-team-manager')).sort()
+    let pre = await preview()
+    assert.equal(pre.status, 200, JSON.stringify(pre.body))
+    assert.deepEqual(readdirSync(join(control, '.agent-team-manager')).sort(), beforeControl, 'preview writes no control log')
+    assert.deepEqual(pre.body.identityRegistration.candidates.map(r => r.legacySlug), ['new-one'])
+    const submit = (id, decision) => host.post({ action: 'workspace-migration-apply', workspaceId: 'ws-rc2', migrationId: id, confirmed: true, ...(decision ? { identityDecision: decision } : {}) })
+    assert.equal((await submit('unconfirmed')).body.code, 'IMPORT_INCOMPLETE')
+    const decision = { fingerprint: pre.body.identityRegistration.fingerprint, newProjectSlugs: ['new-one'] }
+    assert.equal((await submit('duplicate', { ...decision, newProjectSlugs: ['new-one', 'new-one'] })).body.code, 'IDENTITY_DECISION_INVALID')
+    assert.equal((await submit('unknown', { ...decision, newProjectSlugs: ['forged'] })).body.code, 'IDENTITY_DECISION_INVALID')
+    assert.equal((await submit('existing', { ...decision, newProjectSlugs: ['legacy'] })).body.code, 'IDENTITY_DECISION_INVALID')
+    assert.equal((await submit('forged', { ...decision, fingerprint: 'forged' })).body.code, 'OBSERVATION_CHANGED')
+    await writeFile(join(dir, 'tasks.json'), '{"tasks":[],"note":"drift"}')
+    assert.equal((await submit('drift', decision)).body.code, 'OBSERVATION_CHANGED')
+    pre = await preview()
+    const valid = { ...decision, fingerprint: pre.body.identityRegistration.fingerprint }
+    const accepted = await submit('register', valid)
+    assert.equal(accepted.status, 200, JSON.stringify(accepted.body))
+    assert.equal(accepted.body.verification.added, 1)
+    const mappingPath = join(root, 'projects/workbench-v10/mappings.json')
+    const mappingHash = sha(mappingPath)
+    const replay = await submit('register', valid)
+    assert.equal(replay.status, 200, JSON.stringify(replay.body))
+    assert.equal(replay.body.replayed, true)
+    assert.equal(sha(mappingPath), mappingHash)
+    assert.notEqual(sha(join(dir, 'tasks.json')), bytes, 'fixture drift was intentional')
+    assert.equal(await readFile(join(dir, 'tasks.json'), 'utf8'), '{"tasks":[],"note":"drift"}', 'registration never edits tasks')
+    const freshHost = makeHost({ rows: [{ id: 'ws-rc2', path: root, sessionIds: [] }], controlRoot: control, features: MULTI })
+    const resumed = await freshHost.post({ action: 'workspace-migration-apply', workspaceId: 'ws-rc2', migrationId: 'register', confirmed: true, identityDecision: valid })
+    assert.equal(resumed.status, 200, JSON.stringify(resumed.body))
+    assert.equal(sha(mappingPath), mappingHash)
+    // Restore the prepared-but-not-acknowledged checkpoint window and restart.
+    const checkpointFile = join(root, '.agent-team-manager/migrations/register/checkpoint.json')
+    const checkpoint = JSON.parse(await readFile(checkpointFile, 'utf8'))
+    checkpoint.steps = checkpoint.steps.filter(step => step.step !== 'identity')
+    checkpoint.stage = 'in-progress'
+    await writeFile(checkpointFile, JSON.stringify(checkpoint))
+    const interrupted = await freshHost.post({ action: 'workspace-migration-apply', workspaceId: 'ws-rc2', migrationId: 'register', confirmed: true, identityDecision: valid })
+    assert.equal(interrupted.status, 200, JSON.stringify(interrupted.body))
+    assert.equal(sha(mappingPath), mappingHash)
+    // The enable route consumes the same read-only preflight contract.
+    await rm(join(root, '.agent-team-manager/workspace.json'))
+    await cp(dir, join(root, 'projects', 'enable-new'), { recursive: true })
+    await writeFile(join(root, 'projects/enable-new/project.json'), JSON.stringify({ ...meta, slug: 'enable-new' }))
+    const enablePre = await preview()
+    const enableDecision = { fingerprint: enablePre.body.identityRegistration.fingerprint, newProjectSlugs: ['enable-new'] }
+    const enabled = await freshHost.post({ action: 'workspace-enable', workspaceId: 'ws-rc2', requestId: 'explicit-enable', confirmed: true, identityDecision: enableDecision })
+    assert.equal(enabled.status, 200, JSON.stringify(enabled.body))
+    const enabledReplay = await freshHost.post({ action: 'workspace-enable', workspaceId: 'ws-rc2', requestId: 'explicit-enable', confirmed: true, identityDecision: enableDecision })
+    assert.equal(enabledReplay.status, 200, JSON.stringify(enabledReplay.body))
+    // A p0 identity appearing after preview, even inactive, is not a new-project candidate.
+    const blockedDir = join(root, 'projects', 'inactive-one')
+    await cp(dir, blockedDir, { recursive: true })
+    await writeFile(join(blockedDir, 'project.json'), JSON.stringify({ ...meta, slug: 'inactive-one' }))
+    const candidate = await preview()
+    const db = new DatabaseSync(join(root, '.agent-team-workbench-p0/p0.sqlite3'))
+    try {
+      const row = db.prepare("SELECT * FROM identities WHERE kind='mission' LIMIT 1").get()
+      const keys = Object.keys(row)
+      const copied = { ...row, locator: 'projects/inactive-one', entity_id: randomUUID(), active: 0 }
+      db.prepare(`INSERT INTO identities (${keys.join(',')}) VALUES (${keys.map(() => '?').join(',')})`).run(...keys.map(key => copied[key]))
+    } finally { db.close() }
+    const inactivePre = await preview()
+    assert.equal(inactivePre.body.identityRegistration.candidates.length, 0)
+    const inactive = await submit('inactive', { fingerprint: inactivePre.body.identityRegistration.fingerprint, newProjectSlugs: ['inactive-one'] })
+    assert.equal(inactive.body.code, 'IDENTITY_DECISION_INVALID')
+    const stale = await submit('inactive-stale', { fingerprint: candidate.body.identityRegistration.fingerprint, newProjectSlugs: ['inactive-one'] })
+    assert.equal(stale.body.code, 'OBSERVATION_CHANGED')
+  } finally {
+    await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
+  }
+})
 
 // Register the old root in p0 (the pre-existing stable-identity authority), so the
 // migration ADOPTS those identities instead of minting new ones (c1 §1.4).
@@ -557,6 +645,180 @@ test('AUTH-01 (006): enable creates no second role authority; write gates are se
     } finally { roots.close() }
   } finally {
     await rm(rootA, { recursive: true, force: true }); await rm(rootB, { recursive: true, force: true }); await rm(rootC, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
+  }
+})
+
+test('rc2 recovery: committed mapping survives lost response/restart, exact replay only, external drift refuses', async () => {
+  const root = await trackerRoot('rc2-recovery-', { initialized: false })
+  const control = await mkdtemp(join(tmpdir(), 'rc2-recovery-control-'))
+  const workspaceId = 'ws-recovery'
+  const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: existsSync(join(root, '.agent-team-manager/workspace.json')) }), invalidate() {} }
+  let broken = false
+  const registry = { list() { if (broken) throw Error('simulated index failure after identity commit / response lost'); return [{ id: workspaceId, path: root }] } }
+  const fresh = () => createWorkspaceLifecycle({ contexts, registry, controlRoot: control })
+  try {
+    await seedP0(root, workspaceId)
+    const lifecycle = fresh()
+    const preview = await lifecycle.request({ action: 'workspace-migration-preview', workspaceId })
+    const original = { action: 'workspace-enable', workspaceId, requestId: 'lost-response', confirmed: true, identityDecision: { fingerprint: preview.identityRegistration.fingerprint, newProjectSlugs: [] } }
+    broken = true
+    await assert.rejects(lifecycle.request(original), /simulated index failure/)
+    broken = false
+    const restarted = fresh()
+    const checkpoint = join(root, '.agent-team-manager/migrations/enable-lost-response/checkpoint.json')
+    const checkpointBefore = sha(checkpoint)
+    const recovery = await restarted.request({ action: 'workspace-migration-preview', workspaceId, enableRequestId: original.requestId })
+    assert.equal(recovery.recovery.safeReplay, true)
+    assert.equal(recovery.recovery.identityCommitted, true)
+    assert.deepEqual(recovery.recovery.payload, original)
+    assert.notEqual(recovery.identityRegistration.fingerprint, original.identityDecision.fingerprint)
+    assert.equal(sha(checkpoint), checkpointBefore, 'recovery query cannot write checkpoints')
+    // Model a crash immediately after mapping rename, before identity/marker
+    // checkpointing. The durable prepare proof must recover without a marker.
+    const savedCheckpoint = JSON.parse(await readFile(checkpoint, 'utf8'))
+    const preparedOnly = { ...savedCheckpoint, steps: savedCheckpoint.steps.filter(step => !['identity', 'marker'].includes(step.step)) }
+    await writeFile(checkpoint, JSON.stringify(preparedOnly))
+    await rm(join(root, '.agent-team-manager/workspace.json'))
+    const preparedRecovery = await fresh().request({ action: 'workspace-migration-preview', workspaceId, enableRequestId: original.requestId })
+    assert.equal(preparedRecovery.recovery.safeReplay, true, JSON.stringify(preparedRecovery.recovery))
+    assert.equal(preparedRecovery.workspace.initialized, false)
+    await assert.rejects(restarted.request({ ...original, identityDecision: { ...original.identityDecision, newProjectSlugs: ['other'] } }), error => error.code === 'REQUEST_ID_CONFLICT')
+    const ledger = join(root, 'projects/legacy/tasks.json'), ledgerBefore = sha(ledger)
+    const replay = await restarted.request(original)
+    assert.equal(replay.ok, true)
+    assert.equal(sha(ledger), ledgerBefore)
+    // External drift must refuse resumed recovery. Mapping is compared by bytes,
+    // p0 by its logical authority: a normal SQLite checkpoint rewrites the DB/WAL
+    // physically without changing identity, so physical bytes are not the invariant.
+    {
+      const file = join(root, 'projects/workbench-v10/mappings.json')
+      if (existsSync(file)) {
+        const before = await readFile(file)
+        await writeFile(file, Buffer.concat([before, Buffer.from('\n')]))
+        assert.equal((await fresh().request({ action: 'workspace-migration-preview', workspaceId, requestId: original.requestId })).recovery?.safeReplay ?? false, false, 'mapping drift must refuse')
+        await assert.rejects(fresh().request(original), error => ['OBSERVATION_CHANGED', 'MAPPING_UNREADABLE'].includes(error.code))
+        await writeFile(file, before)
+      }
+    }
+    {
+      const file = join(root, '.agent-team-workbench-p0/p0.sqlite3')
+      if (existsSync(file)) {
+        const db = new DatabaseSync(file)
+        try { db.exec('UPDATE identities SET active=0') } finally { db.close() }
+        assert.equal((await fresh().request({ action: 'workspace-migration-preview', workspaceId, requestId: original.requestId })).recovery?.safeReplay ?? false, false, 'p0 authority drift must refuse')
+        await assert.rejects(fresh().request(original), error => ['OBSERVATION_CHANGED', 'MAPPING_UNREADABLE'].includes(error.code))
+        const restore = new DatabaseSync(file)
+        try { restore.exec('UPDATE identities SET active=1') } finally { restore.close() }
+      }
+    }
+    await writeFile(ledger, JSON.stringify({ tasks: [] }))
+    const drift = await fresh().request({ action: 'workspace-migration-preview', workspaceId, requestId: original.requestId })
+    assert.equal(drift.recovery.safeReplay, false)
+    await assert.rejects(fresh().request(original), error => error.code === 'OBSERVATION_CHANGED')
+  } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
+})
+
+test('rc2 recovery: rc1 failed before identity is explicitly abandonable without deleting server history', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'rc1-recovery-'))
+  const control = await mkdtemp(join(tmpdir(), 'rc1-recovery-control-'))
+  const workspaceId = 'rc1'
+  const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: false }), invalidate() {} }
+  try {
+    const original = { action: 'workspace-enable', workspaceId, requestId: 'old-rc1', confirmed: true }
+    const failed = createWorkspaceLifecycle({ contexts, controlRoot: control, templateDir: join(root, 'absent-template') })
+    await assert.rejects(failed.request(original), error => error.code === 'STORAGE_UNAVAILABLE')
+    const checkpoint = join(root, '.agent-team-manager/migrations/enable-old-rc1/checkpoint.json'), before = sha(checkpoint)
+    const query = { action: 'workspace-migration-preview', workspaceId, enableRequestId: original.requestId }
+    const lifecycle = createWorkspaceLifecycle({ contexts, controlRoot: control })
+    const recovery = await lifecycle.request(query)
+    assert.equal(recovery.recovery.canEndLegacyIntent, true)
+    assert.equal(recovery.recovery.safeReplay, false)
+    assert.deepEqual(recovery.recovery.payload, original)
+    assert.equal(sha(checkpoint), before)
+    const rc1Prepared = JSON.parse(await readFile(checkpoint, 'utf8'))
+    rc1Prepared.steps.push({ step: 'identity-prepared', detail: { plannedMappingSha256: 'not-committed' } })
+    await writeFile(checkpoint, JSON.stringify(rc1Prepared))
+    const preparedBefore = sha(checkpoint)
+    assert.equal((await lifecycle.request(query)).recovery.canEndLegacyIntent, true, 'prepare without mapping is not a committed identity')
+    // UI ending the local intent does not issue a server delete or mutate history.
+    const preview = await lifecycle.request({ action: 'workspace-migration-preview', workspaceId })
+    await lifecycle.request({ action: 'workspace-enable', workspaceId, requestId: 'explicit-new-id', confirmed: true, identityDecision: { fingerprint: preview.identityRegistration.fingerprint, newProjectSlugs: [] } })
+    assert.equal(sha(checkpoint), preparedBefore)
+    assert.equal((await lifecycle.request(query)).recovery.canEndLegacyIntent, false, 'marker now blocks abandonment proof')
+  } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
+})
+
+test('proof lock: released p0 generation/active changes reject original enable marker replay', async () => {
+  for (const update of ['generation=generation+1', 'active=0']) {
+    const root = await trackerRoot('proof-lock-drift-', { initialized: false })
+    const control = await mkdtemp(join(tmpdir(), 'proof-lock-control-'))
+    const workspaceId = 'proof-lock'
+    const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: existsSync(join(root, '.agent-team-manager/workspace.json')) }), invalidate() {} }
+    const fresh = () => createWorkspaceLifecycle({ contexts, controlRoot: control })
+    try {
+      await seedP0(root, workspaceId)
+      const preview = await fresh().request({ action: 'workspace-migration-preview', workspaceId })
+      const original = { action: 'workspace-enable', workspaceId, requestId: 'original', confirmed: true, identityDecision: { fingerprint: preview.identityRegistration.fingerprint, newProjectSlugs: [] } }
+      assert.equal((await fresh().request(original)).ok, true)
+      assert.equal(existsSync(join(root, IDENTITY_COMMIT_LOCK_DIRECTORY)), false)
+      const mapping = join(root, 'projects/workbench-v10/mappings.json'), ledger = join(root, 'projects/legacy/tasks.json')
+      const mappingBefore = sha(mapping), ledgerBefore = sha(ledger)
+      const db = new DatabaseSync(join(root, '.agent-team-workbench-p0/p0.sqlite3'))
+      try { db.exec(`UPDATE identities SET ${update} WHERE kind='mission'`) } finally { db.close() }
+      const recovery = await fresh().request({ action: 'workspace-migration-preview', workspaceId, enableRequestId: 'original' })
+      assert.equal(recovery.recovery.safeReplay, false)
+      await assert.rejects(fresh().request(original), error => error.code === 'OBSERVATION_CHANGED')
+      assert.equal(sha(mapping), mappingBefore)
+      assert.equal(sha(ledger), ledgerBefore)
+    } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
+  }
+})
+
+test('proof lock: same-request lifecycle instances exclude checkpoint writers and preserve prepared recovery', async () => {
+  for (const action of ['workspace-enable', 'workspace-migration-apply']) {
+    const root = await trackerRoot('proof-lock-concurrent-', { initialized: false })
+    const control = await mkdtemp(join(tmpdir(), 'proof-lock-control-'))
+    const workspaceId = 'proof-concurrent'
+    const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: existsSync(join(root, '.agent-team-manager/workspace.json')) }), invalidate() {} }
+    let atIndex = false, checkingWrites = false
+    const registry = { list() {
+      if (!checkingWrites) return []
+      atIndex = true
+      assert.equal(existsSync(join(root, IDENTITY_COMMIT_LOCK_DIRECTORY)), true, 'lock covers persisted identity proof and marker')
+      const checkpoint = JSON.parse(readFileSync(checkpointPath, 'utf8'))
+      assert.ok(checkpoint.steps.find(step => step.step === 'identity').detail.recoveryProof)
+      const db = new DatabaseSync(join(root, '.agent-team-workbench-p0/p0.sqlite3'))
+      try { assert.throws(() => db.exec("UPDATE identities SET generation=generation+1 WHERE kind='mission'"), /locked|busy/i) } finally { db.close() }
+      return []
+    } }
+    const fresh = () => createWorkspaceLifecycle({ contexts, registry, controlRoot: control })
+    const id = action === 'workspace-enable' ? 'enable-same' : 'same'
+    const checkpointPath = join(root, '.agent-team-manager/migrations', id, 'checkpoint.json')
+    try {
+      await seedP0(root, workspaceId)
+      const preview = await fresh().request({ action: 'workspace-migration-preview', workspaceId })
+      const payload = { action, workspaceId, confirmed: true, ...(action === 'workspace-enable' ? { requestId: 'same' } : { migrationId: 'same' }), identityDecision: { fingerprint: preview.identityRegistration.fingerprint, newProjectSlugs: [] } }
+      checkingWrites = true
+      await withIdentityCommitLock(root, async () => {
+        await assert.rejects(fresh().request(payload), error => error.code === 'IDENTITY_COMMIT_LOCKED')
+        assert.equal(existsSync(checkpointPath), false, 'no checkpoint is created before acquiring the root+p0 lock')
+      })
+      const results = await Promise.allSettled([fresh().request(payload), fresh().request(payload)])
+      assert.equal(results.filter(result => result.status === 'fulfilled').length, 1)
+      assert.equal(results.find(result => result.status === 'rejected').reason.code, 'IDENTITY_COMMIT_LOCKED')
+      assert.equal(atIndex, true)
+      const saved = JSON.parse(await readFile(checkpointPath, 'utf8'))
+      assert.equal(saved.steps.filter(step => step.step === 'reserve' || step.step === 'resolved').length, 1)
+      assert.equal(saved.steps.filter(step => step.step === 'identity-prepared').length, 1, 'losing instance cannot overwrite prepared')
+      const mapping = join(root, 'projects/workbench-v10/mappings.json'), before = sha(mapping)
+      // Restore the durable crash window after mapping rename, before identity acknowledgement.
+      saved.steps = saved.steps.filter(step => !['identity', 'marker', 'index'].includes(step.step))
+      saved.stage = 'in-progress'
+      await writeFile(checkpointPath, JSON.stringify(saved))
+      if (action === 'workspace-enable') await rm(join(root, '.agent-team-manager/workspace.json'))
+      assert.equal((await fresh().request(payload)).ok, true, 'original request recovers from prepared proof')
+      assert.equal(sha(mapping), before, 'recovery preserves original identity bytes')
+    } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
   }
 })
 

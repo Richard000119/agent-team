@@ -4,7 +4,12 @@ import {writeFile,readFile,mkdir} from 'node:fs/promises'
 import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {createOrgModel} from '../src/org-model.js'
-import {dispatchFixture} from './task-dispatch-fixtures.mjs'
+import {dispatchFixture as baseDispatchFixture} from './task-dispatch-fixtures.mjs'
+async function dispatchFixture(t,options){
+  const h=await baseDispatchFixture(t,options)
+  for(const session of h.sessions.values())session.events.push({type:'model/selection',data:{provider:'p',model:'m'}})
+  return h
+}
 
 // WB-NEXT-010 deliberately removes org.json's independent delivery/retry path.
 // The previous assertions are archived and mapped in test-migration.md. These
