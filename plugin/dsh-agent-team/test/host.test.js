@@ -1,10 +1,11 @@
-import test from 'node:test'
+﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile,mkdtemp,rm } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { seedRootBinding } from './helpers/roots-binding.js'
 
 // Import installed host entry: its actual Schemastery dependency resolves in profile.
 //
@@ -64,21 +65,35 @@ if (installed) {
   const data=await response.json();assert.equal(data.projects.length,2)
   assert.equal(data.projects.find(p=>p.id===row.id).summary.sessions,2)
  })
+ // NOTE (016 fixture sync): unified dispatch (007/010) now requires a real
+ // project-commander binding, seeded in a temporary control root — not a
+ // boolean stub. The previous version of this test ran against the real repo
+ // root and never seeded a binding, so it only passed while the route had no
+ // authority gate (and was skipped whenever the plugin was absent).
  test('host only controls catalogued child and deduplicates requests',async()=>{
-  const agents = await (await post({action:'agents',rootSessionId:'root'})).json()
-  assert.equal(agents.agents[0].activity,'inactive'); assert.equal(agents.root.activity,'running')
-  const body={action:'agent-message',parentSessionId:'root',childSessionId:'child',requestId:'r-1',text:'work',delivery:'queue'}
-  assert.equal((await post(body)).status,200);assert.equal((await post(body)).status,200);assert.equal(delivered,1)
-  assert.equal((await post({...body,childSessionId:'unknown'})).status,403)
-  assert.equal((await post({action:'agents',rootSessionId:'foreign'})).status,403)
-  assert.equal((await post({action:'snapshot',workspaceId:'unknown'})).status,403)
+  const sandbox=await mkdtemp(resolve(tmpdir(),'team-host-child-'))
+  try{
+   let localRoute;let delivered=0
+   const workspace={id:'child-scope',path:sandbox,title:'Child scope',sessionIds:['root']}
+   host.apply({...ctx,get:name=>name==='sessionController'?{inspect:async id=>({meta:{id,cwd:sandbox}}),prompt:async()=>{delivered++;return {accepted:true}}}:undefined,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[{type:'turn/start'}]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{delivered++;return {messageId:'msg-1'}}}},{workspaceRoot:sandbox,python:process.env.TEAM_TEST_PYTHON})
+   seedRootBinding(sandbox,workspace.id,'root')
+   const call=body=>localRoute.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({workspaceId:workspace.id,...body})}))
+   const agents = await (await call({action:'agents',rootSessionId:'root'})).json()
+   assert.equal(agents.agents[0].activity,'inactive'); assert.equal(agents.root.activity,'running')
+   const body={action:'agent-message',parentSessionId:'root',childSessionId:'child',requestId:'r-1',text:'work',delivery:'queue'}
+   assert.equal((await call(body)).status,200);assert.equal((await call(body)).status,200);assert.equal(delivered,1)
+   assert.equal((await call({...body,childSessionId:'unknown'})).status,403)
+   assert.equal((await call({action:'agents',rootSessionId:'foreign'})).status,403)
+   assert.equal((await call({action:'snapshot',workspaceId:'unknown'})).status,403)
+  }finally{await rm(sandbox,{recursive:true,force:true})}
  })
  test('management dispatch confirms scope and persists idempotent receipt independently of outcome',async()=>{
   const sandbox=await mkdtemp(resolve(tmpdir(),'team-host-actions-'))
   try{
    let localRoute;let count=0
    const workspace={id:'isolated',path:sandbox,title:'Isolated',sessionIds:['root']}
-   host.apply({...ctx,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{count++;return {messageId:'accepted'}}}},{workspaceRoot:sandbox,python:process.env.TEAM_TEST_PYTHON})
+   host.apply({...ctx,get:name=>name==='sessionController'?{inspect:async id=>({meta:{id,cwd:sandbox}}),prompt:async()=>{count++;return {accepted:true}}}:undefined,connection:{fetch:{register:r=>{localRoute=r}}},workspaceRegistry:{get:id=>id===workspace.id?workspace:undefined,list:()=>[workspace]},sessions:{get:id=>id==='root'?{header:{cwd:sandbox},snapshotEvents:()=>[]}:undefined},subagents:{...ctx.subagents,prompt:async()=>{count++;return {messageId:'accepted'}}}},{workspaceRoot:sandbox,python:process.env.TEAM_TEST_PYTHON})
+   seedRootBinding(sandbox,workspace.id,'root')
    const call=body=>localRoute.fetch(new Request('http://test/api/agent-team',{method:'POST',body:JSON.stringify({workspaceId:workspace.id,...body})}))
    const decision=await (await call({action:'attention',operation:'create',kind:'blocked',title:'Missing context',detail:'Need API contract',priority:'P0'})).json()
    const body={action:'management-dispatch',decisionId:decision.item.id,managementAction:'provide-context',rootSessionId:'root',parentSessionId:'root',childSessionId:'child',text:'Use reviewed API contract',requestId:'persistent-1',confirmed:true}
