@@ -6,6 +6,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { seedRootBinding } from './helpers/roots-binding.js'
 
 // Regression guard for two things the fake-context tests could not catch:
 // 1. cordis throws on a property access to a service that is not declared in
@@ -91,6 +92,7 @@ function makeHost({ injectList = declaredInject, workspaceId = 'ws-1', rootSessi
     },
     llm: { resolveCallConfig: async selection => selection },
     sessionController: {
+      inspect: async id => ({ meta: { id, cwd: ROOT } }),
       modelCatalog: async () => {
         catalogCalls.count++
         return { groups: [
@@ -131,6 +133,7 @@ test('undeclared service access throws exactly like cordis (harness sanity)', { 
 
 test('model-dispatch catalog answers 200 through the inject guard', { skip }, async () => {
   const host = makeHost()
+  seedRootBinding(ROOT, host.workspaceId, host.rootSessionId)
   const route = host.routes.get('/api/agent-team/model-dispatch')
   assert.ok(route, 'model-dispatch route must be registered')
   const response = await post(route, { action: 'catalog', workspaceId: host.workspaceId, rootSessionId: host.rootSessionId })
@@ -170,12 +173,21 @@ test('p0-read reaches the real store and reports the registered binding', { skip
   assert.deepEqual(body.data.errors ?? [], [])
 })
 
-test('empty allowlists open dispatch to any registered workspace', { skip }, async () => {
+test('empty allowlists permit registered, roots-bound workspace catalog', { skip }, async () => {
   const host = makeHost({ workspaceId: 'ws-other', rootSessionId: 'root-other', allowAll: true })
+  seedRootBinding(ROOT, host.workspaceId, host.rootSessionId)
   const route = host.routes.get('/api/agent-team/model-dispatch')
   const response = await post(route, { action: 'catalog', workspaceId: 'ws-other', rootSessionId: 'root-other' })
   const body = await response.json()
   assert.equal(response.status, 200, JSON.stringify(body))
   assert.equal(body.ok, true)
   assert.equal(body.data.status, 'ready')
+})
+
+test('empty allowlists do not authorize an unbound live root', { skip }, async () => {
+  const host = makeHost({ workspaceId: 'ws-unbound', rootSessionId: 'root-unbound', allowAll: true })
+  const response = await post(host.routes.get('/api/agent-team/model-dispatch'), { action: 'catalog', workspaceId: host.workspaceId, rootSessionId: host.rootSessionId })
+  assert.equal(response.status, 409)
+  assert.equal((await response.json()).error.code, 'ROLE_NOT_BOUND')
+  assert.equal(host.catalogCalls.count, 0, 'unbound caller cannot reach model catalog')
 })

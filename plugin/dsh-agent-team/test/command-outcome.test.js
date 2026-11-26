@@ -1,4 +1,5 @@
 import test from 'node:test'
+import {seedRootBinding} from './helpers/roots-binding.js'
 import assert from 'node:assert/strict'
 import { mkdir,mkdtemp,readFile,realpath,rm,stat,writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -20,6 +21,12 @@ registerHooks({
 })
 const { apply } = await import('../src/index.js')
 const PYTHON = process.env.TEAM_TEST_PYTHON ?? 'unused-python'
+const hostCleanup=new Map()
+async function disposeTestRoot(root){
+  await hostCleanup.get(root)?.()
+  hostCleanup.delete(root)
+  await rm(root,{recursive:true,force:true})
+}
 
 // ---------- fixtures ----------
 
@@ -230,6 +237,18 @@ test('every reason kind driven through the real chain lands on its verdict',()=>
   }
 })
 
+test('contradictory rpcId or messageId never supplies a live claim or terminal attribution',()=>{
+  const key=keyOf(WS,'req-1')
+  let state=apply_(withRecord(),[splicedEvent(CHILD,{messageId:'msg-1',rpcId:'req-1'})])
+  for(const bad of [claimedEvent(CHILD,{messageId:'other',rpcId:'req-1',turn:1}),claimedEvent(CHILD,{messageId:'msg-1',rpcId:'other',turn:1}),
+    splicedEvent(CHILD,{messageId:'msg-1',rpcId:'other'})]){
+    const result=reduceEvent(state,bad)
+    assert.equal(result.changed,false);assert.equal(result.state.records[key].state,'registered')
+  }
+  state=reduceEvent(state,turnEndEvent(CHILD,{turn:1,kind:'completed'})).state
+  assert.equal(deriveOutcome(state.records[key]).outcome,'unknown')
+})
+
 // ---------- 4. ignored signal surfaces ----------
 
 test('subagent/end and command/done never settle a claimed command',()=>{
@@ -393,6 +412,8 @@ test('a throwing ctx.on is caught and reported, not propagated',async()=>{
 // ---------- 8. plugin wiring ----------
 
 async function makeHost({root,withSubscription=true,agents,descendants}={}){
+  const disposers=[]
+  hostCleanup.set(root,async()=>{for(const dispose of disposers.reverse())await dispose?.()})
   const workspaceRoot = await realpath(root)
   const otherRoot = join(workspaceRoot,'elsewhere')
   await mkdir(otherRoot,{recursive:true})
@@ -415,10 +436,12 @@ async function makeHost({root,withSubscription=true,agents,descendants}={}){
   }
 
   const ctx = {
+    effect(factory){disposers.push(factory())},
     connection:{fetch:{register:route=>routes.set(route.path,route)}},
     workspaceRegistry:{get:id=>id===workspace.id?workspace:id===other.id?other:undefined,list:()=>[workspace,other]},
     sessions:{get:id=>id===PARENT?{header:{cwd:workspaceRoot},snapshotEvents:()=>[]}:undefined},
     sessionPersistence:{stat:async()=>({header:{cwd:workspaceRoot}})},
+    sessionController:{inspect:async id=>({meta:{id,cwd:workspaceRoot}})},
     subagents:{
       listDescendants:async()=>descendants??[{kind:'child',id:CHILD,parentId:PARENT,depth:1,mode:'continuable',label:'Worker',activity:'inactive'}],
       interruptByParent:()=>{},
@@ -464,6 +487,7 @@ async function makeHost({root,withSubscription=true,agents,descendants}={}){
 }
 
 async function makeDispatch(host){
+  seedRootBinding(host.workspace.path,WS,PARENT)
   const decision = await host.post({action:'attention',operation:'create',kind:'blocked',title:'Need contract',detail:'Provide the reviewed contract',priority:'P0'})
   assert.equal(decision.status,200,JSON.stringify(decision.body))
   const decisionId = decision.body.item.id
@@ -482,7 +506,7 @@ test('apply() installs both live subscriptions before any request and advertises
     assert.ok(meta.capabilities.includes('command-outcome'))
     // Loading the plugin must not create the data file from a bare subscription.
     await assert.rejects(stat(join(root,'.agent-team-manager','outcomes.json')),error=>error.code==='ENOENT')
-  }finally{await rm(root,{recursive:true,force:true})}
+  }finally{await disposeTestRoot(root)}
 })
 
 test('management dispatch registers before delivery: events fired inside prompt() still attribute',async()=>{
@@ -527,7 +551,7 @@ test('management dispatch registers before delivery: events fired inside prompt(
     assert.equal(read.body.stats.ignoredBy['spliced-unmatched'],1)
     assert.equal(read.body.stats.ignoredBy['claimed-unmatched'],1)
     assert.equal(read.body.stats.applied,3,'delivered + claimed + settled applied for the real command')
-  }finally{await rm(root,{recursive:true,force:true})}
+  }finally{await disposeTestRoot(root)}
 })
 
 test('an unclaimed dispatch reports unknown through the endpoint and never success',async()=>{
@@ -551,7 +575,7 @@ test('an unclaimed dispatch reports unknown through the endpoint and never succe
     assert.equal(read.body.records[0].outcome,OUTCOME.UNKNOWN)
     assert.equal(read.body.records[0].outcome===OUTCOME.SUCCEEDED,false)
     assert.equal(read.body.commands.find(row=>row.requestId==='req-quiet').ledgerOutcome.status,'unverified')
-  }finally{await rm(root,{recursive:true,force:true})}
+  }finally{await disposeTestRoot(root)}
 })
 
 test('command-outcome is read-only, workspace-authorized and lists recent rows newest first',async()=>{
@@ -586,7 +610,7 @@ test('command-outcome is read-only, workspace-authorized and lists recent rows n
     // Control-plane reads are open to any registered workspace; only unknown ids are rejected.
   assert.equal((await host.post({action:'command-outcome',workspaceId:'ws-other'})).status,200)
     assert.equal((await host.post({action:'command-outcome',workspaceId:'nope'})).status,403)
-  }finally{await rm(root,{recursive:true,force:true})}
+  }finally{await disposeTestRoot(root)}
 })
 
 test('without ctx.on the host still answers and marks every outcome unknown',async()=>{
@@ -603,7 +627,7 @@ test('without ctx.on the host still answers and marks every outcome unknown',asy
     assert.equal(read.body.subscription.available,false)
     assert.match(read.body.subscription.reason,/ctx\.on/)
     assert.ok(read.body.records.every(row=>row.outcome===OUTCOME.UNKNOWN))
-  }finally{await rm(root,{recursive:true,force:true})}
+  }finally{await disposeTestRoot(root)}
 })
 
 // ---------- 9. agent route ----------
@@ -648,7 +672,7 @@ test('agents expose their own model route and never inherit the parent route',as
     assert.equal(plain.status,200)
     assert.ok(plain.body.agents.every(row=>row.route===null))
   }finally{
-    await rm(root,{recursive:true,force:true})
+    await disposeTestRoot(root)
     await rm(root2,{recursive:true,force:true})
   }
 })

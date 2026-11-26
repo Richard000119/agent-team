@@ -1,3 +1,4 @@
+import {readClientSource} from '../scripts/client-bundle.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
@@ -17,7 +18,7 @@ import vm from 'node:vm'
 // source behaviour was correct for the shapes that had fixtures, and wrong
 // for the shapes that did not.
 
-const source = await readFile(new URL('../src/client.js', import.meta.url), 'utf8')
+const source = readClientSource()
 
 const task = (id, overrides = {}) => ({
   id, title: `任务${id}`, team: 'engineering', role: 'developer', status: 'completed',

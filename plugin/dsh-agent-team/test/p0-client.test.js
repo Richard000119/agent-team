@@ -1,3 +1,4 @@
+import {readClientSource} from '../scripts/client-bundle.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
@@ -5,7 +6,7 @@ import { readFile } from 'node:fs/promises'
 import { randomUUID } from 'node:crypto'
 
 // React element/hook substitute only. No layout, browser, a11y or real host claims.
-const source = await readFile(new URL('../src/client.js', import.meta.url), 'utf8')
+const source = readClientSource()
 const copy = x => JSON.parse(JSON.stringify(x))
 const identity = { missionId: randomUUID(), generation: randomUUID() }
 const workspaceKey = randomUUID()

@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {createSessionLinkRuntime} from '../src/session-link-runtime.js'
 import {DatabaseSync} from 'node:sqlite'
+import {createSessionRootStore} from '../src/session-root-store.js'
 
 // Real defineTool implementation/compiler extracted read-only in SESS-002.
 // Only its HarnessError/util-values dependencies and old Schemastery Config are stubs.
@@ -77,10 +78,11 @@ async function fixture(t,{missingTools=false,missingController=false,missingWork
   return {root,registry,services,controller,agents,sessions,definitions,routes,listeners,calls,request,post,ready,tool,bind,close}
 }
 
-test('actual entry registers 7 real host-shaped tools, split capabilities, no probe writes or calls',async t=>{
+test('actual entry registers 10 real host-shaped tools, split capabilities, no probe writes or calls',async t=>{
   const h=await fixture(t),caps=await h.ready()
-  assert.equal(caps.tools.registered,7,JSON.stringify(caps.tools));assert.equal(caps.tools.available,true)
-  assert.equal(h.definitions.size,7);assert.equal(caps.roots.create,true);assert.equal(caps.messages.send,true)
+  assert.equal(caps.tools.registered,10,JSON.stringify(caps.tools));assert.equal(caps.tools.available,true)
+  assert.equal(h.definitions.size,10);assert.equal(caps.roots.create,true);assert.equal(caps.messages.send,true)
+  for(const name of ['task_dispatch','task_dispatch_status','task_dispatch_reconcile'])assert.ok(h.definitions.has(name))
   assert.equal(caps.delivery.atomicRevocation,false);assert.equal(caps.delivery.executionTracking,false)
   assert.deepEqual(h.calls,{create:[],select:[],prompt:[]})
   assert.equal(existsSync(join(h.root,'.agent-team-session-roots')),false)
@@ -171,6 +173,52 @@ test('wrong reply endpoint and stale revision do not reach prompt; send/reply ad
   assert.equal(wrong.error.code,'REPLY_ENDPOINT_MISMATCH');assert.equal(h.calls.prompt.length,1)
   const data=(await h.post({action:'command-message-inspect',sourceBindingId:alpha.bindingId})).data.data
   assert.equal(data.items[0].executionState,'unknown')
+})
+
+test('command-message-review HTTP and main bridge route to sender-only durable review; recipients, third parties and stale sources refuse',async t=>{
+  const h=await fixture(t);await h.ready();const {alpha,beta}=await h.bind()
+  assert.equal(h.definitions.has('command_message_review'),false)
+  const sent=await h.tool('command_message_send',{requestId:'review-me',targetBindingId:beta.bindingId,expectedRevision:1,body:'work'})
+  const messageId=sent.data.message.messageId
+  const review={action:'command-message-review',messageId,decision:'accepted',note:'核实通过'}
+  const recipient=await h.post({...review,sourceBindingId:beta.bindingId})
+  assert.equal(recipient.status,403);assert.equal(recipient.data.error.code,'COMMAND_MESSAGE_REVIEW_NOT_ALLOWED')
+  const created=await h.post({action:'session-root-ensure',operationId:'third',workspaceId:'wb',mode:'new',modelPolicy:'explicit',selection:{provider:'p',model:'m'}})
+  const third=await h.post({action:'session-root-bind',operationId:'third-bind',workspaceId:'wb',sessionId:created.data.data.sessionId,slot:'project-commander',expectedRevision:1})
+  assert.equal((await h.post({...review,sourceBindingId:third.data.data.binding.bindingId})).data.error.code,'COMMAND_MESSAGE_NOT_VISIBLE')
+  const accepted=await h.request({contractVersion:1,...review,sourceBindingId:alpha.bindingId},{path:'/api/agent-team'})
+  assert.equal(accepted.status,200,JSON.stringify(accepted.data));assert.equal(accepted.data.data.reviewStatus,'accepted')
+  const read=await h.post({action:'command-message-inspect',sourceBindingId:alpha.bindingId,messageId})
+  assert.equal(read.data.data.items[0].reviewStatus,'accepted');assert.equal(read.data.data.items[0].executionState,'unknown')
+  assert.equal((await h.post({...review,sourceBindingId:alpha.bindingId,callerSessionId:'sa'})).status,400)
+  const replacement=await h.post({action:'session-root-ensure',operationId:'replacement',workspaceId:'wa',mode:'new',modelPolicy:'explicit',selection:{provider:'p',model:'m'}})
+  await h.post({action:'session-root-bind',operationId:'replace-overall',workspaceId:'wa',sessionId:replacement.data.data.sessionId,slot:'overall-commander',expectedRevision:1})
+  assert.ok((await h.post({...review,sourceBindingId:alpha.bindingId})).status>=400)
+  assert.equal(h.calls.prompt.length,1)
+})
+
+test('message review rejects a sender rebound to the same session, archive, and model-required; unbind action revokes',async t=>{
+  const h=await fixture(t);await h.ready();const {alpha,beta}=await h.bind()
+  const sent=await h.post({action:'command-message-send',sourceBindingId:alpha.bindingId,requestId:'review-rebind',targetBindingId:beta.bindingId,expectedRevision:1,body:'x'})
+  const messageId=sent.data.data.message.messageId
+  assert.equal(h.definitions.has('command_message_review'),false)
+  const rebound=await h.post({action:'session-root-bind',operationId:'same-session-rebind',workspaceId:'wa',slot:'overall-commander',sessionId:'sa',expectedRevision:1})
+  assert.equal(rebound.status,200)
+  const review={action:'command-message-review',sourceBindingId:alpha.bindingId,messageId,decision:'accepted'}
+  assert.equal((await h.post(review)).data.error.code,'BINDING_STALE')
+  const store=createSessionRootStore({root:h.root})
+  try{
+    store.reserve({actor:'owner',operationId:'model-repair',fingerprint:'model-repair',action:'ensure',input:{mode:'new'},sessionId:'sa',modelState:'model-required'})
+    assert.equal((await h.post(review)).data.error.code,'MODEL_REQUIRED')
+    store.update('owner','model-repair',{modelState:'ready'})
+  }finally{store.close()}
+  h.registry.archivedSessionIds.push('sa')
+  assert.equal((await h.post(review)).data.error.code,'SESSION_ARCHIVED')
+  h.registry.archivedSessionIds.length=0
+  const revoked=await h.post({action:'session-root-unbind',operationId:'revoke',workspaceId:'wa',slot:'overall-commander',sessionId:'sa',bindingId:alpha.bindingId,expectedRevision:2})
+  assert.equal(revoked.status,200);assert.equal(revoked.data.data.revoked.revision,3)
+  assert.equal((await h.post(review)).data.error.code,'BINDING_NOT_FOUND')
+  assert.equal(h.calls.prompt.length,1)
 })
 
 test('unknown admission is reconciled via HTTP/tool cold evidence without resending or inventing execution',async t=>{

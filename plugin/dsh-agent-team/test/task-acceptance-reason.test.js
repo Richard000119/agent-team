@@ -1,3 +1,4 @@
+import {readClientSource} from '../scripts/client-bundle.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
@@ -12,7 +13,7 @@ import { randomUUID } from 'node:crypto'
 // reading it from the task silently loses it, so the client must read the
 // project-level field and must render the reason text itself.
 
-const source = await readFile(new URL('../src/client.js', import.meta.url), 'utf8')
+const source = readClientSource()
 
 const task = (id, overrides = {}) => ({
   id, title: `任务${id}`, team: 'engineering', role: 'developer', status: 'completed',

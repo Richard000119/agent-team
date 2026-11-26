@@ -17,7 +17,13 @@ import { join } from 'node:path'
 // DSH_PROFILE_DIR to find the INSTALLED plugin, while these tests must NOT
 // have it set, or the host tests fail on a plugin that is not installed.
 const ROOT = resolve(process.cwd(), '../..')
-const PYTHON = process.env.TEAM_TEST_PYTHON || process.env.DSH_TEST_PYTHON
+// Explicit env vars win; a bare `node --test` / `npm test` sets neither, so
+// fall back to the DSH-bundled interpreter (same pattern as
+// manager-store-concurrency.test.js and helpers/p0-fixture.js). Without a real
+// python the bridge spawns undefined and every rejection gate reads as 500.
+const PYTHON = process.env.TEAM_TEST_PYTHON || process.env.DSH_TEST_PYTHON ||
+  join(process.env.LOCALAPPDATA || process.env.LocalAppData || '', 'Programs', 'DSH Desktop',
+    'resources', 'office-runtime', 'primary-runtime', 'dependencies', 'python', 'python.exe')
 
 const { apply } = await import(pathToFileURL(resolve('src/index.js')).href)
 
@@ -155,7 +161,9 @@ test('the acceptance route rejects a task that does not exist', async () => {
       submissionKey: 'k', decision: 'accepted', confirmed: true, requestId: 'r1',
     })
     assert.equal(response.status, 404)
-    assert.match((await response.json()).error, /任务不存在/)
+    const body=await response.json()
+    assert.equal(body.code,'TASK_NOT_FOUND')
+    assert.match(body.error,/任务不存在/)
   } finally {
     await rm(root, { recursive: true, force: true })
   }
@@ -170,7 +178,9 @@ test('the acceptance route refuses a decision whose submission fingerprint does 
       submissionKey: 'stale-key', decision: 'accepted', confirmed: true, requestId: 'r1',
     })
     assert.equal(response.status, 409)
-    assert.match((await response.json()).error, /已变化/)
+    const body=await response.json()
+    assert.equal(body.code,'SUBMISSION_STALE')
+    assert.match(body.error,/已变化/)
   } finally {
     await rm(root, { recursive: true, force: true })
   }
@@ -190,7 +200,9 @@ test('the acceptance route refuses a decision without the explicit confirmation'
       submissionKey: key, decision: 'accepted', confirmed: false, requestId: 'r1',
     })
     assert.equal(response.status, 400)
-    assert.match((await response.json()).error, /确认/)
+    const body=await response.json()
+    assert.equal(body.code,'CONFIRM_REQUIRED')
+    assert.match(body.error,/确认/)
   } finally {
     await rm(root, { recursive: true, force: true })
   }
@@ -222,6 +234,7 @@ test('the acceptance route refuses a decision when the acceptance record cannot 
     assert.equal(response.status, 409)
     const body = await response.json()
     assert.equal(body.ok, false)
+    assert.equal(body.code,'ACCEPTANCE_RECORD_UNREADABLE')
     assert.equal(body.receipt, undefined, 'nothing may be recorded when the acceptance state is unknown')
     assert.match(body.error, /验收记录无法读取/)
   } finally {
@@ -251,6 +264,7 @@ test('the acceptance route refuses a decision when the evidence index cannot be 
     })
     assert.equal(response.status, 409)
     const body = await response.json()
+    assert.equal(body.code,'ARTIFACT_UNVERIFIED')
     assert.equal(body.receipt, undefined, 'nothing may be recorded when the evidence cannot be verified')
   } finally {
     await rm(root, { recursive: true, force: true })
@@ -277,6 +291,7 @@ test('the acceptance route refuses a decision when a declared artifact cannot be
     assert.equal(response.status, 409)
     const body = await response.json()
     assert.equal(body.ok, false)
+    assert.equal(body.code,'ARTIFACT_UNVERIFIED')
     assert.equal(body.receipt, undefined, 'nothing may be recorded for an unreadable delivery')
     assert.match(body.error, /未完整核实/)
   } finally {

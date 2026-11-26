@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, truncate, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, realpath, rm, stat, symlink, truncate, unlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { registerHooks } from 'node:module'
@@ -125,21 +125,18 @@ test('绝对路径、父级越界与符号链接逃逸判 invalid-path', async (
   assert.equal(entries[3].reason, 'absolute-path')
   assert.equal(result.summary.invalidPath, 4)
 
-  // 越界符号链接：Windows 无符号链接权限时仅跳过该子用例，测试整体仍 PASS。
+  // Remove the link before recursive workspace cleanup can delete its target.
+  // Dangling file reparse points are not unlinkable on some Windows runtimes.
   const link = join(project, 'artifacts', 'escape.txt')
-  let linked = false
+  await symlink(outside, link, 'file')
   try {
-    await symlink(outside, link, 'file')
-    linked = true
-  } catch (error) {
-    t.diagnostic(`跳过越界符号链接子用例：当前环境无法创建符号链接（${error.code || error.message}）`)
-  }
-  if (linked) {
     const linkedResult = await index(project, [{ id: 'T-3-link', artifacts: ['artifacts/escape.txt'] }])
     const item = linkedResult.tasks[0].artifacts[0]
     assert.equal(item.status, 'invalid-path')
     assert.equal(item.reason, 'symlink-escape')
     assert.equal(item.sha256, null, '越界链接不得被读取或哈希')
+  } finally {
+    await unlink(link)
   }
 })
 

@@ -22,6 +22,10 @@ class PluginBridgeTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
+        self.symlinks = []
+        # LIFO cleanups: remove links while their targets still exist. Some
+        # Windows runtimes cannot unlink a dangling file reparse point.
+        self.addCleanup(self.cleanup_symlinks)
         self.root = Path(self.tmp.name).resolve()
         shutil.copyfile(ROOT / "agent_team.py", self.root / "agent_team.py")
         self.module = bridge.load_tracker(self.root)
@@ -55,10 +59,12 @@ class PluginBridgeTests(unittest.TestCase):
         return response
 
     def symlink(self, link, target, directory=False):
-        try:
-            link.symlink_to(target, target_is_directory=directory)
-        except OSError as exc:
-            self.skipTest(f"Symlink creation unavailable: {exc}")
+        link.symlink_to(target, target_is_directory=directory)
+        self.symlinks.append(link)
+
+    def cleanup_symlinks(self):
+        for link in reversed(self.symlinks):
+            link.unlink()
 
     def test_snapshot_metadata_tasks_goal_recent_events_and_locks(self):
         self.add()
@@ -181,6 +187,7 @@ class PluginBridgeTests(unittest.TestCase):
         self.command("finish-project", "demo", "--summary", "bad", ok=False)
         self.assertFalse((outside / "final.md").exists())
         reports.unlink()
+        self.symlinks.remove(reports)
         reports.mkdir()
         lock = self.project / ".agent-team.lock"
         if lock.exists():
