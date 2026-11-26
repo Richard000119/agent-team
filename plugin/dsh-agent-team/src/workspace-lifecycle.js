@@ -1,0 +1,735 @@
+// WB-NEXT-006 — workspace enable + legacy-data compatible migration.
+//
+// Frozen contract: projects/workbench-next/artifacts/WB-NEXT-003/c3-enable-migration.md
+// (with c1 revision-r1 special probe, c2 §1.2D route ownership, c6 error codes,
+// c3 §3.5 / D12 CTX-03 path-policy obligations).
+//
+// Routes served here (main /api/agent-team router delegates `workspace-*`):
+//   workspace-status             [R] read  — four states + capabilities + reasons, ZERO write
+//   workspace-enable             [R] write — 8 frozen steps, requestId idempotent, R1 special probe
+//   workspace-migration-preview  [R] read  — dry-run ownership + conflict list, target root ZERO write
+//   workspace-migration-export   [R] read  — schemaVersion/counts/sha256 manifest (+ rollback backup copies)
+//   workspace-migration-apply    [R] write — checkpointed adopt-only import, R1 special probe
+//
+// Invariants kept (c7):
+//   * old identities / acceptances / messages are adopted, never regenerated or re-keyed;
+//   * roots.sqlite3 stays the single GLOBAL authority (overall scope='*'); this module
+//     never opens a per-root roots store and never writes bindings;
+//   * no bulk data move: stores stay in place; only the mapping / marker / global index
+//     are written, plus per-root checkpoints and the control-root migration log;
+//   * the global workspaces index is rebuildable from the registry + local markers/mappings;
+//   * rollback never overwrites a store that received new writes (assessRestore below).
+//
+// Tracker runtime dependencies are copied from the PLUGIN-BUNDLED template
+// (templates/tracker/, design-review S-6 suggestion), never from the control root.
+
+import { mkdirSync, existsSync, readFileSync, writeFileSync, renameSync, readdirSync, lstatSync } from 'node:fs'
+import { mkdir, realpath, copyFile } from 'node:fs/promises'
+import { join, dirname } from 'node:path'
+import { randomUUID, createHash } from 'node:crypto'
+import { DatabaseSync } from 'node:sqlite'
+import { fileURLToPath } from 'node:url'
+import { text, samePath } from './core.js'
+import {
+  buildImportPlan, commitImportPlan, loadMappingDocument, findProjectByWorkspaceId,
+  DEFAULT_MAPPING_PATH, LEDGER_FILES, sha256Hex,
+} from './project-identity.js'
+
+export const WORKSPACE_ACTIONS = Object.freeze([
+  'workspace-status', 'workspace-enable', 'workspace-migration-preview', 'workspace-migration-export', 'workspace-migration-apply',
+])
+
+const DEFAULT_TEMPLATE_DIR = fileURLToPath(new URL('../templates/tracker/', import.meta.url))
+const MARKER_REL = '.agent-team-manager/workspace.json'
+const INDEX_REL = '.agent-team-manager/workspaces.json'
+const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,199}$/
+
+const fail = (code, status, message, extra = {}) => { throw Object.assign(new Error(message), { code, status }, extra) }
+const iso = () => new Date().toISOString()
+const pathKey = value => {
+  const clean = String(value).replace(/[\\/]+$/, '')
+  return process.platform === 'win32' ? clean.toLowerCase() : clean
+}
+const fileSha256 = file => createHash('sha256').update(readFileSync(file)).digest('hex')
+const readOnlyUri = file => `file:${file.replace(/\\/g, '/')}?mode=ro&immutable=1`
+
+function readJsonFile(path) {
+  let raw
+  try { raw = readFileSync(path, 'utf8') } catch (error) {
+    if (error?.code === 'ENOENT') return { exists: false, data: null, corrupt: null }
+    return { exists: true, data: null, corrupt: String(error?.message ?? error) }
+  }
+  try {
+    const data = JSON.parse(raw)
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return { exists: true, data: null, corrupt: '根节点不是对象' }
+    return { exists: true, data, corrupt: null }
+  } catch (error) { return { exists: true, data: null, corrupt: String(error?.message ?? error) } }
+}
+
+function atomicWriteJsonSync(path, value) {
+  mkdirSync(dirname(path), { recursive: true })
+  const tmp = `${path}.tmp-${process.pid}-${Date.now()}`
+  writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
+  renameSync(tmp, path)
+}
+
+// Read-only SQL executor over an EXISTING sqlite file (never creates, never WAL).
+function withReadOnlyDb(file, fn) {
+  const db = new DatabaseSync(readOnlyUri(file))
+  try { db.exec('PRAGMA query_only=ON;'); return fn(db) } finally { try { db.close() } catch { /* ignore */ } }
+}
+
+const SQLITE_OBJECTS = Object.freeze([
+  { kind: 'roots', rel: '.agent-team-session-roots/roots.sqlite3', versions: [0, 1, 2], tables: ['bindings', 'operations'], versionTables: { 2: ['slot_revisions'] } },
+  { kind: 'messages', rel: '.agent-team-command-messages/messages.sqlite3', versions: [1, 2], tables: ['messages', 'delivery_attempts', 'message_events'] },
+  { kind: 'dispatch', rel: '.agent-team-model-dispatch/dispatch.sqlite3', versions: [2], tables: ['records', 'requests', 'occupancy'] },
+  { kind: 'p0', rel: '.agent-team-workbench-p0/p0.sqlite3', versions: [0, 1], tables: ['bindings', 'identities', 'drafts', 'confirmations'] },
+])
+
+const JSON_OBJECTS = Object.freeze([
+  { kind: 'mapping', rel: DEFAULT_MAPPING_PATH, versions: [1], counts: m => ({ projects: m.projects?.length ?? 0, missions: m.missions?.length ?? 0 }), schema: m => m.schemaVersion },
+  { kind: 'manager', rel: '.agent-team-manager/management.json', versions: [1], counts: m => ({ commands: m.commands?.length ?? 0, taskAcceptances: m.taskAcceptances?.length ?? 0, contexts: Object.keys(m.contexts ?? {}).length }), schema: m => m.version ?? 1 },
+  { kind: 'attention', rel: '.agent-team-manager/attention.json', versions: [1], counts: m => ({ items: m.items?.length ?? 0 }), schema: m => m.version ?? 1 },
+  { kind: 'outcomes', rel: '.agent-team-manager/outcomes.json', versions: [1], counts: m => ({ records: Object.keys(m.records ?? {}).length }), schema: m => m.version ?? 1 },
+  { kind: 'org', rel: '.agent-team-manager/org.json', versions: [1, 2], counts: m => ({ projects: Object.keys(m.projects ?? {}).length, requests: Object.keys(m.requests ?? {}).length, dispatches: Object.keys(m.dispatches ?? {}).length }), schema: m => m.version ?? 1 },
+])
+
+/**
+ * Read-only inventory of the c3 §3.2 export objects for one root.
+ * `strict:true` throws SCHEMA_UNSUPPORTED / *_UNREADABLE; otherwise the fault is
+ * recorded on the entry so a dry-run can list it as a conflict.
+ */
+export function collectObjects(root, { strict = false } = {}) {
+  const objects = []
+  for (const spec of SQLITE_OBJECTS) {
+    const file = join(root, spec.rel)
+    const entry = { kind: spec.kind, rel: spec.rel, exists: existsSync(file), schemaVersion: null, counts: null, sha256: null, bytes: null }
+    if (entry.exists) {
+      if (lstatSync(file).isSymbolicLink()) {
+        entry.error = { code: 'PATH_FORBIDDEN', message: '存储文件不允许符号链接' }
+        if (strict) fail('PATH_FORBIDDEN', 403, `存储文件不允许符号链接：${spec.rel}`)
+      } else {
+        try {
+          const { version, counts } = withReadOnlyDb(file, db => {
+            const version = db.prepare('PRAGMA user_version').get().user_version
+            const present = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r => r.name))
+            const counts = {}
+            // v2 roots retains slot revisions after unbinding. Inventory that
+            // tombstone table too; v0/v1 reads must not create or migrate it.
+            for (const table of [...spec.tables, ...(spec.versionTables?.[version] ?? [])]) counts[table] = present.has(table) ? db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n : 0
+            return { version, counts }
+          })
+          entry.schemaVersion = version
+          entry.counts = counts
+          if (!spec.versions.includes(version)) {
+            entry.error = { code: 'SCHEMA_UNSUPPORTED', message: `${spec.kind} user_version=${version} 不受支持` }
+            if (strict) fail('SCHEMA_UNSUPPORTED', 503, entry.error.message)
+          }
+          const bytes = readFileSync(file)
+          entry.bytes = bytes.length
+          entry.sha256 = createHash('sha256').update(bytes).digest('hex')
+        } catch (error) {
+          if (strict) throw error
+          entry.error = { code: error?.code ?? 'STORAGE_UNAVAILABLE', message: String(error?.message ?? error) }
+        }
+      }
+    }
+    objects.push(entry)
+  }
+  for (const spec of JSON_OBJECTS) {
+    const file = join(root, spec.rel)
+    const loaded = readJsonFile(file)
+    const entry = { kind: spec.kind, rel: spec.rel, exists: loaded.exists, schemaVersion: null, counts: null, sha256: null, bytes: null }
+    if (loaded.exists) {
+      if (loaded.corrupt) {
+        entry.error = { code: spec.kind === 'mapping' ? 'MAPPING_UNREADABLE' : 'STORAGE_UNAVAILABLE', message: `${spec.kind} 记录损坏：${loaded.corrupt}` }
+        if (strict) fail(entry.error.code, 503, entry.error.message)
+      } else {
+        entry.schemaVersion = spec.schema(loaded.data)
+        entry.counts = spec.counts(loaded.data)
+        if (!spec.versions.includes(entry.schemaVersion)) {
+          entry.error = { code: 'SCHEMA_UNSUPPORTED', message: `${spec.kind} schemaVersion=${entry.schemaVersion} 不受支持` }
+          if (strict) fail('SCHEMA_UNSUPPORTED', 503, entry.error.message)
+        }
+        const bytes = readFileSync(file)
+        entry.bytes = bytes.length
+        entry.sha256 = createHash('sha256').update(bytes).digest('hex')
+      }
+    }
+    objects.push(entry)
+  }
+  // Per-project ledgers: hash only, never rewritten (c3 §3.2 last row).
+  const projectsDir = join(root, 'projects')
+  if (existsSync(projectsDir)) {
+    for (const dirent of readdirSync(projectsDir, { withFileTypes: true })) {
+      if (dirent.isSymbolicLink()) {
+        objects.push({ kind: 'ledger', rel: `projects/${dirent.name}`, exists: true, schemaVersion: null, counts: null, sha256: null, error: { code: 'PATH_FORBIDDEN', message: '项目目录不允许符号链接' } })
+        if (strict) fail('PATH_FORBIDDEN', 403, `项目目录不允许符号链接：projects/${dirent.name}`)
+        continue
+      }
+      if (!dirent.isDirectory()) continue
+      const projectDir = join(projectsDir, dirent.name)
+      if (!existsSync(join(projectDir, 'project.json'))) continue
+      const files = []
+      for (const name of LEDGER_FILES) {
+        const file = join(projectDir, name)
+        if (existsSync(file)) files.push({ rel: `projects/${dirent.name}/${name}`, sha256: fileSha256(file), bytes: readFileSync(file).length })
+      }
+      let tasks = null, events = null
+      const tasksLoaded = readJsonFile(join(projectDir, 'tasks.json'))
+      if (tasksLoaded.exists && !tasksLoaded.corrupt) tasks = tasksLoaded.data.tasks?.length ?? 0
+      try { events = readFileSync(join(projectDir, 'events.jsonl'), 'utf8').split('\n').filter(line => line.trim()).length } catch { events = null }
+      objects.push({
+        kind: 'ledger', slug: dirent.name, rel: `projects/${dirent.name}`, exists: true, schemaVersion: null,
+        counts: { tasks, events }, files,
+        sha256: sha256Hex(JSON.stringify(files.map(f => [f.rel, f.sha256]))),
+      })
+    }
+  }
+  return objects
+}
+
+/**
+ * Rollback assessment (c3 §3.4, MIG-02; library helper for the 018 rollback package —
+ * NOT a new HTTP route). Compares the current target files against an export baseline:
+ * a store that received new writes must NEVER be overwritten by the old snapshot.
+ */
+export function assessRestore({ exportDir, targetRoot }) {
+  const manifestLoaded = readJsonFile(join(exportDir, 'manifest.json'))
+  if (!manifestLoaded.exists || manifestLoaded.corrupt) fail('STORAGE_UNAVAILABLE', 503, `导出清单不可读：${exportDir}`)
+  const manifest = manifestLoaded.data
+  const entries = []
+  const compare = (rel, baselineSha256) => {
+    const file = join(targetRoot, rel)
+    const currentSha256 = existsSync(file) ? fileSha256(file) : null
+    const status = currentSha256 === null ? 'absent' : currentSha256 === baselineSha256 ? 'unchanged' : 'changed'
+    entries.push({ rel, baselineSha256, currentSha256, status, directRestoreAllowed: status === 'unchanged' })
+  }
+  for (const object of manifest.objects ?? []) {
+    if (!object.exists) continue
+    if (object.kind === 'ledger') for (const file of object.files ?? []) compare(file.rel, file.sha256)
+    else if (object.sha256) compare(object.rel, object.sha256)
+  }
+  const canDirectRestore = entries.length > 0 && entries.every(entry => entry.status === 'unchanged')
+  return {
+    ok: true, exportDir, targetRoot, migrationId: manifest.migrationId ?? null, entries, canDirectRestore,
+    notice: canDirectRestore
+      ? '目标与导出基线一致：可按检查点定位恢复（代码回退与数据回退须分别演练）。'
+      : '检测到迁移后新写入或缺失对象：禁止用旧快照直接覆盖当前库；请先暂停写入并导出增量，验证反向兼容/补偿后再恢复（c3 §3.4）。',
+  }
+}
+
+export function createWorkspaceLifecycle(deps = {}) {
+  const { registry, contexts, controlRoot, version, logger } = deps
+  const flags = { ...(deps.flags ?? {}) }
+  const templateDir = deps.templateDir ?? DEFAULT_TEMPLATE_DIR
+  const flights = new Map()   // pathKey(root) -> migrationId (in-flight apply)
+
+  const markerPath = root => join(root, MARKER_REL)
+  const indexPath = () => join(controlRoot, INDEX_REL)
+  const rootExportDirName = canonicalRoot => `root-${sha256Hex(pathKey(canonicalRoot)).slice(0, 16)}`
+  const migrationDir = migrationId => join(controlRoot, '.agent-team-manager', 'migrations', migrationId)
+
+  function assertRouteBody(body) {
+    // c6 G2: a lifecycle request never carries a directory target.
+    for (const key of ['root', 'cwd', 'workspacePath', 'workspaceRoot', 'canonicalRoot', 'path']) {
+      if (key in body) fail('UNKNOWN_FIELD', 400, '请求不得携带目录写入目标字段；工作区由注册表解析。')
+    }
+  }
+  function safeId(value, name) {
+    const id = text(value, name, 200)
+    if (!ID_PATTERN.test(id)) fail('INVALID_FIELD', 400, `${name} 仅允许字母、数字、点、下划线和连字符`)
+    return id
+  }
+
+  function readMarker(root) {
+    const loaded = readJsonFile(markerPath(root))
+    if (loaded.exists && loaded.corrupt) fail('STORAGE_UNAVAILABLE', 503, `启用标记损坏：${loaded.corrupt}`)
+    return loaded.exists ? loaded.data : null
+  }
+
+  // ---- global workspaces index (control root; rebuildable, never task content) ----
+
+  function readIndex() {
+    const loaded = readJsonFile(indexPath())
+    if (!loaded.exists || loaded.corrupt) return null
+    if (!Array.isArray(loaded.data.workspaces)) return null
+    return loaded.data
+  }
+
+  function indexEntryFor(context, marker, mappingLoaded) {
+    const mapping = mappingLoaded?.exists && !mappingLoaded.corrupt ? mappingLoaded.mapping : null
+    const project = mapping ? findProjectByWorkspaceId(mapping, context.workspaceId) : null
+    return {
+      workspaceId: context.workspaceId,
+      workspaceIds: [context.workspaceId],
+      canonicalRoot: context.canonicalRoot,
+      projectId: project?.projectId ?? null,
+      mappingVersion: mapping?.schemaVersion ?? 0,
+      initialized: context.initialized,
+      enabledAt: marker?.enabledAt ?? null,
+      schemaVersion: marker?.schemaVersion ?? null,
+      trackerVersion: marker?.trackerVersion ?? null,
+      flags: marker?.flags ?? { ...flags },
+      capabilities: context.capabilities,
+      updatedAt: iso(),
+    }
+  }
+
+  /** Rebuild the index from the registry + local markers/mappings (c3 §3.4 rule 5). */
+  async function rebuildIndex() {
+    const workspaces = []
+    for (const row of registry?.list?.() ?? []) {
+      let canonicalRoot
+      try { canonicalRoot = await realpath(row.path) } catch { continue }
+      const key = pathKey(canonicalRoot)
+      const existing = workspaces.find(w => pathKey(w.canonicalRoot) === key)
+      if (existing) { if (!existing.workspaceIds.includes(row.id)) existing.workspaceIds.push(row.id); continue }
+      let marker = null
+      try { marker = readMarker(canonicalRoot) } catch { marker = null }
+      const mappingLoaded = loadMappingDocument(join(canonicalRoot, DEFAULT_MAPPING_PATH))
+      const mapping = mappingLoaded.exists && !mappingLoaded.corrupt ? mappingLoaded.mapping : null
+      const project = mapping ? findProjectByWorkspaceId(mapping, row.id) : null
+      workspaces.push({
+        workspaceId: row.id, workspaceIds: [row.id], canonicalRoot,
+        projectId: project?.projectId ?? null, mappingVersion: mapping?.schemaVersion ?? 0,
+        initialized: Boolean(marker) && existsSync(join(canonicalRoot, 'agent_team.py')),
+        enabledAt: marker?.enabledAt ?? null, schemaVersion: marker?.schemaVersion ?? null,
+        trackerVersion: marker?.trackerVersion ?? null, flags: marker?.flags ?? { ...flags },
+        capabilities: null, updatedAt: iso(), rebuilt: true,
+      })
+    }
+    const index = { schemaVersion: 1, updatedAt: iso(), workspaces }
+    atomicWriteJsonSync(indexPath(), index)
+    return index
+  }
+
+  async function upsertIndex(context, marker) {
+    let index = readIndex()
+    if (!index) index = await rebuildIndex()
+    const key = pathKey(context.canonicalRoot)
+    let entry = index.workspaces.find(w => pathKey(w.canonicalRoot) === key)
+    const mappingLoaded = loadMappingDocument(join(context.canonicalRoot, DEFAULT_MAPPING_PATH))
+    const fresh = indexEntryFor(context, marker, mappingLoaded)
+    if (!entry) { entry = fresh; index.workspaces.push(entry) }
+    else {
+      const ids = new Set([...(entry.workspaceIds ?? []), entry.workspaceId, context.workspaceId].filter(Boolean))
+      Object.assign(entry, fresh, { workspaceId: entry.workspaceId, workspaceIds: [...ids] })
+    }
+    // Equivalent roots (case / 8.3) are merged, never double-registered (c3 §3.5).
+    index.workspaces = index.workspaces.filter((w, i, all) => all.findIndex(x => pathKey(x.canonicalRoot) === pathKey(w.canonicalRoot)) === i)
+    index.updatedAt = iso()
+    atomicWriteJsonSync(indexPath(), index)
+    return entry
+  }
+
+  // ---- per-root checkpoint + control-root migration log (c3 §3.3) ----
+
+  function checkpointFor(root, migrationId, kind, extra = {}) {
+    const path = join(root, '.agent-team-manager', 'migrations', migrationId, 'checkpoint.json')
+    const record = { migrationId, kind, canonicalRoot: root, stage: 'in-progress', steps: [], startedAt: iso(), ...extra }
+    const write = () => atomicWriteJsonSync(path, record)
+    write()
+    return {
+      path,
+      step(name, detail) { record.steps.push({ step: name, at: iso(), status: 'ok', ...(detail === undefined ? {} : { detail }) }); write() },
+      fail(error) { record.stage = 'failed'; record.failedAt = iso(); record.error = { code: error?.code ?? null, message: String(error?.message ?? error) }; try { write() } catch { /* best effort */ } },
+      complete(verification) { record.stage = 'completed'; record.completedAt = iso(); if (verification) record.verification = verification; write() },
+    }
+  }
+
+  function readLog(migrationId) {
+    const loaded = readJsonFile(join(migrationDir(migrationId), 'log.json'))
+    return loaded.exists && !loaded.corrupt ? loaded.data : null
+  }
+  function writeLog(migrationId, patch) {
+    const path = join(migrationDir(migrationId), 'log.json')
+    const previous = readLog(migrationId) ?? { migrationId, createdAt: iso(), events: [] }
+    const next = { ...previous, ...patch, updatedAt: iso() }
+    next.events = [...(previous.events ?? []), { at: iso(), stage: patch.stage ?? previous.stage }]
+    atomicWriteJsonSync(path, next)
+    return path
+  }
+
+  // ---- shared enable/apply steps ----
+
+  async function ensureTracker(root) {
+    // Step 3 (c3 §1.2): copy from the PLUGIN-BUNDLED template, never from the
+    // control root. Existing files are kept verbatim (old data stays in place).
+    const trackerSource = join(templateDir, 'agent_team.py')
+    const teamsSource = join(templateDir, 'teams', 'teams.yaml')
+    if (!existsSync(trackerSource) || !existsSync(teamsSource)) {
+      fail('STORAGE_UNAVAILABLE', 503, `插件内置 tracker 模板缺失：${templateDir}`)
+    }
+    if (!existsSync(join(root, 'agent_team.py'))) await copyFile(trackerSource, join(root, 'agent_team.py'))
+    if (!existsSync(join(root, 'teams', 'teams.yaml'))) {
+      await mkdir(join(root, 'teams'), { recursive: true })
+      await copyFile(teamsSource, join(root, 'teams', 'teams.yaml'))
+    }
+  }
+
+  function projectSymlinkViolations(root) {
+    const projectsDir = join(root, 'projects')
+    if (!existsSync(projectsDir)) return []
+    return readdirSync(projectsDir, { withFileTypes: true })
+      .filter(d => d.isSymbolicLink())
+      .map(d => `projects/${d.name}`)
+  }
+
+  function p0ReadSql(root) {
+    const file = join(root, '.agent-team-workbench-p0', 'p0.sqlite3')
+    if (!existsSync(file)) return null
+    return async sql => withReadOnlyDb(file, db => db.prepare(sql).all())
+  }
+
+  async function importIdentities(root, workspaceId, { expectedFingerprint } = {}) {
+    const input = {
+      root,
+      readSql: p0ReadSql(root),
+      p0DbPath: join(root, '.agent-team-workbench-p0', 'p0.sqlite3'),
+      env: { workspaceId, source: 'host:registry' },
+    }
+    const plan = await buildImportPlan(input)
+    // The mapping document lives in projects/workbench-v10/ (DEFAULT_MAPPING_PATH).
+    // On a root where that directory is module-owned storage ONLY (no legacy ledger,
+    // `isStorageDir` flag), the frozen analyser emits a stop row "not a project
+    // directory". Skipping exactly that case via the module's own allowPartial option
+    // is not a half-covered identity backfill: every real identity-loss directory
+    // still refuses. Any other stop row keeps the default refusal.
+    const stopped = plan.rows.filter(r => r.action === 'stop')
+    const storageOnlyStops = stopped.length > 0 && stopped.every(r => r.observed?.isStorageDir === true && r.observed?.hasLedger === false)
+    const committed = commitImportPlan(plan, {
+      ...(expectedFingerprint ? { expectedFingerprint } : {}),
+      ...(storageOnlyStops ? { allowPartial: true } : {}),
+    })
+    const added = plan.rows.filter(r => r.action === 'new').length
+    const adopted = plan.rows.filter(r => r.action === 'adopt').length
+    const existing = plan.rows.filter(r => r.action === 'existing').length
+    return { plan, committed, added, adopted, existing, input }
+  }
+
+  function identityPreserved(before, after) {
+    if (!before) return { ok: true, projectsBefore: 0, missionsBefore: 0 }
+    const afterProjects = new Map((after?.projects ?? []).map(p => [p.projectId, JSON.stringify(p)]))
+    const afterMissions = new Map((after?.missions ?? []).map(m => [m.missionId, JSON.stringify(m)]))
+    const changed = []
+    for (const project of before.projects ?? []) if (afterProjects.get(project.projectId) !== JSON.stringify(project)) changed.push(`project:${project.projectId}`)
+    for (const mission of before.missions ?? []) if (afterMissions.get(mission.missionId) !== JSON.stringify(mission)) changed.push(`mission:${mission.missionId}`)
+    return { ok: changed.length === 0, changed, projectsBefore: (before.projects ?? []).length, missionsBefore: (before.missions ?? []).length }
+  }
+
+  function writeMarkerIfAbsent(root, { requestId, fingerprint, mappingVersion, source }) {
+    const existing = readMarker(root)
+    if (existing) return existing
+    const marker = {
+      schemaVersion: 1, enabledAt: iso(), requestId, fingerprint,
+      trackerVersion: version ?? null, mappingVersion: mappingVersion ?? 1,
+      flags: { ...flags }, source,
+    }
+    atomicWriteJsonSync(markerPath(root), marker)
+    return marker
+  }
+
+  // ---- workspace-status (pure read, zero write) ----
+
+  async function status(body) {
+    const context = await contexts.resolveContext(body.workspaceId, 'workspace-status')
+    const markerLoaded = readJsonFile(markerPath(context.canonicalRoot))
+    const marker = markerLoaded.exists && !markerLoaded.corrupt ? markerLoaded.data : null
+    const index = readIndex()   // read-only: a missing/corrupt index is reported, never rebuilt here
+    const entry = index?.workspaces?.find(w => samePath(w.canonicalRoot, context.canonicalRoot)) ?? null
+    return {
+      ok: true, readOnly: true,
+      workspace: {
+        workspaceId: context.workspaceId, canonicalRoot: context.canonicalRoot,
+        registered: true, authorized: true, writable: context.writable, initialized: context.initialized,
+        schemaVersion: marker?.schemaVersion ?? null, enabledAt: marker?.enabledAt ?? null,
+        requestId: marker?.requestId ?? null, trackerVersion: marker?.trackerVersion ?? null,
+        mappingVersion: marker?.mappingVersion ?? null,
+        markerError: markerLoaded.corrupt ?? null,
+      },
+      identity: context.identity, capabilities: context.capabilities, reasons: context.reasons,
+      index: entry, indexAvailable: index !== null,
+    }
+  }
+
+  // ---- workspace-enable (c3 §1.2, eight frozen steps) ----
+
+  async function enable(body) {
+    if (body.confirmed !== true) fail('CONFIRM_REQUIRED', 400, '请显式确认启用团队协作')
+    const requestId = safeId(body.requestId, 'requestId')
+    const profileId = body.profileId === undefined || body.profileId === null ? null : text(body.profileId, 'profileId', 200)
+    const fingerprint = sha256Hex(JSON.stringify({ workspaceId: text(body.workspaceId, 'workspaceId', 200), profileId }))
+    // Step 1 — R1 special probe: registered+authorized+writable+python; skips
+    // TRACKER_ABSENT and initialized (empty root can be enabled).
+    const context = await contexts.resolveContext(body.workspaceId, 'workspace-enable')
+    const root = context.canonicalRoot
+    const marker = readMarker(root)
+    if (context.initialized && marker) {
+      // Idempotent replay: never create a second structure. Same requestId with a
+      // different payload is a conflict; any other requestId is a no-op receipt.
+      if (marker.requestId === requestId && marker.fingerprint && marker.fingerprint !== fingerprint) {
+        fail('REQUEST_ID_CONFLICT', 409, '同一 requestId 不能用于不同的启用请求')
+      }
+      const entry = await upsertIndex(context, marker)   // replay also repairs a failed index step
+      return {
+        ok: true, replayed: true,
+        workspace: { workspaceId: context.workspaceId, canonicalRoot: root, initialized: true, schemaVersion: marker.schemaVersion, enabledAt: marker.enabledAt, requestId: marker.requestId, trackerVersion: marker.trackerVersion ?? null, mappingVersion: marker.mappingVersion ?? null },
+        index: entry, notice: '该工作区已启用团队协作；幂等回放，不重复创建。',
+      }
+    }
+    const migrationId = `enable-${requestId}`
+    // Step 2 — idempotent reserve by requestId: read any PRIOR checkpoint before
+    // the writer refreshes it; same fingerprint resumes, different one conflicts.
+    const checkpointPath = join(root, '.agent-team-manager', 'migrations', migrationId, 'checkpoint.json')
+    const prior = readJsonFile(checkpointPath)
+    if (prior.exists && !prior.corrupt && prior.data.fingerprint && prior.data.fingerprint !== fingerprint) {
+      fail('REQUEST_ID_CONFLICT', 409, '同一 requestId 不能用于不同的启用请求')
+    }
+    const checkpoint = checkpointFor(root, migrationId, 'enable', { workspaceId: context.workspaceId, requestId, fingerprint })
+    try {
+      checkpoint.step('reserve', { requestId, fingerprint, resumed: prior.exists })
+      // Step 3 — tracker runtime deps from the bundled template.
+      await ensureTracker(root)
+      checkpoint.step('tracker', { templateDir })
+      // Step 4 — projects/ directory (only now mkdir).
+      await mkdir(join(root, 'projects'), { recursive: true })
+      checkpoint.step('projects')
+      // CTX-03 (c3 §3.5): a symlinked project directory is a path violation, never
+      // an identity success.
+      const violations = projectSymlinkViolations(root)
+      if (violations.length > 0) fail('PATH_FORBIDDEN', 403, `项目目录不允许符号链接：${violations.join('、')}`)
+      // Step 5 — identity import: adopt only, never regenerate (c1 §1.4).
+      const { plan, committed, added, adopted, existing } = await importIdentities(root, context.workspaceId, { expectedFingerprint: undefined })
+      checkpoint.step('identity', { added, adopted, existing, mappingSha256: committed.saved.sha256 })
+      // Step 6 — enable marker.
+      const written = writeMarkerIfAbsent(root, { requestId, fingerprint, mappingVersion: plan.mapping.schemaVersion, source: 'enable' })
+      checkpoint.step('marker', { enabledAt: written.enabledAt })
+      // Step 7 — global index (control root). Failure is retryable: the replay
+      // path above re-upserts, and the index is rebuildable from registry+markers.
+      const entry = await upsertIndex(context, written)
+      checkpoint.step('index', { indexPath: indexPath() })
+      // Step 8 — invalidate the context cache.
+      contexts.invalidate(context.workspaceId)
+      checkpoint.complete()
+      return {
+        ok: true, replayed: false,
+        workspace: { workspaceId: context.workspaceId, canonicalRoot: root, initialized: true, schemaVersion: written.schemaVersion, enabledAt: written.enabledAt, requestId, trackerVersion: written.trackerVersion, mappingVersion: written.mappingVersion },
+        identity: { projectId: findProjectByWorkspaceId(plan.mapping, context.workspaceId)?.projectId ?? null, mappingVersion: plan.mapping.schemaVersion },
+        import: { added, adopted, existing }, index: entry, checkpointPath: checkpoint.path,
+        notice: '已启用团队协作；账本存储仍懒打开，写操作首次触发。',
+      }
+    } catch (error) {
+      checkpoint.fail(error)
+      // A failed enable may already have changed the disk (tracker copied,
+      // projects/ created): refresh the capability probes so a retry or a write
+      // gate never reads a stale pre-copy probe (c1 §2.5).
+      contexts.invalidate(context.workspaceId)
+      throw error
+    }
+  }
+
+  // ---- workspace-migration-preview (dry-run; target root zero write) ----
+
+  async function preview(body) {
+    const migrationId = body.migrationId === undefined || body.migrationId === null ? randomUUID() : safeId(body.migrationId, 'migrationId')
+    const context = await contexts.resolveContext(body.workspaceId, 'workspace-migration-preview')
+    const root = context.canonicalRoot
+    const objects = collectObjects(root, { strict: false })
+    const mappingLoaded = loadMappingDocument(join(root, DEFAULT_MAPPING_PATH))
+    const mapping = mappingLoaded.exists && !mappingLoaded.corrupt ? mappingLoaded.mapping : null
+    const conflicts = []
+    const aliases = []
+    // Path violations on the target root (CTX-03 obligation, c3 §3.5).
+    for (const rel of projectSymlinkViolations(root)) conflicts.push({ kind: 'PATH_FORBIDDEN', workspaceId: context.workspaceId, rel, message: '项目目录不允许符号链接' })
+    for (const object of objects) if (object.error) conflicts.push({ kind: object.error.code, workspaceId: context.workspaceId, rel: object.rel, message: object.error.message })
+    // Import plan (read-only) gives the observation fingerprint apply commits against.
+    let importPreview = null, fingerprint = null
+    try {
+      const plan = await buildImportPlan({ root, readSql: p0ReadSql(root), p0DbPath: join(root, '.agent-team-workbench-p0', 'p0.sqlite3'), env: { workspaceId: context.workspaceId, source: 'host:registry' } })
+      fingerprint = plan.fingerprint
+      importPreview = {
+        rows: plan.rows.length,
+        added: plan.rows.filter(r => r.action === 'new').length,
+        adopted: plan.rows.filter(r => r.action === 'adopt').length,
+        existing: plan.rows.filter(r => r.action === 'existing').length,
+        stopped: plan.rows.filter(r => r.action === 'stop').map(r => ({ legacySlug: r.legacySlug, issues: r.issues })),
+      }
+      // Identity-missing conflicts: ledger directories the mapping does not cover.
+      const mappedSlugs = new Set((mapping?.missions ?? []).map(m => m.legacySlug.toLowerCase()))
+      for (const object of objects) {
+        if (object.kind === 'ledger' && object.slug && !mappedSlugs.has(object.slug.toLowerCase())) {
+          conflicts.push({ kind: 'IDENTITY_MISSING', workspaceId: context.workspaceId, slug: object.slug, message: '账本目录尚无映射身份；apply 将按冻结规则 adopt/派生，不重生既有身份' })
+        }
+      }
+    } catch (error) {
+      conflicts.push({ kind: error?.code ?? 'MAPPING_UNREADABLE', workspaceId: context.workspaceId, message: String(error?.message ?? error) })
+    }
+    // Cross-root ownership: equivalent roots are aliases; shared slug/taskId is listed.
+    const targetSlugs = new Map(objects.filter(o => o.kind === 'ledger' && o.slug).map(o => [o.slug.toLowerCase(), o]))
+    for (const row of registry?.list?.() ?? []) {
+      if (row.id === context.workspaceId) continue
+      let otherRoot
+      try { otherRoot = await realpath(row.path) } catch (error) {
+        conflicts.push({ kind: 'PATH_UNAVAILABLE', workspaceId: row.id, code: error?.code ?? null, message: `注册根不可达：${error?.message ?? error}` })
+        continue
+      }
+      if (samePath(otherRoot, root)) { aliases.push({ workspaceId: row.id, path: row.path, canonicalRoot: root }); continue }
+      const otherObjects = collectObjects(otherRoot, { strict: false })
+      for (const object of otherObjects) {
+        if (object.kind !== 'ledger' || !object.slug) continue
+        const mine = targetSlugs.get(object.slug.toLowerCase())
+        if (!mine) continue
+        const sharedTaskIds = []
+        try {
+          const a = readJsonFile(join(root, 'projects', mine.slug, 'tasks.json')).data?.tasks ?? []
+          const b = readJsonFile(join(otherRoot, 'projects', object.slug, 'tasks.json')).data?.tasks ?? []
+          const ids = new Set(b.map(t => t.id))
+          for (const task of a) if (ids.has(task.id)) sharedTaskIds.push(task.id)
+        } catch { /* listed as slug sharing even when task ids unreadable */ }
+        conflicts.push({ kind: 'SLUG_SHARED', slug: object.slug, workspaceIds: [context.workspaceId, row.id], taskIds: sharedTaskIds, message: '同 slug/taskId 跨根存在；按根隔离保留，不静默覆盖' })
+      }
+    }
+    // p0 path aliases are recorded, never a new identity (c3 §3.5).
+    const p0Aliases = []
+    try {
+      const readSql = p0ReadSql(root)
+      if (readSql) for (const row of await readSql('SELECT workspace_key, canonical_path, aliases_json FROM bindings')) {
+        let list = []
+        try { list = JSON.parse(row.aliases_json) } catch { list = [] }
+        for (const alias of Array.isArray(list) ? list : []) p0Aliases.push({ workspaceKey: row.workspace_key, alias, canonicalPath: row.canonical_path })
+      }
+    } catch { /* p0 absent/unreadable is already an ownership fact */ }
+    const ownership = objects.map(o => ({
+      kind: o.kind, rel: o.rel, exists: o.exists, ownerRoot: root, workspaceId: context.workspaceId,
+      schemaVersion: o.schemaVersion, counts: o.counts, sha256: o.sha256,
+      ...(o.slug ? { slug: o.slug, missionId: (mapping?.missions ?? []).find(m => m.legacySlug === o.slug)?.missionId ?? null } : {}),
+      ...(o.error ? { error: o.error } : {}),
+    }))
+    const logPath = writeLog(migrationId, { stage: 'preview', workspaceId: context.workspaceId, canonicalRoot: root, ownership, conflicts, aliases, p0Aliases, fingerprint })
+    return {
+      ok: true, dryRun: true, migrationId,
+      workspace: { workspaceId: context.workspaceId, canonicalRoot: root, initialized: context.initialized },
+      ownership, conflicts, aliases, p0Aliases, importPreview, fingerprint, logPath,
+      notice: 'dry-run 只读：目标根零落盘；冲突列明，不静默覆盖。',
+    }
+  }
+
+  // ---- workspace-migration-export (manifest + rollback backup copies) ----
+
+  async function exportManifest(body) {
+    const migrationId = body.migrationId === undefined || body.migrationId === null ? randomUUID() : safeId(body.migrationId, 'migrationId')
+    const context = await contexts.resolveContext(body.workspaceId, 'workspace-migration-export')
+    const root = context.canonicalRoot
+    const objects = collectObjects(root, { strict: true })
+    const exportDir = join(migrationDir(migrationId), 'export', rootExportDirName(root))
+    await mkdir(exportDir, { recursive: true })
+    for (const object of objects) {
+      if (!object.exists) continue
+      const files = object.kind === 'ledger' ? (object.files ?? []).map(f => f.rel) : [object.rel]
+      for (const rel of files) {
+        const target = join(exportDir, rel)
+        await mkdir(dirname(target), { recursive: true })
+        await copyFile(join(root, rel), target)
+      }
+    }
+    const fingerprint = sha256Hex(JSON.stringify(objects.map(o => [o.kind, o.rel, o.sha256])))
+    const manifest = { migrationId, workspaceId: context.workspaceId, canonicalRoot: root, exportedAt: iso(), objects, fingerprint }
+    const manifestPath = join(exportDir, 'manifest.json')
+    atomicWriteJsonSync(manifestPath, manifest)
+    const logPath = writeLog(migrationId, { stage: 'exported', workspaceId: context.workspaceId, canonicalRoot: root, exportDir, exportFingerprint: fingerprint })
+    return { ok: true, migrationId, workspaceId: context.workspaceId, canonicalRoot: root, objects, exportDir, manifestPath, fingerprint, logPath }
+  }
+
+  // ---- workspace-migration-apply (checkpointed, adopt-only) ----
+
+  async function apply(body) {
+    if (body.confirmed !== true) fail('CONFIRM_REQUIRED', 400, '请显式确认应用迁移')
+    const migrationId = safeId(body.migrationId, 'migrationId')
+    const context = await contexts.resolveContext(body.workspaceId, 'workspace-migration-apply')
+    const root = context.canonicalRoot
+    const key = pathKey(root)
+    if (flights.has(key)) fail('MIGRATION_IN_PROGRESS', 409, '该工作区已有迁移正在进行；请等待完成或按检查点重试')
+    flights.set(key, migrationId)
+    const checkpoint = checkpointFor(root, migrationId, 'migration', { workspaceId: context.workspaceId })
+    try {
+      const log = readLog(migrationId)
+      checkpoint.step('resolved', { previewFingerprint: log?.fingerprint ?? null })
+      // Live path policy: a violating root is never written as an authorized identity.
+      const violations = projectSymlinkViolations(root)
+      if (violations.length > 0) fail('PATH_FORBIDDEN', 403, `项目目录不允许符号链接：${violations.join('、')}`)
+      const expectedFingerprint = body.expectedFingerprint ?? log?.fingerprint ?? undefined
+      const { plan, committed, added, adopted, existing, input } = await importIdentities(root, context.workspaceId, { expectedFingerprint })
+      checkpoint.step('identity', { added, adopted, existing, mappingSha256: committed.saved.sha256 })
+      const preserved = identityPreserved(plan.loaded.mapping, committed.mapping)
+      if (!preserved.ok) fail('MAPPING_INVALID', 409, `迁移改变了既有身份，拒绝应用：${preserved.changed.join('、')}`)
+      checkpoint.step('verify-identity', preserved)
+      // Tracker deps + projects dir + marker (marker only when absent; an existing
+      // enable marker keeps its original requestId/enabledAt verbatim).
+      await ensureTracker(root)
+      await mkdir(join(root, 'projects'), { recursive: true })
+      const marker = writeMarkerIfAbsent(root, { requestId: migrationId, fingerprint: sha256Hex(JSON.stringify({ workspaceId: context.workspaceId, migrationId })), mappingVersion: plan.mapping.schemaVersion, source: 'migration' })
+      checkpoint.step('marker', { enabledAt: marker.enabledAt, requestId: marker.requestId })
+      // Verification against the export baseline: apply never writes these objects,
+      // so any hash drift is an external new write — recorded, never overwritten.
+      let objectsUnchanged = null, objectsChanged = null
+      const manifestLoaded = readJsonFile(join(migrationDir(migrationId), 'export', rootExportDirName(root), 'manifest.json'))
+      if (manifestLoaded.exists && !manifestLoaded.corrupt) {
+        const current = collectObjects(root, { strict: false })
+        const currentByRel = new Map(current.map(o => [o.rel, o]))
+        objectsUnchanged = []; objectsChanged = []
+        for (const object of manifestLoaded.data.objects ?? []) {
+          if (!object.exists || object.kind === 'mapping') continue
+          const now = currentByRel.get(object.rel)
+          if (now?.sha256 === object.sha256) objectsUnchanged.push(object.rel)
+          else objectsChanged.push({ rel: object.rel, baselineSha256: object.sha256, currentSha256: now?.sha256 ?? null })
+        }
+        checkpoint.step('verify-objects', { objectsUnchanged, objectsChanged })
+      }
+      // Global index + log; failure leaves a failed checkpoint and is retryable.
+      const entry = await upsertIndex(context, marker)
+      checkpoint.step('index')
+      const verification = {
+        identityPreserved: true,
+        countsBefore: { projects: preserved.projectsBefore, missions: preserved.missionsBefore },
+        countsAfter: { projects: committed.mapping.projects.length, missions: committed.mapping.missions.length },
+        added, adopted, existing, objectsUnchanged, objectsChanged,
+      }
+      checkpoint.complete(verification)
+      // Apply itself may create the module-owned storage directory; record the
+      // POST-apply observation as this migration's new baseline so an idempotent
+      // re-apply commits against the disk it actually produced (the preview→apply
+      // fingerprint guard still refuses any EXTERNAL change).
+      const post = await buildImportPlan(input)
+      writeLog(migrationId, { stage: 'applied', workspaceId: context.workspaceId, canonicalRoot: root, verification, checkpointPath: checkpoint.path, fingerprint: post.fingerprint, previewFingerprint: log?.fingerprint ?? null })
+      contexts.invalidate(context.workspaceId)
+      return {
+        ok: true, migrationId, replayed: added + adopted === 0,
+        workspace: { workspaceId: context.workspaceId, canonicalRoot: root, initialized: true, schemaVersion: marker.schemaVersion, enabledAt: marker.enabledAt, requestId: marker.requestId },
+        verification, index: entry, checkpointPath: checkpoint.path,
+        notice: '迁移按检查点应用；旧身份/审核/消息原位保留，未搬库。',
+      }
+    } catch (error) {
+      checkpoint.fail(error)
+      try { writeLog(migrationId, { stage: 'failed', workspaceId: context.workspaceId, canonicalRoot: root, error: { code: error?.code ?? null, message: String(error?.message ?? error) }, checkpointPath: checkpoint.path }) } catch { /* best effort */ }
+      contexts.invalidate(context.workspaceId)
+      throw error
+    } finally {
+      flights.delete(key)
+    }
+  }
+
+  async function request(body) {
+    if (!body || typeof body !== 'object') fail('INVALID_FIELD', 400, '请求必须为 JSON 对象')
+    const action = body.action
+    if (!WORKSPACE_ACTIONS.includes(action)) fail('INVALID_ACTION', 400, `不支持的操作：${String(action)}`)
+    assertRouteBody(body)
+    if (action === 'workspace-status') return status(body)
+    if (action === 'workspace-enable') return enable(body)
+    if (action === 'workspace-migration-preview') return preview(body)
+    if (action === 'workspace-migration-export') return exportManifest(body)
+    return apply(body)
+  }
+
+  return { request, rebuildIndex, assessRestore: options => assessRestore(options) }
+}
