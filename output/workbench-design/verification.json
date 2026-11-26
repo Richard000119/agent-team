@@ -1,0 +1,67 @@
+{
+  "resolution": "1440 × 1050",
+  "errors": [],
+  "checks": [
+    "9 pages rendered",
+    "task drawer",
+    "message confirmation and local simulation",
+    "binding confirmation",
+    "project search",
+    "decision selection",
+    "empty state",
+    "four-step plan",
+    "mobile layout"
+  ],
+  "layouts": [
+    {
+      "page": "overview",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "decisions",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "portfolio",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "execution",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "history",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "project",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "prepare",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "dispatch",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "collaboration",
+      "width": 1440,
+      "viewport": 1440
+    },
+    {
+      "page": "mobile-overview",
+      "width": 390,
+      "viewport": 390
+    }
+  ]
+}
