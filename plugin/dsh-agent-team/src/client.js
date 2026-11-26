@@ -355,8 +355,11 @@ export function buildClient(React) {
       onProject ? h('button', { type: 'button', onClick: () => onProject(row.workspaceId, { sessionId: row.id }) }, '进入项目观察') : null)
   }
   function Modal({ title, width, onClose, foot, children }) {
+    // Stable identity: an inline ref would re-run focus() on every render (the
+    // 5s sync re-renders), stealing the caret from whatever input is typing.
+    const focusRef = useCallback(node => { if (node) node.focus() }, [])
     return h('div', { className: 'atw-modal-overlay', onClick: e => { if (e.target === e.currentTarget) onClose() } },
-      h('section', { className: `atw-modal ${width || ''}`, role: 'dialog', 'aria-modal': true, 'aria-label': title, tabIndex: -1, ref: node => { if (node) node.focus() }, onKeyDown: e => { if (e.key === 'Escape') onClose() } },
+      h('section', { className: `atw-modal ${width || ''}`, role: 'dialog', 'aria-modal': true, 'aria-label': title, tabIndex: -1, ref: focusRef, onKeyDown: e => { if (e.key === 'Escape') onClose() } },
         h('div', { className: 'atw-modal-head' }, h('h3', null, title), h('span', { className: 'atw-spacer' }), h('button', { type: 'button', onClick: onClose }, '关闭')),
         h('div', { className: 'atw-modal-body' }, children),
         foot ? h('p', { className: 'atw-modal-foot' }, foot) : null))
@@ -2331,6 +2334,8 @@ export function buildClient(React) {
     }
     const stats = [['任务总数', tasks.length], ['执行中', tasks.filter(t => t.status === 'in_progress').length], ['待审核', tasks.filter(t => t.status === 'review').length], ['阻塞', tasks.filter(t => t.status === 'blocked').length], ['已完成', `${tasks.filter(t => t.status === 'completed').length}/${tasks.length}`]]
 
+    const projectModalFocus = useCallback(node => { if (node) node.focus() }, [])
+    const toolsModalFocus = useCallback(node => { if (node && toolsOpen) node.focus() }, [toolsOpen])
     const toolTabs = [['p0', 'P0 项目准备'], ['model', '模型分派'], ['collaboration', '会话协作']]
     const managerProps = { active: active !== false, enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities, workspaces, onProject: enterProject, workspaceId, onWorkspace: switchWorkspace }
     const projectBody = h(React.Fragment, null,
@@ -2342,10 +2347,10 @@ export function buildClient(React) {
         h('div', { role: 'tabpanel', id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard())))
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
       mode === 'project' ? null : h(Manager, { ...managerProps, page: mode === 'archive' ? 'archive' : 'cockpit', onBack: () => setMode('cockpit'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => { setProjectModal(true); setMode('project'); setTab('agents') }, onTools: () => setToolsOpen(true) }),
-      mode === 'project' && projectModal ? h('div', { className: 'atw-modal-overlay' }, h('section', { className: 'atw-modal w1080', role: 'dialog', 'aria-modal': true, 'aria-label': '任务看板与项目钻取', tabIndex: -1, ref: node => { if (node) node.focus() }, onKeyDown: e => { if (e.key === 'Escape' && !busy) { setProjectModal(false); setMode('cockpit') } } },
+      mode === 'project' && projectModal ? h('div', { className: 'atw-modal-overlay' }, h('section', { className: 'atw-modal w1080', role: 'dialog', 'aria-modal': true, 'aria-label': '任务看板与项目钻取', tabIndex: -1, ref: projectModalFocus, onKeyDown: e => { if (e.key === 'Escape' && !busy) { setProjectModal(false); setMode('cockpit') } } },
         h('div', { className: 'atw-modal-head' }, h('h3', null, `任务看板 · ${workspace?.title || workspace?.path || ''}`), h('label', { className: 'atw-row atw-muted' }, h('input', { type: 'checkbox', checked: projectAuto, onChange: e => setProjectAuto(e.target.checked) }), '自动刷新'), button(loading ? '刷新中…' : '刷新', () => { if (workspaceId && workspaces.length) refresh(); else setCatalogVersion(x => x + 1) }, loading), h('span', { className: 'atw-spacer' }), button('关闭', () => { setProjectModal(false); setMode('cockpit') }, busy)),
         h('div', { className: 'atw-modal-body atw-project-body' }, projectBody))) : null,
-      h('div', { className: 'atw-modal-overlay', style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080', role: 'dialog', 'aria-modal': true, 'aria-label': '工具', tabIndex: -1, ref: node => { if (node && toolsOpen) node.focus() }, onKeyDown: e => { if (e.key === 'Escape') setToolsOpen(false) } },
+      h('div', { className: 'atw-modal-overlay', style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080', role: 'dialog', 'aria-modal': true, 'aria-label': '工具', tabIndex: -1, ref: toolsModalFocus, onKeyDown: e => { if (e.key === 'Escape') setToolsOpen(false) } },
         h('div', { className: 'atw-modal-head' }, h('h3', null, '工具'), h('div', { className: 'atw-tabs', style: { margin: 0, border: 0, padding: 0 } }, ...toolTabs.map(([key, label]) => h('button', { type: 'button', key, className: 'atw-tab', 'aria-selected': toolsTab === key, onClick: () => setToolsTab(key) }, label))), h('span', { className: 'atw-spacer' }), button('关闭', () => setToolsOpen(false))),
         h('div', { className: 'atw-modal-body', style: { display: 'flex', flexDirection: 'column' } },
           h('div', { className: 'atw-body', style: toolsTab === 'p0' ? undefined : { display: 'none' } }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && toolsOpen && toolsTab === 'p0' })),

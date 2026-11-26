@@ -88,6 +88,14 @@ if (queue) {
   await page.keyboard.press('Escape'); await page.waitForTimeout(300)
   const open = await page.evaluate(() => [...document.querySelectorAll('.atw-modal-overlay')].filter(o => getComputedStyle(o).display !== 'none').length)
   console.log('ESCAPE_CLOSES', open === 0)
+  await page.click('text=＋ 正式提交'); await page.waitForTimeout(300)
+  await page.click('.atw-modal textarea'); await page.keyboard.type('稳定性探针')
+  const before = await page.evaluate(() => document.activeElement.tagName)
+  await page.waitForTimeout(6000)
+  const after = await page.evaluate(() => ({ tag: document.activeElement.tagName, val: (document.querySelector('.atw-modal textarea') || {}).value }))
+  console.log('FOCUS_PROBE', before, JSON.stringify(after))
+  if (after.tag !== before || !String(after.val).includes('稳定性探针')) { console.log('FOCUS_REGRESSION'); process.exitCode = 1 }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300)
 }
 await page.click('.atw-mission >> text=任务看板'); await page.waitForTimeout(900); await shot('03-任务看板弹窗-真实数据')
 await page.click('.atw-tabs >> text=Agent 团队'); await page.waitForTimeout(700); await shot('06-Agent身份条-真实数据')
