@@ -154,6 +154,7 @@ async function managerHarness(t, options = {}) {
     capabilities = ['observe', 'overview', 'attention', 'management-actions', 'project-context', 'execution-details', 'command-outcome'],
     attention = [],
     workspaces = [{ id: WORKSPACE, title: '项目一', path: 'D:/ws-one', tracker: true }],
+    collabRows = [], workspaceId, onWorkspace, onOverallBind,
     failWorkspaces = [],
     stats = { sessionEvents: 12, claimedEvents: 2, applied: 3, ignored: 9, ignoredBy: { 'spliced-unmatched': 1 } },
   } = options
@@ -173,6 +174,7 @@ async function managerHarness(t, options = {}) {
       const body = JSON.parse(init.body)
       calls.push({ url, body: copy(body) })
       if (body.action === 'overview') return ok(overview(commands, attention, workspaces))
+      if (body.action === 'collab-status') return ok({ok:true,workspaceId:body.workspaceId,rows:collabRows})
       if (body.action === 'command-outcome') {
         if (failWorkspaces.includes(body.workspaceId)) return fail(503, `工作区 ${body.workspaceId} 结局存储不可用`)
         if (outcomeMode === 'fail') return fail(503, errorMessage)
@@ -194,6 +196,7 @@ async function managerHarness(t, options = {}) {
   const props = {
     active: true, enabled: true, writable: true, mismatch: false,
     workspaces,
+    workspaceId, onWorkspace, onOverallBind,
     onProject: () => {}, catalogError: '', retryCatalog: () => {}, capabilities,
   }
   let page = 'cockpit'
@@ -224,6 +227,29 @@ async function managerHarness(t, options = {}) {
     outcomeCalls: () => calls.filter(call => call.body.action === 'command-outcome'),
   }
 }
+
+test('workspace switcher searches registered workspaces and keeps failed binding reads unknown', async t => {
+  const switched=[], configured=[]
+  const ui=await managerHarness(t,{
+    commands:[],workspaceId:WORKSPACE,onWorkspace:id=>switched.push(id),onOverallBind:id=>configured.push(id),
+    workspaces:[{id:'ws-other',title:'第二工作区',path:'D:/other'},{id:WORKSPACE,title:'当前工作区',path:'D:/current'}],
+    collabRows:[{workspaceId:WORKSPACE,enabled:true,commanderKnown:false},{workspaceId:'ws-other',enabled:false,commanderKnown:true}],
+  })
+  const cards=()=>flatten(ui.tree).filter(node=>classNames(node).includes('atw-pcell'))
+  await ui.click('当前工作区 ▾')
+  assert.match(text(cards()[0]),/当前.*协作 · 已启用.*项目指挥 · 未知/)
+  assert.match(text(cards()[1]),/协作 · 未启用.*项目指挥 · 未绑定/)
+  cards()[0].props.onClick();await ui.flush();assert.deepEqual(switched,[])
+  await ui.click('当前工作区 ▾')
+  const search=flatten(ui.tree).find(node=>node.props?.['aria-label']==='搜索工作区')
+  search.props.onChange({target:{value:'D:/other'}});await ui.flush()
+  assert.equal(cards().length,1)
+  cards()[0].props.onClick();await ui.flush();assert.deepEqual(switched,['ws-other'])
+  await ui.click('指挥官')
+  assert.match(ui.bodyText(),/全局总指挥 · 未知/)
+  await ui.click('设置全局总指挥')
+  assert.deepEqual(configured,[''])
+})
 
 test('1 the records page shows a distinct runtime verdict badge and evidence beside the unverified ledger row', async t => {
   const ui = await managerHarness(t)

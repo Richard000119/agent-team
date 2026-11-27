@@ -126,6 +126,110 @@ def artifact_path(project: Path, value: str) -> Path:
     return resolved
 
 
+def find_cycle(tasks: list[dict[str, Any]], new_task: dict[str, Any] | None = None) -> list[str] | None:
+    """Return one dependency cycle as a closed task-ID path, or None when acyclic.
+
+    Edge direction follows the ledger: ``X -> Y`` means "X depends on Y", so the
+    returned path lists a task followed by the task it waits for. The first and
+    last ID are identical, which is what closes the cycle.
+
+    ``new_task`` is merged into the graph before the search, so callers can test
+    a pending task against the existing ledger without mutating anything.
+
+    Uses an explicit stack instead of recursion: ``main()`` does not catch
+    RecursionError, so a deep ledger would otherwise crash with a traceback
+    instead of a clean error. Time O(V + E); space O(V).
+    """
+    graph = list(tasks) + ([new_task] if new_task is not None else [])
+    by_id = {t["id"]: t for t in graph}
+    WHITE, GRAY, BLACK = 0, 1, 2
+    color: dict[str, int] = {tid: WHITE for tid in by_id}
+    parent: dict[str, str | None] = {tid: None for tid in by_id}
+
+    for root in by_id:
+        if color[root] != WHITE:
+            continue
+        stack: list[list[Any]] = [[root, 0]]
+        color[root] = GRAY
+        while stack:
+            node, index = stack[-1]
+            deps = by_id[node]["depends_on"]
+            if index < len(deps):
+                stack[-1][1] = index + 1
+                dep = deps[index]
+                if dep not in by_id:
+                    continue
+                mark = color[dep]
+                if mark == GRAY:
+                    path: list[str] = []
+                    cursor: str | None = node
+                    while cursor is not None:
+                        path.append(cursor)
+                        cursor = parent[cursor]
+                    path.reverse()
+                    if dep in path:
+                        path = path[path.index(dep):]
+                    path.append(dep)
+                    return path
+                if mark == WHITE:
+                    color[dep] = GRAY
+                    parent[dep] = node
+                    stack.append([dep, 0])
+            else:
+                color[node] = BLACK
+                stack.pop()
+    return None
+
+
+def compute_depths(tasks: list[dict[str, Any]]) -> dict[str, int]:
+    """Return the topological depth of every task in the *complete* graph.
+
+    depth(T) = 0 when T has no dependency, else 1 + max(depth(D) for D in T.depends_on).
+    Completed tasks take part in the computation so that ready ordering reflects
+    the real dependency hierarchy rather than the ready subset alone.
+
+    Iterative with an explicit stack; O(V + E) time, O(V) space.
+    """
+    by_id = {t["id"]: t for t in tasks}
+    depth: dict[str, int] = {}
+
+    def resolve(node: str) -> int:
+        deps = [d for d in by_id[node]["depends_on"] if d in by_id]
+        return 0 if not deps else 1 + max(depth[d] for d in deps)
+
+    for root in by_id:
+        if root in depth:
+            continue
+        stack: list[list[Any]] = [[root, False]]
+        while stack:
+            node, expanded = stack[-1]
+            if not expanded:
+                if node in depth:
+                    stack.pop()
+                    continue
+                stack[-1][1] = True
+                pending = [d for d in by_id[node]["depends_on"] if d in by_id and d not in depth]
+                if pending:
+                    for dep in pending:
+                        stack.append([dep, False])
+                    continue
+            depth[node] = resolve(node)
+            stack.pop()
+    return depth
+
+
+def sort_ready_by_topology(tasks: list[dict[str, Any]], ready_ids: list[str]) -> list[str]:
+    """Order ready task IDs by topological depth, then by ledger insertion order.
+
+    Depth comes from the complete graph so that the sequence reflects the real
+    dependency hierarchy; tasks on the same level keep their insertion order,
+    which makes repeated runs byte-identical.
+    """
+    depth = compute_depths(tasks)
+    position = {t["id"]: i for i, t in enumerate(tasks)}
+    return sorted(ready_ids, key=lambda tid: (depth[tid], position[tid]))
+
+
 def get_tasks(project: Path) -> list[dict[str, Any]]:
     ledger = load_json(project / "tasks.json")
     if not isinstance(ledger, dict) or not isinstance(ledger.get("tasks"), list):
@@ -152,6 +256,9 @@ def get_tasks(project: Path) -> list[dict[str, Any]]:
             raise ValueError("任务账本格式错误：review_history 必须是数组")
     if any(dep not in ids for task in tasks for dep in task["depends_on"]):
         raise ValueError("任务账本格式错误：依赖任务不存在")
+    cycle = find_cycle(tasks)
+    if cycle:
+        raise ValueError(f"任务账本格式错误：检测到任务依赖环: {' -> '.join(cycle)}")
     return tasks
 
 
@@ -215,9 +322,14 @@ def cmd_add_task(args: argparse.Namespace) -> None:
     tasks = get_tasks(project)
     if any(t["id"] == args.id for t in tasks): raise ValueError(f"任务 ID 已存在: {args.id}")
     dependencies = [x.strip() for x in args.depends_on.split(",") if x.strip()]
+    task = _task_record(args, dependencies)
+    # Cycle detection runs on the merged graph before any persistence (A-1, A-2).
+    # It takes priority over the existence check per PRD 4.3 (5 before 6).
+    cycle = find_cycle(tasks, task)
+    if cycle: raise ValueError(f"检测到任务依赖环: {' -> '.join(cycle)}")
     known = {t["id"] for t in tasks}; missing = [x for x in dependencies if x not in known]
     if missing: raise ValueError(f"依赖任务不存在: {', '.join(missing)}")
-    task = _task_record(args, dependencies); tasks.append(task); save_tasks(project, tasks)
+    tasks.append(task); save_tasks(project, tasks)
     event(project, "task.created", task["id"], {"team": task["team"], "role": task["role"]})
     print(f"已创建任务 {task['id']}")
 
@@ -322,7 +434,11 @@ def cmd_ready(args: argparse.Namespace) -> None:
     project = project_dir(args.slug)
     tasks = get_tasks(project); by_id = {t["id"]: t for t in tasks}; selected = [t for t in tasks if not args.team or t["team"] == args.team]
     ready = [t for t in selected if t["status"] in ("pending", "blocked") and all(by_id[d]["status"] == "completed" for d in t["depends_on"])]
-    for t in ready: print(f"{t['id']} [{t['team']}] {t['title']}")
+    # Order by topological depth of the complete graph, then by ledger insertion
+    # order so that same-level tasks keep a stable, reproducible sequence.
+    order = sort_ready_by_topology(tasks, [t["id"] for t in ready])
+    by_id = {t["id"]: t for t in tasks}
+    for tid in order: print(f"{by_id[tid]['id']} [{by_id[tid]['team']}] {by_id[tid]['title']}")
 
 
 def cmd_report(args: argparse.Namespace) -> None:

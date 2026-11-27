@@ -186,16 +186,24 @@ test('owner bootstraps optional overall; only existing overall can manage projec
   const h=harness(t);h.put('overall');h.put('project');h.put('unbound');h.put('another','other')
   // A standalone project requires no overall commander.
   await h.bind('project')
-  for (const id of ['unbound','project']) {
-    await assert.rejects(h.service.ensureRoot(h.auth(id),newInput(id)),code('MANAGEMENT_FORBIDDEN'))
-    await assert.rejects(h.bind('another','project-commander','other',`forbidden-${id}`,0,h.auth(id)),code('MANAGEMENT_FORBIDDEN'))
-  }
+  // A session without a binding manages nothing at all.
+  await assert.rejects(h.service.ensureRoot(h.auth('unbound'),newInput('unbound-ensure')),code('MANAGEMENT_FORBIDDEN'))
+  // A project commander mints role identity inside its own workspace...
+  const minted=await h.service.ensureRoot(h.auth('project'),{operationId:'mint-role',workspaceId:'project',mode:'new',modelPolicy:'inherit'})
+  assert.equal(minted.operation.state,'created')
+  assert.equal(minted.operation.modelState,'ready')
+  const role=(await h.bind(minted.sessionId,'role:backend','project','role-bind',0,h.auth('project'))).binding
+  assert.equal(role.slot,'role:backend')
+  // ...but never a commander slot, and never another workspace.
+  await assert.rejects(h.bind('another','project-commander','other','forbidden-project',0,h.auth('project')),code('MANAGEMENT_FORBIDDEN'))
+  await assert.rejects(h.bind(minted.sessionId,'role:backend','other','forbidden-other',0,h.auth('project')),error=>['MANAGEMENT_FORBIDDEN','WORKSPACE_FORBIDDEN'].includes(error.code))
+  await assert.rejects(h.service.ensureRoot(h.auth('project'),{operationId:'forbidden-other',workspaceId:'other',mode:'new',modelPolicy:'inherit'}),code('MANAGEMENT_FORBIDDEN'))
   await h.bind('overall','overall-commander')
   await h.service.ensureRoot(h.auth('overall'),newInput('managed'))
   const binding=(await h.bind('another','project-commander','other','managed-bind',0,h.auth('overall'))).binding
   assert.equal(binding.role,'project-commander')
   await assert.rejects(h.bind('unbound','overall-commander','project','escalate',1,h.auth('overall')),code('MANAGEMENT_FORBIDDEN'))
-  assert.equal(h.calls.create.length,1)
+  assert.equal(h.calls.create.length,2)
 })
 
 test('rejects impersonation fields, missing identity and invalid model policy before mutation',async t=>{

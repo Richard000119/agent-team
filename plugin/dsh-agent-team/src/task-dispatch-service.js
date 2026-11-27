@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto'
 import {canonical} from './model-dispatch-adapter.js'
+import {identitySlotOf, withIdentity} from './identity-prompts.js'
 
 const fail = (code,status=400,message=code) => {throw Object.assign(Error(message),{code,status})}
 const hash = value => createHash('sha256').update(value).digest('hex')
@@ -10,6 +11,9 @@ const field = (value, max=200) => {
 }
 const shape = (value, keys) => {if(!object(value)||Object.keys(value).some(key=>!keys.includes(key)))fail('UNKNOWN_FIELD')}
 const targetKeys = {
+  // `auto` carries no identity by design: the route resolves the project commander of the
+  // dispatch workspace itself, so a stale client pick cannot target the wrong workspace.
+  auto:['kind'],
   commander:['kind','bindingId','expectedRevision'],
   member:['kind','rootSessionId','parentSessionId','childSessionId'],
   session:['kind','sessionId'],
@@ -123,8 +127,22 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
       throw error
     }
     let result
+    // Identity travels with the FIRST instruction (idempotent marker): the resolved slot
+    // decides which descriptor the session reads before it reads the task. `role:<key>`
+    // targets get the role descriptor, not the commander one.
+    const slotKey = typeof target.slot === 'string' && target.slot ? target.slot : identitySlotOf(input.target?.kind)
+    const roleName = slotKey.startsWith('role:') ? slotKey.slice(5)
+      : (typeof input.target?.role === 'string' ? input.target.role : null)
+    const deliveryText=withIdentity(input.text,{slot:slotKey,vars:{
+      workspaceId:input.workspaceId,
+      workspaceTitle:context?.title??context?.canonicalRoot??input.workspaceId,
+      workspacePath:context?.canonicalRoot??input.workspaceId,
+      roleName,
+      slug:taskIdentity?.legacySlug||null,
+      taskId:input.taskRef?.taskId??null,
+    }})
     if(target.mechanism==='session-controller-prompt') {
-      try{result=await delivery.deliver({requestId:input.operationId,sessionId:target.sessionId,text:input.text,signal,prepareDispatch})}
+      try{result=await delivery.deliver({requestId:input.operationId,sessionId:target.sessionId,text:deliveryText,signal,prepareDispatch})}
       catch(error){result={status:'unknown',accepted:false,failureCode:'DELIVERY_EXCEPTION',failureMessage:error.message}}
     } else {
       const controller=new AbortController()
@@ -143,7 +161,7 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
             controller.signal.throwIfAborted()
             invoked=true
             return memberPrompt({parentSessionId:target.parentSessionId,childSessionId:target.sessionId,requestId:input.operationId,
-              mode:'continuable',delivery:call.intent?.delivery==='steer'?'steer':'queue',content:[{type:'text',text:input.text}],clientTimeZone:input.clientTimeZone},controller.signal)
+              mode:'continuable',delivery:call.intent?.delivery==='steer'?'steer':'queue',content:[{type:'text',text:deliveryText}],clientTimeZone:input.clientTimeZone},controller.signal)
           }),
           new Promise((_,reject)=>{onAbort=()=>reject(Error('delivery aborted'));controller.signal.addEventListener('abort',onAbort,{once:true});timer=setTimeout(()=>controller.abort(Error('delivery timeout')),timeoutMs)}),
         ])

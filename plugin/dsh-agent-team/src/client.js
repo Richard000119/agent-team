@@ -50,7 +50,17 @@ const MODEL_ERROR_TEXT = {
   MODEL_SERVICES_UNAVAILABLE: '宿主模型服务不可用。',
   TASK_BINDING_UNAVAILABLE: '任务绑定不可用，无法构造任务引用。',
 }
-MODEL_ERROR_CODES.push('BINDING_STALE','ROLE_NOT_BOUND','ROOT_REQUIRED','WORKSPACE_FORBIDDEN','MANAGEMENT_FORBIDDEN','SESSION_ARCHIVED','SESSION_NOT_FOUND')
+MODEL_ERROR_CODES.push('BINDING_STALE','ROLE_NOT_BOUND','ROOT_REQUIRED','WORKSPACE_FORBIDDEN','MANAGEMENT_FORBIDDEN','SESSION_ARCHIVED','SESSION_NOT_FOUND',
+  'MODEL_REQUIRED','MODEL_SELECTION_UNKNOWN','MODEL_STATE_UNKNOWN','PARENT_NOT_LIVE','DEPTH_UNAVAILABLE','TASK_NOT_FOUND','HOST_UNAVAILABLE')
+Object.assign(MODEL_ERROR_TEXT,{
+  MODEL_REQUIRED:'该指挥会话还没有确认模型，服务端拒绝下发；请在下方选择模型后再下发。',
+  MODEL_SELECTION_UNKNOWN:'会话的模型选择无法核实（日志与请求不一致），请重新选择模型。',
+  MODEL_STATE_UNKNOWN:'无法判定该会话的模型状态，请重新选择模型。',
+  PARENT_NOT_LIVE:'父会话未在运行，无法按子代理通道下发；请用主会话通道或先恢复父会话。',
+  DEPTH_UNAVAILABLE:'当前下属层级不可用，请改用直接下属。',
+  TASK_NOT_FOUND:'任务不存在或账本不可读。',
+  HOST_UNAVAILABLE:'宿主服务不可用。',
+})
 const STATES = [
   ['pending', '待分派'], ['in_progress', '执行中'], ['blocked', '阻塞'],
   ['review', '待审核'], ['completed', '已完成'], ['cancelled', '已取消'],
@@ -363,6 +373,7 @@ const COCKPIT_CSS = `
 .atw-pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .atw-pcell{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:1px solid var(--atw-line);border-radius:8px;padding:11px 12px;background:var(--atw-card);min-width:0}
 .atw-pcell[aria-current]{border-color:var(--atw-accent);background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}
+.atw-portfolio-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}.atw-portfolio-toolbar>input{flex:1 1 230px}.atw-portfolio-toolbar>h3{flex:1}.atw-commander-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--atw-line);overflow-wrap:anywhere}.atw-commander-line>div{flex:1 1 190px;min-width:0}.atw-commander-line+.atw-portfolio-toolbar{margin-top:16px}.atw-status-chip[data-state=ready]{color:var(--atw-accent-text);border-color:color-mix(in srgb,var(--atw-accent) 40%,var(--atw-line));background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw-status-chip[data-state=unknown]{border-style:dashed;color:var(--atw-muted)}.atw-status-link .atw-status-chip{display:inline-block}.atw-pcell .atw-row{max-width:100%;flex-wrap:wrap}.atw-pcell>span{max-width:100%}
 .atw-archive{flex:1;min-height:0;overflow:auto;padding:16px 22px}
 .atw-archive-tools{margin-bottom:14px}
 .atw-archive-tools input{flex:0 0 320px}
@@ -377,6 +388,7 @@ const COCKPIT_CSS = `
 .atw-draft-editor{min-width:0}.atw-draft-editor[data-highlight="adopted"],.atw-draft-editor[data-highlight="undone"]{animation:atw-draft-adopt 1.8s ease-out}.atw-draft-diff{max-height:320px;overflow:auto;overscroll-behavior:contain}.atw-draft-diff-row{display:grid;grid-template-columns:minmax(100px,.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--atw-border,#ccd4dc)}.atw-draft-diff-row p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.atw-draft-old{background:#fce8e6;color:#7b2621}.atw-draft-new{background:#e5f4ea;color:#19552b}.atw-draft-editor details{margin:8px 0}.atw-draft-editor pre{white-space:pre-wrap;overflow-wrap:anywhere}.atw-draft-editor textarea{min-height:80px}.atw-draft-editor [role="alert"]{overflow-wrap:anywhere}@keyframes atw-draft-adopt{from{outline:3px solid #a96a13;background:#fff2cb}to{outline:0 solid transparent}}@media(prefers-reduced-motion:reduce){.atw-draft-editor{animation:none!important}}@media(max-width:760px){.atw-draft-diff-row{grid-template-columns:minmax(0,1fr)}.atw-draft-diff-row strong{overflow-wrap:anywhere}}
 @media (min-width:1101px) and (max-width:1300px){.atw-teamlist .atw-teamrow:nth-child(n+7){display:none}.atw-qwhy{-webkit-line-clamp:1}.atw-qcard{font-size:12px}.atw-mission-path{max-width:140px}}
 @media (max-width:1100px){.atw-zone{min-height:0}.atw-qlist{min-height:0}.atw-mission{padding:10px 16px}.atw-mission-context{flex-basis:100%}.atw-mission-actions{flex:0 1 auto}.atw-mission-secondary{flex-basis:420px}.atw-identity-grid{grid-template-columns:1fr}.atw-modal-overlay{padding:16px}.atw-project-dialog{padding:16px}.atw-modal{max-height:calc(100dvh - 32px)}.atw-cockpit-wrap{padding:12px 16px}}
+.atw-mission-context{flex:1 1 460px}.atw-mission-context>.atw-mission-proj{max-width:min(240px,100%)}.atw-mission-secondary{flex:1 0 100%;justify-content:space-between;border-top:1px solid var(--atw-line);padding-top:6px}.atw-mission-read{border:0;padding:0}.atw-pgrid{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr));gap:10px;margin-top:12px}
 @media(max-height:650px){
 @container cockpit-layout (max-width:800px){.atw-cockpit{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:8px}.atw-zone-queue{flex:0 0 240px;min-height:240px;overflow:auto}.atw-zone-team,.atw-zone-team.is-empty{flex:0 0 110px;min-height:0;max-height:110px;overflow:auto}.atw-zone-out,.atw-zone-out.is-empty{flex:0 0 90px;min-height:0;max-height:90px;overflow:auto}.atw-cockpit.has-empty-team.has-empty-outcomes>.atw-zone-out{align-self:stretch}}
 }
@@ -394,7 +406,25 @@ export function buildClient(React) {
   const { useState, useEffect, useRef, useCallback } = React
   const {DraftAssistant,RolePromptForm}=createDraftWorkbench(React,{api,draftApi,createDraftEditor,reduceDraftEditor})
   const { TaskDispatch, DispatchRecord, DispatchTracking, DispatchModal } = createDispatchWorkbench(React,{api,collaborationApi,renderSessionPicker,DraftAssistant,recordDraftOperation})
-  const {OrgBindings}=createOrgBindingWorkbench(React,{api,collaborationApi})
+  const {OrgBindings,ProjectCommanders}=createOrgBindingWorkbench(React,{api,collaborationApi})
+  // A single broken pane must never take the whole workbench down: the host turns an
+  // uncaught render error into 「工作台加载失败」 and the operator loses every other panel.
+  // Test harnesses build this bundle with a minimal React shim that has no Component base.
+  // Fall back to a passthrough class so the module still evaluates; the real host always
+  // supplies Component and gets the error boundary behaviour.
+  const PaneBase = React.Component || class { constructor(props){this.props=props||{};this.state={}} render(){return this.props.children} }
+  class SafePane extends PaneBase {
+    constructor(props){super(props);this.state={error:''}}
+    static getDerivedStateFromError(error){return {error:String(error&&error.message||error||'未知错误')}}
+    componentDidCatch(error){try{console.warn('[dsh-agent-team] pane failure',error&&error.stack||error)}catch{}}
+    render(){
+      if(!this.state.error)return this.props.children
+      return h('section',{className:'atw-banner atw-error',role:'alert'},
+        h('p',null,'这块面板渲染失败：'+this.state.error),
+        h('p',{className:'atw-muted'},'其余功能仍可用。请把上面这句话原样发给开发定位。'),
+        this.props.onRetry?h('button',{type:'button',onClick:()=>this.setState({error:''})},'重试渲染'):null)
+    }
+  }
   function useModalFocus(open,onClose,busy=false) {
     const shell=useRef(null),opener=useRef(null),state=useRef({open,onClose,busy});state.current={open,onClose,busy}
     const ref=useCallback(node=>{shell.current=node},[])
@@ -535,7 +565,7 @@ export function buildClient(React) {
       }catch(error){if(alive.current&&scope.current===target)setError('只读预检失败：'+uiFailure(error)+'；本次未产生新的预检结果，上一次预检与用户输入保留（只有一次成功的新预检才会使旧授权失效）。')}
       finally{previewFlight.current=false;if(alive.current&&scope.current===target)setPreviewBusy(false)}
     }
-    async function read(){try{const next=await api({action:'workspace-status',workspaceId});if(next.workspace?.workspaceId!==workspaceId)throw Error('工作区状态范围不符');if(alive.current){setSnapshot(next);setError('')}}catch(error){if(alive.current)setError(uiFailure(error))}}
+    async function read(){try{const next=await api({action:'workspace-status',workspaceId});if(next.workspace?.workspaceId!==workspaceId)throw Error('工作区状态范围不符');if(alive.current){setSnapshot(next);setError('')}}catch(error){if(alive.current){setSnapshot(null);setError(uiFailure(error))}}}
     async function copy(value){try{await globalThis.navigator.clipboard.writeText(String(value));setNotice('已复制')}catch(error){setError('复制失败：'+error.message)}}
     const registration=preview?.identityRegistration,candidates=registration?.candidates||[],fingerprint=registration?.fingerprint
     const allHandled=!!preview&&candidates.every(row=>choices[row.legacySlug]===authorizationKey)
@@ -601,7 +631,9 @@ export function buildClient(React) {
     return h('section',{className:'atw-workspace-details','aria-label':'工作区状态与身份'},h('p',null,'工作区 · '+(workspaces.find(w=>w.id===workspaceId)?.title||workspaceId)),h('details',{className:'atw-disclosure'},h('summary',null,'工作区身份与目录'),h('p',{className:'atw-id'},'workspaceId：'+workspaceId),h('button',{type:'button',onClick:()=>copy(workspaceId)},'复制工作区 ID'),
       h('p',{className:'atw-id'},'规范根路径：'+(ws?.canonicalRoot||'未知')),ws?.canonicalRoot?h('button',{type:'button',onClick:()=>copy(ws.canonicalRoot)},'复制规范根路径'):null,
       h('p',{className:'atw-id'},'项目身份：'+(identity?.projectId||'身份未知（历史记录）')),identity?.projectId?h('button',{type:'button',onClick:()=>copy(identity.projectId)},'复制项目身份'):h('p',null,uiReason(identity?.unknownReason||'IDENTITY_UNKNOWN'))),
-      h('div',{className:'atw-summary-grid'},...Object.entries({registered:'已注册',authorized:'已授权',writable:'可写',initialized:'已启用'}).map(([key,label])=>h('p',{key},label+'：'+(typeof ws?.[key]==='boolean'?(ws[key]?'是':'否'):'未知')))),
+      h('div',{className:'atw-summary-grid'},...Object.entries({registered:'已注册',authorized:'已授权',writable:'可写',initialized:'已启用'}).map(([key,label])=>h('p',{key},label+'：'+(typeof ws?.[key]==='boolean'&&!(key==='initialized'&&ws.markerError)?(ws[key]?'是':'否'):'未知')))),
+      ws?.markerError?h('p',{role:'alert'},'启用记录无法读取，请核查工作区状态。'):null,
+      ws?.initialized===true?h('p',{className:'atw-status-note'},'当前版本没有独立的协作停用开关。若要停止当前会话的执行，请在 DSH 对话中手动停止；下方的重置仅用于维护和故障恢复。'):null,
       h('h3',null,'能力与原因'),h('div',{className:'atw-summary-grid'},...Object.entries(snapshot?.capabilities||{}).map(([key,value])=>h('p',{key},({sessionCreate:'创建会话',roleBind:'角色绑定',ledgerRead:'读取任务账本',ledgerWrite:'写入任务账本',taskDispatch:'任务下发',aiDraft:'AI 草稿'}[key]||key)+'：'+(value?'可用':'不可用')+(snapshot.reasons?.[key]?' · '+uiReason(snapshot.reasons[key]):'')))),
       h('button',{type:'button',disabled:busy||resetBusy,onClick:read},'重新检测工作区'),
       ws?.initialized===false||pending&&!pending.corrupt?h('form',{onSubmit:enable},h('h3',null,'启用团队协作'),h('p',null,'先只读预检目录与身份原因，再逐项确认将新增的项目身份。启用保留已有文件，不移动目录、不自动创建或下发任务。'),
@@ -616,14 +648,14 @@ export function buildClient(React) {
         canEndLegacy?h('button',{type:'button',disabled:busy||previewBusy,onClick:endLegacyIntent},'结束旧意图并重新开始'):null,
         safeReplay?h('p',{role:'status'},'服务端检查点证明身份已提交且 mapping / p0 / ledger 一致；仅允许回放原 payload。'):null,
         h('label',null,h('input',{type:'checkbox',name:'enable-ack',checked:ack,disabled:busy||previewBusy||!preview,onChange:e=>setAck(e.target.checked)}),'我确认仅在上述工作区启用团队协作'),h('button',{type:'submit',name:'enable-submit',disabled:busy||previewBusy||!canEnable},pending?(safeReplay?'重试原启用请求':canEndLegacy?'请先结束旧意图':'原请求不可重试'):'确认启用团队协作')):null,
-      h('details',null,h('summary',null,'重置本工作区插件状态'),h('form',{onSubmit:resetState,'aria-label':'重置本工作区插件状态',name:'reset-state'},h('p',null,'只把插件状态（身份映射、p0、roots/消息/分派存储、迁移检查点、项目锁）移动到备份目录；projects/* 的任务内容原样保留，可按备份回滚。'),
+      h('details',null,h('summary',null,'维护：重置本工作区插件状态'),h('form',{onSubmit:resetState,'aria-label':'重置本工作区插件状态',name:'reset-state'},h('p',null,'重置会将本工作区的启用标记及可重置的插件状态移入备份目录。任务账本与宿主会话保留。再次协作时需重新启用并核对指挥绑定。'),
         h('label',null,h('input',{type:'checkbox',name:'reset-ack',checked:resetAck,disabled:resetBusy,onChange:e=>setResetAck(e.target.checked)}),'我确认重置本工作区的插件状态'),
         h('label',null,'确认名称（手动输入工作区标题或 ID）：',h('input',{type:'text',name:'reset-name',value:resetName,disabled:resetBusy,placeholder:workspaceId,onChange:e=>setResetName(e.target.value)})),
         h('button',{type:'submit',name:'reset-submit',disabled:busy||resetBusy||!canReset},resetBusy?'重置中…':'重置插件状态'),
         resetResult?h('section',{'aria-label':'重置结果'},h('p',null,'备份路径：'+(resetResult.backupPath||'（无可移动项）')),h('p',null,'已清项数量：'+resetResult.moved+' 个'),resetResult.replayed?h('p',{role:'status'},'同一 requestId 幂等回放，未重复移动。'):null):null)),
       pendingIssue?h('p',{role:'alert'},pendingIssue):null,error?h('p',{role:'alert'},error):null,notice?h('p',{role:'status'},notice):null)
   }
-  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onTools, onArchive, onBack }) {
+  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onTools, onArchive, onBack }) {
     const [data, setData] = useState(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
@@ -777,6 +809,34 @@ export function buildClient(React) {
     const running = project => project.error ? 0 : project.summary?.running || 0
     const projects = array(data?.projects).slice().sort((a, b) => count(b.id) - count(a.id) || running(b) - running(a) || String(a.title || a.id).localeCompare(String(b.title || b.id)))
     const options = workspaces.length ? workspaces : projects
+    // Portfolio status: one read tells us, per workspace, whether collaboration is on and
+    // whether a commander already exists. The switcher shows exactly that, so an operator
+    // never has to open each workspace to find out.
+    const [collab, setCollab] = useState(null)
+    const [collabError, setCollabError] = useState('')
+    const [collabVersion, setCollabVersion] = useState(0)
+    const [workspaceSearch, setWorkspaceSearch] = useState('')
+    const collabOpen = ['portfolio','commanders','batch'].includes(modal?.type)
+    const collabScope = JSON.stringify(options.map(row => row.id))
+    const reloadCollab = () => { setCollab(null); setCollabError(''); setCollabVersion(v => v + 1) }
+    useEffect(() => {
+      if (!collabOpen || !workspaceId) return
+      const controller = new AbortController()
+      setCollab(null)
+      setCollabError('')
+      api({ action: 'collab-status', workspaceId, workspaceIds: JSON.parse(collabScope) }, controller.signal).then(result => {
+        if (result?.workspaceId !== workspaceId || !Array.isArray(result.rows)) throw Error('工作区状态范围不符')
+        if (!controller.signal.aborted) setCollab({scope:collabScope,workspaceId,rows:result.rows})
+      }).catch(error => { if (!controller.signal.aborted) setCollabError(uiFailure(error)) })
+      return () => controller.abort()
+    }, [collabOpen, collabScope, workspaceId, collabVersion, api])
+    const collabRows = collab?.scope === collabScope && collab.workspaceId === workspaceId ? collab.rows : null
+    const collabRow = id => collabRows?.find(row => row.workspaceId === id)
+    const collabLoading = !!workspaceId && !collabRows && !collabError
+    const statusChip = (label,value,pending=false) => h('span',{className:'atw-mini-badge atw-status-chip', 'data-state':value === true?'ready':value === false?'inactive':'unknown'},`${label} · ${pending?'读取中':value === true?'已启用':value === false?'未启用':'未知'}`)
+    const commanderChip = (label,binding,known,pending=false) => h('span',{className:'atw-mini-badge atw-status-chip','data-state':binding?'ready':known?'inactive':'unknown'},`${label} · ${binding?'已绑定':known?'未绑定':pending?'读取中':'未知'}`)
+    const openPortfolio = () => { setWorkspaceSearch(''); reloadCollab(); setModal({type:'portfolio'}) }
+    const openCommanders = () => { reloadCollab(); setModal({type:'commanders'}) }
     const title = id => id ? options.find(item => item.id === id)?.title || projects.find(item => item.id === id)?.title || id : '全局管理数据'
     const resolved = array(data?.resolved)
     const canEnter = id => options.some(item => item.id === id) || projects.some(item => item.id === id)
@@ -903,9 +963,11 @@ export function buildClient(React) {
     const queueItems = formal.slice().sort((a, b) => priorityRank(a) - priorityRank(b) || String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))
     const suggestions = attention.filter(item => item.kind === 'suggestion')
     const wsProject = projects.find(row => row.id === workspaceId)
-    const wsFormal = formal.filter(item => item.workspaceId === workspaceId)
     const context=shell?.workspaceId===workspaceId?shell:null,workspaceState=context?.status?.workspace
     const missions=context?.missions||[],bindings=context?.bindings
+    const collaborationEnabled = workspaceState?.markerError ? null : workspaceState?.initialized
+    const projectCommander = array(bindings).find(row => row.slot === 'project-commander' && row.workspaceId === workspaceId)
+    const overallCommander = array(bindings).find(row => row.slot === 'overall-commander')
     const currentMission=missions.find(m=>m.slug===missionSlug)
     const boundIds=new Set(array(bindings).filter(b=>b.workspaceId===workspaceId).map(b=>b.sessionId)),childIds=new Set(context?.childIds||[])
     const allSessions=sessionRows.filter(row=>row.workspaceId===workspaceId)
@@ -914,10 +976,9 @@ export function buildClient(React) {
     const stale=!!data&&(!!error||lastSuccess!==null&&now-lastSuccess>60000)
     const incomplete=!data||!!error||array(data.errors).length>0
     const totalCount=!data?'未知':incomplete?'已知 '+formal.length:formal.length
-    const localCount=!data||!wsProject||wsProject.error?'未知':incomplete?'已知 '+wsFormal.length:wsFormal.length
     const canBind=!!workspaceId&&(context?.status?workspaceState.authorized===true&&(context.status.capabilities?.sessionCreate===true||context.status.capabilities?.roleBind===true):true)
-    const dispatchEnabled=!!workspaceId&&catalogMeta?.taskDispatch?.enabled===true&&context?.status?.capabilities?.taskDispatch===true&&workspaceState?.authorized===true&&workspaceState?.initialized===true&&workspaceState?.writable===true
-    const dispatchWhy=!workspaceId?'请选择工作区':!context?.status?'状态可能过期，请重新检测':workspaceState.initialized!==true?uiReason('WORKSPACE_NOT_INITIALIZED'):workspaceState.writable!==true?uiReason('ROOT_NOT_WRITABLE'):catalogMeta?.taskDispatch?.enabled!==true?(catalogMeta?.taskDispatch?.reason||'DISPATCH_DISABLED：任务下发未启用'):uiReason(context.status.reasons?.taskDispatch)
+    const dispatchEnabled=!!workspaceId&&catalogMeta?.taskDispatch?.enabled===true&&context?.status?.capabilities?.taskDispatch===true&&workspaceState?.authorized===true&&collaborationEnabled===true&&workspaceState?.writable===true
+    const dispatchWhy=!workspaceId?'请选择工作区':collaborationEnabled==null?'协作状态未知，请重新检测':collaborationEnabled===false?uiReason('WORKSPACE_NOT_INITIALIZED'):workspaceState.writable!==true?uiReason('ROOT_NOT_WRITABLE'):catalogMeta?.taskDispatch?.enabled!==true?(catalogMeta?.taskDispatch?.reason||'DISPATCH_DISABLED：任务下发未启用'):uiReason(context.status.reasons?.taskDispatch)
     async function copyIdentity(value){try{if(!globalThis.navigator?.clipboard?.writeText)throw Error('剪贴板不可用，请手动复制');await globalThis.navigator.clipboard.writeText(String(value));setNotice('已复制')}catch(error){setMutationError('复制失败：'+error.message)}}
     const sessionRow=(row,index,compact=false)=>h('button',{type:'button',key:row.workspaceId+':'+row.id,className:compact?'atw-teamrow':'atw-session-row',title:row.id,onClick:()=>setModal({type:'exec',row,returnToSessions:modal?.type==='sessions'})},
       h('i',{className:'atw-dot '+row.activity}),h('span',{className:'atw-teamnm'},sessionName(row)),activityBadge(row.activity),h('span',{className:'atw-teamtk'},(row.blockedTasks?.length?'阻塞 · '+row.blockedTasks.map(t=>t.id).join(', ')+' · ':'')+(asText(row.execution?.task)||row.lastText||'暂无文本事件')+' · '+date(row.lastEventTime)))
@@ -947,18 +1008,14 @@ export function buildClient(React) {
     const missionBar = () => page === 'archive'
       ? h('div', { className: 'atw-mission' }, h('button', { type: 'button', className: 'atw-link', onClick: onBack }, '← 指挥舱'), h('span', { className: 'atw-muted' }, '复盘模式：只读追溯，不在此下达命令'),h('button',{type:'button',onClick:onDraft,disabled:!workspaceId},'AI草稿'), h('span', { className: 'atw-spacer' }), h('span', { className: 'atw-muted' }, `账本快照 · ${date(data?.observedAt)}`))
       : h('header', { className: 'atw-mission' },
-        h('div',{className:'atw-mission-context'},h('button', { type: 'button', className: 'atw-mission-proj','aria-label':'切换工作区',onClick: () => setModal({ type: 'portfolio' }) }, `${workspaceId?title(workspaceId):'选择工作区'} ▾`),
-          h('span', { className: 'atw-muted atw-clip atw-mission-path', title: wsProject?.path || workspaces.find(w=>w.id===workspaceId)?.path || '' }, wsProject?.path || workspaces.find(w=>w.id===workspaceId)?.path || '规范路径未知'),
-          h('span',{className:'atw-mini-badge'},'全局 '+totalCount),h('span',{className:'atw-mini-badge'},'本区 '+localCount),
+        h('div',{className:'atw-mission-context'},h('button', { type: 'button', className: 'atw-mission-proj atw-clip','aria-label':'切换工作区','aria-haspopup':'dialog',title:title(workspaceId),onClick:openPortfolio }, `${workspaceId?title(workspaceId):'选择工作区'} ▾`),
+          workspaceId?h('button',{type:'button',className:'atw-link atw-status-link','aria-label':'工作区状态',onClick:()=>setModal({type:'workspace'})},statusChip('协作',collaborationEnabled,!context)):null,
+          workspaceId?h('button',{type:'button',className:'atw-link atw-status-link','aria-label':'查看本区指挥身份',onClick:()=>setModal({type:'identity'})},commanderChip('项目指挥',projectCommander,Array.isArray(bindings),!context)):null,
           h('label',null,'任务分组 ',h('select',{'aria-label':'当前任务分组',value:currentMission?missionSlug:'',disabled:!missions.length,onChange:e=>onMission?.(e.target.value)},h('option',{value:''},missions.length?'全部分组':'尚无任务分组'),...missions.map(m=>h('option',{value:m.slug,key:m.slug},(m.title||m.metadata?.title||m.slug)+' · '+m.slug))))),
         h('div',{className:'atw-mission-actions'},h('button',{type:'button',className:'atw-primary',disabled:!canBind,title:canBind?'角色绑定与任务绑定是两个独立动作':uiReason(context?.status?.reasons?.roleBind||'WORKSPACE_FORBIDDEN'),onClick:()=>onBind?.()},'创建/绑定指挥'),h('button',{type:'button',className:'atw-primary',disabled:!dispatchEnabled,title:dispatchEnabled?'下发需再次确认目标和正文':dispatchWhy,onClick:onDispatch},'下发任务')),
-        h('div',{className:'atw-mission-secondary'},h('span',{className:'atw-scope'},'工作区 · '+title(workspaceId)),h('button',{type:'button',className:'atw-link',onClick:()=>setModal({type:'identity'})},bindings===null||!context?'身份未知':array(bindings).some(b=>b.workspaceId===workspaceId)?'查看指挥身份':'未绑定指挥'),
-          array(bindings).some(b=>b.slot==='overall-commander')?h('span',null,'全局 · 总指挥已绑定'):null,
-          h('button',{type:'button',className:'atw-link',disabled:!workspaceId,onClick:()=>setModal({type:'workspace'})},context?.status?'工作区状态 / 能力详情':'状态可能过期 · 重新检测'),
-          !dispatchEnabled?h('span',{className:'atw-muted',title:dispatchWhy},workspaceState?.initialized===false?'需先启用团队协作':dispatchWhy):null,
-          !dispatchEnabled?h('button',{type:'button',className:'atw-link',disabled:!workspaceId,onClick:onDispatch},'查询原下发请求'):null,
-          h('div',{className:'atw-mission-nav'},h('button',{type:'button',className:'atw-link',onClick:onTasks},'任务看板'),h('button',{type:'button',className:'atw-link',onClick:onDraft,disabled:!workspaceId},'AI草稿'),h('button',{type:'button',className:'atw-link',onClick:onTools},'工具'),h('button',{type:'button',className:'atw-link',onClick:onArchive},'档案'),h('button',{type:'button',className:'atw-link',onClick:()=>setModal({type:'guide'})},'操作指引')),
-          h('div',{className:'atw-mission-read'},h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'5 秒同步'),h('button',{type:'button',disabled:loading||!enabled||!active,onClick:refresh},loading?'刷新中…':'刷新'),h('span',{className:'atw-muted'},'快照 · '+date(data?.observedAt)))))
+        h('div',{className:'atw-mission-secondary'},
+          h('nav',{className:'atw-mission-nav','aria-label':'工作台导航'},h('button',{type:'button',className:'atw-link',onClick:onTasks},'任务看板'),h('button',{type:'button',className:'atw-link',onClick:onDraft,disabled:!workspaceId},'AI 草稿'),h('button',{type:'button',className:'atw-link',onClick:onArchive},'档案'),h('button',{type:'button',className:'atw-link',onClick:openCommanders},'指挥官'),h('button',{type:'button',className:'atw-link',onClick:onTools},'工具'),h('button',{type:'button',className:'atw-link',onClick:()=>setModal({type:'guide'})},'操作指南'),!dispatchEnabled&&workspaceId?h('button',{type:'button',className:'atw-link',onClick:onDispatch},'查询原下发请求'):null),
+          h('div',{className:'atw-mission-read'},h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'5 秒同步'),h('button',{type:'button',disabled:loading||!enabled||!active,onClick:()=>{setShellVersion(v=>v+1);refresh()}},loading?'刷新中…':'刷新'),h('span',{className:'atw-muted'},'快照 · '+date(data?.observedAt)))))
     const banners = h(React.Fragment, null,
       mismatch ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, '前后端版本不一致：后端未提供管理总览能力。请结束当前任务后重启 Harness，再打开指挥舱。') : null,
       catalogError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `读取服务能力失败：${catalogError}`, h('button', { type: 'button', onClick: retryCatalog }, '重新连接')) : null,
@@ -967,29 +1024,53 @@ export function buildClient(React) {
       stale?h('p',{role:'status',className:'atw-banner atw-warning'},'已过期 · 上次成功快照 '+date(data?.observedAt)+'；提交仍由服务端核对最新版本。',h('button',{type:'button',disabled:loading,onClick:refresh},'刷新重试')):null,
       !workspaceId?h('p',{role:'status'},'尚无注册工作区，请先在宿主中注册工作区；纯观察不会自动创建身份。'):null,
       context?.errors?.length?h('div',{role:'alert',className:'atw-banner atw-warning'},...context.errors.map((message,i)=>h('p',{key:i},message)),h('button',{type:'button',onClick:()=>setShellVersion(v=>v+1)},'重新检测')):null,
-      context?.status?h('details',null,h('summary',null,Object.values(context.status.capabilities||{}).some(v=>v===false)?'能力受限 · 原因与下一步':'工作区能力'),...Object.entries(context.status.reasons||{}).filter(([,value])=>value).map(([key,code])=>h('p',{key},key+' · '+uiReason(code)))):null,
       ...array(data?.errors).map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${title(item.workspaceId)}：${asText(item.error || item)}`)),
       outcomeError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, outcomeData ? `部分工作区结局读取失败：${outcomeError}。已读取的结局照常显示，失败部分不推断成功或完成。` : `结局读取失败：${outcomeError}。命令只显示账本口径与投递状态，不推断成功或完成。`) : null,
       mutationError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, mutationError) : null,
       notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null)
+    const workspaceQuery = workspaceSearch.trim().toLocaleLowerCase()
+    const visibleWorkspaces = options.filter(row => [row.title,row.path,row.id].some(value => String(value ?? '').toLocaleLowerCase().includes(workspaceQuery)))
+      .sort((a,b) => Number(b.id===workspaceId)-Number(a.id===workspaceId))
+    const collabFeedback = collabError
+      ? h('p',{role:'alert',className:'atw-banner atw-error'},`状态读取失败：${collabError}`)
+      : collabLoading ? h('p',{role:'status',className:'atw-muted'},'正在读取工作区状态…')
+        : collabRows?.some(row => row.enabled == null || row.commanderKnown !== true)
+          ? h('p',{role:'status',className:'atw-muted'},'部分状态无法核实，已标为未知。') : null
+    const reloadButton = h('button',{type:'button',disabled:collabLoading||!workspaceId,onClick:reloadCollab},'重新检测')
+    const openBulk = () => setModal({type:'batch',back:modal?.type})
+    const overallRow = collabRows?.find(row => row.overallCommander)
+    const overallKnown = options.length>0 && options.every(row => collabRow(row.id)?.commanderKnown===true)
     const modals = h(React.Fragment, null,
       modal?.type === 'chain' ? h(Modal, { title: modal.item.title || '事项详情', scope:'工作区 · '+title(modal.item.workspaceId||workspaceId), onClose: () => setModal(null), foot: 'Decision / Command / Outcome 是三条独立记录；accepted ≠ 完成。' }, h('details',null,h('summary',null,'记录标识'),h('p',{className:'atw-id'},modal.item.id||'未知')),itemView(modal.item)) : null,
       modal?.type==='guide'?h(OperationGuide,{scope:'工作区 · '+title(workspaceId),onClose:()=>setModal(null),onWorkspace:workspaceId?()=>setModal({type:'workspace'}):null,onBind,onDispatch,onTasks,canBind,canDispatch:dispatchEnabled,reason:dispatchWhy}):null,
       modal?.type === 'exec' ? h(Modal, { title: `执行详情 · ${sessionName(modal.row)}`, onClose: () => setModal(modal.returnToSessions?{type:'sessions'}:null), foot: '消息与工具统计仅来自已载入会话的内存事件，不代表完整历史或 token 计费。' }, h(ExecutionDetail, { row: modal.row, onClose: () => setModal(modal.returnToSessions?{type:'sessions'}:null), onProject })) : null,
       modal?.type==='sessions'?h(Modal,{title:'全部会话 · '+title(workspaceId),onClose:()=>setModal(null)},h('p',{className:'atw-scope'},'工作区 · '+title(workspaceId)+' · 仅列真实已观察会话，不主动恢复历史会话'),h('label',{className:'atw-field'},'搜索会话',h('input',{type:'search','aria-label':'搜索全部会话',value:sessionSearch,onChange:e=>setSessionSearch(e.target.value)})),h('label',{className:'atw-field'},'活动筛选',h('select',{'aria-label':'全部会话活动筛选',value:sessionFilter,onChange:e=>setSessionFilter(e.target.value)},...Object.entries({all:'全部',running:'运行中',idle:'空闲',inactive:'非运行',unknown:'未知'}).map(([key,label])=>h('option',{key,value:key},label)))),...allSessions.filter(row=>(sessionFilter==='all'||(row.activity||'unknown')===sessionFilter)&&[row.id,row.title,row.displayTitle,row.lastText].join(' ').toLocaleLowerCase().includes(sessionSearch.toLocaleLowerCase())).map((row,i)=>sessionRow(row,i)),!allSessions.length?h('p',null,wsProject?.error?'会话观察不可用，请重新检测。':'当前工作区没有已观察会话。'):null):null,
       modal?.type==='workspace'?h(Modal,{title:'工作区状态与身份',scope:'当前工作区 · '+title(workspaceId),onClose:()=>setModal(null)},h(WorkspaceDetails,{key:workspaceId,workspaceId,workspaces,onEnabled:()=>{setShellVersion(v=>v+1);retryCatalog?.();refresh()}})):null,
-      modal?.type==='identity'?h(Modal,{title:'指挥身份与来源',width:'w640',scope:'当前工作区 · '+title(workspaceId),onClose:()=>setModal(null)},h('p',null,'角色绑定与任务身份绑定分别确认；角色绑定不代表任务已分派。'),!bindings?h('p',{role:'status'},'身份未知，请重新检测。'):!bindings.length?h('p',null,'未绑定指挥'):null,
-        ...array(bindings).filter(b=>b.workspaceId===workspaceId||b.slot==='overall-commander').map(binding=>h('article',{key:binding.bindingId,className:'atw-member atw-identity-card'},h('span',{className:'atw-pill'},(binding.slot==='overall-commander'?'全局 · ':'工作区 · ')+slotName(binding.slot)),h('h4',null,sessionName(allSessions.find(s=>s.id===binding.sessionId)||{id:binding.sessionId})),h('p',null,'模型状态：'+(binding.modelState==='ready'?'就绪':binding.modelState||'未知')),h('details',{className:'atw-disclosure'},h('summary',null,'完整绑定信息'),h('pre',{className:'atw-technical'},asText(binding))),h('div',{className:'atw-actions'},h('button',{type:'button',onClick:()=>copyIdentity(binding.sessionId)},'复制会话 ID'),h('button',{type:'button',onClick:()=>copyIdentity(binding.bindingId)},'复制绑定 ID')))),
+      modal?.type==='identity'?h(Modal,{title:'指挥身份与来源',width:'w640',scope:'当前工作区 · '+title(workspaceId),onClose:()=>setModal(null)},!Array.isArray(bindings)?h('p',{role:'status'},context?'身份未知，请重新检测。':'正在读取指挥身份…'):!array(bindings).some(b=>b.workspaceId===workspaceId)?h('p',null,'本工作区暂无角色绑定'):null,
+        ...array(bindings).filter(b=>b.workspaceId===workspaceId).map(binding=>h('article',{key:binding.bindingId,className:'atw-member atw-identity-card'},h('span',{className:'atw-pill'},slotName(binding.slot)),h('h4',null,sessionName(allSessions.find(s=>s.id===binding.sessionId)||{id:binding.sessionId})),h('p',null,'模型状态：'+(binding.modelState==='ready'?'就绪':binding.modelState||'未知')),h('details',{className:'atw-disclosure'},h('summary',null,'完整绑定信息'),h('pre',{className:'atw-technical'},asText(binding))),h('div',{className:'atw-actions'},h('button',{type:'button',onClick:()=>copyIdentity(binding.sessionId)},'复制会话 ID'),h('button',{type:'button',onClick:()=>copyIdentity(binding.bindingId)},'复制绑定 ID')))),
         currentMission?h('details',null,h('summary',null,'任务分组来源证据'),h('p',null,'legacySlug：'+currentMission.slug),h('p',null,'物理路径：projects/'+currentMission.slug+'/'),h('p',{className:'atw-id'},asText(currentMission.missionIdentity||{unknownReason:'IDENTITY_UNKNOWN'})),currentMission.missionIdentity?.missionId?h('button',{type:'button',onClick:()=>copyIdentity(asText(currentMission.missionIdentity))},'复制任务分组身份'):h('p',null,uiReason('IDENTITY_UNKNOWN'))):h('p',null,'全部分组 / 尚无任务分组；会话协作不要求任务分组。'),
         h('button',{type:'button',onClick:()=>{setModal(null);onBind?.()}},'绑定指挥角色'),h('button',{type:'button',onClick:()=>setShellVersion(v=>v+1)},'重新检测指挥身份')):null,
       modal?.type === 'command' ? h(Modal, { title: '下发记录详情',scope:'工作区 · '+title(modal.command.workspaceId||workspaceId), onClose: () => setModal(null), foot: '账本未核实不等于未执行；accepted 不代表完成。' },
         commandRecord(modal.command),
         (() => { const decision = resolved.find(item => item.id === modal.command.decisionId) || attention.find(item => item.id === modal.command.decisionId); return decision ? h('article', { className: 'atw-member atw-attention-item' }, h('h3', null, `Decision · ${decision.title || '未命名事项'}`), h('p', { className: 'atw-muted' }, `${title(decision.workspaceId)} · ${date(decision.resolvedAt || decision.createdAt)}`), h('p', { style: { whiteSpace: 'pre-wrap' } }, asText(decision.response) || '尚无回复')) : h('p', { className: 'atw-muted' }, '未找到该命令对应的 Decision 记录。') })()) : null,
-      modal?.type === 'portfolio' ? h(Modal, { title: '切换工作区', onClose: () => setModal(null), foot: `显示 ${options.length} 个注册工作区 · 没有关注事项的工作区同样列出。` },
-        h('div', { className: 'atw-pgrid' }, ...options.map(option => {const project=projects.find(p=>p.id===option.id)||option;return h('button', { type: 'button', key: project.id, className: 'atw-pcell', 'aria-current': project.id === workspaceId || undefined, onClick: () => { onWorkspace(project.id); setModal(null) } },
-          h('span', { className: 'atw-row' }, h('strong', null, project.title || project.id), project.error ? h('span', { className: 'atw-cb err' }, '数据不可用') : projectRunning(project) > 0 ? h('span', { className: 'atw-cb ok' }, '执行中') : projectRunning(project) === 0 ? h('span', { className: 'atw-cb neutral' }, '静默') : h('span', { className: 'atw-cb unknown' }, '未知')),
-          h('span', { className: 'atw-id atw-muted atw-clip', title: project.path || project.id }, project.path || project.id),
-          h('span', { className: 'atw-row' }, h('span', { className: 'atw-mini-badge' }, `关注 ${!data||project.error?'未知':incomplete?'已知 '+count(project.id):count(project.id)}`), h('span', { className: 'atw-mini-badge' }, `运行 ${project.error || project.summary?.running == null ? '未知' : project.summary.running}`)),h('span',null,option.initialized===false?'未启用团队协作':option.initialized===true?'已启用':'启用状态未知'))}))) : null,
+      modal?.type === 'portfolio' ? h(Modal, { title: '切换工作区', width: 'w880', onClose: () => setModal(null), foot: `${visibleWorkspaces.length} / ${options.length} 个工作区` },
+        h('div',{className:'atw-portfolio-toolbar'},h('input',{type:'search','aria-label':'搜索工作区',placeholder:'搜索名称、目录或 ID',value:workspaceSearch,onChange:e=>setWorkspaceSearch(e.target.value)}),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
+        collabFeedback,
+        !visibleWorkspaces.length?h('p',{className:'atw-empty'},options.length?'没有匹配的工作区。':'暂无注册工作区。'):null,
+        h('div',{className:'atw-pgrid'},...visibleWorkspaces.map(option=>{
+          const row=collabRow(option.id),selected=option.id===workspaceId,path=option.path||row?.path||option.id
+          return h('button',{type:'button',key:option.id,className:'atw-pcell','aria-current':selected||undefined,onClick:()=>{if(!selected)onWorkspace(option.id);setModal(null)}},
+            h('span',{className:'atw-row'},h('strong',{className:'atw-clip'},option.title||option.id),selected?h('span',{className:'atw-mini-badge'},'当前'):null),
+            h('span',{className:'atw-id atw-muted atw-clip',title:path},path),
+            h('span',{className:'atw-row'},statusChip('协作',row?.enabled,collabLoading),commanderChip('项目指挥',row?.projectCommander,row?.commanderKnown,collabLoading)))
+        }))) : null,
+      modal?.type==='commanders'?h(Modal,{title:'指挥官列表',width:'w880',onClose:()=>setModal(null)},
+        h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局总指挥'),overallRow?h('p',{className:'atw-muted'},title(overallRow.workspaceId)+' · '+overallRow.overallCommander.sessionId):null),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
+        h('div',{className:'atw-portfolio-toolbar'},h('h3',null,'项目指挥'),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
+        collabFeedback,
+        ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),binding?h('p',{className:'atw-id atw-muted'},binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未确认')):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,
+      modal?.type==='batch'?h(Modal,{title:'批量设置协作与项目指挥',width:'w880',onClose:()=>setModal({type:modal.back||'portfolio'})},
+        collabFeedback,h(SafePane,{onRetry:true},h(ProjectCommanders,{key:workspaceId,workspaceId,standalone:true,workspaceList:options,statusRows:collabRows,onChanged:()=>{reloadCollab();setShellVersion(v=>v+1);retryCatalog?.();refresh()}}))) : null,
       modal?.type === 'submit' ? h(Modal, { title: '正式提交事项', width: 'w640', busy,onClose: () => setModal(null) }, createForm()) : null)
     if (page === 'archive') {
       const match = value => String(value || '').toLowerCase().includes(archiveSearch.toLowerCase())
@@ -1766,11 +1847,13 @@ export function buildClient(React) {
           h('details', { className: 'atw-disclosure' },h('summary',null,'绑定身份与追踪详情'),h('div', { className: 'atw-model-grid' },
             kv('工作区', workspaceId || '未选择'),
             kv('rootSessionId', rootSessionId || '未选定'),
-            kv('绑定状态', snapshot?.binding ? '已登记' : '未登记'),
+            kv('绑定状态', snapshot?.binding ? '已登记（项目绑定）' : '未登记（项目绑定缺失：需要 workspaceKey + missionIdentity）'),
+            kv('指挥绑定', boundRootSessionId ? `已绑定 ${boundRootSessionId}` : '未绑定指挥'),
             kv('任务组身份', identity?.missionId ? `${identity.missionId} · generation=${identity.generation}` : '未登记'),
             kv('任务组身份状态', mission?.identityStatus || '未登记'),
             kv('任务身份', task ? `${task.rawTaskId} · entityId=${task.entityId} · generation=${task.generation} · ${task.identityStatus}` : '未登记'))),
           h('p', { className: 'atw-muted' }, '任务引用完全来自服务端读取的绑定与身份，前端不编造路径、slug 或会话。'),
+          !missions.length ? h('p', { className: 'atw-muted' }, '该工作区账本里还没有任务组与任务身份（missions 为空），因此「任务组身份」「任务身份」只能显示未登记；这不影响指挥绑定，但下发前必须先在项目里创建任务。') : null,
           !bound || !task ? h('p', { role: 'alert', className: 'atw-model-reasons' }, bindingReason) : null,
           missions.length > 1 ? h('label', { className: 'atw-field' }, h('span', null, '选择任务组'), h('select', { 'aria-label': '选择任务组', value: mission?.slug || '', disabled: busy || blockedByOperation, onChange: e => { setMissionSlug(e.target.value); setTaskId(''); setSource(null); setPreview(null); setPreviewStale(false); setAck(false); preparedTaskRefRef.current = null; staleFromServer.current = false } }, ...missions.map(row => h('option', { key: row.slug, value: row.slug }, `${row.slug} · ${row.identityStatus}`)))) : null,
           missions.length === 1 ? h('p', { className: 'atw-muted' }, `当前仅使用任务组：${mission?.slug || '未登记'}；其余任务组未使用。`) : null,
@@ -2141,14 +2224,22 @@ export function buildClient(React) {
       })()
       return () => { generation.current++ }
     }, [workspaceId, active, detection])
+    // The entry is applied exactly once per navigation (`entryId`). `active`
+    // flips on every tab switch, and re-running the reset there silently
+    // rewrote the chosen slot back to 项目指挥 — the completion receipt then
+    // reported a role the operator never picked.
+    const appliedEntry = useRef(null)
     useEffect(() => {
       if (!active || roleEntry?.workspaceId !== workspaceId) return
+      if (appliedEntry.current === roleEntry.entryId) return
       // Entry navigation may prefill a candidate but cannot erase a pending receipt.
       if (uncertain(rootWork) || uncertain(bindWork)) { setRootErrorSection(uncertain(bindWork)?'bind':'ensure'); setRootError('原操作仍待查证，请先查证后再开始。'); return }
       if (pendingCandidate && (roleEntry.mode === 'new' || roleEntry.sessionId !== candidate)) { setRootErrorSection('bind'); setRootError('已有创建成功的会话待绑定，请先完成或核对原候选。'); return }
+      appliedEntry.current = roleEntry.entryId
+      setSection('binding'); setFlowStep('choose')
       setMode(roleEntry.mode === 'new' ? 'new' : 'existing')
       if (roleEntry.sessionId) setSessionId(roleEntry.sessionId)
-      setSlot('project-commander'); setBindAck(false); setSelectionAck(false)
+      setSlot(roleEntry.slot||'project-commander'); setBindAck(false); setSelectionAck(false)
     }, [roleEntry, active])
     useEffect(() => { if (active && sourceId && capability?.messages?.inspect) loadMessages(generation.current, sourceId) }, [active, workspaceId, sourceId, capability])
     useEffect(() => {
@@ -2257,7 +2348,9 @@ export function buildClient(React) {
     function bindRoot(event) {
       event?.preventDefault()
       if (!candidate || !bindAck || !bindingsFresh || expectedRevision === null || uncertain(rootWork) || uncertain(bindWork) || !capability?.roots?.bind) return
-      const input = { workspaceId, slot, sessionId: candidate, expectedRevision }
+      // Commander slots get their identity descriptor delivered on bind: the binding grants
+      // authority, the descriptor is what the session reads to know what it now is.
+      const input = { workspaceId, slot, sessionId: candidate, expectedRevision, ...(String(slot).startsWith('role:') ? {} : { deliverIdentity: true }) }
       run('bind', async ticket => {
         const operationId = requestId()
         const work = { input, operationId }; rememberWork('bind', work)
@@ -2743,8 +2836,8 @@ export function buildClient(React) {
       setFormError('此项目未启用任务账本，仅支持只读观察。')
       return false
     }
-    function openRoleBinding(mode = 'existing', sessionId = '') {
-      setRoleEntry({workspaceId,mode,sessionId,entryId:requestId()})
+    function openRoleBinding(mode = 'existing', sessionId = '', slot = 'project-commander') {
+      setRoleEntry({workspaceId,mode,sessionId,slot,entryId:requestId()})
       setDrawer(null);setToolsPurpose('binding'); setToolsOpen(true); setToolsTab('collaboration')
     }
     function openCollaboration(){setToolsPurpose('collaboration');setToolsTab('collaboration');setToolsOpen(true)}
@@ -2977,7 +3070,7 @@ export function buildClient(React) {
     const toolsModalFocus=useModalFocus(toolsOpen,()=>setToolsOpen(false),busy)
     const drawerFocus=useModalFocus(!!drawer,()=>setDrawer(null),busy)
     const toolTabs = [['p0', 'P0 项目准备'], ['model', '模型分派'], ['collaboration', '会话协作']]
-    const managerProps = { guideRequest, active: active !== false&&mode!=='project', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities,catalogMeta,onBind:()=>openRoleBinding(roots.length?'existing':'new',rootId),onCollaboration:openCollaboration,missionSlug:slug,onMission:setSlug,onMissions:setProjects, workspaces, onProject: enterProject, workspaceId, onWorkspace: switchWorkspace }
+    const managerProps = { guideRequest, active: active !== false&&mode!=='project', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities,catalogMeta,onBind:()=>openRoleBinding(roots.length?'existing':'new',rootId),onOverallBind:sessionId=>openRoleBinding(sessionId||roots.length?'existing':'new',sessionId,'overall-commander'),onCollaboration:openCollaboration,missionSlug:slug,onMission:setSlug,onMissions:setProjects, workspaces, onProject: enterProject, workspaceId, onWorkspace: switchWorkspace }
     const projectBody = h(React.Fragment, null,
       h('nav', { className: 'atw-sidebar', 'aria-label': '项目与会话导航' }, h('div', { className: 'atw-sidebar-head' }, h('strong', null, '任务分组'), button('+ 新建', () => open('project'), !workspace?.tracker)), ...projects.map(item => h('button', { type: 'button', key: item.slug, className: 'atw-project', disabled: busy, 'aria-current': item.slug === slug, onClick: () => { setSlug(item.slug); setDrawer(null); setTeam(''); setSearch('') } }, h('strong', null, item.slug), h('span', { className: 'atw-muted' }, `${array(item.tasks).length} 个任务 · ${item.metadata?.status === 'completed' ? '已完成' : item.metadata?.status || 'active'}`))), !projects.length ? h('p', { className: 'atw-muted', style: { padding: 8 } }, workspace?.tracker ? loading ? '读取任务分组中…' : '暂无任务分组' : '此工作区未启用任务账本；可在项目概览中只读观察会话。') : null,
         h('div', { className: 'atw-sidebar-head', style: { marginTop: 12, borderTop: '1px solid var(--atw-line)', paddingTop: 12 } }, h('strong', null, `工作区会话 · ${workspaceSessionRows?.length ?? '…'}`), button('刷新', () => setCatalogVersion(value => value + 1), busy)),

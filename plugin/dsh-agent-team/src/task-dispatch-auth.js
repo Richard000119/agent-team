@@ -60,6 +60,9 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
     return withRoots(async(store,roots)=>{
       const binding=store.bySession(auth.sessionId)
       if(!binding)fail('ROLE_NOT_BOUND',409)
+      // Only commanders dispatch work. A `role:<key>` session is a receiver: it may answer
+      // its commander (command_message) but it may never issue a dispatch of its own.
+      if(!['overall-commander','project-commander'].includes(binding.slot))fail('MANAGEMENT_FORBIDDEN')
       if(binding.slot!=='overall-commander'&&binding.workspaceId!==context.workspaceId)fail('MANAGEMENT_FORBIDDEN')
       const workspace=registry.get(binding.workspaceId)
       if(!workspace||!samePath(await realpath(workspace.path),await realpath(auth.originalCwd))||!samePath(await realpath(auth.cwd),await realpath(auth.originalCwd)))fail('IDENTITY_REQUIRED')
@@ -76,7 +79,11 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
     return withRoots(async(store,roots)=>{
       const binding=store.bySession(id)
       if(!binding)fail('ROLE_NOT_BOUND',409)
-      if(binding.workspaceId!==context.workspaceId||!['overall-commander','project-commander'].includes(binding.slot))fail('MANAGEMENT_FORBIDDEN')
+      // `role:<key>` slots are dispatchable so a project commander can reuse the sessions
+      // it minted; the slot itself still grants no command authority (it never appears in
+      // `caller`), and the workspace must match the dispatch context.
+      const roleSlot=typeof binding.slot==='string'&&binding.slot.startsWith('role:')
+      if(binding.workspaceId!==context.workspaceId||(!roleSlot&&!['overall-commander','project-commander'].includes(binding.slot)))fail('MANAGEMENT_FORBIDDEN')
       return roots.resolveBinding(binding.bindingId,binding.revision,{...call,requireModel:call?.requireModel!==false})
     })
   }
@@ -85,15 +92,25 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
     const sourcePath=sourceBinding?registry.get(sourceBinding.workspaceId)?.path:null
     const targetPath=registry.get(context.workspaceId)?.path
     let binding,result
-    if(input.kind==='commander') {
+    if(input.kind==='auto') {
+      // Auto routing for the overall commander: the workspace the task belongs to decides
+      // which project commander coordinates it. The pick happens here, under the same
+      // write gate and model gate as an explicit commander target, and only AFTER the
+      // caller was authorized as overall-commander (`caller` above allows the cross
+      // workspace read; a project commander still cannot reach another workspace).
+      const picked=await commander(context.workspaceId)
+      binding=await withRoots((store,roots)=>roots.resolveBinding(picked.bindingId,picked.revision,call))
+      if(binding.workspaceId!==context.workspaceId)fail('WORKSPACE_FORBIDDEN')
+      result={sessionId:binding.sessionId,mechanism:'session-controller-prompt',bindingId:binding.bindingId,revision:binding.revision,slot:binding.slot,auto:true}
+    } else if(input.kind==='commander') {
       binding=await withRoots((store,roots)=>roots.resolveBinding(input.bindingId,input.expectedRevision,call))
       if(binding.workspaceId!==context.workspaceId)fail('WORKSPACE_FORBIDDEN')
-      result={sessionId:binding.sessionId,mechanism:'session-controller-prompt',bindingId:binding.bindingId,revision:binding.revision}
+      result={sessionId:binding.sessionId,mechanism:'session-controller-prompt',bindingId:binding.bindingId,revision:binding.revision,slot:binding.slot}
     } else if(input.kind==='session') {
       await root(context,input.sessionId,{...call,requireModel:true})
       if(auth.kind==='session')binding=await boundRoot(context,input.sessionId,call)
       else binding=await withRoots(async(store,roots)=>{const binding=store.bySession(input.sessionId);return binding?await roots.resolveBinding(binding.bindingId,binding.revision,call):null})
-      result={sessionId:input.sessionId,mechanism:'session-controller-prompt'}
+      result={sessionId:input.sessionId,mechanism:'session-controller-prompt',...(binding?{bindingId:binding.bindingId,revision:binding.revision,slot:binding.slot}:{})}
     } else {
       binding=await boundRoot(context,input.rootSessionId,call)
       const descendants=await lookup('subagents')?.listDescendants?.(input.rootSessionId)
@@ -101,7 +118,7 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
       if(!child||(registry.archivedSessionIds??[]).includes(input.childSessionId))fail('MANAGEMENT_FORBIDDEN')
       // A continuation can only be delivered by its real live parent.
       result={sessionId:input.childSessionId,parentSessionId:input.parentSessionId,rootSessionId:input.rootSessionId,
-        mechanism:'subagent-prompt',bindingId:binding.bindingId,revision:binding.revision}
+        mechanism:'subagent-prompt',bindingId:binding.bindingId,revision:binding.revision,slot:binding.slot}
     }
     await finalRecheck(auth,context,sourceBinding,binding,call)
     // Trusted in-memory capability only: never serialized into the route,

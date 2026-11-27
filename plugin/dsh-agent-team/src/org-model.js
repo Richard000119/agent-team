@@ -774,13 +774,18 @@ export function createOrgModel({ root, controlRoot=root, service, outcomes, disp
       ? body.declaredBy.trim().slice(0, 200)
       : null
     return { requestId, kind, role, sessionId, workspaceId, declaredBy,
+      ...(body.deliverIdentity===true?{deliverIdentity:true}:{}),
       ...(body.expectedRevision===undefined?{}:{expectedRevision:body.expectedRevision}),
       ...(body.bindingId===undefined?{}:{bindingId:body.bindingId}),
       ...(body.legacyOnly===undefined?{}:{legacyOnly:body.legacyOnly}) }
   }
 
   async function writeRoot(body,action) {
-    const input=requireWrite(body),slot=input.kind==='commander'?'project-commander':'overall-commander'
+    const normalized=requireWrite(body),tell=normalized.deliverIdentity===true
+    // The identity request is a delivery preference, not part of the authority write, so it
+    // is kept out of the fingerprint: the same requestId replays the same binding.
+    const {deliverIdentity:_ignored,...input}=normalized
+    const slot=input.kind==='commander'?'project-commander':'overall-commander'
     if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0)throw fail('请刷新绑定并提供 expectedRevision',400,'INVALID_REVISION')
     const fingerprint=fingerprintOf({action,...input})
     const before=await store.read()
@@ -789,7 +794,7 @@ export function createOrgModel({ root, controlRoot=root, service, outcomes, disp
     const beforeRoots=await authority.inspect(input.workspaceId)
     const priorBinding=beforeRoots.bindings.find(b=>b.slot===slot&&(slot==='overall-commander'||b.scope===input.workspaceId))
     const operationId=`org:${fingerprintOf({root:await realpath(root),workspaceId:input.workspaceId,requestId:input.requestId})}`
-    const rootInput={operationId,workspaceId:input.workspaceId,slot,sessionId:input.sessionId,expectedRevision:input.expectedRevision}
+    const rootInput={operationId,workspaceId:input.workspaceId,slot,sessionId:input.sessionId,expectedRevision:input.expectedRevision,...(tell?{deliverIdentity:true}:{})}
     if(action==='org-unbind')rootInput.bindingId=text(input.bindingId,'bindingId',200)
     const result=await authority.orgWrite(action,input,rootInput)
     try {

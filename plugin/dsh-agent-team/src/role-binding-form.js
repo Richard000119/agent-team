@@ -148,7 +148,10 @@ export function renderRoleBindingForm({
       bindBlocked?h('p',{role:'status',className:'atw-muted atw-help'},`绑定暂不可用：${bindBlocked}`):null),
     bindError?h('p',{role:'alert',className:'atw-error'},bindError):null,button('返回上一步',()=>{setBindAck(false);setFlowStep('choose')}),
     h('p',{className:'atw-muted atw-help'},'保存是单独确认操作；步骤切换不会提交绑定。'))
-  const complete=card('绑定已核对',h('p',{role:'status'},`当前工作区 · ${workspaceLabel(workspaceId)} · ${slot==='overall-commander'?'总指挥':'项目指挥'}`),
+  // The receipt is the authority on what was bound; the form slot is only the
+  // last pick and must never relabel a completed overall-commander binding.
+  const boundSlot=bindWork?.operation?.binding?.slot||slot
+  const complete=card('绑定已核对',h('p',{role:'status'},`当前工作区 · ${workspaceLabel(workspaceId)} · ${boundSlot==='overall-commander'?'总指挥（全局唯一）':boundSlot==='project-commander'?'项目指挥':String(boundSlot||'未确认')}`),
     h('p',{className:'atw-id'},`会话 · ${candidate}`),h('p',null,`绑定版本 · ${bindWork?.operation?.binding?.revision??'未知'}`),
     button('打开此会话对话',()=>openConversation(candidate),!candidate||!canOpenConversation),button('进入消息协作',onOpenMessages),
     h('p',{className:'atw-muted atw-help'},'真实会话在 DSH 对话中打开；此面板不代替会话发送消息。'))

@@ -29,16 +29,36 @@ test('a cold session falls back to the persisted header when live inspect fails'
   assert.deepEqual(view.events, [], 'no events are invented for a cold session')
 })
 
-test('a live session is used as-is and never consults persistence', async () => {
+test('a live session keeps its own events and unions the durable model evidence', async () => {
+  // Live inspect answers with control-plane events only; the model this session actually
+  // chose is recorded in the durable log. Returning live alone is what left a bound
+  // commander permanently `model-required`.
   let statCalls = 0
   const adapter = createInspectAdapter({
     lookup: key => key === 'sessionController'
       ? { inspect: async id => ({ meta: { ...header, id }, events: [{ type: 'session/event' }] }) }
-      : { stat: async () => { statCalls += 1; return null } },
+      : {
+          stat: async () => (statCalls += 1, { header: { ...header, id: 'session-live' } }),
+          open: async () => ({
+            read: async () => ({ eventState: 'ok', events: [{ type: 'model/selection', data: { provider: 'deepseek-official', model: 'deepseek-flash' } }] }),
+            close: async () => {},
+          }),
+        },
+  })
+  const view = await adapter.inspect('session-live')
+  assert.equal(statCalls, 1, 'the durable log is consulted for the missing evidence')
+  assert.equal(view.meta.id, 'session-live', 'the live header stays authoritative')
+  assert.deepEqual(view.events.map(event => event.type), ['model/selection', 'session/event'])
+})
+
+test('a live session with no readable durable log still answers with its own events', async () => {
+  const adapter = createInspectAdapter({
+    lookup: key => key === 'sessionController'
+      ? { inspect: async id => ({ meta: { ...header, id }, events: [{ type: 'session/event' }] }) }
+      : { stat: async () => null },
   })
   const view = await adapter.inspect('session-live')
   assert.equal(view.events.length, 1)
-  assert.equal(statCalls, 0)
 })
 
 test('a genuinely missing session preserves the original live error', async () => {

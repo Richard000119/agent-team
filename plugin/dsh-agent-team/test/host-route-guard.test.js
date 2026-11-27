@@ -167,8 +167,12 @@ test('model-dispatch keeps the explicit owner gate', { skip }, async () => {
   assert.equal((await dead.json()).error.code, 'PARENT_NOT_LIVE')
   host2.services.sessionController.inspect = async id => ({ meta: { id, cwd: ROOT }, events: [] })
   const unknown = await post(route2, { action: 'catalog', workspaceId: host2.workspaceId, rootSessionId: 'dead-root' })
-  assert.equal(unknown.status, 409)
-  assert.equal((await unknown.json()).error.code, 'MODEL_REQUIRED', 'store-seeded ready cannot prove an unknown model')
+  // Reading the directory is not a dispatch: it must stay available before the session
+  // has any model evidence, otherwise a fresh install can never pick a first model.
+  assert.equal(unknown.status, 200)
+  assert.equal((await unknown.json()).ok, true, 'an unproven model must not block the catalog read')
+  const blocked = await post(route2, { action: 'prepare', workspaceId: host2.workspaceId, rootSessionId: 'dead-root', taskRef: {}, expectedTaskVersionToken: 'v', requestId: 'owner-gate', choice: { mode: 'explicit', selection: { provider: 'deepseek-official', model: 'deepseek-flash' } } })
+  assert.equal(blocked.status, 409, 'dispatch still requires durable model evidence')
 })
 
 test('p0-read reaches the real store and reports the registered binding', { skip: skip || (BOUND_WORKSPACE ? false : 'set WORKBENCH_WORKSPACE_ID to run against this installation') }, async () => {

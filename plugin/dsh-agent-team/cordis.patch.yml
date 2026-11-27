@@ -1,4 +1,10 @@
 - insert:
     - id: dsh-agent-team
       name: dsh-agent-team
-      config: {}
+      config:
+        features:
+          unifiedCommandEntry: true
+          unifiedDispatch: true
+          aiDraft: false
+        modelDispatch:
+          enabled: true

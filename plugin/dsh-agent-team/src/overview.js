@@ -79,7 +79,10 @@ export async function managementOverview({workspaces,observe,readLedger,items,ve
    }catch(error){ledger={errors:[{error:error.message}]};attention.push({id:`ledger-error:${workspace.id}`,workspaceId:workspace.id,kind:'data',source:'ledger',status:'open',title:'任务账本读取失败',detail:error.message})}
   }
   for(const session of observed?.sessions ?? []){
-   const failed=session.recent?.filter(event=>event.type==='tool/result' && event.error).at(-1)
+   // Harness records aborted calls as errors. Keep the raw result in the session
+   // history, but do not surface the cancellation as a failure suggestion.
+   const failed=session.recent?.findLast(event=>event.type==='tool/result' && event.error
+    && !/^(?:Error:\s*)?tool call aborted$/i.test(event.text?.trim() ?? ''))
    if(failed) attention.push({id:`suggestion:${workspace.id}:${session.id}:${failed.seq ?? failed.time}`,workspaceId:workspace.id,kind:'suggestion',source:'observation',status:'open',title:'最近工具返回错误，建议查看',detail:failed.text || '工具返回错误；不代表整个项目失败',sessionId:session.id,seq:failed.seq ?? null,time:failed.time ?? null})
   }
   // Evidence is only collected for tracker workspaces; a non-tracker workspace

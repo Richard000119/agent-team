@@ -1,6 +1,11 @@
 // Auth is constructed by trusted backend entry points, never from JSON args.
 import {DELIVERY, REVIEW} from './command-message-store.js'
 const ROLES = Object.freeze({OVERALL: 'overall-commander', PROJECT: 'project-commander'})
+// `role:<key>` slots carry identity only, but they must still be able to receive a task and
+// answer back to the commander that minted them. They are addressable strictly inside one
+// workspace and never against another role slot.
+const ROLE_SLOT = /^role:[\p{L}\p{N}][\p{L}\p{N}_-]{0,39}$/u
+const isRoleSlot = slot => typeof slot === 'string' && ROLE_SLOT.test(slot)
 function fail(code, status = 400, message = code) { throw Object.assign(new Error(message), {code, status}) }
 function required(value, max = 200) {
   if (typeof value !== 'string' || !value.trim() || value.length > max) fail('COMMAND_MESSAGE_INVALID')
@@ -8,7 +13,8 @@ function required(value, max = 200) {
 }
 function snapshot(binding) {
   if (!binding?.bindingId || !binding.sessionId || !binding.workspaceId || !Number.isInteger(binding.revision)) fail('BINDING_INVALID', 403)
-  if (!Object.values(ROLES).includes(binding.slot) || (binding.role !== undefined && binding.role !== binding.slot)) fail('BINDING_INVALID', 403)
+  if (!Object.values(ROLES).includes(binding.slot) && !isRoleSlot(binding.slot)) fail('BINDING_INVALID', 403)
+  if (binding.role !== undefined && binding.role !== binding.slot && !isRoleSlot(binding.slot)) fail('BINDING_INVALID', 403)
   if (binding.modelState !== 'ready') fail('MODEL_REQUIRED', 409)
   return {bindingId: binding.bindingId, sessionId: binding.sessionId, workspaceId: binding.workspaceId,
     revision: binding.revision, slot: binding.slot, role: binding.role ?? binding.slot}
@@ -47,8 +53,13 @@ export function createCommandMessageService({store, delivery, roots, readEvidenc
   }
   function direction(sender, target) {
     if (sender.sessionId === target.sessionId) fail('SELF_DELIVERY_DENIED', 403)
+    const senderRole = isRoleSlot(sender.slot), targetRole = isRoleSlot(target.slot)
+    if (senderRole && targetRole) fail('COMMAND_MESSAGE_ROLE_TO_ROLE_DENIED', 403)
     if (sender.role === ROLES.PROJECT && target.role === ROLES.PROJECT) fail('COMMAND_MESSAGE_CROSS_PROJECT_DENIED', 403)
     if (sender.role === ROLES.OVERALL && target.role === ROLES.OVERALL) fail('COMMAND_MESSAGE_DIRECTION_DENIED', 403)
+    // Role slots are workspace-local: a commander may address the roles it minted, and a
+    // role may answer back, but neither may cross a workspace boundary this way.
+    if ((senderRole || targetRole) && sender.workspaceId !== target.workspaceId) fail('COMMAND_MESSAGE_CROSS_WORKSPACE_DENIED', 403)
   }
   async function dispatch(auth, message, call) {
     async function prepareDispatch() {

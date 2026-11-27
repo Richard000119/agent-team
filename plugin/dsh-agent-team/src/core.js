@@ -125,24 +125,28 @@ export function runBridge(python, bridge, workspace, payload) {
     child.stdin.end(JSON.stringify(payload))
   })
 }
+// The last thing the assistant said in a session, from either a live snapshot or a
+// persisted event list. Commanders report with this text, so it must be the same
+// extraction the workbench shows; nothing here may invent content.
+export function lastAssistantText(events, limit = 2000) {
+  const list = Array.isArray(events) ? events : []
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const event = list[i]
+    if (event?.type !== 'assistant/message') continue
+    const content = event.data?.content ?? event.data?.message?.content
+    const messageText = typeof content === 'string' ? content : Array.isArray(content)
+      ? content.filter(part => part && part.type === 'text' && typeof part.text === 'string').map(part => part.text).join('\n')
+      : ''
+    if (messageText.trim()) return messageText.trimEnd().slice(-Math.max(1, limit))
+  }
+  return ''
+}
 export function sessionView(session) {
   if (!session) return { activity:'inactive', lastText:'', lastEventTime:null }
   const events = session.snapshotEvents?.() ?? []
   const last = events.at(-1)
-  let running = false; let lastText = ''
-  for (let i=events.length-1; i>=0; i--) {
-    const event = events[i]
-    if (event.type === 'assistant/message') {
-      const content = event.data?.content ?? event.data?.message?.content
-      const messageText = typeof content === 'string' ? content : Array.isArray(content)
-        ? content.filter(part => part.type === 'text').map(part => part.text).join('\n')
-        : ''
-      if (messageText.trim()) {
-        lastText = messageText.trimEnd().slice(-2000)
-        break
-      }
-    }
-  }
+  let running = false
+  const lastText = lastAssistantText(events, 2000)
   for (let i=events.length-1; i>=0; i--) {
     if (events[i].type === 'turn/end') break
     if (events[i].type === 'turn/start') { running = true; break }

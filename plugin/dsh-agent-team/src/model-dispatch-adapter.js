@@ -19,7 +19,17 @@ const service=(ctx,name)=>{try{const viaGet=typeof ctx.get==='function'?ctx.get(
 // the only one.
 const scopeAllowed=(allowedRootSessionIds,allowedWorkspaceIds,input)=>(allowedRootSessionIds.length===0||allowedRootSessionIds.includes(input.rootSessionId))&&(allowedWorkspaceIds.length===0||allowedWorkspaceIds.includes(input.workspaceId))
 const safeRoute=r=>r&&Object.keys(r).every(k=>['provider','model','reasoningEffort'].includes(k))&&typeof r.provider==='string'&&r.provider&&typeof r.model==='string'&&r.model&&(!('reasoningEffort'in r)||typeof r.reasoningEffort==='string')
-export function intersectRoutes(catalog,allowedRoutes){const allow=new Set((allowedRoutes??[]).map(r=>`${r.provider}\0${r.model}`));return (catalog??[]).flatMap(g=>(g.models??[]).map(m=>({provider:g.id,model:m.id,reasoning:m.reasoning})).filter(r=>allow.has(`${r.provider}\0${r.model}`)))}
+// An empty allowlist means "every route the host actually serves", the same reading
+// `scopeAllowed` gives an empty workspace/root allowlist. Treating `[]` as "nothing is
+// allowed" left the picker with an empty intersection, so no model could ever be chosen
+// on a default install (the UI reported "允许清单与运行目录的交集为空").
+export function intersectRoutes(catalog,allowedRoutes){
+  const routes=(catalog??[]).flatMap(g=>(g.models??[]).map(m=>({provider:g.id,model:m.id,reasoning:m.reasoning})))
+  const list=Array.isArray(allowedRoutes)?allowedRoutes:[]
+  if(list.length===0)return routes
+  const allow=new Set(list.map(r=>`${r.provider}\0${r.model}`))
+  return routes.filter(r=>allow.has(`${r.provider}\0${r.model}`))
+}
 export function validateChoice(choice){if(!choice||Object.keys(choice).some(k=>!['mode','selection'].includes(k))||choice.mode!=='explicit'||!safeRoute(choice.selection))fail('CHOICE_REQUIRED');return choice.selection}
 export function routeKey(r){return `${r.provider}\0${r.model}${r.reasoningEffort?`\0${r.reasoningEffort}`:''}`}
 export function makeTaskVersionToken(snapshot){return `sha256:${sha256(Buffer.from(canonical(snapshot),'utf8'))}`}
@@ -98,7 +108,10 @@ export function createHostReadAuth({ctx,controlRoot,allowedRootSessionIds=[],all
   // Catalog reads use durable host evidence, not current-chat liveness.
   const workspace=await resolveAuthorizedWorkspace(input.workspaceId),registered=service(ctx,'workspaceRegistry')?.get(input.workspaceId)
   if(!registered||!registered.sessionIds?.includes(input.rootSessionId)||await realpath(registered.path)!==await realpath(workspace.root))fail('OWNER_REQUIRED',403)
-  const binding=await createRootAuthority({controlRoot,registry:service(ctx,'workspaceRegistry'),lookup:name=>service(ctx,name),authorizeWorkspace}).bound({workspaceId:input.workspaceId,sessionId:input.rootSessionId,revision:input.binding?.revision})
+  // Read-only surfaces (catalog / task-source / status) must answer for a root whose
+  // model is still unconfirmed: the operator needs the list in order to choose a model.
+  // The model-ready gate belongs to writes (prepare/confirm), not to reads.
+  const binding=await createRootAuthority({controlRoot,registry:service(ctx,'workspaceRegistry'),lookup:name=>service(ctx,name),authorizeWorkspace}).bound({workspaceId:input.workspaceId,sessionId:input.rootSessionId,revision:input.binding?.revision},{requireModel:false})
   if(input.binding?.bindingId && binding.bindingId!==input.binding.bindingId)fail('BINDING_STALE',409)
   return true
  }

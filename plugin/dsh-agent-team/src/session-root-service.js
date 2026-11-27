@@ -3,6 +3,8 @@ import {realpath, stat} from 'node:fs/promises'
 import {samePath, sessionDirectoryMatches} from './core.js'
 import {createSessionRootAdapter, rootError, sessionModelEvidence} from './session-root-adapter.js'
 import {rootFingerprint} from './session-root-store.js'
+import {createSessionDelivery} from './session-delivery.js'
+import {withIdentity} from './identity-prompts.js'
 
 const fail = (code,status = 400,message = code) => { throw rootError(code,status,message) }
 const field = (value,name,limit = 200) => {
@@ -88,6 +90,42 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     const count = Array.isArray(info.events) ? info.events.length : 0
     fail('MODEL_SELECTION_UNKNOWN',503,`模型未确认：请求 ${wanted.provider}/${wanted.model}；会话日志证据 ${seen}（读到 ${count} 条事件）；宿主回执 ${echoed ? `${echoed.provider}/${echoed.model}` : '无'}`)
   }
+  // A blank session becomes visible to the host only after its first durable write, and
+  // that write can lag the selectModel echo. Retry the verification window instead of
+  // failing a session the host already accepted.
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+  async function settleRoot(workspaceId,sessionId,wanted,echo,call = {},attempts = 8) {
+    let last
+    for (let index = 0; index < attempts; index += 1) {
+      try { return await confirmSelection(workspaceId,sessionId,wanted,echo,call) }
+      catch (error) {
+        last = error
+        if (error?.code !== 'SESSION_NOT_FOUND' && error?.code !== 'MODEL_SELECTION_UNKNOWN') break
+        await sleep(150 + index * 100)
+        call.signal?.throwIfAborted()
+      }
+    }
+    throw last
+  }
+  // `modelPolicy:'inherit'` reads the caller's own confirmed route. It exists because an
+  // agent caller cannot see the model catalog when it is asked to create a role session:
+  // forcing an explicit provider/model would make role creation impossible from a tool.
+  async function inheritedSelection(auth,call = {}) {
+    let sessionId = null, workspaceId = null
+    if (auth?.kind === 'session') {
+      const binding = store.bySession(auth.sessionId)
+      if (!binding) fail('MANAGEMENT_FORBIDDEN',403)
+      sessionId = binding.sessionId; workspaceId = binding.workspaceId
+    } else if (auth?.kind === 'owner' && auth.sourceBindingId) {
+      const binding = store.getBinding(auth.sourceBindingId)
+      if (binding) { sessionId = binding.sessionId; workspaceId = binding.workspaceId }
+    }
+    if (!sessionId) fail('CHOICE_REQUIRED',400,'inherit 需要调用方本身是已绑定会话')
+    const info = await validateRoot(workspaceId,sessionId,call)
+    const evidence = sessionModelEvidence(info.events)
+    if (!evidence.selection) fail('CHOICE_REQUIRED',400,'调用方会话还没有确认模型，无法 inherit')
+    return evidence.selection
+  }
   async function validatedBinding(id,revision,call = {},requireModel = true) {
     let binding = store.getBinding(field(id,'BINDING_ID'))
     if (!binding) fail('BINDING_NOT_FOUND',404)
@@ -116,12 +154,22 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     }
     return binding
   }
-  async function management(auth,slot,call) {
+  async function management(auth,slot,call,workspaceId) {
     identity(auth)
     if (auth.kind === 'owner') return null
     const binding = await source(auth,call,false)
-    if (binding.slot !== 'overall-commander' || slot === 'overall-commander') fail('MANAGEMENT_FORBIDDEN',403)
-    return binding
+    if (slot === 'overall-commander') fail('MANAGEMENT_FORBIDDEN',403)
+    if (binding.slot === 'overall-commander') return binding
+    // A project commander may mint identity only inside its own workspace, and only in
+    // `role:<key>` slots (`slot === undefined` means "create a session here, bind later").
+    // Commander slots stay with the overall commander, so this delegation cannot escalate
+    // and a project commander can never reach another workspace's roots.
+    if (binding.slot === 'project-commander') {
+      const sameWorkspace = typeof workspaceId === 'string' && workspaceId === binding.workspaceId
+      const roleSlot = slot === undefined || (typeof slot === 'string' && ROLE_SLOT.test(slot))
+      if (sameWorkspace && roleSlot) return binding
+    }
+    fail('MANAGEMENT_FORBIDDEN',403)
   }
   // Bootstrap exception: the FIRST overall-commander binding must be creatable from a
   // session identity, or no tool caller can ever establish one (management() would
@@ -155,7 +203,9 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
       const info = await validateRoot(op.input.workspaceId,op.requestedSessionId,call)
       if (op.input.agentPreset !== undefined && info.header.agentPreset !== op.input.agentPreset) fail('CREATE_IDENTITY_MISMATCH',409)
       const {selection} = sessionModelEvidence(info.events)
-      const ready = selection && ['provider','model','reasoningEffort'].every(key => selection[key] === op.input.selection[key])
+      // `inherit` has no recorded selection to compare against: any confirmed route counts.
+      const wanted = op.input.selection
+      const ready = selection && (!wanted || ['provider','model','reasoningEffort'].every(key => selection[key] === wanted[key]))
       return store.update(op.actor,op.operationId,{state:'created',sessionId:op.requestedSessionId,
         modelState:ready ? 'ready' : 'model-required',selection:ready ? selection : null,error:null},
       {expectedVersion:op.version ?? 0})
@@ -175,12 +225,19 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     if (input.mode === 'existing') {
       if (!normalized.sessionId || input.modelPolicy !== 'preserve' || input.selection !== undefined || input.agentPreset !== undefined) fail('INVALID_MODEL_POLICY')
     } else {
-      if (input.sessionId !== undefined || input.modelPolicy !== 'explicit') fail('INVALID_MODEL_POLICY')
-      shape(input.selection,['provider','model','reasoningEffort'])
-      normalized.selection = {provider:field(input.selection.provider,'PROVIDER'),model:field(input.selection.model,'MODEL')}
-      if (input.selection.reasoningEffort !== undefined) normalized.selection.reasoningEffort = field(input.selection.reasoningEffort,'EFFORT')
+      if (input.sessionId !== undefined || !['explicit','inherit'].includes(input.modelPolicy)) fail('INVALID_MODEL_POLICY')
+      if (input.modelPolicy === 'inherit') {
+        // Inherited selection: the caller's own confirmed model becomes the new session's
+        // model. Resolved after reservation, so the fingerprint stays stable even though the
+        // concrete route may change when the caller re-selects later.
+        if (input.selection !== undefined) fail('INVALID_MODEL_POLICY')
+      } else {
+        shape(input.selection,['provider','model','reasoningEffort'])
+        normalized.selection = {provider:field(input.selection.provider,'PROVIDER'),model:field(input.selection.model,'MODEL')}
+        if (input.selection.reasoningEffort !== undefined) normalized.selection.reasoningEffort = field(input.selection.reasoningEffort,'EFFORT')
+      }
     }
-    const authority = await management(auth,undefined,call)
+    const authority = await management(auth,undefined,call,normalized.workspaceId)
     await workspace(normalized.workspaceId,input.mode === 'existing' ? 'session-root-bind' : 'session-root-ensure')
     call.signal?.throwIfAborted()
     const reserved = reserve(auth,normalized.operationId,'ensure',normalized,
@@ -211,8 +268,11 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
         return result(store.update(op.actor,op.operationId,{state:'unknown',sessionId:receipt?.sessionId ?? null,
           error:{code:'CREATE_ID_CHANGED'}}),!reserved.created)
       }
-      const info = await validateRoot(normalized.workspaceId,receipt.sessionId,call)
-      if (normalized.agentPreset !== undefined && info.header.agentPreset !== normalized.agentPreset) fail('CREATE_IDENTITY_MISMATCH',409)
+      // A blank session has neither an attached agent nor a persisted log yet, so the host
+      // answers inspect/stat for it with `SESSION_NOT_FOUND` until the first durable write
+      // lands. The create receipt is the authoritative proof of creation, so verification
+      // moves after `selectModel` (that first write) instead of rejecting a session the
+      // host just accepted.
       // Record positive creation before model selection. A selection failure cannot recreate it.
       op = store.update(op.actor,op.operationId,{state:'created',sessionId:receipt.sessionId,modelState:'model-required',error:null})
     } catch (error) {
@@ -221,8 +281,13 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
       return result(op,!reserved.created)
     }
     try {
-      const selected = await adapter.selectModel({sessionId:op.sessionId,...normalized.selection},call)
-      const confirmed = await confirmSelection(normalized.workspaceId,op.sessionId,normalized.selection,selected,call)
+      const selection = normalized.selection ?? await inheritedSelection(auth,call)
+      const selected = await adapter.selectModel({sessionId:op.sessionId,...selection},call)
+      const confirmed = await settleRoot(normalized.workspaceId,op.sessionId,selection,selected,call)
+      if (normalized.agentPreset !== undefined) {
+        const info = await validateRoot(normalized.workspaceId,op.sessionId,call)
+        if (info.header.agentPreset !== normalized.agentPreset) fail('CREATE_IDENTITY_MISMATCH',409)
+      }
       op = store.update(op.actor,op.operationId,{modelState:'ready',selection:confirmed,error:null,
         modelSideEffect:'host-default-selection-save'})
     } catch (error) {
@@ -234,18 +299,48 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
   // solely through the two commander slots, so a role binding can never grant command.
   const ROLE_SLOT=/^role:[\p{L}\p{N}][\p{L}\p{N}_-]{0,39}$/u
   function slotOf(input){const slot=input.slot;if(typeof slot==='string'&&(['overall-commander','project-commander'].includes(slot)||ROLE_SLOT.test(slot)))return slot;fail('INVALID_SLOT')}
+  // A binding is an authority write; the session it points at learns nothing from it. Tell
+  // the session what it now is, once, with the same descriptor the dispatch path injects:
+  // an overall commander bound by a human must be able to answer "who am I" without anyone
+  // pasting the rules into its composer. Replays reuse one requestId, so a retried bind
+  // cannot stack identity blocks.
+  async function tellIdentity(binding, workspaceId) {
+    const sessionId = binding?.sessionId
+    if (typeof sessionId !== 'string' || !sessionId) return null
+    try {
+      const slot = typeof binding.slot === 'string' && binding.slot ? binding.slot : 'role'
+      let row = null
+      try { row = await workspace(binding.workspaceId ?? workspaceId, 'session-root-bind') } catch { row = null }
+      const text = withIdentity('', {slot, vars: {
+        workspaceId: binding.workspaceId ?? workspaceId ?? '',
+        workspaceTitle: row?.title ?? binding.workspaceId ?? workspaceId ?? '',
+        workspacePath: row?.path ?? '',
+        roleName: slot.startsWith('role:') ? slot.slice(5) : null,
+        slug: null,
+        taskId: null,
+      }})
+      const outcome = await createSessionDelivery({lookup}).deliver({requestId:`bind-identity-${binding.bindingId ?? sessionId}`,sessionId,text})
+      return outcome?.status === 'accepted' ? {status:'accepted'} : {status:outcome?.status ?? 'rejected',...(outcome?.failureCode ? {code:outcome.failureCode} : {})}
+    } catch (error) {
+      return {status:'failed',code:String(error?.code ?? error?.message ?? error)}
+    }
+  }
   async function bindRoot(auth,input,call = {}) {
-    shape(input,['operationId','workspaceId','slot','sessionId','expectedRevision'])
+    shape(input,['operationId','workspaceId','slot','sessionId','expectedRevision','deliverIdentity'])
     const normalized = {operationId:field(input.operationId,'OPERATION_ID'),workspaceId:field(input.workspaceId,'WORKSPACE_ID'),
       slot:slotOf(input),sessionId:field(input.sessionId,'SESSION_ID'),expectedRevision:input.expectedRevision}
     if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0) fail('INVALID_REVISION')
     await workspace(normalized.workspaceId,'session-root-bind')
     const bootstrapped = await bootstrap(auth,normalized.slot,normalized.workspaceId,normalized.sessionId)
-    const authority = bootstrapped ? null : await management(auth,input.slot,call)
+    const authority = bootstrapped ? null : await management(auth,input.slot,call,normalized.workspaceId)
     const reservation = reserve(auth,normalized.operationId,'bind',normalized)
-    if (reservation.operation.binding) return {binding:reservation.operation.binding,replayed:true}
+    // Explicit opt-in: the form that binds a commander asks for the descriptor, while a
+    // programmatic bind (tests, tools) must not turn an authority write into a chat message.
+    const tell = input.deliverIdentity === true
+    if (reservation.operation.binding) return {binding:reservation.operation.binding,replayed:true,...(tell?{identity:await tellIdentity(reservation.operation.binding,normalized.workspaceId)}:{})}
     const info = await validateRoot(normalized.workspaceId,normalized.sessionId,call)
-    return store.bind(identity(auth),normalized.operationId,{...normalized,modelState:sessionModelEvidence(info.events).modelState},authority)
+    const saved = store.bind(identity(auth),normalized.operationId,{...normalized,modelState:sessionModelEvidence(info.events).modelState},authority)
+    return tell ? {...saved,identity:await tellIdentity(saved?.binding ?? saved,normalized.workspaceId)} : saved
   }
   async function unbindRoot(auth,input,call={}) {
     shape(input,['operationId','workspaceId','slot','sessionId','bindingId','expectedRevision'])
@@ -302,6 +397,7 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
       catch (error) { if (error?.status === 403 && error.code !== 'ROOT_REQUIRED') throw error }
       output.binding = {...binding,modelState}
     }
+    if (Array.isArray(adapter.diagnostics) && adapter.diagnostics.length) output.diagnostics = adapter.diagnostics.slice(-8)
     return output
   }
   // Operator read: the current workspace's ordinary ROOT sessions, so the UI can

@@ -65,3 +65,17 @@ projects/session-link-review/artifacts/AUDIT-001/host-session-controller/
 # 同上，验收结论以 qa/*.md 与 ac*.json 为准，工作区可重跑
 projects/session-link-review/artifacts/SESS-008/**/work/
 projects/session-link-review/artifacts/SESS-008/qa/raw/
+
+# 本地打包产物（node scripts/build.mjs + npm pack 可再生，不入库）
+plugin/dsh-agent-team/*.tgz
+
+# 本地调试探针与解包勘察脚本（开发机工具，不入库）
+plugin/dsh-agent-team/scripts/_*.mjs
+plugin/dsh-agent-team/_*.mjs
+_asar_*.py
+_dump_*.py
+_peek_header.py
+_persistence-*.ts
+_sc-*.js
+_sc-*.md
+.edge-probe/

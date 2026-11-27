@@ -39,6 +39,7 @@ import { createReadOnlyStore } from './host-readonly-store.js'
 import { loadMappingDocument, DEFAULT_MAPPING_PATH } from './project-identity.js'
 import { createWorkspaceContextFactory } from './workspace-context.js'
 import { createWorkspaceLifecycle } from './workspace-lifecycle.js'
+import { identitySlotOf, identityText, withIdentity } from './identity-prompts.js'
 import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -46,13 +47,14 @@ import { homedir } from 'node:os'
 import { realpath } from 'node:fs/promises'
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView } from './core.js'
+import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView, lastAssistantText } from './core.js'
+import { reportText } from './report-text.js'
 import { describePythonResolution } from './python-resolver.js'
 import { withSessionInspect } from './session-inspect-compat.js'
 
 export const name = 'dsh-agent-team'
 export const inject = ['connection', 'workspaceRegistry', 'sessions', 'sessionPersistence', 'subagents']
-const modelDispatchSchema=Schema.boolean&&Schema.array?{modelDispatch:Schema.object({enabled:Schema.boolean().default(false),allowedRoutes:Schema.array(Schema.object({provider:Schema.string().required(),model:Schema.string().required()})).default([]),allowedRootSessionIds:Schema.array(Schema.string()).default([]),allowedWorkspaceIds:Schema.array(Schema.string()).default([])}).default({enabled:false,allowedRoutes:[],allowedRootSessionIds:[],allowedWorkspaceIds:[]})}:{}
+const modelDispatchSchema=Schema.boolean&&Schema.array?{modelDispatch:Schema.object({enabled:Schema.boolean().default(false),allowedRoutes:Schema.array(Schema.object({provider:Schema.string().required(),model:Schema.string().required()})).default([]),allowedRootSessionIds:Schema.array(Schema.string()).default([]),allowedWorkspaceIds:Schema.array(Schema.string()).default([]),notifyMode:Schema.string().default('failures'),reportBody:Schema.boolean().default(true)}).default({enabled:false,allowedRoutes:[],allowedRootSessionIds:[],allowedWorkspaceIds:[],notifyMode:'failures',reportBody:true})}:{}
 // An omitted ledger flag keeps explicit roots in single-root compatibility mode.
 const featuresSchema=Schema.boolean?{features:Schema.object({multiWorkspaceLedger:Schema.boolean(),unifiedCommandEntry:Schema.boolean().default(true),unifiedDispatch:Schema.boolean().default(false),aiDraft:Schema.boolean().default(false)}).default({unifiedCommandEntry:true,unifiedDispatch:false,aiDraft:false})}:{}
 export const Config = Schema.object({workspaceRoot:Schema.string(),python:Schema.string(),...featuresSchema,...modelDispatchSchema})
@@ -684,6 +686,7 @@ export function apply(ctx, config) {
   }
   async function sweepModelReports() {
     const mode = String(config.modelDispatch?.notifyMode ?? 'failures')
+    const reportBody = config.modelDispatch?.reportBody !== false
     let stores
     if (typeof multi === 'function' && multi()) {
       let scopes = []
@@ -724,10 +727,19 @@ export function apply(ctx, config) {
         try { events = (await controller.inspect(dispatch.childId))?.events ?? [] } catch { continue }
         if (![...events].reverse().some(event => event?.type === 'turn/end')) continue
         const line = (dispatch.role ? dispatch.role + '：' : '') + 'ok'
-        try { appendReceipt({ kind: 'ok', receipt: line, dispatchId: dispatch.dispatchId, role: dispatch.role ?? null, task: preview?.taskRef?.taskId ?? null }) } catch { /* file best effort */ }
-        try { store.update(dispatch.dispatchId, { reportDeliveredAt: Date.now(), receipt: line }) } catch { continue }
+        const body = lastAssistantText(events, 4000)
+        try { appendReceipt({ kind: 'ok', receipt: line, dispatchId: dispatch.dispatchId, role: dispatch.role ?? null, task: preview?.taskRef?.taskId ?? null, reportChars: body.length }) } catch { /* file best effort */ }
+        try { store.update(dispatch.dispatchId, { reportDeliveredAt: Date.now(), receipt: line, reportChars: body.length }) } catch { continue }
         if (mode === 'push' && commanderSessionId) {
           try { await createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver({ requestId: 'ack-' + dispatch.dispatchId, sessionId: commanderSessionId, text: line }) } catch { /* delivery best effort */ }
+        }
+        // The report is pushed on its own schedule: `notifyMode` governs the terse receipt,
+        // while `reportBody` governs whether the commander receives the finished content.
+        if (reportBody !== false && commanderSessionId) {
+          try {
+            await createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver({ requestId: 'report-' + dispatch.dispatchId, sessionId: commanderSessionId, text: reportText(dispatch, preview, body) })
+            try { store.update(dispatch.dispatchId, { reportBodyDeliveredAt: Date.now() }) } catch { /* record best effort */ }
+          } catch { /* delivery best effort */ }
         }
       }
     }
@@ -741,9 +753,13 @@ export function apply(ctx, config) {
     async fetch(request){
       const rejected=(code,status,details={})=>Response.json({ok:false,error:{code,message:'Model dispatch request rejected',...details}},{status,headers})
       const settings=config.modelDispatch??{}
-      if(settings.enabled!==true)return rejected('DISPATCH_DISABLED',503)
       let body
       try{body=await readBody(request)}catch(error){return rejected(error.status===413?'BODY_TOO_LARGE':'INVALID_JSON',error.status===413?413:400)}
+      // Reading the model list is not a dispatch. The operator needs the catalog (and the
+      // status of a dispatched request) before and without enabling model dispatch, so the
+      // read-only actions stay open; every write action still requires the flag.
+      const readOnlyModelActions=new Set(['catalog','task-source','status'])
+      if(settings.enabled!==true&&!readOnlyModelActions.has(body?.action))return rejected('DISPATCH_DISABLED',503)
       // The host's startActivation consumes `signal` unconditionally
       // (dsh-subagent materialize(): `inputs.signal.throwIfAborted()`), so an
       // undefined signal throws TypeError before the child session exists.
@@ -782,7 +798,7 @@ export function apply(ctx, config) {
           const actual=created?.sessionId??sessionId
           if(created?.sessionId&&created.sessionId!==sessionId)throw Object.assign(new Error('CREATE_ID_CHANGED'),{code:'CREATE_ID_CHANGED'})
           await services.sessionController.selectModel({sessionId:actual,...selection})
-          const outcome=await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId,sessionId:actual,text:prompt,signal:dispatchAbort.signal})
+          const outcome=await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId,sessionId:actual,text:withIdentity(prompt,{slot:'role:'+(typeof role==='string'&&role.trim()?role.trim():'member'),vars:{workspaceId,workspacePath:dispatchRoot,roleName:typeof role==='string'&&role.trim()?role.trim():'执行成员'}}),signal:dispatchAbort.signal})
           if(outcome.status!=='accepted')throw Object.assign(new Error(outcome.failureMessage||'DELIVERY_REJECTED'),{code:outcome.failureCode||'DELIVERY_REJECTED'})
           // Identity: bind the worker to a role slot (identity only; never command authority).
           let roleBound=false,roleError=null
@@ -807,8 +823,9 @@ export function apply(ctx, config) {
           const dispatch=store.get(dispatchId)
           if(!dispatch)return {delivered:false,reason:'DISPATCH_NOT_FOUND'}
           const preview=store.get(dispatch.previewId)
-          const outcome=await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId:`report-${dispatchId}`,sessionId:commanderSessionId,text:receiptLine(dispatch,preview)})
-          return outcome.status==='accepted'?{delivered:true}:{delivered:false,reason:outcome.failureCode||'DELIVERY_REJECTED'}
+          const text=reportText({...dispatch,childId:dispatch.childId??sessionId},preview,lastAssistantText(events,4000))
+          const outcome=await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId:`report-${dispatchId}`,sessionId:commanderSessionId,text})
+          return outcome.status==='accepted'?{delivered:true,chars:text.length}:{delivered:false,reason:outcome.failureCode||'DELIVERY_REJECTED'}
         },childStatus:async childId=>{
           // `unknown` must be re-checkable against the host: a reserved child id that was
           // never created is a failure, not an open-ended unknown.
@@ -937,6 +954,151 @@ export function apply(ctx, config) {
         // P4-02 host wiring: read-only views over the phase-3 stores. Under the
         // default flag they stay tracker-scoped; under multiWorkspaceLedger they
         // resolve the per-root hostReadonly + mapping (c2 §1.2A, c7 #8/#9).
+        if (body.action === 'collab-status') {
+          // One read that answers "is this workspace collaborating, and does it already have
+          // a commander?" for the whole portfolio. bindings live in a single control-root
+          // store, so every workspace's slots come from one inspect instead of N reads.
+          const authority = createRootAuthority({controlRoot:workspaceRoot,registry:ctx.workspaceRegistry,lookup:key=>serviceOf(ctx,key),authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)})
+          const ids = [...new Set(Array.isArray(body.workspaceIds)
+            ? body.workspaceIds.filter(id=>typeof id==='string'&&id)
+            : ctx.workspaceRegistry.list().map(row=>row.id))]
+          const bindings = await authority.inspect(registered.id).then(result => result.bindings).catch(() => null)
+          const slotRow = row => row ? {sessionId:row.sessionId,bindingId:row.bindingId??null,revision:row.revision??null,modelState:row.modelState??null} : null
+          const rows = await Promise.all(ids.map(async id => {
+            const registryRow = ctx.workspaceRegistry.get(id)
+            let enabled = null, enabledAt = null, authorized = false
+            try {
+              const {workspace} = await lifecycle.request({action:'workspace-status',workspaceId:id})
+              authorized = workspace?.authorized === true
+              if (authorized && !workspace.markerError && typeof workspace.initialized === 'boolean') {
+                enabled = workspace.initialized
+                enabledAt = enabled ? workspace.enabledAt ?? null : null
+              }
+            } catch { /* unreadable status is unknown */ }
+            const commanderKnown = authorized && Array.isArray(bindings)
+            return {
+              workspaceId:id,
+              title:registryRow?.title ?? null,
+              path:registryRow?.canonicalRoot ?? registryRow?.path ?? null,
+              enabled, enabledAt, commanderKnown,
+              projectCommander:commanderKnown ? slotRow(bindings.find(row=>row.slot==='project-commander'&&row.workspaceId===id)) : null,
+              overallCommander:commanderKnown ? slotRow(bindings.find(row=>row.slot==='overall-commander'&&row.workspaceId===id)) : null,
+            }
+          }))
+          return Response.json({ok:true,workspaceId:body.workspaceId,rows},{headers})
+        }
+        if (body.action === 'project-commanders-ensure' || body.action === 'workspaces-ensure') {
+          if (!multi()) throw fail('多工作区模式未开启', 400, 'MULTI_REQUIRED')
+          const requestedIds = Array.isArray(body.workspaceIds) ? body.workspaceIds.filter(id=>typeof id==='string'&&id) : []
+          const targetIds = requestedIds.length ? requestedIds : ctx.workspaceRegistry.list().map(row=>row.id)
+          // Provision one project commander per workspace from a single gesture. Each
+          // workspace gets its own explicit model pin. Operation ids are derived from the
+          // workspace id *and* the requested selection, so repeating the same gesture replays
+          // idempotently while choosing a different model is a new operation instead of an
+          // IDEMPOTENCY_CONFLICT against the earlier one.
+          const COMMANDER_CODE_TEXT = {
+            IDEMPOTENCY_CONFLICT: '该工作区已用不同参数创建过项目指挥；同一参数重复点击是幂等回放，换模型请重新选择后再提交。',
+            MODEL_REQUIRED: '该指挥会话的模型尚未就绪，请先在「角色绑定」里确认模型。',
+            ROLE_NOT_BOUND: '该工作区还没有项目指挥绑定。',
+            ENSURE_FAILED: '项目指挥会话未创建成功。',
+            SESSION_NOT_FOUND: '会话刚创建时宿主还没把它写到磁盘，校验读不到；稍等几秒重试一次。若持续出现，请重启 DSH 后再试。',
+            MODEL_SELECTION_UNKNOWN: '会话日志里还没看到这次模型选择，稍后重试即可。',
+            CREATE_ID_CHANGED: '宿主给回了另一个会话 ID（目标会话已存在或被占用），已停止以免覆盖它。',
+          }
+          const ensureProjectCommanders = async ({ selection, workspaceIds, replace = false, title = '项目指挥', deliverIdentity = false }) => {
+            if (!selection || typeof selection.provider !== 'string' || typeof selection.model !== 'string') throw fail('INVALID_FIELD', 400, 'INVALID_FIELD')
+            // Salted per attempt generation: an operation id whose create+verify already
+            // ended `unknown` must not be replayed forever, otherwise one transient
+            // SESSION_NOT_FOUND would poison the same parameter set permanently.
+            const digest = createHash('sha256').update([selection.provider, selection.model, selection.reasoningEffort ?? '', title, 'v2'].join('|')).digest('hex').slice(0, 10)
+            const authority = createRootAuthority({controlRoot:workspaceRoot,registry:ctx.workspaceRegistry,lookup:key=>serviceOf(ctx,key),authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)})
+            const ids = Array.isArray(workspaceIds) ? workspaceIds.filter(id=>typeof id==='string'&&id) : targetIds
+            // A newly bound commander starts as a blank session: binding grants authority but
+            // tells the session nothing about it. When asked, the same gesture delivers the
+            // project-commander descriptor as the session's first message, so the identity a
+            // human sees in the workbench is also the identity the session was told about.
+            const deliverIdentityText = async (id, sessionId) => {
+              if (deliverIdentity !== true || !sessionId) return null
+              try {
+                const record = ctx.workspaceRegistry.get(id) ?? {}
+                const text = identityText('project-commander', {
+                  workspaceId: id,
+                  workspaceTitle: record.title ?? record.name ?? id,
+                  workspacePath: record.path ?? id,
+                })
+                const outcome = await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId:'pc-identity-'+id+'-'+digest, sessionId, text})
+                return {status:outcome.status, ...(outcome.failureCode ? {code:outcome.failureCode} : {})}
+              } catch (error) {
+                return {status:'failed', code:String(error?.code ?? error?.message ?? error)}
+              }
+            }
+            const rows = []
+            for (const id of ids) {
+              const row = {workspaceId:id}
+              try {
+                const snapshot = await authority.inspect(id)
+                const existing = (snapshot.bindings??[]).find(binding=>binding.slot==='project-commander'&&binding.workspaceId===id)??null
+                if (existing && replace !== true) {
+                  rows.push({...row,status:'kept',sessionId:existing.sessionId,bindingId:existing.bindingId,revision:existing.revision,modelState:existing.modelState??null,identity:await deliverIdentityText(id,existing.sessionId)})
+                  continue
+                }
+                const revision = Number.isSafeInteger(snapshot.slotRevisions?.['project-commander:'+id]) ? snapshot.slotRevisions['project-commander:'+id] : 0
+                let sessionId = existing?.sessionId ?? null, modelState = existing?.modelState ?? null
+                if (!sessionId) {
+                  const ensured = await authority.ensure({operationId:'pc-ensure-'+id+'-'+digest,workspaceId:id,mode:'new',modelPolicy:'explicit',selection,title})
+                  if (!ensured?.sessionId || !['created','dispatching'].includes(ensured.operation?.state)) throw Object.assign(new Error(ensured?.operation?.error?.message||'项目指挥官会话未创建'),{code:ensured?.operation?.error?.code||'ENSURE_FAILED'})
+                  sessionId = ensured.sessionId
+                  modelState = ensured.operation?.modelState ?? null
+                }
+                const bound = await authority.bind({operationId:'pc-bind-'+id+'-'+digest,workspaceId:id,slot:'project-commander',sessionId,expectedRevision:revision})
+                rows.push({...row,status:'bound',sessionId,bindingId:bound?.binding?.bindingId??null,revision:bound?.binding?.revision??null,modelState,identity:await deliverIdentityText(id,sessionId)})
+              } catch (error) {
+                const code=error?.code??null
+                rows.push({...row,status:'failed',code,message:COMMANDER_CODE_TEXT[code]??error?.message??String(error)})
+              }
+            }
+            return rows
+          }
+          if (body.action === 'project-commanders-ensure') {
+            const rows = await ensureProjectCommanders({selection:body.selection,workspaceIds:body.workspaceIds,replace:body.replace===true,title:body.title??'项目指挥',deliverIdentity:body.deliverIdentity===true})
+            return Response.json({ok:true,workspaceId:body.workspaceId,rows},{headers})
+          }
+          // Batch enable: preview → enable per workspace, independent rows, no cross-row
+          // rollback. A workspace that is already enabled is `kept`, and a preview that
+          // reports a path violation is `blocked` — enabling it would write to a forbidden
+          // root, so it is never attempted.
+          const rows = []
+          for (const id of targetIds) {
+            const row = {workspaceId:id}
+            try {
+              const status = await lifecycle.request({action:'workspace-status',workspaceId:id})
+              if (status.workspace?.initialized === true) {
+                rows.push({...row,status:'enabled',kept:true,initialized:true,enabledAt:status.workspace.enabledAt??null,requestId:status.workspace.requestId??null})
+                continue
+              }
+              const preview = await lifecycle.request({action:'workspace-migration-preview',workspaceId:id,migrationId:'batch-'+id})
+              const blockers = (preview.conflicts??[]).filter(conflict=>['PATH_FORBIDDEN','PATH_UNAVAILABLE'].includes(conflict.kind))
+              if (blockers.length) {
+                rows.push({...row,status:'blocked',code:blockers[0].kind,message:blockers.map(conflict=>conflict.message).filter(Boolean).join('；')||'预检存在阻断冲突',conflicts:blockers})
+                continue
+              }
+              const registration = preview.identityRegistration ?? null
+              const identityDecision = registration?.fingerprint
+                ? {fingerprint:registration.fingerprint,newProjectSlugs:(registration.candidates??[]).map(candidate=>candidate.legacySlug).filter(slug=>typeof slug==='string'&&slug)}
+                : null
+              const enabled = await lifecycle.request({action:'workspace-enable',workspaceId:id,requestId:'batch-enable-'+id,confirmed:true,...(identityDecision?{identityDecision}:{})})
+              rows.push({...row,status:'enabled',kept:false,initialized:enabled.workspace?.initialized===true,enabledAt:enabled.workspace?.enabledAt??null,requestId:enabled.workspace?.requestId??null,import:enabled.import??null,notice:enabled.notice??null})
+            } catch (error) {
+              rows.push({...row,status:'failed',code:error?.code??null,message:error?.message??String(error)})
+            }
+          }
+          let commanders = null
+          if (body.withCommanders === true) {
+            const ready = rows.filter(row=>row.status==='enabled').map(row=>row.workspaceId)
+            commanders = ready.length ? await ensureProjectCommanders({selection:body.selection,workspaceIds:ready,replace:body.replace===true,title:body.title??'项目指挥',deliverIdentity:body.deliverIdentity===true}) : []
+          }
+          return Response.json({ok:true,workspaceId:body.workspaceId,rows,commanders},{headers})
+        }
         if (body.action === 'relation-read' || body.action === 'loop-read') {
           try {
             let workspace,stores

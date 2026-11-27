@@ -3,11 +3,14 @@ import {createRootSessionService} from './session-root-service.js'
 import {createSessionDelivery} from './session-delivery.js'
 import {createCommandMessageStore} from './command-message-store.js'
 import {createCommandMessageService} from './command-message-service.js'
-import {registerSessionLinkTools,validateSessionLinkInput,sessionLinkError} from './session-link-tools.js'
+import {SESSION_LINK_ACTIONS,registerSessionLinkTools,validateSessionLinkInput,sessionLinkError} from './session-link-tools.js'
 import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 
-export const isSessionLinkAction=action=>typeof action==='string' && (action.startsWith('session-root-') || action.startsWith('command-message-'))
+// The action table is the single source of truth: `model-catalog` carries no
+// prefix, so a prefix-only test silently dropped it into the generic
+// "不支持的操作" branch and the model list could never load.
+export const isSessionLinkAction=action=>typeof action==='string' && (action.startsWith('session-root-') || action.startsWith('command-message-') || Object.hasOwn(SESSION_LINK_ACTIONS,action))
 const fail=(code,status=503)=>{throw Object.assign(new Error(code),{code,status})}
 
 export function createSessionLinkRuntime({lookup,registry,root,authorizeWorkspace,taskDispatch,dispatchEnabled=()=>false,loadTools = ()=>import('@deepseek-ai/dsh-tools')} = {}) {

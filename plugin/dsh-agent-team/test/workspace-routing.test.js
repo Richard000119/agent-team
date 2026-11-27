@@ -78,6 +78,34 @@ function makeHost({ rows, controlRoot, features, python = PYTHON }) {
 
 const MULTI = { multiWorkspaceLedger: true }
 
+test('collab-status distinguishes no binding from unreadable authority and a damaged enable marker', async () => {
+  const enabled = await trackerRoot('route-status-enabled-')
+  const disabled = await trackerRoot('route-status-disabled-', { initialized: false })
+  const control = await mkdtemp(join(tmpdir(), 'route-status-control-'))
+  const rows = [{id:'enabled',path:enabled},{id:'disabled',path:disabled}]
+  const host = makeHost({rows,controlRoot:control,features:MULTI})
+  const body = {action:'collab-status',workspaceId:'enabled',workspaceIds:['enabled','disabled']}
+  try {
+    seedRootBinding(control,'enabled','commander')
+    const first = await host.post(body)
+    assert.equal(first.status,200)
+    assert.deepEqual(first.body.rows.map(row => [row.enabled,row.commanderKnown,row.projectCommander?.sessionId]), [
+      [true,true,'commander'],[false,true,undefined],
+    ])
+
+    await writeFile(join(enabled,'.agent-team-manager','workspace.json'),'invalid json')
+    await writeFile(join(control,'.agent-team-session-roots','roots.sqlite3'),'invalid database')
+    const broken = await host.post(body)
+    assert.equal(broken.status,200)
+    assert.deepEqual(broken.body.rows.map(row => [row.enabled,row.commanderKnown,row.projectCommander]), [
+      [null,false,null],[false,false,null],
+    ])
+    assert.deepEqual((await host.post({...body,workspaceIds:[]})).body.rows,[])
+  } finally {
+    for (const root of [enabled,disabled,control]) await rm(root,{recursive:true,force:true})
+  }
+})
+
 test('CTX-01: context/attention/snapshot/management-dispatch route by root with same slug/taskId', async () => {
   const rootA = await trackerRoot('route-a-', { goal: 'goal-A' })
   const rootB = await trackerRoot('route-b-', { goal: 'goal-B' })

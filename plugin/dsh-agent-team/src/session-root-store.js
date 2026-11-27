@@ -96,18 +96,28 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
       return {operation,created:true}
     })
   }
-  function checkAuthority(authority) {
+  const ROLE_SLOT = /^role:[\p{L}\p{N}][\p{L}\p{N}_-]{0,39}$/u
+  // The store is the last line of defence: the service already decided who may write, and
+  // the store re-checks the SAME rule against the committed binding. A project commander
+  // may write role identity inside its own workspace only; commander slots stay global.
+  function checkAuthority(authority, input) {
     if (!authority) return
     const current = getBinding(authority.bindingId)
-    if (!current || current.sessionId !== authority.sessionId || current.revision !== authority.revision
-      || current.slot !== 'overall-commander') fail('MANAGEMENT_FORBIDDEN',403)
+    if (!current || current.sessionId !== authority.sessionId || current.revision !== authority.revision) fail('MANAGEMENT_FORBIDDEN',403)
+    if (current.slot === 'overall-commander') return
+    if (current.slot === 'project-commander') {
+      const workspaceId = input?.workspaceId ?? input?.input?.workspaceId
+      const slot = input?.slot ?? input?.input?.slot
+      if (workspaceId === current.workspaceId && (slot === undefined || ROLE_SLOT.test(String(slot)))) return
+    }
+    fail('MANAGEMENT_FORBIDDEN',403)
   }
   function claim(actor, id, authority = null) {
     if (readOnly) readOnlyRefused()
     return transaction(() => {
       const op = getOperation(actor,id)
       if (!op || op.state !== 'reserved') return false
-      checkAuthority(authority)
+      checkAuthority(authority,op.input)
       saveOperation({...op,state:'dispatching',updatedAt:new Date().toISOString()})
       return true
     })
@@ -134,7 +144,7 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
       if (!op) fail('OPERATION_NOT_FOUND',404)
       if (op.binding) return {binding:op.binding,replayed:true}
       if (op.state === 'rejected') fail('OPERATION_REJECTED')
-      checkAuthority(authority)
+      checkAuthority(authority,input)
       const scope = input.slot === 'overall-commander' ? '*' : input.workspaceId
       const previous = parse(db.prepare('SELECT value FROM bindings WHERE slot=? AND scope=?').get(input.slot,scope))
       // WB-NEXT-007 (c4 §1.2 / c6): a concurrent takeover refusal carries the

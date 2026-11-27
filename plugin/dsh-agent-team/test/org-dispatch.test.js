@@ -31,7 +31,12 @@ test('org commander resolves roots, registers before prompt, preserves exact has
   assert.equal(sent.body.outcome.state,'registered');assert.equal(sent.body.outcome.outcome,'unknown')
   assert.equal(sent.body.command.outcome.status,'unverified')
   assert.equal(h.beforePrompt[0].ledger.commands.length,1);assert.equal(Object.keys(h.beforePrompt[0].outcomes.records).length,1)
-  assert.equal(h.prompts[0].channel,'session');assert.deepEqual(h.prompts[0].request.content,[{type:'text',text}])
+  assert.equal(h.prompts[0].channel,'session')
+  // The descriptor now travels with the first instruction; the caller's exact text stays
+  // byte-for-byte at the end of the delivered content (textHash above proves the original).
+  const delivered=String((h.prompts[0].request.content??[]).map(part=>part.text??'').join(''))
+  assert.ok(delivered.includes('[[DSH-AGENT-TEAM-IDENTITY]]'))
+  assert.ok(delivered.endsWith(text),JSON.stringify(delivered.slice(-80)))
   assert.deepEqual(JSON.parse(await readFile(orgPath(h),'utf8')),old)
 })
 

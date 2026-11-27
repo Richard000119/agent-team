@@ -6,12 +6,12 @@ import {samePath} from './core.js'
 // table, yet registerSessionLinkTools() skips it.
 export const SESSION_LINK_ACTIONS = Object.freeze({
   'session-root-ensure':{service:'roots',method:'ensureRoot',tool:'session_root_ensure',keys:['operationId','workspaceId','mode','sessionId','title','agentPreset','modelPolicy','selection'],required:['operationId','workspaceId','mode','modelPolicy']},
-  'session-root-bind':{service:'roots',method:'bindRoot',tool:'session_root_bind',keys:['operationId','workspaceId','slot','sessionId','expectedRevision'],required:['operationId','workspaceId','slot','sessionId','expectedRevision']},
+  'session-root-bind':{service:'roots',method:'bindRoot',tool:'session_root_bind',keys:['operationId','workspaceId','slot','sessionId','expectedRevision','deliverIdentity'],required:['operationId','workspaceId','slot','sessionId','expectedRevision']},
   'session-root-unbind':{service:'roots',method:'unbindRoot',tool:null,keys:['operationId','workspaceId','slot','sessionId','bindingId','expectedRevision'],required:['operationId','workspaceId','slot','sessionId','bindingId','expectedRevision']},
   'session-root-inspect':{service:'roots',method:'inspect',tool:'session_root_inspect',keys:['operationId','bindingId','workspaceId'],required:[]},
   'session-root-abandon':{service:'roots',method:'abandonRoot',tool:null,keys:['operationId','workspaceId'],required:['operationId']},
   'session-root-list':{service:'roots',method:'list',tool:null,keys:['workspaceId'],required:['workspaceId']},
-  'model-catalog':{service:'roots',method:'catalog',tool:null,keys:['workspaceId'],required:['workspaceId']},
+  'model-catalog':{service:'roots',method:'catalog',tool:'model_catalog',keys:['workspaceId'],required:['workspaceId']},
   'session-root-model-check':{service:'roots',method:'modelCheck',tool:null,keys:['workspaceId','sessionId'],required:['workspaceId','sessionId']},
   'session-root-model-repair':{service:'roots',method:'modelRepair',tool:null,keys:['workspaceId','sessionId','operationId','selection'],required:['workspaceId','sessionId','operationId','selection']},
   'command-message-send':{service:'messages',method:'send',tool:'command_message_send',keys:['requestId','targetBindingId','expectedRevision','body','conversationId','kind'],required:['requestId','targetBindingId','expectedRevision','body']},
