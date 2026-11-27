@@ -2,6 +2,10 @@ import {randomUUID} from 'node:crypto'
 import {realpath, stat} from 'node:fs/promises'
 import {samePath, sessionDirectoryMatches} from './core.js'
 import {createSessionRootAdapter, rootError, sessionModelEvidence} from './session-root-adapter.js'
+// The default adapter must read the durable log: `session-link-runtime` and
+// `task-dispatch-auth` build this service without passing one, and a plain host adapter
+// reports `model-required` for any session whose selection only lives on disk.
+import {createDurableInspectAdapter, rootInspectError} from './session-inspect-durable.js'
 import {rootFingerprint} from './session-root-store.js'
 import {createSessionDelivery} from './session-delivery.js'
 import {withIdentity} from './identity-prompts.js'
@@ -19,7 +23,16 @@ function shape(input,keys) {
 const missing = error => ['session/not-found','SESSION_NOT_FOUND','SESSION_QUERY_SESSION_NOT_FOUND'].includes(error?.code)
 const errorData = error => ({code:error?.code ?? 'HOST_OUTCOME_UNKNOWN',message:String(error?.message ?? error).slice(0,500)})
 
-export function createRootSessionService({lookup,registry,store,authorizeWorkspace,adapter = createSessionRootAdapter({lookup})} = {}) {
+export function createRootSessionService({lookup,registry,store,authorizeWorkspace,adapter} = {}) {
+  if (!adapter) {
+    // Every construction site that omits an adapter still has to read the durable log:
+    // the plain host adapter answers with control-plane events only, so inspect reported
+    // `model-required` for sessions whose selection was on disk and dispatch refused them.
+    const host = createSessionRootAdapter({lookup})
+    const durable = createDurableInspectAdapter({lookup, fail: rootInspectError})
+    adapter = {...host, inspect: (sessionId, call = {}) => durable.inspect(sessionId, call)}
+    adapter.diagnostics = durable.diagnostics
+  }
   if (!registry?.get || !store) fail('ROOT_SERVICE_UNAVAILABLE',503)
   function identity(auth) {
     if (auth?.kind === 'owner') return 'owner'
