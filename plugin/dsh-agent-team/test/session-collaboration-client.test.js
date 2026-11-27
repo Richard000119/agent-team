@@ -141,7 +141,7 @@ function harness(t, options = {}) {
   function control(label) { let node = nodes(tree).find(row => row.props?.['aria-label'] === label);if(!node){const binding=['绑定角色','已有普通会话 ID','提供商','模型','推理强度（可选）','我明确选择此模型','显示标题（可选）'].includes(label);if(binding){flowStep('choose');if(label==='已有普通会话 ID')ensureMode('existing')}else navigate('messages');node=nodes(tree).find(row=>row.props?.['aria-label']===label)}assert.ok(node, `control: ${label}`); return node }
   function button(label) { let node=nodes(tree).find(row=>row.type==='button'&&text(row)===label);if(!node){const choose=['新建普通会话','核对已有会话','核对并复用（不创建）','创建并选择明确模型'].includes(label);const confirm=['继续到绑定核对','保存角色绑定','返回上一步'].includes(label);const complete=label==='查看完成回执';if(choose){flowStep('choose');if(label==='创建并选择明确模型')ensureMode('new');if(label==='核对并复用（不创建）')ensureMode('existing')}else if(confirm)flowStep('confirm');else if(complete)flowStep('complete');else navigate('messages');node=nodes(tree).find(row=>row.type==='button'&&text(row)===label)}assert.ok(node,`button: ${label}`);return node }
   const api = {calls, storage, messages, createdRoots, render, settle, panelTree, props,
-    get tree() { return tree },
+    get tree() { return tree },navigate,
     text: () => text(tree),
     action: name => calls.filter(call => call.input?.action === name),
     input(label, value) { const node = control(label); assert.ok(!node.props.disabled); node.props.onChange({target: {value}}); render() },
@@ -327,6 +327,26 @@ test('unknown offers reconciliation only; it never auto resends and reply is exp
   assert.equal(reply.targetBindingId, undefined)
   assert.match(h.text(), /关联原消息：message-1/)
   assert.match(h.text(), /默认无需再回复/)
+})
+
+test('pending message journal stays visible across sections and section changes never send',async t=>{
+  const storage=new Map(),h=harness(t,{storage,loseReceiptAfterCommit:()=>true});await h.settle()
+  h.input('发送身份','a');await h.settle();h.input('接收对象','b');h.input('消息正文','keep original request')
+  h.submit('发送消息');await h.settle()
+  const send=h.action('command-message-send')[0].input,record=journal(storage).a
+  assert.ok(record);assert.equal(record.requestId,send.requestId)
+  for(const section of ['organization','prompts','binding']){
+    h.navigate(section)
+    assert.match(h.text(),new RegExp(send.requestId))
+    assert.match(h.text(),/本次发送结果未知/)
+    assert.ok(h.button('查看消息工作区'))
+    assert.equal(h.action('command-message-send').length,1)
+  }
+  h.navigate('messages');assert.equal(h.action('command-message-send').length,1)
+  assert.ok(h.button('读取消息记录'))
+  h.click('读取消息记录');await h.settle()
+  assert.equal(h.action('command-message-send').length,1)
+  assert.ok(h.action('command-message-inspect').length>0)
 })
 
 test('unknown transport retains root operation across reload and query never repeats ensure', async t => {

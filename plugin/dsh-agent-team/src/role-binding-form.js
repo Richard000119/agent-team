@@ -88,7 +88,14 @@ export function renderRoleBindingForm({
 
   // Recovery stays mounted regardless of the selected flow step or section. This
   // keeps original operation IDs, model repair, and query-only controls reachable.
-  const recovery=card('待处理操作与查证',
+  // Capability gaps and the ordinary "choose/verify a session first" gate are
+  // instructions for the current step, not recovery work. Keep the recovery
+  // panel for an actual operation/candidate/model item that needs attention.
+  const rootNeedsRecovery=!!rootWork&&(!!uncertain(rootWork)||!!rootReceipt?.error||!!canReuseReceipt)
+  const bindNeedsRecovery=!!bindWork&&(!!uncertain(bindWork)||!!bindWork.operation?.error||!!bindWork.operation?.binding&&!completionValid)
+  const repairNeedsRecovery=!!repairWork&&(!!uncertain(repairWork)||!!repairWork.operation?.error)
+  const hasRecovery=rootNeedsRecovery||bindNeedsRecovery||repairNeedsRecovery||!!pendingCandidate||!!candidate&&candidateModelState!=='ready'||!!(rootError&&['ensure','bind'].includes(rootErrorSection))
+  const recovery=hasRecovery?card('待处理操作与查证',
     rootError&&['ensure','bind'].includes(rootErrorSection)?h('p',{role:'alert',className:'atw-error'},rootError):null,
     rootWork?h('details',{className:'atw-disclosure','aria-label':'会话核对与恢复',open:!!uncertain(rootWork)},h('summary',null,'会话核对 · '+(rootReceipt?.state||'结果未知')),
       h('p',null,`原请求 ${rootWork.operationId||'编号缺失'} · ${recoverableSessionId||'会话 ID 待确认'} · 模型 ${rootReceipt?.modelState||'未确认'}`),
@@ -112,9 +119,7 @@ export function renderRoleBindingForm({
       bindWork.operation?.error?h('p',{role:'alert'},bindWork.operation.error.code||'绑定失败，请查证原操作'):null,
       button('查证绑定操作',onInspectBind,!bindWork.operationId||!capability?.roots?.inspect),
       uncertain(bindWork)?button('放弃未完成绑定',onAbandonBind,!bindWork.operationId||bindWork.operation?.state!=='reserved'||busy):null):null,
-    pendingCandidate?h('p',{role:'status',className:'atw-muted atw-help'},'已有创建成功的原会话待绑定；不能另建替代会话。'):null,
-    ensureBlocked?h('p',{role:'status',className:'atw-muted atw-help'},`新建/核对暂不可用：${ensureBlocked}`):null,
-    bindBlocked?h('p',{role:'status',className:'atw-muted atw-help'},`绑定暂不可用：${bindBlocked}`):null)
+    pendingCandidate?h('p',{role:'status',className:'atw-muted atw-help'},'已有创建成功的原会话待绑定；不能另建替代会话。'):null):null
 
   const steps=[['choose','选择角色与会话'],['confirm','核对并确认绑定'],['complete','查看完成回执']]
   const stepper=h('nav',{className:'atw-collab-stepper','aria-label':'指挥角色绑定步骤'},...steps.map(([id,name],index)=>h('button',{key:id,type:'button',className:'atw-collab-step','aria-current':flowStep===id?'step':undefined,
@@ -131,14 +136,16 @@ export function renderRoleBindingForm({
         rootRows.length?selectField('从本工作区选择根会话',sessionId,setSessionId,rootRows.map(row=>({value:row.id,label:row.label})),'请选择会话'):null,
         field('已有普通会话 ID',sessionId,setSessionId,{required:true}),!sessionId.trim()?h('p',{className:'atw-muted atw-help'},'填入现有普通会话 ID 后再核对。'):null)
       :modelFields(),details('显示标题（可选）',field('显示标题（可选）',title,setTitle)),
-      h('button',{className:'atw-primary',type:'submit',disabled:busy||!canEnsure(mode)||!workspaceId||!capability?.roots?.inspect||(mode==='new'?!capability?.roots?.create||!selectionAck||!provider.trim()||!model.trim():!sessionId.trim())},mode==='new'?'创建并选择明确模型':'核对并复用（不创建）')),
+      h('button',{className:'atw-primary',type:'submit',disabled:busy||!canEnsure(mode)||!workspaceId||!capability?.roots?.inspect||(mode==='new'?!capability?.roots?.create||!selectionAck||!provider.trim()||!model.trim():!sessionId.trim())},mode==='new'?'创建并选择明确模型':'核对并复用（不创建）'),
+      ensureBlocked?h('p',{role:'status',className:'atw-muted atw-help'},`新建/核对暂不可用：${ensureBlocked}`):null),
     ensureError?h('p',{role:'alert',className:'atw-error'},ensureError):null,
-    candidate?button('继续到绑定核对',()=>setFlowStep('confirm'),false):h('p',{className:'atw-muted atw-help'},'核对或创建普通会话后，再查看绑定确认。'))
+    candidate?button('继续到绑定核对',()=>setFlowStep('confirm'),false):h('p',{role:'status',className:'atw-muted atw-help'},bindBlocked?`绑定暂不可用：${bindBlocked}`:'核对或创建普通会话后，再查看绑定确认。'))
   const confirm=card('核对并确认绑定',h('p',{className:'atw-id'},`候选根会话：${candidate||'先返回第一步核对或创建'}`),
     h('p',null,`角色：${slot==='overall-commander'?'总指挥（全局唯一）':'项目指挥'} · 工作区 ${workspaceLabel(workspaceId)} · 模型 ${candidateModelState==='ready'?'就绪':'待设置（仍可绑定，暂不可发送）'}`),
     h('p',null,previous?`当前已绑定：${label(previous)} · 版本 ${expectedRevision??'待刷新'}；保存会替换它`:'该角色当前没有绑定。'),
     h('label',null,h('input',{type:'checkbox',checked:bindAck,disabled:busy||!!uncertain(rootWork)||!!uncertain(bindWork),onChange:event=>setBindAck(event.target.checked)}),' 我已核对候选会话、角色与工作区。'),
-    h('form',{className:'atw-form-section',onSubmit:onBind},h('button',{className:'atw-primary',type:'submit',disabled:busy||!candidate||!bindAck||!bindingsFresh||expectedRevision===null||!!uncertain(rootWork)||!!uncertain(bindWork)||!capability?.roots?.bind},'保存角色绑定')),
+    h('form',{className:'atw-form-section',onSubmit:onBind},h('button',{className:'atw-primary',type:'submit',disabled:busy||!candidate||!bindAck||!bindingsFresh||expectedRevision===null||!!uncertain(rootWork)||!!uncertain(bindWork)||!capability?.roots?.bind},'保存角色绑定'),
+      bindBlocked?h('p',{role:'status',className:'atw-muted atw-help'},`绑定暂不可用：${bindBlocked}`):null),
     bindError?h('p',{role:'alert',className:'atw-error'},bindError):null,button('返回上一步',()=>{setBindAck(false);setFlowStep('choose')}),
     h('p',{className:'atw-muted atw-help'},'保存是单独确认操作；步骤切换不会提交绑定。'))
   const complete=card('绑定已核对',h('p',{role:'status'},`当前工作区 · ${workspaceLabel(workspaceId)} · ${slot==='overall-commander'?'总指挥':'项目指挥'}`),

@@ -83,6 +83,7 @@ function formNodes(overrides = {}) {
     effortOptions: [], effort: '', setEffort() {}, catalog: null, catalogGroups: [], selectionAck: true, setSelectionAck() {},
     canEnsure: () => false, onEnsure() {}, bindWork: null, candidate: 'session-d742c7c1', bindAck: true, setBindAck() {},
     bindingsFresh: true, onBind() {}, canOpenConversation: true, openConversation() {},
+    flowStep:'choose',setFlowStep(){},section:'binding',completionValid:false,
     button: (label, onClick, disabled) => ({ label, disabled: !!disabled, onClick }),
     pendingCandidate: false, onInspectEnsure() {}, onInspectBind() {}, onAbandonEnsure() {}, onAbandonBind() {},
     candidateModelState: 'ready', repairEligible: false, repairWork: null, canRepair: false, onCheckModel() {}, onRepairModel() {}, modelObservation: null,
@@ -145,6 +146,7 @@ function allText(nodes) {
 
 test('rc3 blocked actions explain themselves instead of only greying out',()=>{
   const blocked = formNodes({
+    candidate:null,
     rootWork: { operationId: 'e1', operation: { state: 'unknown' } },
     ensureBlocked: '上一步会话操作结果未知，请先「查证会话操作」或「放弃未完成操作」。',
     bindBlocked: '请先在①完成会话核对或创建；没有候选会话时不能绑定。',
@@ -152,6 +154,18 @@ test('rc3 blocked actions explain themselves instead of only greying out',()=>{
   const text = allText(blocked)
   assert.match(text, /新建\/核对暂不可用：上一步会话操作结果未知/)
   assert.match(text, /绑定暂不可用：请先在①完成会话核对或创建/)
+  assert.match(allText(formNodes({flowStep:'confirm',bindBlocked:'请核对当前会话与工作区。'})),/绑定暂不可用：请核对当前会话与工作区/)
+})
+
+test('ordinary capability gates stay beside their step action and do not create a recovery card',()=>{
+  const h=(type,props,...children)=>({type,props:props||{},children:children.flat(Infinity).filter(Boolean)})
+  const walk=(v,out=[])=>{if(!v||typeof v!=='object')return out;if(Array.isArray(v)){v.forEach(x=>walk(x,out));return out}out.push(v);walk(v.children,out);return out}
+  const titles=nodes=>walk(nodes).filter(n=>n.type==='section').map(n=>n.children.find(c=>c?.type==='h3')?.children?.[0]).filter(Boolean)
+  const nodes=formNodes({h,React:{Fragment:'Fragment'},candidate:null,capability:{roots:{inspect:true,create:false,bind:false}},ensureBlocked:'工作区能力不足：sessionRootCreate。',bindBlocked:'请先完成会话核对或创建。'})
+  assert.ok(!titles(nodes).includes('待处理操作与查证'))
+  const text=allText(nodes)
+  assert.match(text,/新建\/核对暂不可用：工作区能力不足：sessionRootCreate/)
+  assert.match(text,/绑定暂不可用：请先完成会话核对或创建/)
 })
 
 test('rc3 existing mode asks for the session id and a busy request says so',()=>{
@@ -188,4 +202,29 @@ test('binding flow renders one actual step and keeps recovery outside it',()=>{
   const rendered=allText(nodes)
   assert.match(rendered,/查证会话操作/)
   assert.match(rendered,/原请求 original/)
+})
+
+test('completion page appears only for a fresh receipt matching the candidate',()=>{
+  const walk=(v,out=[])=>{if(!v||typeof v!=='object')return out;if(Array.isArray(v)){v.forEach(x=>walk(x,out));return out}out.push(v);walk(v.children,out);return out}
+  const titles=tree=>walk(tree).filter(n=>n.type==='section').map(n=>n.children.find(c=>c?.type==='h3')?.children?.[0]).filter(Boolean)
+  const clean=formNodes()
+  assert.ok(!titles(clean).includes('待处理操作与查证'))
+  assert.ok(titles(clean).includes('选择角色与会话'))
+  const input={workspaceId:'w',slot:'project-commander',sessionId:'candidate',expectedRevision:1}
+  const receipt={workspaceId:'w',slot:'project-commander',sessionId:'candidate',bindingId:'binding-2',revision:2}
+  const args={receipt,input,workspaceId:'w',slot:'project-commander',candidate:'candidate',bindings:[receipt],bindingsFresh:true}
+  const matching=bindingReceiptMatches(args)
+  const complete=formNodes({candidate:'candidate',flowStep:'complete',completionValid:matching})
+  assert.ok(titles(complete).includes('绑定已核对'))
+  assert.ok(!titles(complete).includes('选择角色与会话'))
+  for(const mismatched of [
+    {...args,candidate:'other'},
+    {...args,receipt:{...receipt,sessionId:'other'}},
+    {...args,bindingsFresh:false},
+  ]) {
+    const completionValid=bindingReceiptMatches(mismatched)
+    const blocked=formNodes({candidate:'candidate',flowStep:'complete',completionValid})
+    assert.ok(!titles(blocked).includes('绑定已核对'))
+    assert.ok(titles(blocked).includes('选择角色与会话'))
+  }
 })

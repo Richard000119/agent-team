@@ -2682,7 +2682,7 @@ export function buildClient(React) {
       const group = projects.find(item => item.slug === ledgerTarget.slug)
       if (!group) return
       setSlug(group.slug); setTab('tasks')
-      if (array(group.tasks).some(task => task.id === ledgerTarget.taskId)) setDrawer({ type: 'task', taskId: ledgerTarget.taskId })
+      if (array(group.tasks).some(task => task.id === ledgerTarget.taskId)) { setProjectModal(false);setMode('cockpit');setDrawer({ type: 'task', taskId: ledgerTarget.taskId }) }
       setLedgerTarget(null)
     }, [ledgerTarget, projects, workspaceId, mode])
     function enterProject(id, item) {
@@ -2693,7 +2693,8 @@ export function buildClient(React) {
       setTab(item?.source === 'ledger' ? 'tasks' : 'observe')
       setLedgerTarget(item?.source === 'ledger' && item.slug ? { ...item, workspaceId: id } : null)
     }
-    function open(type, details = {}) { let saved={};if(type==='task-form')try{saved=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.task-form.v1:'+JSON.stringify([workspaceId,slug,draftScope]))||'{}')}catch{}taskAdoption.current=null;setForm(saved); setFormError(''); setArtifact(null); setDrawer({ type, ...details }) }
+    function leaveProjectDialog(){if(mode==='project'){setProjectModal(false);setMode('cockpit')}}
+    function open(type, details = {}) { leaveProjectDialog();let saved={};if(type==='task-form')try{saved=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.task-form.v1:'+JSON.stringify([workspaceId,slug,draftScope]))||'{}')}catch{}taskAdoption.current=null;setForm(saved); setFormError(''); setArtifact(null); setDrawer({ type, ...details }) }
     async function run(operation, success) {
       if (mutation.current) return
       mutation.current = true; setBusy(true); setFormError(''); setNotice('')
@@ -2753,6 +2754,7 @@ export function buildClient(React) {
       run(() => service.ensureSession({ folder: workspace.path, sessionId: rootId }), () => { setShowConversation(true); setFormError('') })
     }
     function prepareSend(task) {
+      leaveProjectDialog()
       setDispatchPrefill({text:task||project?instruction(task):'',taskId:task?.id,missionSlug:project?.slug})
       setDispatchOpen(true)
     }

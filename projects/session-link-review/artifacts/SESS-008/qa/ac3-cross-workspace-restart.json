@@ -1,0 +1,111 @@
+{
+  "acceptanceItem": "AC3 跨工作区和重启恢复通过",
+  "verdict": "通过",
+  "verdictReason": "跨工作区：A/B 的 workspaceId（0020014b… / 24730db3…）与磁盘会话目录（--…-agent-team-uat-- / --…-agent-team--）互不相同，转录 session 头的 cwd 也不同。重启恢复：消息写入发生在 2026-11-27T06:04:46.943Z，重启前读取（baseline.json，14:18:16+08:00）与重启后读取（本轮 16:28:20+08:00，位于宿主代际 08:15:16.306Z 之后）返回完全相同的 2 个 message id 与完全相同的事件链（事件链 sha256 前后一致），字段级差异 0。附注：简报『只允许引用 14:10:58 那一次重启』的前提与日志不符（当日共 16 次宿主启动），已如实记录，未为对齐而重启。",
+  "generatedAtLocal": "2026-11-27T16:39:40.687390+08:00",
+  "crossWorkspace": {
+    "passed": true,
+    "A": {
+      "sessionId": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+      "workspaceId": "0020014b-12a0-4848-b921-dd733eefbd98",
+      "cwd": "D:\\技术研发部\\agent-team-uat",
+      "diskSessionDir": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team-uat--\\session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+      "diskSessionFile": "session.v4.jsonl.zstd (543612 bytes, mtime 2026-11-27T14:44:12.253565)"
+    },
+    "B": {
+      "sessionId": "session-c44cb228-abd0-4532-be41-91786174037c",
+      "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "diskSessionDir": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-c44cb228-abd0-4532-be41-91786174037c",
+      "diskSessionFile": "session.v4.jsonl.zstd (600086 bytes, mtime 2026-11-27T14:54:31.211597)"
+    },
+    "workspaceIdsDistinct": true,
+    "diskSessionDirsDistinct": true,
+    "cwdDistinct": true,
+    "messageWorkspaceIds": {
+      "msg1_sender_workspace": "0020014b-12a0-4848-b921-dd733eefbd98",
+      "msg1_recipient_workspace": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "msg2_sender_workspace": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "msg2_recipient_workspace": "0020014b-12a0-4848-b921-dd733eefbd98"
+    },
+    "rawEvidence": "qa\\raw\\20261127-162751-ac3-cross-workspace-restart.log, qa\\raw\\20261127-162548-sessions-disk.log"
+  },
+  "restartRecovery": {
+    "passed": true,
+    "writeAtUtc": "2026-11-27T06:04:46.943Z",
+    "writeAtLocal": "2026-11-27T14:04:46.943+08:00",
+    "preRestartRead": {
+      "at": "2026-11-27T14:18:16+08:00",
+      "source": "D:\\技术研发部\\agent-team\\projects\\session-link-review\\artifacts\\SESS-008\\commander-baseline\\baseline.json",
+      "storeMtime": "2026-11-27T14:16:15+08:00",
+      "messagesRowCount": 2,
+      "messageEventsRowCount": 7,
+      "deliveryAttemptsRowCount": 2,
+      "messageIds": [
+        "900979d8-92da-4f0f-bf47-02c322e421a1",
+        "beac14bd-1c35-429d-a016-ce4f1f1b1360"
+      ],
+      "eventChainSha256": "5b1bf7aac68b48a565ee985706d49f307c9c7dffc6cf7678b657c0480d69f741"
+    },
+    "postRestartRead": {
+      "at": "2026-11-27T16:28:20.849422+08:00",
+      "source": "D:\\技术研发部\\agent-team\\.agent-team-command-messages\\messages.sqlite3",
+      "storeMtime": "2026-11-27T14:16:15.407083",
+      "messagesRowCount": 2,
+      "messageEventsRowCount": 7,
+      "deliveryAttemptsRowCount": 2,
+      "messageIds": [
+        "900979d8-92da-4f0f-bf47-02c322e421a1",
+        "beac14bd-1c35-429d-a016-ce4f1f1b1360"
+      ],
+      "eventChainSha256": "5b1bf7aac68b48a565ee985706d49f307c9c7dffc6cf7678b657c0480d69f741",
+      "sqliteOpenMode": "mode=ro (uri=True)"
+    },
+    "sameMessageIds": true,
+    "sameEventChain": true,
+    "sameRowCounts": true,
+    "fieldLevelDifferences": [],
+    "orderingHolds": true,
+    "orderingChain": "write 06:04:46.943Z  <  pre-restart read 14:18:16+08:00  <  host restart 08:15:16.306Z  <  post-restart read 16:28:20+08:00",
+    "restartBoundariesOn20261127": {
+      "count": 16,
+      "timesUtc": [
+        "02:32:21.791Z",
+        "03:12:42.701Z",
+        "04:16:36.390Z",
+        "04:33:16.609Z",
+        "05:45:13.814Z",
+        "05:57:22.803Z",
+        "06:10:58.411Z",
+        "06:37:47.951Z",
+        "06:47:39.099Z",
+        "07:04:58.941Z",
+        "07:12:58.993Z",
+        "07:36:06.910Z",
+        "07:42:49.314Z",
+        "07:50:03.527Z",
+        "08:11:53.519Z",
+        "08:15:16.306Z"
+      ],
+      "briefNamedOne": "2026-11-27T06:10:58.411Z (= 14:10:58 local)",
+      "currentHostGeneration": "2026-11-27T08:15:16.306Z (= 16:15:16 local, PID 757080)",
+      "explanation": "简报要求『只允许引用 14:10:58 那一次重启』，但日志证明当日有 16 次宿主启动。14:10:58Z 那次仍是合法的『写在前、读在后』边界（写于 06:04:46.943Z，早于它），但它不是最后一次重启，当前宿主也不属于该代际。本轮如实列出全部 16 次，未重启、未隐藏。"
+    },
+    "rawEvidence": [
+      "qa\\raw\\20261127-162820-ac3-restart-recovery.json / .log",
+      "qa\\raw\\20261127-162751-ac3-cross-workspace-restart.json / .log",
+      "qa\\raw\\20261127-162532-restart-markers-1127.log",
+      "qa\\raw\\20261127-162459-host-facts.log"
+    ]
+  },
+  "hostProcessFacts": {
+    "port": 43129,
+    "listenerPid": 757080,
+    "listenerStartTimeLocal": "2026-11-27T16:15:16.315+08:00",
+    "listenerStartTimeUtc": "2026-11-27T08:15:16.315Z",
+    "logMarkerMatch": "[2026-11-27T08:15:16.306Z] [desktop] starting 2026-11-27T08:15:16.306Z",
+    "allDshDesktopProcessCountAtSampling": 7,
+    "note": "取样时存在更晚启动的 DSH Desktop 子进程（16:24:57 / 16:25:01），它们不是宿主；唯一 43129 监听者才是宿主。",
+    "rawEvidence": "qa\\raw\\20261127-162459-host-facts.log"
+  }
+}

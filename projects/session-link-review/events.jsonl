@@ -52,3 +52,4 @@
 {"at": "2026-11-25T16:11:47+08:00", "type": "task.started", "task_id": "SESS-008", "detail": {"assignee": "dsh-acceptance-session"}}
 {"at": "2026-11-25T16:11:52+08:00", "type": "task.blocked", "task_id": "SESS-008", "detail": {"reason": "源码级验收有条件通过（候选40/40逐字节一致、Python37/37、JS三轮507/506pass0fail1skip）；但候选未安装到宿主（已装仍为0.5.7且不含session-link模块），宿主加载、工具可见性与A-B-A真实会话链无法执行，且安装需重启中断当前会话并涉及模型额度授权。证据见 artifacts/DSH-acceptance.md，等待用户授权后继续。"}}
 {"at": "2026-11-25T16:12:02+08:00", "type": "team.reported", "task_id": null, "detail": {"team": "qa", "path": "reports\\qa.md"}}
+{"at": "2026-11-27T14:24:09+08:00", "type": "task.started", "task_id": "SESS-008", "detail": {"assignee": "dsh-acceptance-session"}}

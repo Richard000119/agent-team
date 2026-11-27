@@ -1,0 +1,542 @@
+{
+  "summary": {
+    "worktree_root": "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team",
+    "installed_root": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\profiles\\web\\node_modules\\dsh-agent-team",
+    "worktree_runtime_files": 66,
+    "installed_runtime_files": 63,
+    "identical": 63,
+    "differs": 0,
+    "worktree_only": 3,
+    "installed_only": 0
+  },
+  "files": [
+    {
+      "file": "LICENSE",
+      "state": "identical",
+      "worktree_sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca",
+      "installed_sha256": "d96a090086530d8084ebb62de11b080fa06166f3e5a78385097e4f26761227ca",
+      "worktree_bytes": 1062,
+      "installed_bytes": 1062
+    },
+    {
+      "file": "README.md",
+      "state": "identical",
+      "worktree_sha256": "51d8da8fa84e5800102d1d0eb2740fc591a534da28651a665bd8048c8ec7fb3e",
+      "installed_sha256": "51d8da8fa84e5800102d1d0eb2740fc591a534da28651a665bd8048c8ec7fb3e",
+      "worktree_bytes": 12657,
+      "installed_bytes": 12657
+    },
+    {
+      "file": "cordis.patch.yml",
+      "state": "identical",
+      "worktree_sha256": "7d1e355fab4738f4f2886ef12b41c442a960b497b6a89cb81d5e043bd5988f9c",
+      "installed_sha256": "7d1e355fab4738f4f2886ef12b41c442a960b497b6a89cb81d5e043bd5988f9c",
+      "worktree_bytes": 79,
+      "installed_bytes": 79
+    },
+    {
+      "file": "docs/ai-drafts.md",
+      "state": "identical",
+      "worktree_sha256": "1dfcc09b596894eda6c8b588945c5842fc00736fd53bb47cc720e6fff6b8c490",
+      "installed_sha256": "1dfcc09b596894eda6c8b588945c5842fc00736fd53bb47cc720e6fff6b8c490",
+      "worktree_bytes": 4980,
+      "installed_bytes": 4980
+    },
+    {
+      "file": "docs/host-acceptance.md",
+      "state": "identical",
+      "worktree_sha256": "c3f8c157b45f79eb127efaffd7efd054ebcac6d55fce6eb79704f52966238aba",
+      "installed_sha256": "c3f8c157b45f79eb127efaffd7efd054ebcac6d55fce6eb79704f52966238aba",
+      "worktree_bytes": 5778,
+      "installed_bytes": 5778
+    },
+    {
+      "file": "docs/session-collaboration.md",
+      "state": "identical",
+      "worktree_sha256": "3978b1769266c5b69656a075046b2ed998c6225e8513792a89df5e24f9a72229",
+      "installed_sha256": "3978b1769266c5b69656a075046b2ed998c6225e8513792a89df5e24f9a72229",
+      "worktree_bytes": 5646,
+      "installed_bytes": 5646
+    },
+    {
+      "file": "docs/upgrade-rollback.md",
+      "state": "identical",
+      "worktree_sha256": "ac789d1ce908e2c81b8d622c6008687285c34d8a61510e5fc6436a8acd3458ea",
+      "installed_sha256": "ac789d1ce908e2c81b8d622c6008687285c34d8a61510e5fc6436a8acd3458ea",
+      "worktree_bytes": 6766,
+      "installed_bytes": 6766
+    },
+    {
+      "file": "lib/client.js",
+      "state": "identical",
+      "worktree_sha256": "cddf6672883688f14a80086e57b6c8844293ee7f8903fae72fe1f5c6a7225112",
+      "installed_sha256": "cddf6672883688f14a80086e57b6c8844293ee7f8903fae72fe1f5c6a7225112",
+      "worktree_bytes": 428440,
+      "installed_bytes": 428440
+    },
+    {
+      "file": "package.json",
+      "state": "identical",
+      "worktree_sha256": "782f759abc7929c7f57558159772a580b058b64843f7c39c17cae318b1dbffa7",
+      "installed_sha256": "782f759abc7929c7f57558159772a580b058b64843f7c39c17cae318b1dbffa7",
+      "worktree_bytes": 1296,
+      "installed_bytes": 1296
+    },
+    {
+      "file": "src/__pycache__/bridge.cpython-312.pyc",
+      "state": "worktree-only",
+      "worktree_sha256": "8ee187fcb9d1fbc9d722b28adcd5e1d093920667a6b2b82db502b59f0098bcf0",
+      "installed_sha256": null,
+      "worktree_bytes": 14725,
+      "installed_bytes": null
+    },
+    {
+      "file": "src/__pycache__/p0-read.cpython-312.pyc",
+      "state": "worktree-only",
+      "worktree_sha256": "883f4210ca2f0451d9e8be10c298273283ad5bdec1980f6e89c5c2b9144ff4e2",
+      "installed_sha256": null,
+      "worktree_bytes": 14756,
+      "installed_bytes": null
+    },
+    {
+      "file": "src/__pycache__/p0-store.cpython-312.pyc",
+      "state": "worktree-only",
+      "worktree_sha256": "dac91b9747b63accc1ebe86d84f1f691693b369cf56cacb36d88d785366b6f0e",
+      "installed_sha256": null,
+      "worktree_bytes": 78215,
+      "installed_bytes": null
+    },
+    {
+      "file": "src/ai-draft-host.js",
+      "state": "identical",
+      "worktree_sha256": "750a7ad66c47a3c01bf2c44551a23e596e48f4298973267138f6130b446bbc8f",
+      "installed_sha256": "750a7ad66c47a3c01bf2c44551a23e596e48f4298973267138f6130b446bbc8f",
+      "worktree_bytes": 4680,
+      "installed_bytes": 4680
+    },
+    {
+      "file": "src/ai-draft-route.js",
+      "state": "identical",
+      "worktree_sha256": "b7e3c667f6c8192edcab98f335ab545dfb3dcea8dfd15ffe90f1cbbb2caff553",
+      "installed_sha256": "b7e3c667f6c8192edcab98f335ab545dfb3dcea8dfd15ffe90f1cbbb2caff553",
+      "worktree_bytes": 1558,
+      "installed_bytes": 1558
+    },
+    {
+      "file": "src/ai-draft-service.js",
+      "state": "identical",
+      "worktree_sha256": "37260de3bc7ca2f8807d232b8cd6b0951b8309379600e5b0f836f12b0b2ee41f",
+      "installed_sha256": "37260de3bc7ca2f8807d232b8cd6b0951b8309379600e5b0f836f12b0b2ee41f",
+      "worktree_bytes": 32045,
+      "installed_bytes": 32045
+    },
+    {
+      "file": "src/attention.js",
+      "state": "identical",
+      "worktree_sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+      "installed_sha256": "004162e23a7739e2b85089af4fe1222f88307b6eb8c9b441e846b3b3f168b006",
+      "worktree_bytes": 2187,
+      "installed_bytes": 2187
+    },
+    {
+      "file": "src/bridge.py",
+      "state": "identical",
+      "worktree_sha256": "3a29c4d202789062e76ccf5947167726ba51656116614edb72b78ae0857da73c",
+      "installed_sha256": "3a29c4d202789062e76ccf5947167726ba51656116614edb72b78ae0857da73c",
+      "worktree_bytes": 10311,
+      "installed_bytes": 10311
+    },
+    {
+      "file": "src/client.js",
+      "state": "identical",
+      "worktree_sha256": "b5fb4fa2666db2aa8b839634f1d61797dda621530db0eb54573969d349c5a757",
+      "installed_sha256": "b5fb4fa2666db2aa8b839634f1d61797dda621530db0eb54573969d349c5a757",
+      "worktree_bytes": 311605,
+      "installed_bytes": 311605
+    },
+    {
+      "file": "src/command-message-service.js",
+      "state": "identical",
+      "worktree_sha256": "88e405ddf0beb779713ccd626b0cba50a7f8a6af7f7033f0d720a30354c8bb7a",
+      "installed_sha256": "88e405ddf0beb779713ccd626b0cba50a7f8a6af7f7033f0d720a30354c8bb7a",
+      "worktree_bytes": 10974,
+      "installed_bytes": 10974
+    },
+    {
+      "file": "src/command-message-store.js",
+      "state": "identical",
+      "worktree_sha256": "ee0e5f642bb1ac53c3dd3f046676272ce3fa0d216e13eb0df3b603640759eb74",
+      "installed_sha256": "ee0e5f642bb1ac53c3dd3f046676272ce3fa0d216e13eb0df3b603640759eb74",
+      "worktree_bytes": 23414,
+      "installed_bytes": 23414
+    },
+    {
+      "file": "src/command-outcome.js",
+      "state": "identical",
+      "worktree_sha256": "88a7cec10d7e1aa3db39c5f4e522bab2c6e1f85cfe4e2be47ae378eab3feb096",
+      "installed_sha256": "88a7cec10d7e1aa3db39c5f4e522bab2c6e1f85cfe4e2be47ae378eab3feb096",
+      "worktree_bytes": 31993,
+      "installed_bytes": 31993
+    },
+    {
+      "file": "src/core.js",
+      "state": "identical",
+      "worktree_sha256": "2f9f760e01b792eeaeb499be9a34de8a0f36894423cdfeb92479d04236c6cf7f",
+      "installed_sha256": "2f9f760e01b792eeaeb499be9a34de8a0f36894423cdfeb92479d04236c6cf7f",
+      "worktree_bytes": 8123,
+      "installed_bytes": 8123
+    },
+    {
+      "file": "src/dispatch-form.js",
+      "state": "identical",
+      "worktree_sha256": "22637ec4f4dced4aa3faa1f91b305c96c4bdf301b96995fa9c552718206ada05",
+      "installed_sha256": "22637ec4f4dced4aa3faa1f91b305c96c4bdf301b96995fa9c552718206ada05",
+      "worktree_bytes": 34907,
+      "installed_bytes": 34907
+    },
+    {
+      "file": "src/draft-editor-state.js",
+      "state": "identical",
+      "worktree_sha256": "37b7be8f507334e21977b847dbc18f134214197aac02a838faacc532538c22e6",
+      "installed_sha256": "37b7be8f507334e21977b847dbc18f134214197aac02a838faacc532538c22e6",
+      "worktree_bytes": 3964,
+      "installed_bytes": 3964
+    },
+    {
+      "file": "src/draft-editor.js",
+      "state": "identical",
+      "worktree_sha256": "e9fcb8600a2040c8d7e0029803fdd375757e04b139016b5fde614cba82d2721f",
+      "installed_sha256": "e9fcb8600a2040c8d7e0029803fdd375757e04b139016b5fde614cba82d2721f",
+      "worktree_bytes": 40358,
+      "installed_bytes": 40358
+    },
+    {
+      "file": "src/evidence-index.js",
+      "state": "identical",
+      "worktree_sha256": "f6b6dc61e4318e1f89eb68d702729e3954ec6b8788a17430fea14b42269e8e3a",
+      "installed_sha256": "f6b6dc61e4318e1f89eb68d702729e3954ec6b8788a17430fea14b42269e8e3a",
+      "worktree_bytes": 15480,
+      "installed_bytes": 15480
+    },
+    {
+      "file": "src/host-readonly-store.js",
+      "state": "identical",
+      "worktree_sha256": "a76de560ff1c55e0647116afcc887944725d517f0edcbf7c15472544e32a540c",
+      "installed_sha256": "a76de560ff1c55e0647116afcc887944725d517f0edcbf7c15472544e32a540c",
+      "worktree_bytes": 18423,
+      "installed_bytes": 18423
+    },
+    {
+      "file": "src/identity-commit-lock.js",
+      "state": "identical",
+      "worktree_sha256": "c823a4815b3f7f73fe0a8f9528b5fa737a2aa5007034c36a95c8a84a75a9a3d7",
+      "installed_sha256": "c823a4815b3f7f73fe0a8f9528b5fa737a2aa5007034c36a95c8a84a75a9a3d7",
+      "worktree_bytes": 5889,
+      "installed_bytes": 5889
+    },
+    {
+      "file": "src/index.js",
+      "state": "identical",
+      "worktree_sha256": "8a7ed3d5e9d331942796a8dd9e7d17bb1201d9859281e0163d53c291e4505409",
+      "installed_sha256": "8a7ed3d5e9d331942796a8dd9e7d17bb1201d9859281e0163d53c291e4505409",
+      "worktree_bytes": 64746,
+      "installed_bytes": 64746
+    },
+    {
+      "file": "src/legacy-adapters.js",
+      "state": "identical",
+      "worktree_sha256": "9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e",
+      "installed_sha256": "9e406b1ac42d3af4ed70cd5cd284233ba46058dbefb126001faf796364b0035e",
+      "worktree_bytes": 27372,
+      "installed_bytes": 27372
+    },
+    {
+      "file": "src/loop-store.js",
+      "state": "identical",
+      "worktree_sha256": "1eee8b7ed270f1952a088d9ebab17d22a97103525270ea5237f9f479cbbe921b",
+      "installed_sha256": "1eee8b7ed270f1952a088d9ebab17d22a97103525270ea5237f9f479cbbe921b",
+      "worktree_bytes": 41774,
+      "installed_bytes": 41774
+    },
+    {
+      "file": "src/management.js",
+      "state": "identical",
+      "worktree_sha256": "9e633090f759289b78b98fd8c95b74c6d9e3426cc5716501cc8375f5886536df",
+      "installed_sha256": "9e633090f759289b78b98fd8c95b74c6d9e3426cc5716501cc8375f5886536df",
+      "worktree_bytes": 10433,
+      "installed_bytes": 10433
+    },
+    {
+      "file": "src/manager-store.js",
+      "state": "identical",
+      "worktree_sha256": "1df22789f7406f45942f973c9692ef510c0a3fe25cadbd1c28012a038fd47bbb",
+      "installed_sha256": "1df22789f7406f45942f973c9692ef510c0a3fe25cadbd1c28012a038fd47bbb",
+      "worktree_bytes": 9479,
+      "installed_bytes": 9479
+    },
+    {
+      "file": "src/model-dispatch-adapter.js",
+      "state": "identical",
+      "worktree_sha256": "0a7c77bf9a07a96371c53a0169d8cdf5af1bedfb6b3a504445bbd58ba0d3a1dc",
+      "installed_sha256": "0a7c77bf9a07a96371c53a0169d8cdf5af1bedfb6b3a504445bbd58ba0d3a1dc",
+      "worktree_bytes": 15633,
+      "installed_bytes": 15633
+    },
+    {
+      "file": "src/model-dispatch-api.js",
+      "state": "identical",
+      "worktree_sha256": "4a562e3dad432adfd891cdf3795f5fff5898b3dd1b3434d02e2382de6062853b",
+      "installed_sha256": "4a562e3dad432adfd891cdf3795f5fff5898b3dd1b3434d02e2382de6062853b",
+      "worktree_bytes": 11059,
+      "installed_bytes": 11059
+    },
+    {
+      "file": "src/model-dispatch-store.js",
+      "state": "identical",
+      "worktree_sha256": "7b61e06cf5f2460cc8dfe41943db46a11757ba54325990a00750fd1989bc6d2e",
+      "installed_sha256": "7b61e06cf5f2460cc8dfe41943db46a11757ba54325990a00750fd1989bc6d2e",
+      "worktree_bytes": 6582,
+      "installed_bytes": 6582
+    },
+    {
+      "file": "src/observe.js",
+      "state": "identical",
+      "worktree_sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+      "installed_sha256": "c7e9466ff30bd11879f2a77f40e1a89d2058ffdb9cba6a8074603d8f1c11c054",
+      "worktree_bytes": 5993,
+      "installed_bytes": 5993
+    },
+    {
+      "file": "src/org-binding-form.js",
+      "state": "identical",
+      "worktree_sha256": "980a27003ee58273b7fae1e94168dd6768999592179e539ffee84d42ed5c1c9f",
+      "installed_sha256": "980a27003ee58273b7fae1e94168dd6768999592179e539ffee84d42ed5c1c9f",
+      "worktree_bytes": 14169,
+      "installed_bytes": 14169
+    },
+    {
+      "file": "src/org-model.js",
+      "state": "identical",
+      "worktree_sha256": "02c9275eb7ce8de6f0912fffbe3207af430b5d6e492f5038db5597b885449d4b",
+      "installed_sha256": "02c9275eb7ce8de6f0912fffbe3207af430b5d6e492f5038db5597b885449d4b",
+      "worktree_bytes": 56627,
+      "installed_bytes": 56627
+    },
+    {
+      "file": "src/overview.js",
+      "state": "identical",
+      "worktree_sha256": "373896b14871ec85cabf05823f4a79b5a2d51d608b74d53737796de181737863",
+      "installed_sha256": "373896b14871ec85cabf05823f4a79b5a2d51d608b74d53737796de181737863",
+      "worktree_bytes": 6825,
+      "installed_bytes": 6825
+    },
+    {
+      "file": "src/p0-adapter.js",
+      "state": "identical",
+      "worktree_sha256": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+      "installed_sha256": "50365ef930d0263ebfb059848dd42e250e16b5ed3088f84e6a1c2a2e0f292f7e",
+      "worktree_bytes": 1437,
+      "installed_bytes": 1437
+    },
+    {
+      "file": "src/p0-api.js",
+      "state": "identical",
+      "worktree_sha256": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+      "installed_sha256": "467d94e1f7d5557c5e365b73a113291b08ec0f15729164c2f203b0c88c917e18",
+      "worktree_bytes": 11199,
+      "installed_bytes": 11199
+    },
+    {
+      "file": "src/p0-contract.js",
+      "state": "identical",
+      "worktree_sha256": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+      "installed_sha256": "5f69652d6fd54dd3b19eb1d0d0edbcb25c70cfc18aa9f7ec64ab8f28eadb64f0",
+      "worktree_bytes": 11256,
+      "installed_bytes": 11256
+    },
+    {
+      "file": "src/p0-read.py",
+      "state": "identical",
+      "worktree_sha256": "cba71932e8699b28a79063082d4f796e3135b72ca3f0ca5714636969b02883e0",
+      "installed_sha256": "cba71932e8699b28a79063082d4f796e3135b72ca3f0ca5714636969b02883e0",
+      "worktree_bytes": 8766,
+      "installed_bytes": 8766
+    },
+    {
+      "file": "src/p0-store.js",
+      "state": "identical",
+      "worktree_sha256": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+      "installed_sha256": "15c9281bb83ee2157c426898206ecacf81ab0dad8293f6aadef720d31a64ebea",
+      "worktree_bytes": 2916,
+      "installed_bytes": 2916
+    },
+    {
+      "file": "src/p0-store.py",
+      "state": "identical",
+      "worktree_sha256": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+      "installed_sha256": "0b9c45e1e98c03ffd9761ce2668f96b667d26d2e4ed605564b73050a2804a00c",
+      "worktree_bytes": 48497,
+      "installed_bytes": 48497
+    },
+    {
+      "file": "src/project-identity.js",
+      "state": "identical",
+      "worktree_sha256": "249d955083e8a4448b17c9747c8adf81adef7a0063c034a4c15aa8c0205f587a",
+      "installed_sha256": "249d955083e8a4448b17c9747c8adf81adef7a0063c034a4c15aa8c0205f587a",
+      "worktree_bytes": 70946,
+      "installed_bytes": 70946
+    },
+    {
+      "file": "src/python-resolver.js",
+      "state": "identical",
+      "worktree_sha256": "b92072cf7d2af4a243bede811c8ef82fafe144ebe84489ce7884c7f012042347",
+      "installed_sha256": "b92072cf7d2af4a243bede811c8ef82fafe144ebe84489ce7884c7f012042347",
+      "worktree_bytes": 3118,
+      "installed_bytes": 3118
+    },
+    {
+      "file": "src/relation-store.js",
+      "state": "identical",
+      "worktree_sha256": "ab01205320347a49bd9807e86586a5868c954f739d3e9adecda10389bb7c9617",
+      "installed_sha256": "ab01205320347a49bd9807e86586a5868c954f739d3e9adecda10389bb7c9617",
+      "worktree_bytes": 85345,
+      "installed_bytes": 85345
+    },
+    {
+      "file": "src/role-binding-form.js",
+      "state": "identical",
+      "worktree_sha256": "c184dbc6927f9266c2606acd0f6c59ab0de606b6172ee13ba4148eab664d2cc3",
+      "installed_sha256": "c184dbc6927f9266c2606acd0f6c59ab0de606b6172ee13ba4148eab664d2cc3",
+      "worktree_bytes": 14608,
+      "installed_bytes": 14608
+    },
+    {
+      "file": "src/root-authority.js",
+      "state": "identical",
+      "worktree_sha256": "f78676149ada3555546a6ec922b72f5eb0479ffd2747d331bf52f9b652e968d5",
+      "installed_sha256": "f78676149ada3555546a6ec922b72f5eb0479ffd2747d331bf52f9b652e968d5",
+      "worktree_bytes": 3482,
+      "installed_bytes": 3482
+    },
+    {
+      "file": "src/session-delivery.js",
+      "state": "identical",
+      "worktree_sha256": "0338cc22eb288c54afcc107ed9ce92dc4165f3590ca90d58377887fdfa3da3fa",
+      "installed_sha256": "0338cc22eb288c54afcc107ed9ce92dc4165f3590ca90d58377887fdfa3da3fa",
+      "worktree_bytes": 8338,
+      "installed_bytes": 8338
+    },
+    {
+      "file": "src/session-inspect-compat.js",
+      "state": "identical",
+      "worktree_sha256": "f0e2bcd05e6233391c0e309abee171184020c6a765fedbc4e59dfec0720a981e",
+      "installed_sha256": "f0e2bcd05e6233391c0e309abee171184020c6a765fedbc4e59dfec0720a981e",
+      "worktree_bytes": 8160,
+      "installed_bytes": 8160
+    },
+    {
+      "file": "src/session-link-runtime.js",
+      "state": "identical",
+      "worktree_sha256": "4fb3f27f804a760a78cc5c450615ce847f6e1f5cd253d24b8f654eb481ef6050",
+      "installed_sha256": "4fb3f27f804a760a78cc5c450615ce847f6e1f5cd253d24b8f654eb481ef6050",
+      "worktree_bytes": 8877,
+      "installed_bytes": 8877
+    },
+    {
+      "file": "src/session-link-tools.js",
+      "state": "identical",
+      "worktree_sha256": "ee7548bf45bfe52151d1d51dfb9e88995465c3130fb5205cae01f563a2989570",
+      "installed_sha256": "ee7548bf45bfe52151d1d51dfb9e88995465c3130fb5205cae01f563a2989570",
+      "worktree_bytes": 8566,
+      "installed_bytes": 8566
+    },
+    {
+      "file": "src/session-picker.js",
+      "state": "identical",
+      "worktree_sha256": "12f69bb13faa96bba666aec884524690a91768106ac3a40d70c7a28ba13f81b3",
+      "installed_sha256": "12f69bb13faa96bba666aec884524690a91768106ac3a40d70c7a28ba13f81b3",
+      "worktree_bytes": 9451,
+      "installed_bytes": 9451
+    },
+    {
+      "file": "src/session-root-adapter.js",
+      "state": "identical",
+      "worktree_sha256": "111491bc13dfbdad9d721b4c2faa060f90f0dac61aa662465772087b995c286c",
+      "installed_sha256": "111491bc13dfbdad9d721b4c2faa060f90f0dac61aa662465772087b995c286c",
+      "worktree_bytes": 3091,
+      "installed_bytes": 3091
+    },
+    {
+      "file": "src/session-root-service.js",
+      "state": "identical",
+      "worktree_sha256": "cb432c534a5943023ea35265c30e656719ed00b2d55c92658e96396e9d6a1b24",
+      "installed_sha256": "cb432c534a5943023ea35265c30e656719ed00b2d55c92658e96396e9d6a1b24",
+      "worktree_bytes": 31224,
+      "installed_bytes": 31224
+    },
+    {
+      "file": "src/session-root-store.js",
+      "state": "identical",
+      "worktree_sha256": "9cb6bbe3ea818a5c32c2731cf94dae119f4e578ed8d25f8545dde37cc43849ac",
+      "installed_sha256": "9cb6bbe3ea818a5c32c2731cf94dae119f4e578ed8d25f8545dde37cc43849ac",
+      "worktree_bytes": 12667,
+      "installed_bytes": 12667
+    },
+    {
+      "file": "src/store-file-lock.js",
+      "state": "identical",
+      "worktree_sha256": "5c771e3e40d4c25b07997751bcefba7744d04283f1ad31c85de59e4f157d8e78",
+      "installed_sha256": "5c771e3e40d4c25b07997751bcefba7744d04283f1ad31c85de59e4f157d8e78",
+      "worktree_bytes": 1223,
+      "installed_bytes": 1223
+    },
+    {
+      "file": "src/task-dispatch-auth.js",
+      "state": "identical",
+      "worktree_sha256": "f330d1cf77f2c56b2a7613984b772c26448836c8f89695bab378f7b036799c6d",
+      "installed_sha256": "f330d1cf77f2c56b2a7613984b772c26448836c8f89695bab378f7b036799c6d",
+      "worktree_bytes": 9374,
+      "installed_bytes": 9374
+    },
+    {
+      "file": "src/task-dispatch-service.js",
+      "state": "identical",
+      "worktree_sha256": "0b3784280901af0d3096f0f352d17dc964515f990e5bdd7167bd8dfef6c025c7",
+      "installed_sha256": "0b3784280901af0d3096f0f352d17dc964515f990e5bdd7167bd8dfef6c025c7",
+      "worktree_bytes": 10881,
+      "installed_bytes": 10881
+    },
+    {
+      "file": "src/workspace-context.js",
+      "state": "identical",
+      "worktree_sha256": "661fea3feff31fe7465ff80355e6e07619ca4dc353c9d1183c28fd2f8bc38f2f",
+      "installed_sha256": "661fea3feff31fe7465ff80355e6e07619ca4dc353c9d1183c28fd2f8bc38f2f",
+      "worktree_bytes": 22478,
+      "installed_bytes": 22478
+    },
+    {
+      "file": "src/workspace-lifecycle.js",
+      "state": "identical",
+      "worktree_sha256": "b22c52fd70725786422ee7be6c5026f4adbed32019d3998c912e4883c03491d8",
+      "installed_sha256": "b22c52fd70725786422ee7be6c5026f4adbed32019d3998c912e4883c03491d8",
+      "worktree_bytes": 74485,
+      "installed_bytes": 74485
+    },
+    {
+      "file": "templates/tracker/agent_team.py",
+      "state": "identical",
+      "worktree_sha256": "8f209f045374c893601cab7745603e143940bae7dcf1c728c9563b32111092e3",
+      "installed_sha256": "8f209f045374c893601cab7745603e143940bae7dcf1c728c9563b32111092e3",
+      "worktree_bytes": 26786,
+      "installed_bytes": 26786
+    },
+    {
+      "file": "templates/tracker/teams/teams.yaml",
+      "state": "identical",
+      "worktree_sha256": "9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f",
+      "installed_sha256": "9d0d844bd521f0fa0ccd213b350cbbb7e795f5ba155c2c2523fdc65444edc72f",
+      "worktree_bytes": 355,
+      "installed_bytes": 355
+    }
+  ]
+}

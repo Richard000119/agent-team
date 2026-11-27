@@ -1,0 +1,106 @@
+{
+  "generatedAtLocal": "2026-11-27T16:39:21+0800",
+  "script": "rev_ac3_ac4.py (independent reviewer rewrite)",
+  "crossWorkspace": {
+    "rows": [
+      {
+        "tag": "A",
+        "workspaceDir": "--D-~6280~672F~7814~53D1~90E8-agent-team-uat--",
+        "sessionId": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+        "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team-uat--\\session-11f22f91-9eac-4d9b-8f9b-075834db1250\\session.v4.jsonl.zstd",
+        "exists": true,
+        "bytes": 543612,
+        "sha256": "64844837b6eb7ab9f21ffa92da4ff734dc66ac23db56cd478d1671649fbc812b",
+        "mtimeLocal": "2026-11-27 14:44:12",
+        "sessionRootExists": true
+      },
+      {
+        "tag": "B",
+        "workspaceDir": "--D-~6280~672F~7814~53D1~90E8-agent-team--",
+        "sessionId": "session-c44cb228-abd0-4532-be41-91786174037c",
+        "path": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-c44cb228-abd0-4532-be41-91786174037c\\session.v4.jsonl.zstd",
+        "exists": true,
+        "bytes": 600086,
+        "sha256": "88aa91cf8b7a36796c4171d7e54aa6d7b8efc86a5dcb8b3ccb1178d1061be318",
+        "mtimeLocal": "2026-11-27 14:54:31",
+        "sessionRootExists": true
+      }
+    ],
+    "workspaceDirsDiffer": true
+  },
+  "restartRecovery": {
+    "read1RowCount": 2,
+    "read2RowCount": 2,
+    "read1CanonicalSha256": "774e4c748b1f5dc2d0316d49dbcae44cd9172d9588e67b6dd7645b286fd72c42",
+    "read2CanonicalSha256": "774e4c748b1f5dc2d0316d49dbcae44cd9172d9588e67b6dd7645b286fd72c42",
+    "sha256Equal": true,
+    "fieldLevelDiffCount": 0,
+    "fieldDiffs": [],
+    "writeWindowUtc": [
+      "2026-11-27T06:04:46.943Z",
+      "2026-11-27T06:04:51.834Z"
+    ],
+    "readAtLocal": "2026-11-27T16:39:23+0800",
+    "dbFileSha256": "138848ce7a1f85382ceda56ab70b606643fe39bbc507569b709207536429ab64",
+    "dbFileBytes": 36864,
+    "dbFileMtimeLocal": "2026-11-27 14:16:15"
+  },
+  "restartCandidates": {
+    "allStartsUtc": [
+      "2026-11-27T02:32:21.938Z",
+      "2026-11-27T03:12:42.865Z",
+      "2026-11-27T04:16:36.531Z",
+      "2026-11-27T04:33:16.739Z",
+      "2026-11-27T05:45:13.955Z",
+      "2026-11-27T05:57:22.947Z",
+      "2026-11-27T06:10:58.585Z",
+      "2026-11-27T06:37:48.111Z",
+      "2026-11-27T06:47:39.236Z",
+      "2026-11-27T07:04:59.071Z",
+      "2026-11-27T07:12:59.134Z",
+      "2026-11-27T07:36:07.046Z",
+      "2026-11-27T07:42:49.449Z",
+      "2026-11-27T07:50:03.722Z",
+      "2026-11-27T08:11:53.681Z",
+      "2026-11-27T08:15:16.482Z"
+    ],
+    "count": 16,
+    "candidatesAfterLastWrite": [
+      "2026-11-27T06:10:58.585Z",
+      "2026-11-27T06:37:48.111Z",
+      "2026-11-27T06:47:39.236Z",
+      "2026-11-27T07:04:59.071Z",
+      "2026-11-27T07:12:59.134Z",
+      "2026-11-27T07:36:07.046Z",
+      "2026-11-27T07:42:49.449Z",
+      "2026-11-27T07:50:03.722Z",
+      "2026-11-27T08:11:53.681Z",
+      "2026-11-27T08:15:16.482Z"
+    ],
+    "earliestCandidate": "2026-11-27T06:10:58.585Z",
+    "currentHostGenerationStart": "2026-11-27T08:15:16.482Z"
+  },
+  "ac4ToolHistogram": {
+    "A": {
+      "bash": 33,
+      "working_directory": 1,
+      "web_fetch": 4,
+      "read": 7,
+      "web_search": 1,
+      "read_image": 1,
+      "grep": 1,
+      "list_agents": 1
+    },
+    "B": {
+      "list_agents": 2,
+      "command_message_reply": 1,
+      "bash": 3,
+      "read": 20,
+      "pwsh": 54,
+      "command_message_inspect": 1,
+      "write": 3,
+      "edit": 1,
+      "subagent": 2
+    }
+  }
+}

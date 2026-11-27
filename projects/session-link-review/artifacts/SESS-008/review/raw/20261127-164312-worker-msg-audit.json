@@ -1,0 +1,87 @@
+{
+  "generatedAtLocal": "2026-11-27T16:43:12+0800",
+  "script": "rev_worker_msg_audit.py (independent reviewer rewrite)",
+  "realToolCallNames": {
+    "read": 9,
+    "bash": 1,
+    "pwsh": 12,
+    "write": 5,
+    "edit": 2
+  },
+  "realToolCallLines": {
+    "read": [
+      22,
+      23,
+      30,
+      36,
+      37,
+      44,
+      58,
+      76,
+      77
+    ],
+    "bash": [
+      46
+    ],
+    "pwsh": [
+      54,
+      64,
+      68,
+      84,
+      92,
+      106,
+      120,
+      136,
+      150,
+      158,
+      172,
+      186
+    ],
+    "write": [
+      100,
+      128,
+      130,
+      144,
+      166
+    ],
+    "edit": [
+      114,
+      180
+    ]
+  },
+  "realCommandMessageCalls": {},
+  "realPackageCalls": {},
+  "keywordTypeDistribution": {
+    "command_message_send": {
+      "agent/inbox/spliced": 1,
+      "user/message": 1,
+      "request/header": 1,
+      "tool/result": 2
+    },
+    "command_message_reply": {
+      "agent/inbox/spliced": 1,
+      "user/message": 1,
+      "request/header": 1,
+      "tool/result": 2
+    },
+    "command_message_reconcile": {
+      "agent/inbox/spliced": 1,
+      "user/message": 1,
+      "request/header": 1,
+      "tool/result": 2
+    },
+    "npm install": {
+      "agent/inbox/spliced": 1,
+      "user/message": 1,
+      "request/header": 1
+    },
+    "pnpm install": {
+      "agent/inbox/spliced": 1,
+      "user/message": 1
+    },
+    "command_message_inspect": {
+      "request/header": 1,
+      "tool/result": 2
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-25T16:11:52+08:00",
+  "updated_at": "2026-11-27T14:24:09+08:00",
   "tasks": [
     {
       "id": "AUDIT-001",
@@ -379,7 +379,7 @@
       "team": "qa",
       "role": "test_engineer",
       "assignee": "dsh-acceptance-session",
-      "status": "blocked",
+      "status": "in_progress",
       "depends_on": [
         "SESS-007"
       ],
@@ -399,8 +399,7 @@
       "review": null,
       "review_history": [],
       "created_at": "2026-11-25T13:56:52+08:00",
-      "updated_at": "2026-11-25T17:45:00+08:00",
-      "block_reason": "【2026-11-25 17:45 新增\"打开真实对话\"入口，待重启生效】用户反馈左侧会话列表点击后无对话框。定位为用户指宿主左侧栏（dsh-desktop-client-ui 渲染，负责切换会话），而\"会话协作\"页是控制面（绑定角色/派发消息/追踪投递），原本没有\"进入对话\"入口——属设计缺口。从 app.asar 的 dsh-client-ui-chat 实测取证：宿主 inject 含 uiWorkspace，会话切换即 ctx.uiWorkspace.openSession(sessionId)，这是公开可注入服务。已实现：inject 增加 uiWorkspace 并传 ctx 给 SessionCollaboration；两处入口（持久绑定列表每行\"打开对话\"、绑定角色卡\"打开此会话对话\"）；传真实 sessionId 而非 bindingId；宿主无 openSession 时按钮可见但禁用并说明原因；openSession 抛错时显示错误不吞。测试：前端 34→37 全通过；官方全量 91/91 exit 0；变异 M1/M2/M3 全部 KILLED。排障返工两次（Panel 的 ctx 来自 apply 闭包而非 props；测试直接渲染 component(props) 需把 ctx 挂 props），均为测试装置问题已修。部署：包 SHA256 A020F701…DCA1，已装 40/40 一致，client.js=6786394F…A9C5，回退基线 artifacts/a2-workbench/installed-before-open-chat。宿主未重启，改动未生效。A→B→A 仍未验收，保持 blocked。证据：artifacts/a2-workbench/OPEN-CHAT.md。"
+      "updated_at": "2026-11-27T14:24:09+08:00"
     }
   ]
 }

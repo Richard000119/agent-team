@@ -1,0 +1,159 @@
+{
+  "generatedAtLocal": "2026-11-27T16:40:44+0800",
+  "script": "rev_worker_trace.py (independent reviewer rewrite)",
+  "workerSelfStatements": [
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\ac1-package-hashes.json",
+      "text": "\"verdictReason\": \"文件级/配方级证据齐备且自洽，但『当前宿主生命周期已加载』在只读手段下不可观测：GET /api/agent-team 与 /api/agent-team/session-link 均返回 401 unauthorized，无运行期版本查询通道；当前代际日志中也没有 dsh-agent-team 的活动行可作同代旁证"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\ac1-package-hashes.json",
+      "text": "\"layer\": \"运行期（只读可观测范围）\","
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\ac2-ab-ba-messages.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\ac2-ab-ba-messages.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\ac4-call-counts.json",
+      "text": "\"S3\": \"work/r2/{A,B}-session.v4.jsonl (由只读副本多帧 zstd 解码)\","
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "| **AC1** 记录安装包哈希与已加载状态 | **未核实** | 文件级/配方级证据齐备且自洽（已装 = rc.17 tgz，63/63 逐文件 sha256+字节双等），但\"当前宿主生命周期已加载\"在只读手段下**不可观测**（API 401 无版本通道） |"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "**16:15:16 那次重启与 rc.17 的安装是他人于 16:13–16:14 完成的，不是本轮所为**（本轮第一条命令在 16:23 之后；`qa\\work\\r2` 内为宿主会话文件的**只读副本**）"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "### 运行期（只读可观测范围）"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "**未核实** —— 文件级/配方级全部齐备且自洽，但\"当前宿主生命周期已加载\"这一层在只读手段下不可观测"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "> 注：A/B 转录中的工具调用属于**被验收会话自身**的行为，不是本验收 Worker 的调用；本轮 Worker 的调用范围单列于\"本轮 …\"各行（均为 0 或 1 次只读命令，详见 `anti-fabrication.md` §红线自检）"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "4. **未**为好看重启宿主——全程只读进程查询；43129 监听 PID 两次取样均为 757080 ✅"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "5. **未**手填 messages 字段——`baseline.md` 的 messages 行**全为 None**（camelCase 取 snake_case 列），本轮弃用该文件作数据源，全部字段用 snake_case 列名从 SQLite 只读取出 ✅"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\acceptance-report.md",
+      "text": "| 工作副本 | `qa\\work\\r2\\`（宿主会话文件的只读副本 + 多帧 zstd 解码结果）、`qa\\work\\r2-tgz-extract\\` |"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\anti-fabrication.md",
+      "text": "- 本轮所有 messages 字段均用 **snake_case 列名**直接从 `messages.sqlite3` 只读取出："
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\anti-fabrication.md",
+      "text": "| 未改源码 | 是 | `plugin\\dsh-agent-team` 与 `node_modules\\dsh-agent-team` 全程只读（sha256 读取） |"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\call-scope.md",
+      "text": "- **S3** — `work/r2/{A,B}-session.v4.jsonl (由只读副本多帧 zstd 解码)`"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\call-scope.md",
+      "text": "> `**未核实**` = 该项在只读手段下不可观测（`observability=unobservable`），按要求不估数"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162426-stores.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162426-stores.log",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162602-A-turns-full.log",
+      "text": "## 我方状态（只读核实） | 项 | 值 | |---|---| | 工作区 | `D:\\\\技术研发部\\\\…\""
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162700-dezstd-frames.log",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162700-dezstd-frames.log",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162700-dezstd-frames.log",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162700-dezstd-frames.log",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162700-dezstd-frames.log",
+      "text": "{\"type\":\"tool/call\",\"seq\":415,\"time\":1795760339955,\"data\":{\"turn\":2,\"step\":41,\"callId\":\"call_00_XoFLGgm0jfpj8rFDD1eN5838\",\"name\":\"write\",\"arguments\":\"{\\\"content\\\": \\\"# SESS-008 · Commander 采集的宿主侧事实（只读取证）\\\\n\\\\n采集时间：2026-11-27 14:16–14:20 +08:00\\\\n采集身份：Commander（本会话 `session-c44cb228-abd0-4532-be41-91"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162700-dezstd-frames.log",
+      "text": "{\"type\":\"tool/result\",\"seq\":546,\"time\":1795760599023,\"data\":{\"turn\":2,\"step\":58,\"message\":{\"role\":\"tool\",\"source\":{\"kind\":\"tool\",\"callId\":\"call_00_WTNVbjz2YTwclnyLGLmp4121\"},\"toolCallId\":\"call_00_WTNVbjz2YTwclnyLGLmp4121\",\"content\":[{\"type\":\"text\",\"text\":\"<path>D:\\\\技术研发部\\\\agent-team\\\\projects\\\\sessi"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162718-ac2-transcript-correlation.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162718-ac2-transcript-correlation.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162751-ac3-cross-workspace-restart.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162820-ac3-restart-recovery.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162820-ac3-restart-recovery.json",
+      "text": "如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-162856-ac4-call-counts.json",
+      "text": "\"S3\": \"work/r2/{A,B}-session.v4.jsonl (由只读副本多帧 zstd 解码)\","
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-163252-ac4-call-counts.json",
+      "text": "\"S3\": \"work/r2/{A,B}-session.v4.jsonl (由只读副本多帧 zstd 解码)\","
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-163325-ac4-call-counts.json",
+      "text": "\"S3\": \"work/r2/{A,B}-session.v4.jsonl (由只读副本多帧 zstd 解码)\","
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-163847-api-401-probe.log",
+      "text": "结论：两个端点均返回 401 unauthorized —— 宿主未暴露任何只读的运行期版本查询接口"
+    },
+    {
+      "file": "projects\\session-link-review\\artifacts\\SESS-008\\qa\\raw\\20261127-163847-api-401-probe.log",
+      "text": "因此 AC1 的当前宿主生命周期已加载在只读手段下不可观测，只能判未核实；"
+    }
+  ],
+  "wbnConcurrentWrites": [],
+  "ui002Markers": {},
+  "logPluginWrites": [],
+  "concurrentSessions": [
+    {
+      "time": "16:32:56",
+      "dir": "--D-~6280~672F~7814~53D1~90E8-agent-team--"
+    }
+  ]
+}
