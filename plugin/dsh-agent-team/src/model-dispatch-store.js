@@ -26,6 +26,7 @@ export function createDispatchStore({root,readOnly=false}) {
    if(v!==2)fail('SCHEMA_UNSUPPORTED',503)
    return {readOnly:true,absent:false,close(){roDb.close()},
     get(id){const row=roDb.prepare('SELECT value FROM records WHERE id=?').get(id);return row?JSON.parse(row.value):null},
+    listKind(kind){const rows=roDb.prepare('SELECT value FROM records WHERE kind=?').all(kind);return rows.map(row=>JSON.parse(row.value))},
     recover:refused,prepare:refused,reserve:refused,update:refused}
   }catch(error){try{roDb.close()}catch{};throw error}
  }
@@ -73,6 +74,10 @@ export function createDispatchStore({root,readOnly=false}) {
    db.prepare('INSERT INTO requests VALUES(?,?,?)').run(requestId,fingerprint,canonical(dispatch))
    return {dispatch,created:true}
   })},
-  update(id,patch){return transaction(()=>{const old=get(id);if(!old)fail('DISPATCH_NOT_FOUND',404);const value={...old,...patch};db.prepare('UPDATE records SET value=? WHERE id=?').run(canonical(value),id);return value})}
+  update(id,patch){return transaction(()=>{const old=get(id);if(!old)fail('DISPATCH_NOT_FOUND',404);const value={...old,...patch};db.prepare('UPDATE records SET value=? WHERE id=?').run(canonical(value),id);return value})},
+  // A dispatch that never produced a child must not keep occupying the task: release
+  // deletes the occupancy row so a fresh prepare/confirm can run again.
+  listKind(kind){const rows=db.prepare('SELECT value FROM records WHERE kind=?').all(kind);return rows.map(row=>JSON.parse(row.value))},
+  release(id,{errorCode='OPERATOR_ABANDONED'}={}){return transaction(()=>{const old=get(id);if(!old)fail('DISPATCH_NOT_FOUND',404);db.prepare('DELETE FROM occupancy WHERE dispatch_id=?').run(id);const value=old.status==='accepted'?{...old}:{...old,status:'failed',errorCode:old.errorCode??errorCode,releasedAt:Date.now()};db.prepare('UPDATE records SET value=? WHERE id=?').run(canonical(value),id);return value})}
  }
 }
