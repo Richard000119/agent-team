@@ -246,7 +246,7 @@ const MANAGER_CSS = `
 .atw-form-section{margin-bottom:24px;display:grid;gap:16px;min-width:0}.atw-form-section>h3{font-size:14px}.atw-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.atw-span-all{grid-column:1/-1}.atw-help{font-size:13px;line-height:1.6;color:var(--atw-muted);margin-top:6px}.atw-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.atw-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:16px 0}.atw-summary-grid>p{padding:12px;background:var(--atw-bg);border-radius:8px}.atw-technical{font:12px/1.65 ui-monospace,monospace;overflow-wrap:anywhere;max-height:280px;overflow:auto}.atw-status-note{padding:12px 16px;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:8px;margin:12px 0}:is(.atw,.dsh-agt) input:is([type=checkbox],[type=radio]){width:16px;height:16px;min-height:0;padding:0;flex:none;accent-color:var(--atw-accent)}:is(.atw,.dsh-agt) summary{cursor:pointer;min-height:28px;padding-block:4px}:is(.atw,.dsh-agt) summary:focus-visible{outline:2px solid var(--atw-accent-text);outline-offset:2px}:is(.atw,.dsh-agt) h4{font-size:14px;margin:16px 0 8px}.atw-manager-pane+.atw-manager-pane{margin-top:16px}.atw-workspace-details{display:grid;gap:12px}.atw-workspace-details>.atw-summary-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:0}.atw-service-summary{margin:12px 0;padding:12px 16px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-card)}.atw-service-summary>.atw-disclosure{padding:0;border:0;background:none;margin:4px 0 0}.atw-service-summary>.atw-row>.atw-help{margin:0}.atw-service-summary>button{margin:8px 8px 0 0}.atw-collaboration>.atw-manager-pane{padding:16px;margin-top:12px}.atw-collaboration>.atw-manager-pane>h3{margin-bottom:8px}.atw-collaboration .atw-form-section{gap:10px;margin-bottom:8px}.atw-collaboration .atw-form-section .atw-field{margin-bottom:4px}.atw-collaboration .atw-actions{margin-top:8px}.atw-collaboration .atw-disclosure{margin:6px 0;padding:6px 10px}.atw-workspace-details>form{padding:20px;border:1px solid var(--atw-line);border-radius:10px}.atw-workspace-details>form>p{margin:8px 0}.atw-workspace-details [role=alert]{--atw-text:#B42318;--atw-muted:#8d2921;color:var(--atw-text);background:#FEF3F2;padding:12px;border-radius:8px}.atw-model-scroll{scrollbar-gutter:stable}
 .atw-collaboration{container:collaboration / inline-size}.atw-collab-nav{display:flex;flex-wrap:wrap;gap:6px;padding:4px;margin:12px 0;background:color-mix(in srgb,var(--atw-line) 24%,var(--atw-bg));border:1px solid var(--atw-line);border-radius:10px}.atw-collab-nav button{border-color:transparent;background:transparent}.atw-collab-nav button[aria-current=page]{background:var(--atw-card);border-color:var(--atw-line);font-weight:650}.atw-collab-layout{display:grid;grid-template-columns:minmax(210px,.32fr) minmax(0,1fr);gap:14px;align-items:start;min-width:0}.atw-collab-layout>*{min-width:0}.atw-collab-stepper{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.atw-collab-step{display:inline-flex;align-items:center;gap:7px}.atw-collab-step[aria-current=step]{border-color:var(--atw-accent);background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw-collab-step-number{display:grid;place-items:center;border-radius:50%;width:22px;height:22px;background:var(--atw-bg);font-weight:700}.atw-collab-summary-mobile{display:none}@container collaboration (max-width:820px){.atw-collab-layout{grid-template-columns:minmax(0,1fr)}.atw-collab-summary-desktop{display:none}.atw-collab-summary-mobile{display:block}}
 
-@media(max-width:760px){.atw-form-grid{grid-template-columns:1fr}.atw-modal-overlay{padding:12px}.atw-modal-body{padding:16px}.atw-archive-tools input{flex:1;min-width:0}}
+@media(max-width:760px){.atw-form-grid{grid-template-columns:1fr}.atw-modal-overlay{padding:12px}.atw-project-dialog{padding:12px}.atw-modal-body{padding:16px}.atw-archive-tools input{flex:1;min-width:0}}
 
 .atw-disclosure{margin:10px 0;padding:10px 12px;background:rgba(127,127,127,.05);border:1px solid rgba(127,127,127,.2);border-radius:8px;overflow-wrap:anywhere}.atw-disclosure>summary{cursor:pointer;font-weight:600}.atw-disclosure[open]>summary{margin-bottom:10px}.atw-manager-pane h3{margin:0 0 14px}.atw-manager-pane .atw-primary{margin-top:12px}.atw-manager-pane .atw-error{padding:10px;border-left:3px solid currentColor}
 
@@ -350,6 +350,7 @@ const COCKPIT_CSS = `
 .atw-ot{display:block;font-size:12px;font-weight:600;line-height:1.45}
 .atw-od{display:block;font-size:13px;color:var(--atw-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .atw-modal-overlay{position:absolute;inset:0;background:#0f111552;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px}
+.atw-project-dialog{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:24px;border:0;box-sizing:border-box;background:transparent;color:inherit;display:flex;align-items:center;justify-content:center;overflow:hidden}.atw-project-dialog::backdrop{background:#0f111552}.atw-project-dialog:not([open]){display:none}
 .atw-modal{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:16px;width:880px;max-width:100%;max-height:100%;display:flex;flex-direction:column;box-shadow:var(--atw-shadow)}
 .atw-modal.w1080{width:1080px}.atw-modal.w1440{width:1440px}.atw-modal-workspace{height:100%}
 .atw-modal.w640{width:640px}
@@ -375,7 +376,7 @@ const COCKPIT_CSS = `
 .atw-teamlist .atw-teamrow:nth-child(n+9){display:none}
 .atw-draft-editor{min-width:0}.atw-draft-editor[data-highlight="adopted"],.atw-draft-editor[data-highlight="undone"]{animation:atw-draft-adopt 1.8s ease-out}.atw-draft-diff{max-height:320px;overflow:auto;overscroll-behavior:contain}.atw-draft-diff-row{display:grid;grid-template-columns:minmax(100px,.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--atw-border,#ccd4dc)}.atw-draft-diff-row p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.atw-draft-old{background:#fce8e6;color:#7b2621}.atw-draft-new{background:#e5f4ea;color:#19552b}.atw-draft-editor details{margin:8px 0}.atw-draft-editor pre{white-space:pre-wrap;overflow-wrap:anywhere}.atw-draft-editor textarea{min-height:80px}.atw-draft-editor [role="alert"]{overflow-wrap:anywhere}@keyframes atw-draft-adopt{from{outline:3px solid #a96a13;background:#fff2cb}to{outline:0 solid transparent}}@media(prefers-reduced-motion:reduce){.atw-draft-editor{animation:none!important}}@media(max-width:760px){.atw-draft-diff-row{grid-template-columns:minmax(0,1fr)}.atw-draft-diff-row strong{overflow-wrap:anywhere}}
 @media (min-width:1101px) and (max-width:1300px){.atw-teamlist .atw-teamrow:nth-child(n+7){display:none}.atw-qwhy{-webkit-line-clamp:1}.atw-qcard{font-size:12px}.atw-mission-path{max-width:140px}}
-@media (max-width:1100px){.atw-zone{min-height:0}.atw-qlist{min-height:0}.atw-mission{padding:10px 16px}.atw-mission-context{flex-basis:100%}.atw-mission-actions{flex:0 1 auto}.atw-mission-secondary{flex-basis:420px}.atw-identity-grid{grid-template-columns:1fr}.atw-modal-overlay{padding:16px}.atw-modal{max-height:calc(100dvh - 32px)}.atw-cockpit-wrap{padding:12px 16px}}
+@media (max-width:1100px){.atw-zone{min-height:0}.atw-qlist{min-height:0}.atw-mission{padding:10px 16px}.atw-mission-context{flex-basis:100%}.atw-mission-actions{flex:0 1 auto}.atw-mission-secondary{flex-basis:420px}.atw-identity-grid{grid-template-columns:1fr}.atw-modal-overlay{padding:16px}.atw-project-dialog{padding:16px}.atw-modal{max-height:calc(100dvh - 32px)}.atw-cockpit-wrap{padding:12px 16px}}
 @media(max-height:650px){
 @container cockpit-layout (max-width:800px){.atw-cockpit{display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;gap:8px}.atw-zone-queue{flex:0 0 240px;min-height:240px;overflow:auto}.atw-zone-team,.atw-zone-team.is-empty{flex:0 0 110px;min-height:0;max-height:110px;overflow:auto}.atw-zone-out,.atw-zone-out.is-empty{flex:0 0 90px;min-height:0;max-height:90px;overflow:auto}.atw-cockpit.has-empty-team.has-empty-outcomes>.atw-zone-out{align-self:stretch}}
 }
@@ -402,7 +403,7 @@ export function buildClient(React) {
       opener.current=globalThis.document?.activeElement
       shell.current?.focus({preventScroll:true})
       const contain=event=>{
-        const dialogs=[...globalThis.document.querySelectorAll('[role="dialog"]')].filter(el=>el.getClientRects().length)
+        const dialogs=[...globalThis.document.querySelectorAll('[role="dialog"],dialog:modal')].filter(el=>el.getClientRects().length)
         if(dialogs.at(-1)===shell.current&&!shell.current.contains(event.target))shell.current.focus({preventScroll:true})
       }
       globalThis.document?.addEventListener('focusin',contain)
@@ -410,7 +411,7 @@ export function buildClient(React) {
       return()=>{globalThis.document?.removeEventListener('focusin',contain);globalThis.document?.removeEventListener('keydown',onKeyDown);if(opener.current?.isConnected)opener.current.focus({preventScroll:true})}
     },[open])
     function onKeyDown(event){
-      const dialogs=[...globalThis.document.querySelectorAll('[role="dialog"]')].filter(el=>el.getClientRects().length)
+      const dialogs=[...globalThis.document.querySelectorAll('[role="dialog"],dialog:modal')].filter(el=>el.getClientRects().length)
       if(event.defaultPrevented||!state.current.open||dialogs.at(-1)!==shell.current)return
       if(event.key==='Escape'&&!state.current.busy){event.preventDefault();event.stopPropagation();state.current.onClose()}
       if(event.key==='Tab'){
@@ -422,6 +423,23 @@ export function buildClient(React) {
       }
     }
     return {ref,onKeyDown}
+  }
+  function useNativeDialog(open,onClose,busy=false) {
+    const element=useRef(null),state=useRef({onClose,busy})
+    state.current={onClose,busy}
+    const ref=useCallback(node=>{element.current=node},[])
+    useEffect(()=>{
+      if(!open)return
+      const dialog=element.current
+      if(!dialog||typeof dialog.showModal!=='function')return
+      if(!dialog.open)dialog.showModal()
+      const cancel=event=>{event.preventDefault();if(!state.current.busy)state.current.onClose()}
+      const backdrop=event=>{if(event.target===dialog&&!state.current.busy)state.current.onClose()}
+      dialog.addEventListener('cancel',cancel)
+      dialog.addEventListener('click',backdrop)
+      return()=>{dialog.removeEventListener('cancel',cancel);dialog.removeEventListener('click',backdrop);if(dialog.open)dialog.close()}
+    },[open])
+    return {ref}
   }
   // The stylesheet is attached to document.head independently of panel visibility.
   // Detached modal boundaries also carry dsh-agt so scoped controls and tokens
@@ -2033,7 +2051,7 @@ export function buildClient(React) {
     const candidateReceipt = rootWork?.operation?.state === 'created' ? rootWork : rootWork?.creationReceipt
     const candidate = candidateReceipt?.operation?.sessionId || candidateReceipt?.sessionId || null
     const completionValid = bindingReceiptMatches({receipt:bindWork?.operation?.binding,input:bindWork?.input,workspaceId,slot,candidate,bindings,bindingsFresh})
-    useEffect(()=>{if(completionValid)setFlowStep('complete')},[completionValid])
+    useEffect(()=>{if(completionValid){setFlowStep('complete');setNotice('角色绑定已核对；请选择发送身份。')}},[completionValid])
     const pendingCandidate = roleCandidatePending({rootWork,bindWork,bindings})
     const creationReceipt = rootWork?.creationReceipt || rootWork
     const repairEligible = creationReceipt?.input?.mode === 'new' && creationReceipt?.operation?.state === 'created' && candidate === (creationReceipt.operation.sessionId || creationReceipt.sessionId)
@@ -2056,7 +2074,7 @@ export function buildClient(React) {
     const bindBlocked = !candidate ? '请先在①完成会话核对或创建；没有候选会话时不能绑定。'
       : !bindAck ? '请先勾选「我已核对候选会话与上述角色绑定」。'
       : !bindingsFresh ? '持久绑定尚未刷新完成，请稍候或点「刷新持久绑定」。'
-      : expectedRevision === null ? '角色版本未确认，请点「刷新持久绑定」后再试。'
+      : expectedRevision === null ? '角色版本尚未确认，请点「刷新持久绑定」后再试。'
       : uncertain(rootWork) ? '上一步会话操作结果未知，请先查证或放弃。'
       : uncertain(bindWork) ? '上一条绑定操作结果未知，请先查证或放弃。'
       : !capability?.roots?.bind ? '工作区能力不足：roleBind。'
@@ -2252,7 +2270,7 @@ export function buildClient(React) {
         if (!valid(ticket)) return
         rememberWork('bind', { ...work, operation: { state: 'created', binding: result.binding } }); setBindAck(false)
         await discover(ticket)
-        if (valid(ticket)) { setFlowStep('complete'); setNotice('角色绑定已保存；请选择发送身份。') }
+        if (valid(ticket)) setNotice('绑定请求已返回；正在核对持久绑定快照。')
       })
     }
     function inspectWork(kind, work) {
@@ -2402,6 +2420,7 @@ export function buildClient(React) {
       h('h2', null, '会话协作'),
       h('p',{className:'atw-scope'},'当前管理工作区 · '+workspaceLabel(workspaceId)),
       h('p', { className: 'atw-help' }, 'owner 人工代发，不代表模型会话已认证调用。无需先创建任务分组；接收不等于执行，重绑不能撤销已投递指令。'),
+      !canOpenConversation?h('p',{role:'status',className:'atw-muted atw-help'},'宿主未提供 openSession；会话可查看，暂不能从这里切换到对话。'):null,
       notice ? h('p', { role: 'status', 'aria-live': 'polite', className: 'atw-banner' }, notice) : null,
       h('section',{className:'atw-service-summary','aria-label':'服务能力'},h('div',{className:'atw-row'},h('h3',null,'服务能力'),h('p', {className:'atw-help'}, `会话管理：${capability?.roots?.inspect ? '可读取' : '不可用 / 检测中'} · 消息：${capability?.messages?.available ? '可用' : '不可用 / 检测中'} · 会话工具：${capability?.tools?.available ? '已注册（仍待真实可见性验收）' : '不可用'}`)),
         capability?.messages?.reason ? h('p', null, asText(capability.messages.reason)) : null,
@@ -2950,7 +2969,9 @@ export function buildClient(React) {
     const stats = [['任务总数', tasks.length], ['执行中', tasks.filter(t => t.status === 'in_progress').length], ['待审核', tasks.filter(t => t.status === 'review').length], ['阻塞', tasks.filter(t => t.status === 'blocked').length], ['已完成', `${tasks.filter(t => t.status === 'completed').length}/${tasks.length}`]]
 
     const closeProject=()=>{setProjectModal(false);setMode('cockpit')}
+    const projectDialog=useNativeDialog(mode==='project'&&projectModal,closeProject,busy)
     const projectModalFocus=useModalFocus(mode==='project'&&projectModal,closeProject,busy)
+    const projectModalRef=useCallback(node=>{projectDialog.ref(node);projectModalFocus.ref(node)},[projectDialog.ref,projectModalFocus.ref])
     const toolsModalFocus=useModalFocus(toolsOpen,()=>setToolsOpen(false),busy)
     const drawerFocus=useModalFocus(!!drawer,()=>setDrawer(null),busy)
     const toolTabs = [['p0', 'P0 项目准备'], ['model', '模型分派'], ['collaboration', '会话协作']]
@@ -2970,7 +2991,7 @@ export function buildClient(React) {
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
       h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : 'cockpit', onBack: () => setMode('cockpit'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)} })),
       dispatchOpen?h(DispatchModal,{title:'下发任务',onClose:()=>setDispatchOpen(false)},h(TaskDispatch,{key:workspaceId,workspaceId,workspaces,active:active!==false,prefill:dispatchPrefill})):null,
-      mode === 'project' && projectModal ? h('div', { className: 'atw-modal-overlay' }, h('section', { className: 'atw-modal w1440 atw-modal-workspace dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': '任务看板与工作区钻取', tabIndex: -1, ...projectModalFocus },
+      mode === 'project' && projectModal ? h('dialog', { className: 'atw-project-dialog dsh-agt', role:'dialog', 'aria-modal':true, 'aria-label': '任务看板与工作区钻取', tabIndex: -1, ref: projectModalRef, onKeyDown:projectModalFocus.onKeyDown }, h('section', { className: 'atw-modal w1440 atw-modal-workspace dsh-agt' },
         h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
         h('div', { className: 'atw-modal-body atw-project-body' }, projectBody))) : null,
       h('div', { className: 'atw-modal-overlay', style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080 atw-modal-workspace dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作', tabIndex: -1, ...toolsModalFocus },

@@ -55,10 +55,9 @@ export function roleCandidatePending({rootWork,bindWork,bindings = []}) {
 
 export function bindingReceiptMatches({receipt,input,workspaceId,slot,candidate,bindings=[],bindingsFresh=false}) {
   if(!bindingsFresh||!receipt||!input||!candidate)return false
-  const scope=slot==='overall-commander'?'*':workspaceId
-  if(input.workspaceId!==workspaceId||input.slot!==slot||input.sessionId!==candidate)return false
-  if(receipt.workspaceId!==workspaceId||receipt.slot!==slot||receipt.sessionId!==candidate||receipt.scope!==scope||!receipt.bindingId||!Number.isSafeInteger(receipt.revision)||receipt.revision<=input.expectedRevision)return false
-  return bindings.some(row=>row.bindingId===receipt.bindingId&&row.workspaceId===workspaceId&&row.slot===slot&&row.scope===scope&&row.sessionId===candidate&&row.revision===receipt.revision)
+  if(input.workspaceId!==workspaceId||input.slot!==slot||input.sessionId!==candidate||!Number.isSafeInteger(input.expectedRevision))return false
+  if(receipt.workspaceId!==workspaceId||receipt.slot!==slot||receipt.sessionId!==candidate||!receipt.bindingId||!Number.isSafeInteger(receipt.revision)||receipt.revision<=input.expectedRevision)return false
+  return bindings.some(row=>row.bindingId===receipt.bindingId&&row.workspaceId===workspaceId&&row.slot===slot&&row.sessionId===candidate&&row.revision===receipt.revision)
 }
 
 export function renderRoleBindingForm({
@@ -91,7 +90,7 @@ export function renderRoleBindingForm({
   // keeps original operation IDs, model repair, and query-only controls reachable.
   const recovery=card('待处理操作与查证',
     rootError&&['ensure','bind'].includes(rootErrorSection)?h('p',{role:'alert',className:'atw-error'},rootError):null,
-    rootWork?h('details',{className:'atw-disclosure',open:!!uncertain(rootWork)},h('summary',null,'会话核对 · '+(rootReceipt?.state||'结果未知')),
+    rootWork?h('details',{className:'atw-disclosure','aria-label':'会话核对与恢复',open:!!uncertain(rootWork)},h('summary',null,'会话核对 · '+(rootReceipt?.state||'结果未知')),
       h('p',null,`原请求 ${rootWork.operationId||'编号缺失'} · ${recoverableSessionId||'会话 ID 待确认'} · 模型 ${rootReceipt?.modelState||'未确认'}`),
       canReuseReceipt?button('填入原会话 ID',()=>{setMode('existing');setSessionId(recoverableSessionId);setSelectionAck(false);setFlowStep('choose')},busy||!capability?.roots?.inspect):null,
       button('查证会话操作',onInspectEnsure,!rootWork.operationId||!capability?.roots?.inspect),
@@ -107,7 +106,7 @@ export function renderRoleBindingForm({
         uncertain(repairWork)?h('p',{role:'status'},'修复结果未知；只查证原请求号，不重复提交或重建。'):null,
         button('查证模型修复原请求',onInspectRepair,!repairWork.operationId||!capability?.roots?.inspect)):null,
       modelObservation?h('p',null,`模型重核：${modelObservation.modelState} · ${modelObservation.selection?.provider||'未确认'} / ${modelObservation.selection?.model||'未确认'}`):null):null,
-    bindWork?h('details',{className:'atw-disclosure',open:!!uncertain(bindWork),'aria-label':'绑定操作查证'},h('summary',null,'角色绑定 · '+(bindWork.operation?.state||'结果未知')),
+    bindWork?h('details',{className:'atw-disclosure','aria-label':'绑定操作查证',open:!!uncertain(bindWork)},h('summary',null,'角色绑定 · '+(bindWork.operation?.state||'结果未知')),
       h('p',null,`原请求 ${bindWork.operationId||'编号缺失'} · ${bindWork.input?.workspaceId||workspaceLabel(workspaceId)} · ${bindWork.input?.sessionId||'会话未知'}`),
       bindWork.operation?.binding?h('p',null,`回执：${bindWork.operation.binding.slot} · ${bindWork.operation.binding.sessionId} · 版本 ${bindWork.operation.binding.revision}`):null,
       bindWork.operation?.error?h('p',{role:'alert'},bindWork.operation.error.code||'绑定失败，请查证原操作'):null,
@@ -121,6 +120,7 @@ export function renderRoleBindingForm({
   const stepper=h('nav',{className:'atw-collab-stepper','aria-label':'指挥角色绑定步骤'},...steps.map(([id,name],index)=>h('button',{key:id,type:'button',className:'atw-collab-step','aria-current':flowStep===id?'step':undefined,
     disabled:busy||id==='confirm'&&!candidate||id==='complete'&&!completionValid,onClick:()=>setFlowStep(id)},h('span',{className:'atw-collab-step-number'},String(index+1)),h('span',null,name))))
   const choose=card('选择角色与会话',
+    busy?h('p',{role:'status',className:'atw-muted'},'上一个请求仍在进行，操作按钮已暂时禁用；如无响应，请先重新检测服务并查证原请求。'):null,
     h('p',{className:'atw-scope'},`当前工作区 · ${workspaceLabel(workspaceId)||'未选择'}`),
     h('label',{className:'atw-field'},h('span',null,'绑定角色'),h('select',{'aria-label':'绑定角色',value:slot,disabled:busy||!!uncertain(bindWork),onChange:event=>setSlot(event.target.value)},h('option',{value:'project-commander'},'项目指挥'),h('option',{value:'overall-commander'},'总指挥（可选，全局唯一）'))),
     h('p',{className:'atw-muted atw-help'},slot==='overall-commander'?'总指挥跨工作区唯一；接任会替换现任，且不能撤销已投递指令。':'项目指挥仅作用于当前工作区。'),

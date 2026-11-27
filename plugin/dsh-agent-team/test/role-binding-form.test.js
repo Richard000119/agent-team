@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import vm from 'node:vm'
-import {roleBindingPreview,rootOperationUncertain,roleCandidatePending,renderRoleBindingForm} from '../src/role-binding-form.js'
+import {roleBindingPreview,rootOperationUncertain,roleCandidatePending,bindingReceiptMatches,renderRoleBindingForm} from '../src/role-binding-form.js'
 import {clientBundle} from '../scripts/client-bundle.mjs'
 
 test('role preview uses the exact slot key without guessing from candidate or incumbent revision',()=>{
@@ -33,6 +33,18 @@ test('created new candidates remain protected through failed/unknown binding and
   assert.equal(roleCandidatePending({rootWork,bindings:[{sessionId:'kept'}]}),false)
   assert.equal(roleCandidatePending({rootWork:{input:{mode:'existing'},operation:{state:'created',sessionId:'native'}}}),false)
   assert.equal(typeof renderRoleBindingForm,'function')
+})
+
+test('completion receipt requires a fresh matching binding snapshot',()=>{
+  const input={workspaceId:'w',slot:'project-commander',sessionId:'candidate',expectedRevision:2}
+  const receipt={workspaceId:'w',slot:'project-commander',sessionId:'candidate',bindingId:'binding-3',revision:3}
+  const row={...receipt}
+  const args={receipt,input,workspaceId:'w',slot:input.slot,candidate:input.sessionId,bindings:[row],bindingsFresh:true}
+  assert.equal(bindingReceiptMatches(args),true)
+  assert.equal(bindingReceiptMatches({...args,bindingsFresh:false}),false)
+  assert.equal(bindingReceiptMatches({...args,receipt:{...receipt,sessionId:'other'}}),false)
+  assert.equal(bindingReceiptMatches({...args,workspaceId:'other'}),false)
+  assert.equal(bindingReceiptMatches({...args,bindings:[{...row,revision:4}]}),false)
 })
 
 test('fixed client bundle loads the role helper with no unresolved imports',()=>{
