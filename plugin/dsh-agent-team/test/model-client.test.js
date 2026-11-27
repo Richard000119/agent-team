@@ -306,7 +306,7 @@ test('4 prepare body has exactly the whitelisted fields and a 7-key taskRef from
   await ui.click('准备冻结预览')
   const prepare = ui.modelCalls().find(c => c.body.action === 'prepare')
   assert.ok(prepare, 'prepare was sent')
-  assert.deepEqual(Object.keys(prepare.body).sort(), ['action', 'choice', 'expectedTaskVersionToken', 'requestId', 'rootSessionId', 'taskRef', 'workspaceId'])
+  assert.deepEqual(Object.keys(prepare.body).sort(), ['action', 'choice', 'expectedTaskVersionToken', 'promptExtra', 'requestId', 'role', 'rootSessionId', 'taskRef', 'workspaceId'])
   assert.equal(prepare.body.choice.mode, 'explicit')
   assert.deepEqual(prepare.body.choice.selection, { provider: 'localhost', model: 'MiniMax-M3' })
   assert.ok(!('reasoningEffort' in prepare.body.choice.selection), 'no effort field when the route has none')

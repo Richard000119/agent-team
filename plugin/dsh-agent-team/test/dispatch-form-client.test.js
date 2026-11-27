@@ -19,13 +19,13 @@ const fixtureSnapshot={binding:{workspaceKey:'actual-key'},missions:[{slug:'actu
 async function harness(t,options={}){
   let runtime,module;
   const storage=options.storage||new Map(),calls=[],records=options.records||new Map();
-  const state={enabled:options.enabled??true,status:options.status||'accepted',fail:options.fail,failList:false,failStatus:false,revision:1,turnOutcome:'unknown',subtle:webcrypto.subtle};
+  const state={enabled:options.enabled??true,status:options.status||'accepted',fail:options.fail,failList:false,failStatus:false,revision:1,slot:options.slot||'project-commander',rootTitle:options.rootTitle||'Real root',turnOutcome:'unknown',subtle:webcrypto.subtle};
   const previous={storage:globalThis.localStorage,navigator:globalThis.navigator};
   Object.defineProperty(globalThis,'localStorage',{configurable:true,value:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>{if(options.storageFailure&&key.includes('task-dispatch.v1:'))throw Error('disk full');storage.set(key,value);}}});
   const copied=[];Object.defineProperty(globalThis,'navigator',{configurable:true,value:{clipboard:{writeText:async value=>copied.push(value)}}});
   t.after(()=>{Object.defineProperty(globalThis,'localStorage',{configurable:true,value:previous.storage});Object.defineProperty(globalThis,'navigator',{configurable:true,value:previous.navigator});});
-  const bindings=()=>[{bindingId:'real-binding',sessionId:'root-real',workspaceId:'wa',slot:'project-commander',revision:state.revision,modelState:'ready'},{bindingId:'foreign-binding',sessionId:'foreign-root',workspaceId:'wb',slot:'project-commander',revision:1,modelState:'ready'}];
-  const roots=()=>[{sessionId:'root-real',title:'Real root',modelState:'ready'},{sessionId:'ordinary-root',title:'Ordinary root',modelState:'ready'}];
+  const bindings=()=>[{bindingId:'real-binding',sessionId:'root-real',workspaceId:'wa',slot:state.slot,revision:state.revision,modelState:'ready'},{bindingId:'foreign-binding',sessionId:'foreign-root',workspaceId:'wb',slot:'project-commander',revision:1,modelState:'ready'}];
+  const roots=()=>[{sessionId:'root-real',title:state.rootTitle,modelState:'ready'},{sessionId:'ordinary-root',title:'Ordinary root',modelState:'ready'}];
   async function collaborationApi(body){calls.push(body);if(body.action==='session-root-inspect')return {bindings:bindings()};if(state.failList)throw Object.assign(Error('list failed'),{code:'HOST_UNAVAILABLE'});return {workspaceId:body.workspaceId,sessions:roots()};}
   async function api(body){calls.push(body||{action:'capabilities'});if(!body)return {features:{unifiedDispatch:state.enabled},taskDispatch:{enabled:state.enabled,reason:state.enabled?null:'DISPATCH_DISABLED'}};
     if(body.action==='p0-read')return {data:options.noTasks?null:fixtureSnapshot};
@@ -160,6 +160,34 @@ test('Command detail query updates without a parent callback and legacy requestI
 test('real task options require stable registered identity and never fabricate slug-based IDs',()=>{
   assert.equal(dispatchTaskOptions({missions:[{slug:'guess',tasks:[{id:'T-1'}]}]},'wa').length,0);
   assert.equal(dispatchTaskOptions({...fixtureSnapshot,partial:true},'wa').length,0);const options=dispatchTaskOptions(fixtureSnapshot,'wa');assert.equal(options.length,1);assert.equal(options[0].ref.projectId,undefined);assert.equal(options[0].ref.missionId,'actual-mission');
+});
+
+test('confirmation freezes workspace and authoritative target role independently of conflicting session titles',async t=>{
+  const ui=await harness(t,{slot:'overall-commander',rootTitle:'uat项目指挥'});await ui.prepare('完整正文\n'+ '任务细节'.repeat(70));
+  const summary=find(ui.view.tree,n=>n.props?.['aria-label']==='下发来源与目标');
+  assert.match(text(summary),/人工下发（owner）/);assert.match(text(summary),/目标角色总指挥/);assert.match(text(summary),/会话名称uat项目指挥/);assert.match(text(summary),/Workspace A · wa/);assert.match(text(summary),/root-real/);
+  ui.state.rootTitle='Renamed root';ui.view.props={...ui.view.props,workspaces:[{id:'wa',title:'Renamed workspace'}]};await ui.click('刷新下发目标与能力');
+  const frozen=find(ui.view.tree,n=>n.props?.['aria-label']==='下发来源与目标');assert.match(text(frozen),/Workspace A · wa/);assert.match(text(frozen),/uat项目指挥/);assert.ok(!text(frozen).includes('Renamed'));
+  await ui.send();const posted=ui.calls.find(c=>c.action==='task-dispatch'),journal=JSON.parse(ui.storage.get('dsh-agent-team.task-dispatch.v1:wa'));
+  assert.equal(posted.presentation,undefined);assert.equal(posted.actor,undefined);assert.equal(posted.sourceBindingId,undefined);assert.equal(journal.presentation.slot,'overall-commander');assert.equal(journal.presentation.sessionTitle,'uat项目指挥');assert.equal(journal.receipt.presentation.workspaceLabel,'Workspace A');
+  const detail=ui.mount(ui.module.DispatchRecord,{record:journal.receipt});await detail.settle();assert.match(text(detail.tree),/来源未知/);assert.ok(text(detail.tree).includes(posted.text));assert.match(text(detail.tree),/目标角色总指挥/);
+});
+
+test('historical dispatch source and target come from command evidence rather than the current workspace',async t=>{
+  const ui=await harness(t),body='  原正文\n'+ '完整历史任务'.repeat(70);
+  const command={operationId:'old-op',workspaceId:'wb',target:{kind:'commander',bindingId:'historic'},deliveryTarget:{sessionId:'actual-historical-target'},text:body,status:'accepted',actor:{kind:'session',sessionId:'actual-source'}};
+  const wrongSnapshot={workspaceId:'wa',workspaceLabel:'Wrong workspace',target:command.target,slot:'overall-commander',sessionTitle:'Wrong title'};
+  const detail=ui.mount(ui.module.DispatchRecord,{record:{command,presentation:wrongSnapshot}});await detail.settle();
+  assert.match(text(detail.tree),/会话工具调用 · actual-source/);assert.match(text(detail.tree),/目标工作区wb/);assert.match(text(detail.tree),/指挥（绑定角色未提供）/);assert.match(text(detail.tree),/actual-historical-target/);assert.ok(!text(detail.tree).includes('Wrong'));assert.ok(text(detail.tree).includes(body));
+  detail.props={record:{command:{...command,actor:{kind:'owner'}}}};await detail.settle();assert.match(text(detail.tree),/人工下发（owner）/);assert.ok(!text(detail.tree).includes('actual-source'));
+});
+
+test('all target kinds show their exact session identity before confirmation',async t=>{
+  for(const kind of ['session','member'])await t.test(kind,async t=>{
+    const ui=await harness(t);await ui.prepare('正文',kind);const summary=text(find(ui.view.tree,n=>n.props?.['aria-label']==='下发来源与目标'));
+    assert.match(summary,/Workspace A · wa/);assert.match(summary,/人工下发（owner）/);
+    if(kind==='member'){assert.match(summary,/真实成员（续作）/);assert.match(summary,/所属根会话root-real/);assert.match(summary,/父会话parent-real/);assert.match(summary,/目标会话 IDchild-real/);}else{assert.match(summary,/普通主会话/);assert.match(summary,/目标会话 IDroot-real/);}
+  });
 });
 
 test('actual dispatch bundle equals generated source and rejects added imports/exports outside the bounded allowlist',async t=>{

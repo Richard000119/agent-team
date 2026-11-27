@@ -4,7 +4,55 @@ DSH 原生工作台插件，支持注册工作区查看与启用、普通会话�
 
 ## 版本与交付状态
 
-当前源码清单版本为 **0.7.0-rc.4**。安装包移除了作者机器的路径，自动验证 Python，并包含工作区启用恢复和指挥角色模型守门修复。真实 DSH 安装、加载和跨机验收仍待执行，验收时以候选包 SHA-256 为准。
+当前源码清单版本为 **0.7.0-rc.32**。安装包应移除作者机器的路径，自动验证 Python，并包含工作区启用恢复和指挥角色模型守门修复。
+
+rc.16 把 Worker 改为**顶级会话**（方案 B，用户裁定）：
+
+- 模型分派不再创建指挥的子会话，而是用 `sessionController.create` 建一个**根会话**，`selectModel` 固定所选模型，再用 `sessionController.prompt` 投递冻结正文；
+- 该会话出现在左侧边栏，可点进去、可续聊；它自己派生的子会话用于协助它完成任务（【后端开发工程师】→【功能A】/【功能B】的层级语义）；
+- 分派记录标 `workerKind:'root-session'`，`childId` 为真实顶级会话 id；宿主缺少 create/selectModel 时回退到旧的子会话激活路径；
+- 失败仍记录 `errorCode`（如 `DELIVERY_REJECTED`），任务占用保持到显式放弃或宿主证明不存在。
+
+rc.15 修复激活被宿主拒绝的根因：startActivation 必须带字符串 label，否则宿主用 snapshotSubagentDescriptor 校验时报 subagent descriptor is not losslessly JSON-serializable（undefined 不是无损 JSON）。适配器现在总是发送 label，API 传 model-dispatch:<taskId>。
+
+rc.14 释放失败分派占用的任务：
+
+1. model-dispatch-store 新增 elease(dispatchId)：删除 occupancy 行，死分派不再永久占用任务；
+2. 只有两种路径会释放：**status 回查宿主证明子会话不存在**，或操作者**显式放弃**（新增 cancel 动作与「放弃该分派并释放占用」按钮）；超时失败**不自动释放**（宿主可能仍在创建），避免重复建子会话；
+3. 「显式放弃未决请求」现在也会调用 cancel 释放服务端占用，不再只清本地记录。
+
+rc.13 让「确认下发」的失败可见、可查：
+
+1. **查询分派状态不再空转**。客户端原来用 `dispatch?.dispatchId` 做守卫，重开页面后只有未决 `operation`（含 dispatchId）而 `dispatch` 为空，点击直接 return、毫无反馈。现在取 `dispatch?.dispatchId || operation?.dispatchId`，并且每次查询都给出可见结论；`accepted` / `failed` 会解除未决请求。
+2. **失败不再被吞成 unknown**。`confirm` 的 catch 过去无条件返回预留记录（status `unknown`），所以“没创建子会话”和“还在创建”无法区分。现在记录 `status:'failed'`、`errorCode`、`errorMessage`，并写一行 `[dsh-agent-team] model dispatch failed …` 到宿主日志；超时单独标记 `DISPATCH_TIMEOUT`。
+3. **status 回查宿主**：`agents.get → sessions.get → sessionPersistence.stat` 判定 `present/absent`；`absent` 直接判 `failed` 并标 `CHILD_NOT_FOUND`，不再无限 `unknown`。
+
+rc.12 让根会话自动对齐已绑定：
+
+1. `rootId` 自愈：当前值不在候选里**或属于辅助会话**时，按 `当前会话 → 已绑定指挥 → 第一条` 重新选择；此前仅判断“是否在候选里”，过滤后仍可能保留旧值。
+2. 模型分派 ① 段新增显式提示与 **「改用已绑定的指挥会话」** 按钮：根会话不是本工作区已绑定指挥时，直接说明会 `ROLE_NOT_BOUND` 并允许一键切换，不必回 Agent 页。
+
+rc.11 让「Commander 根会话」可选、可认：
+
+1. **显示真实标题**。会话 header 不带标题，DSH 的标题在会话投影里（活会话 `sessionProjections.cachedSnapshot`，冷会话 `sessionProjectionCache.cachedSnapshot`）。`session-root-list` 现在按投影补标题，下拉里看到的是「优化自动回复链路」这类标题而不是裸 id。见 `test/root-session-list-sources.test.js`。
+2. **过滤辅助会话**：`mnemon-task-v1-*` / `mnemon-review-v1-*` / `mnemon-run-v1-*` 不再出现在 Commander 候选中（它们由其他插件创建，永远不是指挥）。
+3. **默认优先已绑定会话**：`当前会话 → 已绑定指挥 → 第一条`，并按 `【当前指挥】` / `【总指挥】` / `【当前会话】` 标注，避免一进来就选中未绑定会话导致模型分派 `ROLE_NOT_BOUND`。
+
+rc.10 加固「候选根会话」的来源并补一条错误提示：
+
+1. **注册表不给 `sessionIds` 时不再空列表**。`session-root-list` 优先用工作区注册表的 `sessionIds`，为空时回退到 `sessions` 服务的目录；并且**始终并入已有绑定会话**，保证「重绑当前指挥」永远可选。见 `test/root-session-list-sources.test.js`。
+2. **`ROLE_NOT_BOUND` 给出可执行提示**：模型分派读取目录时，若当前根会话不是该工作区已绑定的指挥会话，直接说明「先绑定或在 Agent 页切到已绑定会话」，不再只丢错误码。
+
+rc.9 修两处：
+
+1. **冷会话列不进根会话下拉**。`session-root-list` 逐个 `inspect` 注册表里的会话，而活的 `sessionController.inspect` 只对已附着 Agent 的会话作答——重启后所有会话都是冷的，于是被静默跳过，列表为空，组织/角色绑定面板无法提交。现在 `createInspectAdapter` 在 live inspect 失败时回退到**持久化 header**（id/cwd/origin/parentSession 仍是权威身份），事件数组留空、不臆造模型状态；会话确实不存在时仍保留原始错误。见 `test/cold-session-inspect.test.js`。
+2. **绑定按钮文案歧义**。已存在绑定时按钮改为「更新绑定到候选会话」并明确显示「当前已绑定：… · 版本 N」；禁用原因前缀从「暂不能保存绑定：」改为「未保存（需先满足）：」，避免把前置条件读成保存结果。
+
+rc.8 修复「绑定指挥官」的未知操作死锁：重置会把 `.agent-team-session-roots/roots.sqlite3` 一起移走，浏览器却仍保存着 `state=unknown` 的 `session-root-ensure` 记录；此后「查证原请求」和「作废记录」都会因服务端查不到该操作而 404，面板永久停在「上一步会话操作结果未知」。现在把 `OPERATION_NOT_FOUND` 当作**结论**而不是失败：就地改写本地记录为 `rejected`（保留 operationId 与 requestedSessionId），解除 `uncertain` 闸门，可重新新建或核对待绑会话；不重建、不重发。见 `test/root-operation-recovery.test.js`。
+
+rc.7 修复「重置插件状态 → 启用团队协作」死循环：重置留下的**空 P0 库**（有文件、无 binding、无身份行）此前被判定为 `P0_STORE_MISSING_BINDING`（不可用），导致每个项目目录都 STOP、候选为空、启用必然 `IMPORT_INCOMPLETE`。现在按**可证为空**处理——库不存在，或可读且 binding/identities 全空——视为空权威：映射文档未被触碰时直接完成首次反填；映射已有内容时仍按显式候选让用户确认。有身份行却缺 binding、或库损坏，仍然拒绝生成（不重键、不造第二个身份）。见 `test/empty-p0-authority.test.js`。
+
+rc.6 的装盘记录见工作区 `projects/workbench-next/artifacts/WB-NEXT-016-rc6/install-record.md`，安装与加载状态以宿主实测为准。
 
 历史 `0.5.8-session-link.1` 是普通会话协作候选快照，`0.5.2` 是更早的模型分派集成快照。其“17个JS”“tracker全由原工作区提供”“缺bootstrap”等描述仅适用当时版本。
 

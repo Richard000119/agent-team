@@ -139,19 +139,19 @@ test('rc3 blocked actions explain themselves instead of only greying out',()=>{
   })
   const text = allText(blocked)
   assert.match(text, /新建\/核对暂不可用：上一步会话操作结果未知/)
-  assert.match(text, /暂不能保存绑定：请先在①完成会话核对或创建/)
+  assert.match(text, /绑定暂不可用：请先在①完成会话核对或创建/)
 })
 
 test('rc3 existing mode asks for the session id and a busy request says so',()=>{
   const text = allText(formNodes({ mode: 'existing', sessionId: '' }))
-  assert.match(text, /填好已有普通会话 ID 前「核对并复用」不可点/)
+  assert.match(text, /填入现有普通会话 ID 后再核对/)
   assert.equal(allText(formNodes({ mode: 'existing', sessionId: 'session-x' })).includes('填好已有普通会话 ID'), false)
-  assert.match(allText(formNodes({ busy: true })), /上一个请求仍在进行，按钮暂时禁用/)
+  assert.match(allText(formNodes({ busy: true })), /上一个请求仍在进行，操作按钮已暂时禁用/)
 })
 
 test('rc3 a rejected record shows the requested id so the session stays reachable',()=>{
   const text = allText(formNodes({ rootWork: { operationId: 'e1', operation: { state: 'rejected', requestedSessionId: 'session-d742c7c1-bb5d-4c10-a93d-356159bfab99', error: { code: 'ABANDONED_BY_OPERATOR' }, mayHaveHostSession: true } } }))
-  assert.match(text, /会话操作：rejected · session-d742c7c1-bb5d-4c10-a93d-356159bfab99/)
+  assert.match(text, /原请求 e1 · session-d742c7c1-bb5d-4c10-a93d-356159bfab99/)
 })
 test('abandoned creation offers the original id for explicit verification',()=>{
   const calls = []
@@ -165,4 +165,15 @@ test('abandoned creation offers the original id for explicit verification',()=>{
   assert.equal(reuse.disabled, false)
   reuse.onClick()
   assert.deepEqual(calls, ['existing', 'original-session', false])
+})
+
+test('binding flow renders one actual step and keeps recovery outside it',()=>{
+  const h=(type,props,...children)=>({type,props:props||{},children:children.flat(Infinity).filter(Boolean)})
+  const nodes=formNodes({h,React:{Fragment:'Fragment'},flowStep:'choose',section:'binding',rootWork:{operationId:'original',operation:{state:'unknown'}}})
+  const walk=(v,out=[])=>{if(!v||typeof v!=='object')return out;if(Array.isArray(v)){v.forEach(x=>walk(x,out));return out}out.push(v);walk(v.children,out);return out}
+  const all=walk(nodes),titles=all.filter(n=>n.type==='section').map(n=>n.children.find(c=>c?.type==='h3')?.children?.[0]).filter(Boolean)
+  assert.ok(titles.includes('选择角色与会话'));assert.ok(!titles.includes('核对并确认绑定'));assert.ok(!titles.includes('绑定已核对'))
+  const rendered=allText(nodes)
+  assert.match(rendered,/查证会话操作/)
+  assert.match(rendered,/原请求 original/)
 })
