@@ -49,6 +49,7 @@ import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView, lastAssistantText } from './core.js'
 import { reportText } from './report-text.js'
+import { createDurableInspectAdapter } from './session-inspect-durable.js'
 import { describePythonResolution } from './python-resolver.js'
 import { withSessionInspect } from './session-inspect-compat.js'
 
@@ -744,9 +745,55 @@ export function apply(ctx, config) {
       }
     }
   }
+  // Legacy facades (org-dispatch / management-dispatch / agent-message) never create a
+  // model-dispatch row, so the sweep above cannot report their child's answer back. The
+  // outcome registry does record every dispatched command's parent and child session, so
+  // the same report is derived from there — one report per request, written down so a
+  // restart does not repeat it.
+  const durableInspect = createDurableInspectAdapter({ lookup: name => serviceOf(ctx, name) })
+  const legacyReportPath = join(workspaceRoot, '.agent-team-model-dispatch', 'legacy-reports.jsonl')
+  const legacyReported = new Set()
+  try {
+    for (const line of readFileSync(legacyReportPath, 'utf8').split(/\r?\n/)) {
+      if (line.trim()) { try { legacyReported.add(JSON.parse(line).key) } catch { /* torn line */ } }
+    }
+  } catch { /* first run */ }
+  async function sweepLegacyReports() {
+    if (config.modelDispatch?.reportBody === false) return
+    let ids = []
+    try { ids = (ctx.workspaceRegistry?.list?.() ?? []).map(row => row.id).filter(id => typeof id === 'string') } catch { return }
+    for (const id of ids) {
+      let outcomes
+      try { outcomes = (await contexts.resolveContext(id, 'command-outcome'))?.stores?.outcomes } catch { continue }
+      if (typeof outcomes?.list !== 'function') continue
+      let rows = []
+      try { rows = outcomes.list({ workspaceId: id, limit: 20 }) } catch { continue }
+      for (const record of rows) {
+        if (!record?.parentSessionId || !record?.childSessionId) continue
+        if (record.state !== 'settled') continue
+        const key = id + ':' + record.requestId
+        if (legacyReported.has(key)) continue
+        let events = []
+        try { events = (await durableInspect.inspect(record.childSessionId, {}))?.events ?? [] } catch { continue }
+        if (![...events].reverse().some(event => event?.type === 'turn/end')) continue
+        const body = lastAssistantText(events, 4000)
+        const taskId = record.taskIdentity?.taskId || record.requestId
+        legacyReported.add(key)
+        try {
+          await createSessionDelivery({ lookup: name => serviceOf(ctx, name) }).deliver({
+            requestId: 'legacy-report-' + record.requestId,
+            sessionId: record.parentSessionId,
+            text: reportText({ taskId, role: null, target: { kind: 'auto' }, childId: record.childSessionId }, null, body),
+          })
+          try { mkdirSync(join(workspaceRoot, '.agent-team-model-dispatch'), { recursive: true }); appendFileSync(legacyReportPath, JSON.stringify({ key, requestId: record.requestId, workspaceId: id, at: Date.now() }) + '\n') } catch { /* marker best effort */ }
+        } catch { legacyReported.delete(key) }
+      }
+    }
+  }
   ctx.effect?.(() => {
     const timer = setInterval(() => { sweepModelReports().catch(() => void 0) }, 15000)
-    return () => clearInterval(timer)
+    const legacyTimer = setInterval(() => { sweepLegacyReports().catch(() => void 0) }, 15000)
+    return () => { clearInterval(timer); clearInterval(legacyTimer) }
   })
   const modelDispatchRoute = {
     path:'/api/agent-team/model-dispatch',methods:['POST'],requestBody:'buffered',
