@@ -3,6 +3,7 @@ import {samePath,sessionDirectoryMatches} from './core.js'
 import {createSessionRootStore,createLazySessionRootStore} from './session-root-store.js'
 import {createRootSessionService} from './session-root-service.js'
 import {sessionModelEvidence} from './session-root-adapter.js'
+import {createDurableInspectAdapter} from './session-inspect-durable.js'
 
 const fail=(code,status=403)=>{throw Object.assign(Error(code),{code,status})}
 export function createTaskDispatchAuthorization({registry,lookup,controlRoot,authorizeWorkspace}) {
@@ -37,13 +38,19 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
     }
     if(targetBinding)recheckRoot(targetBinding,call)
   }
+  // Host inspection answers with control-plane events only; a session that really picked a
+  // model proves it in its durable log. Reading both here keeps the dispatch gate honest
+  // instead of refusing every healthy session with MODEL_REQUIRED.
+  const durable=createDurableInspectAdapter({lookup,fail})
   async function root(context,id,call={}) {
     const row=registry.get(context.workspaceId)
     if(!row||(row.id!==undefined&&row.id!==context.workspaceId)||!(row.sessionIds??[]).includes(id))fail('WORKSPACE_FORBIDDEN')
     if((registry.archivedSessionIds??[]).includes(id))fail('SESSION_ARCHIVED',409)
-    let header,inspected
+    let header,inspected=null
     const host=lookup('sessionController')
-    if(typeof host?.inspect==='function') {
+    try{inspected=await durable.inspect(id,call)}catch{inspected=null}
+    header=inspected?.meta
+    if(!header&&typeof host?.inspect==='function') {
       inspected=await host.inspect(id,call.signal)
       header=inspected?.meta
     }
