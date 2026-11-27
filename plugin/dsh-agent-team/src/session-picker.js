@@ -76,11 +76,11 @@ export function renderSessionPicker({h,kind,bindings,source,chosen,query,roots,w
     const selected=candidates.find(row=>row.key===selectedKey),visible=candidates.filter(row=>!needle||[row.label,row.group,row.key,row.reason].join(' ').toLocaleLowerCase().includes(needle));
     if(selected&&!visible.includes(selected))visible.unshift(selected);
     const groups=new Map();for(const row of visible){const key=row.group||'当前工作区';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
-    return h('div',{className:'atw-field'},
-      h('label',null,h('span',null,'搜索'+name),h('input',{type:'search','aria-label':'搜索'+name,value:query||'',disabled:busy,onChange:e=>onQuery(e.target.value),onKeyDown:e=>{if(e.key==='Enter'&&!e.isComposing&&!e.nativeEvent?.isComposing&&e.keyCode!==229)e.preventDefault();}})),
-      h('label',null,h('span',null,name),h('select',{'aria-label':name,value:selected&&!selected.reason?selectedKey:'',disabled:busy,onChange:e=>{const row=candidates.find(row=>row.key===e.target.value);if(!e.target.value)onChoose(null);else if(row&&!row.reason)onChoose(row);}},
+    return h('div',{className:'atw-form-grid atw-session-picker'},
+      h('label',{className:'atw-field'},h('span',null,'搜索'+name),h('input',{type:'search','aria-label':'搜索'+name,value:query||'',disabled:busy,onChange:e=>onQuery(e.target.value),onKeyDown:e=>{if(e.key==='Enter'&&!e.isComposing&&!e.nativeEvent?.isComposing&&e.keyCode!==229)e.preventDefault();}})),
+      h('label',{className:'atw-field'},h('span',null,name),h('select',{'aria-label':name,value:selected&&!selected.reason?selectedKey:'',disabled:busy,onChange:e=>{const row=candidates.find(row=>row.key===e.target.value);if(!e.target.value)onChoose(null);else if(row&&!row.reason)onChoose(row);}},
         h('option',{value:''},'请选择'+name),...[...groups].map(([group,rows])=>h('optgroup',{key:group,label:group},...rows.map(row=>h('option',{key:row.key,value:row.key,disabled:!!row.reason},row.label+(row.reason?' · '+row.reason:''))))))),
-      selected?h('details',null,h('summary',null,'查看'+name+'详情'),...Object.entries(selected.target).map(([key,value])=>h('div',{key,className:'atw-row'},h('span',{className:'atw-id'},key+'：'+value),key!=='kind'?h('button',{type:'button','aria-label':'复制'+name+key,onClick:()=>onCopy(String(value))},'复制'):null))):null,
+      selected?h('details',{className:'atw-disclosure atw-span-all'},h('summary',null,'查看'+name+'详情'),...Object.entries(selected.target).map(([key,value])=>h('div',{key,className:'atw-row'},h('span',{className:'atw-id'},key+'：'+value),key!=='kind'?h('button',{type:'button','aria-label':'复制'+name+key,onClick:()=>onCopy(String(value))},'复制'):null))):null,
       !visible.length?h('p',{role:'status'},'没有匹配的授权候选，请刷新目标或调整搜索。'):null);
   }
   const data=sessionPickerData({kind,bindings,source,chosen,query,roots,workspaces,bindingsFresh});
@@ -88,16 +88,16 @@ export function renderSessionPicker({h,kind,bindings,source,chosen,query,roots,w
   const disabled=!isSource&&(busy||!source);
   const detail=(label,value)=>h('div',{className:'atw-row'},h('p',{className:'atw-id'},label+'：'+value),
     h('button',{type:'button','aria-label':'复制'+name+label,onClick:()=>onCopy(String(value))},'复制'+label));
-  return h('div',{className:'atw-field'},
-    h('label',null,h('span',null,'搜索'+name),h('input',{type:'search','aria-label':'搜索'+name,value:query,placeholder:'角色、会话名称或工作区',disabled,
+  return h('div',{className:'atw-form-grid atw-session-picker'},
+    h('label',{className:'atw-field'},h('span',null,'搜索'+name),h('input',{type:'search','aria-label':'搜索'+name,value:query,placeholder:'角色、会话名称或工作区',disabled,
       onChange:event=>onQuery(event.target.value),onKeyDown:event=>{if(event.key==='Enter'&&!event.isComposing&&!event.nativeEvent?.isComposing&&event.keyCode!==229)event.preventDefault();}})),
-    h('label',null,h('span',null,name),h('select',{'aria-label':name,value:data.chosenValid?chosen.bindingId:'',disabled,
+    h('label',{className:'atw-field'},h('span',null,name),h('select',{'aria-label':name,value:data.chosenValid?chosen.bindingId:'',disabled,
       onChange:event=>{if(!event.target.value){onChoose(null);return;}const row=bindings.find(item=>item.bindingId===event.target.value);if(!row||sessionPickerReason({row,source,bindings,kind,bindingsFresh}))return;onChoose(row);}},
       h('option',{value:''},isSource?'请选择发送身份':source?'请选择接收对象':'请先选择发送身份'),
       ...data.groups.map(group=>h('optgroup',{key:group.key,label:group.label},...group.items.map(item=>h('option',{
         key:item.value,value:item.value,disabled:!!item.code,'data-reason-code':item.code||undefined},item.label)))))),
-    !data.matchCount?h('p',{role:'status',className:'atw-muted'},!isSource&&!source?'请先选择发送身份。':bindings.length?'没有匹配项，可修改搜索。':'没有可用对象，请核对角色与模型状态。'):null,
-    chosen?h('div',{'aria-label':'已选'+name},h('strong',null,data.label(chosen)),h('p',{className:'atw-muted'},data.workspace(chosen.workspaceId)+' · '+data.model(chosen)),
+    !data.matchCount?h('p',{role:'status',className:'atw-muted atw-help'},!isSource&&!source?'请先选择发送身份。':bindings.length?'没有匹配项，可修改搜索。':'没有可用对象，请核对角色与模型状态。'):null,
+    chosen?h('div',{className:'atw-span-all atw-status-note','aria-label':'已选'+name},h('strong',null,data.label(chosen)),h('p',{className:'atw-muted atw-help'},data.workspace(chosen.workspaceId)+' · '+data.model(chosen)),
       data.hiddenChoice?h('p',{role:'status'},'当前选择不匹配搜索，仍保留原对象。'):null,
-      h('details',null,h('summary',null,'查看'+name+'绑定详情'),detail('会话 ID',chosen.sessionId),detail('绑定 ID',chosen.bindingId),detail('工作区 ID',chosen.workspaceId),h('p',{className:'atw-id'},'版本：'+chosen.revision))):null);
+      h('details',{className:'atw-disclosure atw-span-all'},h('summary',null,'查看'+name+'绑定详情'),detail('会话 ID',chosen.sessionId),detail('绑定 ID',chosen.bindingId),detail('工作区 ID',chosen.workspaceId),h('p',{className:'atw-id'},'版本：'+chosen.revision))):null);
 }

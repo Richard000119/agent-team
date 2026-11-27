@@ -9,6 +9,9 @@ import { createOrgModel } from './org-model.js'
 import { createSessionLinkRuntime,isSessionLinkAction } from './session-link-runtime.js'
 import {createTaskDispatchService} from './task-dispatch-service.js'
 import {createTaskDispatchAuthorization} from './task-dispatch-auth.js'
+import {createRootAuthority} from './root-authority.js'
+import {appendResult,advanceCursor,readCommands,resolveTaskRef} from './worker-queue.js'
+import {createSessionRootStore} from './session-root-store.js'
 import {createSessionDelivery} from './session-delivery.js'
 import { createHash } from 'node:crypto'
 import { attentionStore } from './attention.js'
@@ -41,7 +44,7 @@ import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { realpath } from 'node:fs/promises'
-import { mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView } from './core.js'
 import { describePythonResolution } from './python-resolver.js'
@@ -640,7 +643,100 @@ export function apply(ctx, config) {
       return aiDraftRoute.handle(request)
     }
   })
-  ctx.connection.fetch.register({
+  // Report sweep: every finished worker delivers one summary to its project commander.
+  // Pull-only reporting (status query) left finished workers unreported whenever nobody
+  // clicked the button, which is exactly what the operator observed.
+  // Pointer receipts (B) batched into a 60 s digest (C): the commander receives one
+  // short line per finished worker instead of a full transcript slice, and up to 10
+  // lines are merged into a single message. Full detail stays in the ledger + report file.
+  let reportSweepStore = null
+  const reportWorkStores = new Map()
+  const reportSweepBuffer = new Map()
+  function dispatchStoreFor() {
+    if (!reportSweepStore) reportSweepStore = createDispatchStore({ root: workspaceRoot })
+    return reportSweepStore
+  }
+  function ledgerStatusOf(slug, taskId) {
+    try {
+      const file = join(workspaceRoot, 'projects', String(slug), 'tasks.json')
+      const snapshot = JSON.parse(readFileSync(file, 'utf8'))
+      const task = (snapshot.tasks ?? []).find(row => row && row.id === taskId)
+      return task?.status ?? 'unknown'
+    } catch { return 'unknown' }
+  }
+  function receiptLine(dispatch) {
+    // Upstream receipt is deliberately minimal: `<role>：ok`. Everything else lives in the
+    // ledger, the dispatch record and the report file, so the message costs a few tokens.
+    return (dispatch.role ? dispatch.role + '：' : '') + 'ok'
+  }
+  // Receipts are written to a file by default ("quiet"). Injecting a message into the
+  // commander session wakes its model, so push is opt-in via modelDispatch.notifyMode:
+  //   quiet    - nothing is pushed (file only)
+  //   failures - failures are pushed, successes stay in the file  (default)
+  //   push     - every receipt is pushed as before
+  function receiptFile() {
+    const dir = join(workspaceRoot, '.agent-team-model-dispatch')
+    mkdirSync(dir, { recursive: true })
+    return join(dir, 'receipts.jsonl')
+  }
+  function appendReceipt(record) {
+    appendFileSync(receiptFile(), JSON.stringify({ ...record, at: new Date().toISOString() }) + '\n', 'utf8')
+  }
+  async function sweepModelReports() {
+    const mode = String(config.modelDispatch?.notifyMode ?? 'failures')
+    let stores
+    if (typeof multi === 'function' && multi()) {
+      let scopes = []
+      try {
+        const roots = createSessionRootStore({ root: workspaceRoot, readOnly: true })
+        try { scopes = [...new Set(roots.listBindings().filter(row => row.slot === 'project-commander').map(row => row.scope))] } finally { roots.close() }
+      } catch { scopes = [] }
+      stores = []
+      for (const scope of scopes) {
+        try {
+          const base = ctx.workspaceRegistry.get(scope)?.path ?? workspaceRoot
+          let store = reportWorkStores.get(base)
+          if (!store) { store = createDispatchStore({ root: base }); reportWorkStores.set(base, store) }
+          stores.push(store)
+        } catch { /* a broken workspace must not stop the others */ }
+      }
+    } else {
+      stores = [dispatchStoreFor()]
+    }
+    const controller = serviceOf(ctx, 'sessionController')
+    for (const store of stores) {
+      if (typeof store.listKind !== 'function') continue
+      for (const dispatch of store.listKind('dispatch')) {
+        if (!dispatch || dispatch.reportDeliveredAt) continue
+        const preview = store.get(dispatch.previewId)
+        const commanderSessionId = preview?.binding?.rootSessionId ?? null
+        if (dispatch.status === 'failed') {
+          const line = '[FAIL] ' + String(preview?.taskRef?.taskId ?? dispatch.taskId ?? '?') + ' ' + String(dispatch.errorCode ?? 'FAILED')
+          try { appendReceipt({ kind: 'fail', receipt: line, dispatchId: dispatch.dispatchId, role: dispatch.role ?? null }) } catch { /* file best effort */ }
+          try { store.update(dispatch.dispatchId, { reportDeliveredAt: Date.now(), receipt: line }) } catch { continue }
+          if ((mode === 'failures' || mode === 'push') && commanderSessionId) {
+            try { await createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver({ requestId: 'fail-' + dispatch.dispatchId, sessionId: commanderSessionId, text: line }) } catch { /* delivery best effort */ }
+          }
+          continue
+        }
+        if (dispatch.status !== 'accepted' || !dispatch.childId) continue
+        let events = []
+        try { events = (await controller.inspect(dispatch.childId))?.events ?? [] } catch { continue }
+        if (![...events].reverse().some(event => event?.type === 'turn/end')) continue
+        const line = (dispatch.role ? dispatch.role + '：' : '') + 'ok'
+        try { appendReceipt({ kind: 'ok', receipt: line, dispatchId: dispatch.dispatchId, role: dispatch.role ?? null, task: preview?.taskRef?.taskId ?? null }) } catch { /* file best effort */ }
+        try { store.update(dispatch.dispatchId, { reportDeliveredAt: Date.now(), receipt: line }) } catch { continue }
+        if (mode === 'push' && commanderSessionId) {
+          try { await createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver({ requestId: 'ack-' + dispatch.dispatchId, sessionId: commanderSessionId, text: line }) } catch { /* delivery best effort */ }
+        }
+      }
+    }
+  }
+  ctx.effect?.(() => {
+    const timer = setInterval(() => { sweepModelReports().catch(() => void 0) }, 15000)
+    return () => clearInterval(timer)
+  })
+  const modelDispatchRoute = {
     path:'/api/agent-team/model-dispatch',methods:['POST'],requestBody:'buffered',
     async fetch(request){
       const rejected=(code,status,details={})=>Response.json({ok:false,error:{code,message:'Model dispatch request rejected',...details}},{status,headers})
@@ -677,11 +773,97 @@ export function apply(ctx, config) {
         }
         const adapter=createModelDispatchAdapter({enabled:true,allowedRoutes:scope.allowedRoutes,catalog:()=>services.sessionController.modelCatalog(),resolveCallConfig:(selection,signal)=>services.llm.resolveCallConfig(selection,signal),startActivation:spec=>ctx.subagents.startActivation(spec),workspaceRoot:dispatchRoot})
         const context=async input=>{if(!services.llm?.resolveCallConfig||!services.sessionController?.modelCatalog||!services.sessionProjections?.stateOf||!ctx.subagents?.startActivation||!ctx.subagents?.getProvider||!ctx.subagents?.resolveMaxDepth)throw Object.assign(new Error('MODEL_SERVICES_UNAVAILABLE'),{code:'MODEL_SERVICES_UNAVAILABLE',status:503});return createHostDispatchContext({...scope,enabled:true,ownerEvidence:{kind:'host-owner-route',scope:'owner'}})(input)}
-        const api=createModelDispatchApi({store:dispatchStore,adapter,readAuth,resolveContext:context,resolveDispatchPrompt:async input=>createCliPromptResolver({python,root:dispatchRoot,workspaceId:input.taskRef?.workspaceId})(input),signal:dispatchAbort.signal})
+        // A top-level worker needs host session creation + model selection; without them
+        // fall back to subagent activation so the route still works on older hosts.
+        const canRootWorker=typeof services.sessionController?.create==='function'&&typeof services.sessionController?.selectModel==='function'&&typeof createSessionDelivery==='function'
+        const api=createModelDispatchApi({store:dispatchStore,adapter,readAuth,resolveContext:context,resolveDispatchPrompt:async input=>createCliPromptResolver({python,root:dispatchRoot,workspaceId:input.taskRef?.workspaceId})(input),signal:dispatchAbort.signal,startWorker:canRootWorker?async({workspaceId,sessionId,prompt,selection,requestId,role})=>{
+          // Top-level worker: create the root session, pin the explicit model, then prompt it.
+          const created=await services.sessionController.create({workspaceId,sessionId})
+          const actual=created?.sessionId??sessionId
+          if(created?.sessionId&&created.sessionId!==sessionId)throw Object.assign(new Error('CREATE_ID_CHANGED'),{code:'CREATE_ID_CHANGED'})
+          await services.sessionController.selectModel({sessionId:actual,...selection})
+          const outcome=await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId,sessionId:actual,text:prompt,signal:dispatchAbort.signal})
+          if(outcome.status!=='accepted')throw Object.assign(new Error(outcome.failureMessage||'DELIVERY_REJECTED'),{code:outcome.failureCode||'DELIVERY_REJECTED'})
+          // Identity: bind the worker to a role slot (identity only; never command authority).
+          let roleBound=false,roleError=null
+          if(typeof role==='string'&&role.trim()){
+            try{
+              const authority=createRootAuthority({controlRoot:workspaceRoot,registry:ctx.workspaceRegistry,lookup:key=>serviceOf(ctx,key),authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)})
+              const slot=`role:${role.trim()}`
+              const snapshot=await authority.inspect(workspaceId)
+              const existing=(snapshot.bindings??[]).find(row=>row.slot===slot&&row.scope===workspaceId)
+              await authority.bind({operationId:`role-${actual}`,workspaceId,slot,sessionId:actual,expectedRevision:existing?.revision??0})
+              roleBound=true
+            }catch(error){roleError=error?.code||error?.message||'ROLE_BIND_FAILED'}
+          }
+          return {sessionId:actual,roleBound,roleError}
+        }:null,reportToCommander:async({dispatchId,sessionId,role,commanderSessionId})=>{
+          if(!commanderSessionId)return {delivered:false,reason:'NO_COMMANDER'}
+          let events=[]
+          try{const snapshot=await serviceOf(ctx,'sessionController').inspect(sessionId);events=snapshot?.events??[]}catch{return {delivered:false,reason:'INSPECT_UNAVAILABLE'}}
+          const ended=[...events].reverse().find(event=>event?.type==='turn/end')
+          if(!ended)return {delivered:false,reason:'STILL_RUNNING'}
+          const store=dispatchStoreFor()
+          const dispatch=store.get(dispatchId)
+          if(!dispatch)return {delivered:false,reason:'DISPATCH_NOT_FOUND'}
+          const preview=store.get(dispatch.previewId)
+          const outcome=await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId:`report-${dispatchId}`,sessionId:commanderSessionId,text:receiptLine(dispatch,preview)})
+          return outcome.status==='accepted'?{delivered:true}:{delivered:false,reason:outcome.failureCode||'DELIVERY_REJECTED'}
+        },childStatus:async childId=>{
+          // `unknown` must be re-checkable against the host: a reserved child id that was
+          // never created is a failure, not an open-ended unknown.
+          try{if(hostService(ctx,'agents')?.get?.(childId))return 'present'}catch{ /* not live */ }
+          try{if(ctx.sessions?.get?.(childId))return 'present'}catch{ /* not registered */ }
+          try{const row=await serviceOf(ctx,'sessionPersistence')?.stat?.(childId);return row?'present':'absent'}catch{return 'unknown'}
+        }})
         const result=await api.request(body)
         return Response.json(result,{status:result.ok?200:result.status??503,headers})
       }catch(error){return rejected(['OWNER_REQUIRED','SCHEMA_UNSUPPORTED','ROLE_NOT_BOUND','BINDING_STALE','BINDING_NOT_FOUND','MODEL_REQUIRED','SESSION_ARCHIVED','ROOT_REQUIRED','WORKSPACE_FORBIDDEN','STORAGE_UNAVAILABLE','ROOT_SERVICE_UNAVAILABLE'].includes(error.code)?error.code:'DISPATCH_UNAVAILABLE',error.status??503,Number.isSafeInteger(error.currentRevision)?{currentRevision:error.currentRevision}:{})}
     }
+  }
+  ctx.connection.fetch.register(modelDispatchRoute)
+
+  // Commander queue: a bound commander appends a dispatch request; the plugin drives the
+  // SAME owner route, so identity resolution, freezing, authorization and receipts are not
+  // duplicated here. The cursor advances only after every line got a recorded result.
+  async function processDispatchQueue() {
+    const { entries, offset } = readCommands(workspaceRoot)
+    if (!entries.length) return
+    const call = async body => {
+      const response = await modelDispatchRoute.fetch(new Request('http://local/api/agent-team/model-dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
+      return { status: response.status, body: await response.json() }
+    }
+    const defaults = config.modelDispatch ?? {}
+    for (const entry of entries) {
+      try {
+        if (entry.op !== 'dispatch-worker') { appendResult(workspaceRoot, { op: entry.op, ok: false, error: 'UNSUPPORTED_OP' }); continue }
+        const resolved = resolveTaskRef(workspaceRoot, { slug: entry.slug, taskId: entry.taskId })
+        if (resolved.error) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: resolved.error, slug: entry.slug, taskId: entry.taskId }); continue }
+        const workspaceId = resolved.taskRef.workspaceId
+        const roots = createSessionRootStore({ root: workspaceRoot, readOnly: true })
+        let binding
+        try { binding = roots.listBindings().find(row => row.slot === 'project-commander' && row.scope === workspaceId) } finally { roots.close() }
+        if (!binding) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: 'COMMANDER_NOT_BOUND', workspaceId, slug: entry.slug, taskId: entry.taskId }); continue }
+        const rootSessionId = binding.sessionId
+        const source = await call({ action: 'task-source', workspaceId, rootSessionId, taskRef: resolved.taskRef })
+        if (source.status !== 200) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: source.body?.error?.code ?? 'TASK_SOURCE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
+        const allowed = Array.isArray(defaults.allowedRoutes) ? defaults.allowedRoutes : []
+        const selection = entry.model && entry.model.provider && entry.model.model ? entry.model : allowed[0]
+        if (!selection) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: 'ROUTE_NOT_ALLOWED', slug: entry.slug, taskId: entry.taskId }); continue }
+        const prepared = await call({ action: 'prepare', workspaceId, rootSessionId, taskRef: resolved.taskRef, role: entry.role ?? '', promptExtra: entry.promptExtra ?? '', expectedTaskVersionToken: source.body.data.taskVersionToken, choice: { mode: 'explicit', selection }, requestId: randomUUID() })
+        if (prepared.status !== 200) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: prepared.body?.error?.code ?? 'PREPARE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
+        const preview = prepared.body.data
+        const confirmed = await call({ action: 'confirm', previewId: preview.previewId, previewHash: preview.previewHash, requestId: randomUUID(), confirmed: true })
+        appendResult(workspaceRoot, { op: entry.op, ok: confirmed.status === 200, dispatchId: confirmed.body?.data?.dispatchId ?? null, childId: confirmed.body?.data?.childId ?? null, role: entry.role ?? null, error: confirmed.status === 200 ? null : (confirmed.body?.error?.code ?? 'CONFIRM_FAILED'), slug: entry.slug, taskId: entry.taskId })
+      } catch (error) {
+        appendResult(workspaceRoot, { op: entry.op, ok: false, error: error?.code ?? 'QUEUE_FAILED', message: error?.message ?? String(error), slug: entry.slug ?? null, taskId: entry.taskId ?? null })
+      }
+    }
+    advanceCursor(workspaceRoot, offset)
+  }
+  ctx.effect?.(() => {
+    const timer = setInterval(() => { processDispatchQueue().catch(() => void 0) }, 10000)
+    return () => clearInterval(timer)
   })
   ctx.connection.fetch.register({
     path:'/api/agent-team',methods:['GET','POST'],requestBody:'buffered',

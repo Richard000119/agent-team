@@ -1,0 +1,8 @@
+{"at": "2026-11-27T19:25:39+08:00", "type": "project.created", "task_id": null, "detail": {"goal": "压缩会话协作页的首屏长度与分步骤会话绑定操作"}}
+{"at": "2026-11-27T19:26:11+08:00", "type": "task.created", "task_id": "UI-004", "detail": {"team": "engineering", "role": "architect"}}
+{"at": "2026-11-27T19:27:25+08:00", "type": "task.started", "task_id": "UI-004", "detail": {"assignee": "UI-004-architect"}}
+{"at": "2026-11-27T19:30:50+08:00", "type": "task.submitted", "task_id": "UI-004", "detail": {"summary": "完成分步会话协作布局设计，明确三步状态、响应式布局、安全恢复常驻、实施边界与测试验收。", "artifacts": ["artifacts/UI-004/design.md"]}}
+{"at": "2026-11-27T19:41:17+08:00", "type": "task.reviewed", "task_id": "UI-004", "detail": {"approved": true, "reviewer": "UI-004-design-reviewer", "feedback": "Approve design. Implementer must explicitly preserve and test model-required candidate repair, cross-step original-operation recovery, pending-message journal visibility/read-only reconciliation, and receipt-bound completion scope as listed in artifacts/UI-004/review-design.md. Please repair malformed escapes/fences in design.md.", "at": "2026-11-27T19:41:17+08:00"}}
+{"at": "2026-11-27T19:44:52+08:00", "type": "task.created", "task_id": "UI-004-IMPL", "detail": {"team": "engineering", "role": "coder"}}
+{"at": "2026-11-27T19:46:02+08:00", "type": "task.started", "task_id": "UI-004-IMPL", "detail": {"assignee": "UI-004-coder"}}
+{"at": "2026-11-27T20:17:45+08:00", "type": "task.created", "task_id": "UI-005-IMPL", "detail": {"team": "engineering", "role": "coder"}}

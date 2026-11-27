@@ -439,7 +439,9 @@ function safeJson(raw) {
  */
 export async function readP0MissionIdentities(p0DbPath, readSql, { workspaceKey = null } = {}) {
   if (!p0DbPath || !isFile(p0DbPath)) {
-    return { available: false, unknownReason: REASON.P0_STORE_ABSENT, path: p0DbPath ?? null, detail: null, bindings: [], missions: [] }
+    // A missing store is a provably empty authority: nothing was ever minted here, so
+    // it must not block a first backfill (see `empty` below).
+    return { available: false, unknownReason: REASON.P0_STORE_ABSENT, path: p0DbPath ?? null, detail: null, bindings: [], missions: [], empty: true }
   }
   if (typeof readSql !== 'function') {
     return {
@@ -449,6 +451,7 @@ export async function readP0MissionIdentities(p0DbPath, readSql, { workspaceKey 
       detail: '未注入 readSql（无法以只读方式打开 p0 库）',
       bindings: [],
       missions: [],
+      empty: false,
     }
   }
   let bindings
@@ -460,16 +463,29 @@ export async function readP0MissionIdentities(p0DbPath, readSql, { workspaceKey 
       `SELECT workspace_key, locator, entity_id, generation, active, parent_mission_id, source_origin_json FROM identities WHERE kind='mission'${where}`,
     )
   } catch (err) {
-    return { available: false, unknownReason: REASON.P0_STORE_UNREADABLE, path: p0DbPath, detail: err.message, bindings: [], missions: [] }
+    return { available: false, unknownReason: REASON.P0_STORE_UNREADABLE, path: p0DbPath, detail: err.message, bindings: [], missions: [], empty: false }
   }
   if (!Array.isArray(bindings) || bindings.length === 0) {
+    // No binding is ambiguous ONLY if the store already holds identity rows: then a
+    // binding may have been lost while its identities survived. A readable store with
+    // zero bindings AND zero identities authorizes nothing, so treating it as
+    // "unavailable" would deadlock every enable on a freshly reset workspace
+    // (reset-plugin-state leaves exactly this empty store behind).
+    let identityRowCount = null
+    try {
+      const counted = await readSql('SELECT count(*) AS n FROM identities')
+      identityRowCount = Array.isArray(counted) && counted.length === 1 ? Number(counted[0]?.n) : null
+    } catch { identityRowCount = null }
+    const empty = identityRowCount === 0
     return {
       available: false,
       unknownReason: REASON.P0_STORE_MISSING_BINDING,
       path: p0DbPath,
-      detail: 'p0 bindings 为空：库存在但未登记任何工作区',
+      detail: empty ? 'p0 库存在但 bindings 与 identities 均为空：本工作区从未登记身份' : 'p0 bindings 为空：库存在但未登记任何工作区',
       bindings: [],
       missions: [],
+      empty,
+      identityRowCount,
     }
   }
   const missions = (rows ?? []).map((r) => ({
@@ -481,7 +497,18 @@ export async function readP0MissionIdentities(p0DbPath, readSql, { workspaceKey 
     parentMissionId: r.parent_mission_id ?? null,
     sourceOrigin: safeJson(r.source_origin_json),
   }))
-  return { available: true, unknownReason: null, path: p0DbPath, detail: null, bindings, missions }
+  return { available: true, unknownReason: null, path: p0DbPath, detail: null, bindings, missions, empty: false }
+}
+
+/**
+ * True when the P0 authority is provably empty rather than merely unreadable: either
+ * the store does not exist, or it exists with no bindings and no identity rows. Such a
+ * store cannot be holding an identity for any directory, so it must not be mistaken for
+ * the "unreadable, may already hold the identity" case that forbids minting.
+ */
+export function isEmptyP0Authority(p0) {
+  return Boolean(p0 && p0.available === false && p0.empty === true &&
+    (p0.unknownReason === REASON.P0_STORE_ABSENT || p0.unknownReason === REASON.P0_STORE_MISSING_BINDING))
 }
 
 // ---------------------------------------------------------------------------
@@ -515,6 +542,11 @@ export function analyseProjects({ observed, mapping, p0, workspace, now, rng = o
   // been minted yet. From the second run on, an unmapped directory can no longer be
   // told apart from a lost identity, so it is refused instead of guessed.
   const isFirstBackfill = mapping.missions.length === 0 && mapping.projects.length === 0
+  // A reset-plugin-state leaves an empty-but-readable P0 store behind. That is not the
+  // "unreadable store, identity may already exist" hazard: it provably registers
+  // nothing, so unmapped directories may be minted (first backfill) or offered as
+  // explicit candidates instead of stopping every enable with IMPORT_INCOMPLETE.
+  const p0EmptyAuthority = isEmptyP0Authority(p0)
   // Projects minted earlier in *this* run. Without this, every directory would derive
   // its own projectId from its own slug and one workspace would end up with N
   // projects, contradicting V09-02 §5.2 C3 ("一个工作区 = 一个项目").
@@ -619,7 +651,7 @@ export function analyseProjects({ observed, mapping, p0, workspace, now, rng = o
     } else if (p0Mission && !p0Mission.active) {
       issues.push('p0 中该 mission 身份已失活（生成代际更替）：V09-02 §7-10 不补造，需人工登记')
       action = ACTION.STOP
-    } else if (!p0.available) {
+    } else if (!p0.available && !p0EmptyAuthority) {
       // The p0 store may already hold the identity (unreadable store) — minting a
       // second one would split history, so nothing is generated.
       issues.push(`p0 不可用（${p0.unknownReason}${p0.detail ? `: ${p0.detail}` : ''}）：无法确认身份是否已登记，拒绝生成`)
@@ -1257,9 +1289,13 @@ export async function buildImportPlan({
   }
   const initialRows = analyseProjects({ observed, mapping: base, p0, workspace, now })
   const registrationFingerprint = sha256Hex(JSON.stringify({ root: wsRoot, workspaceId: workspace.workspaceId, fingerprint, mapping: loaded.sha256, p0 }))
+  // An empty P0 authority proves nothing is registered, so an unmapped directory is
+  // genuinely ambiguous (new project vs lost identity) and must be answered by the same
+  // explicit user decision that is required when P0 holds other rows.
+  const p0EmptyAuthority = isEmptyP0Authority(p0)
   const candidates = initialRows.filter(row => row.reasonCode === REASON.IDENTITY_AMBIGUOUS && row.observed.hasMetadata &&
     row.observed.issues.length === 0 && row.observed.createdAt && row.observed.mappedStatus && workspace.workspaceId &&
-    p0.available && !row.p0Mission && (base.projects.length > 0 || base.missions.length > 0))
+    (p0.available || p0EmptyAuthority) && !row.p0Mission && (base.projects.length > 0 || base.missions.length > 0))
     .map(row => ({ legacySlug: row.legacySlug, action: 'register-new-project', createdAt: row.observed.createdAt,
       issues: [...row.issues], reason: '目录有有效项目元数据，但未在现有身份映射及 p0 中登记；需确认是新项目，不能自动推断。' }))
   let newProjectSlugs = []
@@ -1386,4 +1422,55 @@ export function findProjectBySlug(mapping, legacySlug) {
 
 export function findProjectByWorkspaceId(mapping, workspaceId) {
   return mapping.projects.find((p) => p.primaryWorkspaceId === workspaceId) ?? null
+}
+
+// One-time, explicit recovery of the four historical mapping/P0 disagreements.
+// The IDs are pinned so this cannot be reused as a general-purpose rekey path.
+export const HISTORICAL_P0_MISSION_IDS = Object.freeze({
+  'workbench-acceptance': { from: 'a6aea467-83e5-57c0-946d-963b7b0fa54b', to: 'f347b586-c2d8-5407-9822-c6b3c86d6693' },
+  'workbench-v08': { from: 'ebdfd022-de7d-58ea-8c9a-14db5549c757', to: '961a8a31-b1a6-5b9d-a580-3371c420fefa' },
+  'workbench-v09': { from: '863dd511-bedf-5782-b54f-9d75798694e3', to: '439dd028-d8b1-59ac-ab82-f5b999ccdc75' },
+  'workbench-v10': { from: 'd9c462ee-90f3-5c4f-8770-f25e2c59f771', to: 'cd736b9d-d384-5b35-8f38-b36a81047978' },
+})
+
+/** Return a new mapping only when every pinned P0/ledger authority agrees. */
+export function canonicalizeHistoricalMissions({ mapping, p0, projectEvidence, decision, receiptId }) {
+  const slugs = Object.keys(HISTORICAL_P0_MISSION_IDS)
+  if (decision?.canonical !== 'p0' || decision?.workspaceId !== mapping?.workspaceEnvironment?.workspaceId ||
+      !Array.isArray(decision.approvedMissionSlugs) ||
+      JSON.stringify([...decision.approvedMissionSlugs].sort()) !== JSON.stringify([...slugs].sort()) ||
+      typeof receiptId !== 'string' || !receiptId) {
+    throw identityFault('MIGRATION_DECISION_REQUIRED', 409, '需要四个项目的明确 P0 身份授权与收据号')
+  }
+  if (!validateMapping(mapping).ok || !p0?.available || !Array.isArray(p0.bindings) || !Array.isArray(p0.missions)) {
+    throw identityFault('MIGRATION_AUTHORITY_INVALID', 409, '备份 mapping/P0 身份权威无效')
+  }
+  const evidence = new Map((projectEvidence ?? []).map(row => [row.legacySlug, row]))
+  const next = structuredClone(mapping)
+  const audit = []
+  for (const slug of slugs) {
+    const expected = HISTORICAL_P0_MISSION_IDS[slug]
+    const rows = next.missions.filter(row => row.legacySlug === slug)
+    const matches = p0.missions.filter(row => row.locator === `projects/${slug}` && row.active)
+    if (rows.length !== 1 || matches.length !== 1) throw identityFault('MIGRATION_IDENTITY_AMBIGUOUS', 409, `${slug} mapping/P0 身份不唯一`)
+    const mission = rows[0], source = matches[0], origin = source.sourceOrigin, observed = evidence.get(slug)
+    const binding = p0.bindings.filter(row => row.workspace_key === source.workspaceKey)
+    const derived = deriveMissionIdFromEntity({ workspaceKey: source.workspaceKey, entityId: source.entityId })
+    if (mission.missionId !== expected.from || mission.missionIdSource !== 'mint-unregistered' || mission.p0 !== null ||
+        mission.source?.p0EntityId !== null || derived !== expected.to || !source.generation ||
+        binding.length !== 1 || binding[0].project_id !== mission.projectId ||
+        !observed?.projectSha256 || observed.projectSha256 !== origin?.originProjectHashAtBinding ||
+        observed.createdAt !== mission.createdAt || observed.createdAt !== origin?.originCreatedAt) {
+      throw identityFault('MIGRATION_AUTHORITY_DRIFT', 409, `${slug} 映射、P0 或原账本证据不一致`)
+    }
+    mission.missionId = derived
+    mission.missionIdSource = 'p0-identity-derived'
+    mission.source = { ...mission.source, derivation: 'p0-identity-derived', p0EntityId: source.entityId }
+    mission.p0 = { workspaceKey: source.workspaceKey, entityId: source.entityId, generation: source.generation, locator: source.locator }
+    mission.missionIdMigration = { from: expected.from, to: derived, reason: 'USER_APPROVED_P0_CANONICAL', receipt: receiptId }
+    audit.push({ legacySlug: slug, from: expected.from, to: derived, projectId: mission.projectId, p0EntityId: source.entityId, projectSha256: observed.projectSha256 })
+  }
+  const validation = validateMapping(next)
+  if (!validation.ok) throw identityFault('MIGRATION_MAPPING_INVALID', 409, '迁移后映射校验失败', { violations: validation.violations })
+  return { mapping: next, audit }
 }

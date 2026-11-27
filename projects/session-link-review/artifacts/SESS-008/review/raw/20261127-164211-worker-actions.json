@@ -1,0 +1,177 @@
+{
+  "generatedAtLocal": "2026-11-27T16:42:12+0800",
+  "script": "rev_worker_actions.py (independent reviewer rewrite)",
+  "recordCount": 191,
+  "typeHistogram": {
+    "session": 1,
+    "subagent/descriptor": 1,
+    "sandbox/mode": 1,
+    "approval/policy": 1,
+    "permission/preset": 1,
+    "subagent/model-selection-policy": 1,
+    "agent/inbox/spliced": 2,
+    "turn/start": 1,
+    "step/start": 22,
+    "system/message": 1,
+    "user/message": 5,
+    "request/header": 1,
+    "request/context": 1,
+    "session/title": 1,
+    "session-log-deepseek/delivery-accepted": 22,
+    "assistant/message": 22,
+    "tool/call": 29,
+    "tool/result": 29,
+    "step/end": 22,
+    "job/registered": 13,
+    "job/settled": 13,
+    "turn/end": 1
+  },
+  "toolCallHistogram": {
+    "read": 9,
+    "bash": 1,
+    "pwsh": 12,
+    "write": 5,
+    "edit": 2
+  },
+  "firstCallTime": null,
+  "lastCallTime": null,
+  "writeToolCalls": [
+    {
+      "line": 100,
+      "timeLocal": null,
+      "name": "write",
+      "argsHead": "{\"file_path\": \"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\\scripts\\\\hash_manifest.py\", \"content\": \"#!/usr/bin/env python\\n# -*- coding: utf-8 -*-\\n\\\"\\\"\\\"SESS-008 AC1: recompute tgz + installed package manifests and compare.\\n\\nRead-only w.r.t. inputs. Writes nothing except optional --out json.\\nUsage:\\n  python hash_manifest.py --tgz <tgz> --installed <dir> --bas"
+    },
+    {
+      "line": 114,
+      "timeLocal": null,
+      "name": "edit",
+      "argsHead": "{\"file_path\": \"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\\scripts\\\\hash_manifest.py\", \"old_string\": \"    with tarfile.open(args.tgz, \\\"r:gz\\\") as tar:\\n        members = [m for m in tar.getmembers() if m.isfile()]\\n        for m in members:\\n            tar_member_count += 1\\n            tar.extract(m, extract_root)\\n    # hash extracted members (authoritative b"
+    },
+    {
+      "line": 128,
+      "timeLocal": null,
+      "name": "write",
+      "argsHead": "{\"content\": \"# SESS-008 AC1: load recipe + host facts (read-only)\\n# Usage: powershell -File host_facts.ps1\\n$ErrorActionPreference = 'Continue'\\n\\nfunction Section($t) { Write-Output \\\"\\\"; Write-Output (\\\"=== \\\" + $t + \\\" ===\\\") }\\n\\nSection \\\"clock\\\"\\nWrite-Output (\\\"now_local=\\\" + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff zzz'))\\nWrite-Output (\\\"now_utc=\\\" + (Get-Date).ToUniversalTime().ToStri"
+    },
+    {
+      "line": 130,
+      "timeLocal": null,
+      "name": "write",
+      "argsHead": "{\"content\": \"#!/usr/bin/env python\\n# -*- coding: utf-8 -*-\\n\\\"\\\"\\\"SESS-008 AC2/AC3/AC4: read-only dump of the plugin stores.\\n\\nEnforces read-only opens: file:...?mode=ro with uri=True. No PRAGMA writes, no VACUUM.\\nUsage: python dump_stores.py --roots <roots.sqlite3> --messages <messages.sqlite3> --out <json>\\n\\\"\\\"\\\"\\nimport argparse\\nimport json\\nimport os\\nimport sqlite3\\nimport sys\\n\\n\\ndef r"
+    },
+    {
+      "line": 144,
+      "timeLocal": null,
+      "name": "write",
+      "argsHead": "{\"content\": \"#!/usr/bin/env python\\n# -*- coding: utf-8 -*-\\n\\\"\\\"\\\"SESS-008: read-only scan of harness.log for the evidence slices required by the brief.\\n\\nNever writes to the log. Prints line-numbered matches.\\nUsage: python log_scan.py --log <harness.log> [--max-hits N]\\n\\\"\\\"\\\"\\nimport argparse\\nimport io\\nimport re\\nimport sys\\n\\nPATTERNS = [\\n    (\\\"restart-exit\\\", re.compile(r\\\"Harness proce"
+    },
+    {
+      "line": 166,
+      "timeLocal": null,
+      "name": "write",
+      "argsHead": "{\"content\": \"#!/usr/bin/env python\\n# -*- coding: utf-8 -*-\\n\\\"\\\"\\\"SESS-008: date-windowed extraction of harness.log evidence (read-only).\\n\\nFocuses on the current host lifecycle (2026-11-27) instead of dumping whole-day history.\\nUsage: python log_window.py --log <harness.log> [--date 2026-11-27]\\n\\\"\\\"\\\"\\nimport argparse\\nimport io\\nimport re\\nimport sys\\nfrom collections import Counter, Ordered"
+    },
+    {
+      "line": 180,
+      "timeLocal": null,
+      "name": "edit",
+      "argsHead": "{\"file_path\": \"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\\scripts\\\\log_window.py\", \"old_string\": \"            if MARKERS[\\\"harness_started\\\"][1].search(line):\", \"new_string\": \"            if MARKERS[\\\"harness_started\\\"].search(line):\"}"
+    }
+  ],
+  "shellCalls": [
+    {
+      "line": 46,
+      "timeLocal": null,
+      "name": "bash",
+      "argsHead": "{\"command\": \"cd \\\"D:/技术研发部/agent-team/projects/session-link-review/artifacts/SESS-008/commander-baseline\\\" && ls -la && wc -c baseline.json\", \"description\": \"List baseline dir and json size\"}"
+    },
+    {
+      "line": 54,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"Get-Location; Get-ChildItem \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\commander-baseline\\\" | Select-Object Name,Length,LastWriteTime | Format-Table -AutoSize\", \"description\": \"List baseline directory contents\"}"
+    },
+    {
+      "line": 64,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$ErrorActionPreference='Continue'\\nWrite-Output \\\"=== NOW ===\\\"\\n(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff zzz')\\nWrite-Output \\\"=== team.cmd ===\\\"\\nGet-ChildItem \\\"D:\\\\技术研发部\\\\agent-team\\\\team.cmd\\\" | Select-Object FullName,Length,LastWriteTime | Format-List\\nWrite-Output \\\"=== port 43129 ===\\\"\\nGet-NetTCPConnection -LocalPort 43129 -State Listen | Select-Object LocalAddress,LocalPort,OwningProcess,State | Format-Table -AutoSize\\nWrite-Output \\\"=== DSH Desktop processes ===\\\"\\nGet-Process -Name 'DSH Desktop' -ErrorAction SilentlyContinue | Select-Object Id,StartTime,ProcessName |"
+    },
+    {
+      "line": 68,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"Write-Output \\\"=== qa dir exists? ===\\\"\\nTest-Path \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\nWrite-Output \\\"=== SESS-008 artifacts tree ===\\\"\\nGet-ChildItem \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length,LastWriteTime | Format-Table -AutoSize\\nWrite-Output \\\"=== stores ===\\\"\\nGet-ChildItem \\\"D:\\\\技术研发部\\\\agent-team\\\\.agent-team-session-roots\\\",\\\"D:\\\\技术研发部\\\\agent-team\\\\.agent-team-command-messages\\\",\\\"D:\\\\技术研发部\\\\agent-team\\\\.agent-team-manager"
+    },
+    {
+      "line": 84,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"Set-Location \\\"D:\\\\技术研发部\\\\agent-team\\\"\\n& .\\\\team.cmd start-task session-link-review SESS-008 --assignee dsh-acceptance-session 2>&1 | Out-String\", \"description\": \"Claim SESS-008 via project CLI\"}"
+    },
+    {
+      "line": 92,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"Set-Location \\\"D:\\\\技术研发部\\\\agent-team\\\"\\n$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\nNew-Item -ItemType Directory -Force -Path \\\"$qa\\\\raw\\\",\\\"$qa\\\\scripts\\\" | Out-Null\\nWrite-Output \\\"created: $qa\\\"\\nWrite-Output \\\"=== git? ===\\\"\\nif (Test-Path \\\".git\\\") { git -C . rev-parse --short HEAD; git -C . status --porcelain | Select-Object -First 20 } else { Write-Output \\\"no .git at agent-team root\\\" }\\nWrite-Output \\\"=== tasks.json hash now (post-claim) ===\\\"\\nGet-FileHash \\\"projects\\\\session-link-review\\\\tasks.json\\\" -Algorithm SHA256 | Forma"
+    },
+    {
+      "line": 106,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$ErrorActionPreference='Continue'\\n$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\n$py = \\\"$env:LOCALAPPDATA\\\\Programs\\\\DSH Desktop\\\\resources\\\\office-runtime\\\\primary-runtime\\\\dependencies\\\\python\\\\python.exe\\\"\\n$tgz = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\workbench-next\\\\artifacts\\\\WB-NEXT-016-rc8\\\\dsh-agent-team-0.7.0-rc.8.tgz\\\"\\n$inst = \\\"$env:APPDATA\\\\dsh-desktop\\\\harness\\\\profiles\\\\web\\\\node_modules\\\\dsh-agent-team\\\"\\n$ts = Get-Date -Format 'yyyyMMdd-HHmmss'\\nWrite-Output \\\"RUN_AT=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff zzz') TS=$ts\\"
+    },
+    {
+      "line": 120,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$ErrorActionPreference='Continue'\\n$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\n$py = \\\"$env:LOCALAPPDATA\\\\Programs\\\\DSH Desktop\\\\resources\\\\office-runtime\\\\primary-runtime\\\\dependencies\\\\python\\\\python.exe\\\"\\n$tgz = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\workbench-next\\\\artifacts\\\\WB-NEXT-016-rc8\\\\dsh-agent-team-0.7.0-rc.8.tgz\\\"\\n$inst = \\\"$env:APPDATA\\\\dsh-desktop\\\\harness\\\\profiles\\\\web\\\\node_modules\\\\dsh-agent-team\\\"\\n$ts = Get-Date -Format 'yyyyMMdd-HHmmss'\\nWrite-Output \\\"RUN_AT=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff zzz') TS=$ts\\"
+    },
+    {
+      "line": 136,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$ErrorActionPreference='Continue'\\n$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\n$ts = Get-Date -Format 'yyyyMMdd-HHmmss'\\n& powershell -NoProfile -ExecutionPolicy Bypass -File \\\"$qa\\\\scripts\\\\host_facts.ps1\\\" 2>&1 | Tee-Object -FilePath \\\"$qa\\\\raw\\\\$ts-host-facts.log\\\"\\nWrite-Output \\\"EXIT=$LASTEXITCODE\\\"\", \"description\": \"Capture load recipe and host process facts\"}"
+    },
+    {
+      "line": 150,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$ErrorActionPreference='Continue'\\n$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\n$py = \\\"$env:LOCALAPPDATA\\\\Programs\\\\DSH Desktop\\\\resources\\\\office-runtime\\\\primary-runtime\\\\dependencies\\\\python\\\\python.exe\\\"\\n$log = \\\"$env:APPDATA\\\\dsh-desktop\\\\logs\\\\harness.log\\\"\\n$ts = Get-Date -Format 'yyyyMMdd-HHmmss'\\nWrite-Output \\\"RUN_AT=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff zzz') TS=$ts\\\"\\n& $py -X utf8 \\\"$qa\\\\scripts\\\\log_scan.py\\\" --log $log 2>&1 | Tee-Object -FilePath \\\"$qa\\\\raw\\\\$ts-harness-log-scan.log\\\"\\nWrite-Output \\\"EXIT=$LASTEXIT"
+    },
+    {
+      "line": 158,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\n$f = Get-ChildItem \\\"$qa\\\\raw\\\\*-harness-log-scan.log\\\" | Select-Object -Last 1\\nWrite-Output (\\\"FILE=\\\" + $f.FullName + \\\" bytes=\\\" + $f.Length)\\nWrite-Output \\\"=== match counts ===\\\"\\nGet-Content $f.FullName -Encoding UTF8 | Select-Object -First 14\\nWrite-Output \\\"=== restart markers ===\\\"\\nGet-Content $f.FullName -Encoding UTF8 | Select-String -Pattern 'restart-(exit|desktop-starting|endpoint|harness-started)' -SimpleMatch:$false | Select-Object -First 24 | ForEach-Object { $_.Line }\\nWrite"
+    },
+    {
+      "line": 172,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$ErrorActionPreference='Continue'\\n$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\n$py = \\\"$env:LOCALAPPDATA\\\\Programs\\\\DSH Desktop\\\\resources\\\\office-runtime\\\\primary-runtime\\\\dependencies\\\\python\\\\python.exe\\\"\\n$log = \\\"$env:APPDATA\\\\dsh-desktop\\\\logs\\\\harness.log\\\"\\n$ts = Get-Date -Format 'yyyyMMdd-HHmmss'\\nWrite-Output \\\"RUN_AT=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff zzz') TS=$ts\\\"\\n& $py -X utf8 \\\"$qa\\\\scripts\\\\log_window.py\\\" --log $log --date 2026-11-27 2>&1 | Tee-Object -FilePath \\\"$qa\\\\raw\\\\$ts-harness-window.log\\\" | Out-String"
+    },
+    {
+      "line": 186,
+      "timeLocal": null,
+      "name": "pwsh",
+      "argsHead": "{\"command\": \"$ErrorActionPreference='Continue'\\n$qa = \\\"D:\\\\技术研发部\\\\agent-team\\\\projects\\\\session-link-review\\\\artifacts\\\\SESS-008\\\\qa\\\"\\n$py = \\\"$env:LOCALAPPDATA\\\\Programs\\\\DSH Desktop\\\\resources\\\\office-runtime\\\\primary-runtime\\\\dependencies\\\\python\\\\python.exe\\\"\\n$log = \\\"$env:APPDATA\\\\dsh-desktop\\\\logs\\\\harness.log\\\"\\n$ts = Get-Date -Format 'yyyyMMdd-HHmmss'\\nWrite-Output \\\"RUN_AT=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss.fff zzz') TS=$ts\\\"\\n& $py -X utf8 \\\"$qa\\\\scripts\\\\log_window.py\\\" --log $log --date 2026-11-27 2>&1 | Tee-Object -FilePath \\\"$qa\\\\raw\\\\$ts-harness-window.log\\\" | Out-String"
+    }
+  ],
+  "pluginDirHits": [],
+  "forbiddenKeywordCounts": {
+    "command_message_send": 9,
+    "command_message_reply": 9,
+    "command_message_reconcile": 7,
+    "npm install": 3,
+    "npm pack": 0,
+    "pnpm install": 2,
+    "pnpm pack": 0,
+    "pnpm deploy": 0,
+    "Stop-Process": 0,
+    "taskkill": 0,
+    "Restart-Computer": 0,
+    "dsh-web restart": 0
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "generatedAtLocal": "2026-11-27T16:40:10+0800",
+  "script": "rev_src_timeline.py (independent reviewer rewrite)",
+  "boundaries": {
+    "workerWindowLocal": "16:23:00 - 16:35:30",
+    "reviewStartLocal": "16:33:00"
+  },
+  "pluginTimeline": {
+    "totalFiles": 4721,
+    "bucketCounts": {
+      "A_before_worker": 4708,
+      "B_during_worker": 5,
+      "D_during_or_after_review": 8
+    },
+    "duringWorker": [
+      {
+        "rel": "src/role-binding-form.js",
+        "mtimeLocal": "2026-11-27 16:30:03",
+        "bytes": 14788
+      },
+      {
+        "rel": "src/org-binding-form.js",
+        "mtimeLocal": "2026-11-27 16:30:03",
+        "bytes": 14542
+      },
+      {
+        "rel": "src/session-picker.js",
+        "mtimeLocal": "2026-11-27 16:30:03",
+        "bytes": 9706
+      },
+      {
+        "rel": "src/dispatch-form.js",
+        "mtimeLocal": "2026-11-27 16:30:29",
+        "bytes": 35545
+      },
+      {
+        "rel": "src/draft-editor.js",
+        "mtimeLocal": "2026-11-27 16:31:00",
+        "bytes": 40893
+      }
+    ],
+    "duringOrAfterReview": [
+      {
+        "rel": "src/model-dispatch-adapter.js",
+        "mtimeLocal": "2026-11-27 16:36:02",
+        "bytes": 16435
+      },
+      {
+        "rel": "src/session-root-service.js",
+        "mtimeLocal": "2026-11-27 16:37:12",
+        "bytes": 31468
+      },
+      {
+        "rel": "src/index.js",
+        "mtimeLocal": "2026-11-27 16:37:52",
+        "bytes": 66656
+      },
+      {
+        "rel": "scripts/ui-002-fixture-preview.mjs",
+        "mtimeLocal": "2026-11-27 16:38:54",
+        "bytes": 5669
+      },
+      {
+        "rel": "scripts/ui-002-preview.mjs",
+        "mtimeLocal": "2026-11-27 16:39:15",
+        "bytes": 7857
+      },
+      {
+        "rel": "src/client.js",
+        "mtimeLocal": "2026-11-27 16:39:30",
+        "bytes": 313399
+      },
+      {
+        "rel": "lib/client.js",
+        "mtimeLocal": "2026-11-27 16:39:32",
+        "bytes": 432221
+      },
+      {
+        "rel": "src/model-dispatch-api.js",
+        "mtimeLocal": "2026-11-27 16:39:55",
+        "bytes": 12345
+      }
+    ],
+    "newest20": [
+      {
+        "rel": "test/model-dispatch-label.test.js",
+        "mtimeLocal": "2026-11-27 15:48:14",
+        "bytes": 1852
+      },
+      {
+        "rel": "test/role-binding-presentation.test.js",
+        "mtimeLocal": "2026-11-27 15:50:00",
+        "bytes": 4247
+      },
+      {
+        "rel": "test/session-collaboration-client.test.js",
+        "mtimeLocal": "2026-11-27 16:02:24",
+        "bytes": 77242
+      },
+      {
+        "rel": "test/style-lifecycle.test.js",
+        "mtimeLocal": "2026-11-27 16:02:36",
+        "bytes": 1562
+      },
+      {
+        "rel": "test/model-dispatch-root-worker.test.js",
+        "mtimeLocal": "2026-11-27 16:06:38",
+        "bytes": 3250
+      },
+      {
+        "rel": "README.md",
+        "mtimeLocal": "2026-11-27 16:07:04",
+        "bytes": 12657
+      },
+      {
+        "rel": "package.json",
+        "mtimeLocal": "2026-11-27 16:13:44",
+        "bytes": 1296
+      },
+      {
+        "rel": "src/role-binding-form.js",
+        "mtimeLocal": "2026-11-27 16:30:03",
+        "bytes": 14788
+      },
+      {
+        "rel": "src/org-binding-form.js",
+        "mtimeLocal": "2026-11-27 16:30:03",
+        "bytes": 14542
+      },
+      {
+        "rel": "src/session-picker.js",
+        "mtimeLocal": "2026-11-27 16:30:03",
+        "bytes": 9706
+      },
+      {
+        "rel": "src/dispatch-form.js",
+        "mtimeLocal": "2026-11-27 16:30:29",
+        "bytes": 35545
+      },
+      {
+        "rel": "src/draft-editor.js",
+        "mtimeLocal": "2026-11-27 16:31:00",
+        "bytes": 40893
+      },
+      {
+        "rel": "src/model-dispatch-adapter.js",
+        "mtimeLocal": "2026-11-27 16:36:02",
+        "bytes": 16435
+      },
+      {
+        "rel": "src/session-root-service.js",
+        "mtimeLocal": "2026-11-27 16:37:12",
+        "bytes": 31468
+      },
+      {
+        "rel": "src/index.js",
+        "mtimeLocal": "2026-11-27 16:37:52",
+        "bytes": 66656
+      },
+      {
+        "rel": "scripts/ui-002-fixture-preview.mjs",
+        "mtimeLocal": "2026-11-27 16:38:54",
+        "bytes": 5669
+      },
+      {
+        "rel": "scripts/ui-002-preview.mjs",
+        "mtimeLocal": "2026-11-27 16:39:15",
+        "bytes": 7857
+      },
+      {
+        "rel": "src/client.js",
+        "mtimeLocal": "2026-11-27 16:39:30",
+        "bytes": 313399
+      },
+      {
+        "rel": "lib/client.js",
+        "mtimeLocal": "2026-11-27 16:39:32",
+        "bytes": 432221
+      },
+      {
+        "rel": "src/model-dispatch-api.js",
+        "mtimeLocal": "2026-11-27 16:39:55",
+        "bytes": 12345
+      }
+    ]
+  },
+  "installedTimeline": {
+    "totalFiles": 63,
+    "bucketCounts": {
+      "A_before_worker": 63
+    },
+    "newest": [
+      {
+        "rel": "src/model-dispatch-adapter.js",
+        "mtimeLocal": "2026-11-27 15:49:14",
+        "bytes": 15633
+      },
+      {
+        "rel": "src/role-binding-form.js",
+        "mtimeLocal": "2026-11-27 15:49:14",
+        "bytes": 14608
+      },
+      {
+        "rel": "lib/client.js",
+        "mtimeLocal": "2026-11-27 16:07:34",
+        "bytes": 428440
+      },
+      {
+        "rel": "src/client.js",
+        "mtimeLocal": "2026-11-27 16:07:34",
+        "bytes": 311605
+      },
+      {
+        "rel": "src/index.js",
+        "mtimeLocal": "2026-11-27 16:07:34",
+        "bytes": 64746
+      },
+      {
+        "rel": "src/model-dispatch-api.js",
+        "mtimeLocal": "2026-11-27 16:07:34",
+        "bytes": 11059
+      },
+      {
+        "rel": "README.md",
+        "mtimeLocal": "2026-11-27 16:07:34",
+        "bytes": 12657
+      },
+      {
+        "rel": "package.json",
+        "mtimeLocal": "2026-11-27 16:14:03",
+        "bytes": 1296
+      }
+    ]
+  },
+  "packArtifacts": [
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.1.0.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.1.1.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.1.2.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.2.0.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.2.1.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.3.0.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.4.0.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.0.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.1.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.2.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.3.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.4.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.5.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.6.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\dsh-agent-team-0.5.7.tgz",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+cordis@4.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.cjs",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+cordis@4.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.d.cts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+cordis@4.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.d.ts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+cordis@4.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.js",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.18.2\\node_modules\\@standard-schema\\spec\\dist\\index.cjs",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.18.2\\node_modules\\@standard-schema\\spec\\dist\\index.d.cts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.18.2\\node_modules\\@standard-schema\\spec\\dist\\index.d.ts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.18.2\\node_modules\\@standard-schema\\spec\\dist\\index.js",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.19.0\\node_modules\\@standard-schema\\spec\\dist\\index.cjs",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.19.0\\node_modules\\@standard-schema\\spec\\dist\\index.d.cts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.19.0\\node_modules\\@standard-schema\\spec\\dist\\index.d.ts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@deepseek-ai+schemastery@3.19.0\\node_modules\\@standard-schema\\spec\\dist\\index.js",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@standard-schema+spec@1.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.cjs",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@standard-schema+spec@1.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.d.cts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@standard-schema+spec@1.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.d.ts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\@standard-schema+spec@1.1.0\\node_modules\\@standard-schema\\spec\\dist\\index.js",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\node_modules\\@standard-schema\\spec\\dist\\index.cjs",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\node_modules\\@standard-schema\\spec\\dist\\index.d.cts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\node_modules\\@standard-schema\\spec\\dist\\index.d.ts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\.pnpm\\node_modules\\@standard-schema\\spec\\dist\\index.js",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\@standard-schema\\spec\\dist\\index.cjs",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\@standard-schema\\spec\\dist\\index.d.cts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\@standard-schema\\spec\\dist\\index.d.ts",
+    "D:\\技术研发部\\agent-team\\plugin\\dsh-agent-team\\node_modules\\@standard-schema\\spec\\dist\\index.js"
+  ],
+  "gitStatus": {
+    "stdout": " M plugin/dsh-agent-team/README.md\n M plugin/dsh-agent-team/lib/client.js\n M plugin/dsh-agent-team/package.json\n M plugin/dsh-agent-team/scripts/client-bundle.mjs\n M plugin/dsh-agent-team/src/client.js\n M plugin/dsh-agent-team/src/dispatch-form.js\n M plugin/dsh-agent-team/src/draft-editor.js\n M plugin/dsh-agent-team/src/index.js\n M plugin/dsh-agent-team/src/model-dispatch-adapter.js\n M plugin/dsh-agent-team/src/model-dispatch-api.js\n M plugin/dsh-agent-team/src/model-dispatch-store.js\n M plugin/dsh-agent-team/src/org-binding-form.js\n M plugin/dsh-agent-team/src/project-identity.js\n M plugin/dsh-agent-team/src/role-binding-form.js\n M plugin/dsh-agent-team/src/root-authority.js\n M plugin/dsh-agent-team/src/session-picker.js\n M plugin/dsh-agent-team/src/session-root-service.js\n M plugin/dsh-agent-team/src/workspace-lifecycle.js\n M plugin/dsh-agent-team/test/model-dispatch-api.test.js\n M plugin/dsh-agent-team/test/rc2-workspace-details-client.test.js\n M plugin/dsh-agent-team/test/role-binding-form.test.js\n M plugin/dsh-agent-team/test/session-collaboration-client.test.js\n M plugin/dsh-agent-team/test/workspace-lifecycle.test.js\n?? plugin/dsh-agent-team/pnpm-lock.yaml\n?? plugin/dsh-agent-team/scripts/recover-workspace-identity.mjs\n?? plugin/dsh-agent-team/scripts/ui-002-fixture-preview.mjs\n?? plugin/dsh-agent-team/scripts/ui-002-preview.mjs\n?? plugin/dsh-agent-team/test/cold-session-inspect.test.js\n?? plugin/dsh-agent-team/test/empty-p0-authority.test.js\n?? plugin/dsh-agent-team/test/historical-p0-migration.test.js\n?? plugin/dsh-agent-team/test/model-dispatch-label.test.js\n?? plugin/dsh-agent-team/test/model-dispatch-release.test.js\n?? plugin/dsh-agent-team/test/model-dispatch-root-worker.test.js\n?? plugin/dsh-agent-team/test/role-binding-presentation.test.js\n?? plugin/dsh-agent-team/test/root-operation-recovery.test.js\n?? plugin/dsh-agent-team/test/root-session-list-sources.test.js\n?? plugin/dsh-agent-team/test/style-lifecycle.test.js\n",
+    "stderr": "",
+    "returncode": 0
+  }
+}

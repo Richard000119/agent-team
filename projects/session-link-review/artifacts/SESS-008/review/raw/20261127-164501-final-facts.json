@@ -1,0 +1,243 @@
+{
+  "generatedAtLocal": "2026-11-27T16:45:01+0800",
+  "script": "rev_final_facts.py (independent reviewer rewrite)",
+  "rawOrdering": {
+    "qaRawCount": 43,
+    "reviewRawCount": 42,
+    "qaRawLatest": "2026-11-27 16:40:10",
+    "reviewRawEarliest": "2026-11-27 16:33:51",
+    "allReviewRawLaterThanQaRaw": false,
+    "reviewRawFiles": [
+      {
+        "name": "20261127-163347-ac1-pkg.json",
+        "mtimeLocal": "2026-11-27 16:33:51"
+      },
+      {
+        "name": "20261127-163347-ac1-pkg.log",
+        "mtimeLocal": "2026-11-27 16:33:51"
+      },
+      {
+        "name": "20261127-163409-stores.json",
+        "mtimeLocal": "2026-11-27 16:34:09"
+      },
+      {
+        "name": "20261127-163409-stores.log",
+        "mtimeLocal": "2026-11-27 16:34:09"
+      },
+      {
+        "name": "20261127-163428-host.json",
+        "mtimeLocal": "2026-11-27 16:34:39"
+      },
+      {
+        "name": "20261127-163428-host.log",
+        "mtimeLocal": "2026-11-27 16:34:39"
+      },
+      {
+        "name": "20261127-163458-logscan.json",
+        "mtimeLocal": "2026-11-27 16:35:01"
+      },
+      {
+        "name": "20261127-163458-logscan.log",
+        "mtimeLocal": "2026-11-27 16:35:01"
+      },
+      {
+        "name": "20261127-163549-logscan-detail.log",
+        "mtimeLocal": "2026-11-27 16:35:51"
+      },
+      {
+        "name": "20261127-163610-logscan.json",
+        "mtimeLocal": "2026-11-27 16:36:14"
+      },
+      {
+        "name": "20261127-163610-logscan.log",
+        "mtimeLocal": "2026-11-27 16:36:14"
+      },
+      {
+        "name": "20261127-163622-logscan-detail.log",
+        "mtimeLocal": "2026-11-27 16:36:24"
+      },
+      {
+        "name": "20261127-163637-logscan-detail2.log",
+        "mtimeLocal": "2026-11-27 16:36:38"
+      },
+      {
+        "name": "20261127-163652-esm-generation.log",
+        "mtimeLocal": "2026-11-27 16:36:53"
+      },
+      {
+        "name": "20261127-163703-esm-context.log",
+        "mtimeLocal": "2026-11-27 16:37:04"
+      },
+      {
+        "name": "20261127-163739-dezstd-A.log",
+        "mtimeLocal": "2026-11-27 16:37:40"
+      },
+      {
+        "name": "20261127-163739-dezstd-B.log",
+        "mtimeLocal": "2026-11-27 16:37:41"
+      },
+      {
+        "name": "20261127-163759-ac2-transcript.json",
+        "mtimeLocal": "2026-11-27 16:37:59"
+      },
+      {
+        "name": "20261127-163759-ac2-transcript.log",
+        "mtimeLocal": "2026-11-27 16:37:59"
+      },
+      {
+        "name": "20261127-163811-peek-B-inbox.log",
+        "mtimeLocal": "2026-11-27 16:38:12"
+      },
+      {
+        "name": "20261127-163832-ac2-correlate.json",
+        "mtimeLocal": "2026-11-27 16:38:32"
+      },
+      {
+        "name": "20261127-163832-ac2-correlate.log",
+        "mtimeLocal": "2026-11-27 16:38:32"
+      },
+      {
+        "name": "20261127-163920-ac3-ac4.json",
+        "mtimeLocal": "2026-11-27 16:39:23"
+      },
+      {
+        "name": "20261127-163920-ac3-ac4.log",
+        "mtimeLocal": "2026-11-27 16:39:23"
+      },
+      {
+        "name": "20261127-163945-ac4-counts.json",
+        "mtimeLocal": "2026-11-27 16:39:51"
+      },
+      {
+        "name": "20261127-163945-ac4-counts.log",
+        "mtimeLocal": "2026-11-27 16:39:51"
+      },
+      {
+        "name": "20261127-164010-src-timeline.json",
+        "mtimeLocal": "2026-11-27 16:40:12"
+      },
+      {
+        "name": "20261127-164010-src-timeline.log",
+        "mtimeLocal": "2026-11-27 16:40:12"
+      },
+      {
+        "name": "20261127-164043-worker-trace.json",
+        "mtimeLocal": "2026-11-27 16:41:31"
+      },
+      {
+        "name": "20261127-164043-worker-trace.log",
+        "mtimeLocal": "2026-11-27 16:41:31"
+      },
+      {
+        "name": "20261127-164152-dezstd-W.log",
+        "mtimeLocal": "2026-11-27 16:41:53"
+      },
+      {
+        "name": "20261127-164211-worker-actions.json",
+        "mtimeLocal": "2026-11-27 16:42:12"
+      },
+      {
+        "name": "20261127-164211-worker-actions.log",
+        "mtimeLocal": "2026-11-27 16:42:12"
+      },
+      {
+        "name": "20261127-164312-worker-msg-audit.json",
+        "mtimeLocal": "2026-11-27 16:43:12"
+      },
+      {
+        "name": "20261127-164312-worker-msg-audit.log",
+        "mtimeLocal": "2026-11-27 16:43:13"
+      },
+      {
+        "name": "20261127-164330-ac4-spotcheck.json",
+        "mtimeLocal": "2026-11-27 16:43:31"
+      },
+      {
+        "name": "20261127-164330-ac4-spotcheck.log",
+        "mtimeLocal": "2026-11-27 16:43:31"
+      },
+      {
+        "name": "20261127-164358-ac4-spotcheck2.json",
+        "mtimeLocal": "2026-11-27 16:44:00"
+      },
+      {
+        "name": "20261127-164358-ac4-spotcheck2.log",
+        "mtimeLocal": "2026-11-27 16:44:00"
+      },
+      {
+        "name": "20261127-164412-json-rows.log",
+        "mtimeLocal": "2026-11-27 16:44:26"
+      },
+      {
+        "name": "20261127-164444-md-json-cmp.log",
+        "mtimeLocal": "2026-11-27 16:44:44"
+      },
+      {
+        "name": "20261127-164501-final-facts.log",
+        "mtimeLocal": "2026-11-27 16:45:01"
+      }
+    ]
+  },
+  "boundaryNewest": {},
+  "profileDep": [
+    "\"dsh-agent-team\": \"file:D:/技术研发部/agent-team/projects/workbench-next/artifacts/WB-NEXT-016-rc17/dsh-agent-team-0.7.0-rc.17.tgz\",",
+    "\"@nanmicoder/dsh-agent-teams\": \"0.1.31\",",
+    "\"dsh-agent-team\",",
+    "\"@nanmicoder/dsh-agent-teams\",",
+    "\"@nanmicoder/dsh-agent-teams\": {",
+    "\"generationId\": \"nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0\",",
+    "\"@nanmicoder/dsh-agent-teams\": \"link:../.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams\","
+  ],
+  "aTurns": [
+    {
+      "line": 8,
+      "type": "turn/start",
+      "seq": 6
+    },
+    {
+      "line": 26,
+      "type": "turn/end",
+      "seq": 24
+    },
+    {
+      "line": 30,
+      "type": "turn/start",
+      "seq": 28
+    },
+    {
+      "line": 168,
+      "type": "turn/end",
+      "seq": 166
+    },
+    {
+      "line": 170,
+      "type": "turn/start",
+      "seq": 168
+    },
+    {
+      "line": 324,
+      "type": "turn/end",
+      "seq": 322
+    },
+    {
+      "line": 326,
+      "type": "turn/start",
+      "seq": 324
+    },
+    {
+      "line": 365,
+      "type": "turn/end",
+      "seq": 363
+    },
+    {
+      "line": 368,
+      "type": "turn/start",
+      "seq": 366
+    },
+    {
+      "line": 396,
+      "type": "turn/end",
+      "seq": 394
+    }
+  ]
+}

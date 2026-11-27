@@ -1,0 +1,3127 @@
+{
+  "generatedAtLocal": "2026-11-27T16:35:01+0800",
+  "script": "rev_logscan.py (independent reviewer rewrite)",
+  "log": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\logs\\harness.log",
+  "counts": {
+    "starts_total": 192,
+    "starts_2026_11_27": 0,
+    "processStarted_total": 110,
+    "processStarted_2026_11_27": 0,
+    "exits_2026_11_27": 0,
+    "esm_total": 656,
+    "esm_2026_11_27": 0,
+    "qingshuzeMain_total": 46,
+    "pluginLine_total": 296,
+    "launchRequested_total": 95,
+    "profileMaintenance_total": 182,
+    "processStarted_after_0620Z": 0
+  },
+  "starts_2026_11_27": [],
+  "processStarted_2026_11_27": [],
+  "exits_2026_11_27": [],
+  "esm_2026_11_27": [],
+  "mainlines": [
+    [
+      41457,
+      null,
+      "[2026-11-23T08:29:15.550Z] +6384829ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43778,
+      null,
+      "[2026-11-23T09:24:02.702Z] +9671981ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43779,
+      null,
+      "[2026-11-23T09:24:07.709Z] +9676988ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43780,
+      null,
+      "[2026-11-23T09:24:12.701Z] +9681980ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43785,
+      null,
+      "[2026-11-23T09:28:26.253Z] +9935532ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43786,
+      null,
+      "[2026-11-23T09:28:34.828Z] +9944107ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43787,
+      null,
+      "[2026-11-23T09:28:39.830Z] +9949109ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43807,
+      null,
+      "[2026-11-23T09:30:45.565Z] +10074844ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43808,
+      null,
+      "[2026-11-23T09:30:50.573Z] +10079852ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43809,
+      null,
+      "[2026-11-23T09:30:55.569Z] +10084848ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43810,
+      null,
+      "[2026-11-23T09:31:04.180Z] +10093459ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43812,
+      null,
+      "[2026-11-23T09:31:09.187Z] +10098466ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43813,
+      null,
+      "[2026-11-23T09:31:14.179Z] +10103458ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43819,
+      null,
+      "[2026-11-23T09:35:22.821Z] +10352100ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43820,
+      null,
+      "[2026-11-23T09:35:27.813Z] +10357092ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43821,
+      null,
+      "[2026-11-23T09:35:32.835Z] +10362114ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      63632,
+      null,
+      "[2026-11-24T05:49:36.245Z] +309162ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64333,
+      null,
+      "[2026-11-24T05:57:35.295Z] +788212ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64353,
+      null,
+      "[2026-11-24T05:57:40.267Z] +793184ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64354,
+      null,
+      "[2026-11-24T05:57:45.272Z] +798189ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64374,
+      null,
+      "[2026-11-24T05:57:50.276Z] +803193ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64375,
+      null,
+      "[2026-11-24T05:57:55.435Z] +808352ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64395,
+      null,
+      "[2026-11-24T05:58:00.273Z] +813190ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64397,
+      null,
+      "[2026-11-24T05:58:05.271Z] +818188ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64455,
+      null,
+      "[2026-11-24T05:58:10.279Z] +823196ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64456,
+      null,
+      "[2026-11-24T05:58:15.278Z] +828195ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64515,
+      null,
+      "[2026-11-24T05:59:00.273Z] +873190ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64535,
+      null,
+      "[2026-11-24T05:59:05.274Z] +878191ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      144510,
+      null,
+      "[2026-11-25T08:45:17.799Z] +1635802ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      150465,
+      null,
+      "[2026-11-25T10:17:37.613Z] +66949ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      150570,
+      null,
+      "[2026-11-25T10:19:30.134Z] +179470ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      150571,
+      null,
+      "[2026-11-25T10:21:56.414Z] +325750ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      150572,
+      null,
+      "[2026-11-25T10:22:01.414Z] +330750ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156339,
+      null,
+      "[2026-11-26T00:53:04.630Z] +89544ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156356,
+      null,
+      "[2026-11-26T00:53:15.753Z] +100667ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156359,
+      null,
+      "[2026-11-26T00:53:27.013Z] +111927ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156360,
+      null,
+      "[2026-11-26T00:53:32.023Z] +116937ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156365,
+      null,
+      "[2026-11-26T00:56:19.590Z] +284504ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156366,
+      null,
+      "[2026-11-26T00:56:24.591Z] +289505ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156367,
+      null,
+      "[2026-11-26T00:56:38.716Z] +303630ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156368,
+      null,
+      "[2026-11-26T00:57:44.098Z] +369012ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156369,
+      null,
+      "[2026-11-26T00:57:49.109Z] +374023ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      200095,
+      null,
+      "[2026-11-27T06:11:57.533Z] +61548ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      200096,
+      null,
+      "[2026-11-27T06:12:02.539Z] +66554ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      200097,
+      null,
+      "[2026-11-27T06:12:07.536Z] +71551ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      200100,
+      null,
+      "[2026-11-27T06:12:12.532Z] +76547ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ]
+  ],
+  "pluginlines": [
+    [
+      177,
+      null,
+      "[stderr] [harness-node] DSH entry failed: Error: dsh: plugin tree failed to load: failed to apply loader entry include (cordis:include): failed to apply loader entry agent-teams (@nanmicoder/dsh-agent-teams): ctx.subagents.registerContinuableSetup is not a function"
+    ],
+    [
+      179,
+      null,
+      "[stderr]     at installMemberSelectionRuntime (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.15+55a0eb1246c9/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:194:19)"
+    ],
+    [
+      180,
+      null,
+      "[stderr]     at registerAgentTeamsTools (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.15+55a0eb1246c9/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:316:30)"
+    ],
+    [
+      181,
+      null,
+      "[stderr]     at new apply (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.15+55a0eb1246c9/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:137:31)"
+    ],
+    [
+      191,
+      null,
+      "[desktop] plugin recovery detection: @nanmicoder/dsh-agent-teams"
+    ],
+    [
+      193,
+      null,
+      "[plugin-recovery] removing @nanmicoder/dsh-agent-teams from the web profile"
+    ],
+    [
+      194,
+      null,
+      "[desktop] disabled the @nanmicoder/dsh-agent-teams generation; it will be swept on a later cold start"
+    ],
+    [
+      195,
+      null,
+      "[plugin-recovery] [plugin-removal] removed @nanmicoder/dsh-agent-teams; recovery backup 2026-09-11T00-58-08-002Z-1f501de9-ed10-4542-b702-47a10e2a670b kept at C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\recovery\\plugin-removals\\2026-09-11T00-58-08-002Z-1f501de9-ed10-4542-b702-47a10e2a6"
+    ],
+    [
+      217,
+      null,
+      "[plugin-removal] boot-verified removal 2026-09-11T00-58-08-002Z-1f501de9-ed10-4542-b702-47a10e2a670b of @nanmicoder/dsh-agent-teams; recovery backup will be auto-cleaned on next launch"
+    ],
+    [
+      239,
+      null,
+      "[plugin-removal] auto-cleaned verified recovery backup for @nanmicoder/dsh-agent-teams (2026-09-11T00-58-08-002Z-1f501de9-ed10-4542-b702-47a10e2a670b)"
+    ],
+    [
+      17905,
+      null,
+      "[2026-11-19T08:00:14.611Z] +14086448ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17906,
+      null,
+      "[2026-11-19T08:00:14.625Z] +14086462ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17907,
+      null,
+      "[2026-11-19T08:00:19.524Z] +14091361ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17908,
+      null,
+      "[2026-11-19T08:00:24.529Z] +14096366ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17909,
+      null,
+      "[2026-11-19T08:00:25.043Z] +14096880ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17910,
+      null,
+      "[2026-11-19T08:00:30.043Z] +14101880ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17911,
+      null,
+      "[2026-11-19T08:00:35.055Z] +14106892ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17912,
+      null,
+      "[2026-11-19T08:00:37.391Z] +14109228ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17913,
+      null,
+      "[2026-11-19T08:00:38.718Z] +14110555ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17914,
+      null,
+      "[2026-11-19T08:00:43.722Z] +14115559ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17915,
+      null,
+      "[2026-11-19T08:00:48.718Z] +14120555ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17916,
+      null,
+      "[2026-11-19T08:00:53.724Z] +14125561ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      17917,
+      null,
+      "[2026-11-19T08:00:58.717Z] +14130554ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      18507,
+      null,
+      "[2026-11-19T09:29:16.507Z] +19428344ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      19361,
+      null,
+      "[2026-11-19T10:03:50.883Z] +21502720ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      19362,
+      null,
+      "[2026-11-19T10:03:55.879Z] +21507716ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      19363,
+      null,
+      "[2026-11-19T10:04:00.889Z] +21512726ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      19364,
+      null,
+      "[2026-11-19T10:04:05.916Z] +21517753ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      39006,
+      null,
+      "[2026-11-23T04:27:52.222Z] +32217ms [stderr] [harness-log]       at Object.fetch (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/web/node_modules/dsh-agent-team/src/index.js:202:15)"
+    ],
+    [
+      41457,
+      null,
+      "[2026-11-23T08:29:15.550Z] +6384829ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43778,
+      null,
+      "[2026-11-23T09:24:02.702Z] +9671981ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43779,
+      null,
+      "[2026-11-23T09:24:07.709Z] +9676988ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43780,
+      null,
+      "[2026-11-23T09:24:12.701Z] +9681980ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43785,
+      null,
+      "[2026-11-23T09:28:26.253Z] +9935532ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43786,
+      null,
+      "[2026-11-23T09:28:34.828Z] +9944107ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43787,
+      null,
+      "[2026-11-23T09:28:39.830Z] +9949109ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43807,
+      null,
+      "[2026-11-23T09:30:45.565Z] +10074844ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43808,
+      null,
+      "[2026-11-23T09:30:50.573Z] +10079852ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43809,
+      null,
+      "[2026-11-23T09:30:55.569Z] +10084848ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43810,
+      null,
+      "[2026-11-23T09:31:04.180Z] +10093459ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43812,
+      null,
+      "[2026-11-23T09:31:09.187Z] +10098466ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43813,
+      null,
+      "[2026-11-23T09:31:14.179Z] +10103458ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43819,
+      null,
+      "[2026-11-23T09:35:22.821Z] +10352100ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43820,
+      null,
+      "[2026-11-23T09:35:27.813Z] +10357092ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      43821,
+      null,
+      "[2026-11-23T09:35:32.835Z] +10362114ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      63632,
+      null,
+      "[2026-11-24T05:49:36.245Z] +309162ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64333,
+      null,
+      "[2026-11-24T05:57:35.295Z] +788212ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64353,
+      null,
+      "[2026-11-24T05:57:40.267Z] +793184ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64354,
+      null,
+      "[2026-11-24T05:57:45.272Z] +798189ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64374,
+      null,
+      "[2026-11-24T05:57:50.276Z] +803193ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64375,
+      null,
+      "[2026-11-24T05:57:55.435Z] +808352ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64395,
+      null,
+      "[2026-11-24T05:58:00.273Z] +813190ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64397,
+      null,
+      "[2026-11-24T05:58:05.271Z] +818188ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64455,
+      null,
+      "[2026-11-24T05:58:10.279Z] +823196ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64456,
+      null,
+      "[2026-11-24T05:58:15.278Z] +828195ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64515,
+      null,
+      "[2026-11-24T05:59:00.273Z] +873190ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      64535,
+      null,
+      "[2026-11-24T05:59:05.274Z] +878191ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      89002,
+      null,
+      "[2026-11-24T12:12:38.879Z] +23291796ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的事项操作"
+    ],
+    [
+      91004,
+      null,
+      "[2026-11-24T12:43:28.076Z] +25140993ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91005,
+      null,
+      "[2026-11-24T12:43:28.195Z] +25141112ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91070,
+      null,
+      "[2026-11-24T12:45:07.762Z] +25240679ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91071,
+      null,
+      "[2026-11-24T12:45:07.845Z] +25240762ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91249,
+      null,
+      "[2026-11-24T12:52:02.981Z] +25655898ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91250,
+      null,
+      "[2026-11-24T12:52:03.011Z] +25655928ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91251,
+      null,
+      "[2026-11-24T12:52:03.032Z] +25655949ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91440,
+      null,
+      "[2026-11-24T13:06:24.390Z] +26517307ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91441,
+      null,
+      "[2026-11-24T13:06:24.394Z] +26517311ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91442,
+      null,
+      "[2026-11-24T13:06:24.404Z] +26517321ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91962,
+      null,
+      "[2026-11-24T13:16:08.383Z] +27101300ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      91963,
+      null,
+      "[2026-11-24T13:16:08.396Z] +27101313ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92040,
+      null,
+      "[2026-11-24T13:18:17.260Z] +27230177ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92041,
+      null,
+      "[2026-11-24T13:18:17.270Z] +27230187ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92042,
+      null,
+      "[2026-11-24T13:18:17.278Z] +27230195ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92081,
+      null,
+      "[2026-11-24T13:18:49.847Z] +27262764ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 未知工作区"
+    ],
+    [
+      92082,
+      null,
+      "[2026-11-24T13:18:49.878Z] +27262795ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 未知工作区"
+    ],
+    [
+      92083,
+      null,
+      "[2026-11-24T13:18:52.555Z] +27265472ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 未知工作区"
+    ],
+    [
+      92084,
+      null,
+      "[2026-11-24T13:18:52.564Z] +27265481ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 未知工作区"
+    ],
+    [
+      92250,
+      null,
+      "[2026-11-24T13:20:53.999Z] +27386916ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92251,
+      null,
+      "[2026-11-24T13:20:54.036Z] +27386953ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92252,
+      null,
+      "[2026-11-24T13:20:54.090Z] +27387007ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92253,
+      null,
+      "[2026-11-24T13:21:01.376Z] +27394293ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92371,
+      null,
+      "[2026-11-24T13:24:44.824Z] +27617741ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92372,
+      null,
+      "[2026-11-24T13:24:44.836Z] +27617753ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      92373,
+      null,
+      "[2026-11-24T13:24:44.847Z] +27617764ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      110300,
+      null,
+      "[2026-11-25T01:26:32.329Z] +1991322ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 不支持的操作"
+    ],
+    [
+      116978,
+      null,
+      "[2026-11-25T02:43:19.773Z] +6598766ms [stderr] [harness-log] warn dsh-agent-team: team request failed: Commander 会话不属于已选择工作区"
+    ],
+    [
+      116979,
+      null,
+      "[2026-11-25T02:43:20.145Z] +6599138ms [stderr] [harness-log] warn dsh-agent-team: team request failed: Commander 会话不属于已选择工作区"
+    ],
+    [
+      116980,
+      null,
+      "[2026-11-25T02:43:20.220Z] +6599213ms [stderr] [harness-log] warn dsh-agent-team: team request failed: Commander 会话不属于已选择工作区"
+    ],
+    [
+      116981,
+      null,
+      "[2026-11-25T02:43:20.294Z] +6599287ms [stderr] [harness-log] warn dsh-agent-team: team request failed: Commander 会话不属于已选择工作区"
+    ],
+    [
+      116982,
+      null,
+      "[2026-11-25T02:43:20.370Z] +6599363ms [stderr] [harness-log] warn dsh-agent-team: team request failed: Commander 会话不属于已选择工作区"
+    ],
+    [
+      116983,
+      null,
+      "[2026-11-25T02:43:20.441Z] +6599434ms [stderr] [harness-log] warn dsh-agent-team: team request failed: Commander 会话不属于已选择工作区"
+    ],
+    [
+      116984,
+      null,
+      "[2026-11-25T02:43:20.510Z] +6599503ms [stderr] [harness-log] warn dsh-agent-team: team request failed: Commander 会话不属于已选择工作区"
+    ],
+    [
+      144510,
+      null,
+      "[2026-11-25T08:45:17.799Z] +1635802ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      148543,
+      null,
+      "[2026-11-25T09:49:04.030Z] +2518712ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:"
+    ],
+    [
+      148544,
+      null,
+      "[2026-11-25T09:49:04.030Z] +2518712ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148545,
+      null,
+      "[2026-11-25T09:49:04.030Z] +2518712ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148551,
+      null,
+      "[2026-11-25T09:49:09.036Z] +2523718ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:"
+    ],
+    [
+      148552,
+      null,
+      "[2026-11-25T09:49:09.036Z] +2523718ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148553,
+      null,
+      "[2026-11-25T09:49:09.036Z] +2523718ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148569,
+      null,
+      "[2026-11-25T09:49:14.027Z] +2528709ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:"
+    ],
+    [
+      148570,
+      null,
+      "[2026-11-25T09:49:14.027Z] +2528709ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148571,
+      null,
+      "[2026-11-25T09:49:14.027Z] +2528709ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148575,
+      null,
+      "[2026-11-25T09:49:19.034Z] +2533716ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:"
+    ],
+    [
+      148576,
+      null,
+      "[2026-11-25T09:49:19.034Z] +2533716ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148577,
+      null,
+      "[2026-11-25T09:49:19.034Z] +2533716ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148581,
+      null,
+      "[2026-11-25T09:49:24.028Z] +2538710ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:"
+    ],
+    [
+      148582,
+      null,
+      "[2026-11-25T09:49:24.028Z] +2538710ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148583,
+      null,
+      "[2026-11-25T09:49:24.028Z] +2538710ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148591,
+      null,
+      "[2026-11-25T09:49:29.105Z] +2543787ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:"
+    ],
+    [
+      148592,
+      null,
+      "[2026-11-25T09:49:29.105Z] +2543787ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148593,
+      null,
+      "[2026-11-25T09:49:29.105Z] +2543787ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148859,
+      null,
+      "[2026-11-25T09:51:04.885Z] +33495ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:23"
+    ],
+    [
+      148860,
+      null,
+      "[2026-11-25T09:51:04.885Z] +33495ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148861,
+      null,
+      "[2026-11-25T09:51:04.885Z] +33495ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148873,
+      null,
+      "[2026-11-25T09:51:05.480Z] +34090ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:23"
+    ],
+    [
+      148874,
+      null,
+      "[2026-11-25T09:51:05.480Z] +34090ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148875,
+      null,
+      "[2026-11-25T09:51:05.480Z] +34090ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148895,
+      null,
+      "[2026-11-25T09:51:10.479Z] +39089ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:23"
+    ],
+    [
+      148896,
+      null,
+      "[2026-11-25T09:51:10.479Z] +39089ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148897,
+      null,
+      "[2026-11-25T09:51:10.479Z] +39089ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148951,
+      null,
+      "[2026-11-25T09:53:20.470Z] +169080ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      148952,
+      null,
+      "[2026-11-25T09:53:20.470Z] +169080ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148953,
+      null,
+      "[2026-11-25T09:53:20.470Z] +169080ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148957,
+      null,
+      "[2026-11-25T09:53:25.488Z] +174098ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      148958,
+      null,
+      "[2026-11-25T09:53:25.488Z] +174098ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148959,
+      null,
+      "[2026-11-25T09:53:25.488Z] +174098ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148963,
+      null,
+      "[2026-11-25T09:53:30.482Z] +179092ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      148964,
+      null,
+      "[2026-11-25T09:53:30.482Z] +179092ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148965,
+      null,
+      "[2026-11-25T09:53:30.482Z] +179092ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148969,
+      null,
+      "[2026-11-25T09:53:35.472Z] +184082ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      148970,
+      null,
+      "[2026-11-25T09:53:35.472Z] +184082ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148971,
+      null,
+      "[2026-11-25T09:53:35.472Z] +184082ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148975,
+      null,
+      "[2026-11-25T09:53:40.475Z] +189085ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      148976,
+      null,
+      "[2026-11-25T09:53:40.475Z] +189085ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148977,
+      null,
+      "[2026-11-25T09:53:40.475Z] +189085ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      148981,
+      null,
+      "[2026-11-25T09:53:45.475Z] +194085ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      148982,
+      null,
+      "[2026-11-25T09:53:45.475Z] +194085ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      148983,
+      null,
+      "[2026-11-25T09:53:45.475Z] +194085ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149044,
+      null,
+      "[2026-11-25T09:56:10.933Z] +339543ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149045,
+      null,
+      "[2026-11-25T09:56:10.933Z] +339543ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149046,
+      null,
+      "[2026-11-25T09:56:10.933Z] +339543ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149050,
+      null,
+      "[2026-11-25T09:56:15.931Z] +344541ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149051,
+      null,
+      "[2026-11-25T09:56:15.931Z] +344541ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149052,
+      null,
+      "[2026-11-25T09:56:15.931Z] +344541ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149056,
+      null,
+      "[2026-11-25T09:56:20.931Z] +349541ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149057,
+      null,
+      "[2026-11-25T09:56:20.931Z] +349541ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149058,
+      null,
+      "[2026-11-25T09:56:20.931Z] +349541ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149062,
+      null,
+      "[2026-11-25T09:56:25.487Z] +354097ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149063,
+      null,
+      "[2026-11-25T09:56:25.487Z] +354097ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149064,
+      null,
+      "[2026-11-25T09:56:25.487Z] +354097ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149093,
+      null,
+      "[2026-11-25T09:56:30.483Z] +359093ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149094,
+      null,
+      "[2026-11-25T09:56:30.483Z] +359093ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149095,
+      null,
+      "[2026-11-25T09:56:30.483Z] +359093ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149099,
+      null,
+      "[2026-11-25T09:56:35.571Z] +364181ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149100,
+      null,
+      "[2026-11-25T09:56:35.571Z] +364181ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149101,
+      null,
+      "[2026-11-25T09:56:35.571Z] +364181ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149159,
+      null,
+      "[2026-11-25T09:58:05.220Z] +453830ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149160,
+      null,
+      "[2026-11-25T09:58:05.220Z] +453830ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149161,
+      null,
+      "[2026-11-25T09:58:05.220Z] +453830ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149165,
+      null,
+      "[2026-11-25T09:58:06.343Z] +454953ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149166,
+      null,
+      "[2026-11-25T09:58:06.343Z] +454953ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149167,
+      null,
+      "[2026-11-25T09:58:06.343Z] +454953ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149204,
+      null,
+      "[2026-11-25T09:58:11.340Z] +459950ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149205,
+      null,
+      "[2026-11-25T09:58:11.340Z] +459950ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149206,
+      null,
+      "[2026-11-25T09:58:11.340Z] +459950ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149210,
+      null,
+      "[2026-11-25T09:58:16.339Z] +464949ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149211,
+      null,
+      "[2026-11-25T09:58:16.339Z] +464949ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149212,
+      null,
+      "[2026-11-25T09:58:16.339Z] +464949ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149216,
+      null,
+      "[2026-11-25T09:58:21.345Z] +469955ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149217,
+      null,
+      "[2026-11-25T09:58:21.345Z] +469955ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149218,
+      null,
+      "[2026-11-25T09:58:21.345Z] +469955ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149222,
+      null,
+      "[2026-11-25T09:58:26.344Z] +474954ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149223,
+      null,
+      "[2026-11-25T09:58:26.344Z] +474954ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149224,
+      null,
+      "[2026-11-25T09:58:26.344Z] +474954ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149228,
+      null,
+      "[2026-11-25T09:58:31.404Z] +480014ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149229,
+      null,
+      "[2026-11-25T09:58:31.404Z] +480014ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149230,
+      null,
+      "[2026-11-25T09:58:31.404Z] +480014ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149251,
+      null,
+      "[2026-11-25T10:00:15.023Z] +583633ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149252,
+      null,
+      "[2026-11-25T10:00:15.023Z] +583633ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149253,
+      null,
+      "[2026-11-25T10:00:15.023Z] +583633ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149257,
+      null,
+      "[2026-11-25T10:00:20.022Z] +588632ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149258,
+      null,
+      "[2026-11-25T10:00:20.022Z] +588632ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149259,
+      null,
+      "[2026-11-25T10:00:20.022Z] +588632ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149279,
+      null,
+      "[2026-11-25T10:00:25.020Z] +593630ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149280,
+      null,
+      "[2026-11-25T10:00:25.020Z] +593630ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149281,
+      null,
+      "[2026-11-25T10:00:25.020Z] +593630ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149286,
+      null,
+      "[2026-11-25T10:00:30.018Z] +598628ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149287,
+      null,
+      "[2026-11-25T10:00:30.019Z] +598629ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149288,
+      null,
+      "[2026-11-25T10:00:30.019Z] +598629ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149292,
+      null,
+      "[2026-11-25T10:00:35.023Z] +603633ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149293,
+      null,
+      "[2026-11-25T10:00:35.023Z] +603633ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149294,
+      null,
+      "[2026-11-25T10:00:35.023Z] +603633ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149298,
+      null,
+      "[2026-11-25T10:00:40.021Z] +608631ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149299,
+      null,
+      "[2026-11-25T10:00:40.021Z] +608631ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149300,
+      null,
+      "[2026-11-25T10:00:40.021Z] +608631ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149390,
+      null,
+      "[2026-11-25T10:02:47.065Z] +735675ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149391,
+      null,
+      "[2026-11-25T10:02:47.065Z] +735675ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149392,
+      null,
+      "[2026-11-25T10:02:47.065Z] +735675ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149796,
+      null,
+      "[2026-11-25T10:04:41.658Z] +107759ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149797,
+      null,
+      "[2026-11-25T10:04:41.658Z] +107759ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149798,
+      null,
+      "[2026-11-25T10:04:41.658Z] +107759ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149804,
+      null,
+      "[2026-11-25T10:04:46.665Z] +112766ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149805,
+      null,
+      "[2026-11-25T10:04:46.665Z] +112766ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149806,
+      null,
+      "[2026-11-25T10:04:46.665Z] +112766ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149810,
+      null,
+      "[2026-11-25T10:04:51.660Z] +117761ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149811,
+      null,
+      "[2026-11-25T10:04:51.660Z] +117761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149812,
+      null,
+      "[2026-11-25T10:04:51.660Z] +117761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149816,
+      null,
+      "[2026-11-25T10:04:56.659Z] +122760ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149817,
+      null,
+      "[2026-11-25T10:04:56.659Z] +122760ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149818,
+      null,
+      "[2026-11-25T10:04:56.659Z] +122760ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149822,
+      null,
+      "[2026-11-25T10:05:01.660Z] +127761ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149823,
+      null,
+      "[2026-11-25T10:05:01.660Z] +127761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149824,
+      null,
+      "[2026-11-25T10:05:01.660Z] +127761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149828,
+      null,
+      "[2026-11-25T10:05:06.661Z] +132762ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149829,
+      null,
+      "[2026-11-25T10:05:06.661Z] +132762ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149830,
+      null,
+      "[2026-11-25T10:05:06.661Z] +132762ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149841,
+      null,
+      "[2026-11-25T10:06:56.659Z] +242760ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149842,
+      null,
+      "[2026-11-25T10:06:56.659Z] +242760ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149843,
+      null,
+      "[2026-11-25T10:06:56.659Z] +242760ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149847,
+      null,
+      "[2026-11-25T10:07:01.661Z] +247762ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149848,
+      null,
+      "[2026-11-25T10:07:01.661Z] +247762ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149849,
+      null,
+      "[2026-11-25T10:07:01.661Z] +247762ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149853,
+      null,
+      "[2026-11-25T10:07:06.662Z] +252763ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149854,
+      null,
+      "[2026-11-25T10:07:06.662Z] +252763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149855,
+      null,
+      "[2026-11-25T10:07:06.662Z] +252763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149859,
+      null,
+      "[2026-11-25T10:07:13.231Z] +259332ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149860,
+      null,
+      "[2026-11-25T10:07:13.231Z] +259332ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149861,
+      null,
+      "[2026-11-25T10:07:13.231Z] +259332ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149865,
+      null,
+      "[2026-11-25T10:07:16.662Z] +262763ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149866,
+      null,
+      "[2026-11-25T10:07:16.662Z] +262763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149867,
+      null,
+      "[2026-11-25T10:07:16.662Z] +262763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149871,
+      null,
+      "[2026-11-25T10:07:21.660Z] +267761ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149872,
+      null,
+      "[2026-11-25T10:07:21.660Z] +267761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149873,
+      null,
+      "[2026-11-25T10:07:21.660Z] +267761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149877,
+      null,
+      "[2026-11-25T10:07:26.660Z] +272761ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149878,
+      null,
+      "[2026-11-25T10:07:26.660Z] +272761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149879,
+      null,
+      "[2026-11-25T10:07:26.660Z] +272761ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149883,
+      null,
+      "[2026-11-25T10:07:31.664Z] +277765ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149884,
+      null,
+      "[2026-11-25T10:07:31.664Z] +277765ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149885,
+      null,
+      "[2026-11-25T10:07:31.664Z] +277765ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149889,
+      null,
+      "[2026-11-25T10:07:36.661Z] +282762ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149890,
+      null,
+      "[2026-11-25T10:07:36.661Z] +282762ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149891,
+      null,
+      "[2026-11-25T10:07:36.661Z] +282762ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149895,
+      null,
+      "[2026-11-25T10:07:41.666Z] +287767ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149896,
+      null,
+      "[2026-11-25T10:07:41.666Z] +287767ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149897,
+      null,
+      "[2026-11-25T10:07:41.666Z] +287767ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149901,
+      null,
+      "[2026-11-25T10:07:46.664Z] +292765ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149902,
+      null,
+      "[2026-11-25T10:07:46.664Z] +292765ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149903,
+      null,
+      "[2026-11-25T10:07:46.664Z] +292765ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149907,
+      null,
+      "[2026-11-25T10:07:51.662Z] +297763ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149908,
+      null,
+      "[2026-11-25T10:07:51.662Z] +297763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149909,
+      null,
+      "[2026-11-25T10:07:51.662Z] +297763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149913,
+      null,
+      "[2026-11-25T10:07:56.663Z] +302764ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149914,
+      null,
+      "[2026-11-25T10:07:56.663Z] +302764ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149915,
+      null,
+      "[2026-11-25T10:07:56.663Z] +302764ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149919,
+      null,
+      "[2026-11-25T10:08:01.664Z] +307765ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149920,
+      null,
+      "[2026-11-25T10:08:01.664Z] +307765ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149921,
+      null,
+      "[2026-11-25T10:08:01.664Z] +307765ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149926,
+      null,
+      "[2026-11-25T10:08:06.662Z] +312763ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149927,
+      null,
+      "[2026-11-25T10:08:06.662Z] +312763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149928,
+      null,
+      "[2026-11-25T10:08:06.662Z] +312763ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149932,
+      null,
+      "[2026-11-25T10:08:11.663Z] +317764ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149933,
+      null,
+      "[2026-11-25T10:08:11.663Z] +317764ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149934,
+      null,
+      "[2026-11-25T10:08:11.663Z] +317764ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      149938,
+      null,
+      "[2026-11-25T10:08:16.688Z] +322789ms [stderr] [harness-log]       at async collectTeamsActivity (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/snapshot.js:156:2"
+    ],
+    [
+      149939,
+      null,
+      "[2026-11-25T10:08:16.688Z] +322789ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:198:23)"
+    ],
+    [
+      149940,
+      null,
+      "[2026-11-25T10:08:16.688Z] +322789ms [stderr] [harness-log]       at async Object.handler (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/web-routes.js:112:21)"
+    ],
+    [
+      150465,
+      null,
+      "[2026-11-25T10:17:37.613Z] +66949ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      150570,
+      null,
+      "[2026-11-25T10:19:30.134Z] +179470ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      150571,
+      null,
+      "[2026-11-25T10:21:56.414Z] +325750ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      150572,
+      null,
+      "[2026-11-25T10:22:01.414Z] +330750ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156339,
+      null,
+      "[2026-11-26T00:53:04.630Z] +89544ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156356,
+      null,
+      "[2026-11-26T00:53:15.753Z] +100667ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156359,
+      null,
+      "[2026-11-26T00:53:27.013Z] +111927ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156360,
+      null,
+      "[2026-11-26T00:53:32.023Z] +116937ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156365,
+      null,
+      "[2026-11-26T00:56:19.590Z] +284504ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156366,
+      null,
+      "[2026-11-26T00:56:24.591Z] +289505ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156367,
+      null,
+      "[2026-11-26T00:56:38.716Z] +303630ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156368,
+      null,
+      "[2026-11-26T00:57:44.098Z] +369012ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      156369,
+      null,
+      "[2026-11-26T00:57:49.109Z] +374023ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      180093,
+      null,
+      "[2026-11-26T11:33:49.123Z] +953414ms [stderr] [harness-log]       at installAgentTeamsGestureBoundary (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/command.js:"
+    ],
+    [
+      180094,
+      null,
+      "[2026-11-26T11:33:49.123Z] +953414ms [stderr] [harness-log]       at new apply (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:162:9)"
+    ],
+    [
+      180367,
+      null,
+      "[2026-11-26T11:37:57.127Z] +1201418ms [stderr] [harness-log]       at installAgentTeamsGestureBoundary (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/command.js"
+    ],
+    [
+      180368,
+      null,
+      "[2026-11-26T11:37:57.127Z] +1201418ms [stderr] [harness-log]       at new apply (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:162:9)"
+    ],
+    [
+      180401,
+      null,
+      "[2026-11-26T11:37:59.220Z] +1203511ms [stderr] [harness-log]       at installAgentTeamsGestureBoundary (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/command.js"
+    ],
+    [
+      180402,
+      null,
+      "[2026-11-26T11:37:59.220Z] +1203511ms [stderr] [harness-log]       at new apply (file:///C:/Users/Administrator/AppData/Roaming/dsh-desktop/harness/profiles/.generations/live/nanmicoder+dsh-agent-teams+0.1.31+0ba5859d28d0/node_modules/@nanmicoder/dsh-agent-teams/lib/index.js:162:9)"
+    ],
+    [
+      181972,
+      null,
+      "[2026-11-26T12:11:49.405Z] +733620ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 有 2 个目录无法自动生成身份（session-link-review, workbench-next）：拒绝半覆盖反填"
+    ],
+    [
+      182086,
+      null,
+      "[2026-11-26T12:14:06.924Z] +871139ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 有 2 个目录无法自动生成身份（session-link-review, workbench-next）：拒绝半覆盖反填"
+    ],
+    [
+      183029,
+      null,
+      "[2026-11-26T12:31:39.584Z] +436780ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 有 2 个目录无法自动生成身份（session-link-review, workbench-next）：拒绝半覆盖反填"
+    ],
+    [
+      183065,
+      null,
+      "[2026-11-26T12:32:01.691Z] +458887ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 有 2 个目录无法自动生成身份（session-link-review, workbench-next）：拒绝半覆盖反填"
+    ],
+    [
+      198079,
+      null,
+      "[2026-11-27T04:33:51.251Z] +36776ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 有 14 个目录无法自动生成身份（session-link-review, team-smoke, todo-api, workbench-acceptance, workbench-install-052, workbench-live-readonly, workbench-next, workbench-p0, workbench-upgrade, workbench-v06, workb"
+    ],
+    [
+      200095,
+      null,
+      "[2026-11-27T06:11:57.533Z] +61548ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      200096,
+      null,
+      "[2026-11-27T06:12:02.539Z] +66554ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      200097,
+      null,
+      "[2026-11-27T06:12:07.536Z] +71551ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      200100,
+      null,
+      "[2026-11-27T06:12:12.532Z] +76547ms [stderr] [harness-log] warn dsh-agent-team: team request failed: 请选择主会话，而不是成员会话"
+    ],
+    [
+      202212,
+      null,
+      "[2026-11-27T07:45:51.709Z] +184725ms [stderr] [dsh-agent-team] model dispatch failed dispatchId=bbba67c3-e5a6-4b0b-8b50-7ee9f00ae70b code=ACTIVATION_FAILED message=subagent descriptor is not losslessly JSON-serializable"
+    ]
+  ],
+  "launches": [
+    [
+      394,
+      null,
+      "[2026-09-17T06:33:11.388Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      422,
+      null,
+      "[2026-09-17T06:40:34.913Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      451,
+      null,
+      "[2026-09-17T06:44:35.585Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      481,
+      null,
+      "[2026-09-18T01:08:55.035Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      512,
+      null,
+      "[2026-09-18T05:40:27.255Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      540,
+      null,
+      "[2026-09-18T06:53:34.296Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      569,
+      null,
+      "[2026-09-21T00:53:05.547Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      598,
+      null,
+      "[2026-09-28T02:20:50.103Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      627,
+      null,
+      "[2026-10-08T03:28:44.424Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      659,
+      null,
+      "[2026-10-08T04:06:44.286Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      890,
+      null,
+      "[2026-10-08T06:17:16.872Z] +    4ms [desktop] launch requested (web profile)"
+    ],
+    [
+      1139,
+      null,
+      "[2026-10-08T09:10:22.803Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      1361,
+      null,
+      "[2026-10-09T01:47:42.178Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      1602,
+      null,
+      "[2026-10-09T02:55:52.608Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      1841,
+      null,
+      "[2026-10-09T05:30:37.380Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      2086,
+      null,
+      "[2026-10-26T07:00:02.078Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      2335,
+      null,
+      "[2026-10-31T09:52:37.640Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      2585,
+      null,
+      "[2026-11-02T09:48:36.631Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      2867,
+      null,
+      "[2026-11-04T03:00:59.864Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      3101,
+      null,
+      "[2026-11-05T08:57:52.915Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      3458,
+      null,
+      "[2026-11-11T06:12:53.624Z] +    5ms [desktop] launch requested (web profile)"
+    ],
+    [
+      3693,
+      null,
+      "[2026-11-11T08:06:33.180Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      3864,
+      null,
+      "[2026-11-11T08:08:27.455Z] +    0ms [desktop] launch requested (safe mode)"
+    ],
+    [
+      3913,
+      null,
+      "[2026-11-11T08:34:54.454Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      4144,
+      null,
+      "[2026-11-11T09:27:25.438Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      4334,
+      null,
+      "[2026-11-11T09:37:55.739Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      4490,
+      null,
+      "[2026-11-11T09:38:56.000Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      4672,
+      null,
+      "[2026-11-11T09:51:35.922Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      4855,
+      null,
+      "[2026-11-12T00:54:56.880Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      5036,
+      null,
+      "[2026-11-12T01:18:27.947Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      5257,
+      null,
+      "[2026-11-12T01:52:04.821Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      5297,
+      null,
+      "[2026-11-12T01:52:12.839Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      5479,
+      null,
+      "[2026-11-12T01:55:30.151Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      6766,
+      null,
+      "[2026-11-14T00:56:55.895Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      6972,
+      null,
+      "[2026-11-14T01:16:09.434Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      7159,
+      null,
+      "[2026-11-14T01:16:37.000Z] +    0ms [desktop] launch requested (safe mode)"
+    ],
+    [
+      7187,
+      null,
+      "[2026-11-14T01:20:19.055Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      7347,
+      null,
+      "[2026-11-14T01:20:28.476Z] +    0ms [desktop] launch requested (safe mode)"
+    ],
+    [
+      7378,
+      null,
+      "[2026-11-14T01:21:59.119Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      8637,
+      null,
+      "[2026-11-16T01:40:32.511Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      10416,
+      null,
+      "[2026-11-16T10:33:45.912Z] +    0ms [desktop] launch requested (safe mode)"
+    ],
+    [
+      10472,
+      null,
+      "[2026-11-16T10:37:57.691Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      10730,
+      null,
+      "[2026-11-16T10:39:54.939Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      13085,
+      null,
+      "[2026-11-18T07:04:52.149Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      13321,
+      null,
+      "[2026-11-18T07:07:39.669Z] +    9ms [desktop] launch requested (web profile)"
+    ],
+    [
+      13602,
+      null,
+      "[2026-11-18T07:20:19.471Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      13847,
+      null,
+      "[2026-11-18T07:25:01.030Z] +   13ms [desktop] launch requested (web profile)"
+    ],
+    [
+      15098,
+      null,
+      "[2026-11-19T04:05:28.163Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      19943,
+      null,
+      "[2026-11-20T01:07:45.474Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      20136,
+      null,
+      "[2026-11-20T01:22:14.658Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      37072,
+      null,
+      "[2026-11-23T00:55:47.428Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      38427,
+      null,
+      "[2026-11-23T04:17:04.215Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      38774,
+      null,
+      "[2026-11-23T04:27:20.005Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      39034,
+      null,
+      "[2026-11-23T04:34:47.887Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      39325,
+      null,
+      "[2026-11-23T05:32:45.885Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      39627,
+      null,
+      "[2026-11-23T05:41:19.062Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      39994,
+      null,
+      "[2026-11-23T06:42:50.721Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      62239,
+      null,
+      "[2026-11-24T05:32:20.632Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      63149,
+      null,
+      "[2026-11-24T05:44:27.083Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      107461,
+      null,
+      "[2026-11-25T00:53:21.008Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      122952,
+      null,
+      "[2026-11-25T03:47:42.339Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      141173,
+      null,
+      "[2026-11-25T07:56:59.834Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      142438,
+      null,
+      "[2026-11-25T08:15:27.792Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      142656,
+      null,
+      "[2026-11-25T08:16:12.866Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      142881,
+      null,
+      "[2026-11-25T08:18:01.998Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      145516,
+      null,
+      "[2026-11-25T09:07:05.318Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      148639,
+      null,
+      "[2026-11-25T09:50:31.391Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      149396,
+      null,
+      "[2026-11-25T10:02:53.899Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      149944,
+      null,
+      "[2026-11-25T10:08:57.831Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      150217,
+      null,
+      "[2026-11-25T10:16:30.664Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      156045,
+      null,
+      "[2026-11-26T00:51:35.087Z] +    2ms [desktop] launch requested (web profile)"
+    ],
+    [
+      156412,
+      null,
+      "[2026-11-26T01:38:09.909Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      156733,
+      null,
+      "[2026-11-26T01:46:17.594Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      173433,
+      null,
+      "[2026-11-26T08:29:15.756Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      178549,
+      null,
+      "[2026-11-26T10:44:38.149Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      179452,
+      null,
+      "[2026-11-26T11:17:55.710Z] +    3ms [desktop] launch requested (web profile)"
+    ],
+    [
+      181454,
+      null,
+      "[2026-11-26T11:59:35.785Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      182433,
+      null,
+      "[2026-11-26T12:24:22.804Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      183266,
+      null,
+      "[2026-11-26T12:43:20.262Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      196699,
+      null,
+      "[2026-11-27T02:32:19.346Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      197219,
+      null,
+      "[2026-11-27T03:12:39.999Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      197596,
+      null,
+      "[2026-11-27T04:16:34.238Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      197840,
+      null,
+      "[2026-11-27T04:33:14.475Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      199036,
+      null,
+      "[2026-11-27T05:45:11.571Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      199361,
+      null,
+      "[2026-11-27T05:57:20.508Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      199861,
+      null,
+      "[2026-11-27T06:10:55.985Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      200381,
+      null,
+      "[2026-11-27T06:37:45.496Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      200682,
+      null,
+      "[2026-11-27T06:47:36.815Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      201022,
+      null,
+      "[2026-11-27T07:04:56.845Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      201338,
+      null,
+      "[2026-11-27T07:12:56.857Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      201695,
+      null,
+      "[2026-11-27T07:36:04.655Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      201964,
+      null,
+      "[2026-11-27T07:42:46.985Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      202232,
+      null,
+      "[2026-11-27T07:50:00.944Z] +    0ms [desktop] launch requested (web profile)"
+    ],
+    [
+      202634,
+      null,
+      "[2026-11-27T08:11:50.683Z] +    1ms [desktop] launch requested (web profile)"
+    ],
+    [
+      202856,
+      null,
+      "[2026-11-27T08:15:13.616Z] +    1ms [desktop] launch requested (web profile)"
+    ]
+  ],
+  "maintenance": [
+    [
+      396,
+      null,
+      "[2026-09-17T06:33:11.993Z] +  606ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      398,
+      null,
+      "[2026-09-17T06:33:12.152Z] +  765ms [desktop] profile maintenance done"
+    ],
+    [
+      425,
+      null,
+      "[2026-09-17T06:40:35.315Z] +  402ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      427,
+      null,
+      "[2026-09-17T06:40:35.354Z] +  441ms [desktop] profile maintenance done"
+    ],
+    [
+      454,
+      null,
+      "[2026-09-17T06:44:36.125Z] +  540ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      457,
+      null,
+      "[2026-09-17T06:44:36.458Z] +  873ms [desktop] profile maintenance done"
+    ],
+    [
+      483,
+      null,
+      "[2026-09-18T01:08:55.319Z] +  285ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      485,
+      null,
+      "[2026-09-18T01:08:55.392Z] +  358ms [desktop] profile maintenance done"
+    ],
+    [
+      514,
+      null,
+      "[2026-09-18T05:40:27.648Z] +  393ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      516,
+      null,
+      "[2026-09-18T05:40:27.748Z] +  493ms [desktop] profile maintenance done"
+    ],
+    [
+      543,
+      null,
+      "[2026-09-18T06:53:34.593Z] +  297ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      545,
+      null,
+      "[2026-09-18T06:53:34.630Z] +  334ms [desktop] profile maintenance done"
+    ],
+    [
+      571,
+      null,
+      "[2026-09-21T00:53:05.855Z] +  309ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      573,
+      null,
+      "[2026-09-21T00:53:05.930Z] +  384ms [desktop] profile maintenance done"
+    ],
+    [
+      600,
+      null,
+      "[2026-09-28T02:20:50.407Z] +  305ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      602,
+      null,
+      "[2026-09-28T02:20:50.499Z] +  397ms [desktop] profile maintenance done"
+    ],
+    [
+      629,
+      null,
+      "[2026-10-08T03:28:44.879Z] +  455ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      631,
+      null,
+      "[2026-10-08T03:28:45.062Z] +  638ms [desktop] profile maintenance done"
+    ],
+    [
+      661,
+      null,
+      "[2026-10-08T04:06:44.821Z] +  535ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      667,
+      null,
+      "[2026-10-08T04:06:54.148Z] + 9862ms [desktop] profile maintenance done"
+    ],
+    [
+      892,
+      null,
+      "[2026-10-08T06:17:17.455Z] +  584ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      894,
+      null,
+      "[2026-10-08T06:17:17.655Z] +  784ms [desktop] profile maintenance done"
+    ],
+    [
+      1141,
+      null,
+      "[2026-10-08T09:10:23.318Z] +  516ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      1143,
+      null,
+      "[2026-10-08T09:10:23.478Z] +  676ms [desktop] profile maintenance done"
+    ],
+    [
+      1363,
+      null,
+      "[2026-10-09T01:47:42.619Z] +  441ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      1365,
+      null,
+      "[2026-10-09T01:47:42.768Z] +  590ms [desktop] profile maintenance done"
+    ],
+    [
+      1607,
+      null,
+      "[2026-10-09T02:55:52.899Z] +  291ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      1609,
+      null,
+      "[2026-10-09T02:55:52.954Z] +  346ms [desktop] profile maintenance done"
+    ],
+    [
+      1843,
+      null,
+      "[2026-10-09T05:30:37.678Z] +  299ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      1845,
+      null,
+      "[2026-10-09T05:30:37.792Z] +  413ms [desktop] profile maintenance done"
+    ],
+    [
+      2093,
+      null,
+      "[2026-10-26T07:00:14.011Z] +11934ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      2095,
+      null,
+      "[2026-10-26T07:00:14.143Z] +12066ms [desktop] profile maintenance done"
+    ],
+    [
+      2337,
+      null,
+      "[2026-10-31T09:52:38.114Z] +  476ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      2339,
+      null,
+      "[2026-10-31T09:52:38.355Z] +  716ms [desktop] profile maintenance done"
+    ],
+    [
+      2587,
+      null,
+      "[2026-11-02T09:48:37.138Z] +  508ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      2589,
+      null,
+      "[2026-11-02T09:48:37.316Z] +  687ms [desktop] profile maintenance done"
+    ],
+    [
+      2869,
+      null,
+      "[2026-11-04T03:01:00.218Z] +  355ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      2871,
+      null,
+      "[2026-11-04T03:01:00.349Z] +  486ms [desktop] profile maintenance done"
+    ],
+    [
+      3103,
+      null,
+      "[2026-11-05T08:57:53.913Z] +  998ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      3105,
+      null,
+      "[2026-11-05T08:57:54.155Z] + 1240ms [desktop] profile maintenance done"
+    ],
+    [
+      3460,
+      null,
+      "[2026-11-11T06:12:54.096Z] +  472ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      3462,
+      null,
+      "[2026-11-11T06:12:54.263Z] +  639ms [desktop] profile maintenance done"
+    ],
+    [
+      3695,
+      null,
+      "[2026-11-11T08:06:33.772Z] +  592ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      3697,
+      null,
+      "[2026-11-11T08:06:33.936Z] +  756ms [desktop] profile maintenance done"
+    ],
+    [
+      3918,
+      null,
+      "[2026-11-11T08:34:54.834Z] +  380ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      3921,
+      null,
+      "[2026-11-11T08:35:00.001Z] + 5547ms [desktop] profile maintenance done"
+    ],
+    [
+      4146,
+      null,
+      "[2026-11-11T09:27:25.936Z] +  498ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      4148,
+      null,
+      "[2026-11-11T09:27:26.078Z] +  640ms [desktop] profile maintenance done"
+    ],
+    [
+      4337,
+      null,
+      "[2026-11-11T09:37:55.816Z] +   77ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      4339,
+      null,
+      "[2026-11-11T09:37:55.883Z] +  144ms [desktop] profile maintenance done"
+    ],
+    [
+      4492,
+      null,
+      "[2026-11-11T09:38:56.475Z] +  476ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      4494,
+      null,
+      "[2026-11-11T09:38:56.664Z] +  665ms [desktop] profile maintenance done"
+    ],
+    [
+      4674,
+      null,
+      "[2026-11-11T09:51:36.305Z] +  384ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      4676,
+      null,
+      "[2026-11-11T09:51:36.440Z] +  519ms [desktop] profile maintenance done"
+    ],
+    [
+      4857,
+      null,
+      "[2026-11-12T00:54:57.254Z] +  374ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      4859,
+      null,
+      "[2026-11-12T00:54:57.456Z] +  576ms [desktop] profile maintenance done"
+    ],
+    [
+      5038,
+      null,
+      "[2026-11-12T01:18:28.439Z] +  493ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      5040,
+      null,
+      "[2026-11-12T01:18:28.626Z] +  680ms [desktop] profile maintenance done"
+    ],
+    [
+      5264,
+      null,
+      "[2026-11-12T01:52:05.122Z] +  302ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      5266,
+      null,
+      "[2026-11-12T01:52:05.249Z] +  429ms [desktop] profile maintenance done"
+    ],
+    [
+      5304,
+      null,
+      "[2026-11-12T01:52:13.139Z] +  301ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      5306,
+      null,
+      "[2026-11-12T01:52:13.220Z] +  382ms [desktop] profile maintenance done"
+    ],
+    [
+      5486,
+      null,
+      "[2026-11-12T01:55:30.436Z] +  286ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      5488,
+      null,
+      "[2026-11-12T01:55:30.519Z] +  369ms [desktop] profile maintenance done"
+    ],
+    [
+      6768,
+      null,
+      "[2026-11-14T00:56:56.281Z] +  386ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      6770,
+      null,
+      "[2026-11-14T00:56:56.405Z] +  510ms [desktop] profile maintenance done"
+    ],
+    [
+      6979,
+      null,
+      "[2026-11-14T01:16:09.727Z] +  293ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      6981,
+      null,
+      "[2026-11-14T01:16:09.775Z] +  341ms [desktop] profile maintenance done"
+    ],
+    [
+      7192,
+      null,
+      "[2026-11-14T01:20:19.276Z] +  221ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      7194,
+      null,
+      "[2026-11-14T01:20:19.321Z] +  266ms [desktop] profile maintenance done"
+    ],
+    [
+      7383,
+      null,
+      "[2026-11-14T01:21:59.350Z] +  231ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      7387,
+      null,
+      "[2026-11-14T01:21:59.395Z] +  276ms [desktop] profile maintenance done"
+    ],
+    [
+      8639,
+      null,
+      "[2026-11-16T01:40:32.916Z] +  406ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      8641,
+      null,
+      "[2026-11-16T01:40:33.050Z] +  540ms [desktop] profile maintenance done"
+    ],
+    [
+      10477,
+      null,
+      "[2026-11-16T10:37:57.943Z] +  252ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      10480,
+      null,
+      "[2026-11-16T10:37:59.343Z] + 1652ms [desktop] profile maintenance done"
+    ],
+    [
+      10732,
+      null,
+      "[2026-11-16T10:39:55.335Z] +  396ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      10734,
+      null,
+      "[2026-11-16T10:39:55.431Z] +  492ms [desktop] profile maintenance done"
+    ],
+    [
+      13087,
+      null,
+      "[2026-11-18T07:04:52.514Z] +  365ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      13089,
+      null,
+      "[2026-11-18T07:04:52.633Z] +  484ms [desktop] profile maintenance done"
+    ],
+    [
+      13323,
+      null,
+      "[2026-11-18T07:07:40.057Z] +  388ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      13325,
+      null,
+      "[2026-11-18T07:07:40.162Z] +  493ms [desktop] profile maintenance done"
+    ],
+    [
+      13604,
+      null,
+      "[2026-11-18T07:20:20.217Z] +  747ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      13606,
+      null,
+      "[2026-11-18T07:20:20.331Z] +  861ms [desktop] profile maintenance done"
+    ],
+    [
+      13849,
+      null,
+      "[2026-11-18T07:25:01.579Z] +  550ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      13851,
+      null,
+      "[2026-11-18T07:25:01.722Z] +  693ms [desktop] profile maintenance done"
+    ],
+    [
+      15100,
+      null,
+      "[2026-11-19T04:05:28.505Z] +  342ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      15102,
+      null,
+      "[2026-11-19T04:05:28.613Z] +  450ms [desktop] profile maintenance done"
+    ],
+    [
+      19945,
+      null,
+      "[2026-11-20T01:07:45.872Z] +  398ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      19947,
+      null,
+      "[2026-11-20T01:07:45.988Z] +  514ms [desktop] profile maintenance done"
+    ],
+    [
+      20138,
+      null,
+      "[2026-11-20T01:22:15.189Z] +  532ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      20140,
+      null,
+      "[2026-11-20T01:22:15.357Z] +  700ms [desktop] profile maintenance done"
+    ],
+    [
+      37074,
+      null,
+      "[2026-11-23T00:55:47.856Z] +  428ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      37076,
+      null,
+      "[2026-11-23T00:55:48.044Z] +  616ms [desktop] profile maintenance done"
+    ],
+    [
+      38434,
+      null,
+      "[2026-11-23T04:17:04.561Z] +  346ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      38436,
+      null,
+      "[2026-11-23T04:17:04.617Z] +  402ms [desktop] profile maintenance done"
+    ],
+    [
+      38781,
+      null,
+      "[2026-11-23T04:27:20.295Z] +  290ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      38783,
+      null,
+      "[2026-11-23T04:27:20.343Z] +  338ms [desktop] profile maintenance done"
+    ],
+    [
+      39041,
+      null,
+      "[2026-11-23T04:34:48.149Z] +  262ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      39043,
+      null,
+      "[2026-11-23T04:34:48.195Z] +  308ms [desktop] profile maintenance done"
+    ],
+    [
+      39327,
+      null,
+      "[2026-11-23T05:32:46.237Z] +  353ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      39329,
+      null,
+      "[2026-11-23T05:32:46.355Z] +  471ms [desktop] profile maintenance done"
+    ],
+    [
+      39634,
+      null,
+      "[2026-11-23T05:41:19.348Z] +  286ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      39636,
+      null,
+      "[2026-11-23T05:41:19.397Z] +  335ms [desktop] profile maintenance done"
+    ],
+    [
+      40001,
+      null,
+      "[2026-11-23T06:42:51.093Z] +  372ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      40003,
+      null,
+      "[2026-11-23T06:42:51.147Z] +  426ms [desktop] profile maintenance done"
+    ],
+    [
+      62241,
+      null,
+      "[2026-11-24T05:32:21.266Z] +  635ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      62243,
+      null,
+      "[2026-11-24T05:32:21.411Z] +  780ms [desktop] profile maintenance done"
+    ],
+    [
+      63151,
+      null,
+      "[2026-11-24T05:44:27.590Z] +  507ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      63153,
+      null,
+      "[2026-11-24T05:44:27.742Z] +  659ms [desktop] profile maintenance done"
+    ],
+    [
+      107463,
+      null,
+      "[2026-11-25T00:53:21.326Z] +  319ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      107465,
+      null,
+      "[2026-11-25T00:53:21.450Z] +  443ms [desktop] profile maintenance done"
+    ],
+    [
+      122954,
+      null,
+      "[2026-11-25T03:47:42.678Z] +  340ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      122956,
+      null,
+      "[2026-11-25T03:47:42.770Z] +  432ms [desktop] profile maintenance done"
+    ],
+    [
+      141175,
+      null,
+      "[2026-11-25T07:57:00.226Z] +  392ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      141177,
+      null,
+      "[2026-11-25T07:57:00.332Z] +  498ms [desktop] profile maintenance done"
+    ],
+    [
+      142440,
+      null,
+      "[2026-11-25T08:15:28.200Z] +  409ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      142442,
+      null,
+      "[2026-11-25T08:15:28.318Z] +  527ms [desktop] profile maintenance done"
+    ],
+    [
+      142658,
+      null,
+      "[2026-11-25T08:16:13.260Z] +  394ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      142660,
+      null,
+      "[2026-11-25T08:16:13.375Z] +  509ms [desktop] profile maintenance done"
+    ],
+    [
+      142883,
+      null,
+      "[2026-11-25T08:18:02.370Z] +  373ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      142885,
+      null,
+      "[2026-11-25T08:18:02.474Z] +  477ms [desktop] profile maintenance done"
+    ],
+    [
+      145518,
+      null,
+      "[2026-11-25T09:07:05.769Z] +  451ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      145520,
+      null,
+      "[2026-11-25T09:07:05.918Z] +  600ms [desktop] profile maintenance done"
+    ],
+    [
+      148641,
+      null,
+      "[2026-11-25T09:50:31.804Z] +  414ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      148643,
+      null,
+      "[2026-11-25T09:50:31.904Z] +  514ms [desktop] profile maintenance done"
+    ],
+    [
+      149398,
+      null,
+      "[2026-11-25T10:02:54.448Z] +  549ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      149400,
+      null,
+      "[2026-11-25T10:02:54.568Z] +  669ms [desktop] profile maintenance done"
+    ],
+    [
+      149946,
+      null,
+      "[2026-11-25T10:08:58.266Z] +  435ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      149948,
+      null,
+      "[2026-11-25T10:08:58.411Z] +  580ms [desktop] profile maintenance done"
+    ],
+    [
+      150219,
+      null,
+      "[2026-11-25T10:16:31.320Z] +  656ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      150221,
+      null,
+      "[2026-11-25T10:16:31.541Z] +  877ms [desktop] profile maintenance done"
+    ],
+    [
+      156047,
+      null,
+      "[2026-11-26T00:51:35.520Z] +  434ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      156049,
+      null,
+      "[2026-11-26T00:51:35.636Z] +  550ms [desktop] profile maintenance done"
+    ],
+    [
+      156414,
+      null,
+      "[2026-11-26T01:38:10.695Z] +  787ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      156416,
+      null,
+      "[2026-11-26T01:38:10.878Z] +  970ms [desktop] profile maintenance done"
+    ],
+    [
+      156735,
+      null,
+      "[2026-11-26T01:46:18.057Z] +  464ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      156737,
+      null,
+      "[2026-11-26T01:46:18.183Z] +  590ms [desktop] profile maintenance done"
+    ],
+    [
+      173435,
+      null,
+      "[2026-11-26T08:29:17.048Z] + 1292ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      173437,
+      null,
+      "[2026-11-26T08:29:17.264Z] + 1508ms [desktop] profile maintenance done"
+    ],
+    [
+      178551,
+      null,
+      "[2026-11-26T10:44:39.253Z] + 1105ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      178553,
+      null,
+      "[2026-11-26T10:44:39.435Z] + 1287ms [desktop] profile maintenance done"
+    ],
+    [
+      179454,
+      null,
+      "[2026-11-26T11:17:56.111Z] +  402ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      179456,
+      null,
+      "[2026-11-26T11:17:56.258Z] +  549ms [desktop] profile maintenance done"
+    ],
+    [
+      181456,
+      null,
+      "[2026-11-26T11:59:36.154Z] +  369ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      181458,
+      null,
+      "[2026-11-26T11:59:36.243Z] +  458ms [desktop] profile maintenance done"
+    ],
+    [
+      182435,
+      null,
+      "[2026-11-26T12:24:23.164Z] +  360ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      182437,
+      null,
+      "[2026-11-26T12:24:23.256Z] +  452ms [desktop] profile maintenance done"
+    ],
+    [
+      183268,
+      null,
+      "[2026-11-26T12:43:20.637Z] +  375ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      183270,
+      null,
+      "[2026-11-26T12:43:20.749Z] +  487ms [desktop] profile maintenance done"
+    ],
+    [
+      196701,
+      null,
+      "[2026-11-27T02:32:19.927Z] +  581ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      196703,
+      null,
+      "[2026-11-27T02:32:20.090Z] +  744ms [desktop] profile maintenance done"
+    ],
+    [
+      197221,
+      null,
+      "[2026-11-27T03:12:40.720Z] +  721ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      197223,
+      null,
+      "[2026-11-27T03:12:40.906Z] +  907ms [desktop] profile maintenance done"
+    ],
+    [
+      197598,
+      null,
+      "[2026-11-27T04:16:34.703Z] +  466ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      197600,
+      null,
+      "[2026-11-27T04:16:34.872Z] +  635ms [desktop] profile maintenance done"
+    ],
+    [
+      197842,
+      null,
+      "[2026-11-27T04:33:14.940Z] +  465ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      197844,
+      null,
+      "[2026-11-27T04:33:15.088Z] +  613ms [desktop] profile maintenance done"
+    ],
+    [
+      199038,
+      null,
+      "[2026-11-27T05:45:12.051Z] +  480ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      199040,
+      null,
+      "[2026-11-27T05:45:12.229Z] +  658ms [desktop] profile maintenance done"
+    ],
+    [
+      199363,
+      null,
+      "[2026-11-27T05:57:21.098Z] +  591ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      199365,
+      null,
+      "[2026-11-27T05:57:21.283Z] +  776ms [desktop] profile maintenance done"
+    ],
+    [
+      199863,
+      null,
+      "[2026-11-27T06:10:56.481Z] +  496ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      199865,
+      null,
+      "[2026-11-27T06:10:56.627Z] +  642ms [desktop] profile maintenance done"
+    ],
+    [
+      200383,
+      null,
+      "[2026-11-27T06:37:46.124Z] +  628ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      200385,
+      null,
+      "[2026-11-27T06:37:46.297Z] +  801ms [desktop] profile maintenance done"
+    ],
+    [
+      200684,
+      null,
+      "[2026-11-27T06:47:37.343Z] +  528ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      200686,
+      null,
+      "[2026-11-27T06:47:37.508Z] +  693ms [desktop] profile maintenance done"
+    ],
+    [
+      201024,
+      null,
+      "[2026-11-27T07:04:57.340Z] +  495ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      201026,
+      null,
+      "[2026-11-27T07:04:57.486Z] +  641ms [desktop] profile maintenance done"
+    ],
+    [
+      201340,
+      null,
+      "[2026-11-27T07:12:57.319Z] +  463ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      201342,
+      null,
+      "[2026-11-27T07:12:57.454Z] +  598ms [desktop] profile maintenance done"
+    ],
+    [
+      201697,
+      null,
+      "[2026-11-27T07:36:05.178Z] +  524ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      201699,
+      null,
+      "[2026-11-27T07:36:05.331Z] +  677ms [desktop] profile maintenance done"
+    ],
+    [
+      201966,
+      null,
+      "[2026-11-27T07:42:47.462Z] +  478ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      201968,
+      null,
+      "[2026-11-27T07:42:47.687Z] +  703ms [desktop] profile maintenance done"
+    ],
+    [
+      202234,
+      null,
+      "[2026-11-27T07:50:02.350Z] + 1406ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      202236,
+      null,
+      "[2026-11-27T07:50:02.517Z] + 1573ms [desktop] profile maintenance done"
+    ],
+    [
+      202636,
+      null,
+      "[2026-11-27T08:11:52.355Z] + 1672ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      202638,
+      null,
+      "[2026-11-27T08:11:52.533Z] + 1850ms [desktop] profile maintenance done"
+    ],
+    [
+      202858,
+      null,
+      "[2026-11-27T08:15:15.055Z] + 1439ms [desktop] previous Harness stopped; starting profile maintenance"
+    ],
+    [
+      202860,
+      null,
+      "[2026-11-27T08:15:15.205Z] + 1589ms [desktop] profile maintenance done"
+    ]
+  ],
+  "started_after_0620Z": []
+}

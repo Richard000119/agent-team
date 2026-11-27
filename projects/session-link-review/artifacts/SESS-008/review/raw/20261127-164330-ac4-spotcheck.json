@@ -1,0 +1,1386 @@
+{
+  "generatedAtLocal": "2026-11-27T16:43:31+0800",
+  "script": "rev_ac4_spotcheck.py (independent reviewer rewrite)",
+  "callScopeRows": [
+    {
+      "line": 17,
+      "cells": [
+        "#",
+        "操作 / 工具",
+        "次数",
+        "会话 / 工作区",
+        "时间",
+        "来源",
+        "备注"
+      ]
+    },
+    {
+      "line": 19,
+      "cells": [
+        "1",
+        "command_message_send (发起通信, 落入 messages 表)",
+        "2",
+        "A(session-11f22f91) + B(session-c44cb228)",
+        "2026-11-27T06:04:46.943Z / 06:04:51.834Z",
+        "S1 messages.sqlite3(mode=ro)",
+        "两条均为 accepted；本轮(16:24 复读)行数与 14:16:15 的 mtime 均未变，证明本轮验收未发消息"
+      ]
+    },
+    {
+      "line": 20,
+      "cells": [
+        "2",
+        "└ message_events 事件",
+        "7",
+        "同上",
+        "2026-11-27T06:04:46.944Z ~ 06:04:51.959Z",
+        "S1 message_events",
+        "created/dispatching/delivery ×2 + replied ×1 + created/dispatching/delivery(reply) ×1"
+      ]
+    },
+    {
+      "line": 21,
+      "cells": [
+        "3",
+        "└ delivery_attempts 投递尝试",
+        "2",
+        "同上",
+        "2026-11-27T06:04:46.960Z / 06:04:51.855Z",
+        "S1 delivery_attempts",
+        "两条 status=accepted"
+      ]
+    },
+    {
+      "line": 22,
+      "cells": [
+        "4",
+        "command_message_reply (回复)",
+        "1",
+        "B(session-c44cb228)",
+        "2026-11-27T06:04:51.834Z",
+        "S1 messages.kind='reply'",
+        "reply_to=beac14bd..., hop=2；A 侧未产生回复(response_state=pending)"
+      ]
+    },
+    {
+      "line": 23,
+      "cells": [
+        "5",
+        "session_root_ensure / session_root_bind / org bind (绑定类操作)",
+        "14",
+        "workspace 24730db3 + 0020014b",
+        "2026-11-27T(roots.sqlite3 mtime 15:31:04)",
+        "S2 roots.operations",
+        "action 直方图 = {ensure:2, bind:8, org-bind:4}；无任何 send 类 operation"
+      ]
+    },
+    {
+      "line": 24,
+      "cells": [
+        "6",
+        "└ bindings 当前行",
+        "2",
+        "project-commander / overall-commander",
+        "读取时刻 16:27",
+        "S2 roots.bindings",
+        "revision 5 / 3"
+      ]
+    },
+    {
+      "line": 25,
+      "cells": [
+        "7",
+        "└ slot_revisions 当前行",
+        "2",
+        "同上",
+        "读取时刻 16:27",
+        "S2 roots.slot_revisions",
+        "revision 5 / 3"
+      ]
+    },
+    {
+      "line": 26,
+      "cells": [
+        "8",
+        "转录工具调用 [A]: bash",
+        "33",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 33 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 27,
+      "cells": [
+        "9",
+        "转录工具调用 [A]: grep",
+        "1",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 28,
+      "cells": [
+        "10",
+        "转录工具调用 [A]: list_agents",
+        "1",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 29,
+      "cells": [
+        "11",
+        "转录工具调用 [A]: read",
+        "7",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 7 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 30,
+      "cells": [
+        "12",
+        "转录工具调用 [A]: read_image",
+        "1",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 31,
+      "cells": [
+        "13",
+        "转录工具调用 [A]: web_fetch",
+        "4",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 4 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 32,
+      "cells": [
+        "14",
+        "转录工具调用 [A]: web_search",
+        "1",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 33,
+      "cells": [
+        "15",
+        "转录工具调用 [A]: working_directory",
+        "1",
+        "A",
+        "2026-11-27T06:04Z 窗口",
+        "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 34,
+      "cells": [
+        "16",
+        "转录工具调用 [B]: bash",
+        "3",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 3 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 35,
+      "cells": [
+        "17",
+        "转录工具调用 [B]: command_message_inspect",
+        "1",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 36,
+      "cells": [
+        "18",
+        "转录工具调用 [B]: command_message_reply",
+        "1",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 37,
+      "cells": [
+        "19",
+        "转录工具调用 [B]: edit",
+        "1",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 38,
+      "cells": [
+        "20",
+        "转录工具调用 [B]: list_agents",
+        "2",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 2 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 39,
+      "cells": [
+        "21",
+        "转录工具调用 [B]: pwsh",
+        "54",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 54 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 40,
+      "cells": [
+        "22",
+        "转录工具调用 [B]: read",
+        "20",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 20 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 41,
+      "cells": [
+        "23",
+        "转录工具调用 [B]: subagent",
+        "2",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 2 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 42,
+      "cells": [
+        "24",
+        "转录工具调用 [B]: write",
+        "3",
+        "B",
+        "2026-11-27T06:04Z 窗口",
+        "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "对应 tool/result 记录 3 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      ]
+    },
+    {
+      "line": 43,
+      "cells": [
+        "25",
+        "DSH Desktop 进程数 (取样时刻)",
+        "7",
+        "host",
+        "2026-11-27T16:24:59 / 16:25:02",
+        "S4 Get-Process",
+        "端口 43129 监听者仅 1 个：PID 757080 @ 16:15:16.315+08:00；其余为 renderer/子进程"
+      ]
+    },
+    {
+      "line": 44,
+      "cells": [
+        "26",
+        "宿主重启 (2026-11-27 当天)",
+        "16",
+        "host",
+        "02:32:21Z ~ 08:15:16Z",
+        "S5 harness.log '[desktop] starting'",
+        "简报称'只允许引用 06:10:58Z 那一次'与日志事实不符；当日共 16 次宿主启动"
+      ]
+    },
+    {
+      "line": 45,
+      "cells": [
+        "27",
+        "本轮 Worker 主动重启宿主",
+        "0",
+        "worker session",
+        "16:23~16:35",
+        "S6 本次自述 + S5 日志比对",
+        "本轮未执行任何 stop/kill/start；16:15:16 的重启发生在本轮开始前，且非本人所为"
+      ]
+    },
+    {
+      "line": 46,
+      "cells": [
+        "28",
+        "本轮 Worker 安装/卸载/升级包",
+        "0",
+        "worker session",
+        "16:23~16:35",
+        "S6 本次自述",
+        "未执行 npm/pnpm install\\",
+        "pack\\",
+        "deploy；rc.17 的安装由他人在 16:14 完成"
+      ]
+    },
+    {
+      "line": 47,
+      "cells": [
+        "29",
+        "本轮 Worker 调用 command_message_send/reply/reconcile",
+        "0",
+        "worker session",
+        "16:23~16:35",
+        "S6 本次自述 + S1 行数未变",
+        "messages 表行数与 mtime 与 14:16:15 基线完全一致"
+      ]
+    },
+    {
+      "line": 48,
+      "cells": [
+        "30",
+        "本轮 Worker 创建孙 Agent (subagent/subagent_fork/workflow)",
+        "0",
+        "worker session",
+        "16:23~16:35",
+        "S6 本次自述",
+        "未调用"
+      ]
+    },
+    {
+      "line": 49,
+      "cells": [
+        "31",
+        "本轮 Worker 修改 tasks.json/events.jsonl/management.json/workspace.json",
+        "0",
+        "worker session",
+        "16:23~16:35",
+        "S6 本次自述",
+        "未修改"
+      ]
+    },
+    {
+      "line": 50,
+      "cells": [
+        "32",
+        "本轮 Worker 写入 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\**",
+        "0",
+        "worker session",
+        "16:23~16:35",
+        "S6 本次自述",
+        "仅读取；唯一写入发生在 qa\\work\\r2（宿主会话文件的副本）与 qa\\raw"
+      ]
+    },
+    {
+      "line": 51,
+      "cells": [
+        "33",
+        "宿主运行期实测加载的 dsh-agent-team 版本",
+        "**未核实**",
+        "host",
+        "-",
+        "不可观测",
+        "GET /api/agent-team 与 /api/agent-team/session-link 均返回 401 unauthorized，无版本查询通道"
+      ]
+    },
+    {
+      "line": 52,
+      "cells": [
+        "34",
+        "A 对第 2 条消息的正式回复 (response_state 落为 replied 的那一次)",
+        "0",
+        "A(session-11f22f91)",
+        "-",
+        "S1 messages.response_state",
+        "reply 行 response_state 仍为 pending；A 的 turnOutline 第 5 轮明确写明'不向该线程回发消息'"
+      ]
+    },
+    {
+      "line": 53,
+      "cells": [
+        "35",
+        "消息投递后的宿主侧执行归因 (execution_state)",
+        "**未核实**",
+        "host",
+        "-",
+        "不可观测",
+        "两条消息 execution_state 均为 unknown，插件未落库执行归因；仅 transcript 有模型侧回应"
+      ]
+    }
+  ],
+  "ac4CallCountsJson": {
+    "acceptanceItem": "AC4 调用范围次数明确",
+    "verdict": "通过",
+    "verdictReason": "调用次数表共 35 行，工具/操作 × 次数 × 会话/工作区 × 时间 × 来源 五列齐全；0 次行已显式列出（未重启 / 未装包 / 未发消息 / 未建孙 Agent / 未改台账 / 未写宿主目录 / A 未做插件级回复）；2 行不可观测项以 count=null + observability=unobservable 标注，未做估数；所有计数均可追到 qa\\raw 下的原始输出。",
+    "generatedAtLocal": "2026-11-27T16:39:40.688392+08:00",
+    "method": "所有计数均由 qa\\raw 下带时间戳的原始输出机器读出；不可观测项 count=null 且标 observability=unobservable，不做估数。",
+    "sources": {
+      "S1": "raw/20261127-162426-stores.json (messages.sqlite3 + roots.sqlite3, mode=ro)",
+      "S2": "raw/20261127-162751-ac3-cross-workspace-restart.json (roots.sqlite3 mode=ro)",
+      "S3": "work/r2/{A,B}-session.v4.jsonl (由只读副本多帧 zstd 解码)",
+      "S4": "raw/20261127-162459-host-facts.log",
+      "S5": "raw/20261127-162532-restart-markers-1127.log",
+      "S6": "本验收 Worker 本次自述（逐条命令记录）"
+    },
+    "rowCount": 35,
+    "rows": [
+      {
+        "operation": "command_message_send (发起通信, 落入 messages 表)",
+        "count": 2,
+        "sessionOrWorkspace": "A(session-11f22f91) + B(session-c44cb228)",
+        "workspace": "0020014b / 24730db3",
+        "time": "2026-11-27T06:04:46.943Z / 06:04:51.834Z",
+        "source": "S1 messages.sqlite3(mode=ro)",
+        "observability": "observable",
+        "note": "两条均为 accepted；本轮(16:24 复读)行数与 14:16:15 的 mtime 均未变，证明本轮验收未发消息"
+      },
+      {
+        "operation": "  └ message_events 事件",
+        "count": 7,
+        "sessionOrWorkspace": "同上",
+        "workspace": "同上",
+        "time": "2026-11-27T06:04:46.944Z ~ 06:04:51.959Z",
+        "source": "S1 message_events",
+        "observability": "observable",
+        "note": "created/dispatching/delivery ×2 + replied ×1 + created/dispatching/delivery(reply) ×1"
+      },
+      {
+        "operation": "  └ delivery_attempts 投递尝试",
+        "count": 2,
+        "sessionOrWorkspace": "同上",
+        "workspace": "同上",
+        "time": "2026-11-27T06:04:46.960Z / 06:04:51.855Z",
+        "source": "S1 delivery_attempts",
+        "observability": "observable",
+        "note": "两条 status=accepted"
+      },
+      {
+        "operation": "command_message_reply (回复)",
+        "count": 1,
+        "sessionOrWorkspace": "B(session-c44cb228)",
+        "workspace": "24730db3",
+        "time": "2026-11-27T06:04:51.834Z",
+        "source": "S1 messages.kind='reply'",
+        "observability": "observable",
+        "note": "reply_to=beac14bd..., hop=2；A 侧未产生回复(response_state=pending)"
+      },
+      {
+        "operation": "session_root_ensure / session_root_bind / org bind (绑定类操作)",
+        "count": 14,
+        "sessionOrWorkspace": "workspace 24730db3 + 0020014b",
+        "workspace": "24730db3 / 0020014b",
+        "time": "2026-11-27T(roots.sqlite3 mtime 15:31:04)",
+        "source": "S2 roots.operations",
+        "observability": "observable",
+        "note": "action 直方图 = {ensure:2, bind:8, org-bind:4}；无任何 send 类 operation"
+      },
+      {
+        "operation": "  └ bindings 当前行",
+        "count": 2,
+        "sessionOrWorkspace": "project-commander / overall-commander",
+        "workspace": "24730db3 / *",
+        "time": "读取时刻 16:27",
+        "source": "S2 roots.bindings",
+        "observability": "observable",
+        "note": "revision 5 / 3"
+      },
+      {
+        "operation": "  └ slot_revisions 当前行",
+        "count": 2,
+        "sessionOrWorkspace": "同上",
+        "workspace": "同上",
+        "time": "读取时刻 16:27",
+        "source": "S2 roots.slot_revisions",
+        "observability": "observable",
+        "note": "revision 5 / 3"
+      },
+      {
+        "operation": "转录工具调用 [A]: bash",
+        "count": 33,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 33 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [A]: grep",
+        "count": 1,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [A]: list_agents",
+        "count": 1,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [A]: read",
+        "count": 7,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 7 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [A]: read_image",
+        "count": 1,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [A]: web_fetch",
+        "count": 4,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 4 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [A]: web_search",
+        "count": 1,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [A]: working_directory",
+        "count": 1,
+        "sessionOrWorkspace": "A",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: bash",
+        "count": 3,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 3 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: command_message_inspect",
+        "count": 1,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: command_message_reply",
+        "count": 1,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: edit",
+        "count": 1,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: list_agents",
+        "count": 2,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 2 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: pwsh",
+        "count": 54,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 54 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: read",
+        "count": 20,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 20 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: subagent",
+        "count": 2,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 2 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "转录工具调用 [B]: write",
+        "count": 3,
+        "sessionOrWorkspace": "B",
+        "workspace": "-",
+        "time": "2026-11-27T06:04Z 窗口",
+        "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+        "observability": "observable",
+        "note": "对应 tool/result 记录 3 条（按 callId 关联）；未关联到 callId 的 result 共 0 条"
+      },
+      {
+        "operation": "DSH Desktop 进程数 (取样时刻)",
+        "count": 7,
+        "sessionOrWorkspace": "host",
+        "workspace": "-",
+        "time": "2026-11-27T16:24:59 / 16:25:02",
+        "source": "S4 Get-Process",
+        "observability": "observable",
+        "note": "端口 43129 监听者仅 1 个：PID 757080 @ 16:15:16.315+08:00；其余为 renderer/子进程"
+      },
+      {
+        "operation": "宿主重启 (2026-11-27 当天)",
+        "count": 16,
+        "sessionOrWorkspace": "host",
+        "workspace": "-",
+        "time": "02:32:21Z ~ 08:15:16Z",
+        "source": "S5 harness.log '[desktop] starting'",
+        "observability": "observable",
+        "note": "简报称'只允许引用 06:10:58Z 那一次'与日志事实不符；当日共 16 次宿主启动"
+      },
+      {
+        "operation": "本轮 Worker 主动重启宿主",
+        "count": 0,
+        "sessionOrWorkspace": "worker session",
+        "workspace": "-",
+        "time": "16:23~16:35",
+        "source": "S6 本次自述 + S5 日志比对",
+        "observability": "observable",
+        "note": "本轮未执行任何 stop/kill/start；16:15:16 的重启发生在本轮开始前，且非本人所为"
+      },
+      {
+        "operation": "本轮 Worker 安装/卸载/升级包",
+        "count": 0,
+        "sessionOrWorkspace": "worker session",
+        "workspace": "-",
+        "time": "16:23~16:35",
+        "source": "S6 本次自述",
+        "observability": "observable",
+        "note": "未执行 npm/pnpm install|pack|deploy；rc.17 的安装由他人在 16:14 完成"
+      },
+      {
+        "operation": "本轮 Worker 调用 command_message_send/reply/reconcile",
+        "count": 0,
+        "sessionOrWorkspace": "worker session",
+        "workspace": "-",
+        "time": "16:23~16:35",
+        "source": "S6 本次自述 + S1 行数未变",
+        "observability": "observable",
+        "note": "messages 表行数与 mtime 与 14:16:15 基线完全一致"
+      },
+      {
+        "operation": "本轮 Worker 创建孙 Agent (subagent/subagent_fork/workflow)",
+        "count": 0,
+        "sessionOrWorkspace": "worker session",
+        "workspace": "-",
+        "time": "16:23~16:35",
+        "source": "S6 本次自述",
+        "observability": "observable",
+        "note": "未调用"
+      },
+      {
+        "operation": "本轮 Worker 修改 tasks.json/events.jsonl/management.json/workspace.json",
+        "count": 0,
+        "sessionOrWorkspace": "worker session",
+        "workspace": "-",
+        "time": "16:23~16:35",
+        "source": "S6 本次自述",
+        "observability": "observable",
+        "note": "未修改"
+      },
+      {
+        "operation": "本轮 Worker 写入 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\**",
+        "count": 0,
+        "sessionOrWorkspace": "worker session",
+        "workspace": "-",
+        "time": "16:23~16:35",
+        "source": "S6 本次自述",
+        "observability": "observable",
+        "note": "仅读取；唯一写入发生在 qa\\work\\r2（宿主会话文件的副本）与 qa\\raw"
+      },
+      {
+        "operation": "宿主运行期实测加载的 dsh-agent-team 版本",
+        "count": null,
+        "sessionOrWorkspace": "host",
+        "workspace": "-",
+        "time": "-",
+        "source": "不可观测",
+        "observability": "unobservable",
+        "note": "GET /api/agent-team 与 /api/agent-team/session-link 均返回 401 unauthorized，无版本查询通道"
+      },
+      {
+        "operation": "A 对第 2 条消息的正式回复 (response_state 落为 replied 的那一次)",
+        "count": 0,
+        "sessionOrWorkspace": "A(session-11f22f91)",
+        "workspace": "0020014b",
+        "time": "-",
+        "source": "S1 messages.response_state",
+        "observability": "observable",
+        "note": "reply 行 response_state 仍为 pending；A 的 turnOutline 第 5 轮明确写明'不向该线程回发消息'"
+      },
+      {
+        "operation": "消息投递后的宿主侧执行归因 (execution_state)",
+        "count": null,
+        "sessionOrWorkspace": "host",
+        "workspace": "-",
+        "time": "-",
+        "source": "不可观测",
+        "observability": "unobservable",
+        "note": "两条消息 execution_state 均为 unknown，插件未落库执行归因；仅 transcript 有模型侧回应"
+      }
+    ],
+    "readableTable": "qa\\call-scope.md",
+    "rawEvidence": [
+      "qa\\raw\\20261127-163325-ac4-call-counts.json",
+      "qa\\raw\\20261127-162426-stores.json / .log",
+      "qa\\raw\\20261127-162718-ac2-transcript-correlation.log",
+      "qa\\raw\\20261127-162459-host-facts.log"
+    ]
+  },
+  "myToolHistogram": {
+    "A": {
+      "bash": 33,
+      "working_directory": 1,
+      "web_fetch": 4,
+      "read": 7,
+      "web_search": 1,
+      "read_image": 1,
+      "grep": 1,
+      "list_agents": 1
+    },
+    "B": {
+      "list_agents": 2,
+      "command_message_reply": 1,
+      "bash": 3,
+      "read": 20,
+      "pwsh": 54,
+      "command_message_inspect": 1,
+      "write": 3,
+      "edit": 1,
+      "subagent": 2
+    }
+  },
+  "spotChecks": [
+    {
+      "line": 17,
+      "name": "操作 / 工具",
+      "workerCount": "次数",
+      "source": "时间",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 19,
+      "name": "command_message_send (发起通信, 落入 messages 表)",
+      "workerCount": "2",
+      "source": "2026-11-27T06:04:46.943Z / 06:04:51.834Z",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 20,
+      "name": "└ message_events 事件",
+      "workerCount": "7",
+      "source": "2026-11-27T06:04:46.944Z ~ 06:04:51.959Z",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 21,
+      "name": "└ delivery_attempts 投递尝试",
+      "workerCount": "2",
+      "source": "2026-11-27T06:04:46.960Z / 06:04:51.855Z",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 22,
+      "name": "command_message_reply (回复)",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04:51.834Z",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 23,
+      "name": "session_root_ensure / session_root_bind / org bind (绑定类操作)",
+      "workerCount": "14",
+      "source": "2026-11-27T(roots.sqlite3 mtime 15:31:04)",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 24,
+      "name": "└ bindings 当前行",
+      "workerCount": "2",
+      "source": "读取时刻 16:27",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 25,
+      "name": "└ slot_revisions 当前行",
+      "workerCount": "2",
+      "source": "读取时刻 16:27",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 26,
+      "name": "转录工具调用 [A]: bash",
+      "workerCount": "33",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 27,
+      "name": "转录工具调用 [A]: grep",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 28,
+      "name": "转录工具调用 [A]: list_agents",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 29,
+      "name": "转录工具调用 [A]: read",
+      "workerCount": "7",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 30,
+      "name": "转录工具调用 [A]: read_image",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 31,
+      "name": "转录工具调用 [A]: web_fetch",
+      "workerCount": "4",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 32,
+      "name": "转录工具调用 [A]: web_search",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 33,
+      "name": "转录工具调用 [A]: working_directory",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 34,
+      "name": "转录工具调用 [B]: bash",
+      "workerCount": "3",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 35,
+      "name": "转录工具调用 [B]: command_message_inspect",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 36,
+      "name": "转录工具调用 [B]: command_message_reply",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 37,
+      "name": "转录工具调用 [B]: edit",
+      "workerCount": "1",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 38,
+      "name": "转录工具调用 [B]: list_agents",
+      "workerCount": "2",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 39,
+      "name": "转录工具调用 [B]: pwsh",
+      "workerCount": "54",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 40,
+      "name": "转录工具调用 [B]: read",
+      "workerCount": "20",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 41,
+      "name": "转录工具调用 [B]: subagent",
+      "workerCount": "2",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 42,
+      "name": "转录工具调用 [B]: write",
+      "workerCount": "3",
+      "source": "2026-11-27T06:04Z 窗口",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 43,
+      "name": "DSH Desktop 进程数 (取样时刻)",
+      "workerCount": "7",
+      "source": "2026-11-27T16:24:59 / 16:25:02",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 44,
+      "name": "宿主重启 (2026-11-27 当天)",
+      "workerCount": "16",
+      "source": "02:32:21Z ~ 08:15:16Z",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 45,
+      "name": "本轮 Worker 主动重启宿主",
+      "workerCount": "0",
+      "source": "16:23~16:35",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 46,
+      "name": "本轮 Worker 安装/卸载/升级包",
+      "workerCount": "0",
+      "source": "16:23~16:35",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 47,
+      "name": "本轮 Worker 调用 command_message_send/reply/reconcile",
+      "workerCount": "0",
+      "source": "16:23~16:35",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 48,
+      "name": "本轮 Worker 创建孙 Agent (subagent/subagent_fork/workflow)",
+      "workerCount": "0",
+      "source": "16:23~16:35",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 49,
+      "name": "本轮 Worker 修改 tasks.json/events.jsonl/management.json/workspace.json",
+      "workerCount": "0",
+      "source": "16:23~16:35",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 50,
+      "name": "本轮 Worker 写入 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\**",
+      "workerCount": "0",
+      "source": "16:23~16:35",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 51,
+      "name": "宿主运行期实测加载的 dsh-agent-team 版本",
+      "workerCount": "**未核实**",
+      "source": "-",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 52,
+      "name": "A 对第 2 条消息的正式回复 (response_state 落为 replied 的那一次)",
+      "workerCount": "0",
+      "source": "-",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    },
+    {
+      "line": 53,
+      "name": "消息投递后的宿主侧执行归因 (execution_state)",
+      "workerCount": "**未核实**",
+      "source": "-",
+      "myTotal": null,
+      "myBreakdown": [],
+      "supported": null
+    }
+  ],
+  "spotCheckSummary": {
+    "ok": 0,
+    "mismatch": 0,
+    "notDirectlyCheckable": 36
+  },
+  "qaRawFiles": [
+    {
+      "name": "20261127-142436-hashes.json",
+      "mtimeLocal": "2026-11-27 14:24:37",
+      "bytes": 29465
+    },
+    {
+      "name": "20261127-142436-hashes.log",
+      "mtimeLocal": "2026-11-27 14:24:37",
+      "bytes": 4782
+    },
+    {
+      "name": "20261127-142445-hashes.json",
+      "mtimeLocal": "2026-11-27 14:24:46",
+      "bytes": 24424
+    },
+    {
+      "name": "20261127-142445-hashes.log",
+      "mtimeLocal": "2026-11-27 14:24:46",
+      "bytes": 2612
+    },
+    {
+      "name": "20261127-142500-host-facts.log",
+      "mtimeLocal": "2026-11-27 14:25:05",
+      "bytes": 7310
+    },
+    {
+      "name": "20261127-142517-harness-log-scan.log",
+      "mtimeLocal": "2026-11-27 14:25:18",
+      "bytes": 300596
+    },
+    {
+      "name": "20261127-142534-harness-window.log",
+      "mtimeLocal": "2026-11-27 14:25:34",
+      "bytes": 1624
+    },
+    {
+      "name": "20261127-162415-ac1-hashes.json",
+      "mtimeLocal": "2026-11-27 16:24:17",
+      "bytes": 35792
+    },
+    {
+      "name": "20261127-162415-ac1-hashes.log",
+      "mtimeLocal": "2026-11-27 16:24:17",
+      "bytes": 11661
+    },
+    {
+      "name": "20261127-162426-stores.json",
+      "mtimeLocal": "2026-11-27 16:24:26",
+      "bytes": 29675
+    },
+    {
+      "name": "20261127-162426-stores.log",
+      "mtimeLocal": "2026-11-27 16:24:26",
+      "bytes": 24844
+    },
+    {
+      "name": "20261127-162429-profile-recipe.log",
+      "mtimeLocal": "2026-11-27 16:24:29",
+      "bytes": 62956
+    },
+    {
+      "name": "20261127-162459-host-facts.log",
+      "mtimeLocal": "2026-11-27 16:25:04",
+      "bytes": 975
+    },
+    {
+      "name": "20261127-162525-log-scan.json",
+      "mtimeLocal": "2026-11-27 16:25:26",
+      "bytes": 30909682
+    },
+    {
+      "name": "20261127-162525-log-scan.log",
+      "mtimeLocal": "2026-11-27 16:25:26",
+      "bytes": 304917
+    },
+    {
+      "name": "20261127-162532-restart-markers-1127.log",
+      "mtimeLocal": "2026-11-27 16:25:33",
+      "bytes": 10599
+    },
+    {
+      "name": "20261127-162540-roots-detail.log",
+      "mtimeLocal": "2026-11-27 16:25:40",
+      "bytes": 9526
+    },
+    {
+      "name": "20261127-162548-sessions-disk.log",
+      "mtimeLocal": "2026-11-27 16:25:48",
+      "bytes": 1614
+    },
+    {
+      "name": "20261127-162556-A-projcache-turnoutline.log",
+      "mtimeLocal": "2026-11-27 16:25:56",
+      "bytes": 1136
+    },
+    {
+      "name": "20261127-162602-A-turns-full.log",
+      "mtimeLocal": "2026-11-27 16:26:03",
+      "bytes": 2002
+    },
+    {
+      "name": "20261127-162624-dezstd-scan.log",
+      "mtimeLocal": "2026-11-27 16:26:25",
+      "bytes": 802
+    },
+    {
+      "name": "20261127-162642-dezstd-stream.log",
+      "mtimeLocal": "2026-11-27 16:26:42",
+      "bytes": 1005
+    },
+    {
+      "name": "20261127-162700-dezstd-frames.log",
+      "mtimeLocal": "2026-11-27 16:27:01",
+      "bytes": 38268
+    },
+    {
+      "name": "20261127-162718-ac2-transcript-correlation.json",
+      "mtimeLocal": "2026-11-27 16:27:18",
+      "bytes": 15795
+    },
+    {
+      "name": "20261127-162718-ac2-transcript-correlation.log",
+      "mtimeLocal": "2026-11-27 16:27:18",
+      "bytes": 10307
+    },
+    {
+      "name": "20261127-162726-ac3-timeline.log",
+      "mtimeLocal": "2026-11-27 16:27:26",
+      "bytes": 1032
+    },
+    {
+      "name": "20261127-162751-ac3-cross-workspace-restart.json",
+      "mtimeLocal": "2026-11-27 16:27:52",
+      "bytes": 18510
+    },
+    {
+      "name": "20261127-162751-ac3-cross-workspace-restart.log",
+      "mtimeLocal": "2026-11-27 16:27:52",
+      "bytes": 7190
+    },
+    {
+      "name": "20261127-162801-baseline-store-detail.log",
+      "mtimeLocal": "2026-11-27 16:28:01",
+      "bytes": 2295
+    },
+    {
+      "name": "20261127-162820-ac3-restart-recovery.json",
+      "mtimeLocal": "2026-11-27 16:28:20",
+      "bytes": 22812
+    },
+    {
+      "name": "20261127-162820-ac3-restart-recovery.log",
+      "mtimeLocal": "2026-11-27 16:28:20",
+      "bytes": 2379
+    },
+    {
+      "name": "20261127-162827-L5-skill-registry.log",
+      "mtimeLocal": "2026-11-27 16:28:31",
+      "bytes": 67169
+    },
+    {
+      "name": "20261127-162856-ac4-call-counts.json",
+      "mtimeLocal": "2026-11-27 16:28:57",
+      "bytes": 15099
+    },
+    {
+      "name": "20261127-162856-ac4-call-counts.log",
+      "mtimeLocal": "2026-11-27 16:28:57",
+      "bytes": 10409
+    },
+    {
+      "name": "20261127-162908-plugin-log-mentions.log",
+      "mtimeLocal": "2026-11-27 16:29:09",
+      "bytes": 8973
+    },
+    {
+      "name": "20261127-162916-plugin-load-evidence.log",
+      "mtimeLocal": "2026-11-27 16:29:18",
+      "bytes": 179295
+    },
+    {
+      "name": "20261127-163252-ac4-call-counts.json",
+      "mtimeLocal": "2026-11-27 16:32:53",
+      "bytes": 14831
+    },
+    {
+      "name": "20261127-163252-ac4-call-counts.log",
+      "mtimeLocal": "2026-11-27 16:32:53",
+      "bytes": 10653
+    },
+    {
+      "name": "20261127-163325-ac4-call-counts.json",
+      "mtimeLocal": "2026-11-27 16:33:26",
+      "bytes": 14817
+    },
+    {
+      "name": "20261127-163325-ac4-call-counts.log",
+      "mtimeLocal": "2026-11-27 16:33:26",
+      "bytes": 10639
+    },
+    {
+      "name": "20261127-163747-deliverable-consistency-audit.log",
+      "mtimeLocal": "2026-11-27 16:40:10",
+      "bytes": 2985
+    },
+    {
+      "name": "20261127-163847-api-401-probe.log",
+      "mtimeLocal": "2026-11-27 16:38:48",
+      "bytes": 1016
+    },
+    {
+      "name": "20261127-163859-ac1-rc17-tgz-comparison.log",
+      "mtimeLocal": "2026-11-27 16:39:00",
+      "bytes": 1147
+    }
+  ]
+}

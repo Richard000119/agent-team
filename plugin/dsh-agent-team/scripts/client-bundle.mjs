@@ -16,7 +16,9 @@ export function readClientSource() {
     ['roleBindingPreview','function roleBindingPreview'],
     ['rootOperationUncertain','function rootOperationUncertain'],
     ['roleCandidatePending','function roleCandidatePending'],
+    ['bindingReceiptMatches','function bindingReceiptMatches'],
     ['renderRoleBindingForm','function renderRoleBindingForm'],
+    ['missingOperationRecord','function missingOperationRecord'],
   ]) role=replaceOnce(role,new RegExp('^export function '+name+'\\b','m'),replacement,name+' export')
   let picker = readFileSync(new URL('src/session-picker.js',root),'utf8')
   for(const name of ['sessionPickerErrorText','sessionPickerReason','sessionPickerData','renderSessionPicker'])
@@ -29,7 +31,7 @@ export function readClientSource() {
   for(const name of ['workbenchApiError','orgBindingPreview','createOrgBindingWorkbench'])
     org=replaceOnce(org,new RegExp('^export function '+name+'\\b','m'),'function '+name,name+' export')
   let client=replaceOnce(readFileSync(new URL('src/client.js',root),'utf8'),/^import \{ createDraftEditor, reduceDraftEditor \} from '\.\/draft-editor-state\.js'\r?\n/m,'','draft editor import')
-  client=replaceOnce(client,/^import \{ roleBindingPreview, rootOperationUncertain, roleCandidatePending, renderRoleBindingForm \} from '\.\/role-binding-form\.js'\r?\n/m,'','role binding import')
+  client=replaceOnce(client,/^import \{ roleBindingPreview, rootOperationUncertain, roleCandidatePending, bindingReceiptMatches, renderRoleBindingForm, missingOperationRecord \} from '\.\/role-binding-form\.js'\r?\n/m,'','role binding import')
   client=replaceOnce(client,/^import \{ sessionPickerReason, sessionPickerErrorText, renderSessionPicker \} from '\.\/session-picker\.js'\r?\n/m,'','session picker import')
   client=replaceOnce(client,/^import \{ createDispatchWorkbench \} from '\.\/dispatch-form\.js'\r?\n/m,'','dispatch form import')
   client=replaceOnce(client,/^import \{ createOrgBindingWorkbench, workbenchApiError \} from '\.\/org-binding-form\.js'\r?\n/m,'','org binding form import')

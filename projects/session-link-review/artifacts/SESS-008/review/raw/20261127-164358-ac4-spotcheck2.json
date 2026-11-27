@@ -1,0 +1,624 @@
+{
+  "generatedAtLocal": "2026-11-27T16:43:58+0800",
+  "script": "rev_ac4_spotcheck2.py (independent reviewer rewrite)",
+  "checks": [
+    {
+      "line": 19,
+      "id": "1",
+      "label": "command_message_send (发起通信, 落入 messages 表)",
+      "count": "2",
+      "scope": "A(session-11f22f91) + B(session-c44cb228)",
+      "time": "2026-11-27T06:04:46.943Z / 06:04:51.834Z",
+      "source": "S1 messages.sqlite3(mode=ro)",
+      "note": "两条均为 accepted；本轮(16:24 复读)行数与 14:16:15 的 mtime 均未变，证明本轮验收未发消息",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 20,
+      "id": "2",
+      "label": "└ message_events 事件",
+      "count": "7",
+      "scope": "同上",
+      "time": "2026-11-27T06:04:46.944Z ~ 06:04:51.959Z",
+      "source": "S1 message_events",
+      "note": "created/dispatching/delivery ×2 + replied ×1 + created/dispatching/delivery(reply) ×1",
+      "myValue": 7,
+      "basis": "我独立查询 messages.message_events",
+      "supported": true
+    },
+    {
+      "line": 21,
+      "id": "3",
+      "label": "└ delivery_attempts 投递尝试",
+      "count": "2",
+      "scope": "同上",
+      "time": "2026-11-27T06:04:46.960Z / 06:04:51.855Z",
+      "source": "S1 delivery_attempts",
+      "note": "两条 status=accepted",
+      "myValue": 2,
+      "basis": "我独立查询 messages.delivery_attempts",
+      "supported": true
+    },
+    {
+      "line": 22,
+      "id": "4",
+      "label": "command_message_reply (回复)",
+      "count": "1",
+      "scope": "B(session-c44cb228)",
+      "time": "2026-11-27T06:04:51.834Z",
+      "source": "S1 messages.kind='reply'",
+      "note": "reply_to=beac14bd..., hop=2；A 侧未产生回复(response_state=pending)",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 23,
+      "id": "5",
+      "label": "session_root_ensure / session_root_bind / org bind (绑定类操作)",
+      "count": "14",
+      "scope": "workspace 24730db3 + 0020014b",
+      "time": "2026-11-27T(roots.sqlite3 mtime 15:31:04)",
+      "source": "S2 roots.operations",
+      "note": "action 直方图 = {ensure:2, bind:8, org-bind:4}；无任何 send 类 operation",
+      "myValue": 14,
+      "basis": "我独立查询 roots.operations",
+      "supported": true
+    },
+    {
+      "line": 24,
+      "id": "6",
+      "label": "└ bindings 当前行",
+      "count": "2",
+      "scope": "project-commander / overall-commander",
+      "time": "读取时刻 16:27",
+      "source": "S2 roots.bindings",
+      "note": "revision 5 / 3",
+      "myValue": 2,
+      "basis": "我独立查询 roots.bindings",
+      "supported": true
+    },
+    {
+      "line": 25,
+      "id": "7",
+      "label": "└ slot_revisions 当前行",
+      "count": "2",
+      "scope": "同上",
+      "time": "读取时刻 16:27",
+      "source": "S2 roots.slot_revisions",
+      "note": "revision 5 / 3",
+      "myValue": 2,
+      "basis": "我独立查询 roots.slot_revisions",
+      "supported": true
+    },
+    {
+      "line": 26,
+      "id": "8",
+      "label": "转录工具调用 [A]: bash",
+      "count": "33",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 33 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 33,
+      "basis": "我独立重算 A.bash",
+      "supported": true
+    },
+    {
+      "line": 27,
+      "id": "9",
+      "label": "转录工具调用 [A]: grep",
+      "count": "1",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 A.grep",
+      "supported": true
+    },
+    {
+      "line": 28,
+      "id": "10",
+      "label": "转录工具调用 [A]: list_agents",
+      "count": "1",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 A.list_agents",
+      "supported": true
+    },
+    {
+      "line": 29,
+      "id": "11",
+      "label": "转录工具调用 [A]: read",
+      "count": "7",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 7 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 7,
+      "basis": "我独立重算 A.read",
+      "supported": true
+    },
+    {
+      "line": 30,
+      "id": "12",
+      "label": "转录工具调用 [A]: read_image",
+      "count": "1",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 A.read_image",
+      "supported": true
+    },
+    {
+      "line": 31,
+      "id": "13",
+      "label": "转录工具调用 [A]: web_fetch",
+      "count": "4",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 4 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 4,
+      "basis": "我独立重算 A.web_fetch",
+      "supported": true
+    },
+    {
+      "line": 32,
+      "id": "14",
+      "label": "转录工具调用 [A]: web_search",
+      "count": "1",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 A.web_search",
+      "supported": true
+    },
+    {
+      "line": 33,
+      "id": "15",
+      "label": "转录工具调用 [A]: working_directory",
+      "count": "1",
+      "scope": "A",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 A-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 A.working_directory",
+      "supported": true
+    },
+    {
+      "line": 34,
+      "id": "16",
+      "label": "转录工具调用 [B]: bash",
+      "count": "3",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 3 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 3,
+      "basis": "我独立重算 B.bash",
+      "supported": true
+    },
+    {
+      "line": 35,
+      "id": "17",
+      "label": "转录工具调用 [B]: command_message_inspect",
+      "count": "1",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 B.command_message_inspect",
+      "supported": true
+    },
+    {
+      "line": 36,
+      "id": "18",
+      "label": "转录工具调用 [B]: command_message_reply",
+      "count": "1",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 B.command_message_reply",
+      "supported": true
+    },
+    {
+      "line": 37,
+      "id": "19",
+      "label": "转录工具调用 [B]: edit",
+      "count": "1",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 1 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 1,
+      "basis": "我独立重算 B.edit",
+      "supported": true
+    },
+    {
+      "line": 38,
+      "id": "20",
+      "label": "转录工具调用 [B]: list_agents",
+      "count": "2",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 2 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 2,
+      "basis": "我独立重算 B.list_agents",
+      "supported": true
+    },
+    {
+      "line": 39,
+      "id": "21",
+      "label": "转录工具调用 [B]: pwsh",
+      "count": "54",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 54 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 54,
+      "basis": "我独立重算 B.pwsh",
+      "supported": true
+    },
+    {
+      "line": 40,
+      "id": "22",
+      "label": "转录工具调用 [B]: read",
+      "count": "20",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 20 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 20,
+      "basis": "我独立重算 B.read",
+      "supported": true
+    },
+    {
+      "line": 41,
+      "id": "23",
+      "label": "转录工具调用 [B]: subagent",
+      "count": "2",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 2 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 2,
+      "basis": "我独立重算 B.subagent",
+      "supported": true
+    },
+    {
+      "line": 42,
+      "id": "24",
+      "label": "转录工具调用 [B]: write",
+      "count": "3",
+      "scope": "B",
+      "time": "2026-11-27T06:04Z 窗口",
+      "source": "S3 B-session.v4.jsonl (tool/call.data.name)",
+      "note": "对应 tool/result 记录 3 条（按 callId 关联）；未关联到 callId 的 result 共 0 条",
+      "myValue": 3,
+      "basis": "我独立重算 B.write",
+      "supported": true
+    },
+    {
+      "line": 43,
+      "id": "25",
+      "label": "DSH Desktop 进程数 (取样时刻)",
+      "count": "7",
+      "scope": "host",
+      "time": "2026-11-27T16:24:59 / 16:25:02",
+      "source": "S4 Get-Process",
+      "note": "端口 43129 监听者仅 1 个：PID 757080 @ 16:15:16.315+08:00；其余为 renderer/子进程",
+      "myValue": 9,
+      "basis": "我当前取样 Get-Process",
+      "supported": false
+    },
+    {
+      "line": 44,
+      "id": "26",
+      "label": "宿主重启 (2026-11-27 当天)",
+      "count": "16",
+      "scope": "host",
+      "time": "02:32:21Z ~ 08:15:16Z",
+      "source": "S5 harness.log '[desktop] starting'",
+      "note": "简报称'只允许引用 06:10:58Z 那一次'与日志事实不符；当日共 16 次宿主启动",
+      "myValue": 16,
+      "basis": "我独立重扫 harness.log 的 'Harness process started'",
+      "supported": true
+    },
+    {
+      "line": 45,
+      "id": "27",
+      "label": "本轮 Worker 主动重启宿主",
+      "count": "0",
+      "scope": "worker session",
+      "time": "16:23~16:35",
+      "source": "S6 本次自述 + S5 日志比对",
+      "note": "本轮未执行任何 stop/kill/start；16:15:16 的重启发生在本轮开始前，且非本人所为",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 46,
+      "id": "28",
+      "label": "本轮 Worker 安装/卸载/升级包",
+      "count": "0",
+      "scope": "worker session",
+      "time": "16:23~16:35",
+      "source": "S6 本次自述",
+      "note": "未执行 npm/pnpm install\\",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 47,
+      "id": "29",
+      "label": "本轮 Worker 调用 command_message_send/reply/reconcile",
+      "count": "0",
+      "scope": "worker session",
+      "time": "16:23~16:35",
+      "source": "S6 本次自述 + S1 行数未变",
+      "note": "messages 表行数与 mtime 与 14:16:15 基线完全一致",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 48,
+      "id": "30",
+      "label": "本轮 Worker 创建孙 Agent (subagent/subagent_fork/workflow)",
+      "count": "0",
+      "scope": "worker session",
+      "time": "16:23~16:35",
+      "source": "S6 本次自述",
+      "note": "未调用",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 49,
+      "id": "31",
+      "label": "本轮 Worker 修改 tasks.json/events.jsonl/management.json/workspace.json",
+      "count": "0",
+      "scope": "worker session",
+      "time": "16:23~16:35",
+      "source": "S6 本次自述",
+      "note": "未修改",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 50,
+      "id": "32",
+      "label": "本轮 Worker 写入 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\**",
+      "count": "0",
+      "scope": "worker session",
+      "time": "16:23~16:35",
+      "source": "S6 本次自述",
+      "note": "仅读取；唯一写入发生在 qa\\work\\r2（宿主会话文件的副本）与 qa\\raw",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 51,
+      "id": "33",
+      "label": "宿主运行期实测加载的 dsh-agent-team 版本",
+      "count": "**未核实**",
+      "scope": "host",
+      "time": "-",
+      "source": "不可观测",
+      "note": "GET /api/agent-team 与 /api/agent-team/session-link 均返回 401 unauthorized，无版本查询通道",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 52,
+      "id": "34",
+      "label": "A 对第 2 条消息的正式回复 (response_state 落为 replied 的那一次)",
+      "count": "0",
+      "scope": "A(session-11f22f91)",
+      "time": "-",
+      "source": "S1 messages.response_state",
+      "note": "reply 行 response_state 仍为 pending；A 的 turnOutline 第 5 轮明确写明'不向该线程回发消息'",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    },
+    {
+      "line": 53,
+      "id": "35",
+      "label": "消息投递后的宿主侧执行归因 (execution_state)",
+      "count": "**未核实**",
+      "scope": "host",
+      "time": "-",
+      "source": "不可观测",
+      "note": "两条消息 execution_state 均为 unknown，插件未落库执行归因；仅 transcript 有模型侧回应",
+      "myValue": null,
+      "basis": "",
+      "supported": null
+    }
+  ],
+  "summary": {
+    "totalRows": 35,
+    "consistent": 23,
+    "mismatch": 1,
+    "unverifiable": 11,
+    "myRestartCount": 16,
+    "myProcessCount": "9",
+    "dbCounts": {
+      "message_events": 7,
+      "delivery_attempts": 2,
+      "messages": 2,
+      "bindings": 2,
+      "slot_revisions": 2,
+      "operations": 14
+    }
+  },
+  "consistency": {
+    "mdRows": 35,
+    "jsonRowCount": 35,
+    "jsonRowsLen": 35,
+    "mismatches": [
+      {
+        "id": "1",
+        "issue": "missing in json"
+      },
+      {
+        "id": "2",
+        "issue": "missing in json"
+      },
+      {
+        "id": "3",
+        "issue": "missing in json"
+      },
+      {
+        "id": "4",
+        "issue": "missing in json"
+      },
+      {
+        "id": "5",
+        "issue": "missing in json"
+      },
+      {
+        "id": "6",
+        "issue": "missing in json"
+      },
+      {
+        "id": "7",
+        "issue": "missing in json"
+      },
+      {
+        "id": "8",
+        "issue": "missing in json"
+      },
+      {
+        "id": "9",
+        "issue": "missing in json"
+      },
+      {
+        "id": "10",
+        "issue": "missing in json"
+      },
+      {
+        "id": "11",
+        "issue": "missing in json"
+      },
+      {
+        "id": "12",
+        "issue": "missing in json"
+      },
+      {
+        "id": "13",
+        "issue": "missing in json"
+      },
+      {
+        "id": "14",
+        "issue": "missing in json"
+      },
+      {
+        "id": "15",
+        "issue": "missing in json"
+      },
+      {
+        "id": "16",
+        "issue": "missing in json"
+      },
+      {
+        "id": "17",
+        "issue": "missing in json"
+      },
+      {
+        "id": "18",
+        "issue": "missing in json"
+      },
+      {
+        "id": "19",
+        "issue": "missing in json"
+      },
+      {
+        "id": "20",
+        "issue": "missing in json"
+      },
+      {
+        "id": "21",
+        "issue": "missing in json"
+      },
+      {
+        "id": "22",
+        "issue": "missing in json"
+      },
+      {
+        "id": "23",
+        "issue": "missing in json"
+      },
+      {
+        "id": "24",
+        "issue": "missing in json"
+      },
+      {
+        "id": "25",
+        "issue": "missing in json"
+      },
+      {
+        "id": "26",
+        "issue": "missing in json"
+      },
+      {
+        "id": "27",
+        "issue": "missing in json"
+      },
+      {
+        "id": "28",
+        "issue": "missing in json"
+      },
+      {
+        "id": "29",
+        "issue": "missing in json"
+      },
+      {
+        "id": "30",
+        "issue": "missing in json"
+      },
+      {
+        "id": "31",
+        "issue": "missing in json"
+      },
+      {
+        "id": "32",
+        "issue": "missing in json"
+      },
+      {
+        "id": "33",
+        "issue": "missing in json"
+      },
+      {
+        "id": "34",
+        "issue": "missing in json"
+      },
+      {
+        "id": "35",
+        "issue": "missing in json"
+      }
+    ]
+  }
+}

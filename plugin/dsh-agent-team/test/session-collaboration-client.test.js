@@ -135,10 +135,13 @@ function harness(t, options = {}) {
   slots = []; deps = []; cleanups = []; pendingEffects = []; cursor = 0
   function render() { cursor = 0; tree = component(props); const effects = pendingEffects; pendingEffects = []; for (const effect of effects) effect(); return tree }
   async function settle() { for (let i = 0; i < 8; i++) { render(); await tick() }; return tree }
-  function control(label) { const node = nodes(tree).find(row => row.props?.['aria-label'] === label); assert.ok(node, `control: ${label}`); return node }
-  function button(label) { const node = nodes(tree).find(row => row.type === 'button' && text(row) === label); assert.ok(node, `button: ${label}`); return node }
+  function navigate(section){const name={binding:'角色绑定',messages:'消息协作',organization:'组织权限',prompts:'角色提示词'}[section];const nav=nodes(tree).find(row=>row.type==='button'&&text(row)===name);if(nav){nav.props.onClick();render()}}
+  function flowStep(step){navigate('binding');const title={choose:'选择角色与会话',confirm:'核对并确认绑定',complete:'查看完成回执'}[step];const button=nodes(tree).find(row=>row.type==='button'&&row.props?.className==='atw-collab-step'&&text(row).includes(title));if(button&&!button.props.disabled&&button.props['aria-current']!=='step'){button.props.onClick();render()}if(step==='confirm'&&nodes(tree).some(row=>row.type==='button'&&text(row)==='继续到绑定核对')){const next=nodes(tree).find(row=>row.type==='button'&&text(row)==='继续到绑定核对');next.props.onClick();render()}}
+  function ensureMode(mode){const label=mode==='new'?'新建普通会话':'核对已有会话';const current=nodes(tree).find(row=>row.type==='button'&&text(row)===label);if(current&&!current.props.disabled){current.props.onClick();render()}}
+  function control(label) { let node = nodes(tree).find(row => row.props?.['aria-label'] === label);if(!node){const binding=['绑定角色','已有普通会话 ID','提供商','模型','推理强度（可选）','我明确选择此模型','显示标题（可选）'].includes(label);if(binding){flowStep('choose');if(label==='已有普通会话 ID')ensureMode('existing')}else navigate('messages');node=nodes(tree).find(row=>row.props?.['aria-label']===label)}assert.ok(node, `control: ${label}`); return node }
+  function button(label) { let node=nodes(tree).find(row=>row.type==='button'&&text(row)===label);if(!node){const choose=['新建普通会话','核对已有会话','核对并复用（不创建）','创建并选择明确模型'].includes(label);const confirm=['继续到绑定核对','保存角色绑定','返回上一步'].includes(label);const complete=label==='查看完成回执';if(choose){flowStep('choose');if(label==='创建并选择明确模型')ensureMode('new');if(label==='核对并复用（不创建）')ensureMode('existing')}else if(confirm)flowStep('confirm');else if(complete)flowStep('complete');else navigate('messages');node=nodes(tree).find(row=>row.type==='button'&&text(row)===label)}assert.ok(node,`button: ${label}`);return node }
   const api = {calls, storage, messages, createdRoots, render, settle, panelTree, props,
-    get tree() { return tree },
+    get tree() { return tree },navigate,
     text: () => text(tree),
     action: name => calls.filter(call => call.input?.action === name),
     input(label, value) { const node = control(label); assert.ok(!node.props.disabled); node.props.onChange({target: {value}}); render() },
@@ -170,7 +173,7 @@ function harness(t, options = {}) {
     },
     options(label) { return nodes(control(label)).filter(row => row.type === 'option').map(row => row.props.value) },
     optionLabels(label) { return nodes(control(label)).filter(row => row.type === 'option').map(row => text(row.children)) },
-    check(label, checked) { const holder = nodes(tree).find(row => row.type === 'label' && text(row).includes(label)); assert.ok(holder, label); const node = nodes(holder).find(row => row.type === 'input' && row.props.type === 'checkbox'); assert.ok(!node.props.disabled); node.props.onChange({target: {checked}}); render() },
+    check(label, checked) { let holder = nodes(tree).find(row => row.type === 'label' && text(row).includes(label));if(!holder){if(label.includes('候选会话'))flowStep('confirm');else if(label.includes('模型')||label.includes('默认模型'))flowStep('choose');holder=nodes(tree).find(row=>row.type==='label'&&text(row).includes(label))} assert.ok(holder, label); const node = nodes(holder).find(row => row.type === 'input' && row.props.type === 'checkbox'); assert.ok(!node.props.disabled); node.props.onChange({target: {checked}}); render() },
     click(label) { const node = button(label); assert.ok(!node.props.disabled, `disabled: ${label}`); node.props.onClick(); render() },
     submit(label, twice = false) { const node = button(label); assert.ok(!node.props.disabled, `disabled submit: ${label}`); const form = nodes(tree).find(row => row.type === 'form' && nodes(row).includes(node)); const event = {preventDefault() {}}; form.props.onSubmit(event); if (twice) form.props.onSubmit(event); render() },
     button, control,
@@ -222,7 +225,8 @@ test('ROLE-01/03 another workspace defaults to project commander and global take
   assert.equal(h.control('绑定角色').props.value,'project-commander')
   h.input('已有普通会话 ID','replacement-root');h.submit('核对并复用（不创建）');await h.settle()
   h.select('绑定角色','overall-commander')
-  assert.match(h.text(),/现任：总指挥/);assert.match(h.text(),/旧会话将失去/)
+  h.click('继续到绑定核对')
+  assert.match(h.text(),/当前已绑定：总指挥/);assert.match(h.text(),/保存会替换它/)
   h.check('已核对候选会话',true);h.submit('保存角色绑定');await h.settle()
   const bound=h.action('session-root-bind')[0].input
   assert.equal(bound.workspaceId,'wb');assert.equal(bound.expectedRevision,1)
@@ -235,7 +239,7 @@ test('ROLE-03 missing slot snapshot cannot be guessed as revision zero from empt
   await h.settle();h.input('已有普通会话 ID','ordinary-root');h.submit('核对并复用（不创建）');await h.settle()
   h.check('已核对候选会话',true)
   assert.equal(h.button('保存角色绑定').props.disabled,true)
-  assert.match(h.text(),/角色版本尚未确认/);assert.equal(h.action('session-root-bind').length,0)
+  assert.match(h.text(),/角色版本.*未确认/);assert.equal(h.action('session-root-bind').length,0)
 })
 
 test('ROLE-02/04 created model-required receipt survives bind failure and retry never recreates',async t=>{
@@ -269,6 +273,7 @@ test('existing only validates preserve; new requires explicit provider/model and
   h.select('提供商', 'provider-a'); h.select('模型', 'model-a')
   assert.ok(h.button('创建并选择明确模型').props.disabled)
   h.check('后台修改全局默认模型', true)
+  h.click('新建普通会话');h.select('提供商','provider-a');h.select('模型','model-a');h.check('后台修改全局默认模型',true)
   h.submit('创建并选择明确模型', true); await h.settle()
   const created = h.action('session-root-ensure')[1].input
   assert.equal(h.action('session-root-ensure').length, 2)
@@ -322,6 +327,26 @@ test('unknown offers reconciliation only; it never auto resends and reply is exp
   assert.equal(reply.targetBindingId, undefined)
   assert.match(h.text(), /关联原消息：message-1/)
   assert.match(h.text(), /默认无需再回复/)
+})
+
+test('pending message journal stays visible across sections and section changes never send',async t=>{
+  const storage=new Map(),h=harness(t,{storage,loseReceiptAfterCommit:()=>true});await h.settle()
+  h.input('发送身份','a');await h.settle();h.input('接收对象','b');h.input('消息正文','keep original request')
+  h.submit('发送消息');await h.settle()
+  const send=h.action('command-message-send')[0].input,record=journal(storage).a
+  assert.ok(record);assert.equal(record.requestId,send.requestId)
+  for(const section of ['organization','prompts','binding']){
+    h.navigate(section)
+    assert.match(h.text(),new RegExp(send.requestId))
+    assert.match(h.text(),/本次发送结果未知/)
+    assert.ok(h.button('查看消息工作区'))
+    assert.equal(h.action('command-message-send').length,1)
+  }
+  h.navigate('messages');assert.equal(h.action('command-message-send').length,1)
+  assert.ok(h.button('读取消息记录'))
+  h.click('读取消息记录');await h.settle()
+  assert.equal(h.action('command-message-send').length,1)
+  assert.ok(h.action('command-message-inspect').length>0)
 })
 
 test('unknown transport retains root operation across reload and query never repeats ensure', async t => {
@@ -585,6 +610,7 @@ test('a second deliberate identical root creation follows successful binding; do
   assert.equal(h.action('session-root-ensure').length, 1); assert.equal(h.createdRoots.length, 1)
   assert.equal(h.button('创建并选择明确模型').props.disabled,true)
   h.check('已核对候选会话',true);h.submit('保存角色绑定');await h.settle()
+  h.click('新建普通会话');h.select('提供商','provider-a');h.select('模型','model-a');h.check('后台修改全局默认模型',true)
   h.submit('创建并选择明确模型', true); await h.settle()
   const calls = h.action('session-root-ensure')
   assert.equal(calls.length, 2); assert.notEqual(calls[0].input.operationId, calls[1].input.operationId)
@@ -848,15 +874,19 @@ test('catalog failure blocks creation instead of silently falling back to typing
   assert.ok(h.button('创建并选择明确模型').props.disabled)
 })
 
-test('cockpit shell never branches on the host-controlled container width', async t => {
+test('cockpit container adapts only the content grid without changing the host shell', async t => {
   const h = harness(t); await h.settle()
   // Read the stylesheet straight from the source the panel renders, so the test
   // cannot pass on a stale or partial tree.
   const css = [CSS_SOURCE, SHELL_CSS_SOURCE, COCKPIT_CSS_SOURCE].filter(Boolean).join('\n')
   assert.ok(css.length > 0, 'stylesheet should be readable from the bundle source')
-  // A @container query measured the root element's own content box, which
-  // collapses inside a host slot and broke the shell at full window size.
-  assert.doesNotMatch(css, /@container/)
+  // Container sizing is restricted to a named inner layout boundary.
+  // The host shell must never acquire layout/display/height overrides.
+  const queries=[...css.matchAll(/@container ([^{]+)\{([\s\S]*?)(?=\n|$)/g)]
+  assert.ok(queries.length>0)
+  assert.ok(queries.every(([,condition])=>/^(?:cockpit-layout|collaboration)\s/.test(condition.trim())))
+  for(const [, ,rules] of queries)assert.doesNotMatch(rules, /(?:^|})\s*\.(?:atw|atw-cockpit-root|atw-cockpit-wrap)\s*\{/)
+  assert.match(css,/container:cockpit-layout \/ inline-size/)
   assert.match(css, /@media \(max-width:1100px\)/)
   // Drill-downs are centered wide modals, not a rail or a narrow drawer.
   assert.match(css, /\.atw-modal-overlay\{/)
@@ -1087,4 +1117,34 @@ test('ID copy writes only the full selected ID and announces success; clipboard 
   const values=[];const h=harness(t,{navigator:{clipboard:{writeText:async value=>values.push(value)}}});await h.settle();h.select('发送身份','a');await h.settle();h.select('接收对象','b')
   h.click('复制会话 ID');await h.settle();assert.deepEqual(values,['sa']);assert.match(h.text(),/已复制/)
   const noClipboard=harness(t);await noClipboard.settle();noClipboard.select('发送身份','a');await noClipboard.settle();noClipboard.click('复制会话 ID');await noClipboard.settle();assert.match(noClipboard.text(),/剪贴板不可用.*手动复制/)
+})
+for (const stage of ['ensure','bind']) {
+  test(`service redetection after ${stage} owns its failure region`, async t => {
+    let fail = false
+    const h = harness(t,{intercept:async(input,{response}) => !input && fail ? response({code:'HOST_OFFLINE',message:'redetection failed'},503):null})
+    await h.settle()
+    h.input('已有普通会话 ID','existing-ready');h.submit('核对并复用（不创建）');await h.settle()
+    if(stage==='bind'){h.check('已核对候选会话',true);h.submit('保存角色绑定');await h.settle()}
+    fail=true;h.click('重新检测服务');await h.settle()
+    const service=nodes(h.tree).find(row=>row.type==='section' && nodes(row).some(n=>n.type==='h3' && text(n)==='服务能力'))
+    assert.match(text(service),/HOST_OFFLINE：redetection failed/)
+    for(const heading of ['① 新建或核对已有普通会话','② 明确绑定角色']){
+      const section=nodes(h.tree).find(row=>row.type==='section' && nodes(row).some(n=>n.type==='h3' && text(n)===heading))
+      assert.ok(!text(section).includes('redetection failed'))
+    }
+  })
+}
+
+test('late ensure failure cannot replace service redetection error',async t=>{
+  const wait=deferred();let fail=false
+  const h=harness(t,{intercept:async(input,{response})=>{
+    if(input?.action==='session-root-ensure') return wait.promise
+    if(!input && fail) return response({code:'HOST_OFFLINE',message:'current detection'},503)
+  }})
+  await h.settle();h.input('已有普通会话 ID','old-root');h.submit('核对并复用（不创建）')
+  // Redetection is a lifecycle change; invoke the actual handler even while controls are disabled.
+  fail=true;h.button('重新检测服务').props.onClick();await h.settle()
+  wait.resolve({ok:false,status:503,json:async()=>({ok:false,error:{code:'OLD_ERROR',message:'old ensure'}})})
+  await h.settle()
+  assert.match(h.text(),/HOST_OFFLINE：current detection/);assert.ok(!h.text().includes('OLD_ERROR'))
 })

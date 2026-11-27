@@ -1,16 +1,55 @@
 {
   "name": "dsh-agent-team",
-  "version": "0.7.0-rc.4",
+  "version": "0.7.0-rc.32",
   "description": "团队指挥台：管理工作区项目、任务、真实 Agent 状态与执行指令。",
   "author": "Local",
   "license": "MIT",
   "type": "module",
   "main": "./src/index.js",
-  "exports": {".": "./src/index.js", "./client": "./lib/client.js", "./package.json": "./package.json"},
-  "files": ["src/*.js", "src/*.py", "lib/client.js", "templates", "docs/*.md", "cordis.patch.yml", "README.md", "LICENSE"],
-  "scripts": {"build": "node scripts/build.mjs", "test": "node --test test/*.test.js", "prepack": "node scripts/build.mjs"},
-  "dependencies": {"@deepseek-ai/schemastery": "^3.18.5"},
-  "peerDependencies": {"@deepseek-ai/cordis": ">=4.0.2 <5.0.0-0", "@deepseek-ai/dsh-client-connection": ">=0.1.5-rc.2 <0.3.0-0", "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0"},
-  "peerDependenciesMeta": {"@deepseek-ai/dsh-tools": {"optional": true}},
-  "dsh": {"manifestVersion": 1, "bundle": {"patch": "./cordis.patch.yml"}, "client": {"platform": "web", "inject": ["dsh-desktop-workbenches", "@deepseek-ai/dsh-api-session-controller"]}}
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/*.js",
+    "src/*.py",
+    "lib/client.js",
+    "templates",
+    "docs/*.md",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js",
+    "prepack": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.5"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.2 <5.0.0-0",
+    "@deepseek-ai/dsh-client-connection": ">=0.1.5-rc.2 <0.3.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "dsh-desktop-workbenches",
+        "@deepseek-ai/dsh-api-session-controller"
+      ]
+    }
+  }
 }

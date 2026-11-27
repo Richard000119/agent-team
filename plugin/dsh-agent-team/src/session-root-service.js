@@ -230,11 +230,14 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     }
     return result(op,!reserved.created)
   }
+  // Role slots carry IDENTITY only (`role:<key>`): bound() still authorizes dispatch
+  // solely through the two commander slots, so a role binding can never grant command.
+  const ROLE_SLOT=/^role:[\p{L}\p{N}][\p{L}\p{N}_-]{0,39}$/u
+  function slotOf(input){const slot=input.slot;if(typeof slot==='string'&&(['overall-commander','project-commander'].includes(slot)||ROLE_SLOT.test(slot)))return slot;fail('INVALID_SLOT')}
   async function bindRoot(auth,input,call = {}) {
     shape(input,['operationId','workspaceId','slot','sessionId','expectedRevision'])
     const normalized = {operationId:field(input.operationId,'OPERATION_ID'),workspaceId:field(input.workspaceId,'WORKSPACE_ID'),
-      slot:input.slot,sessionId:field(input.sessionId,'SESSION_ID'),expectedRevision:input.expectedRevision}
-    if (!['overall-commander','project-commander'].includes(input.slot)) fail('INVALID_SLOT')
+      slot:slotOf(input),sessionId:field(input.sessionId,'SESSION_ID'),expectedRevision:input.expectedRevision}
     if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 0) fail('INVALID_REVISION')
     await workspace(normalized.workspaceId,'session-root-bind')
     const bootstrapped = await bootstrap(auth,normalized.slot,normalized.workspaceId,normalized.sessionId)
@@ -246,9 +249,8 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
   }
   async function unbindRoot(auth,input,call={}) {
     shape(input,['operationId','workspaceId','slot','sessionId','bindingId','expectedRevision'])
-    const normalized={operationId:field(input.operationId,'OPERATION_ID'),workspaceId:field(input.workspaceId,'WORKSPACE_ID'),slot:input.slot,
+    const normalized={operationId:field(input.operationId,'OPERATION_ID'),workspaceId:field(input.workspaceId,'WORKSPACE_ID'),slot:slotOf(input),
       sessionId:field(input.sessionId,'SESSION_ID'),bindingId:field(input.bindingId,'BINDING_ID'),expectedRevision:input.expectedRevision}
-    if(!['overall-commander','project-commander'].includes(input.slot))fail('INVALID_SLOT')
     if(!Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0)fail('INVALID_REVISION')
     const authority=await management(auth,input.slot,call)
     await workspace(normalized.workspaceId,'session-root-bind')
@@ -315,8 +317,39 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     const archived = new Set(registry.archivedSessionIds ?? [])
     const bound = new Map()
     for (const binding of store.listBindings() ?? []) bound.set(binding.sessionId,{bindingId:binding.bindingId,slot:binding.slot,revision:binding.revision})
+    // The host registry may withhold `sessionIds` (it is a hint, never an authority), and
+    // an empty hint must not make the picker permanently unusable. Fall back to the
+    // sessions service catalogue in that case, and always include sessions that already
+    // hold a binding so re-binding the current commander stays possible.
+    const sessionIds = [...new Set(w.sessionIds ?? [])]
+    if (!sessionIds.length) {
+      try {
+        const listed = lookup('sessions')
+        const raw = typeof listed?.list === 'function' ? await listed.list() : null
+        for (const row of (Array.isArray(raw) ? raw : raw?.sessions ?? [])) {
+          const id = typeof row === 'string' ? row : row?.id ?? row?.sessionId
+          if (typeof id === 'string' && id) sessionIds.push(id)
+        }
+      } catch { /* registry-only listing */ }
+    }
+    for (const sessionId of bound.keys()) if (!sessionIds.includes(sessionId)) sessionIds.push(sessionId)
+    // The header carries no title: DSH titles live in the session projection (live agent
+    // -> sessionProjections, cold session -> sessionProjectionCache). Without this the
+    // picker showed raw session ids only, which made choosing a commander impossible.
+    const titleFor = meta => {
+      if (typeof meta.title === 'string' && meta.title.trim()) return meta.title.trim()
+      try {
+        const live = lookup('agents')?.get?.(meta.id)?.session ?? null
+        const snapshot = live
+          ? lookup('sessionProjections')?.cachedSnapshot?.(live)
+          : lookup('sessionProjectionCache')?.cachedSnapshot?.(meta)
+        const projected = snapshot?.values?.title
+        if (typeof projected === 'string' && projected.trim()) return projected.trim()
+      } catch { /* title stays unknown; the id is still shown */ }
+      return null
+    }
     const rows = []
-    for (const sessionId of [...new Set(w.sessionIds ?? [])]) {
+    for (const sessionId of [...new Set(sessionIds)]) {
       if (archived.has(sessionId)) continue
       let snapshot,meta
       try { snapshot = await adapter.inspect(sessionId,call);meta = snapshot?.meta } catch (error) {
@@ -326,7 +359,7 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
       if (!meta || meta.id !== sessionId) continue
       if (meta.origin === 'subagent' || meta.parentSession !== undefined) continue
       if (!await sessionDirectoryMatches(meta.cwd,w.path)) continue
-      rows.push({sessionId,title:typeof meta.title === 'string' && meta.title ? meta.title : sessionId,
+      rows.push({sessionId,title:titleFor(meta) ?? sessionId,
         cwd:w.path,modelState:sessionModelEvidence(snapshot.events).modelState,binding:bound.get(sessionId) ?? null})
     }
     rows.sort((a,b) => (a.binding ? 1 : 0) - (b.binding ? 1 : 0) || a.title.localeCompare(b.title))

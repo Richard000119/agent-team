@@ -43,3 +43,25 @@ projects/session-link-review/artifacts/**/*.tgz
 projects/session-link-review/artifacts/a2-workbench/
 projects/session-link-review/artifacts/bootstrap-fix/
 projects/session-link-review/artifacts/install-0.5.8/
+
+# 模型派发运行时队列（sqlite 账本 + jsonl 收发记录，每轮运行都会变，仅留磁盘不入库）
+.agent-team-model-dispatch/
+
+# UI 迭代的一次性运行产物：截图、预览目录、探针脚本、哈希快照、超长回归日志
+# （单份测试日志可达 87MB；产物可用 plugin/dsh-agent-team/scripts/ 下的脚本重跑）
+output/ui-*
+output/update-ui002.mjs
+
+# 插件自带的 UI 预览与打包产物（截图/日志/候选 tgz，可用 scripts/ 重跑）
+plugin/dsh-agent-team/output/
+
+# 依赖锁文件只认 npm 的 package-lock.json，pnpm 顺手生成的锁文件不重复入库
+plugin/dsh-agent-team/pnpm-lock.yaml
+
+# 宿主 app.asar 解包快照（可由安装包重新解包，体积大且非本项目源码）
+projects/session-link-review/artifacts/AUDIT-001/host-session-controller/
+
+# QA/复审工作区：解包出来的候选 tarball、会话转录（jsonl/zstd）、超大日志扫描
+# 同上，验收结论以 qa/*.md 与 ac*.json 为准，工作区可重跑
+projects/session-link-review/artifacts/SESS-008/**/work/
+projects/session-link-review/artifacts/SESS-008/qa/raw/

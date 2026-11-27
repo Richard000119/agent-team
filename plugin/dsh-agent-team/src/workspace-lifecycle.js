@@ -23,14 +23,14 @@
 // Tracker runtime dependencies are copied from the PLUGIN-BUNDLED template
 // (templates/tracker/, design-review S-6 suggestion), never from the control root.
 
-import { mkdirSync, existsSync, readFileSync, writeFileSync, renameSync, readdirSync, lstatSync } from 'node:fs'
+import { mkdirSync, existsSync, readFileSync, writeFileSync, renameSync, readdirSync, lstatSync, unlinkSync, rmdirSync } from 'node:fs'
 import { mkdir, realpath, copyFile } from 'node:fs/promises'
-import { join, dirname } from 'node:path'
+import { join, dirname, relative } from 'node:path'
 import { randomUUID, createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { fileURLToPath } from 'node:url'
 import { text, samePath } from './core.js'
-import { withIdentityCommitLock } from './identity-commit-lock.js'
+import { withIdentityCommitLock, IDENTITY_COMMIT_LOCK_DIRECTORY } from './identity-commit-lock.js'
 import {
   buildImportPlan, commitImportPlanSafe, loadMappingDocument, findProjectByWorkspaceId,
   DEFAULT_MAPPING_PATH, LEDGER_FILES, sha256Hex, listProjectDirs, observeProjectDir, observationFingerprint,
@@ -38,6 +38,7 @@ import {
 
 export const WORKSPACE_ACTIONS = Object.freeze([
   'workspace-status', 'workspace-enable', 'workspace-migration-preview', 'workspace-migration-export', 'workspace-migration-apply',
+  'workspace-reset-plugin-state',
 ])
 
 const DEFAULT_TEMPLATE_DIR = fileURLToPath(new URL('../templates/tracker/', import.meta.url))
@@ -72,6 +73,174 @@ function atomicWriteJsonSync(path, value) {
   const tmp = `${path}.tmp-${process.pid}-${Date.now()}`
   writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, 'utf8')
   renameSync(tmp, path)
+}
+
+// ---------------------------------------------------------------------------
+// "A 方案" reset scope (workspace-reset-plugin-state).
+//
+// Only PLUGIN STATE is relocated into a read-only backup directory; every
+// projects/<slug> business file (tasks.json / project.json / goal.md /
+// events.jsonl / decisions.json and anything else) stays byte-identical in
+// place. The backup root itself (reset-backups/) and the receipt directory are
+// never move targets, so an interrupted reset is always locatable.
+// ---------------------------------------------------------------------------
+const RESET_BACKUP_ROOT = '.agent-team-manager/reset-backups'
+const RESET_RECEIPT_ROOT = '.agent-team-manager/reset-receipts'
+// Frozen order (also the order the receipt records). Missing entries are skipped.
+const RESET_FILE_TARGETS = Object.freeze([
+  DEFAULT_MAPPING_PATH,
+  '.agent-team-manager/workspace.json',
+  '.agent-team-manager/management.json',
+  '.agent-team-manager/workspaces.json',
+  '.agent-team-manager/org.json',
+])
+const RESET_DIR_TARGETS = Object.freeze([
+  '.agent-team-workbench-p0',
+  '.agent-team-manager/migrations',
+  '.agent-team-session-roots',
+  '.agent-team-command-messages',
+  '.agent-team-model-dispatch',
+])
+// Business files that MUST stay byte-identical across a reset (the invariant
+// asserted by the route tests). `decisions.json` belongs to the project content.
+const RESET_LEDGER_FILES = Object.freeze(['project.json', 'tasks.json', 'goal.md', 'events.jsonl', 'decisions.json'])
+
+const toPosix = value => String(value).replace(/\\/g, '/')
+const relativePosix = (root, absolute) => toPosix(relative(root, absolute))
+const sha256Bytes = bytes => createHash('sha256').update(bytes).digest('hex')
+
+/**
+ * Digest one reset target BEFORE it is moved. A file contributes its own bytes;
+ * a directory contributes a deterministic manifest digest (sorted relative path,
+ * byte size, content sha256 per regular file) plus the summed byte count. Any
+ * symlink (file, directory or junction) is refused: moving one would either
+ * escape the workspace or make the recorded digest a lie.
+ */
+function resetTargetDigest(absolute, label) {
+  const stat = lstatSync(absolute)
+  if (stat.isSymbolicLink()) fail('PATH_FORBIDDEN', 403, `重置目标不允许符号链接或联接：${label}`)
+  if (stat.isFile()) {
+    const bytes = readFileSync(absolute)
+    return { kind: 'file', bytes: bytes.length, sha256: sha256Bytes(bytes), files: 1 }
+  }
+  if (!stat.isDirectory()) fail('PATH_FORBIDDEN', 403, `重置目标类型不受支持：${label}`)
+  const manifest = []
+  let total = 0
+  const pending = [{ absolute, rel: '' }]
+  while (pending.length > 0) {
+    const current = pending.pop()
+    for (const dirent of readdirSync(current.absolute, { withFileTypes: true })) {
+      const childRel = current.rel ? `${current.rel}/${dirent.name}` : dirent.name
+      const childAbsolute = join(current.absolute, dirent.name)
+      if (dirent.isSymbolicLink()) fail('PATH_FORBIDDEN', 403, `重置目录内不允许符号链接或联接：${label}/${childRel}`)
+      if (dirent.isDirectory()) { pending.push({ absolute: childAbsolute, rel: childRel }); continue }
+      if (!dirent.isFile()) fail('PATH_FORBIDDEN', 403, `重置目录内存在不受支持的文件类型：${label}/${childRel}`)
+      const bytes = readFileSync(childAbsolute)
+      total += bytes.length
+      manifest.push([childRel, bytes.length, sha256Bytes(bytes)])
+    }
+  }
+  manifest.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+  return { kind: 'dir', bytes: total, sha256: sha256Bytes(JSON.stringify(manifest)), files: manifest.length }
+}
+
+/** Read-only inventory of plugin-state targets that exist on this root. */
+function resetTargets(root) {
+  const targets = []
+  for (const rel of RESET_FILE_TARGETS) {
+    if (existsSync(join(root, rel))) targets.push({ rel, kind: 'file' })
+  }
+  for (const rel of RESET_DIR_TARGETS) {
+    if (existsSync(join(root, rel))) targets.push({ rel, kind: 'dir' })
+  }
+  // Per-project tracker locks are plugin state, not task content.
+  const projectsDir = join(root, 'projects')
+  if (existsSync(projectsDir) && lstatSync(projectsDir).isDirectory()) {
+    const names = readdirSync(projectsDir, { withFileTypes: true })
+      .filter(dirent => dirent.isDirectory())
+      .map(dirent => dirent.name)
+    for (const name of names.sort()) {
+      const rel = `projects/${name}/.agent-team.lock`
+      if (existsSync(join(root, rel))) targets.push({ rel, kind: 'file' })
+    }
+  }
+  return targets
+}
+
+/** Read-only snapshot of the business content a reset promises to keep. */
+function ledgerSnapshot(root) {
+  const kept = { projects: [], ledgerFiles: [] }
+  const projectsDir = join(root, 'projects')
+  if (!existsSync(projectsDir)) return kept
+  for (const dirent of readdirSync(projectsDir, { withFileTypes: true })) {
+    if (!dirent.isDirectory()) continue
+    kept.projects.push(dirent.name)
+    for (const name of RESET_LEDGER_FILES) {
+      const absolute = join(projectsDir, dirent.name, name)
+      if (!existsSync(absolute)) continue
+      const stat = lstatSync(absolute)
+      if (stat.isSymbolicLink() || !stat.isFile()) continue
+      const bytes = readFileSync(absolute)
+      kept.ledgerFiles.push({ rel: `projects/${dirent.name}/${name}`, bytes: bytes.length, sha256: sha256Bytes(bytes) })
+    }
+  }
+  kept.projects.sort()
+  kept.ledgerFiles.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0))
+  return kept
+}
+
+/**
+ * Root-scope writer lock for the reset, using the SAME lock directory as
+ * `withIdentityCommitLock` so a concurrent enable / migration-apply is refused
+ * with IDENTITY_COMMIT_LOCKED (and vice versa).
+ *
+ * Why not call withIdentityCommitLock itself: that helper reserves the EXISTING
+ * p0 SQLite writer slot (mode=rw + BEGIN IMMEDIATE), and on Windows a directory
+ * containing a file with an open handle cannot be renamed (EPERM). The reset
+ * contract requires `.agent-team-workbench-p0/` to be MOVED, so holding a live
+ * p0 handle for the whole operation makes the required move impossible. This
+ * lock keeps the identical protocol (exclusive mkdir + owner token, ownership
+ * checked cleanup) and the identical error codes.
+ */
+async function withResetRootLock(root, callback) {
+  let rootStat
+  try { rootStat = lstatSync(root) } catch (error) {
+    fail('IDENTITY_COMMIT_PATH_INVALID', 409, `无法检查工作区根目录：${error?.message ?? error}`)
+  }
+  if (rootStat.isSymbolicLink() || !rootStat.isDirectory()) fail('IDENTITY_COMMIT_PATH_INVALID', 409, '工作区根目录必须是真实目录')
+  const lockPath = join(root, IDENTITY_COMMIT_LOCK_DIRECTORY)
+  let lockStat
+  try {
+    mkdirSync(lockPath)
+    lockStat = lstatSync(lockPath)
+  } catch (error) {
+    if (error?.code === 'EEXIST') fail('IDENTITY_COMMIT_LOCKED', 409, '该工作区已有身份提交或重置正在进行；请等待完成后重试')
+    fail('IDENTITY_COMMIT_LOCK_FAILED', 409, `无法获取工作区重置锁：${error?.message ?? error}`)
+  }
+  const ownerPath = join(lockPath, 'owner')
+  const token = randomUUID()
+  let ownerWritten = false
+  let failure = null
+  try {
+    writeFileSync(ownerPath, token, { flag: 'wx', mode: 0o600 })
+    ownerWritten = true
+    return await callback()
+  } catch (error) {
+    failure = error
+    throw error
+  } finally {
+    let cleanupError = null
+    try {
+      const current = lstatSync(lockPath)
+      if (current.dev !== lockStat.dev || current.ino !== lockStat.ino) fail('IDENTITY_COMMIT_LOCK_OWNERSHIP_LOST', 409, '重置锁已被替换；拒绝清理')
+      if (ownerWritten) {
+        if (readFileSync(ownerPath, 'utf8') !== token) fail('IDENTITY_COMMIT_LOCK_OWNERSHIP_LOST', 409, '重置锁所有者已变化；拒绝清理')
+        unlinkSync(ownerPath)
+      }
+      rmdirSync(lockPath)
+    } catch (error) { cleanupError = error }
+    if (cleanupError && !failure) fail('IDENTITY_COMMIT_RELEASE_FAILED', 409, `重置锁释放失败：${cleanupError?.message ?? cleanupError}`)
+  }
 }
 
 // Never open the authority with SQLite: even mode=ro can create a missing shm,
@@ -496,16 +665,38 @@ export function createWorkspaceLifecycle(deps = {}) {
       (proof.observationFingerprint === current.observationFingerprint || proof.ledgerFingerprint && proof.ledgerFingerprint === current.ledgerFingerprint) && proof.p0Fingerprint === current.p0Fingerprint)
   }
 
+  function emptyP0Authority(root, plan) {
+    if (plan.p0?.available || plan.p0?.unknownReason !== 'P0_STORE_MISSING_BINDING') return false
+    const file = join(root, '.agent-team-workbench-p0', 'p0.sqlite3')
+    try {
+      return withReadOnlyDb(file, db => {
+        if (db.prepare('PRAGMA quick_check').all().some(row => row.quick_check !== 'ok')) return false
+        const names = db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'").all().map(row => row.name)
+        if (!['bindings', 'identities', 'drafts', 'confirmations'].every(name => names.includes(name))) return false
+        return names.every(name => db.prepare(`SELECT 1 FROM "${name.replace(/"/g, '""')}" LIMIT 1`).get() === undefined)
+      })
+    } catch { return false }
+  }
+
   async function enableRecovery(root, workspaceId, requestId, plan) {
     const loaded = readJsonFile(join(root, '.agent-team-manager', 'migrations', `enable-${requestId}`, 'checkpoint.json'))
     const record = loaded.data
     const base = { readOnly: true, workspaceId, requestId, found: loaded.exists, stage: record?.stage ?? null, safeReplay: false, canEndLegacyIntent: false }
+    // A browser can have saved the intent before the request ever reached the
+    // server. Only a completely untouched identity authority proves this case.
+    // Return no invented payload: the client must still match its local intent.
+    if (!loaded.exists) {
+      const absenceVerified = !readMarker(root) && !plan.loaded.exists &&
+        (plan.p0?.unknownReason === 'P0_STORE_ABSENT' && !plan.p0?.available || emptyP0Authority(root, plan))
+      return { ...base, absenceVerified, canEndLegacyIntent: absenceVerified }
+    }
     if (loaded.corrupt || !record || record.kind !== 'enable' || record.workspaceId !== workspaceId || record.requestId !== requestId || !samePath(record.canonicalRoot, root)) return base
     const payload = enablePayload(workspaceId, requestId, record.profileId ?? null, record.identityDecision)
     const fingerprint = sha256Hex(JSON.stringify({ workspaceId, profileId: record.profileId ?? null, ...(record.identityDecision ? { identityDecision: record.identityDecision } : {}) }))
     if (record.fingerprint !== fingerprint) return base
     const identityCommitted = committedProofMatches(record, plan)
     const marker = readMarker(root)
+    const legacyMarkerReplay = !record.identityDecision && marker?.requestId === requestId && marker.fingerprint === fingerprint
     // A failed attempt that carried an identityDecision is still abandonable when the
     // commit provably never happened: stage=failed, no identity/marker/index step, no
     // marker, no mapping and no committed proof. Requiring the absence of
@@ -514,7 +705,7 @@ export function createWorkspaceLifecycle(deps = {}) {
     const canEndLegacyIntent = record.stage === 'failed' && !marker && !plan.loaded.exists && !identityCommitted &&
       !record.steps?.some(step => ['identity', 'marker', 'index'].includes(step.step))
     return { ...base, payload, payloadHash: sha256Hex(JSON.stringify(payload)), fingerprint, identityCommitted,
-      safeReplay: Boolean(record.identityDecision && identityCommitted), canEndLegacyIntent,
+      safeReplay: Boolean(record.identityDecision ? identityCommitted : legacyMarkerReplay), canEndLegacyIntent,
       proof: identityCommitted ? identityProof(plan) : null }
   }
 
@@ -893,6 +1084,154 @@ export function createWorkspaceLifecycle(deps = {}) {
     })
   }
 
+  // ---- workspace-reset-plugin-state (A 方案: plugin state only, ledgers kept) ----
+
+  function workspaceTitle(workspaceId) {
+    try {
+      const row = registry?.get?.(workspaceId)
+      return typeof row?.title === 'string' ? row.title : null
+    } catch { return null }
+  }
+
+  async function resetPluginState(body) {
+    const workspaceId = text(body.workspaceId, 'workspaceId', 200)
+    const requestId = safeId(body.requestId, 'requestId')
+    const confirmName = text(body.confirmName, 'confirmName', 400)
+    // The reset is a destructive-adjacent control: the caller must prove it knows
+    // WHICH workspace. `workspace-status` is the only operation this module may
+    // resolve without a capability gate (workspace-context has no reset entry and
+    // must not be edited for this), so the context is resolved through status.
+    const context = await contexts.resolveContext(workspaceId, 'workspace-status')
+    const root = context.canonicalRoot
+    const title = workspaceTitle(workspaceId)
+    const accepted = [workspaceId, typeof title === 'string' ? title.trim() : null].filter(value => typeof value === 'string' && value)
+    if (!accepted.includes(confirmName)) {
+      fail('CONFIRM_NAME_MISMATCH', 400, '确认名称必须与工作区标题或工作区 ID 完全一致')
+    }
+    return withResetRootLock(root, async () => {
+      const receiptPath = join(root, RESET_RECEIPT_ROOT, `${requestId}.json`)
+      const prior = readJsonFile(receiptPath)
+      if (prior.exists && !prior.corrupt) {
+        const record = prior.data
+        if (record?.requestId !== undefined && record.requestId !== requestId) fail('REQUEST_ID_CONFLICT', 409, '重置回执的 requestId 不符')
+        if (record?.workspaceId !== undefined && record.workspaceId !== workspaceId) fail('REQUEST_ID_CONFLICT', 409, '同一 requestId 已用于其它工作区的重置')
+        if (record?.ok !== true) {
+          // Never report a failed/partial run as success, and never move twice.
+          fail('RESET_PARTIAL', 500, `上一次重置未完成（${record?.error?.code ?? record?.code ?? 'RESET_PARTIAL'}）；不重复移动；回执：${relativePosix(root, receiptPath)}，备份：${record?.backupDir ?? '无'}；核查后请使用新的 requestId 重试`, {
+            replayed: true, receiptPath: relativePosix(root, receiptPath),
+            backupDir: record?.backupDir ?? null, backupPath: record?.backupPath ?? null,
+            checkpointPath: record?.checkpointPath ?? null, moved: Array.isArray(record?.moved) ? record.moved : [],
+          })
+        }
+        contexts.invalidate(workspaceId)
+        return {
+          ok: true, replayed: true, workspaceId,
+          backupDir: record.backupDir ?? null, backupPath: record.backupPath ?? null,
+          moved: Array.isArray(record.moved) ? record.moved : [], kept: record.kept ?? ledgerSnapshot(root),
+          checkpointPath: record.checkpointPath ?? null, receiptPath: relativePosix(root, receiptPath),
+          notice: '同一 requestId 的重置已完成：幂等回放，不重复移动。',
+        }
+      }
+      // Read-only precheck: never create a directory before this point decides
+      // that something actually has to move.
+      const targets = resetTargets(root)
+      const before = ledgerSnapshot(root)
+      if (targets.length === 0) {
+        contexts.invalidate(workspaceId)
+        return {
+          ok: true, replayed: false, workspaceId, backupDir: null, backupPath: null, moved: [], kept: before,
+          checkpointPath: null, receiptPath: null,
+          notice: '没有需要移入备份的插件状态；未创建任何目录，任务内容保持原样。',
+        }
+      }
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-')
+      const baseName = `${stamp}-${requestId.slice(0, 8)}`
+      let backupRel = `${RESET_BACKUP_ROOT}/${baseName}`
+      for (let attempt = 2; existsSync(join(root, backupRel)); attempt += 1) backupRel = `${RESET_BACKUP_ROOT}/${baseName}-${attempt}`
+      const backupPath = join(root, backupRel)
+      const checkpointPath = join(backupPath, 'checkpoint.json')
+      const record = {
+        schemaVersion: 1, requestId, workspaceId, confirmName, canonicalRoot: root,
+        backupDir: backupRel, backupPath, checkpointPath: relativePosix(root, checkpointPath),
+        createdAt: iso(), stage: 'in-progress', steps: [], moved: [], kept: null, error: null,
+      }
+      const persist = () => {
+        atomicWriteJsonSync(checkpointPath, {
+          requestId, workspaceId, stage: record.stage, steps: record.steps, moved: record.moved,
+          backupDir: record.backupDir, kept: record.kept, error: record.error, updatedAt: iso(),
+        })
+        atomicWriteJsonSync(receiptPath, {
+          ...record, ok: record.stage === 'completed',
+          code: record.stage === 'completed' ? null : 'RESET_PARTIAL',
+          receiptPath: relativePosix(root, receiptPath), updatedAt: iso(),
+        })
+      }
+      const moved = record.moved
+      try {
+        mkdirSync(backupPath, { recursive: true })
+        record.steps.push({ step: 'reserve', at: iso(), detail: { targets: targets.length, backupDir: backupRel } })
+        persist()
+        // Release every cached store handle for this root BEFORE renaming: an open
+        // dispatch/roots handle makes the directory rename fail on Windows. The
+        // post-reset invalidate below refreshes the four-state probes again.
+        contexts.invalidate(workspaceId)
+        for (const target of targets) {
+          const fromAbsolute = join(root, target.rel)
+          const digest = resetTargetDigest(fromAbsolute, target.rel)
+          const toAbsolute = join(backupPath, target.rel)
+          mkdirSync(dirname(toAbsolute), { recursive: true })
+          renameSync(fromAbsolute, toAbsolute)
+          moved.push({
+            from: target.rel, to: `${backupRel}/${target.rel}`,
+            bytes: digest.bytes, sha256: digest.sha256, kind: digest.kind, files: digest.files,
+          })
+          record.steps.push({ step: 'move', at: iso(), detail: { from: target.rel, bytes: digest.bytes } })
+          persist()
+        }
+        // Verify: moved bytes reproduce their recorded digest, and the ledger did
+        // not drift while the plugin state was relocated.
+        for (const item of moved) {
+          const verified = resetTargetDigest(join(root, item.to), item.from)
+          if (verified.bytes !== item.bytes || verified.sha256 !== item.sha256) {
+            fail('RESET_VERIFY_FAILED', 409, `备份内容与记录摘要不一致：${item.from}`)
+          }
+        }
+        const after = ledgerSnapshot(root)
+        const beforeByRel = new Map(before.ledgerFiles.map(file => [file.rel, file.sha256]))
+        const drift = after.ledgerFiles
+          .filter(file => beforeByRel.get(file.rel) !== file.sha256)
+          .map(file => file.rel)
+          .concat([...beforeByRel.keys()].filter(rel => !after.ledgerFiles.some(file => file.rel === rel)))
+        if (drift.length > 0) fail('RESET_LEDGER_DRIFT', 409, `重置期间任务文件发生变化：${drift.join('、')}`)
+        record.stage = 'completed'
+        record.kept = after
+        record.steps.push({ step: 'verify', at: iso(), detail: { moved: moved.length, ledgerFiles: after.ledgerFiles.length, drift: [] } })
+        persist()
+        for (const key of [...previews.keys()]) if (key === workspaceId || key.startsWith(`${workspaceId}/`)) previews.delete(key)
+        contexts.invalidate(workspaceId)
+        return {
+          ok: true, replayed: false, workspaceId,
+          backupDir: backupRel, backupPath, moved, kept: after,
+          checkpointPath: relativePosix(root, checkpointPath), receiptPath: relativePosix(root, receiptPath),
+          notice: `已将 ${moved.length} 项插件状态移入备份；projects/* 任务内容保持原样，可随时按备份回滚。`,
+        }
+      } catch (error) {
+        record.stage = 'failed'
+        record.error = { code: error?.code ?? 'RESET_PARTIAL', message: String(error?.message ?? error), at: iso() }
+        record.steps.push({ step: 'failed', at: iso(), detail: record.error })
+        try { persist() } catch { /* best effort: the error path must not mask the original failure */ }
+        contexts.invalidate(workspaceId)
+        throw Object.assign(new Error(`重置未完成（RESET_PARTIAL，原始错误 ${error?.code ?? '未知'}）：${error?.message ?? error}；回执：${relativePosix(root, receiptPath)}，备份：${backupRel}；已移动 ${moved.length} 项，可据此回滚`), {
+          code: 'RESET_PARTIAL', status: 500, cause: error,
+          detail: {
+            originalCode: error?.code ?? null, receiptPath: relativePosix(root, receiptPath),
+            backupDir: backupRel, checkpointPath: relativePosix(root, checkpointPath), moved,
+          },
+        })
+      }
+    })
+  }
+
   async function request(body) {
     if (!body || typeof body !== 'object') fail('INVALID_FIELD', 400, '请求必须为 JSON 对象')
     const action = body.action
@@ -902,6 +1241,7 @@ export function createWorkspaceLifecycle(deps = {}) {
     if (action === 'workspace-enable') return enable(body)
     if (action === 'workspace-migration-preview') return preview(body)
     if (action === 'workspace-migration-export') return exportManifest(body)
+    if (action === 'workspace-reset-plugin-state') return resetPluginState(body)
     return apply(body)
   }
 

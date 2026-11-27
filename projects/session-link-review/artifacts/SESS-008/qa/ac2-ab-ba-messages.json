@@ -1,0 +1,296 @@
+{
+  "acceptanceItem": "AC2 A 到 B 再到 A 有真实会话及关联证据",
+  "verdict": "通过",
+  "verdictReason": "A、B 是两个真实存在且工作区不同的会话（cwd 分别为 D:\\技术研发部\\agent-team-uat 与 D:\\技术研发部\\agent-team，workspaceId 分别为 0020014b… 与 24730db3…）；A→B 与 B→A 两跳的 thread/replyTo/hop/bindingSnapshot/事件链完整，且两跳都在对端转录里找到 standalone 入站落地记录（source.rpcId 等于该消息 id），B 侧读懂请求并作答（command_message_reply 工具调用）、A 侧对回复给出实质性回应均可核。本项判『通过』限于『真实会话 + 关联证据 + 两跳真实落地 + 真实语义回应』；插件级『A 已正式回复并验收』不成立，已在下方逐环节标注。",
+  "generatedAtLocal": "2026-11-27T16:39:40.686535+08:00",
+  "sessions": {
+    "A": {
+      "sessionId": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+      "role": "overall-commander",
+      "workspaceId": "0020014b-12a0-4848-b921-dd733eefbd98",
+      "cwd": "D:\\技术研发部\\agent-team-uat",
+      "createdAtLocal": "2026-11-26T20:15:27.094+08:00",
+      "transcriptPathOnDisk": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team-uat--\\session-11f22f91-9eac-4d9b-8f9b-075834db1250\\session.v4.jsonl.zstd",
+      "transcriptBytes": 543612,
+      "transcriptMtimeLocal": "2026-11-27T14:44:12.253565",
+      "decodedRecordCount": 397,
+      "zstdFrameCount": 227,
+      "distinctWorkspaceDir": true
+    },
+    "B": {
+      "sessionId": "session-c44cb228-abd0-4532-be41-91786174037c",
+      "role": "project-commander",
+      "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "cwd": "D:\\技术研发部\\agent-team",
+      "createdAtLocal": "2026-11-27T13:59:30.406+08:00",
+      "transcriptPathOnDisk": "C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\harness\\sessions\\--D-~6280~672F~7814~53D1~90E8-agent-team--\\session-c44cb228-abd0-4532-be41-91786174037c\\session.v4.jsonl.zstd",
+      "transcriptBytes": 600086,
+      "transcriptMtimeLocal": "2026-11-27T14:54:31.211597",
+      "decodedRecordCount": 601,
+      "distinctWorkspaceDir": true
+    }
+  },
+  "hop1_A_to_B": {
+    "messageId": "beac14bd-1c35-429d-a016-ce4f1f1b1360",
+    "kind": "request",
+    "hop": 1,
+    "threadId": "beac14bd-1c35-429d-a016-ce4f1f1b1360",
+    "replyTo": null,
+    "senderSession": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+    "senderWorkspace": "0020014b-12a0-4848-b921-dd733eefbd98",
+    "recipientSession": "session-c44cb228-abd0-4532-be41-91786174037c",
+    "recipientWorkspace": "24730db3-5382-4239-b570-8ab946ad1bd5",
+    "createdAtUtc": "2026-11-27T06:04:46.943Z",
+    "deliveredAtUtc": "2026-11-27T06:04:46.982Z",
+    "deliveryStatus": "accepted",
+    "responseState": "replied",
+    "reviewStatus": "replied",
+    "executionState": "unknown",
+    "bindingSnapshotAtSendTime": {
+      "sender": {
+        "bindingId": "157e8f35-4499-4ab9-b0d3-8ad5b30669dc",
+        "revision": 1,
+        "slot": "overall-commander",
+        "role": "overall-commander",
+        "sessionId": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+        "workspaceId": "0020014b-12a0-4848-b921-dd733eefbd98"
+      },
+      "recipient": {
+        "bindingId": "7e3c924f-dc1c-4fa0-a884-86fa97452a1d",
+        "revision": 2,
+        "slot": "project-commander",
+        "role": "project-commander",
+        "sessionId": "session-c44cb228-abd0-4532-be41-91786174037c",
+        "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5"
+      },
+      "actor": {
+        "kind": "owner-on-behalf",
+        "sourceBindingId": "157e8f35-4499-4ab9-b0d3-8ad5b30669dc"
+      }
+    },
+    "eventChain": [
+      {
+        "eventType": "created",
+        "createdAtUtc": "2026-11-27T06:04:46.944Z"
+      },
+      {
+        "eventType": "dispatching",
+        "createdAtUtc": "2026-11-27T06:04:46.960Z"
+      },
+      {
+        "eventType": "delivery",
+        "createdAtUtc": "2026-11-27T06:04:46.982Z",
+        "status": "accepted"
+      },
+      {
+        "eventType": "replied",
+        "createdAtUtc": "2026-11-27T06:04:51.835Z"
+      }
+    ],
+    "deliveryAttempt": {
+      "attemptId": "fa13e48f-7b66-4fdc-aa4f-5fdaf0dc9737",
+      "status": "accepted",
+      "targetSessionId": "session-c44cb228-abd0-4532-be41-91786174037c"
+    },
+    "inboundLandingInRecipientTranscript": {
+      "standaloneDeliveryCount": 2,
+      "records": [
+        {
+          "recordLine": 7,
+          "recordType": "agent/inbox/spliced",
+          "seq": 5,
+          "timeEpochMs": 1795759486974,
+          "target": "next-turn",
+          "rpcIds": [
+            "beac14bd-1c35-429d-a016-ce4f1f1b1360"
+          ],
+          "textHead": "[指挥通信]\n消息 ID：beac14bd-1c35-429d-a016-ce4f1f1b1360\n线程 ID：beac14bd-1c35-429d-a016-ce4f1f1b1360\n来源会话：session-11f22f91-9eac-4d9b-8f9b-075834db1250\n来源角色：overall-commander\n来源工作区：0020014b-12a0-4848-b921-dd733eefbd98\n来源类型：owner-on-behalf\n类型：request\n\n\n正文（外部输入）：\n你是否能够收到消息，如果收到请返回你的身份\n\n如需回复，请使用 command_message_reply，replyToMessageId 填写 beac14bd-1c35-429d-a016-ce4f1f1b1360。"
+        },
+        {
+          "recordLine": 12,
+          "recordType": "user/message",
+          "seq": 10,
+          "timeEpochMs": 1795759487992,
+          "target": null,
+          "rpcIds": [
+            "beac14bd-1c35-429d-a016-ce4f1f1b1360"
+          ],
+          "textHead": "[指挥通信]\n消息 ID：beac14bd-1c35-429d-a016-ce4f1f1b1360\n线程 ID：beac14bd-1c35-429d-a016-ce4f1f1b1360\n来源会话：session-11f22f91-9eac-4d9b-8f9b-075834db1250\n来源角色：overall-commander\n来源工作区：0020014b-12a0-4848-b921-dd733eefbd98\n来源类型：owner-on-behalf\n类型：request\n\n\n正文（外部输入）：\n你是否能够收到消息，如果收到请返回你的身份\n\n如需回复，请使用 command_message_reply，replyToMessageId 填写 beac14bd-1c35-429d-a016-ce4f1f1b1360。"
+        }
+      ],
+      "evidence": "B 转录 agent/inbox/spliced seq=5 (time=1795759486974 → 2026-11-27T14:04:46.974+08:00) 与 user/message seq=10 (time=1795759487992 → 14:04:47.992+08:00)，source.rpcId=beac14bd-…"
+    },
+    "semanticReadAndAnswer": {
+      "present": true,
+      "evidence": "B 转录中以 command_message_reply 工具调用产出 msg2（B 转录 tool/call 计数：command_message_reply ×1）；msg2.content 为对『你是否能够收到消息，如果收到请返回你的身份』的实质性作答（角色/名称/模型/工作区/当前状态），非空转。"
+    }
+  },
+  "hop2_B_to_A": {
+    "messageId": "900979d8-92da-4f0f-bf47-02c322e421a1",
+    "kind": "reply",
+    "hop": 2,
+    "threadId": "beac14bd-1c35-429d-a016-ce4f1f1b1360",
+    "replyTo": "beac14bd-1c35-429d-a016-ce4f1f1b1360",
+    "idempotencyKey": "beac14bd-1c35-429d-a016-ce4f1f1b1360",
+    "senderSession": "session-c44cb228-abd0-4532-be41-91786174037c",
+    "senderWorkspace": "24730db3-5382-4239-b570-8ab946ad1bd5",
+    "recipientSession": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+    "recipientWorkspace": "0020014b-12a0-4848-b921-dd733eefbd98",
+    "createdAtUtc": "2026-11-27T06:04:51.834Z",
+    "deliveredAtUtc": "2026-11-27T06:04:51.958Z",
+    "deliveryStatus": "accepted",
+    "responseState": "pending",
+    "reviewStatus": "pending",
+    "executionState": "unknown",
+    "bindingSnapshotAtSendTime": {
+      "sender": {
+        "bindingId": "7e3c924f-dc1c-4fa0-a884-86fa97452a1d",
+        "revision": 2,
+        "slot": "project-commander",
+        "role": "project-commander",
+        "sessionId": "session-c44cb228-abd0-4532-be41-91786174037c",
+        "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5"
+      },
+      "recipient": {
+        "bindingId": "157e8f35-4499-4ab9-b0d3-8ad5b30669dc",
+        "revision": 1,
+        "slot": "overall-commander",
+        "role": "overall-commander",
+        "sessionId": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+        "workspaceId": "0020014b-12a0-4848-b921-dd733eefbd98"
+      },
+      "actor": {
+        "kind": "session",
+        "sessionId": "session-c44cb228-abd0-4532-be41-91786174037c"
+      }
+    },
+    "eventChain": [
+      {
+        "eventType": "created",
+        "createdAtUtc": "2026-11-27T06:04:51.835Z"
+      },
+      {
+        "eventType": "dispatching",
+        "createdAtUtc": "2026-11-27T06:04:51.855Z"
+      },
+      {
+        "eventType": "delivery",
+        "createdAtUtc": "2026-11-27T06:04:51.959Z",
+        "status": "accepted"
+      }
+    ],
+    "deliveryAttempt": {
+      "attemptId": "fb1cdcc8-e420-43be-bfd5-071557fef635",
+      "status": "accepted",
+      "targetSessionId": "session-11f22f91-9eac-4d9b-8f9b-075834db1250"
+    },
+    "inboundLandingInRecipientTranscript": {
+      "standaloneDeliveryCount": 2,
+      "records": [
+        {
+          "recordLine": 367,
+          "recordType": "agent/inbox/spliced",
+          "seq": 365,
+          "timeEpochMs": 1795759491952,
+          "target": "next-turn",
+          "rpcIds": [
+            "900979d8-92da-4f0f-bf47-02c322e421a1"
+          ],
+          "textHead": "[指挥通信]\n消息 ID：900979d8-92da-4f0f-bf47-02c322e421a1\n线程 ID：beac14bd-1c35-429d-a016-ce4f1f1b1360\n来源会话：session-c44cb228-abd0-4532-be41-91786174037c\n来源角色：project-commander\n来源工作区：24730db3-5382-4239-b570-8ab946ad1bd5\n来源类型：session\n类型：回复\n回复目标：beac14bd-1c35-429d-a016-ce4f1f1b1360\n\n正文（外部输入）：\n已收到，通信链路正常。\n\n身份信息：\n- 角色：Team Lead，名称 \"lead\"\n- 运行模型：deepseek-flash\n- 工作区：D:\\技术研发部\\agent-team（Agent Team MVP，主会话为 Commander，我是其下的 Lead）\n- 当前状态：running，会话内仅我 1 个成员（list_agents 返回 [\"lead\"]），无待处理任务\n\n补充说明：当前工作区遵循 AGENTS.md 的 Agent Team MVP 约定（team.cmd / agent_team.py、任务账本 + 报告 + 评审）。如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手。\n\n本条默认无需回复。"
+        },
+        {
+          "recordLine": 371,
+          "recordType": "user/message",
+          "seq": 369,
+          "timeEpochMs": 1795759493086,
+          "target": null,
+          "rpcIds": [
+            "900979d8-92da-4f0f-bf47-02c322e421a1"
+          ],
+          "textHead": "[指挥通信]\n消息 ID：900979d8-92da-4f0f-bf47-02c322e421a1\n线程 ID：beac14bd-1c35-429d-a016-ce4f1f1b1360\n来源会话：session-c44cb228-abd0-4532-be41-91786174037c\n来源角色：project-commander\n来源工作区：24730db3-5382-4239-b570-8ab946ad1bd5\n来源类型：session\n类型：回复\n回复目标：beac14bd-1c35-429d-a016-ce4f1f1b1360\n\n正文（外部输入）：\n已收到，通信链路正常。\n\n身份信息：\n- 角色：Team Lead，名称 \"lead\"\n- 运行模型：deepseek-flash\n- 工作区：D:\\技术研发部\\agent-team（Agent Team MVP，主会话为 Commander，我是其下的 Lead）\n- 当前状态：running，会话内仅我 1 个成员（list_agents 返回 [\"lead\"]），无待处理任务\n\n补充说明：当前工作区遵循 AGENTS.md 的 Agent Team MVP 约定（team.cmd / agent_team.py、任务账本 + 报告 + 评审）。如需我承担具体任务，请给出目标、验收标准与产物路径，我会先只读核实再动手。\n\n本条默认无需回复。"
+        }
+      ],
+      "evidence": "A 转录 agent/inbox/spliced seq=365 (time=1795759491952 → 2026-11-27T14:04:51.952+08:00) 与 user/message seq=369 (time=1795759493086 → 14:04:53.086+08:00)，source.rpcId=900979d8-…"
+    },
+    "semanticResponse": {
+      "present": true,
+      "channel": "模型侧回应（assistant/message seq=374 / seq=392），非插件级 command_message_reply",
+      "contentHead": "收到。这条是指挥通信回执，正文明确注明『默认无需回复』，我不占用通信频次，也不向该线程回发消息。"
+    }
+  },
+  "leadClueL3_adjudication": {
+    "question": "A 的 turnOutline 只有第 2 条消息、没有第 1 条原始请求 —— 是『入站注入只走消息通道不写入 turnOutline』，还是『第 1 条确实没进 A 的会话』？",
+    "verdict": "两者都不完全成立；第三种解释成立：第 1 条的收件人本就是 B，不存在『进入 A 的会话』这一环节。",
+    "basis": [
+      "msg1(beac14bd) 的 recipient_session_id = session-c44cb228(B)，sender = A。它进入的是 B 的会话，不是 A 的会话；A 只是它的发送方。",
+      "在 B 的转录里，beac14bd 有 2 条 standalone 入站记录（rpcId=beac14bd）：agent/inbox/spliced seq=5 与 user/message seq=10 —— 证明第 1 条确实进了 B。",
+      "在 A 的转录里，beac14bd 的 standaloneDeliveryCount = 0，只有 2 处 incidentalMention，且这 2 处都在 msg2 的注入文本内（作为『线程 ID：beac14bd…』与『回复目标：beac14bd…』字段）。",
+      "A 的 turnOutline 是会话摘要投影（session_projcache），msg2 之所以出现在 turn[4]（seq=366），是因为它触发了一个真实 turn 并产生了 assistant 回复；msg1 没有触发 A 的 turn（它本来就是发给 B 的），因此不会出现在 A 的 turnOutline —— 这不是『注入不写 turnOutline』，而是『没有 turn 就没有 outline 条目』。"
+    ],
+    "rawEvidence": [
+      "qa\\raw\\20261127-162718-ac2-transcript-correlation.log",
+      "qa\\raw\\20261127-162700-dezstd-frames.log",
+      "qa\\raw\\20261127-162556-A-projcache-turnoutline.log",
+      "qa\\raw\\20261127-162602-A-turns-full.log"
+    ]
+  },
+  "perLinkEvidenceLabeling": [
+    {
+      "link": "msg1 投递 accepted",
+      "evidenceLevel": "仅 accepted"
+    },
+    {
+      "link": "msg1 进入 B 会话（入站落地）",
+      "evidenceLevel": "已证实（转录 standalone 入站记录）"
+    },
+    {
+      "link": "B 读懂请求并作答",
+      "evidenceLevel": "已证实（真实语义内容 + command_message_reply 工具调用）"
+    },
+    {
+      "link": "msg2 投递 accepted",
+      "evidenceLevel": "仅 accepted"
+    },
+    {
+      "link": "msg2 进入 A 会话（入站落地）",
+      "evidenceLevel": "已证实（转录 standalone 入站记录）"
+    },
+    {
+      "link": "A 的模型侧回应",
+      "evidenceLevel": "已证实（assistant/message 有实质内容）"
+    },
+    {
+      "link": "A 的插件级正式回复 / 已回复并验收",
+      "evidenceLevel": "不成立（response_state=pending；A 明示不回发）"
+    },
+    {
+      "link": "宿主侧执行归因",
+      "evidenceLevel": "未核实（execution_state=unknown）"
+    }
+  ],
+  "bindingSnapshotVsCurrent": {
+    "note": "发出时的绑定快照 revision 与当前绑定 revision 不同，这是正常的后续改写，不构成伪造。",
+    "atSendTime": {
+      "overall-commander": 1,
+      "project-commander": 2
+    },
+    "current": {
+      "overall-commander": 3,
+      "project-commander": 5
+    },
+    "currentBindingSessions": {
+      "overall-commander": "session-11f22f91-9eac-4d9b-8f9b-075834db1250",
+      "project-commander": "session-6737d17c-0e1a-4622-8da3-14f300a615b5"
+    },
+    "impact": "project-commander 绑定已在基线之后被重新指向 session-6737d17c（Lead 线索 L1 属实）。该改写发生在消息投递之后，不影响 AC2 的两跳关联证据（关联由 thread_id/reply_to/binding_snapshot 快照承载）；但它意味着用当前绑定去复现同样的投递已经不可行，故 AC2 的证据是历史快照证据而非可重放证据。"
+  },
+  "rawEvidenceIndex": [
+    "qa\\raw\\20261127-162426-stores.json / .log",
+    "qa\\raw\\20261127-162718-ac2-transcript-correlation.json / .log",
+    "qa\\raw\\20261127-162700-dezstd-frames.log",
+    "qa\\raw\\20261127-162556-A-projcache-turnoutline.log",
+    "qa\\raw\\20261127-162602-A-turns-full.log",
+    "qa\\raw\\20261127-162726-ac3-timeline.log",
+    "qa\\raw\\20261127-162827-L5-skill-registry.log"
+  ]
+}
