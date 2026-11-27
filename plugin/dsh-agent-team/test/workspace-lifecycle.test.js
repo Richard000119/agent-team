@@ -778,6 +778,86 @@ test('rc2 recovery: rc1 failed before identity is explicitly abandonable without
   } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
 })
 
+test('legacy local intent absent from server can end only while identity authority is untouched', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'legacy-local-only-'))
+  const control = await mkdtemp(join(tmpdir(), 'legacy-local-control-'))
+  const workspaceId = 'legacy-local'
+  const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: false }), invalidate() {} }
+  const lifecycle = createWorkspaceLifecycle({ contexts, controlRoot: control })
+  const query = { action: 'workspace-migration-preview', workspaceId, enableRequestId: 'saved-only-in-browser' }
+  try {
+    const first = await lifecycle.request(query)
+    assert.equal(first.recovery.found, false)
+    assert.equal(first.recovery.absenceVerified, true)
+    assert.equal(first.recovery.canEndLegacyIntent, true)
+    assert.equal(first.recovery.safeReplay, false)
+    assert.equal(first.recovery.payload, undefined, 'server cannot invent a missing request payload')
+    assert.equal(existsSync(join(root, '.agent-team-manager')), false, 'preview does not create a checkpoint')
+    await mkdir(join(root, '.agent-team-manager'), { recursive: true })
+    await writeFile(join(root, '.agent-team-manager/workspace.json'), JSON.stringify({ requestId: 'another-request' }))
+    const withMarker = await lifecycle.request(query)
+    assert.equal(withMarker.recovery.canEndLegacyIntent, false, 'an enable marker removes absence proof')
+  } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
+})
+
+test('legacy local intent can end with a readable empty p0 database, but not with hidden rows', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'legacy-empty-p0-'))
+  const control = await mkdtemp(join(tmpdir(), 'legacy-empty-p0-control-'))
+  const workspaceId = 'legacy-empty-p0'
+  const dbPath = join(root, '.agent-team-workbench-p0', 'p0.sqlite3')
+  const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: false }), invalidate() {} }
+  const lifecycle = createWorkspaceLifecycle({ contexts, controlRoot: control })
+  const query = { action: 'workspace-migration-preview', workspaceId, enableRequestId: 'saved-only-in-browser' }
+  try {
+    await mkdir(join(root, '.agent-team-workbench-p0'))
+    const db = new DatabaseSync(dbPath)
+    try {
+      db.exec('CREATE TABLE bindings(workspace_key TEXT, project_id TEXT, registry_id TEXT, canonical_path TEXT, revision INTEGER)')
+      db.exec('CREATE TABLE identities(workspace_key TEXT, kind TEXT, locator TEXT, entity_id TEXT, generation TEXT, active INTEGER, parent_mission_id TEXT, source_origin_json TEXT)')
+      db.exec('CREATE TABLE drafts(draft_id TEXT)')
+      db.exec('CREATE TABLE confirmations(confirmation_id TEXT)')
+    } finally { db.close() }
+    const before = sha(dbPath)
+    const empty = await lifecycle.request(query)
+    assert.equal(empty.recovery.found, false)
+    assert.equal(empty.recovery.absenceVerified, true)
+    assert.equal(empty.recovery.canEndLegacyIntent, true)
+    assert.equal(sha(dbPath), before, 'preview preserves the p0 authority bytes')
+    const populated = new DatabaseSync(dbPath)
+    try { populated.exec("INSERT INTO drafts VALUES('hidden-plan')") } finally { populated.close() }
+    const after = await lifecycle.request(query)
+    assert.equal(after.recovery.absenceVerified, false)
+    assert.equal(after.recovery.canEndLegacyIntent, false, 'non-identity p0 rows also block abandonment')
+    await writeFile(dbPath, 'not a SQLite database')
+    const unreadable = await lifecycle.request(query)
+    assert.equal(unreadable.recovery.absenceVerified, false)
+    assert.equal(unreadable.recovery.canEndLegacyIntent, false, 'unreadable p0 cannot prove an empty authority')
+  } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
+})
+
+test('completed legacy request without identityDecision offers exact original replay', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'legacy-committed-'))
+  const control = await mkdtemp(join(tmpdir(), 'legacy-committed-control-'))
+  const workspaceId = 'legacy-committed'
+  const contexts = { resolveContext: async () => ({ workspaceId, canonicalRoot: root, initialized: existsSync(join(root, '.agent-team-manager/workspace.json')) }), invalidate() {} }
+  const lifecycle = createWorkspaceLifecycle({ contexts, controlRoot: control })
+  const original = { action: 'workspace-enable', workspaceId, requestId: 'legacy-id', confirmed: true }
+  try {
+    assert.equal((await lifecycle.request(original)).ok, true)
+    const preview = await lifecycle.request({ action: 'workspace-migration-preview', workspaceId, enableRequestId: original.requestId })
+    assert.equal(preview.recovery.found, true)
+    assert.equal(preview.recovery.safeReplay, true)
+    assert.equal(preview.recovery.canEndLegacyIntent, false)
+    assert.deepEqual(preview.recovery.payload, original)
+    assert.equal((await lifecycle.request(original)).replayed, true)
+    const markerPath = join(root, '.agent-team-manager/workspace.json')
+    const marker = JSON.parse(await readFile(markerPath, 'utf8'))
+    marker.fingerprint = 'different'
+    await writeFile(markerPath, JSON.stringify(marker))
+    assert.equal((await lifecycle.request({ action: 'workspace-migration-preview', workspaceId, enableRequestId: original.requestId })).recovery.safeReplay, false)
+  } finally { await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }) }
+})
+
 test('proof lock: released p0 generation/active changes reject original enable marker replay', async () => {
   for (const update of ['generation=generation+1', 'active=0']) {
     const root = await trackerRoot('proof-lock-drift-', { initialized: false })
@@ -914,5 +994,259 @@ test('rc2 recovery: a failed attempt that carried an identityDecision is abandon
     assert.equal(sha(checkpoint), before, 'the abandoned request history is never deleted')
   } finally {
     await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
+  }
+})
+
+﻿// ---------------------------------------------------------------------------
+// rc2 repair: workspace-reset-plugin-state (A 方案)
+// Only plugin state moves into a backup directory; projects/* business files stay
+// byte-identical. Every root below is a TEMPORARY isolated directory.
+// ---------------------------------------------------------------------------
+
+const resetBackupDirs = root => {
+  const dir = join(root, '.agent-team-manager', 'reset-backups')
+  return existsSync(dir) ? readdirSync(dir).sort() : []
+}
+
+async function seedResetState(root, workspaceId) {
+  // Extra plugin state beyond what enable creates: roots/messages/dispatch stores,
+  // a root-level workspaces index, org.json, management.json and a project lock.
+  const roots = createSessionRootStore({ root })
+  roots.reserve({ actor: 'fixture', operationId: 'reset-overall', fingerprint: 'fp-reset', action: 'bind', input: {} })
+  roots.bind('fixture', 'reset-overall', { slot: 'overall-commander', workspaceId, sessionId: 'root-reset', expectedRevision: 0, modelState: 'ready' })
+  roots.close()
+  const messages = createCommandMessageStore({ root })
+  messages.create({ idempotencyKey: 'idem-reset', content: 'reset fixture', senderSessionId: 'root-reset', recipientSessionId: 'root-other', senderRole: 'overall-commander', recipientRole: 'project-commander', senderWorkspaceId: workspaceId, recipientWorkspaceId: 'ws-other', kind: 'notice' })
+  messages.close()
+  await mkdir(join(root, '.agent-team-model-dispatch'), { recursive: true })
+  await writeFile(join(root, '.agent-team-model-dispatch', 'dispatch.sqlite3'), 'reset-dispatch-fixture')
+  await writeFile(join(root, '.agent-team-manager', 'workspaces.json'), JSON.stringify({ schemaVersion: 1, updatedAt: new Date().toISOString(), workspaces: [] }))
+  await writeFile(join(root, '.agent-team-manager', 'org.json'), JSON.stringify({ version: 2, overallCommander: null, projects: {}, history: [], requests: {}, dispatches: {} }))
+  await managerStore(root).recordTaskAcceptance({ workspaceId, slug: 'legacy', taskId: 'T-1', submissionKey: 'sk-reset', decision: 'accepted', note: 'reset fixture', requestId: 'acc-reset', confirmed: true })
+  await writeFile(join(root, 'projects', 'legacy', '.agent-team.lock'), 'locked')
+}
+
+test('rc2 reset (A): identity authority moves into the backup, task files stay byte-identical', async () => {
+  const root = await trackerRoot('reset-a-', { initialized: false })
+  const control = await mkdtemp(join(tmpdir(), 'reset-a-control-'))
+  const workspaceId = 'ws-a'
+  const rows = [{ id: workspaceId, title: 'A', path: root, sessionIds: [] }]
+  const host = makeHost({ rows, controlRoot: control, features: MULTI })
+  const requestId = 'reset-0001-aaaa'
+  try {
+    await seedP0(root, workspaceId)
+    assert.equal((await host.post({ action: 'workspace-enable', workspaceId, requestId: 'reset-enable', confirmed: true })).status, 200)
+    await seedResetState(root, workspaceId)
+    const mappingFile = join(root, 'projects/workbench-v10/mappings.json')
+    const mappingSha = sha(mappingFile)
+    const taskFile = join(root, 'projects/legacy/tasks.json')
+    const taskBefore = await readFile(taskFile)
+    const ledgerBefore = {}
+    for (const dirent of readdirSync(join(root, 'projects'), { withFileTypes: true })) {
+      if (!dirent.isDirectory()) continue
+      for (const name of ['project.json', 'tasks.json', 'goal.md', 'events.jsonl', 'decisions.json']) {
+        const file = join(root, 'projects', dirent.name, name)
+        if (existsSync(file)) ledgerBefore[`projects/${dirent.name}/${name}`] = sha(file)
+      }
+    }
+    // Wrong confirmation: refused before anything is created or moved.
+    const wrong = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'not-my-workspace', requestId: 'reset-wrong' })
+    assert.equal(wrong.status, 400)
+    assert.equal(wrong.body.code, 'CONFIRM_NAME_MISMATCH')
+    assert.equal(sha(mappingFile), mappingSha, 'a refused confirmation moves nothing')
+    assert.deepEqual(resetBackupDirs(root), [], 'a refused confirmation creates no backup directory')
+
+    const reset = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'A', requestId })
+    assert.equal(reset.status, 200, JSON.stringify(reset.body))
+    assert.equal(reset.body.ok, true)
+    assert.equal(reset.body.replayed, false)
+    assert.match(reset.body.backupDir, /^\.agent-team-manager\/reset-backups\//, reset.body.backupDir)
+    assert.ok(reset.body.backupDir.endsWith('reset-00'), 'backup name carries the first 8 requestId chars: ' + reset.body.backupDir)
+    const backupPath = join(root, reset.body.backupDir)
+    const expectedFrom = [
+      'projects/workbench-v10/mappings.json', '.agent-team-workbench-p0',
+      '.agent-team-manager/workspace.json', '.agent-team-manager/management.json',
+      '.agent-team-manager/workspaces.json', '.agent-team-manager/org.json',
+      '.agent-team-manager/migrations', '.agent-team-session-roots',
+      '.agent-team-command-messages', '.agent-team-model-dispatch',
+      'projects/legacy/.agent-team.lock',
+    ].sort()
+    assert.deepEqual(reset.body.moved.map(item => item.from).sort(), expectedFrom)
+    for (const item of reset.body.moved) {
+      assert.equal(existsSync(join(root, item.from)), false, `${item.from} must be moved away`)
+      assert.equal(existsSync(join(root, item.to)), true, `${item.to} must exist in the backup`)
+      assert.match(item.sha256, /^[0-9a-f]{64}$/)
+      assert.ok(item.bytes >= 0)
+      assert.ok(['file', 'dir'].includes(item.kind))
+      assert.equal(item.to, `${reset.body.backupDir}/${item.from}`)
+    }
+    // The identity authority is provably inside the backup (same bytes).
+    assert.equal(sha(join(backupPath, 'projects/workbench-v10/mappings.json')), mappingSha)
+    assert.ok(existsSync(join(backupPath, '.agent-team-workbench-p0', 'p0.sqlite3')))
+    // Task content is untouched, in place and byte-identical.
+    assert.deepEqual(await readFile(taskFile), taskBefore)
+    for (const [rel, hash] of Object.entries(ledgerBefore)) assert.equal(sha(join(root, rel)), hash, `reset must not change ${rel}`)
+    const keptByRel = Object.fromEntries(reset.body.kept.ledgerFiles.map(file => [file.rel, file.sha256]))
+    for (const [rel, hash] of Object.entries(ledgerBefore)) assert.equal(keptByRel[rel], hash)
+    assert.ok(reset.body.kept.projects.includes('legacy'))
+    assert.ok(existsSync(join(root, 'agent_team.py')), 'tracker runtime is kept')
+    assert.ok(existsSync(join(root, 'teams/teams.yaml')), 'teams are kept')
+    assert.equal(existsSync(join(root, 'projects/legacy/project.json')), true)
+    // Receipt + checkpoint are durable and report success.
+    const receiptPath = join(root, '.agent-team-manager', 'reset-receipts', `${requestId}.json`)
+    const receipt = JSON.parse(await readFile(receiptPath, 'utf8'))
+    assert.equal(receipt.ok, true)
+    assert.equal(receipt.code, null)
+    assert.equal(receipt.stage, 'completed')
+    assert.equal(receipt.backupDir, reset.body.backupDir)
+    assert.equal(receipt.moved.length, expectedFrom.length)
+    assert.equal(existsSync(join(root, reset.body.checkpointPath)), true)
+    assert.equal(existsSync(join(root, IDENTITY_COMMIT_LOCK_DIRECTORY)), false, 'the reset lock is released')
+    // The workspace is back to the un-enabled four-state view.
+    const status = await host.post({ action: 'workspace-status', workspaceId })
+    assert.equal(status.status, 200, JSON.stringify(status.body))
+    assert.equal(status.body.workspace.initialized, false)
+
+    // Preview after reset is a first backfill: no candidates, no identity ambiguity.
+    const preview = await host.post({ action: 'workspace-migration-preview', workspaceId })
+    assert.equal(preview.status, 200, JSON.stringify(preview.body))
+    assert.equal(preview.body.identityRegistration.candidates.length, 0)
+    assert.equal(preview.body.ownership.find(object => object.kind === 'mapping').exists, false)
+    assert.equal(preview.body.importPreview.existing, 0)
+    assert.equal(preview.body.conflicts.some(conflict => ['IDENTITY_AMBIGUOUS', 'P0_IDENTITY_CONFLICT'].includes(conflict.kind)), false)
+    assert.equal(preview.body.importPreview.stopped.some(row => row.issues.some(issue => /IDENTITY_AMBIGUOUS|P0_IDENTITY_CONFLICT|身份歧义/.test(issue))), false)
+
+    // Same requestId replays without moving anything twice (title or ID both accepted).
+    const replay = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: workspaceId, requestId })
+    assert.equal(replay.status, 200, JSON.stringify(replay.body))
+    assert.equal(replay.body.replayed, true)
+    assert.equal(replay.body.backupDir, reset.body.backupDir)
+    assert.deepEqual(replay.body.moved.map(item => item.from), reset.body.moved.map(item => item.from))
+    assert.equal(resetBackupDirs(root).length, 1, 'a replay never creates a second backup')
+    assert.equal(readdirSync(join(root, '.agent-team-manager', 'reset-receipts')).length, 1)
+    // A fresh requestId after everything moved is a no-op: no new directory at all.
+    const noop = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'A', requestId: 'reset-0002-bbbb' })
+    assert.equal(noop.status, 200, JSON.stringify(noop.body))
+    assert.deepEqual(noop.body.moved, [])
+    assert.equal(noop.body.backupDir, null)
+    assert.equal(resetBackupDirs(root).length, 1)
+    assert.equal(sha(join(root, 'projects/legacy/tasks.json')), ledgerBefore['projects/legacy/tasks.json'])
+  } finally {
+    await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
+  }
+})
+
+test('rc2 reset: no plugin state means zero writes (no directory is initialised)', async () => {
+  const empty = await mkdtemp(join(tmpdir(), 'reset-empty-'))
+  const tracker = await trackerRoot('reset-nostate-', { initialized: false })
+  const control = await mkdtemp(join(tmpdir(), 'reset-empty-control-'))
+  const rows = [
+    { id: 'ws-empty', title: 'Empty', path: empty, sessionIds: [] },
+    { id: 'ws-nostate', title: 'NoState', path: tracker, sessionIds: [] },
+  ]
+  const host = makeHost({ rows, controlRoot: control, features: MULTI })
+  try {
+    assert.deepEqual(readdirSync(empty), [])
+    const first = await host.post({ action: 'workspace-reset-plugin-state', workspaceId: 'ws-empty', confirmName: 'Empty', requestId: 'empty-1' })
+    assert.equal(first.status, 200, JSON.stringify(first.body))
+    assert.equal(first.body.ok, true)
+    assert.deepEqual(first.body.moved, [])
+    assert.equal(first.body.backupDir, null)
+    assert.equal(first.body.receiptPath, null)
+    assert.equal(first.body.checkpointPath, null)
+    assert.deepEqual(readdirSync(empty), [], 'reset must not initialise any directory on an empty root')
+    assert.ok(!existsSync(join(empty, '.agent-team-manager')))
+    assert.equal(existsSync(join(empty, IDENTITY_COMMIT_LOCK_DIRECTORY)), false)
+
+    const beforeTracker = readdirSync(tracker).sort()
+    const second = await host.post({ action: 'workspace-reset-plugin-state', workspaceId: 'ws-nostate', confirmName: 'NoState', requestId: 'empty-2' })
+    assert.equal(second.status, 200, JSON.stringify(second.body))
+    assert.deepEqual(second.body.moved, [])
+    assert.deepEqual(readdirSync(tracker).sort(), beforeTracker, 'a tracker root without plugin state is untouched')
+    assert.ok(!existsSync(join(tracker, '.agent-team-manager')))
+    assert.ok(!existsSync(join(tracker, '.agent-team-workbench-p0')))
+    assert.ok(existsSync(join(tracker, 'projects/legacy/tasks.json')), 'task content stays')
+  } finally {
+    await rm(empty, { recursive: true, force: true }); await rm(tracker, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
+  }
+})
+
+test('rc2 reset shares the identity-commit lock with enable', async () => {
+  const root = await trackerRoot('reset-lock-', { initialized: false })
+  const control = await mkdtemp(join(tmpdir(), 'reset-lock-control-'))
+  const workspaceId = 'ws-lock'
+  const rows = [{ id: workspaceId, title: 'Lock', path: root, sessionIds: [] }]
+  const host = makeHost({ rows, controlRoot: control, features: MULTI })
+  const canonical = await realpath(root)
+  try {
+    // A reset writer holds the same directory `withIdentityCommitLock` uses.
+    await mkdir(join(root, IDENTITY_COMMIT_LOCK_DIRECTORY))
+    try {
+      const deniedReset = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'Lock', requestId: 'lock-reset-1' })
+      assert.equal(deniedReset.status, 409)
+      assert.equal(deniedReset.body.code, 'IDENTITY_COMMIT_LOCKED')
+      const deniedEnable = await host.post({ action: 'workspace-enable', workspaceId, requestId: 'lock-enable-1', confirmed: true })
+      assert.equal(deniedEnable.status, 409)
+      assert.equal(deniedEnable.body.code, 'IDENTITY_COMMIT_LOCKED')
+    } finally { await rm(join(root, IDENTITY_COMMIT_LOCK_DIRECTORY), { recursive: true, force: true }) }
+    // The real enable/apply lock excludes reset as well.
+    const deniedByEnable = await withIdentityCommitLock(canonical, async () => host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'Lock', requestId: 'lock-reset-2' }))
+    assert.equal(deniedByEnable.status, 409)
+    assert.equal(deniedByEnable.body.code, 'IDENTITY_COMMIT_LOCKED')
+    // After the holder releases, the reset proceeds normally.
+    const released = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'Lock', requestId: 'lock-reset-3' })
+    assert.equal(released.status, 200, JSON.stringify(released.body))
+    assert.equal(released.body.ok, true)
+  } finally {
+    await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true })
+  }
+})
+
+test('rc2 reset: a partial failure leaves a RESET_PARTIAL receipt and never reports success', async () => {
+  const root = await trackerRoot('reset-partial-', { initialized: false })
+  const control = await mkdtemp(join(tmpdir(), 'reset-partial-control-'))
+  const outside = await mkdtemp(join(tmpdir(), 'reset-partial-outside-'))
+  const workspaceId = 'ws-partial'
+  const rows = [{ id: workspaceId, title: 'Partial', path: root, sessionIds: [] }]
+  const host = makeHost({ rows, controlRoot: control, features: MULTI })
+  const lockLink = join(root, 'projects', 'evil', '.agent-team.lock')
+  let linked = false
+  const taskSha = sha(join(root, 'projects/legacy/tasks.json'))
+  try {
+    await mkdir(join(root, '.agent-team-manager'), { recursive: true })
+    await writeFile(join(root, '.agent-team-manager', 'workspace.json'), JSON.stringify({ schemaVersion: 1, enabledAt: new Date().toISOString() }))
+    await writeFile(join(root, '.agent-team-manager', 'org.json'), JSON.stringify({ version: 2, overallCommander: null, projects: {}, history: [], requests: {}, dispatches: {} }))
+    await mkdir(join(root, 'projects', 'evil'))
+    try { await symlink(outside, lockLink, 'junction'); linked = existsSync(lockLink) } catch { linked = false }
+    if (!linked) return   // junction creation is not available on this host; nothing to assert
+    const failed = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'Partial', requestId: 'partial-1' })
+    assert.equal(failed.status, 500, JSON.stringify(failed.body))
+    assert.equal(failed.body.code, 'RESET_PARTIAL')
+    assert.match(failed.body.error, /RESET_PARTIAL/)
+    assert.match(failed.body.error, /PATH_FORBIDDEN/)
+    assert.match(failed.body.error, /reset-receipts/, 'the failure message carries the receipt path for recovery')
+    const receiptPath = join(root, '.agent-team-manager', 'reset-receipts', 'partial-1.json')
+    const receipt = JSON.parse(await readFile(receiptPath, 'utf8'))
+    assert.equal(receipt.ok, false)
+    assert.equal(receipt.code, 'RESET_PARTIAL')
+    assert.equal(receipt.stage, 'failed')
+    assert.equal(receipt.moved.length, 2, 'workspace.json and org.json moved before the refusal')
+    assert.equal(existsSync(join(root, '.agent-team-manager', 'workspace.json')), false)
+    assert.ok(existsSync(join(root, receipt.backupDir, '.agent-team-manager', 'workspace.json')))
+    assert.equal(sha(join(root, 'projects/legacy/tasks.json')), taskSha, 'task bytes stay identical through a failed reset')
+    // Replaying the failed requestId must not move again, and must not claim success.
+    const replay = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'Partial', requestId: 'partial-1' })
+    assert.equal(replay.status, 500)
+    assert.equal(replay.body.code, 'RESET_PARTIAL')
+    assert.equal(JSON.parse(await readFile(receiptPath, 'utf8')).moved.length, 2, 'a replay never repeats the move')
+    // Removing the violating link lets a NEW requestId finish the job.
+    await rm(lockLink, { recursive: true, force: true })
+    await writeFile(join(root, 'projects', 'legacy', '.agent-team.lock'), 'locked')
+    const retried = await host.post({ action: 'workspace-reset-plugin-state', workspaceId, confirmName: 'Partial', requestId: 'partial-2' })
+    assert.equal(retried.status, 200, JSON.stringify(retried.body))
+    assert.deepEqual(retried.body.moved.map(item => item.from), ['projects/legacy/.agent-team.lock'])
+    assert.equal(existsSync(join(root, '.agent-team-manager', 'workspace.json')), false)
+  } finally {
+    await rm(root, { recursive: true, force: true }); await rm(control, { recursive: true, force: true }); await rm(outside, { recursive: true, force: true })
   }
 })
