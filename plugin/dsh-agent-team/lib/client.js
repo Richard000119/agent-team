@@ -896,7 +896,7 @@ function createOrgBindingWorkbench(React,{api,collaborationApi}) {
   // workspace gets its own project commander pinned to it. Existing commanders are kept
   // unless the operator explicitly asks to replace them.
   function ProjectCommanders({workspaceId,disabled,standalone=false,workspaceList=null,statusRows=null,onChanged}) {
-    const [opened,setOpen]=useState(standalone),[catalog,setCatalog]=useState(null),[provider,setProvider]=useState(''),[model,setModel]=useState(''),[effort,setEffort]=useState(''),[busy,setBusy]=useState(false),[rows,setRows]=useState([]),[error,setError]=useState(''),[sendIdentity,setSendIdentity]=useState(true);
+    const [opened,setOpen]=useState(standalone),[catalog,setCatalog]=useState(null),[provider,setProvider]=useState(''),[model,setModel]=useState(''),[effort,setEffort]=useState(''),[busy,setBusy]=useState(false),[rows,setRows]=useState([]),[error,setError]=useState('');
     // Scope selection. The server treats an empty workspaceIds list as "all", so the UI
     // always sends an explicit list and refuses to write when nothing is selected.
     const status=(Array.isArray(statusRows)?statusRows:[]);
@@ -912,6 +912,12 @@ function createOrgBindingWorkbench(React,{api,collaborationApi}) {
     const [scopePick,setScopePick]=useState(null);
     const chosen=(scopePick??[]).filter(id=>scope.some(row=>row.id===id));
     const none=Array.isArray(workspaceList)&&chosen.length===0;
+    const chosenRows=scope.filter(row=>chosen.includes(row.id));
+    // 创建项目指挥是「启用协作之后」的动作：未启用的目录服务端会以
+    // CAPABILITY_UNAVAILABLE / WORKSPACE_NOT_INITIALIZED 拒绝，所以按钮先禁用并说明原因，
+    // 而不是让操作者点一次、读一条错误码。状态未知（null）按“未确认”处理。
+    const notEnabled=chosenRows.filter(row=>row.initialized!==true);
+    const allEnabled=chosenRows.length>0&&notEnabled.length===0;
     const toggleScope=id=>setScopePick(chosen.includes(id)?chosen.filter(item=>item!==id):[...chosen,id]);
     const setAll=on=>setScopePick(on?scope.map(row=>row.id):[]);
     const open=opened;
@@ -932,21 +938,20 @@ function createOrgBindingWorkbench(React,{api,collaborationApi}) {
     // pass a raw catalog entry as a child.
     const efforts=(picked?.efforts||[]).map(item=>typeof item==='string'?{id:item,name:item}:(item&&typeof item==='object'?{id:item.id==null?'':String(item.id),name:String(item.name??item.id??'')}:null)).filter(item=>item&&item.id);
     async function run(){
-      if(busy||disabled||none)return;setBusy(true);setError('');
-      try{const result=await api({action:'project-commanders-ensure',workspaceId,...(scope.length?{workspaceIds:chosen}:{}),selection:{provider,model,...(effort?{reasoningEffort:effort}:{})},...(sendIdentity?{deliverIdentity:true}:{})});setRows(Array.isArray(result?.rows)?result.rows:[]);}
+      if(busy||disabled||none||!allEnabled)return;setBusy(true);setError('');
+      // 创建 = 建会话 + 立刻把身份说明作为第一条消息投递，不再提供“只建不发”的选项。
+      try{const result=await api({action:'project-commanders-ensure',workspaceId,...(scope.length?{workspaceIds:chosen}:{}),selection:{provider,model,...(effort?{reasoningEffort:effort}:{})},deliverIdentity:true});setRows(Array.isArray(result?.rows)?result.rows:[]);}
       catch(error){setError(failure(error))}
       finally{setBusy(false);onChanged?.()}
     }
     const [enableRows,setEnableRows]=useState([]);
     // Batch enable is a separate write path from provisioning: it never touches a
-    // workspace whose preview reports a path violation, and it can chain straight into
-    // commander provisioning for the workspaces that actually came up.
-    async function runWorkspaces(withCommanders){
+    // workspace whose preview reports a path violation.
+    async function runWorkspaces(){
       if(busy||disabled||none)return;setBusy(true);setError('');
       try{
-        const result=await api({action:'workspaces-ensure',workspaceId,...(scope.length?{workspaceIds:chosen}:{}),...(withCommanders&&provider&&model?{selection:{provider,model,...(effort?{reasoningEffort:effort}:{})},withCommanders:true,...(sendIdentity?{deliverIdentity:true}:{})}:{})});
+        const result=await api({action:'workspaces-ensure',workspaceId,...(scope.length?{workspaceIds:chosen}:{})});
         setEnableRows(Array.isArray(result?.rows)?result.rows:[]);
-        if(Array.isArray(result?.commanders)&&result.commanders.length)setRows(result.commanders);
       }
       catch(error){setError(failure(error))}
       finally{setBusy(false);onChanged?.()}
@@ -962,32 +967,39 @@ function createOrgBindingWorkbench(React,{api,collaborationApi}) {
     const body=h('section',{className:'atw-form-section','aria-label':'批量项目指挥官'},
       h('p',{className:'atw-muted'},'选中指挥站或工作区 → 启用协作 / 创建项目指挥。总指挥所在的那个目录是指挥站，其余是工作区；单行失败不影响其它行。'),
       scope.length?h('div',{className:'atw-field',style:{display:'block'}},null,
-        h('div',{className:'atw-row atw-muted'},`启用范围 · 已选 ${chosen.length}/${scope.length} 个目录（指挥站 + 工作区）`,h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(true)},'全选'),h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(false)},'清空')),
-        h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:'4px 12px',marginTop:'4px'}},...scope.map(row=>h('label',{key:row.id,style:{display:'flex',alignItems:'center',gap:'6px'},title:row.label},
-          h('input',{type:'checkbox',checked:chosen.includes(row.id),disabled:busy,onChange:()=>toggleScope(row.id)}),
-          h('span',null,row.label),
-          h('span',{className:'atw-mini-badge'},row.station?'指挥站':row.initialized===true?'工作区':'工作区（未启用）'),
-          h('span',{className:'atw-mini-badge'},row.initialized===true?'协作 已启用':row.initialized===false?'协作 未启用':'协作 未知'),
-          h('span',{className:'atw-mini-badge'},row.commander===true?(row.modelState==='ready'?'项目指挥 已绑定':'项目指挥 已绑定（模型未确认）'):row.commander===false?'项目指挥 无':'项目指挥 未知'))))) : null,
+        h('div',{className:'atw-row atw-muted',style:{gap:'12px'}},`启用范围 · 已选 ${chosen.length}/${scope.length} 个目录（指挥站 + 工作区）`,
+          h('span',{style:{display:'inline-flex',gap:'12px',marginLeft:'4px'}},
+            h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(true)},'全选'),
+            h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(false)},'清空'))),
+        // 每一行是「勾选 + 目录名 + 徽标」的两行结构。原来把 3~4 个 nowrap 徽标和目录名
+        // 塞进一行 flex 且没有 flex-wrap，在 240px 网格里只会横向溢出 —— 这就是
+        // 批量设置的布局偏差。改用网格：勾选框固定列，目录名与徽标各占一行且可换行。
+        h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,260px),1fr))',gap:'8px 16px',marginTop:'8px'}},...scope.map(row=>h('label',{key:row.id,title:row.label,style:{display:'grid',gridTemplateColumns:'auto minmax(0,1fr)',alignItems:'start',columnGap:'8px',rowGap:'4px',minWidth:0,padding:'2px 0'}},
+          h('input',{type:'checkbox',style:{marginTop:2},checked:chosen.includes(row.id),disabled:busy,onChange:()=>toggleScope(row.id)}),
+          h('span',{style:{minWidth:0,overflowWrap:'anywhere',fontWeight:500}},row.label),
+          h('span',{className:'atw-row',style:{gridColumn:'2',gap:'4px',minWidth:0}},
+            h('span',{className:'atw-mini-badge'},row.station?'指挥站':'工作区'),
+            h('span',{className:'atw-mini-badge'},row.initialized===true?'协作 已启用':row.initialized===false?'协作 未启用':'协作 未知'),
+            h('span',{className:'atw-mini-badge'},row.commander===true?(row.modelState==='ready'?'项目指挥 已绑定':'项目指挥 已绑定（模型未确认）'):row.commander===false?'项目指挥 无':'项目指挥 未知')))))) : null,
       none?h('p',{className:'atw-muted'},'勾选要操作的指挥站或工作区后继续。'):null,
+      // 未启用协作的目录不能创建项目指挥：先点“启用协作”，按钮会变成可用。
+      notEnabled.length?h('p',{role:'status'},'以下目录尚未启用协作，需先启用才能创建项目指挥：'+notEnabled.map(row=>row.label).join('、')):null,
       catalog===null?h('p',{role:'status'},error?'模型列表读取失败：'+error:'正在读取模型列表…'):
-      h('div',null,
+      // 三个模型字段放进自适应网格：窄屏自动换行，不再挤成一行长短不齐。
+      h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:'12px',alignItems:'end'}},
         h('label',{className:'atw-field'},'模型提供方',h('select',{'aria-label':'批量模型提供方',value:provider,disabled:busy,onChange:event=>{const next=groups.find(row=>row.id===event.target.value),first=next?.models?.[0];setProvider(event.target.value);setModel(first?.id||'');setEffort(first?.defaultEffort||'')}},...groups.map(row=>h('option',{key:row.id,value:row.id},row.name||row.id)))),
         h('label',{className:'atw-field'},'模型',h('select',{'aria-label':'批量模型',value:model,disabled:busy,onChange:event=>{setModel(event.target.value);setEffort((models.find(row=>row.id===event.target.value)?.defaultEffort)||'')}},...models.map(row=>h('option',{key:row.id,value:row.id},row.name||row.id)))),
-        efforts.length?h('label',{className:'atw-field'},'推理力度',h('select',{'aria-label':'批量推理力度',value:effort,disabled:busy,onChange:event=>setEffort(event.target.value)},h('option',{value:''},'默认'),...efforts.map(item=>h('option',{key:item.id,value:item.id},item.name||item.id)))):null,
-        h('label',{className:'atw-field',style:{display:'flex',alignItems:'center',gap:'6px'},title:'把项目指挥官身份描述词作为该会话的第一条消息发过去；不发则绑定只授予权限，会话里没有任何身份说明。'},
-          h('input',{type:'checkbox',checked:sendIdentity,disabled:busy,onChange:()=>setSendIdentity(current=>!current)}),
-          h('span',null,'创建后发送身份说明（第一条消息）'))),
+        efforts.length?h('label',{className:'atw-field'},'推理力度',h('select',{'aria-label':'批量推理力度',value:effort,disabled:busy,onChange:event=>setEffort(event.target.value)},h('option',{value:''},'默认'),...efforts.map(item=>h('option',{key:item.id,value:item.id},item.name||item.id)))):null),
+      h('p',{className:'atw-muted'},'创建项目指挥会新建一个会话，并把身份说明作为它的第一条消息投递过去。'),
       h('div',{className:'atw-row atw-actions'},
-        h('button',{type:'button',className:'atw-primary',disabled:busy||disabled||none||!provider||!model,onClick:run},busy?'正在创建…':`为选中的 ${chosen.length} 个目录创建并绑定项目指挥官`),
-        h('button',{type:'button',disabled:busy||disabled||none,onClick:()=>runWorkspaces(false)},busy?'正在启用…':`启用选中的 ${chosen.length} 个目录协作`),
-        h('button',{type:'button',disabled:busy||disabled||none||!provider||!model,onClick:()=>runWorkspaces(true)},busy?'正在启用…':'启用协作并创建项目指挥官')),
+        h('button',{type:'button',disabled:busy||disabled||none,onClick:runWorkspaces},busy?'正在启用…':`启用选中的 ${chosen.length} 个目录协作`),
+        h('button',{type:'button',className:'atw-primary',disabled:busy||disabled||none||!provider||!model||!allEnabled,title:allEnabled?'':'先启用所选目录的协作，再创建项目指挥',onClick:run},busy?'正在创建…':`为选中的 ${chosen.length} 个目录创建项目指挥`)),
       enableLines.length?h('pre',{className:'atw-technical'},enableLines.join('\n')):null,
       lines.length?h('pre',{className:'atw-technical'},lines.join('\n')):null,
       error?h('p',{role:'alert'},error):null);
     if(standalone)return body;
     return h('details',{className:'atw-disclosure',onToggle:event=>setOpen(event.currentTarget.open)},
-      h('summary',null,'批量创建项目指挥官（一次覆盖所有工作区）'),
+      h('summary',null,'批量启用协作与创建项目指挥（指挥站 + 工作区）'),
       open?body:null);
   }
 
