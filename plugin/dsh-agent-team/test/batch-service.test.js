@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { DatabaseSync } from 'node:sqlite'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -472,6 +473,7 @@ test('接单中断保留原意图，重开数据库沿原创建标识恢复', as
       action: 'batch-resolve-task', workspaceId: workspace.scope.workspaceId, creationId, mode,
       selection: { ...selection, ...(mode === 'existing' ? { workspaceId: workspace.scope.workspaceId } : {}) },
     })
+    if (!taskRef) return null
     taskEntityId ??= taskRef.taskEntityId
     assert.equal(taskRef.taskEntityId, taskEntityId)
     if (interrupt) {
@@ -517,6 +519,17 @@ test('接单中断保留原意图，重开数据库沿原创建标识恢复', as
     assert.equal((await first).status, 503)
     h.store.close()
     interrupt = false
+    // Reproduce the task-ledger commit surviving while the P0 identity transaction rolls back.
+    const taskPath = join(workspace.root, 'projects', 'crm-options', 'tasks.json')
+    const committedLedger = readFileSync(taskPath, 'utf8')
+    const identityDb = new DatabaseSync(join(workspace.root, '.agent-team-workbench-p0', 'p0.sqlite3'))
+    try {
+      identityDb.prepare('DELETE FROM identities WHERE entity_id=?').run(taskEntityId)
+    } finally { identityDb.close() }
+    taskEntityId = null
+    await h.service.recoverAcceptances()
+    assert.equal(readFileSync(taskPath, 'utf8'), committedLedger)
+    assert.equal(h.store.getAssociation(batch.batchId, 'ws-a').result.taskRef.taskEntityId, taskEntityId)
     const result = await h.api.handle(request, { caller })
     assert.equal(result.status, 200, JSON.stringify(result.body))
     assert.equal(result.body.association.taskRef.taskId, 'T1')
@@ -567,7 +580,7 @@ test('接单工具只把宿主执行上下文解析出的会话传给服务', as
   const registry = { list: () => [{ id: 'ws-a', path: root, sessionIds: [agent.id] }] }
   const runtime = createSessionLinkRuntime({
     root, registry, lookup: key => host[key], loadTools: async () => ({ defineTool: def => def }),
-    batchAcceptance: async (auth, input) => { calls.push({ auth, input }); return { ok: true } },
+    batchAcceptance: async (action, auth, input) => { calls.push({ action, auth, input }); return { ok: true } },
   })
   t.after(async () => { await runtime.close(); rmSync(root, { recursive: true, force: true }) })
   await runtime.ready
@@ -581,4 +594,67 @@ test('接单工具只把宿主执行上下文解析出的会话传给服务', as
   assert.equal(calls.length, 1)
   assert.equal(calls[0].auth.sessionId, agent.id)
   assert.deepEqual(calls[0].input, input)
+})
+
+test('查证仅补记可核实结果，显式接管沿用原创建标识并记录两代绑定', async t => {
+  const workspace = await fixture()
+  t.after(() => rmSync(workspace.root, { recursive: true, force: true }))
+  const bridge = fileURLToPath(new URL('../src/bridge.py', import.meta.url))
+  const { workspaceKey, missionIdentity } = workspace.scope
+  const tasksPath = join(workspace.root, 'projects', 'crm-options', 'tasks.json')
+  const calls = []
+  const h = harness(async intent => {
+    calls.push(intent)
+    if (intent.mode === 'created' && intent.bindingId === 'bind-a') return null
+    const { taskRef } = await runBridge(python, bridge, workspace.root, {
+      action: 'batch-resolve-task', ...intent, workspaceId: workspace.scope.workspaceId,
+    })
+    return taskRef ? { ...taskRef, workspaceId: 'ws-a' } : null
+  })
+  try {
+    const { batch } = await createBatch(h.api)
+    const dispatch = await h.api.handle({
+      action: 'batch-dispatch-target', batchId: batch.batchId, targetId: 'ws-a',
+      requestId: 'dispatch-accept', expectedRevision: batch.revision, text: 'go',
+    })
+    assert.equal(dispatch.status, 200)
+    const attempt = h.store.listAttempts(batch.batchId, 'ws-a')[0]
+    h.commands.set('ws-a|' + attempt.operationId, {
+      id: 'cmd-a', workspaceId: 'ws-a', operationId: attempt.operationId,
+      deliveryTarget: { sessionId: 'sess-a' }, delivery: { status: 'accepted' },
+    })
+    const original = { ...COMMANDER_A, bindingId: 'bind-a', revision: 3 }
+    const successor = { ...COMMANDER_A, sessionId: 'sess-next', bindingId: 'bind-next', revision: 4 }
+    const accept = {
+      action: 'batch-accept-target', batchId: batch.batchId, targetId: 'ws-a',
+      requestId: 'accept-1', expectedRevision: await currentRevision(h.api, batch.batchId),
+      createTask: { workspaceKey, missionId: missionIdentity.missionId, missionGeneration: missionIdentity.generation,
+        taskId: 'T1', title: 'Task', team: 'engineering', role: 'developer', acceptance: 'check' },
+    }
+    assert.equal((await h.api.handle(accept, { caller: original })).status, 409)
+    const creationId = calls[0].creationId
+    h.targets.get('ws-a').commander = { bindingId: successor.bindingId, revision: successor.revision, sessionId: successor.sessionId }
+    const reconcile = { action: 'batch-accept-reconcile', batchId: batch.batchId, targetId: 'ws-a' }
+    assert.equal((await h.api.handle(reconcile, { caller: original })).body.error.code, 'BINDING_STALE')
+    assert.equal((await h.api.handle(reconcile)).status, 403)
+    const before = readFileSync(tasksPath, 'utf8')
+    await h.service.recoverAcceptances()
+    assert.equal((await h.api.handle(reconcile, { caller: successor })).body.stage, 'needs-recovery')
+    assert.deepEqual(calls.map(call => call.mode), ['created', 'recover', 'recover'])
+    assert.equal(readFileSync(tasksPath, 'utf8'), before)
+    const takeover = { ...reconcile, requestId: 'takeover-1', takeover: true }
+    const finished = await h.api.handle(takeover, { caller: successor })
+    assert.equal(finished.status, 200, JSON.stringify(finished.body))
+    assert.equal(finished.body.association.takeover.bindingRevision, 4)
+    assert.equal(finished.body.association.bindingRevision, 3)
+    assert.ok(calls.every(call => call.creationId === creationId))
+    const replay = await h.api.handle(takeover, { caller: successor })
+    assert.deepEqual(replay.body.association, finished.body.association)
+    assert.equal(calls.filter(call => call.mode === 'created').length, 2)
+    assert.equal(JSON.parse(readFileSync(tasksPath, 'utf8')).tasks.filter(task => task.id === 'T1').length, 1)
+    const ledger = h.store.listAudit(batch.batchId)
+    const entry = ledger.find(event => event.stage === 'takeover')
+    assert.equal(entry.detail.previous.sessionId, original.sessionId)
+    assert.equal(entry.detail.current.sessionId, successor.sessionId)
+  } finally { h.close() }
 })

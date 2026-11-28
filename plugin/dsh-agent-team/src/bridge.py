@@ -198,15 +198,17 @@ def artifact(module, request: dict[str, Any]) -> dict[str, Any]:
 def batch_resolve_task(module, request: dict[str, Any]) -> dict[str, Any]:
     selection = request["selection"]
     creating = request["mode"] == "created"
+    recovering = request["mode"] == "recover"
     root = module.ROOT.resolve()
     database = root / ".agent-team-workbench-p0" / "p0.sqlite3"
     if database.resolve(strict=True) != database:
         raise ValueError("Task identity store resolves outside its registered path")
-    mode = "rw" if creating else "ro"
+    records_identity = creating or recovering
+    mode = "rw" if records_identity else "ro"
     connection = sqlite3.connect(database.as_uri() + "?mode=" + mode, uri=True)
     connection.row_factory = sqlite3.Row
     try:
-        connection.execute("BEGIN IMMEDIATE" if creating else "BEGIN")
+        connection.execute("BEGIN IMMEDIATE" if records_identity else "BEGIN")
         binding_row = connection.execute("SELECT record_json FROM bindings ORDER BY rowid DESC LIMIT 1").fetchone()
         binding = json.loads(binding_row["record_json"]) if binding_row else {}
         workspace_id = request["workspaceId"]
@@ -252,6 +254,13 @@ def batch_resolve_task(module, request: dict[str, Any]) -> dict[str, Any]:
                     depends_on=selection.get("dependsOn", ""),
                 )
                 task = module._add_task(args, creation_id)
+            elif recovering:
+                matches = [task for task in module.get_tasks(project) if task.get("batch_creation_id") == request["creationId"]]
+                if not matches:
+                    return {"ok": True, "taskRef": None}
+                if len(matches) != 1 or matches[0]["id"] != task_id:
+                    raise ValueError("Recovered task does not match the creation key")
+                task = matches[0]
             else:
                 if selection["workspaceId"] != workspace_id or not identity:
                     raise ValueError("Task identity unavailable")

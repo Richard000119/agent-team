@@ -354,6 +354,10 @@ export function createBatchStore({ controlRoot, file } = {}) {
     insertAssociationIntent(batchId, targetId, intent) {
       open().prepare('INSERT INTO associations(batch_id,target_id,intent) VALUES(?,?,?)').run(batchId, targetId, JSON.stringify(intent))
     },
+    listPendingAssociations() {
+      return open().prepare('SELECT batch_id, target_id FROM associations WHERE result IS NULL').all()
+        .map(row => ({ batchId: row.batch_id, targetId: row.target_id }))
+    },
     finishAssociation(batchId, targetId, result) {
       return open().prepare('UPDATE associations SET result=? WHERE batch_id=? AND target_id=? AND result IS NULL')
         .run(JSON.stringify(result), batchId, targetId).changes === 1

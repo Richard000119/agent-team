@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { BATCH_SCHEMA_VERSION } from './batch-store.js'
 import { createHash, randomUUID } from 'node:crypto'
 
@@ -28,7 +29,7 @@ const fingerprintOf = value => createHash('sha256').update(canonical(value)).dig
 
 const sha256 = value => createHash('sha256').update(value).digest('hex')
 
-const ACTIONS = ['batch-create', 'batch-dispatch-target', 'batch-get', 'batch-reconcile', 'batch-attach-dispatch', 'batch-accept-target']
+const ACTIONS = ['batch-create', 'batch-dispatch-target', 'batch-get', 'batch-reconcile', 'batch-attach-dispatch', 'batch-accept-target', 'batch-accept-reconcile']
 
 /**
  * 批次服务。
@@ -481,18 +482,20 @@ export function createBatchService({
     return { replayed: false, link: store.getDispatchLink(batchId, targetId), dispatched: false, revision: store.getBatch(batchId).revision }
   }
 
+  async function authorizeAcceptance(auth, target) {
+    if (!target || auth?.kind !== 'session' || auth.slot !== 'project-commander' || auth.workspaceId !== target.workspaceId) {
+      fail('ASSOCIATION_FORBIDDEN', 403)
+    }
+    const current = (await resolveTarget(target.workspaceId))?.commander
+    if (!current?.bindingId || current.bindingId !== auth.bindingId ||
+        current.revision !== auth.revision || current.sessionId !== auth.sessionId) fail('BINDING_STALE', 409)
+  }
+
   async function batchAcceptTarget(auth, input, call = {}) {
     const { batchId, targetId, requestId, expectedRevision, createTask, taskRef } = input
     const action = 'batch-accept-target'
     const target = store.getTarget(batchId, targetId)
-    const authorize = async () => {
-      if (!target || auth?.kind !== 'session' || auth.slot !== 'project-commander' || auth.workspaceId !== target.workspaceId) {
-        fail('ASSOCIATION_FORBIDDEN', 403)
-      }
-      const current = (await resolveTarget(target.workspaceId))?.commander
-      if (!current?.bindingId || current.bindingId !== auth.bindingId ||
-          current.revision !== auth.revision || current.sessionId !== auth.sessionId) fail('BINDING_STALE', 409)
-    }
+    const authorize = () => authorizeAcceptance(auth, target)
     await authorize()
     if (!resolveAcceptanceTask) fail('TRACKER_UNAVAILABLE', 503)
     if (taskRef && taskRef.workspaceId !== target.workspaceId) fail('TASK_BINDING_UNAVAILABLE', 409)
@@ -573,18 +576,105 @@ export function createBatchService({
       })
       throw error
     }
+    return finishAcceptance({ batchId, targetId, intent, resolved })
+  }
+
+  function finishAcceptance({ batchId, targetId, intent, resolved, takeover, recovery = false }) {
     return store.tx(() => {
-      const result = { taskRef: resolved, requestId, mode, subject, acceptedAt: now(), receipt: intent.receipt,
-        bindingId: intent.bindingId, bindingRevision: intent.bindingRevision }
+      const result = { taskRef: resolved, requestId: intent.requestId, mode: intent.mode, subject: intent.subject,
+        acceptedAt: now(), receipt: intent.receipt, bindingId: intent.bindingId, bindingRevision: intent.bindingRevision,
+        ...(takeover ? { takeover } : {}) }
       const written = store.finishAssociation(batchId, targetId, result)
       if (written) {
-        store.updateOperation({ action, requestId, stage: 'completed', resultRef: intent.creationId, updatedAt: result.acceptedAt })
+        store.updateOperation({ action: 'batch-accept-target', requestId: intent.requestId, stage: 'completed', resultRef: intent.creationId, updatedAt: result.acceptedAt })
         store.bumpRevision(batchId, result.acceptedAt)
-        audit({ action, requestId, subject, batchId, targetId, stage: 'completed' })
+        audit({ action: 'batch-accept-target', requestId: intent.requestId, subject: takeover?.subject ?? intent.subject,
+          batchId, targetId, stage: 'completed', detail: { recovery } })
       }
+      if (takeover) store.updateOperation({ action: 'batch-accept-reconcile', requestId: takeover.requestId,
+        stage: 'completed', resultRef: intent.creationId, updatedAt: result.acceptedAt })
       return { association: written ? result : store.getAssociation(batchId, targetId).result,
         replayed: !written, revision: store.getBatch(batchId).revision }
     })
+  }
+
+  async function reconcileAcceptance({ batchId, targetId, auth, input, signal }) {
+    if (!resolveAcceptanceTask) fail('TRACKER_UNAVAILABLE', 503)
+    const target = store.getTarget(batchId, targetId)
+    if (auth) await authorizeAcceptance(auth, target)
+    const current = store.getAssociation(batchId, targetId)
+    if (!current) fail('ASSOCIATION_NOT_FOUND', 404)
+    const { intent, result } = current
+    const batch = store.getBatch(batchId)
+    if (batch.schemaVersion !== BATCH_SCHEMA_VERSION) fail('SCHEMA_UNSUPPORTED', 409)
+    const action = 'batch-accept-reconcile'
+    const takeover = input?.takeover ? {
+      requestId: input.requestId, subject: subjectOf(auth), sessionId: auth.sessionId,
+      bindingId: auth.bindingId, bindingRevision: auth.revision,
+    } : null
+    if (takeover) {
+      const fingerprint = fingerprintOf({ batchId, targetId, creationId: intent.creationId, takeover })
+      store.tx(() => {
+        const operation = store.getOperation(action, takeover.requestId)
+        if (operation) {
+          if (operation.fingerprint !== fingerprint || operation.subject !== takeover.subject) fail('REQUEST_ID_CONFLICT', 409)
+          return
+        }
+        if (result) return
+        if (store.getBatch(batchId).state !== 'open') fail('BATCH_CLOSED', 409)
+        if (takeover.bindingId === intent.bindingId && takeover.bindingRevision === intent.bindingRevision) fail('TAKEOVER_NOT_REQUIRED', 409)
+        const at = now()
+        store.insertOperation({ action, requestId: takeover.requestId, subject: takeover.subject, fingerprint,
+          batchId, targetId, stage: 'reserved', createdAt: at, updatedAt: at })
+        audit({ action, requestId: takeover.requestId, subject: takeover.subject, batchId, targetId,
+          stage: 'takeover', detail: { previous: { subject: intent.subject, sessionId: intent.sessionId,
+            bindingId: intent.bindingId, bindingRevision: intent.bindingRevision }, current: takeover, creationId: intent.creationId } })
+      })
+    }
+    if (result) return { association: result, replayed: true, revision: store.getBatch(batchId).revision }
+    signal?.throwIfAborted()
+    let resolved = await resolveAcceptanceTask({
+      workspaceId: target.workspaceId, ...intent, mode: intent.mode === 'created' ? 'recover' : 'existing', signal,
+    })
+    if (!resolved && takeover) {
+      await authorizeAcceptance(auth, target)
+      if (store.getBatch(batchId).state !== 'open') fail('BATCH_CLOSED', 409)
+      resolved = await resolveAcceptanceTask({ ...intent, ...takeover, workspaceId: target.workspaceId, signal })
+    }
+    if (!resolved) {
+      const operation = store.getOperation('batch-accept-target', intent.requestId)
+      store.tx(() => {
+        if (store.getAssociation(batchId, targetId).result) return
+        store.updateOperation({ ...operation, stage: 'needs-recovery', updatedAt: now() })
+      })
+      return { association: null, stage: 'needs-recovery', revision: store.getBatch(batchId).revision }
+    }
+    if (resolved.workspaceId !== target.workspaceId) fail('TASK_BINDING_UNAVAILABLE', 409)
+    if (auth) await authorizeAcceptance(auth, target)
+    signal?.throwIfAborted()
+    return finishAcceptance({ batchId, targetId, intent, resolved, takeover, recovery: true })
+  }
+
+  function batchAcceptReconcile(auth, input, call) {
+    return reconcileAcceptance({ ...input, input, auth, signal: call.signal })
+  }
+
+  async function recoverAcceptances({ signal } = {}) {
+    if (!resolveAcceptanceTask || !existsSync(store.path)) return
+    for (const target of store.listPendingAssociations()) {
+      if (signal?.aborted) break
+      try {
+        await reconcileAcceptance({ ...target, signal })
+      } catch (error) {
+        if (signal?.aborted) break
+        store.tx(() => {
+          const row = store.getAssociation(target.batchId, target.targetId)
+          if (!row || row.result) return
+          store.updateOperation({ action: 'batch-accept-target', requestId: row.intent.requestId,
+            stage: 'needs-recovery', errorCode: 'ASSOCIATION_RECONCILE_REQUIRED', updatedAt: now() })
+        })
+      }
+    }
   }
 
   function describeAttempt(attempt, scope) {
@@ -601,6 +691,7 @@ export function createBatchService({
 
   const handlers = {
     'batch-accept-target': batchAcceptTarget,
+    'batch-accept-reconcile': batchAcceptReconcile,
     'batch-create': batchCreate,
     'batch-dispatch-target': batchDispatchTarget,
     'batch-get': batchGet,
@@ -609,7 +700,7 @@ export function createBatchService({
   }
 
   return {
-    actions: ACTIONS.filter(action => action !== 'batch-accept-target' || resolveAcceptanceTask),
+    actions: ACTIONS.filter(action => !action.startsWith('batch-accept-') || resolveAcceptanceTask),
     /**
      * 统一入口。生产路径与测试路径调用的是同一个函数。
      * @param {string} action
@@ -626,6 +717,7 @@ export function createBatchService({
       }
     },
     async resolveCaller(sessionId) { return resolveCaller(sessionId) },
+    recoverAcceptances,
     fingerprintOf,
     canonical,
   }

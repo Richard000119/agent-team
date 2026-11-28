@@ -81,7 +81,7 @@ export function createSessionLinkRuntime({lookup,registry,root,authorizeWorkspac
       if(spec.service==='batch') {
         if (auth?.kind!=='session') fail('ASSOCIATION_FORBIDDEN',403)
         if (typeof batchAcceptance!=='function') fail('TRACKER_UNAVAILABLE')
-        return batchAcceptance(auth,input,{signal:call.signal?AbortSignal.any([lifetime.signal,call.signal]):lifetime.signal})
+        return batchAcceptance(action,auth,input,{signal:call.signal?AbortSignal.any([lifetime.signal,call.signal]):lifetime.signal})
       }
       if(spec.service==='dispatch') {
         if(typeof taskDispatch!=='function')fail('DELIVERY_UNAVAILABLE')

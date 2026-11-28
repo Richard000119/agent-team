@@ -19,6 +19,7 @@ export const SESSION_LINK_ACTIONS = Object.freeze({
   'command-message-inspect':{service:'messages',method:'inspect',tool:'command_message_inspect',keys:['messageId','conversationId','limit'],required:[]},
   'command-message-reconcile':{service:'messages',method:'reconcile',tool:'command_message_reconcile',keys:['messageId'],required:['messageId']},
   'command-message-review':{service:'messages',method:'review',tool:null,keys:['messageId','decision','note'],required:['messageId','decision']},
+  'batch-accept-reconcile':{service:'batch',tool:'batch_accept_reconcile',keys:['batchId','targetId','requestId','takeover'],required:['batchId','targetId']},
   'batch-accept-target':{service:'batch',tool:'batch_accept_target',keys:['requestId','batchId','targetId','expectedRevision','taskRef','createTask'],required:['requestId','batchId','targetId','expectedRevision']},
   'task-dispatch':{service:'dispatch',tool:'task_dispatch',keys:['workspaceId','operationId','target','text','taskRef','confirmed','clientTimeZone'],required:['workspaceId','operationId','target','text','confirmed']},
   'task-dispatch-status':{service:'dispatch',tool:'task_dispatch_status',keys:['workspaceId','operationId'],required:['workspaceId','operationId']},
@@ -76,7 +77,7 @@ export function registerSessionLinkTools({tools,defineTool,lookup,registry,run})
           : key==='target' ? {type:'object',additionalProperties:false,properties:{kind:{type:'string',required:true},bindingId:{type:'string'},expectedRevision:{type:'number'},rootSessionId:{type:'string'},parentSessionId:{type:'string'},childSessionId:{type:'string'},sessionId:{type:'string'}}}
           : key==='taskRef' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceId','workspaceKey','projectId','missionId','missionGeneration','taskEntityId','taskGeneration','legacySlug','taskId'].map(name=>[name,{type:'string'}]))}
           : key==='createTask' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceKey','missionId','missionGeneration','taskId','title','team','role','acceptance','description','dependsOn'].map(name=>[name,{type:'string',required:!['description','dependsOn'].includes(name)}]))}
-          : key==='confirmed' ? {type:'boolean'}
+          : ['confirmed','takeover'].includes(key) ? {type:'boolean'}
           : {type:['expectedRevision','limit'].includes(key)?'number':'string'}
         if (spec.required.includes(key)) parameters[key].required=true
       }

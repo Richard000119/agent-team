@@ -1,0 +1,27 @@
+# Round 2 test comparison
+
+Command: npm test in plugin/dsh-agent-team with Node v24.22.0 and the same TEAM_TEST_PYTHON and dependencies as the 68afdb9 archive run in s1.
+Baseline: 1080 tests, 1068 passed, 10 failed, 2 skipped.
+The full suite ran against the final production code. The focused suite was then rerun after strengthening the startup test to simulate a rolled-back identity transaction.
+
+Round 2 totals:
+ℹ tests 1083
+ℹ pass 1070
+ℹ fail 11
+ℹ skipped 2
+
+Failure names:
+✖ __r5_baseline__ 真实工作区基线已在套件启动前采集 (1.7247ms)
+✖ 6 the Agent team shows each member's own route and never substitutes the parent model (12.7613ms)
+✖ 011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions (0.5365ms)
+✖ dispatch defaults to auto routing and needs no manual target pick (13.0568ms)
+✖ the four-section skeleton is inserted into the body and persisted as a draft (2.8466ms)
+✖ test\manager-store-lock.test.js (107.2767ms)
+✖ R1-F2 the root session is shown with its id and the page explains how to change it (4.0103ms)
+✖ independent processes reserve one child; killed reserved process never recreates (260.2203ms)
+✖ normalizes actual main/session-link envelopes and never guesses an absent revision (6.2586ms)
+✖ test\session-link-integration.test.js (202.7323ms)
+✖ __r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核 (160.5571ms)
+
+The only extra failure name is the unchanged model-dispatch process reservation test. The s1 baseline-model-reservation.txt evidence reproduces it three times on 68afdb9.
+The session-link integration test still refers to a missing baseline historical schema fixture, and the focused host registration test passes using its isolated tool helper.

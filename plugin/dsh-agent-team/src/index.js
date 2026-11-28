@@ -113,9 +113,9 @@ export function apply(ctx, config) {
   const version=JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).version
   const sessionLink=createSessionLinkRuntime({lookup:key=>serviceOf(ctx,key),registry:ctx.workspaceRegistry,root:workspaceRoot,
     authorizeWorkspace:async(workspaceId,operation)=>contexts.resolveContext(workspaceId,operation),
-    batchAcceptance:async(auth,input,call)=>{
+    batchAcceptance:async(action,auth,input,call)=>{
       const caller=await batchService.resolveCaller(auth.sessionId)
-      const result=await batchApi.handle({...input,action:'batch-accept-target'},{...call,caller:caller??{kind:'session'}})
+      const result=await batchApi.handle({...input,action},{...call,caller:caller??{kind:'session'}})
       return result.ok?{ok:true,data:result.body}:{...result.body,status:result.status}
     },
     taskDispatch:(...args)=>runTaskDispatch(...args),dispatchEnabled:()=>flags.unifiedDispatch===true})
@@ -345,7 +345,10 @@ export function apply(ctx, config) {
     // 主体只来自宿主注入的可信上下文；请求体永远不承载身份字段（传输层白名单已拒绝）。
     resolveAuth:async(_body,call)=>call?.caller??{kind:'owner'},
   })
-  ctx.effect?.(()=>()=>batchStore.close())
+  const acceptanceLifetime = new AbortController()
+  const acceptanceRecovery = Promise.resolve().then(() => batchService.recoverAcceptances({ signal: acceptanceLifetime.signal }))
+    .catch(error => ctx.logger?.warn?.('dsh-agent-team: batch acceptance recovery unavailable: %s', error.code ?? 'RECOVERY_FAILED'))
+  ctx.effect?.(()=>async()=>{acceptanceLifetime.abort();await acceptanceRecovery;batchStore.close()})
   async function dispatchOrg(body,project){
     const binding=await taskAuth.commander(body.workspaceId)
     const key=body.target||'commander'

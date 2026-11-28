@@ -5,6 +5,7 @@ const FIELDS = {
   'batch-create': ['requestId', 'sourceWorkspaceId', 'title', 'targets'],
   'batch-dispatch-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'text'],
   'batch-accept-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'createTask', 'taskRef'],
+  'batch-accept-reconcile': ['batchId', 'targetId', 'requestId', 'takeover'],
   'batch-get': ['batchId', 'requestId', 'targetId'],
   'batch-reconcile': ['operationId', 'batchId', 'targetId', 'requestId'],
   'batch-attach-dispatch': ['requestId', 'batchId', 'targetId', 'workspaceId', 'operationId', 'originalRequestId', 'reason'],
@@ -67,6 +68,14 @@ export function validateBatchRequest(body) {
         if (input.createTask[key] !== undefined && typeof input.createTask[key] !== 'string') throw err('INVALID_FIELD')
       }
     }
+  }
+  if (action === 'batch-accept-reconcile') {
+    for (const key of ['batchId', 'targetId']) {
+      if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    }
+    if (input.takeover !== undefined && input.takeover !== true) throw err('INVALID_FIELD')
+    if (input.takeover === true && (typeof input.requestId !== 'string' || !input.requestId.trim())) throw err('INVALID_FIELD')
+    if (input.takeover !== true && input.requestId !== undefined) throw err('INVALID_FIELD')
   }
   if (action === 'batch-get') {
     const hasBatch = typeof input.batchId === 'string' && input.batchId.trim()
