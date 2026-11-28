@@ -20,6 +20,9 @@ const FIELDS = {
   'batch-board': ['batchId'],
   'batch-artifacts': ['batchId', 'targetId', 'submissionId'],
   'batch-list': ['workspaceId'],
+  // P1 收口：豁免与关批（契约 §3、§4）。
+  'batch-waive-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'reason', 'scope'],
+  'batch-close': ['requestId', 'batchId', 'expectedRevision', 'adopt', 'note'],
 }
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -77,6 +80,30 @@ export function validateBatchRequest(body) {
       for (const key of keys) if (!requiredText(input.createTask[key])) throw err('INVALID_FIELD')
       for (const key of ['description', 'dependsOn']) {
         if (input.createTask[key] !== undefined && typeof input.createTask[key] !== 'string') throw err('INVALID_FIELD')
+      }
+    }
+  }
+  if (action === 'batch-waive-target') {
+    for (const key of ['requestId', 'batchId', 'targetId', 'reason']) {
+      if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    }
+    if (input.reason.length > 2000) throw err('INVALID_FIELD')
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
+    if (input.scope !== undefined && !['target', 'batch'].includes(input.scope)) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-close') {
+    for (const key of ['requestId', 'batchId']) {
+      if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    }
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
+    if (input.note !== undefined && (typeof input.note !== 'string' || input.note.length > 2000)) throw err('INVALID_FIELD')
+    if (input.adopt !== undefined) {
+      if (!Array.isArray(input.adopt) || input.adopt.length > 200) throw err('INVALID_FIELD')
+      for (const row of input.adopt) {
+        exact(row, ['targetId', 'reportId', 'waived'])
+        if (typeof row.targetId !== 'string' || !row.targetId.trim()) throw err('INVALID_FIELD')
+        if (row.reportId !== undefined && (typeof row.reportId !== 'string' || !row.reportId.trim())) throw err('INVALID_FIELD')
+        if (row.waived !== undefined && row.waived !== true) throw err('INVALID_FIELD')
       }
     }
   }

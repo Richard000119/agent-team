@@ -189,6 +189,17 @@ const SCHEMA = [
      created_at TEXT NOT NULL,
      request_id TEXT NOT NULL,
      UNIQUE(batch_id, target_id, submission_id, report_revision))`,
+  // §3 豁免：总指挥或授权 owner 显式批准，记录理由、范围、主体、时间。
+  // 每个目标最多一条有效豁免；撤销后另记新行（scope 不同），保留历史。
+  `CREATE TABLE IF NOT EXISTS waivers(
+     batch_id TEXT NOT NULL,
+     target_id TEXT NOT NULL,
+     reason TEXT NOT NULL,
+     scope TEXT NOT NULL,
+     subject TEXT NOT NULL,
+     pending_operation_id TEXT,
+     created_at TEXT NOT NULL,
+     PRIMARY KEY(batch_id, target_id))`,
 ]
 
 const ROWS = {
@@ -214,6 +225,15 @@ const ROWS = {
     commanderRevision: row.commander_revision,
     bindingState: row.binding_state,
     bindingNote: row.binding_note,
+    createdAt: row.created_at,
+  }),
+  waiver: row => ({
+    batchId: row.batch_id,
+    targetId: row.target_id,
+    reason: row.reason,
+    scope: row.scope,
+    subject: row.subject,
+    pendingOperationId: row.pending_operation_id,
     createdAt: row.created_at,
   }),
   operation: row => ({
@@ -390,6 +410,33 @@ export function createBatchStore({ controlRoot, file } = {}) {
     bumpRevision(batchId, at) {
       open().prepare('UPDATE batches SET revision = revision + 1 WHERE batch_id=?').run(batchId)
       return this.getBatch(batchId).revision
+    },
+    /** 关批：同一事务内由调用方补齐每目标决定后落库（契约 §3）。 */
+    closeBatch(batchId, decision, closedAt) {
+      open().prepare("UPDATE batches SET state='closed', closed_at=?, close_decision=?, revision = revision + 1 WHERE batch_id=?")
+        .run(closedAt, decision === null ? null : JSON.stringify(decision), batchId)
+      return this.getBatch(batchId)
+    },
+
+    // ---- Waiver（§3 豁免）----
+    upsertWaiver(waiver) {
+      open().prepare(`INSERT INTO waivers(batch_id,target_id,reason,scope,subject,pending_operation_id,created_at)
+        VALUES(?,?,?,?,?,?,?)
+        ON CONFLICT(batch_id,target_id) DO UPDATE SET
+          reason=excluded.reason, scope=excluded.scope, subject=excluded.subject,
+          pending_operation_id=excluded.pending_operation_id, created_at=excluded.created_at`).run(
+        waiver.batchId, waiver.targetId, waiver.reason, waiver.scope, waiver.subject,
+        waiver.pendingOperationId ?? null, waiver.createdAt)
+    },
+    getWaiver(batchId, targetId) {
+      const row = open().prepare('SELECT * FROM waivers WHERE batch_id=? AND target_id=?').get(batchId, targetId)
+      return row ? ROWS.waiver(row) : null
+    },
+    listWaivers(batchId) {
+      return open().prepare('SELECT * FROM waivers WHERE batch_id=? ORDER BY target_id').all(batchId).map(ROWS.waiver)
+    },
+    deleteWaiver(batchId, targetId) {
+      open().prepare('DELETE FROM waivers WHERE batch_id=? AND target_id=?').run(batchId, targetId)
     },
 
     // ---- Target ----

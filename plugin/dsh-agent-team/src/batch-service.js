@@ -36,6 +36,8 @@ const ACTIONS = [
   'principal-register', 'principal-revoke', 'task-submit', 'task-review', 'batch-report-target', 'batch-summary',
   // P1：共享看板、产物索引与批次目录（只读）。
   'batch-board', 'batch-artifacts', 'batch-list',
+  // P1 收口：豁免与关批（契约 §3、§4）。
+  'batch-waive-target', 'batch-close',
 ]
 
 const PRINCIPAL_ROLES = ['executor', 'reviewer']
@@ -1257,6 +1259,15 @@ export function createBatchService({
         '批次已关闭，不再受理派发与接单；补交付请另建批次并记录原批次与补救原因。',
         ['本目标的历史派发、提交、审核与回报仍可读取。'])
     }
+    const waiver = store.getWaiver(batch.batchId, target.targetId)
+    if (waiver && !delivery.report) {
+      const pending = waiver.pendingOperationId
+        ? ['原查证事项保留：' + waiver.pendingOperationId + '（关批后仍可对账）。']
+        : []
+      return guide('commander', 'batch-close', '已豁免：等齐其余目标后关批',
+        '该目标已记录豁免（' + waiver.scope + '）；用 batch-close 固定每个目标的采纳回报或豁免后关批。',
+        ['- 豁免理由：' + waiver.reason, '- 批准主体：' + waiver.subject, ...pending])
+    }
     if (dispatch.status === 'unknown') {
       return guide('commander', 'batch-reconcile', '派发结果未知：先查证，不重投',
         `按原 operationId ${dispatch.lastAttempt?.operationId ?? '<operationId>'} 查证；未知不等于失败，不得换 requestId 重投。`,
@@ -1306,9 +1317,10 @@ export function createBatchService({
         '用 batch-report-target 回报同一 submissionId / reviewId 与证据路径。',
         [`- 任务：${taskId}`, '- 回报必须引用审核通过的那一版提交；独立性依据按实际来源如实标注。'])
     }
-    return guide('commander', 'batch-summary', '已闭环：生成汇总或关批',
-      '本目标已回报；可生成批次汇总并核对未回报目标。',
-      [`- 任务：${taskId}`, `- 回报：${delivery.report.reportPath}（r${delivery.report.reportRevision}）`])
+    return guide('commander', 'batch-close', '已回报：等齐其余目标后关批',
+      `用 batch-close 固定每个目标的采纳回报或豁免，expectedRevision=${batch.revision}；关批后只允许对账、汇总与读取。`,
+      [`- 任务：${taskId}`, `- 采纳回报：${delivery.report.reportPath}（r${delivery.report.reportRevision}）`,
+        '- 关批前可用 batch-summary 核对各目标未回报原因。'])
   }
 
   /**
@@ -1401,6 +1413,11 @@ export function createBatchService({
           independenceBasis: delivery.independenceBasis,
         },
         unreportedReason: reason,
+        waiver: (() => {
+          const row = store.getWaiver(batchId, target.targetId)
+          return row ? { reason: row.reason, scope: row.scope, subject: row.subject,
+            pendingOperationId: row.pendingOperationId, createdAt: row.createdAt } : null
+        })(),
         // 角色化模板与下一步提示（契约 §3「界面可以生成当前操作提示」）。
         guide: guideFor(batch, target, dispatch, association, delivery),
       })
@@ -1409,6 +1426,7 @@ export function createBatchService({
       batch: {
         batchId: batch.batchId, title: batch.title, state: batch.state,
         revision: batch.revision, createdAt: batch.createdAt, closedAt: batch.closedAt,
+        closeDecision: batch.closeDecision ? JSON.parse(batch.closeDecision) : null,
       },
       scope: scope.scope,
       visibleTargetCount: targets.length,
@@ -1538,6 +1556,187 @@ export function createBatchService({
     }
   }
 
+  /**
+   * batch-waive-target：总指挥或授权 owner 显式豁免某目标（契约 §3、§4）。
+   *
+   * 豁免只记录「这一目标不以回报结项」的理由、范围、主体与时间，不改写派发/交付状态；
+   * 投递未知时保留原查证事项（pendingOperationId），关批后仍可对账。
+   */
+  async function batchWaiveTarget(auth, input) {
+    const scopeInfo = scopeOf(auth)
+    if (!scopeInfo.canManage) fail('MANAGEMENT_FORBIDDEN', 403, '豁免需要管理权限')
+    const requestId = identifier(input.requestId)
+    const batchId = identifier(input.batchId)
+    const targetId = identifier(input.targetId)
+    const reason = text(input.reason, 2000)
+    const waiverScope = input.scope === undefined ? 'target' : text(input.scope, 40)
+    if (!['target', 'batch'].includes(waiverScope)) fail('INVALID_FIELD', 400, 'scope 只能是 target 或 batch')
+
+    const fingerprint = fingerprintOf({ action: 'batch-waive-target', batchId, targetId, reason, scope: waiverScope })
+    const subject = subjectOf(auth)
+    const existing = store.getOperation('batch-waive-target', requestId)
+    if (existing) {
+      if (existing.subject !== subject || existing.fingerprint !== fingerprint) {
+        fail('REQUEST_ID_CONFLICT', 409, '同一 requestId 已用于不同的豁免意图')
+      }
+      return { replayed: true, waiver: store.getWaiver(batchId, targetId), revision: store.getBatch(batchId).revision }
+    }
+
+    const batch = store.getBatch(batchId)
+    if (!batch) fail('BATCH_NOT_FOUND', 404)
+    if (batch.state !== 'open') fail('BATCH_CLOSED', 409, '批次已关闭，只允许对账与读取')
+    const target = store.getTarget(batchId, targetId)
+    if (!target) fail('TARGET_NOT_FOUND', 404)
+    if (!visible(scopeInfo, target)) fail('BATCH_NOT_FOUND', 404)
+    // 已闭环的目标不需要豁免：豁免是「不采纳回报」的显式决定，不能覆盖既有证据。
+    const delivery = describeDelivery(batchId, targetId)
+    if (delivery.report) fail('WAIVE_NOT_NEEDED', 409, '该目标已有正式回报，无需豁免；如需作废请说明理由后另建批次')
+
+    const stamp = now()
+    const unsettled = store.findUnsettledAttempt(batchId, targetId)
+    const waiver = {
+      batchId, targetId, reason, scope: waiverScope, subject,
+      pendingOperationId: unsettled?.operationId ?? null, createdAt: stamp,
+    }
+    store.tx(() => {
+      store.upsertWaiver(waiver)
+      store.insertOperation({
+        action: 'batch-waive-target', requestId, subject, fingerprint, batchId, targetId,
+        stage: 'committed', resultRef: waiver.pendingOperationId, createdAt: stamp, updatedAt: stamp,
+      })
+      store.bumpRevision(batchId, stamp)
+      audit({
+        batchId, targetId, action: 'batch-waive-target', subject, requestId, stage: 'committed',
+        detail: { scope: waiverScope, reason, pendingOperationId: waiver.pendingOperationId },
+      })
+    })
+    return { replayed: false, waiver: store.getWaiver(batchId, targetId), revision: store.getBatch(batchId).revision }
+  }
+
+  /**
+   * batch-close：为每个目标固定采纳回报或批准豁免，然后关闭批次（契约 §3、§4）。
+   *
+   * 同一事务校验批次 revision、每目标的采纳引用与目标快照；未结算的投递尝试只有在
+   * 显式豁免时才允许关批，原请求保留供查证。关批后只允许对账、汇总与读取。
+   */
+  async function batchClose(auth, input) {
+    const scopeInfo = scopeOf(auth)
+    if (!scopeInfo.all) fail('MANAGE_ALL_REQUIRED', 403, '只有对全批具备权限的主体可以关批')
+    const requestId = identifier(input.requestId)
+    const batchId = identifier(input.batchId)
+    const expectedRevision = input.expectedRevision
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) fail('INVALID_FIELD', 400, 'expectedRevision 无效')
+    const adopt = input.adopt === undefined ? null : input.adopt
+    if (adopt !== null && !Array.isArray(adopt)) fail('INVALID_FIELD', 400, 'adopt 必须是数组')
+    const note = input.note === undefined ? null : text(input.note, 2000)
+
+    const fingerprint = fingerprintOf({ action: 'batch-close', batchId, expectedRevision, adopt, note })
+    const subject = subjectOf(auth)
+    const existing = store.getOperation('batch-close', requestId)
+    if (existing) {
+      if (existing.subject !== subject || existing.fingerprint !== fingerprint) {
+        fail('REQUEST_ID_CONFLICT', 409, '同一 requestId 已用于不同的关批意图')
+      }
+      const closed = store.getBatch(batchId)
+      return { replayed: true, state: closed.state, closedAt: closed.closedAt, decision: closed.closeDecision }
+    }
+
+    const batch = store.getBatch(batchId)
+    if (!batch) fail('BATCH_NOT_FOUND', 404)
+    if (batch.state !== 'open') fail('BATCH_CLOSED', 409, '批次已关闭，只允许对账与读取')
+    if (batch.revision !== expectedRevision) {
+      fail('REVISION_CONFLICT', 409, `批次已变更（当前修订号 ${batch.revision}），请重新读取后再关批`)
+    }
+
+    const targets = store.listTargets(batchId)
+    if (targets.length === 0) fail('CLOSE_UNSETTLED', 409, '批次没有目标，无法关批')
+    const adopted = new Map()
+    for (const row of adopt ?? []) {
+      if (row === null || typeof row !== 'object') fail('INVALID_FIELD', 400, 'adopt 项必须是对象')
+      const targetId = identifier(row.targetId)
+      if (adopted.has(targetId)) fail('INVALID_FIELD', 400, `目标 ${targetId} 在 adopt 中重复`)
+      const reportId = row.reportId === undefined ? null : identifier(row.reportId)
+      const waived = row.waived === true
+      if ((reportId === null) === (waived === false)) fail('INVALID_FIELD', 400, '每项必须给出 reportId 或 waived=true')
+      adopted.set(targetId, { reportId, waived })
+    }
+
+    const entries = []
+    const missing = []
+    const unsettledTargets = []
+    for (const target of targets) {
+      const delivery = describeDelivery(batchId, target.targetId)
+      const waiver = store.getWaiver(batchId, target.targetId)
+      const choice = adopted.get(target.targetId) ?? null
+      const attempt = store.findUnsettledAttempt(batchId, target.targetId)
+      if (choice?.reportId) {
+        if (!delivery.report || delivery.report.reportId !== choice.reportId) {
+          fail('ADOPTION_MISMATCH', 409, `目标 ${target.targetId} 采纳的回报不是当前已通过的回报`)
+        }
+      }
+      if (choice?.waived && delivery.report) {
+        fail('ADOPTION_MISMATCH', 409, `目标 ${target.targetId} 已有正式回报，不能以豁免结项`)
+      }
+      if (choice?.waived && !waiver) {
+        fail('WAIVER_REQUIRED', 409, `目标 ${target.targetId} 尚未记录豁免，请先调用 batch-waive-target`)
+      }
+      // 未结算的投递尝试：只有显式豁免才能关批（原请求保留供查证）。
+      if (attempt && !waiver) {
+        unsettledTargets.push({ targetId: target.targetId, operationId: attempt.operationId, status: attempt.status })
+        continue
+      }
+      if (delivery.report) {
+        entries.push({
+          targetId: target.targetId, kind: 'report',
+          reportId: delivery.report.reportId, reportRevision: delivery.report.reportRevision,
+          reportHash: delivery.report.reportHash, reportPath: delivery.report.reportPath,
+          submissionId: delivery.report.submissionId, reviewId: delivery.report.reviewId,
+          independenceBasis: delivery.independenceBasis,
+          pendingOperationId: attempt?.operationId ?? null,
+        })
+        continue
+      }
+      if (waiver) {
+        entries.push({
+          targetId: target.targetId, kind: 'waiver',
+          waiver: { reason: waiver.reason, scope: waiver.scope, subject: waiver.subject, createdAt: waiver.createdAt },
+          pendingOperationId: attempt?.operationId ?? waiver.pendingOperationId ?? null,
+          unreportedReason: unreportedReason(delivery),
+        })
+        continue
+      }
+      missing.push({ targetId: target.targetId, reason: unreportedReason(delivery) })
+    }
+    if (unsettledTargets.length > 0) {
+      fail('ATTEMPT_UNSETTLED', 409, `目标 ${unsettledTargets.map(row => row.targetId).join('、')} 仍有未结算的投递尝试；先查证结算，或显式豁免后再关批`)
+    }
+    if (missing.length > 0) {
+      const error = fail('CLOSE_UNSETTLED', 409, `目标 ${missing.map(row => `${row.targetId}（${row.reason}）`).join('、')} 还没有回报或豁免`)
+      throw error
+    }
+
+    const stamp = now()
+    const decision = {
+      closedAt: stamp, subject, note,
+      targets: entries,
+      // 关批依据固定：显示时直接用这份快照，不重新派生。
+      basisHash: fingerprintOf(entries),
+    }
+    store.tx(() => {
+      store.insertOperation({
+        action: 'batch-close', requestId, subject, fingerprint, batchId, targetId: null,
+        stage: 'committed', resultRef: decision.basisHash, createdAt: stamp, updatedAt: stamp,
+      })
+      store.closeBatch(batchId, decision, stamp)
+      audit({
+        batchId, action: 'batch-close', subject, requestId, stage: 'committed',
+        detail: { basisHash: decision.basisHash, targets: entries.map(row => ({ targetId: row.targetId, kind: row.kind })) },
+      })
+    })
+    const closed = store.getBatch(batchId)
+    return { replayed: false, state: closed.state, closedAt: closed.closedAt, revision: closed.revision, decision }
+  }
+
   function describeAttempt(attempt, scope) {
     if (!attempt) return null
     const target = store.getTarget(attempt.batchId, attempt.targetId)
@@ -1578,6 +1777,8 @@ export function createBatchService({
     'batch-board': batchBoard,
     'batch-artifacts': batchArtifacts,
     'batch-list': batchList,
+    'batch-waive-target': batchWaiveTarget,
+    'batch-close': batchClose,
   }
 
   return {

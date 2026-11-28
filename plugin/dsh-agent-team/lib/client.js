@@ -2479,7 +2479,9 @@ function buildClient(React) {
   const BATCH_REASON_LABELS = { NO_SUBMISSION: '未提交', REVIEW_PENDING: '等技术审核', CHANGES_REQUESTED: '已要求修改', REPORT_MISSING: '已通过 · 未回报' }
   const BATCH_ROLE_LABELS = { commander: '项目指挥', executor: '执行者', reviewer: '独立审核者' }
   const plainText = value => (typeof value === 'string' ? value : '')
-  function BatchBoard({ workspaceId, active, onOpenTask, onViewArtifact }) {
+  const newRequestId = () => `ui-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+
+function BatchBoard({ workspaceId, active, onOpenTask, onViewArtifact }) {
     const [batches, setBatches] = useState(null)
     const [batchId, setBatchId] = useState('')
     const [board, setBoard] = useState(null)
@@ -2594,6 +2596,10 @@ function buildClient(React) {
           h('p', { className: 'atw-muted', style: { whiteSpace: 'pre-wrap' } }, plainText(review.feedback) || '无审核意见')) : null,
         delivery.staleReview ? h('p', { className: 'atw-muted' }, `旧版审核结论不再适用（${delivery.staleReview.decision === 'approved' ? '通过' : '要求修改'} · ${delivery.staleReview.submissionId}），需针对当前提交重新审核。`) : null,
         delivery.report ? h('div', { className: 'atw-row' }, h('span', { className: 'atw-muted' }, `回报：${delivery.report.reportPath} · 修订 ${delivery.report.reportRevision}`), button('阅读回报', () => onViewArtifact(delivery.report.reportPath))) : null,
+        target.waiver ? h('div', { className: 'atw-banner' },
+          h('p', null, `豁免 · ${target.waiver.scope === 'batch' ? '整批' : '单目标'} · 批准主体 ${plainText(target.waiver.subject) || '未提供'}`),
+          h('p', { className: 'atw-muted' }, plainText(target.waiver.reason) || '无豁免理由'),
+          target.waiver.pendingOperationId ? h('p', { className: 'atw-muted' }, `原查证事项保留：${target.waiver.pendingOperationId}（关批后仍可对账）`) : null) : null,
         h('div', { className: 'atw-banner' },
           h('div', { className: 'atw-row' }, h('strong', null, `下一步 · ${BATCH_ROLE_LABELS[guide.role] || guide.role || '待核实'}`), h('span', { className: 'atw-pill' }, guide.action || '只读')),
           h('p', { className: 'atw-muted' }, plainText(guide.title) || '暂无提示'),
@@ -2637,12 +2643,50 @@ function buildClient(React) {
         h('div', { className: 'atw-row' }, button('生成模板', fillTemplate), button('解析草稿', parseDraft), button('复制草稿', () => copy(draft.text))),
         blocks.length ? h('div', { className: 'atw-banner' }, h('p', null, `解析结果：${blocks.length} 个分段`), ...list) : null)
     }
+    const closeReady = () => {
+      if (!board || board.state === 'closed' || !rows.length) return false
+      return rows.every(row => Boolean(row.delivery?.report) || Boolean(row.waiver))
+    }
+    const closeBatch = async () => {
+      setError(''); setNotice('')
+      const adopt = rows.map(row => row.delivery?.report
+        ? { targetId: row.targetId, reportId: row.delivery.report.reportId }
+        : { targetId: row.targetId, waived: true })
+      try {
+        const result = await api({
+          workspaceId, action: 'batch-close', requestId: newRequestId(),
+          batchId: board.batchId, expectedRevision: board.revision, adopt,
+        })
+        setNotice(`批次已关闭：${result?.closedAt || ''}`)
+        setReloadKey(key => key + 1)
+      } catch (failure) {
+        setError(`关批失败：${failure.message || failure}`)
+      }
+    }
+    const renderClose = () => {
+      const decision = board?.closeDecision
+      if (decision) {
+        return h('section', { className: 'atw-section' },
+          h('h3', null, '关批依据'),
+          h('p', { className: 'atw-muted' }, `关闭时间 ${decision.closedAt || '未记录'} · 决定主体 ${plainText(decision.subject) || '未提供'} · 依据哈希 ${String(decision.basisHash || '').slice(0, 12)}`),
+          ...(Array.isArray(decision.targets) ? decision.targets : []).map(row => h('p', { key: row.targetId, className: 'atw-muted' },
+            row.kind === 'report'
+              ? `${row.targetId}：采纳回报 ${row.reportPath}（修订 ${row.reportRevision}，独立性 ${row.independenceBasis?.identitySource || '未提供'}${row.independenceBasis?.verified ? '·已核验' : '·未核验'}）`
+              : `${row.targetId}：豁免结项（${row.waiver?.reason || '无理由'}）未回报原因 ${BATCH_REASON_LABELS[row.unreportedReason] || row.unreportedReason || '—'}`)))
+      }
+      if (board?.state === 'closed') return h('p', { className: 'atw-muted' }, '批次已关闭：只允许对账、生成汇总与读取历史。')
+      if (!closeReady()) return null
+      return h('section', { className: 'atw-section' },
+        h('h3', null, '关批'),
+        h('p', { className: 'atw-muted' }, '每个目标都有已通过的回报或显式豁免，可以关批。关批会固定当前证据版本，之后只能对账与读取。'),
+        h('div', { className: 'atw-row' }, button('关批并固定依据', closeBatch, false, 'atw-primary')))
+    }
     const renderBody = () => {
       if (!Array.isArray(batches)) return empty('正在读取批次目录…')
       if (!batches.length) return empty(error ? '批次目录不可读取，请重试。' : '当前身份下没有可见批次；批次的创建与派发仍在指挥台完成。')
       if (!board) return empty(error ? '批次看板不可读取。' : '正在读取批次看板…')
       const grid = rows.length ? h('div', { className: 'atw-grid' }, ...rows.map(renderRow)) : empty('该批次没有你可见的目标。')
-      return h(React.Fragment, null, renderStats(), grid, renderDraft())
+      return h(React.Fragment, null, renderStats(), renderClose(), grid, renderDraft())
     }
     return h(React.Fragment, null,
       h('p', { className: 'atw-muted atw-toolbar-note' }, '批次看板只读：派发、交付、审核与回报按账本汇总，界面不另算状态，也不代替你下发指令。范围：' + (board?.scope || selected?.scope || '按当前身份裁剪')),

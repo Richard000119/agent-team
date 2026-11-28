@@ -125,7 +125,7 @@ test('guide: 审核通过未回报 -> 项目指挥 batch-report-target', async (
   } finally { h.close() }
 })
 
-test('guide: 已回报 -> 闭环提示指向批次汇总', async () => {
+test('guide: 已回报 -> 下一步关批（汇总可先核对）', async () => {
   const h = harness()
   try {
     await register(h, 'user:alice', ['executor'])
@@ -143,8 +143,9 @@ test('guide: 已回报 -> 闭环提示指向批次汇总', async () => {
 
     const target = await guideOf(h, batchId)
     assert.equal(target.unreportedReason, null)
-    assert.equal(target.guide.action, 'batch-summary')
+    assert.equal(target.guide.action, 'batch-close')
     assert.ok(target.guide.template.includes('report.md'))
+    assert.ok(target.guide.nextStep.includes('batch-close'))
   } finally { h.close() }
 })
 
