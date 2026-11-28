@@ -103,7 +103,7 @@
       "team": "engineering",
       "role": "developer",
       "assignee": "codex-batch-developer",
-      "status": "review",
+      "status": "completed",
       "depends_on": [
         "BT-P0-3"
       ],
@@ -122,12 +122,25 @@
         "artifacts/BT-P0-4/submissions/s4/evidence/delivery-tests.txt",
         "artifacts/BT-P0-4/submissions/s4/evidence/full-suite.txt",
         "artifacts/BT-P0-4/submissions/s4/evidence/rc57-package.txt",
+        "artifacts/BT-P0-4/submissions/s4/review/review-report.md",
         "artifacts/BT-P0-4/submissions/s3/deliverables/route-a-review-fixes.md",
         "artifacts/BT-P0-4/submissions/s3/review/review-report.md",
         "artifacts/BT-P0-4/submissions/s2/review/review-report.md"
       ],
-      "summary": "按路线 A 落地 P0-4，经两轮独立复核修至第三版。B-1 主体锚点：principals 增 session_id，principalOf 先查会话绑定，assertReviewer 取消指挥槽位免登记，taskReview 依次判主体键、会话号、审核资格、owner 提交保护。B-2 回报按提交版本隔离：latestReport 带 submissionId 谓词，describeDelivery 只认当前通过版本的回报。B-3 生产接线：注册 batch_task_submit/batch_task_review/batch_report_target，HTTP 接受无前缀批次动作。B-4 身份坍缩：入口兜底保留 sessionId，无主体键一律 403 PRINCIPAL_REQUIRED，session:/owner: 前缀不可登记。B-5 迁移顺序：principals_session 索引移到 ALTER 之后，并补旧库迁移用例。非阻断 N-1/N-3/N-4/N-6/N-8 已修，N-2/N-5/N-7 保留为已知限制。全量 1134 例 1131 通过 0 失败 3 跳过，交付定向 22 例全绿；包 rc.57 SHA-256 210a7a3b…1936f。宿主主体核验仍未完成，独立性依据恒标 owner 登记（未核验）。待第三轮独立复核：作者不能自审。",
-      "review": null,
+      "summary": "P0-4 交付/独审/回报按路线 A 完成并经三轮独立复核通过（s4 approved）。实现 principal-register/principal-revoke/task-submit/task-review/batch-report-target/batch-summary 六个动作；提交先冻结清单再登记，清单哈希对应落盘字节；独立性按主体键 + 会话号双重判定，session:/owner: 前缀不可登记，无稳定主体一律 403；回报按提交版本隔离；tracker 写失败标 needs-recovery 且同 requestId 重放只写一次；bridge 在项目锁内写 batch_submissions/batch_reviews，模板与仓库根 tracker 逐字节一致。迁移顺序修正后 rc.55 形状的既有库可直接打开并完成全部批次动作。全量 1134 例 1131 通过 0 失败 3 跳过，交付定向 22 例全绿；包 rc.57 SHA-256 210a7a3b…1936f。宿主稳定主体核验仍未完成：identitySource 恒 owner 登记，independenceVerified 恒 false，汇总与关批按契约 §7.1 标注「未核验」，不得据此声称独立性已验证。",
+      "review": {
+        "approved": true,
+        "reviewer": "p04-reviewer-3（独立会话，第三轮）",
+        "at": "2026-11-29T01:02:09+08:00",
+        "feedback": "B-4/B-5 复验关闭：未绑定会话提交/审核/回报全 403 PRINCIPAL_REQUIRED，session:/owner:（含大小写变体）登记全 400，库内无 session:unknown；用 82d4b23 源码构造的真实 rc.55 库当前 HEAD 可打开且 CHAIN-1~10 全 200，4ca5051 模块在同一库仍 THROW no such column: session_id，确认为真回归且已修。判定点 1~6、8~10 通过；第 7 项部分通过（HTTP 控制台恒 owner:owner 属注释声明的设计）。非阻断 N-18~N-22 已记录。定向 22/22；全量 1134/1131/0/3。",
+        "report": "artifacts/BT-P0-4/submissions/s4/review/review-report.md",
+        "independence": {
+          "principalKey": "session:p04-reviewer-3",
+          "identitySource": "owner-registration",
+          "verified": false,
+          "note": "会话级独立复核，非 host-live-share 三元组核验；作者未参与本轮判定。"
+        }
+      },
       "review_history": [
         {
           "reviewer": "p04-reviewer（独立会话）",
@@ -142,10 +155,17 @@
           "at": "2026-11-29T00:48:43+08:00",
           "feedback": "B-1/B-2/B-3 在主张路径上确认关闭；新发现 B-4 未绑定会话身份坍缩（resolveCaller 丢 sessionId + session:unknown 共享常量 + 可登记 session: 前缀 → 换会话自审 200 approved）与 B-5 旧库升级即崩（principals_session 索引排在 ALTER 之前 → no such column: session_id）。判定点 7/10 通过，1/7/10 不通过。",
           "report": "artifacts/BT-P0-4/submissions/s3/review/review-report.md"
+        },
+        {
+          "reviewer": "p04-reviewer-3（独立会话，第三轮）",
+          "decision": "approved",
+          "at": "2026-11-29T01:02:09+08:00",
+          "feedback": "两轮阻断全部关闭；B-5 经真实 rc.55 库确认修复，CHAIN-1~10 全 200。第 7 判定点部分通过（HTTP 控制台恒 owner，属设计）。非阻断 N-18~N-22 记录待办。",
+          "report": "artifacts/BT-P0-4/submissions/s4/review/review-report.md"
         }
       ],
       "created_at": "2026-11-28T16:26:58+08:00",
-      "updated_at": "2026-11-29T01:05:00+08:00",
+      "updated_at": "2026-11-29T01:20:00+08:00",
       "batch_submissions": [
         {
           "submissionId": "route-a-s2",
@@ -225,7 +245,8 @@
       "review": null,
       "review_history": [],
       "created_at": "2026-11-28T16:26:58+08:00",
-      "updated_at": "2026-11-28T16:26:58+08:00"
+      "updated_at": "2026-11-28T16:26:58+08:00",
+      "blocked_by_cleared": "BT-P0-4 approved 2026-11-29T01:02:09+08:00"
     },
     {
       "id": "BT-ACCEPT-01",
