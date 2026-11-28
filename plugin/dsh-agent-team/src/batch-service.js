@@ -130,7 +130,7 @@ export function createBatchService({
         sessionId: auth.sessionId,
       }
     }
-    return { key: `session:${auth.sessionId ?? 'unknown'}`, source: 'session', verified: false, sessionId: auth.sessionId ?? null }
+    return { key: null, source: 'anonymous', verified: false, sessionId: auth.sessionId ?? null }
   }
 
   /** 受信主体登记（未撤销、工作区范围匹配）才具备对应角色。 */
@@ -145,6 +145,8 @@ export function createBatchService({
   /** 执行资格：owner、目标绑定的项目指挥，或在目标工作区登记的受信执行人。 */
   async function assertExecutor(auth, principal, target) {
     if (auth?.kind === 'owner') return { kind: 'owner' }
+    // 没有可解析的主体键就不存在可追溯的执行主体：不能用共享常量顶替（契约 §7）。
+    if (!principal?.key) fail('PRINCIPAL_REQUIRED', 403, '需要 owner、目标项目指挥或已登记受信执行人，且必须能解析到稳定主体')
     const row = grantOf(principal, target.workspaceId, 'executor')
     if (row) return { kind: 'principal', principal: row }
     try {
@@ -164,6 +166,7 @@ export function createBatchService({
    */
   async function assertReviewer(auth, principal, target) {
     if (auth?.kind === 'owner') return { kind: 'owner' }
+    if (!principal?.key) fail('PRINCIPAL_REQUIRED', 403, '需要 owner 或已登记受信审核人，且必须能解析到稳定主体')
     const row = grantOf(principal, target.workspaceId, 'reviewer')
     if (row) return { kind: 'principal', principal: row }
     if (principal.source === 'host-live-share' && principal.verified) return { kind: 'host-live-share' }
@@ -821,6 +824,10 @@ export function createBatchService({
     assertManage(scope, 'principal-register')
     const requestId = identifier(input.requestId)
     const principalKey = identifier(input.principalKey, 200)
+    // 保留前缀只由服务端按身份来源生成；允许外部登记就等于允许伪造会话/owner 身份（契约 §7）。
+    if (/^(session|owner):/i.test(principalKey)) {
+      fail('INVALID_FIELD', 400, 'principalKey 不得使用 session: 或 owner: 前缀')
+    }
     const label = text(input.label, 200)
     const workspaceId = identifier(input.workspaceId)
     const roles = Array.isArray(input.roles) ? [...new Set(input.roles)] : []

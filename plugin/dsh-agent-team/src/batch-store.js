@@ -171,8 +171,6 @@ const SCHEMA = [
   `CREATE UNIQUE INDEX IF NOT EXISTS reviews_one_approved
      ON reviews(batch_id, target_id, submission_id)
      WHERE decision = 'approved'`,
-  // 会话绑定：同一登记主体跨会话归一到同一主体键（契约 §7.1）
-  `CREATE INDEX IF NOT EXISTS principals_session ON principals(session_id)`,
   // §3 回报：每个 (batch,target,submission,reportRevision) 至多一条正式回报
   `CREATE TABLE IF NOT EXISTS reports(
      report_id TEXT PRIMARY KEY,
@@ -344,8 +342,10 @@ export function createBatchStore({ controlRoot, file } = {}) {
     db.exec('PRAGMA foreign_keys = ON')
     for (const statement of SCHEMA) db.exec(statement)
     // 旧库升级：principals 在 rc.55 之前没有 session_id 列（只增列，不改既有数据）。
+    // 索引必须排在 ALTER 之后，否则旧形状的库一打开就 no such column（B-5）。
     const columns = db.prepare('PRAGMA table_info(principals)').all().map(row => row.name)
     if (!columns.includes('session_id')) db.exec('ALTER TABLE principals ADD COLUMN session_id TEXT')
+    db.exec('CREATE INDEX IF NOT EXISTS principals_session ON principals(session_id)')
     db.prepare('INSERT OR IGNORE INTO meta(key,value) VALUES(?,?)').run('schemaVersion', String(BATCH_SCHEMA_VERSION))
     db.prepare('INSERT OR IGNORE INTO meta(key,value) VALUES(?,?)').run('storeKind', BATCH_STORE_KIND)
     return db

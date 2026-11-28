@@ -95,6 +95,34 @@ test('一个会话只能绑定一个受信主体', async () => {
   } finally { h.close() }
 })
 
+test('未绑定会话与保留前缀都不能造出可审核主体', async () => {
+  const h = harness()
+  try {
+    await register(h, 'user:alice', ['executor'], 'ws-a', { sessionId: 'sess-alice' })
+    const { batchId, revision } = await bootstrap(h)
+
+    // 保留前缀只由服务端按来源生成：外部登记 session:/owner: 等于伪造会话或 owner 身份
+    for (const key of ['session:unknown', 'owner:root']) {
+      const denied = await h.ask({
+        action: 'principal-register', requestId: `reg-${key}`, principalKey: key,
+        label: key, workspaceId: 'ws-a', roles: ['reviewer'],
+      })
+      assert.equal(denied.status, 400, JSON.stringify(denied.body))
+      assert.equal(denied.body.error.code, 'INVALID_FIELD')
+    }
+
+    // 没有绑定也没有主体键的会话不能提交：不允许用共享常量顶替主体
+    const orphan = await submit(h, { batchId, revision, caller: { kind: 'session', sessionId: 'sess-orphan', workspaceId: 'ws-a' } })
+    assert.equal(orphan.status, 403, JSON.stringify(orphan.body))
+    assert.equal(orphan.body.error.code, 'PRINCIPAL_REQUIRED')
+
+    // 无会话号的匿名调用同样拿不到主体
+    const anonymous = await submit(h, { batchId, revision, caller: { kind: 'session' } })
+    assert.equal(anonymous.status, 403, JSON.stringify(anonymous.body))
+    assert.equal(anonymous.body.error.code, 'PRINCIPAL_REQUIRED')
+  } finally { h.close() }
+})
+
 test('回报与未回报状态按提交版本隔离，不继承上一版回报', async () => {
   const h = harness()
   try {

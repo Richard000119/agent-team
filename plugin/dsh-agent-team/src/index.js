@@ -159,7 +159,9 @@ export function apply(ctx, config) {
     authorizeWorkspace:async(workspaceId,operation)=>contexts.resolveContext(workspaceId,operation),
     batchAcceptance:async(action,auth,input,call)=>{
       const caller=await batchService.resolveCaller(auth.sessionId)
-      const result=await batchApi.handle({...input,action},{...call,caller:caller??{kind:'session'}})
+      // 未绑定的会话也必须带上会话号：否则主体会坍缩成共享常量，换会话就能自审（契约 §7）。
+      const fallback={kind:'session',sessionId:auth.sessionId??null}
+      const result=await batchApi.handle({...input,action},{...call,caller:caller??fallback})
       return result.ok?{ok:true,data:result.body}:{...result.body,status:result.status}
     },
     taskDispatch:(...args)=>runTaskDispatch(...args),dispatchEnabled:()=>flags.unifiedDispatch===true})
