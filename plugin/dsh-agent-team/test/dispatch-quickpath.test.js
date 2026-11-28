@@ -10,12 +10,14 @@ const nodes = tree => !tree || typeof tree !== 'object' ? [] : [tree, ...(tree.c
 const text = node => Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.children) : String(node ?? '')
 const find = (tree, predicate) => { const node = nodes(tree).find(predicate); assert.ok(node, 'expected control'); return node }
 
-async function harness(t, { storage = new Map() } = {}) {
+async function harness(t, { storage = new Map(), slot = 'project-commander' } = {}) {
   let runtime
   const previous = globalThis.localStorage
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) } })
   t.after(() => Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: previous }))
-  const bindings = [{ bindingId: 'real-binding', sessionId: 'root-real', workspaceId: 'wa', slot: 'project-commander', revision: 2, modelState: 'ready' }]
+  const bindings = slot === null
+    ? []
+    : [{ bindingId: 'real-binding', sessionId: 'root-real', workspaceId: 'wa', slot, revision: 2, modelState: 'ready' }]
   const roots = [{ sessionId: 'root-real', title: 'Real root', modelState: 'ready' }, { sessionId: 'ordinary-root', title: 'Ordinary root', modelState: 'ready' }]
   async function collaborationApi(body) {
     if (body.action === 'session-root-inspect') return { bindings }
@@ -59,6 +61,16 @@ test('dispatch defaults to auto routing and needs no manual target pick', async 
   assert.match(ui.text(), /自动选定/)
   await ui.click('下一步：正文')
   assert.ok(ui.control('下发正文'), 'auto target must reach the body step without an extra pick')
+})
+
+test('a workspace with only the global overseer falls back to it instead of a dead auto default', async t => {
+  // agent-team-uat today: overall-commander bound, no project commander. `auto` cannot
+  // resolve, so the form must offer the real overseer rather than leave the operator stuck.
+  const ui = await harness(t, { slot: 'overall-commander' })
+  assert.equal(ui.control('下发目标类型').props.value, 'commander', 'must fall back to the explicit commander list')
+  assert.match(ui.text(), /总指挥/)
+  await ui.click('下一步：正文')
+  assert.ok(ui.control('下发正文'), 'the overseer must be dispatchable without extra picks')
 })
 
 test('a remembered target is restored only when it still resolves', async t => {

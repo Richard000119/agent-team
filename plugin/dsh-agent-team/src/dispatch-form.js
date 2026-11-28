@@ -181,17 +181,20 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
     async function readGate(){const value=await api({action:'workspace-status',workspaceId});const workspace=value?.workspace;if(workspace?.workspaceId!==workspaceId)throw Object.assign(new Error('工作区状态范围不符'),{code:'WORKSPACE_FORBIDDEN'});return workspace;}
     function edit(value){setText(value);setAck(false);setConfirmation(null);try{write(draftKey(workspaceId),{text:value});}catch(error){setError(error.message);}}
     const group=workspaces.find(w=>w.id===workspaceId)?.title||workspaceId;
-    function candidates(data=catalog){
+    // `forcedKind` lets the caller ask "what WOULD the commander list be" without
+    // changing the current selection (used by the first-load fallback below).
+    function candidates(data=catalog,forcedKind=kind){
+      const activeKind=forcedKind;
       // Auto routing: the overall commander does not pick a person by hand. The route
       // resolves the project-commander binding of THIS workspace at dispatch time, so the
       // task text decides the work while the workspace decides who coordinates it.
-      if(kind==='auto'){const bound=data.bindings.find(binding=>binding.slot==='project-commander'&&binding.workspaceId===workspaceId)||null;
+      if(activeKind==='auto'){const bound=data.bindings.find(binding=>binding.slot==='project-commander'&&binding.workspaceId===workspaceId)||null;
         const title=bound?data.roots.find(root=>root.sessionId===bound.sessionId)?.title||bound.sessionId:'未绑定';
         return [{key:dispatchKey({kind:'auto'}),target:{kind:'auto'},slot:bound?.slot,sessionId:bound?.sessionId,sessionTitle:bound?title:undefined,group:'自动路由 · 项目指挥官 · '+group,
           label:bound?'自动选定 · '+title+' · '+(bound.modelState==='ready'?'模型就绪':'模型未就绪'):'自动选定 · 该工作区尚未绑定项目指挥官',
-          reason:bound?(bound.modelState==='ready'?'':'MODEL_REQUIRED：项目指挥官模型未就绪'):'ROLE_NOT_BOUND：请先在「创建/绑定指挥」里为该工作区创建项目指挥官'}];}
-      if(kind==='commander')return data.bindings.map(binding=>({key:dispatchKey({kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}),target:{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision},slot:binding.slot,sessionId:binding.sessionId,sessionTitle:data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话',group:roleName(binding.slot)+' · '+group,label:(data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话')+' · '+binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未就绪'),reason:binding.error?.message||binding.error?.code||(binding.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪')}));
-      if(kind==='session')return data.roots.map(root=>{const binding=data.bindings.find(b=>b.sessionId===root.sessionId);return {key:dispatchKey({kind:'session',sessionId:root.sessionId})+(binding?'@'+binding.bindingId+':'+binding.revision:''),target:{kind:'session',sessionId:root.sessionId},sessionId:root.sessionId,sessionTitle:root.title,group:'普通主会话 · '+group,label:root.title+' · '+root.sessionId+' · '+(root.modelState==='ready'?'模型就绪':'模型未就绪'),reason:root.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪'};});
+          reason:bound?(bound.modelState==='ready'?'':'MODEL_REQUIRED：项目指挥官模型未就绪'):'ROLE_NOT_BOUND：该工作区尚未绑定项目指挥官；可改用「指挥」直接下发给已有的总指挥'}];}
+      if(activeKind==='commander')return data.bindings.map(binding=>({key:dispatchKey({kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}),target:{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision},slot:binding.slot,sessionId:binding.sessionId,sessionTitle:data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话',group:roleName(binding.slot)+' · '+group,label:(data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话')+' · '+binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未就绪'),reason:binding.error?.message||binding.error?.code||(binding.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪')}));
+      if(activeKind==='session')return data.roots.map(root=>{const binding=data.bindings.find(b=>b.sessionId===root.sessionId);return {key:dispatchKey({kind:'session',sessionId:root.sessionId})+(binding?'@'+binding.bindingId+':'+binding.revision:''),target:{kind:'session',sessionId:root.sessionId},sessionId:root.sessionId,sessionTitle:root.title,group:'普通主会话 · '+group,label:root.title+' · '+root.sessionId+' · '+(root.modelState==='ready'?'模型就绪':'模型未就绪'),reason:root.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪'};});
       return data.members.map(member=>({key:dispatchKey(member.target)+'@'+member.revision,target:member.target,sessionId:member.target.childSessionId,sessionTitle:member.title||member.label||'未命名成员',group:'真实成员 · '+member.target.rootSessionId+' · '+group,label:(member.title||member.label||'未命名成员')+' · '+member.id+' · '+(member.mode||'未知模式'),reason:member.rootModelState!=='ready'?'MODEL_REQUIRED：所属指挥模型未就绪':member.mode==='continuable'?'':'成员不可继续执行'}));
     }
     async function loadTargets(ticket){
@@ -209,7 +212,7 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
     // Restore the remembered target once the catalog is fresh and nothing is picked
     // yet. A remembered target that no longer resolves (rebind, archived session) is
     // ignored rather than forced, so authorization is always re-derived from the host.
-    const restored=useRef(false);
+    const restored=useRef(false),userChose=useRef(false);
     useEffect(()=>{
       if(restored.current||!fresh||picked||journal)return;
       // `auto` has exactly one candidate by construction: the project commander of this
@@ -218,6 +221,13 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       if(kind==='auto'){
         const row=candidates().find(item=>!item.reason);
         if(row){restored.current=true;setPicked(row);}
+        else if(!userChose.current){
+          // A workspace that has only the global overseer (no project commander) would
+          // otherwise be stuck on a dead `auto` default: fall back ONCE, on first load, to
+          // the real commander binding. An explicit operator choice is never overridden.
+          const alt=candidates(catalog,'commander').find(item=>!item.reason);
+          if(alt){restored.current=true;setKind('commander');setPicked(alt);}
+        }
         return;
       }
       const last=readLast(workspaceId);
@@ -277,7 +287,7 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       h('div',{className:'atw-row atw-actions'},h('button',{type:'button',onClick:refresh,disabled:busy},'刷新下发目标与能力'),h('span',null,'目标工作区：'+group)),
       !journal?h('p',{className:'atw-muted'},'发送方式：人工下发（owner） · 工作区 ID：'+workspaceId):null,
       !journal&&step<3&&picked?dispatchSummary({workspaceId,target:picked.target},{workspaceId,workspaceLabel:group,target:picked.target,slot:picked.slot,sessionTitle:picked.sessionTitle,sessionId:picked.sessionId},{manual:true}):null,
-      step===1?h('div',null,h('label',{className:'atw-field'},'目标类型',h('select',{'aria-label':'下发目标类型',value:kind,disabled:busy||!!journal,onChange:e=>{setKind(e.target.value);setPicked(null);setQuery('');setConfirmation(null);setAck(false);}},...Object.entries({auto:'自动（项目指挥官）',commander:'指挥',member:'成员',session:'会话'}).map(([value,label])=>h('option',{key:value,value},label)))),renderSessionPicker({h,candidates:available,selectedKey:chosenValid?picked.key:'',name:'下发目标',query,busy,onQuery:setQuery,onChoose:row=>{setPicked(row);setConfirmation(null);setAck(false);},onCopy:copy}),
+      step===1?h('div',null,h('label',{className:'atw-field'},'目标类型',h('select',{'aria-label':'下发目标类型',value:kind,disabled:busy||!!journal,onChange:e=>{userChose.current=true;setKind(e.target.value);setPicked(null);setQuery('');setConfirmation(null);setAck(false);}},...Object.entries({auto:'自动（项目指挥官）',commander:'指挥',member:'成员',session:'会话'}).map(([value,label])=>h('option',{key:value,value},label)))),renderSessionPicker({h,candidates:available,selectedKey:chosenValid?picked.key:'',name:'下发目标',query,busy,onQuery:setQuery,onChoose:row=>{setPicked(row);setConfirmation(null);setAck(false);},onCopy:copy}),
         h('label',{className:'atw-field'},'关联任务（可选）',h('select',{'aria-label':'下发关联任务',value:taskKey,disabled:busy,onChange:e=>{setTaskKey(e.target.value);setConfirmation(null);}},h('option',{value:''},'不关联任务（无任务分组也可下发）'),...tasks.map(row=>h('option',{key:row.key,value:row.key},row.label)))),taskError?h('p',{role:'status'},taskError):null,
         picked&&!chosenValid?h('p',{role:'alert'},'目标已变化或不可用，请刷新并重新选择。'):null,
         h('button',{className:'atw-primary',type:'button',disabled:busy||!chosenValid||!!journal||!!gateAdvice,onClick:()=>setStep(2)},'下一步：正文')):null,
