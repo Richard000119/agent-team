@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-28T16:41:32+08:00",
+  "updated_at": "2026-11-28T16:45:51+08:00",
   "tasks": [
     {
       "id": "BT-P0-2",
@@ -21,13 +21,14 @@
         "验证：npm test（node --test test/*.test.js）全绿且含新增用例，新增守门判据必须打在真实执行路径上（与生产路径调用同一函数），不得只测辅助函数"
       ],
       "artifacts": [
-        "artifacts/BT-P0-2/submissions/s1/deliverables/BT-P0-2-交付说明.md"
+        "artifacts/BT-P0-2/submissions/s1/deliverables/BT-P0-2-交付说明.md",
+        "artifacts/BT-P0-2/submissions/s1/deliverables/BT-P0-2-已知未决.md"
       ],
-      "summary": "P0-2 实现完成：控制根独立 SQLite 批次存储 + 五个动作(batch-create/dispatch-target/get/reconcile/attach-dispatch)，含 §5 幂等预留、按原 operationId 查证恢复、§4 对象级授权与 §6 历史补关联；新增 21 条用例连跑 3 轮全绿；真实三工作区批次演示得到 accepted/rejected/unknown 各 1 且无第二次投递。遗留：P0-1 既有守门 batch-contract-parity 3 条基线失败未决、跨工作区真实宿主投递为 UNKNOWN(未伪造)、未部署。",
+      "summary": "P0-2 复核前置修整完成：121MB 原始 npm test 日志已 gzip -9 保留（6.45MB，因超 5MB 上限经 .git/info/exclude 本地排除，未入 git）并另存 14593 字节精简摘要日志（sha256=45b575b3…）；证据与账本已提交（归档提交见 git log）；只读自查确认 parity 三条断言的实现侧齐备，代入冻结稿契约 bab769e 后三条全部 PASS，失败根因是修订稿契约删除了三处可机器核对的枚举，已在已知未决中给出可直接抄用的三段枚举；跨工作区真实宿主投递仍为 UNKNOWN（缺 owner/总指挥权限与宿主会话控制器），未伪造。",
       "review": null,
       "review_history": [],
       "created_at": "2026-11-28T16:26:57+08:00",
-      "updated_at": "2026-11-28T16:41:32+08:00"
+      "updated_at": "2026-11-28T16:45:51+08:00"
     },
     {
       "id": "BT-P0-3",
