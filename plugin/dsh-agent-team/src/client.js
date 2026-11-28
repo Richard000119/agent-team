@@ -463,19 +463,28 @@ export function buildClient(React) {
     const element=useRef(null),state=useRef({onClose,busy})
     state.current={onClose,busy}
     const ref=useCallback(node=>{element.current=node},[])
+    // A native <dialog> in the top layer paints a viewport-sized ::backdrop. When the
+    // panel that owns the dialog is hidden — an ancestor with display:none collapses
+    // the dialog to nothing — that backdrop still swallows every click on the page
+    // while no dialog is visible at all. So the top layer is only kept while the
+    // dialog really has a box, and it is dropped again as soon as that box vanishes.
+    const hasBox=dialog=>!!dialog.getClientRects?.().length
     useEffect(()=>{
       if(!open)return
       const dialog=element.current
       if(!dialog||typeof dialog.showModal!=='function')return
-      if(!dialog.open)dialog.showModal()
       const cancel=event=>{event.preventDefault();if(!state.current.busy)state.current.onClose()}
       const backdrop=event=>{if(event.target===dialog&&!state.current.busy)state.current.onClose()}
+      const leaveTopLayer=()=>{if(dialog.open&&!hasBox(dialog))dialog.close()}
+      if(!dialog.open){dialog.showModal();leaveTopLayer()}
       dialog.addEventListener('cancel',cancel)
       dialog.addEventListener('click',backdrop)
-      return()=>{dialog.removeEventListener('cancel',cancel);dialog.removeEventListener('click',backdrop);if(dialog.open)dialog.close()}
+      const observer=typeof ResizeObserver==='function'?new ResizeObserver(leaveTopLayer):null
+      observer?.observe(dialog)
+      return()=>{observer?.disconnect();dialog.removeEventListener('cancel',cancel);dialog.removeEventListener('click',backdrop);if(dialog.open)dialog.close()}
     },[open])
     return {ref, close: () => { if (element.current?.open) element.current.close() },
-      reopen: () => { const dialog=element.current;if(dialog?.isConnected&&!dialog.open)dialog.showModal?.() }}
+      reopen: () => { const dialog=element.current;if(dialog?.isConnected&&!dialog.open){dialog.showModal?.();if(dialog.open&&!hasBox(dialog))dialog.close()} }}
   }
   // The stylesheet is attached to document.head independently of panel visibility.
   // Detached modal boundaries also carry dsh-agt so scoped controls and tokens
@@ -2692,7 +2701,7 @@ export function buildClient(React) {
     const canOpenHostSession = typeof hostWorkspace?.openSession === 'function'
     const hostSessionOpening = useRef(false)
     const canRestoreProjectDialog = useRef(false)
-    canRestoreProjectDialog.current = active !== false && mode === 'project' && projectModal
+    canRestoreProjectDialog.current = active && mode === 'project' && projectModal
     const openHostSession = async id => {
       if (!id || hostSessionOpening.current) return
       if (!canOpenHostSession) { setFormError('宿主未提供 openSession，无法从工作区打开此会话。'); return }
@@ -3147,8 +3156,8 @@ export function buildClient(React) {
     const stats = [['任务总数', tasks.length], ['执行中', tasks.filter(t => t.status === 'in_progress').length], ['待审核', tasks.filter(t => t.status === 'review').length], ['阻塞', tasks.filter(t => t.status === 'blocked').length], ['已完成', `${tasks.filter(t => t.status === 'completed').length}/${tasks.length}`]]
 
     const closeProject=()=>{setProjectModal(false);setMode('cockpit')}
-    const projectDialog=useNativeDialog(active!==false&&mode==='project'&&projectModal,closeProject,busy)
-    const projectModalFocus=useModalFocus(active!==false&&mode==='project'&&projectModal,closeProject,busy)
+    const projectDialog=useNativeDialog(active&&mode==='project'&&projectModal,closeProject,busy)
+    const projectModalFocus=useModalFocus(active&&mode==='project'&&projectModal,closeProject,busy)
     const projectModalRef=useCallback(node=>{projectDialog.ref(node);projectModalFocus.ref(node)},[projectDialog.ref,projectModalFocus.ref])
     const toolsModalFocus=useModalFocus(toolsOpen,()=>setToolsOpen(false),busy)
     const toolsOverlayRef=useRef(null)
