@@ -51,16 +51,22 @@ async function capabilities() {
   return { status: out.status, version: json.version ?? null, batch: json.batch ?? null, actions: json.batch?.actions ?? [] }
 }
 
+/** 合并写：seed 留的 preRestart 不能被 run 覆盖掉，否则 verify 查不到重启前的记录。 */
 function writeState(extra) {
   mkdirSync(dirname(statePath), { recursive: true })
+  let previous = {}
+  try {
+    previous = JSON.parse(readFileSync(statePath, 'utf8'))
+  } catch { previous = {} }
   const state = {
+    ...previous,
     ...extra,
-    checkpoints,
-    passed: checkpoints.filter(row => row.ok).length,
-    total: checkpoints.length,
+    checkpoints: [...(Array.isArray(previous.checkpoints) ? previous.checkpoints : []), ...checkpoints],
+    total: (Array.isArray(previous.checkpoints) ? previous.checkpoints.length : 0) + checkpoints.length,
   }
+  state.passed = state.checkpoints.filter(row => row.ok).length
   writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`)
-  return state
+  return { ...state, passed: checkpoints.filter(row => row.ok).length, total: checkpoints.length }
 }
 
 // ---------------------------------------------------------------- preflight
@@ -79,6 +85,51 @@ if (phase === 'preflight') {
   }
 }
 
+// ---------------------------------------------------------------- seed
+
+// seed 在重启之前跑：用旧世代建一个批次，留下投递回执。
+// 重启之后 verify 再来读它，才有「重启恢复 + 旧记录可查」的真实证据。
+if (phase === 'seed') {
+  const caps = await capabilities()
+  const { sourceWorkspaceId, others } = await discover()
+  const picked = others.slice(0, 3)
+  record('三个候选目标工作区', picked.length === 3, picked.map(row => ({ id: row.workspaceId, title: row.displayName })))
+
+  const stamp = new Date().toISOString()
+  const created = await post({
+    action: 'batch-create', requestId: `fa-seed-${stamp}`, sourceWorkspaceId,
+    title: `重启前留底 ${stamp}`,
+    targets: picked.map(row => ({ targetId: row.workspaceId, workspaceId: row.workspaceId, displayName: row.displayName })),
+  })
+  const batchId = created.body?.batch?.batchId
+  record('重启前建批次', created.status === 200 && Boolean(batchId), { status: created.status, batchId, error: created.body?.error })
+
+  const attemptLog = []
+  let dispatchedTarget = null
+  let operationId = null
+  if (batchId) {
+    for (const row of picked) {
+      if (dispatchedTarget) break
+      const response = await post({
+        action: 'batch-dispatch-target', requestId: `fa-seed-dispatch-${stamp}-${row.workspaceId.slice(0, 8)}`,
+        batchId, targetId: row.workspaceId, expectedRevision: created.body.batch.revision,
+        text: ['# 重启前留底派发', '', `目标：留一条真实回执，重启后再读（${stamp}）。`].join('\n'),
+      })
+      operationId = response.body?.attempt?.operationId ?? response.body?.dispatch?.operationId ?? operationId
+      attemptLog.push({ targetId: row.workspaceId, status: response.status, code: errorCode(response) })
+      if (response.status === 200) dispatchedTarget = row.workspaceId
+    }
+  }
+  record('重启前留下真实投递回执', Boolean(dispatchedTarget), { dispatchedTarget, operationId, attempts: attemptLog })
+
+  const state = writeState({
+    at: stamp, base, version: caps.version, sourceWorkspaceId,
+    preRestart: { batchId, targets: picked.map(row => row.workspaceId), dispatched: dispatchedTarget, operationId, attemptLog },
+  })
+  console.log(`\n${state.passed}/${state.total} 通过；种子批次 ${batchId} 写入 ${statePath}`)
+  if (!batchId) process.exitCode = 1
+}
+
 // ---------------------------------------------------------------- run
 
 /** 从宿主的项目清单取候选目标：排除源工作区与停用工作区，优先有项目指挥的。 */
@@ -86,7 +137,12 @@ async function discover() {
   const overview = await post({ action: 'overview' })
   const projects = overview.body?.projects ?? []
   const cwd = process.cwd().toLowerCase()
-  const here = projects.find(row => String(row.path ?? '').toLowerCase() === cwd) ?? null
+  // 驱动脚本通常在 <项目>/plugin/dsh-agent-team 下跑，项目路径是 cwd 的祖先，所以按前缀匹配。
+  const here = projects.find(row => {
+    const path = String(row.path ?? '').toLowerCase().replace(/[\\/]+$/, '')
+    if (!path) return false
+    return cwd === path || cwd.startsWith(path + '\\') || cwd.startsWith(path + '/')
+  }) ?? null
   const sourceWorkspaceId = arg('source', here?.id ?? null)
   if (!sourceWorkspaceId) throw new Error('overview 没有返回工作区，请用 --source 指定')
 
@@ -239,6 +295,25 @@ if (phase === 'run') {
 
 if (phase === 'verify') {
   const state = JSON.parse(readFileSync(statePath, 'utf8'))
+
+  // 重启前就存在的批次：用老世代建的记录，重启后还能查，才是「重启恢复 + 旧记录」。
+  const seeded = state.preRestart?.batchId ? state.preRestart : null
+  if (seeded) {
+    const old = await post({ action: 'batch-get', batchId: seeded.batchId })
+    const oldTargets = old.body?.batch?.targets ?? old.body?.targets ?? []
+    record('重启后仍能读取重启前的批次', old.status === 200 && oldTargets.length === seeded.targets.length,
+      { batchId: seeded.batchId, status: old.status, count: oldTargets.length, revision: old.body?.batch?.revision })
+    const oldRow = oldTargets.find(row => row.targetId === seeded.dispatched) ?? null
+    const oldAttempt = oldRow?.dispatch?.lastAttempt ?? oldRow?.dispatch?.link ?? null
+    record('重启前的真实投递回执仍在', Boolean(oldAttempt),
+      { targetId: seeded.dispatched, attempt: oldAttempt, expectedOperationId: seeded.operationId })
+    const list = await post({ action: 'batch-list' })
+    const listed = (list.body?.batches ?? []).find(row => row.batchId === seeded.batchId) ?? null
+    record('旧记录出现在批次目录里', list.status === 200 && Boolean(listed), listed ?? { status: list.status })
+  } else {
+    record('重启前留底批次存在', false, 'field-run.json 里没有 preRestart，先跑 --phase seed')
+  }
+
   const board = await post({ action: 'batch-board', batchId: state.batchId })
   const rows = board.body?.targets ?? []
   record('重启后仍能读取原批次', board.status === 200 && rows.length === 3,
