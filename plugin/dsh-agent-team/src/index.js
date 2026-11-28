@@ -12,6 +12,7 @@ import {createTaskDispatchAuthorization} from './task-dispatch-auth.js'
 import {createBatchStore} from './batch-store.js'
 import {createBatchService} from './batch-service.js'
 import {createBatchApi} from './batch-api.js'
+import {mountPrincipalProbe} from './batch-principal-probe.js'
 import {createRootAuthority} from './root-authority.js'
 import {appendResult,advanceCursor,readCommands,resolveTaskRef} from './worker-queue.js'
 import {createSessionRootStore} from './session-root-store.js'
@@ -61,7 +62,16 @@ export const inject = ['connection', 'workspaceRegistry', 'sessions', 'sessionPe
 const modelDispatchSchema=Schema.boolean&&Schema.array?{modelDispatch:Schema.object({enabled:Schema.boolean().default(false),allowedRoutes:Schema.array(Schema.object({provider:Schema.string().required(),model:Schema.string().required()})).default([]),allowedRootSessionIds:Schema.array(Schema.string()).default([]),allowedWorkspaceIds:Schema.array(Schema.string()).default([]),notifyMode:Schema.string().default('failures'),reportBody:Schema.boolean().default(true)}).default({enabled:false,allowedRoutes:[],allowedRootSessionIds:[],allowedWorkspaceIds:[],notifyMode:'failures',reportBody:true})}:{}
 // An omitted ledger flag keeps explicit roots in single-root compatibility mode.
 const featuresSchema=Schema.boolean?{features:Schema.object({multiWorkspaceLedger:Schema.boolean(),unifiedCommandEntry:Schema.boolean().default(true),unifiedDispatch:Schema.boolean().default(false),aiDraft:Schema.boolean().default(false)}).default({unifiedCommandEntry:true,unifiedDispatch:false,aiDraft:false})}:{}
-export const Config = Schema.object({workspaceRoot:Schema.string(),python:Schema.string(),...featuresSchema,...modelDispatchSchema})
+const principalProbeSchema=Schema.boolean&&Schema.array?{batchPrincipalProbe:Schema.object({
+  enabled:Schema.boolean().default(false),
+  workspaceIds:Schema.array(Schema.string()).default([]),
+  grants:Schema.array(Schema.object({
+    principalKey:Schema.string().required(),workspaceId:Schema.string().required(),
+    batchId:Schema.string().required(),targetId:Schema.string().required(),
+    canSubmit:Schema.boolean().default(false),canReview:Schema.boolean().default(false),
+  })).default([]),
+})}:{}
+export const Config = Schema.object({workspaceRoot:Schema.string(),python:Schema.string(),...featuresSchema,...modelDispatchSchema,...principalProbeSchema})
 const bridge = fileURLToPath(new URL('./bridge.py', import.meta.url))
 
 // Resolve a host service without tripping cordis' inject guard. A direct
@@ -95,6 +105,21 @@ function serviceOf(ctx, name) {
 }
 
 export function apply(ctx, config) {
+  if (config.batchPrincipalProbe?.enabled === true) {
+    let disposed = false
+    let scope
+    const mounting = Promise.all([import('@deepseek-ai/dsh-typert-protocol'), import('@deepseek-ai/dsh-typert-protocol/remote-info'), import('zod')])
+      .then(([protocol, remoteInfo, zod]) => {
+        if (!disposed) scope = mountPrincipalProbe(ctx, { registry: ctx.workspaceRegistry, ...config.batchPrincipalProbe }, { protocol, remoteInfo, z: zod.z })
+        return scope
+      })
+      .catch(error => ctx.logger?.warn?.('dsh-agent-team: batch principal probe unavailable: %s', error.code ?? error.name))
+    ctx.effect?.(() => async () => {
+      disposed = true
+      await mounting
+      await scope?.dispose?.()
+    })
+  }
   const headers = {'cache-control':'no-store'}
   const configuredRoot = config.workspaceRoot?.trim()
   const workspaceRoot = configuredRoot || join(
