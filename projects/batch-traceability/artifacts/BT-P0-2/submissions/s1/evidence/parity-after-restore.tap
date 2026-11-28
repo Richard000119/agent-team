@@ -1,0 +1,12 @@
+﻿✔ contract: frozen Dispatch field names still exist in the implementation (2.8598ms)
+✔ contract: taskIdentity keys equal the implementation default object (0.677ms)
+✔ contract: dispatchStatus vocabulary covers every real delivery status (0.2717ms)
+✔ contract: the tracker really creates the two documented project directories (0.3484ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 328.2616

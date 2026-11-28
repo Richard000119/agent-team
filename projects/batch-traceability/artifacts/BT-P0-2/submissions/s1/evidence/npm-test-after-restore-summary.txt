@@ -1,0 +1,46 @@
+﻿命令: npm.cmd test   统计时点: 2026-11-28
+✖ 6 the Agent team shows each member's own route and never substitutes the parent model (11.4737ms)
+✖ 9 the delivered bundle is exactly generated from the workspace source (4.959ms)
+✖ actual dispatch bundle equals generated source and rejects added imports/exports outside the bounded allowlist (19.0054ms)
+✖ batch enable records initialized:true in the global index (8336.1863ms)
+✖ 13 the delivered bundle is exactly generated from the workspace source (7.593ms)
+✖ delivered bundle is exactly generated from workspace source (5.826ms)
+✖ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (9828.0298ms)
+✖ fixed client bundle loads the role helper with no unresolved imports (18.8144ms)
+✖ bundle helper rejects extra exports and imports outside its explicit allowlist (116.6513ms)
+✖ actual built artifact is byte identical and loads the extracted picker without unresolved ESM (17.6304ms)
+✖ bundle denies unknown exports and imports in the picker module (108.6172ms)
+✖ apply injects all five exact styles with real newline boundaries and reuses its head node (30.6654ms)
+✖ the acceptance route refuses a decision without the explicit confirmation (8074.5453ms)
+✖ manager reserve and durable outcome failure each prevent prompt with queryable rejection (9548.9173ms)
+✖ unknown host result and restart query/replay/reconcile use only original rpc id (8073.8702ms)
+✖ model withdrawal in final host inspection rejects prepared unbound and bound ordinary delivery (7931.0203ms)
+✖ actual HTTP verifies a real CLI TaskRef and refuses forged generation/project/slug before host (11393.3804ms)
+✖ portable install enables a registered workspace with an independent control root (7613.7037ms)
+ℹ tests 1095
+ℹ suites 0
+ℹ pass 1075
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 2
+ℹ todo 0
+ℹ duration_ms 137284.0425
+✖ failing tests:
+✖ 6 the Agent team shows each member's own route and never substitutes the parent model (11.4737ms)
+✖ 9 the delivered bundle is exactly generated from the workspace source (4.959ms)
+✖ actual dispatch bundle equals generated source and rejects added imports/exports outside the bounded allowlist (19.0054ms)
+✖ batch enable records initialized:true in the global index (8336.1863ms)
+✖ 13 the delivered bundle is exactly generated from the workspace source (7.593ms)
+✖ delivered bundle is exactly generated from workspace source (5.826ms)
+✖ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (9828.0298ms)
+✖ fixed client bundle loads the role helper with no unresolved imports (18.8144ms)
+✖ bundle helper rejects extra exports and imports outside its explicit allowlist (116.6513ms)
+✖ actual built artifact is byte identical and loads the extracted picker without unresolved ESM (17.6304ms)
+✖ bundle denies unknown exports and imports in the picker module (108.6172ms)
+✖ apply injects all five exact styles with real newline boundaries and reuses its head node (30.6654ms)
+✖ the acceptance route refuses a decision without the explicit confirmation (8074.5453ms)
+✖ manager reserve and durable outcome failure each prevent prompt with queryable rejection (9548.9173ms)
+✖ unknown host result and restart query/replay/reconcile use only original rpc id (8073.8702ms)
+✖ model withdrawal in final host inspection rejects prepared unbound and bound ordinary delivery (7931.0203ms)
+✖ actual HTTP verifies a real CLI TaskRef and refuses forged generation/project/slug before host (11393.3804ms)
+✖ portable install enables a registered workspace with an independent control root (7613.7037ms)

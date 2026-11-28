@@ -50,10 +50,10 @@ P0-1 修订稿契约（基线 9d55c95）把这三处枚举从契约正文里删�
 | 2 taskIdentity 键集合 | 契约键 = 实现键 = {legacySlug, missionGeneration, missionId, projectId, taskEntityId, taskGeneration, taskId, unknownReason, workspaceId}，逐字相等 |
 | 3 dispatchStatus 词表 | DELIVERY_STATUS 全部 5 个取值均被契约枚举覆盖；`reserved` 与 `unknown` 均在枚举内 |
 
-### 未决
-恢复契约正文里的这三处枚举属于「改动冻结契约」，本任务明确禁止，故保持未决。
-裁决选项：(A) 契约所有者把三处枚举补回修订稿；(B) 改 parity 守门去读修订稿对应的表述
-（§2 实体表 / §3 状态表），契约正文不动。二者都不是 P0-2 的范围。
+### 状态更新（2026-11-28 第 2 轮：已按授权恢复并复测）
+裁决采 (A)：指挥官已授权在契约正文恢复这三处枚举（只恢复可机器核对的枚举，不改字段语义与状态规则）。
+恢复后复测 `node --test test/batch-contract-parity.test.js` → **4/4 PASS**（exit 0），存档 evidence/parity-after-restore.tap。
+本条原为未决项，现已关闭；契约所有者若另有版本，按指令记 UNKNOWN 并上报。
 
 ## (b) 跨工作区真实宿主投递为何是 UNKNOWN
 
@@ -81,3 +81,18 @@ P0-1 修订稿契约（基线 9d55c95）把这三处枚举从契约正文里删�
 6. 原始 121 MB 测试日志中被截断显示的超长行（单行最高约 1.7 MB，内容为 R-5 基线守卫的
    全树差异明细），完整内容只存在于 gzip 原件 `evidence/npm-test-run1.full.log.gz`
    （未纳入 git，因 6.45 MB > 5 MB 上限），需要查阅时用 gunzip 复原。
+
+## (d) 完整套件隔离与顺序依赖不稳定（由 BT-BASE-001 跟踪）
+
+完整套件失败数在 4–18 之间漂移（基线 16、HEAD 11–18）。归因：client bundle 一致性组（共享工作区并发会话正在改 `src/client.js` / `scripts/client-bundle.mjs`）与超时/顺序敏感组。已由项目指挥官另立账本任务 **BT-BASE-001** 跟踪；**BT-ACCEPT-01 现场验收前必须关闭**。本阶段不把它写成结论。
+
+## (e) 未决项清单（不把 UNKNOWN 写成结论）
+
+| 项 | 状态 | 缺什么 / 需要谁 |
+|---|---|---|
+| 跨工作区真实宿主投递 | UNKNOWN | 缺 owner 或当前总指挥权限（契约 §4），且进程内无宿主会话控制器；需宿主 owner / 总指挥在已授权入口发起 `batch-dispatch-target` |
+| 宿主 `node:sqlite` 可用性 | UNKNOWN | 源码侧已惰性加载降级为 STORAGE_UNAVAILABLE，但未在真实宿主运行时触发验证；需宿主侧跑一次批次动作 |
+| 完整套件隔离/顺序依赖 | 未决（外部跟踪） | BT-BASE-001，BT-ACCEPT-01 前必须关闭 |
+| P0-3 接单与任务关联、P0-4 交付审核与回报、关批与豁免 | 未做 | 属后续阶段，不在本任务范围 |
+| 宿主端到端路由验证 | 未做 | 未部署、未改宿主安装包、未改 DSH 配置 |
+

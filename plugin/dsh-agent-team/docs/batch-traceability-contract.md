@@ -32,6 +32,18 @@
 
 现有 `Command.taskIdentity` 保持原语义。新派发由批次服务预先保留 operationId，并将批次关系写入批次索引。历史补关联也使用此索引。
 
+### 既有对象形状与字段约定
+
+下列约定自 P0-1 冻结稿延续而来。本节只恢复可机器核对的枚举，**不改变任何字段语义与状态规则**。
+
+| 约定 | 取值 |
+|---|---|
+| 现有字段（**已冻结，不改名**） | `id`、`workspaceId`、`operationId`、`requestId`、`target`、`deliveryTarget`、`text`、`textHash`、`fingerprint`、`taskIdentity`、`actor`、`delivery`、`status`、`createdAt`、`updatedAt` |
+| `taskIdentity` 既有形状 | `{workspaceId, projectId, missionId, missionGeneration, taskEntityId, taskGeneration, legacySlug, taskId, unknownReason?}`。未关联任务时 `missionId/taskEntityId` 为 `null` 且 `unknownReason='IDENTITY_UNKNOWN'`，**不得**用假值填充。 |
+| `dispatchStatus` | `reserved`、`created`、`submitted`、`accepted`、`failed`、`rejected`、`unknown` | 从 `commands[].delivery.status` 派生（只读）。`reserved` 由 manager 预留、`created` 起来自 `DELIVERY_STATUS`，二者都不能被 UI 说成「已送达」 |
+
+**轴向说明**：批次 attempt 状态（`reserved`、`dispatched`、`accepted`、`rejected`、`unknown`）与 `DELIVERY_STATUS`（`created`、`accepted`、`failed`、`rejected`、`unknown`）是**两根不同的轴**——前者是批次结算态，后者是宿主投递态。`created` 在批次轴上映射为「Command 已登记（未结算）」，`failed` 在批次轴上映射为「归入 `rejected` 或 `unknown`」。
+
 ## 3. 状态与关批
 
 状态按独立证据计算。界面可以生成当前操作提示，每个证据维度仍可查看。

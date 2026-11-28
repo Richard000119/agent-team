@@ -5,10 +5,15 @@
 
 ## 1. 结论
 
-P0-2 要求的五个动作已在插件源码内实现并落到生产路由上，批次存储是控制根下的独立 SQLite。
-新增用例 21 条（batch-store 6 + batch-service 15）连跑 3 轮全绿；真实批次演示完成
-三个真实工作区的目标快照，混合得到 accepted / rejected / unknown 各 1，投递调用 3 次
-（无第二次投递）。
+本阶段验收结论按指挥官裁决 (A) 的收窄口径给出：
+
+- **P0-2 新增的 25 条用例（batch-store 7 + batch-service 18）连跑 3 轮全绿**：每轮 tests 25 / pass 25 / fail 0，exit 0，三轮失败集合均为空。日志：evidence/batch-new-tests-after-restore-run1/2/3.log。
+- **完整套件中归因于本阶段的新失败 = 0**：按用例名集合差集判定（HEAD 失败名集合 − 基线已知失败集合 − 本阶段已修复集合），归入 P0-2 涉及文件（batch-store / batch-service / batch-contract-parity）的失败数为 **0**。
+- **基线既有失败按集合登记**：见 plugin/dsh-agent-team/test/baseline-known-failures.json（基线 9d55c95 的 16 条已知失败、已知不稳定项、统计口径与复算方法），本仓当前不以「完整套件全绿」作为验收口径。
+
+契约三处可机器核对的枚举已按授权恢复，parity 守门由 1/4 恢复为 **4/4 PASS**（evidence/parity-after-restore.tap）。
+
+**批次链路**（存储 / 预留 / operationId / 查证 / 对象级授权 / 补关联）走真实实现路径并已验证；**宿主投递回执层为注入**，**跨工作区真实投递与宿主 node:sqlite 可用性记为 UNKNOWN**。
 
 ## 2. 代码落点与提交
 
@@ -35,26 +40,22 @@ P0-2 要求的五个动作已在插件源码内实现并落到生产路由上，
 
 ## 3. 测试证据
 
-- 新增用例 21 条，连跑 3 轮：run1/run2/run3 全部 21 通过、0 失败（exit code 0）。
-  日志：evidence/batch-new-tests-run1.log / run2 / run3。
-- 
-ode --test test/batch-*.test.js 连跑 3 轮（该 glob 同时命中 P0-1 既有
-  test/batch-contract-parity.test.js）：每轮 25 个用例中 3 个失败，三轮失败集合完全一致。
-  日志：evidence/batch-glob-run1.log / run2 / run3。
-- 
-pm test（= node --test test/*.test.js）：仅同样 3 个失败，其余全部通过。
-  日志：evidence/npm-test-run1.log。
+统计时点 2026-11-28；口径为 node --test spec reporter 的行首用例名集合。
 
-### 既有失败（非本任务引入，需总指挥裁决）
-	est/batch-contract-parity.test.js 的 3 条 P0-1 契约漂移守门在基线即失败：
-该用例只读取 docs/batch-traceability-contract.md、src/task-dispatch-service.js、
-src/manager-store.js、agent_team.py —— 这四个文件本次全部未改动，已用
-git diff --stat 9d55c95 -- <四个文件> 复核为空输出，故为基线既有失败。
-失败原因：冻结契约（P0-1 修订稿）不再包含该守门期待的「现有字段（已冻结，不改名）」、
-「taskIdentity 既有形状」与 dispatchStatus 枚举三处表述。修复需要改冻结契约，
-按本任务纪律不得擅改，故列为未决。
+| 范围 | 用例数 | 结果 | 日志 |
+|---|---|---|---|
+| P0-2 新增用例（batch-store 7 + batch-service 18） | 25 | 连跑 3 轮：每轮 pass 25 / fail 0，exit 0，三轮失败集合完全一致（均为空） | evidence/batch-new-tests-after-restore-run1/2/3.log |
+| glob `node --test test/batch-*.test.js` | 33 | P0-2 新增 25 + parity 4 + enable-create-gate 4；契约恢复后每轮 pass 33 / fail 0，exit 0，三轮一致 | evidence/batch-glob-after-restore-run1/2/3.log |
+| parity 守门 `node --test test/batch-contract-parity.test.js` | 4 | 恢复枚举后 4/4 PASS，exit 0 | evidence/parity-after-restore.tap |
+| 完整套件 `npm test`（= node --test test/*.test.js） | 1095 | pass 1075 / fail 18 / skipped 2，exit 1；**归因于本阶段的新失败 = 0** | evidence/npm-test-after-restore-summary.txt（只保留汇总与失败清单） |
 
-## 4. 真实批次演示
+- 契约恢复前的历史证据保留在 evidence/batch-glob-run1/2/3.log（每轮 33 个用例中 3 个失败，均为 parity 守门）与 evidence/npm-test-run1.log（精简版，原始 121MB 件见 npm-test-run1.full.log.gz，未纳入 git）。
+- 完整套件 18 条失败的归因（按文件映射，见 § 已知未决 (e)）：全部落在 client bundle 一致性用例组与超时/顺序敏感用例上，**无一落在 P0-2 涉及文件**；前者根因是共享工作区并发会话正在改动 src/client.js 与 scripts/client-bundle.mjs，后者由 BT-BASE-001 跟踪。
+- 完整套件失败数在 4–18 之间漂移（基线 16、HEAD 观测 11–18），因此**不以「完整套件全绿」作为本阶段结论**。
+
+## 4. 批次链路验证（宿主投递回执层为注入）
+
+说明：本节验证的是**批次链路**（存储 / 预留 / operationId / 查证 / 对象级授权 / 补关联）走真实实现路径；宿主投递回执层为注入，跨工作区真实投递与宿主 node:sqlite 可用性记为 UNKNOWN。
 
 脚本：plugin/dsh-agent-team/scripts/batch-demo.mjs
 控制根（真实，只读）：D:\技术研发部\agent-team
@@ -88,7 +89,7 @@ git diff --stat 9d55c95 -- <四个文件> 复核为空输出，故为基线既�
 产物计数（口径：Python os.walk 遍历 submissions/s1，含根级文件，不跟随符号链接；
 统计时点 2026-11-28 本次提交前）：15 个文件、10 个目录；其中 .log 9、.json 4、.sqlite3 2。
 
-## 5. 真实与注入的边界（重要）
+## 5. 真实与注入的边界（批次链路走真实实现路径，宿主回执层为注入）
 
 真实：批次 SQLite 存储与事务、目标快照（真实注册表与真实 roots.sqlite3）、预留与 operationId、
 既有 manager-store 的真实 Command 生命周期、按原 operationId 的查证、对象级授权过滤、
@@ -197,3 +198,21 @@ P0-1 修订稿契约（基线 9d55c95）把这三处枚举从契约正文里删�
 6. 原始 121 MB 测试日志中被截断显示的超长行（单行最高约 1.7 MB，内容为 R-5 基线守卫的
    全树差异明细），完整内容只存在于 gzip 原件 `evidence/npm-test-run1.full.log.gz`
    （未纳入 git，因 6.45 MB > 5 MB 上限），需要查阅时用 gunzip 复原。
+
+## (d) 完整套件隔离与顺序依赖不稳定
+
+- 现象：完整套件失败数在 4–18 之间漂移（基线 9d55c95 实测 16，HEAD 观测 11–18），同一提交多次运行结果不一致。
+- 归因两类：① client bundle 一致性用例组（`delivered bundle` / `actual built artifact` / `apply injects styles` 等），根因是共享工作区并发会话正在改动 `src/client.js` 与 `scripts/client-bundle.mjs`，`lib/client.js` 未同步；② 超时/顺序敏感用例（耗时 7.6–11.4s 的 workspace/acceptance/dispatch 类），与并行负载相关。
+- 跟踪：已由项目指挥官另立账本任务 **BT-BASE-001** 跟踪，**BT-ACCEPT-01 现场验收前必须关闭**。
+- 本阶段处理：不计入本阶段新失败；完整套件只保留汇总与失败清单，原始 100MB+ 级 TAP 产物不入库。
+
+## (e) 完整套件失败按文件的归因明细（统计时点 2026-11-28）
+
+HEAD 失败 18 条 → 映射到测试文件后的归属：
+
+- client bundle 一致性组（与并发会话改动 client.js 有关，非本阶段）：6 the Agent team shows each member's own route / 9 与 13 the delivered bundle is exactly generated from the workspace source / delivered bundle is exactly generated from workspace source / fixed client bundle loads the role helper / actual built artifact is byte identical / bundle denies unknown exports / bundle helper rejects extra exports / apply injects all five exact styles / actual dispatch bundle equals generated source。
+- 超时/顺序敏感组（BT-BASE-001 跟踪）：batch enable records initialized:true in the global index / workspace index + test-only Schema stub / the acceptance route refuses a decision without the explicit confirmation / manager reserve and durable outcome failure each prevent prompt with queryable rejection / unknown host result and restart query/replay/reconcile use only original rpc id / model withdrawal in final host inspection / actual HTTP verifies a real CLI TaskRef / portable install enables a registered workspace with an independent control root。
+- **落在 P0-2 涉及文件（batch-store / batch-service / batch-contract-parity）上的失败 = 0**，即本阶段引入的新失败 = 0。
+
+> 口径说明：基线集合里同一批失败多以「文件路径」形态登记（例如 `test\task-dispatch-taskref.test.js`），HEAD 侧以用例名形态登记，因此集合差集必须先按文件映射再比较，不能直接比对用例名字符串。
+

@@ -1,0 +1,26 @@
+[
+  {
+    "label": "baseline-9d55c95",
+    "code": 0,
+    "tests": 15,
+    "pass": 15,
+    "fail": 0,
+    "failures": []
+  },
+  {
+    "label": "baseline-bab769e",
+    "code": 0,
+    "tests": 15,
+    "pass": 15,
+    "fail": 0,
+    "failures": []
+  },
+  {
+    "label": "head-8b99743",
+    "code": 0,
+    "tests": 15,
+    "pass": 15,
+    "fail": 0,
+    "failures": []
+  }
+]
