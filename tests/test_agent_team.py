@@ -167,6 +167,29 @@ class AgentTeamTests(unittest.TestCase):
             if role == "reviewer":
                 self.assertNotIn("start-task", text); self.assertIn("review-task", text)
 
+    def test_prompt_roles_enforce_boundaries_parallel_scope_and_concise_handoff(self):
+        self.add()
+        commander = self.cli("prompt", "commander", "demo")
+        self.assertIn("不得亲自实现", commander)
+        self.assertIn("独立 Reviewer", commander)
+        self.assertIn("结束当前回合", commander)
+        self.assertNotIn("阶段性执行", commander)
+        self.assertIn("不得声称后台自动推进", commander)
+        self.assertIn("6 行或 600 字", commander)
+
+        lead = self.cli("prompt", "team-lead", "demo", "--team", "engineering")
+        self.assertIn("不自动拥有审核批准权", lead)
+        self.assertNotIn("review-task", lead)
+
+        worker = self.cli("prompt", "worker", "demo", "--task", "A")
+        self.assertIn("parallel.allowed=true", worker)
+        self.assertIn("不得创建孙 Agent", worker)
+        self.assertIn("不负责批准自己的提交", worker)
+
+        reviewer = self.cli("prompt", "reviewer", "demo", "--task", "A")
+        self.assertIn("必须与该提交 assignee/贡献者不同", reviewer)
+        self.assertIn("产物变化后须重新审核", reviewer)
+
     def test_friendly_errors_for_oserror_and_corrupt_ledger(self):
         with patch.object(team, "load_json", side_effect=PermissionError("denied")):
             self.assertIn("错误", self.cli("status", "demo", code=2))

@@ -1,0 +1,44 @@
+{
+  "updated_at": "2026-11-28T17:52:11+08:00",
+  "tasks": [
+    {
+      "id": "ROLE-001",
+      "title": "身份定义与异步编排流程设计",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "role-flow-design-architect",
+      "status": "completed",
+      "depends_on": [],
+      "description": "身份定义与异步编排流程设计",
+      "acceptance_criteria": [
+        "覆盖用户五点要求，区分现有能力和目标能力，提供可实施契约与验收条件"
+      ],
+      "artifacts": [
+        "artifacts/ROLE-001/design.md"
+      ],
+      "summary": "修订完成：明确 P0-2 批次模块增量迁移边界，并将独立评审建模为绑定 submissionKey 的审核记录，消除 REVIEW 递归",
+      "review": {
+        "approved": true,
+        "reviewer": "role-flow-design-independent-reviewer",
+        "feedback": "APPROVE。两项初审阻断已修复：明确现有 P0-2 五动作和存储/服务增量扩展及 v1→v2 迁移边界；评审记录绑定当前 submissionKey，REVIEW 不作为递归 requiredTask。五条要求及宿主 idle 证据边界、后台能力未实现限制均清楚。见 artifacts/ROLE-001/review-r2.md。",
+        "at": "2026-11-28T17:52:11+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "role-flow-design-independent-reviewer",
+          "feedback": "REJECT。设计§8.2/§9错误把已有 src/batch-store.js 与 src/batch-service.js 作为待新建模块，应改为在 P0-2 现状上的增量扩展并列明接口/迁移边界。示例 REVIEW 任务与每个 required task 必须独立审核可能形成递归，需定义审核证据绑定 submissionKey，避免 REVIEW 自我递归。详细证据见 artifacts/ROLE-001/review.md。",
+          "at": "2026-11-28T17:45:21+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "role-flow-design-independent-reviewer",
+          "feedback": "APPROVE。两项初审阻断已修复：明确现有 P0-2 五动作和存储/服务增量扩展及 v1→v2 迁移边界；评审记录绑定当前 submissionKey，REVIEW 不作为递归 requiredTask。五条要求及宿主 idle 证据边界、后台能力未实现限制均清楚。见 artifacts/ROLE-001/review-r2.md。",
+          "at": "2026-11-28T17:52:11+08:00"
+        }
+      ],
+      "created_at": "2026-11-28T17:20:42+08:00",
+      "updated_at": "2026-11-28T17:52:11+08:00"
+    }
+  ]
+}
