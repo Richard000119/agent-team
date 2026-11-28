@@ -1,0 +1,71 @@
+BT-BASE-001 test evidence
+Source: 73e60f72df27706cde49ac687abbd06d0c138eca
+Node v24.22.0; TEAM_TEST_PYTHON configured; Windows.
+
+Three consecutive runs of npm test with four test-file workers, followed by the explicit serial control.
+
+Parallel run 1
+[R-5 baseline] 2026-11-28T15:08:46.505Z  fingerprint taken by the RUNNER, 1854 files
+[R-5 baseline] 2026-11-28T15:08:46.502Z  1854 files (captured by the runner)
+✔ __r5_baseline__ 真实工作区基线已在套件启动前采集 (5.3738ms)
+﹣ p0-read reaches the real store and reports the registered binding (0.2939ms) # set WORKBENCH_WORKSPACE_ID to run against this installation
+﹣ installed host smoke requires the plugin to be installed in the profile (1.0685ms) # legacy installed-package smoke: explicitly set TEAM_TEST_INSTALLED_HOST=1; not rc2 H evidence
+✔ __r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核 (1233.8788ms)
+ℹ tests 1110
+ℹ pass 1108
+ℹ fail 0
+ℹ skipped 2
+ℹ duration_ms 55143.8664
+
+Parallel run 2
+[R-5 baseline] 2026-11-28T15:09:42.946Z  fingerprint taken by the RUNNER, 1854 files
+[R-5 baseline] 2026-11-28T15:09:42.943Z  1854 files (captured by the runner)
+✔ __r5_baseline__ 真实工作区基线已在套件启动前采集 (3.9954ms)
+﹣ p0-read reaches the real store and reports the registered binding (0.783ms) # set WORKBENCH_WORKSPACE_ID to run against this installation
+﹣ installed host smoke requires the plugin to be installed in the profile (0.8129ms) # legacy installed-package smoke: explicitly set TEAM_TEST_INSTALLED_HOST=1; not rc2 H evidence
+✔ __r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核 (1063.8376ms)
+ℹ tests 1110
+ℹ pass 1108
+ℹ fail 0
+ℹ skipped 2
+ℹ duration_ms 53986.1762
+
+Parallel run 3
+[R-5 baseline] 2026-11-28T15:10:38.184Z  fingerprint taken by the RUNNER, 1854 files
+[R-5 baseline] 2026-11-28T15:10:38.181Z  1854 files (captured by the runner)
+✔ __r5_baseline__ 真实工作区基线已在套件启动前采集 (6.9383ms)
+﹣ p0-read reaches the real store and reports the registered binding (0.4279ms) # set WORKBENCH_WORKSPACE_ID to run against this installation
+﹣ installed host smoke requires the plugin to be installed in the profile (1.015ms) # legacy installed-package smoke: explicitly set TEAM_TEST_INSTALLED_HOST=1; not rc2 H evidence
+✔ __r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核 (1099.1564ms)
+ℹ tests 1110
+ℹ pass 1108
+ℹ fail 0
+ℹ skipped 2
+ℹ duration_ms 54128.2765
+
+Serial: TEAM_TEST_CONCURRENCY=1 npm test
+[R-5 baseline] 2026-11-28T15:11:33.499Z  fingerprint taken by the RUNNER, 1854 files
+[R-5 baseline] 2026-11-28T15:11:33.493Z  1854 files (captured by the runner)
+✔ __r5_baseline__ 真实工作区基线已在套件启动前采集 (3.5729ms)
+﹣ p0-read reaches the real store and reports the registered binding (0.2128ms) # set WORKBENCH_WORKSPACE_ID to run against this installation
+﹣ installed host smoke requires the plugin to be installed in the profile (0.6796ms) # legacy installed-package smoke: explicitly set TEAM_TEST_INSTALLED_HOST=1; not rc2 H evidence
+✔ __r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核 (781.9018ms)
+ℹ tests 1110
+ℹ pass 1108
+ℹ fail 0
+ℹ skipped 2
+ℹ duration_ms 172658.5625
+
+Focused parity, model store and real compiler integration
+ℹ tests 35
+ℹ pass 35
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 5720.317
+
+Model dispatch reproducer: 22 runs on the original 68afdb9 archive with only child stderr capture added; 3 failures at createDispatchStore:38:52 (SQLITE_BUSY/database is locked).
+Patched stress: 22 isolated repetitions of the reservation and preview subprocess tests; 44 pass, 0 fail.
+Baseline stderr excerpt:
+Error: database is locked
+errcode: 5,
+errstr: 'database is locked'

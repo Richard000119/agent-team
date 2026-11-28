@@ -1,37 +1,6 @@
 {
   "schemaVersion": 1,
-  "purpose": "供后续阶段按「用例名集合差集」判定某阶段是否引入新失败；基线红线见 batch-traceability 交付说明 A8 判据。",
-  "baseline": {
-    "commit": "9d55c95",
-    "measuredAt": "2026-11-28",
-    "command": "node --test test/*.test.js",
-    "totals": {
-      "tests": 987,
-      "pass": 970,
-      "fail": 16,
-      "skipped": 1
-    },
-    "knownFailureNames": [
-      "entry registers the real draft route, advertises default model, and accepts registered non-tracker workspaces",
-      "contract: frozen Dispatch field names still exist in the implementation",
-      "contract: taskIdentity keys equal the implementation default object",
-      "contract: dispatchStatus vocabulary covers every real delivery status",
-      "011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions",
-      "test\\host-route-guard.test.js",
-      "test\\index-initialized-after-enable.test.js",
-      "test\\manager-store-concurrency.test.js",
-      "normalizes actual main/session-link envelopes and never guesses an absent revision",
-      "test\\outcome-lifecycle.test.js",
-      "test\\session-link-integration.test.js",
-      "test\\task-acceptance-route.test.js",
-      "test\\task-dispatch-taskref.test.js",
-      "test\\workspace-lifecycle.test.js",
-      "test\\workspace-routing.test.js",
-      "__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核"
-    ],
-    "evidence": "projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/fullsuite-baseline-comparison.txt",
-    "rawTap": "projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/fullsuite-baseline-9d55c95.tap（142MB，未纳入 git）"
-  },
+  "purpose": "BT-BASE-001 治理后的完整套件失败集合。保留历史失败仅用于追溯。",
   "resolvedByP0_2": {
     "names": [
       "contract: frozen Dispatch field names still exist in the implementation",
@@ -41,53 +10,99 @@
     "how": "P0-2 轮次 2 按指挥官授权在契约正文恢复三处可机器核对的枚举（不改字段语义与状态规则）",
     "verifiedBy": "node --test test/batch-contract-parity.test.js → 4/4 PASS，存档 evidence/parity-after-restore.tap"
   },
-  "headAtMeasurement": {
-    "commit": "8b99743",
-    "measuredAt": "2026-11-28",
-    "totals": {
-      "tests": 1088,
-      "pass": 1075,
-      "fail": 11,
-      "skipped": 2
-    },
-    "note": "HEAD 额外失败均为 client bundle 一致性类用例，与本仓共享工作区中并发进行的 client.js 改动有关，非 P0-2 引入",
-    "evidence": "projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/fullsuite-baseline-comparison.txt"
-  },
-  "knownUnstable": [
-    {
-      "name": "__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核",
-      "symptom": "基线与 HEAD 均可失败；失败时会打印单行逾 1MB 的「全树差异/全树指纹 变化明细」",
-      "impact": "把 npm test 日志从 KB 级放大到 100MB+ 级",
-      "handling": "证据只保留摘要与失败清单；原始 TAP 必要时 gzip，禁止把 100MB 级日志直接提交进仓库",
-      "trackedBy": "BT-BASE-001"
-    },
-    {
-      "name": "test\\manager-store-concurrency.test.js",
-      "symptom": "并发/顺序相关，基线与 HEAD 漂移",
-      "impact": "偶发失败",
-      "handling": "按集合差集判定，不得计入某阶段新失败",
-      "trackedBy": "BT-BASE-001"
-    },
-    {
-      "name": "client bundle 一致性用例组（delivered bundle / actual built artifact / apply injects styles 等）",
-      "symptom": "HEAD 出现而基线不出现；原因是共享工作区中并发会话改动 src/client.js 与 lib/client.js 不同步",
-      "impact": "完整套件失败数在 4–12 之间漂移",
-      "handling": "归入「非本阶段」集合，BT-ACCEPT-01 现场验收前必须关闭",
-      "trackedBy": "BT-BASE-001"
-    }
-  ],
   "counting": {
-    "unit": "用例名集合（node --test spec reporter 输出中行首为 ✔/✖ 的用例名）",
-    "newFailureRule": "新失败集合 = HEAD 失败名集合 − 基线已知失败名集合 − 本阶段已修复名集合；该集合必须为空",
-    "stageRule": "本阶段新增或改动的用例自身出现任何失败，即判定本阶段不合格，不得计入基线",
-    "rounds": "新增用例与 glob 用例至少连跑 3 轮，三轮失败集合必须完全一致",
-    "fullSuite": "完整套件只保留汇总头与失败清单；不得以「完整套件全绿」作为验收口径"
+    "unit": "按 node:test 报告记录失败用例名集合。宿主测试仅在声明的运行条件下执行。",
+    "newFailureRule": "新失败集合 = HEAD 失败名集合 − 当前基线 knownFailureNames。该集合必须为空。",
+    "stageRule": "本阶段新增或改动的用例出现失败即判定未通过。",
+    "rounds": "连续运行三轮完整 npm test，另以 TEAM_TEST_CONCURRENCY=1 运行一轮对照。"
   },
   "generation": {
-    "baseline": "git worktree add <tmp>/baseline 9d55c95 → cd plugin/dsh-agent-team && node --test test/*.test.js → 从 spec reporter 收集行首 ✖ 的用例名，去重排序后写入 knownFailureNames",
-    "head": "git worktree add <tmp>/head <head-sha> → 同上收集 HEAD 失败名",
-    "diff": "对两组名字集合做差集；差集非空即该阶段引入新失败",
-    "script": "projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/_fullsuite_baseline.mjs（复核方脚本，未纳入 git 跟踪）",
-    "note": "worktree 复算不得改动当前分支工作区；本文件由后续阶段在各自阶段开始时复算并增量维护"
-  }
+    "baseline": "在独立工作树的 plugin/dsh-agent-team 目录运行 npm test，收集失败用例名并排序。",
+    "head": "相同 Node 与 Python 环境下比较当前分支与基线运行结果。"
+  },
+  "historicalMeasurements": {
+    "baseline": {
+      "commit": "9d55c95",
+      "measuredAt": "2026-11-28",
+      "command": "node --test test/*.test.js",
+      "totals": {
+        "tests": 987,
+        "pass": 970,
+        "fail": 16,
+        "skipped": 1
+      },
+      "knownFailureNames": [
+        "entry registers the real draft route, advertises default model, and accepts registered non-tracker workspaces",
+        "contract: frozen Dispatch field names still exist in the implementation",
+        "contract: taskIdentity keys equal the implementation default object",
+        "contract: dispatchStatus vocabulary covers every real delivery status",
+        "011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions",
+        "test\\host-route-guard.test.js",
+        "test\\index-initialized-after-enable.test.js",
+        "test\\manager-store-concurrency.test.js",
+        "normalizes actual main/session-link envelopes and never guesses an absent revision",
+        "test\\outcome-lifecycle.test.js",
+        "test\\session-link-integration.test.js",
+        "test\\task-acceptance-route.test.js",
+        "test\\task-dispatch-taskref.test.js",
+        "test\\workspace-lifecycle.test.js",
+        "test\\workspace-routing.test.js",
+        "__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核"
+      ],
+      "evidence": "projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/fullsuite-baseline-comparison.txt",
+      "rawTap": "projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/fullsuite-baseline-9d55c95.tap（142MB，未纳入 git）"
+    },
+    "headAtMeasurement": {
+      "commit": "8b99743",
+      "measuredAt": "2026-11-28",
+      "totals": {
+        "tests": 1088,
+        "pass": 1075,
+        "fail": 11,
+        "skipped": 2
+      },
+      "note": "HEAD 额外失败均为 client bundle 一致性类用例，与本仓共享工作区中并发进行的 client.js 改动有关，非 P0-2 引入",
+      "evidence": "projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/fullsuite-baseline-comparison.txt"
+    },
+    "knownUnstable": [
+      {
+        "name": "__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核",
+        "symptom": "基线与 HEAD 均可失败；失败时会打印单行逾 1MB 的「全树差异/全树指纹 变化明细」",
+        "impact": "把 npm test 日志从 KB 级放大到 100MB+ 级",
+        "handling": "证据只保留摘要与失败清单；原始 TAP 必要时 gzip，禁止把 100MB 级日志直接提交进仓库",
+        "trackedBy": "BT-BASE-001"
+      },
+      {
+        "name": "test\\manager-store-concurrency.test.js",
+        "symptom": "并发/顺序相关，基线与 HEAD 漂移",
+        "impact": "偶发失败",
+        "handling": "按集合差集判定，不得计入某阶段新失败",
+        "trackedBy": "BT-BASE-001"
+      },
+      {
+        "name": "client bundle 一致性用例组（delivered bundle / actual built artifact / apply injects styles 等）",
+        "symptom": "HEAD 出现而基线不出现；原因是共享工作区中并发会话改动 src/client.js 与 lib/client.js 不同步",
+        "impact": "完整套件失败数在 4–12 之间漂移",
+        "handling": "归入「非本阶段」集合，BT-ACCEPT-01 现场验收前必须关闭",
+        "trackedBy": "BT-BASE-001"
+      }
+    ]
+  },
+  "baseline": {
+    "commit": "73e60f72df27706cde49ac687abbd06d0c138eca",
+    "measuredAt": "2026-11-28",
+    "command": "npm test",
+    "totals": {
+      "tests": 1110,
+      "pass": 1108,
+      "fail": 0,
+      "skipped": 2
+    },
+    "knownFailureNames": [],
+    "plannedHostSkips": 2,
+    "parallelRounds": 3,
+    "serialControlRounds": 1,
+    "evidence": "projects/batch-traceability/artifacts/BT-BASE-001/submissions/s1/evidence/run-summary.txt"
+  },
+  "knownUnstable": []
 }
