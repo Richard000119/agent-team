@@ -118,15 +118,26 @@
         "npm test 全绿且新增用例打在真实执行路径"
       ],
       "artifacts": [
+        "artifacts/BT-P0-4/submissions/s3/deliverables/route-a-review-fixes.md",
+        "artifacts/BT-P0-4/submissions/s3/evidence/delivery-tests.txt",
+        "artifacts/BT-P0-4/submissions/s3/evidence/full-suite.txt",
+        "artifacts/BT-P0-4/submissions/s3/evidence/rc56-package.txt",
         "artifacts/BT-P0-4/submissions/s2/deliverables/route-a-delivery-wiring.md",
-        "artifacts/BT-P0-4/submissions/s2/evidence/delivery-tests.txt",
-        "artifacts/BT-P0-4/submissions/s2/evidence/full-suite.txt"
+        "artifacts/BT-P0-4/submissions/s2/review/review-report.md"
       ],
-      "summary": "按路线 A 落地 P0-4：契约 §7 拆成宿主主体与 §7.1 owner 登记受信主体两级，交付链路不再被 LiveShare 预检阻塞。实现 principal-register/principal-revoke/task-submit/task-review/batch-report-target/batch-summary 六个动作，提交先冻结清单再登记，独立性按主体键判定（换会话仍拒自审），旧版本审核不作数，tracker 写失败标 needs-recovery 且同 requestId 重放只写一次；bridge 新增 batch-task-submit/batch-task-review 在项目锁内写 batch_submissions/batch_reviews。生产接线注入五个端口，证据落 artifacts/<taskId>/submissions/<id>/，汇总落控制根。全量 1128 例 1125 通过 0 失败 3 跳过，新增交付用例 16 例全绿。宿主主体核验仍未完成，独立性依据恒标 owner 登记（未核验）。待独立复核：本提交作者不能自审。",
+      "summary": "按路线 A 落地 P0-4，并按 s2 复核意见修复三项阻断与六项非阻断。B-1：principals 增 session_id（旧库自动迁移），principalOf 先查会话绑定，assertReviewer 取消 overall-commander 免登记，taskReview 依次判主体键、会话号、审核资格、owner 提交保护。B-2：latestReport 按 submissionId 过滤，describeDelivery 的 report 必须属于当前通过版本，parentReportId 不跨版本。B-3：session-link 注册 batch_task_submit/batch_task_review/batch_report_target，HTTP 路由接受无前缀批次动作，登记主体分支生产可达。非阻断：N-1 冻结保留相对路径、N-3 realpath 越界校验、N-4 补写失败 503、N-6 唯一约束转 REVIEW_CONFLICT、N-8 汇总返哈希；N-2/N-5/N-7 保留为已知限制。全量 1132 例 1129 通过 0 失败 3 跳过，交付定向 20 例全绿。宿主主体核验仍未完成，独立性依据恒标 owner 登记（未核验）。待独立复核：作者不能自审。",
       "review": null,
-      "review_history": [],
+      "review_history": [
+        {
+          "reviewer": "p04-reviewer（独立会话）",
+          "decision": "changes_requested",
+          "at": "2026-11-29T00:24:55+08:00",
+          "feedback": "B-1 自审可绕过（同一会话切指挥槽位、owner 提交被总指挥审核均通过）；B-2 latestReport 未按 submissionId 过滤，未回报的新版本被当成已交付；B-3 principalKey 未接进生产入口，owner-registration 分支只在测试可达。另有 8 项非阻断。全量 1128/1124/1（T2-06 为工作区数据漂移，非本次回归）。",
+          "report": "artifacts/BT-P0-4/submissions/s2/review/review-report.md"
+        }
+      ],
       "created_at": "2026-11-28T16:26:58+08:00",
-      "updated_at": "2026-11-29T00:15:04+08:00",
+      "updated_at": "2026-11-29T00:45:00+08:00",
       "batch_submissions": [
         {
           "submissionId": "route-a-s2",
@@ -144,6 +155,24 @@
           },
           "recordedAt": "2026-11-29T00:15:04+08:00",
           "note": "路线 A 交付提交；清单哈希待批次侧冻结后台账只记录人工提交"
+        },
+        {
+          "submissionId": "route-a-s3",
+          "summary": "按路线 A 落地 P0-4，并按 s2 复核意见修复三项阻断与六项非阻断。B-1：principals 增 session_id（旧库自动迁移），principalOf 先查会话绑定，assertReviewer 取消 overall-commander 免登记，taskReview 依次判主体键、会话号、审核资格、owner 提交保护。B-2：latestReport 按 submissionId 过滤，describeDelivery 的 report 必须属于当前通过版本，parentReportId 不跨版本。B-3：session-link 注册 batch_task_submit/batch_task_review/batch_report_target，HTTP 路由接受无前缀批次动作，登记主体分支生产可达。非阻断：N-1 冻结保留相对路径、N-3 realpath 越界校验、N-4 补写失败 503、N-6 唯一约束转 REVIEW_CONFLICT、N-8 汇总返哈希；N-2/N-5/N-7 保留为已知限制。全量 1132 例 1129 通过 0 失败 3 跳过，交付定向 20 例全绿。宿主主体核验仍未完成，独立性依据恒标 owner 登记（未核验）。待独立复核：作者不能自审。",
+          "manifest": [
+            "artifacts/BT-P0-4/submissions/s3/deliverables/route-a-review-fixes.md",
+            "artifacts/BT-P0-4/submissions/s3/evidence/delivery-tests.txt",
+            "artifacts/BT-P0-4/submissions/s3/evidence/full-suite.txt",
+            "artifacts/BT-P0-4/submissions/s3/evidence/rc56-package.txt"
+          ],
+          "manifestHash": null,
+          "principal": {
+            "key": "session:lead",
+            "source": "owner-registration",
+            "verified": false
+          },
+          "recordedAt": "2026-11-29T00:45:00+08:00",
+          "note": "承 s2 changes_requested 的修复提交；清单哈希待批次侧冻结，账本只记人工提交"
         }
       ]
     },

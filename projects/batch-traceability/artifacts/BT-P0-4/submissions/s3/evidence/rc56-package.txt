@@ -1,0 +1,7 @@
+﻿package: dsh-agent-team-0.7.0-rc.56.tgz
+path: output/p0-4-review2/dsh-agent-team-0.7.0-rc.56.tgz
+bytes: 632189
+sha256: da6aa80c08eb5b454c5d9dd8b176dc559a36266ac771102113620d534468a475
+version: 0.7.0-rc.56
+built-from: D:\06_personal\agent-team (workbench-rc32 @ 4ca5051)
+note: lib/client.js 由已提交的 src/client.js 构建；工作区未提交的 cockpit UI 改动未进入包。
