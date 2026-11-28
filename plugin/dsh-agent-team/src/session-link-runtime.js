@@ -13,7 +13,7 @@ import {join} from 'node:path'
 export const isSessionLinkAction=action=>typeof action==='string' && (action.startsWith('session-root-') || action.startsWith('command-message-') || Object.hasOwn(SESSION_LINK_ACTIONS,action))
 const fail=(code,status=503)=>{throw Object.assign(new Error(code),{code,status})}
 
-export function createSessionLinkRuntime({lookup,registry,root,authorizeWorkspace,taskDispatch,dispatchEnabled=()=>false,loadTools = ()=>import('@deepseek-ai/dsh-tools')} = {}) {
+export function createSessionLinkRuntime({lookup,registry,root,authorizeWorkspace,taskDispatch,batchAcceptance,dispatchEnabled=()=>false,loadTools = ()=>import('@deepseek-ai/dsh-tools')} = {}) {
   let rootStore,messageStore,roots,messages,registration,rootStorageError,messageStorageError,disposed=false
   // WB-NEXT-005 (c1 §2.6 / c3 §1.3): a pure read (inspect/list) against a root
   // whose database does not exist yet opens the READ-ONLY empty view instead of
@@ -77,6 +77,11 @@ export function createSessionLinkRuntime({lookup,registry,root,authorizeWorkspac
         const operation = action === 'session-root-ensure' && input.mode === 'existing' || action === 'session-root-unbind' ? 'session-root-bind'
           : action === 'session-root-model-check' ? 'session-root-inspect' : action === 'session-root-model-repair' ? 'session-root-model-repair' : action
         await authorizeWorkspace(input.workspaceId,operation)
+      }
+      if(spec.service==='batch') {
+        if (auth?.kind!=='session') fail('ASSOCIATION_FORBIDDEN',403)
+        if (typeof batchAcceptance!=='function') fail('TRACKER_UNAVAILABLE')
+        return batchAcceptance(auth,input,{signal:call.signal?AbortSignal.any([lifetime.signal,call.signal]):lifetime.signal})
       }
       if(spec.service==='dispatch') {
         if(typeof taskDispatch!=='function')fail('DELIVERY_UNAVAILABLE')

@@ -4,6 +4,7 @@
 const FIELDS = {
   'batch-create': ['requestId', 'sourceWorkspaceId', 'title', 'targets'],
   'batch-dispatch-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'text'],
+  'batch-accept-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'createTask', 'taskRef'],
   'batch-get': ['batchId', 'requestId', 'targetId'],
   'batch-reconcile': ['operationId', 'batchId', 'targetId', 'requestId'],
   'batch-attach-dispatch': ['requestId', 'batchId', 'targetId', 'workspaceId', 'operationId', 'originalRequestId', 'reason'],
@@ -45,6 +46,27 @@ export function validateBatchRequest(body) {
     for (const key of ['batchId', 'targetId']) if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
     if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
     if (typeof input.text !== 'string' || !input.text.trim() || input.text.length > 30000) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-accept-target') {
+    const requiredText = value => typeof value === 'string' && value.trim() && value.length <= 4000
+    for (const key of ['requestId', 'batchId', 'targetId']) if (!requiredText(input[key])) throw err('INVALID_FIELD')
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
+    if ((input.createTask === undefined) === (input.taskRef === undefined)) throw err('INVALID_FIELD')
+    if (input.taskRef !== undefined) {
+      const keys = ['workspaceId', 'workspaceKey', 'missionId', 'missionGeneration', 'taskEntityId', 'taskGeneration', 'taskId']
+      exact(input.taskRef, [...keys, 'projectId', 'legacySlug'])
+      for (const key of keys) if (!requiredText(input.taskRef[key])) throw err('INVALID_FIELD')
+      for (const key of ['projectId', 'legacySlug']) {
+        if (input.taskRef[key] !== undefined && !requiredText(input.taskRef[key])) throw err('INVALID_FIELD')
+      }
+    } else {
+      const keys = ['workspaceKey', 'missionId', 'missionGeneration', 'taskId', 'title', 'team', 'role', 'acceptance']
+      exact(input.createTask, [...keys, 'description', 'dependsOn'])
+      for (const key of keys) if (!requiredText(input.createTask[key])) throw err('INVALID_FIELD')
+      for (const key of ['description', 'dependsOn']) {
+        if (input.createTask[key] !== undefined && typeof input.createTask[key] !== 'string') throw err('INVALID_FIELD')
+      }
+    }
   }
   if (action === 'batch-get') {
     const hasBatch = typeof input.batchId === 'string' && input.batchId.trim()

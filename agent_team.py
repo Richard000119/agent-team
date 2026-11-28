@@ -314,12 +314,21 @@ def _task_record(args: argparse.Namespace, deps: list[str]) -> dict[str, Any]:
             "artifacts": [], "summary": "", "review": None, "review_history": [], "created_at": now(), "updated_at": now()}
 
 
-def cmd_add_task(args: argparse.Namespace) -> None:
+def _add_task(args: argparse.Namespace, creation_id: str | None = None) -> dict:
     project = project_dir(args.slug)
-    require_active(project); valid_ident(args.id, "任务 ID"); valid_ident(args.team, "team"); valid_ident(args.role, "role")
+    if creation_id is None:
+        require_active(project)
+    valid_ident(args.id, "任务 ID"); valid_ident(args.team, "team"); valid_ident(args.role, "role")
     if not args.title.strip() or not any(x.strip() for x in args.acceptance.split("|")):
         raise ValueError("任务标题和验收标准不能为空")
     tasks = get_tasks(project)
+    if creation_id is not None:
+        matches = [task for task in tasks if task.get("batch_creation_id") == creation_id]
+        if matches:
+            if len(matches) != 1 or matches[0]["id"] != args.id:
+                raise ValueError("批次任务创建标识冲突")
+            return matches[0]
+        require_active(project)
     if any(t["id"] == args.id for t in tasks): raise ValueError(f"任务 ID 已存在: {args.id}")
     dependencies = [x.strip() for x in args.depends_on.split(",") if x.strip()]
     task = _task_record(args, dependencies)
@@ -329,9 +338,23 @@ def cmd_add_task(args: argparse.Namespace) -> None:
     if cycle: raise ValueError(f"检测到任务依赖环: {' -> '.join(cycle)}")
     known = {t["id"] for t in tasks}; missing = [x for x in dependencies if x not in known]
     if missing: raise ValueError(f"依赖任务不存在: {', '.join(missing)}")
+    if creation_id is not None:
+        task["batch_creation_id"] = creation_id
     tasks.append(task); save_tasks(project, tasks)
     event(project, "task.created", task["id"], {"team": task["team"], "role": task["role"]})
+    return task
+
+
+def cmd_add_task(args: argparse.Namespace) -> None:
+    task = _add_task(args)
     print(f"已创建任务 {task['id']}")
+
+
+def create_batch_task(args: argparse.Namespace, creation_id: str) -> dict:
+    if len(creation_id) != 64 or any(char not in "0123456789abcdef" for char in creation_id):
+        raise ValueError("批次任务创建标识无效")
+    with project_lock(project_dir(args.slug)):
+        return _add_task(args, creation_id)
 
 
 def cmd_seed_demo(args: argparse.Namespace) -> None:

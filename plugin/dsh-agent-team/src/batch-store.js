@@ -100,6 +100,14 @@ const SCHEMA = [
      created_at TEXT NOT NULL,
      PRIMARY KEY(batch_id, target_id),
      UNIQUE(workspace_id, operation_id))`,
+  `CREATE TABLE IF NOT EXISTS associations(
+    batch_id TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    intent TEXT NOT NULL,
+    result TEXT,
+    PRIMARY KEY(batch_id,target_id),
+    FOREIGN KEY(batch_id,target_id) REFERENCES targets(batch_id,target_id)
+  )`,
   `CREATE TABLE IF NOT EXISTS audit(
      event_id TEXT PRIMARY KEY,
      batch_id TEXT,
@@ -337,6 +345,18 @@ export function createBatchStore({ controlRoot, file } = {}) {
     findDispatchLinkByOperation(workspaceId, operationId) {
       const row = open().prepare('SELECT * FROM dispatch_links WHERE workspace_id=? AND operation_id=?').get(workspaceId, operationId)
       return row ? ROWS.link(row) : null
+    },
+
+    getAssociation(batchId, targetId) {
+      const row = open().prepare('SELECT intent,result FROM associations WHERE batch_id=? AND target_id=?').get(batchId, targetId)
+      return row ? { intent: JSON.parse(row.intent), result: row.result ? JSON.parse(row.result) : null } : null
+    },
+    insertAssociationIntent(batchId, targetId, intent) {
+      open().prepare('INSERT INTO associations(batch_id,target_id,intent) VALUES(?,?,?)').run(batchId, targetId, JSON.stringify(intent))
+    },
+    finishAssociation(batchId, targetId, result) {
+      return open().prepare('UPDATE associations SET result=? WHERE batch_id=? AND target_id=? AND result IS NULL')
+        .run(JSON.stringify(result), batchId, targetId).changes === 1
     },
 
     // ---- 审计 ----

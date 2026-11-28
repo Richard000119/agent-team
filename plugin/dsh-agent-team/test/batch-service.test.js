@@ -1,12 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { runBridge } from '../src/core.js'
+import { fixture, python } from './helpers/p0-fixture.js'
 
 import { createBatchStore } from '../src/batch-store.js'
 import { createBatchService } from '../src/batch-service.js'
 import { createBatchApi } from '../src/batch-api.js'
+import { createSessionLinkRuntime } from '../src/session-link-runtime.js'
 
 // 守门判据打在真实执行路径上：生产路由走的就是 api.handle() -> service.request() -> store，
 // 本用例调用同一条链路，不测任何旁路辅助函数。
@@ -15,7 +19,7 @@ const OWNER = { kind: 'owner' }
 const OVERALL = { kind: 'session', sessionId: 'sess-oc', workspaceId: 'ws-hq', slot: 'overall-commander' }
 const COMMANDER_A = { kind: 'session', sessionId: 'sess-a', workspaceId: 'ws-a', slot: 'project-commander' }
 
-function harness() {
+function harness(resolveAcceptanceTask) {
   const root = mkdtempSync(join(tmpdir(), 'batch-service-'))
   const store = createBatchStore({ controlRoot: root })
   const targets = new Map([
@@ -27,8 +31,11 @@ function harness() {
   const calls = []
   const commands = new Map()
   const plans = new Map()
+  const claims = new Map()
   const service = createBatchService({
     store,
+    resolveAcceptanceTask,
+    readClaim: async (workspaceId, operationId) => claims.get(workspaceId + '|' + operationId),
     resolveTarget: async workspaceId => targets.get(workspaceId) ?? null,
     resolveCaller: async sessionId => (sessionId === 'sess-a' ? COMMANDER_A : null),
     dispatch: async request => {
@@ -41,7 +48,7 @@ function harness() {
   })
   const api = createBatchApi({ service, resolveAuth: async (_body, call) => call?.caller ?? OWNER })
   const close = () => { store.close(); rmSync(root, { recursive: true, force: true }) }
-  return { root, store, service, api, calls, commands, plans, targets, close }
+  return { root, store, service, api, calls, commands, plans, claims, targets, close }
 }
 
 const createBody = (requestId, targets = [{ targetId: 'ws-a', workspaceId: 'ws-a' }]) => ({
@@ -447,4 +454,131 @@ test('未知动作与非法字段被拒绝', async () => {
     assert.equal(badField.status, 400)
     assert.equal(badField.body.error.code, 'UNKNOWN_FIELD')
   } finally { h.close() }
+})
+
+test('接单中断保留原意图，重开数据库沿原创建标识恢复', async t => {
+  const workspace = await fixture()
+  t.after(() => rmSync(workspace.root, { recursive: true, force: true }))
+  const bridge = fileURLToPath(new URL('../src/bridge.py', import.meta.url))
+  const { workspaceKey, missionIdentity } = workspace.scope
+  let taskEntityId
+  let interrupt = true
+  let allowInterruption
+  let trackerCommitted
+  const didCommit = new Promise(resolve => { trackerCommitted = resolve })
+  const allowFailure = new Promise(resolve => { allowInterruption = resolve })
+  const h = harness(async ({ workspaceId, creationId, mode, selection }) => {
+    const { taskRef } = await runBridge(python, bridge, workspace.root, {
+      action: 'batch-resolve-task', workspaceId: workspace.scope.workspaceId, creationId, mode,
+      selection: { ...selection, ...(mode === 'existing' ? { workspaceId: workspace.scope.workspaceId } : {}) },
+    })
+    taskEntityId ??= taskRef.taskEntityId
+    assert.equal(taskRef.taskEntityId, taskEntityId)
+    if (interrupt) {
+      trackerCommitted()
+      await allowFailure
+      throw Error('tracker committed before interruption')
+    }
+    return { ...taskRef, workspaceId }
+  })
+  try {
+    const { batch } = await createBatch(h.api)
+    const dispatched = await h.api.handle({
+      action: 'batch-dispatch-target', batchId: batch.batchId, targetId: 'ws-a',
+      requestId: 'dispatch-accept', expectedRevision: batch.revision, text: 'go',
+    })
+    assert.equal(dispatched.status, 200, JSON.stringify(dispatched.body))
+    const attempt = h.store.listAttempts(batch.batchId, 'ws-a')[0]
+    h.commands.set('ws-a|' + attempt.operationId, { id: 'cmd-a', workspaceId: 'ws-a', operationId: attempt.operationId, deliveryTarget: { sessionId: 'sess-a' }, delivery: { status: 'accepted' } })
+    const request = {
+      action: 'batch-accept-target', batchId: batch.batchId, targetId: 'ws-a',
+      requestId: 'accept-1', expectedRevision: await currentRevision(h.api, batch.batchId),
+      createTask: { workspaceKey, missionId: missionIdentity.missionId, missionGeneration: missionIdentity.generation,
+        taskId: 'T1', title: 'Task', team: 'engineering', role: 'developer', acceptance: 'check' },
+    }
+    const caller = { ...COMMANDER_A, bindingId: 'bind-a', revision: 3 }
+    assert.equal((await h.api.handle(request)).status, 403)
+    const foreignRef = {
+      workspaceId: 'ws-b', workspaceKey: 'key-b', missionId: 'm-b', missionGeneration: '1',
+      taskEntityId: 't-b', taskGeneration: '1', taskId: 'T1',
+    }
+    const { createTask, ...base } = request
+    const foreign = await h.api.handle({ ...base, taskRef: foreignRef }, { caller })
+    assert.equal(foreign.body.error.code, 'TASK_BINDING_UNAVAILABLE')
+    const stale = await h.api.handle(request, { caller: { ...caller, revision: 2 } })
+    assert.equal(stale.body.error.code, 'BINDING_STALE')
+    const first = h.api.handle(request, { caller })
+    await didCommit
+    const competitor = await h.api.handle({ ...request, requestId: 'accept-2' }, { caller })
+    assert.equal(competitor.body.stage, 'reserved')
+    const conflict = await h.api.handle({ ...request, requestId: 'accept-3', createTask: { ...createTask, taskId: 'T2' } }, { caller })
+    assert.equal(conflict.body.error.code, 'ASSOCIATION_CONFLICT')
+    allowInterruption()
+    assert.equal((await first).status, 503)
+    h.store.close()
+    interrupt = false
+    const result = await h.api.handle(request, { caller })
+    assert.equal(result.status, 200, JSON.stringify(result.body))
+    assert.equal(result.body.association.taskRef.taskId, 'T1')
+    assert.equal(result.body.association.taskRef.taskEntityId, taskEntityId)
+    const ledger = JSON.parse(readFileSync(join(workspace.root, 'projects', 'crm-options', 'tasks.json'), 'utf8'))
+    assert.equal(ledger.tasks.filter(task => task.id === 'T1').length, 1)
+    const replay = await h.api.handle(request, { caller })
+    assert.deepEqual(replay.body.association, result.body.association)
+
+    const next = await createBatch(h.api, 'link-create')
+    const nextDispatch = await h.api.handle({
+      action: 'batch-dispatch-target', batchId: next.batch.batchId, targetId: 'ws-a',
+      requestId: 'link-dispatch', expectedRevision: next.batch.revision, text: 'go',
+    })
+    assert.equal(nextDispatch.status, 200)
+    const nextAttempt = h.store.listAttempts(next.batch.batchId, 'ws-a')[0]
+    h.commands.set('ws-a|' + nextAttempt.operationId, {
+      id: 'cmd-b', workspaceId: 'ws-a', operationId: nextAttempt.operationId,
+      deliveryTarget: { sessionId: 'sess-a' }, delivery: { status: 'unknown' },
+    })
+    h.claims.set('ws-a|' + nextAttempt.operationId, {
+      workspaceId: 'ws-a', requestId: nextAttempt.operationId, commandId: 'cmd-b', childSessionId: 'sess-a',
+      times: { claimedAt: '2026-11-28T00:00:00Z' }, evidence: { claimedSeq: 5, claimSource: 'agent/inbox/claimed' },
+    })
+    const linked = await h.api.handle({
+      ...base, batchId: next.batch.batchId, requestId: 'link-accept',
+      expectedRevision: await currentRevision(h.api, next.batch.batchId),
+      taskRef: result.body.association.taskRef,
+    }, { caller })
+    assert.equal(linked.status, 200, JSON.stringify(linked.body))
+    assert.equal(linked.body.association.mode, 'existing')
+    assert.equal(linked.body.association.receipt.kind, 'claim')
+    assert.deepEqual(linked.body.association.taskRef, result.body.association.taskRef)
+
+  } finally { allowInterruption(); h.close() }
+})
+
+test('接单工具只把宿主执行上下文解析出的会话传给服务', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'batch-tool-'))
+  const agent = { id: 'sess-a', session: { header: { id: 'sess-a', cwd: root } } }
+  const names = new Map()
+  const calls = []
+  const host = {
+    tools: { register(def) { names.set(def.name, def); return () => names.delete(def.name) } },
+    agents: { get: id => id === agent.id ? agent : null },
+    workingDirectory: { get: () => root },
+  }
+  const registry = { list: () => [{ id: 'ws-a', path: root, sessionIds: [agent.id] }] }
+  const runtime = createSessionLinkRuntime({
+    root, registry, lookup: key => host[key], loadTools: async () => ({ defineTool: def => def }),
+    batchAcceptance: async (auth, input) => { calls.push({ auth, input }); return { ok: true } },
+  })
+  t.after(async () => { await runtime.close(); rmSync(root, { recursive: true, force: true }) })
+  await runtime.ready
+  const tool = names.get('batch_accept_target')
+  assert.ok(tool)
+  const input = { batchId: 'batch-a', targetId: 'ws-a', requestId: 'accept-1', expectedRevision: 1 }
+  assert.equal((await runtime.request({ ...input, contractVersion: 1, action: 'batch-accept-target' })).status, 403)
+  assert.equal(JSON.parse(await tool.execute({ ...input, sessionId: 'sess-a' }, { agent })).ok, false)
+  assert.equal(JSON.parse(await tool.execute(input, { agent: structuredClone(agent) })).ok, false)
+  assert.equal(JSON.parse(await tool.execute(input, { agent })).ok, true)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0].auth.sessionId, agent.id)
+  assert.deepEqual(calls[0].input, input)
 })

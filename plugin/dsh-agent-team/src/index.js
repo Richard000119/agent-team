@@ -113,6 +113,11 @@ export function apply(ctx, config) {
   const version=JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).version
   const sessionLink=createSessionLinkRuntime({lookup:key=>serviceOf(ctx,key),registry:ctx.workspaceRegistry,root:workspaceRoot,
     authorizeWorkspace:async(workspaceId,operation)=>contexts.resolveContext(workspaceId,operation),
+    batchAcceptance:async(auth,input,call)=>{
+      const caller=await batchService.resolveCaller(auth.sessionId)
+      const result=await batchApi.handle({...input,action:'batch-accept-target'},{...call,caller:caller??{kind:'session'}})
+      return result.ok?{ok:true,data:result.body}:{...result.body,status:result.status}
+    },
     taskDispatch:(...args)=>runTaskDispatch(...args),dispatchEnabled:()=>flags.unifiedDispatch===true})
   ctx.effect?.(()=>()=>sessionLink.close())
   // Evidence class of the RESPONSE ITSELF, per the data model's T|C|D|U enum
@@ -309,6 +314,26 @@ export function apply(ctx, config) {
       return {status,accepted:status==='accepted',commandId:command?.id??null,
         failureCode:status==='accepted'?null:(command?.error?.code??(status==='unknown'?'DISPATCH_RESULT_UNKNOWN':'DISPATCH_REJECTED')),
         failureMessage:status==='accepted'?null:(command?.error?.message??null)}
+    },
+    resolveAcceptanceTask:async({workspaceId,mode,selection,creationId,bindingId,bindingRevision,sessionId,signal})=>{
+      const context=await contexts.resolveContext(workspaceId,mode==='created'?'batch-accept-target':'task-dispatch-status')
+      if(mode==='created'){
+        const binding=await taskAuth.commander(workspaceId)
+        if(binding.bindingId!==bindingId||binding.revision!==bindingRevision||binding.sessionId!==sessionId)throw fail('项目指挥绑定已变化',409,'BINDING_STALE')
+        taskAuth.recheckRoot(binding)
+      }
+      signal?.throwIfAborted()
+      try {
+        const result=await runBridge(python,bridge,context.canonicalRoot,{action:'batch-resolve-task',workspaceId,mode,selection,creationId})
+        return result.taskRef
+      } catch(error) {
+        if(error.status===400)throw fail('任务引用或创建结果需要核实',409,'TASK_BINDING_UNAVAILABLE')
+        throw error
+      }
+    },
+    readClaim:async(workspaceId,operationId)=>{
+      const context=await contexts.resolveContext(workspaceId,'task-dispatch-status')
+      return context.stores.outcomes.describe({workspaceId,requestId:operationId})
     },
     readCommand:async(workspaceId,operationId)=>{
       const context=await contexts.resolveContext(workspaceId,'task-dispatch-status')

@@ -1,0 +1,52 @@
+# BT-P0-3 full-suite comparison
+
+Command: npm test in plugin/dsh-agent-team; Node v24.22.0; TEAM_TEST_PYTHON set to the same Python executable in both runs.
+Baseline: archive of Git 68afdb9. Both checkouts used the same local package dependencies.
+
+Baseline totals:
+ℹ tests 1080
+ℹ pass 1068
+ℹ fail 10
+ℹ skipped 2
+
+Final totals:
+ℹ tests 1082
+ℹ pass 1068
+ℹ fail 12
+ℹ skipped 2
+
+Baseline failure names:
+__r5_baseline__ 真实工作区基线已在套件启动前采集
+__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核
+011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions
+6 the Agent team shows each member's own route and never substitutes the parent model
+dispatch defaults to auto routing and needs no manual target pick
+normalizes actual main/session-link envelopes and never guesses an absent revision
+R1-F2 the root session is shown with its id and the page explains how to change it
+test\manager-store-lock.test.js
+test\session-link-integration.test.js
+the four-section skeleton is inserted into the body and persisted as a draft
+
+Final failure names:
+__r5_baseline__ 真实工作区基线已在套件启动前采集
+__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核
+011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions
+6 the Agent team shows each member's own route and never substitutes the parent model
+dispatch defaults to auto routing and needs no manual target pick
+independent processes reserve one child; killed reserved process never recreates
+normalizes actual main/session-link envelopes and never guesses an absent revision
+P1 different previews across processes share persistent identity occupancy
+R1-F2 the root session is shown with its id and the page explains how to change it
+test\manager-store-lock.test.js
+test\session-link-integration.test.js
+the four-section skeleton is inserted into the body and persisted as a draft
+
+Set difference (=> final only, <= baseline only):
+=> independent processes reserve one child; killed reserved process never recreates
+=> P1 different previews across processes share persistent identity occupancy
+
+The two additional names reproduced independently on unchanged 68afdb9:
+- Model-dispatch-store file series (8 baseline runs): preview occupancy failed twice.
+- Named process reservation test (18 baseline runs): reserve/reopen case failed three times.
+- Both signatures are the baseline test's child-process stdout JSON parse failure. Their test file and imported production model-dispatch store are unchanged.
+- The baseline session-link integration failure is a missing historical extracted schema.js fixture. The focused mocked-host registration test passes separately.

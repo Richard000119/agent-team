@@ -56,7 +56,7 @@ export const OPERATION_CAPABILITY = Object.freeze({
   'p0-read': 'ledgerRead', 'p0-draft-get': 'ledgerRead', 'p0-request-get': 'ledgerRead',
   'p0-reference-preview': 'ledgerRead', 'p0-plan-validate': 'ledgerRead', 'p0-export': 'ledgerRead',
   // writes
-  'command': 'ledgerWrite', 'task-acceptance': 'ledgerWrite', 'context-save': 'ledgerWrite',
+  'batch-accept-target': 'ledgerWrite', 'command': 'ledgerWrite', 'task-acceptance': 'ledgerWrite', 'context-save': 'ledgerWrite',
   'context-decision': 'ledgerWrite', 'attention': 'ledgerWrite', 'management-dispatch': 'taskDispatch',
   'task-dispatch': 'taskDispatch', 'agent-message': 'taskDispatch',
   'workspace-enable': 'ledgerWrite', 'workspace-migration-apply': 'ledgerWrite',
