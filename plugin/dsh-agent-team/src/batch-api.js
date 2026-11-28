@@ -1,0 +1,105 @@
+// 批次动作的传输层。契约 §4：写操作接受 requestId，响应返回稳定对象标识、
+// 当前操作阶段和安全错误。服务端从登录或宿主会话获取主体和授权。
+
+const FIELDS = {
+  'batch-create': ['requestId', 'sourceWorkspaceId', 'title', 'targets'],
+  'batch-dispatch-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'text'],
+  'batch-get': ['batchId', 'requestId', 'targetId'],
+  'batch-reconcile': ['operationId', 'batchId', 'targetId', 'requestId'],
+  'batch-attach-dispatch': ['requestId', 'batchId', 'targetId', 'workspaceId', 'operationId', 'originalRequestId', 'reason'],
+}
+
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const err = (code, status = 400, message = code) => Object.assign(Error(message), { code, status })
+
+function exact(value, keys) {
+  if (!object(value)) throw err('INVALID_FIELD')
+  for (const key of Object.keys(value)) if (!keys.includes(key)) throw err('UNKNOWN_FIELD')
+}
+
+/** 校验请求体。返回交给服务层的输入（去掉 action）。 */
+export function validateBatchRequest(body) {
+  if (!object(body)) throw err('INVALID_JSON')
+  const action = body.action
+  if (typeof action !== 'string' || !FIELDS[action]) throw err('INVALID_FIELD')
+  exact(body, ['action', ...FIELDS[action]])
+  if (Buffer.byteLength(JSON.stringify(body)) > 1000000) throw err('BODY_TOO_LARGE', 413)
+
+  const input = { ...body }
+  delete input.action
+
+  if (action === 'batch-create') {
+    if (typeof input.requestId !== 'string' || !input.requestId.trim()) throw err('INVALID_FIELD')
+    if (typeof input.sourceWorkspaceId !== 'string' || !input.sourceWorkspaceId.trim()) throw err('INVALID_FIELD')
+    if (typeof input.title !== 'string' || !input.title.trim() || input.title.length > 200) throw err('INVALID_FIELD')
+    if (!Array.isArray(input.targets) || input.targets.length === 0) throw err('INVALID_FIELD')
+    for (const entry of input.targets) {
+      exact(entry, ['targetId', 'workspaceId', 'displayName'])
+      if (typeof entry.targetId !== 'string' || !entry.targetId.trim()) throw err('INVALID_FIELD')
+      if (entry.workspaceId !== undefined && (typeof entry.workspaceId !== 'string' || !entry.workspaceId.trim())) throw err('INVALID_FIELD')
+      if (entry.displayName !== undefined && typeof entry.displayName !== 'string') throw err('INVALID_FIELD')
+    }
+  }
+  if (action === 'batch-dispatch-target') {
+    if (typeof input.requestId !== 'string' || !input.requestId.trim()) throw err('INVALID_FIELD')
+    for (const key of ['batchId', 'targetId']) if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
+    if (typeof input.text !== 'string' || !input.text.trim() || input.text.length > 30000) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-get') {
+    const hasBatch = typeof input.batchId === 'string' && input.batchId.trim()
+    const hasRequest = typeof input.requestId === 'string' && input.requestId.trim()
+    if (!hasBatch && !hasRequest) throw err('INVALID_FIELD')
+    if (input.targetId !== undefined && (typeof input.targetId !== 'string' || !input.targetId.trim())) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-reconcile') {
+    const hasOperation = typeof input.operationId === 'string' && input.operationId.trim()
+    const hasTarget = typeof input.batchId === 'string' && input.batchId.trim() && typeof input.targetId === 'string' && input.targetId.trim()
+    if (!hasOperation && !hasTarget) throw err('INVALID_FIELD')
+    if (input.requestId !== undefined && (typeof input.requestId !== 'string' || !input.requestId.trim())) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-attach-dispatch') {
+    for (const key of ['requestId', 'batchId', 'targetId', 'workspaceId', 'operationId']) {
+      if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    }
+    if (input.originalRequestId !== undefined && (typeof input.originalRequestId !== 'string' || !input.originalRequestId.trim())) throw err('INVALID_FIELD')
+    if (input.reason !== undefined && (typeof input.reason !== 'string' || input.reason.length > 1000)) throw err('INVALID_FIELD')
+  }
+  return input
+}
+
+/**
+ * @param {object} options
+ * @param {object} options.service      createBatchService 的返回值
+ * @param {(body:object, call:object)=>Promise<object>} [options.resolveAuth] 主体与授权来源
+ */
+export function createBatchApi({ service, resolveAuth } = {}) {
+  if (!service) throw Error('批次 API 缺少服务')
+  return {
+    capabilities: { actions: service.actions, objectLevelAuthorization: true, recoveryByOperationId: true },
+    async handle(body, call = {}) {
+      try {
+        const input = validateBatchRequest(body)
+        const auth = resolveAuth ? await resolveAuth(body, call) : { kind: 'owner' }
+        const result = await service.request(body.action, auth, input, call)
+        return { ok: true, status: 200, body: { ok: true, ...result } }
+      } catch (error) {
+        const status = error?.status ?? 503
+        return {
+          ok: false,
+          status,
+          body: {
+            ok: false,
+            error: {
+              code: typeof error?.code === 'string' ? error.code : 'STORAGE_UNAVAILABLE',
+              message: error?.message ?? '批次操作失败',
+              ...(error?.currentRevision !== undefined ? { currentRevision: error.currentRevision } : {}),
+              ...(error?.operationId ? { operationId: error.operationId } : {}),
+              ...(error?.attemptNo ? { attemptNo: error.attemptNo } : {}),
+            },
+          },
+        }
+      }
+    },
+  }
+}
