@@ -1,0 +1,6 @@
+﻿package: dsh-agent-team-0.7.0-rc.57.tgz
+path: output/p0-4-review3/dsh-agent-team-0.7.0-rc.57.tgz
+bytes: 632561
+sha256: 210a7a3b833fc78432d487c24d05be3629e57d0c85cf805e62c008290621936f
+version: 0.7.0-rc.57
+fixes: B-4 未绑定会话坍缩（入口保留会话号、无主体键拒绝、保留前缀不可登记）；B-5 索引排在 ALTER 之后
