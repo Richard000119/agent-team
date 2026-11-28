@@ -220,6 +220,20 @@
           "recordedAt": "2026-11-29T01:05:00+08:00",
           "note": "承第二轮 changes_requested（B-4/B-5）的修复提交；清单哈希待批次侧冻结"
         }
+      ],
+      "known_limits": [
+        "N-18 principalOf 的 !auth 分支仍返回共享常量键 anonymous；生产入口恒有 auth，未在路径上，若将来新增无 auth 入口需先改为拒绝（与 B-4 同根因）。",
+        "N-19 目标绑定的项目指挥若要交付需先按 §7.1 登记主体；接单授权不自动转化为交付主体，已由用例「目标绑定的项目指挥必须先登记主体才能交付，且不能自己复核」固定文案与行为。",
+        "N-20 HTTP 控制台恒 owner:owner/owner-peer 来源；模型工具路径才带会话或登记主体（设计如此）。",
+        "N-21 登记方（owner）理论上可伪造独立性：登记动作本身不核验真实身份，故 independenceVerified 恒 false，汇总与关批必须显示未核验。",
+        "N-22 test/batch-store-migration.test.js 自造的旧库形状不完全等同 rc.55；真实 rc.55 库复验见 tmp/s4-review/probe-b5-rc55.mjs，若该目录被清理需按脚本重建。"
+      ],
+      "follow_ups": [
+        {
+          "commit": "a38aa51",
+          "what": "交付执行资格文案与用例：项目指挥需先登记主体，未登记一律 403 PRINCIPAL_REQUIRED。",
+          "at": "2026-11-29T01:35:00+08:00"
+        }
       ]
     },
     {
