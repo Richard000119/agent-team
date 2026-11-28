@@ -3,7 +3,20 @@ const dispatchKey=target=>JSON.stringify(target,Object.keys(target||{}).sort());
 const dispatchCode=error=>error?.code||error?.detail?.code||'DISPATCH_UNAVAILABLE';
 const dispatchFailure=error=>dispatchCode(error)+'：'+(error?.message||'请求失败，原稿已保留');
 const dispatchReason=reason=>({'subscription-unavailable':'结局订阅不可用','awaiting-claim':'已投递未确认执行','claimed-without-terminal-event':'已认领，尚无终止事件','claim-timeout':'未捕获执行事件','delivered-not-claimed':'已投递未确认执行','cold-start':'重启后丢失关联'}[reason]||reason||'尚无可核实的执行证据');
-const dispatchDefiniteRejections=new Set(['BINDING_STALE','CONFIRM_REQUIRED','WORKSPACE_FORBIDDEN','MANAGEMENT_FORBIDDEN','ROLE_NOT_BOUND','SESSION_NOT_FOUND','SESSION_ARCHIVED','MODEL_REQUIRED','ROOT_REQUIRED','INVALID_FIELD','UNKNOWN_FIELD','TASK_BINDING_UNAVAILABLE']);
+// A workspace gate rejection (409 WORKSPACE_NOT_INITIALIZED / 403 ROOT_NOT_WRITABLE)
+// happens BEFORE the manager reserves a command, so nothing was registered and no
+// delivery was attempted. It used to fall outside this set, which made the panel
+// drop the attempt silently: no journal, no recovery hint, and the operator could
+// only click 确认下发 again and collect the same error. It is a definite
+// non-delivery, so it belongs here and gets the documented 修正并返回目标 path.
+const dispatchDefiniteRejections=new Set(['BINDING_STALE','CONFIRM_REQUIRED','WORKSPACE_FORBIDDEN','MANAGEMENT_FORBIDDEN','ROLE_NOT_BOUND','SESSION_NOT_FOUND','SESSION_ARCHIVED','MODEL_REQUIRED','ROOT_REQUIRED','INVALID_FIELD','UNKNOWN_FIELD','TASK_BINDING_UNAVAILABLE','WORKSPACE_NOT_INITIALIZED','ROOT_NOT_WRITABLE']);
+// Precondition failures are actionable by the operator without any server change,
+// so the panel states the exact next click instead of echoing the raw code.
+const dispatchGateAdvice=code=>code==='WORKSPACE_NOT_INITIALIZED'?'此工作区尚未启用团队协作：请先在「工作区状态 → 启用团队协作」或「切换工作区 → 批量设置 → 启用协作」中启用，再回到这里下发。'
+  :code==='ROOT_NOT_WRITABLE'?'工作区根目录不可写：请恢复目录写权限后再下发。'
+  :code==='ROLE_NOT_BOUND'?'该工作区还没有项目指挥绑定：请先在「创建/绑定指挥」中完成绑定。'
+  :code==='MODEL_REQUIRED'?'目标会话的模型尚未确认：请先在角色绑定里确认模型。'
+  :null;
 
 export async function dispatchTextHash(text){
   if(!globalThis.crypto?.subtle||typeof TextEncoder!=='function')throw new Error('正文 SHA256 能力不可用，不能确认下发');
@@ -56,6 +69,16 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
   const h=React.createElement,{useState,useEffect,useRef}=React;
   const storeKey=id=>'dsh-agent-team.task-dispatch.v1:'+id;
   const draftKey=id=>'dsh-agent-team.task-dispatch.draft.v1:'+id;
+  // Repeat dispatch must be cheap: remember the target TYPE and the last successful
+  // target of THIS workspace, so the second instruction of the same shape opens on the
+  // body step. Only keys are stored — never the body and never an authority decision.
+  const lastKey=id=>'dsh-agent-team.task-dispatch.last.v1:'+id;
+  const lastKinds=['auto','commander','member','session'];
+  const readLast=id=>{try{const raw=JSON.parse(globalThis.localStorage?.getItem(lastKey(id))||'null');return raw&&lastKinds.includes(raw.kind)?raw:null;}catch{return null;}};
+  const writeLast=(id,value)=>{try{globalThis.localStorage?.setItem(lastKey(id),JSON.stringify(value));}catch{/* local memory is optional */}};
+  // The four sections every instruction in this workspace has had to repeat. A button
+  // inserts them; nothing is prefilled, so an empty body still means "nothing written".
+  const SKELETON='【目标】要达成什么（一句话）\n【验收】怎么算完成（可核对）\n【证据】产物与报告存放路径\n【依赖】前置条件；没有写「无」';
   const stringify=value=>JSON.stringify(value,null,2);
   const roleName=slot=>slot==='overall-commander'?'总指挥':slot==='project-commander'?'项目指挥':'指挥（绑定角色未提供）';
   function dispatchSummary(command,presentation,{manual=false}={}){
@@ -140,13 +163,22 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
   }
 
   function TaskDispatch({workspaceId,workspaces=[],active=true,prefill={}}){
-    const [kind,setKind]=useState('commander'),[picked,setPicked]=useState(null),[query,setQuery]=useState(''),[catalog,setCatalog]=useState({bindings:[],roots:[],members:[]}),[fresh,setFresh]=useState(false),[capability,setCapability]=useState(null),[tasks,setTasks]=useState([]),[taskKey,setTaskKey]=useState(''),[taskError,setTaskError]=useState('');
+    // Default route is `auto`: when the project commander exists, the target is a
+    // read-only chip and the operator only writes the body. A remembered target type
+    // wins over the default; an unknown stored value falls back to `auto`.
+    const [kind,setKind]=useState(()=>readLast(workspaceId)?.kind||'auto'),[picked,setPicked]=useState(null),[query,setQuery]=useState(''),[catalog,setCatalog]=useState({bindings:[],roots:[],members:[]}),[fresh,setFresh]=useState(false),[capability,setCapability]=useState(null),[gate,setGate]=useState(null),[tasks,setTasks]=useState([]),[taskKey,setTaskKey]=useState(''),[taskError,setTaskError]=useState('');
     const [text,setText]=useState(()=>{try{return JSON.parse(globalThis.localStorage?.getItem(draftKey(workspaceId))||'null')?.text||prefill.text||'';}catch{return prefill.text||'';}}),[step,setStep]=useState(1),[confirmation,setConfirmation]=useState(null),[ack,setAck]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[receipt,setReceipt]=useState(null),[journal,setJournal]=useState(null),[journalError,setJournalError]=useState('');
     const alive=useRef(true),flight=useRef(false),epoch=useRef(0),adoption=useRef(null),context=useRef({workspaceId,active});context.current={workspaceId,active};
     const valid=ticket=>alive.current&&context.current.workspaceId===workspaceId&&context.current.active&&ticket===epoch.current;
     useEffect(()=>{alive.current=true;return()=>{alive.current=false;epoch.current++;};},[]);
     const enabled=capability?.features?.unifiedDispatch===true&&capability?.taskDispatch?.enabled===true;
     const reason=capability?.taskDispatch?.reason||'DISPATCH_DISABLED：统一任务下发未启用';
+    // The workspace gate belongs to THIS workspace, not to the global flag. Reading it
+    // here lets the form state the fix before the operator writes a body and clicks
+    // 确认下发; previously only the host rejected it, after a full round trip.
+    const gateCode=gate?.error?'WORKSPACE_FORBIDDEN':gate&&gate.initialized!==true?'WORKSPACE_NOT_INITIALIZED':gate&&gate.writable!==true?'ROOT_NOT_WRITABLE':null;
+    const gateAdvice=dispatchGateAdvice(gateCode);
+    async function readGate(){const value=await api({action:'workspace-status',workspaceId});const workspace=value?.workspace;if(workspace?.workspaceId!==workspaceId)throw Object.assign(new Error('工作区状态范围不符'),{code:'WORKSPACE_FORBIDDEN'});return workspace;}
     function edit(value){setText(value);setAck(false);setConfirmation(null);try{write(draftKey(workspaceId),{text:value});}catch(error){setError(error.message);}}
     const group=workspaces.find(w=>w.id===workspaceId)?.title||workspaceId;
     function candidates(data=catalog){
@@ -170,11 +202,30 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       const local=bindings.bindings.filter(b=>b.workspaceId===workspaceId),members=[];
       for(const binding of local){try{const topology=await api({action:'agents',workspaceId,rootSessionId:binding.sessionId});if(topology.root?.id!==binding.sessionId||!Array.isArray(topology.agents))throw new Error('成员拓扑范围不符');for(const row of topology.agents)if(row.id&&row.parentId)members.push({...row,revision:binding.revision,rootModelState:binding.modelState,target:{kind:'member',rootSessionId:binding.sessionId,parentSessionId:row.parentId,childSessionId:row.id}});}catch(error){if(valid(ticket))setError('部分成员拓扑读取失败：'+dispatchFailure(error));}}
       const next={bindings:local,roots:roots.sessions,members};if(valid(ticket)){setCatalog(next);setFresh(true);}return next;
-    }
-    async function refresh(){if(flight.current)return;flight.current=true;setBusy(true);setError('');const ticket=epoch.current;try{const caps=await api();if(valid(ticket))setCapability(caps);await loadTargets(ticket);}catch(error){if(valid(ticket)){setFresh(false);setError(dispatchFailure(error));}}finally{flight.current=false;if(valid(ticket))setBusy(false);}}
+    }    async function refresh(){if(flight.current)return;flight.current=true;setBusy(true);setError('');const ticket=epoch.current;try{const caps=await api();if(valid(ticket))setCapability(caps);const status=await readGate().catch(error=>{if(valid(ticket))setGate({error:dispatchFailure(error)});return null;});if(status&&valid(ticket))setGate(status);await loadTargets(ticket);}catch(error){if(valid(ticket)){setFresh(false);setError(dispatchFailure(error));}}finally{flight.current=false;if(valid(ticket))setBusy(false);}}
     useEffect(()=>{if(!active)return;const ticket=++epoch.current;try{const work=read(workspaceId);setJournal(work);if(work){setText(work.payload.text);setStep(3);setReceipt(work.receipt||null);}}catch(error){setJournalError(error.message);}
       refresh();api({action:'p0-read',contractVersion:1,workspaceId,workspaceKey:null,missionIdentity:null}).then(result=>{if(valid(ticket)){const options=dispatchTaskOptions(result.data,workspaceId);setTasks(options);const prefilled=options.filter(row=>row.ref.taskId===prefill.taskId&&row.missionSlug===prefill.missionSlug);if(prefilled.length===1)setTaskKey(prefilled[0].key);setTaskError(prefill.taskId&&prefilled.length!==1?'当前任务的稳定身份无法唯一核实；未自动关联，可手动选择或不关联任务。':'');}}).catch(error=>{if(valid(ticket))setTaskError('任务引用暂不可用：'+dispatchFailure(error)+'；仍可不关联任务下发。');});return()=>{epoch.current++;};
     },[workspaceId,active]);
+    // Restore the remembered target once the catalog is fresh and nothing is picked
+    // yet. A remembered target that no longer resolves (rebind, archived session) is
+    // ignored rather than forced, so authorization is always re-derived from the host.
+    const restored=useRef(false);
+    useEffect(()=>{
+      if(restored.current||!fresh||picked||journal)return;
+      // `auto` has exactly one candidate by construction: the project commander of this
+      // workspace, re-resolved by the host at dispatch time. Picking it for the operator
+      // removes a click without weakening anything — the server still authorizes.
+      if(kind==='auto'){
+        const row=candidates().find(item=>!item.reason);
+        if(row){restored.current=true;setPicked(row);}
+        return;
+      }
+      const last=readLast(workspaceId);
+      if(!last?.target)return;
+      const row=candidates().find(item=>!item.reason&&dispatchKey(item.target)===dispatchKey(last.target));
+      if(!row)return;
+      restored.current=true;setPicked(row);
+    },[fresh,catalog,kind,picked,journal,workspaceId]);
     const available=candidates(),current=picked&&available.find(row=>row.key===picked.key),chosenValid=!!current&&!current.reason&&fresh;
     const latestInput=useRef({text,targetKey:picked?.key,taskKey});latestInput.current={text,targetKey:picked?.key,taskKey};
     const selectedTask=tasks.find(row=>row.key===taskKey);
@@ -186,6 +237,9 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       if(p.taskRef&&!['workspaceId','missionId','missionGeneration','taskEntityId','taskGeneration','taskId'].every(key=>p.taskRef[key]===c.taskIdentity?.[key]))throw new Error('回执任务身份与确认任务不匹配；保留原 ID 查证');
       const displayed={...result,presentation:work.presentation};
       const next={...work,verifiedNotRegistered:false,receipt:displayed};write(storeKey(workspaceId),next);
+      // Remember the shape of a SUCCESSFUL dispatch (target type + resolved target),
+      // so the next one starts where this one ended. A rejected attempt never writes it.
+      if(c.status==='accepted')writeLast(workspaceId,{kind:p.target.kind,target:p.target});
       if(work.draftAdoption)recordDraftOperation?.(work.draftAdoption,p.operationId,c.status);
       const enriched=await enrich(displayed);
       if(valid(work.ticket??epoch.current)){setJournal(next);setReceipt(enriched);setNotice(result.replayed?'已回放原回执，未重复投递':result.notice||'回执已保存');}
@@ -193,6 +247,17 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
     async function send(event){event?.preventDefault();if(flight.current||!enabled||!ack||!confirmation||confirmation.text!==text||confirmation.targetKey!==picked?.key||!chosenValid||journal||journalError)return;
       flight.current=true;setBusy(true);setError('');const ticket=epoch.current;let work;
       try{
+        // Workspace gate BEFORE any target work: an uninitialized workspace cannot
+        // accept a command, and discovering that only at the host costs a full
+        // round trip and leaves the operator with an unexplained "下发中…".
+        // Best effort by design: if the status read itself fails the host is still the
+        // authoritative gate, so an older host must not lose the ability to dispatch.
+        const status=await readGate().catch(()=>null);
+        if(status){
+          if(valid(ticket))setGate(status);
+          if(status.initialized!==true)throw Object.assign(new Error(dispatchGateAdvice('WORKSPACE_NOT_INITIALIZED')),{status:409,detail:{code:'WORKSPACE_NOT_INITIALIZED'}});
+          if(status.writable!==true)throw Object.assign(new Error(dispatchGateAdvice('ROOT_NOT_WRITABLE')),{status:403,detail:{code:'ROOT_NOT_WRITABLE'}});
+        }
         const data=await loadTargets(ticket);if(!valid(ticket))return;
         if(!candidates(data).some(row=>row.key===picked.key&&!row.reason)){setAck(false);throw new Error('BINDING_STALE：目标已变化，请刷新并重新选择、确认；原稿已保留');}
         const caps=await api();if(!valid(ticket))return;setCapability(caps);if(caps.features?.unifiedDispatch!==true||caps.taskDispatch?.enabled!==true)throw new Error('DISPATCH_DISABLED：统一下发未开启，未发送');
@@ -208,15 +273,20 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
     const copy=value=>clipboard(value,setNotice,setError);
     return h('section',{className:'atw-form-section','aria-label':'下发任务表单'},h('p',{role:'status'},'目标 → 正文 → 确认与回执'),
       !enabled?h('p',{role:'status'},reason+'；新下发已禁用，旧请求仍可查询。'):null,
+      gateAdvice?h('p',{role:'alert'},gateAdvice):null,
       h('div',{className:'atw-row atw-actions'},h('button',{type:'button',onClick:refresh,disabled:busy},'刷新下发目标与能力'),h('span',null,'目标工作区：'+group)),
       !journal?h('p',{className:'atw-muted'},'发送方式：人工下发（owner） · 工作区 ID：'+workspaceId):null,
       !journal&&step<3&&picked?dispatchSummary({workspaceId,target:picked.target},{workspaceId,workspaceLabel:group,target:picked.target,slot:picked.slot,sessionTitle:picked.sessionTitle,sessionId:picked.sessionId},{manual:true}):null,
       step===1?h('div',null,h('label',{className:'atw-field'},'目标类型',h('select',{'aria-label':'下发目标类型',value:kind,disabled:busy||!!journal,onChange:e=>{setKind(e.target.value);setPicked(null);setQuery('');setConfirmation(null);setAck(false);}},...Object.entries({auto:'自动（项目指挥官）',commander:'指挥',member:'成员',session:'会话'}).map(([value,label])=>h('option',{key:value,value},label)))),renderSessionPicker({h,candidates:available,selectedKey:chosenValid?picked.key:'',name:'下发目标',query,busy,onQuery:setQuery,onChoose:row=>{setPicked(row);setConfirmation(null);setAck(false);},onCopy:copy}),
         h('label',{className:'atw-field'},'关联任务（可选）',h('select',{'aria-label':'下发关联任务',value:taskKey,disabled:busy,onChange:e=>{setTaskKey(e.target.value);setConfirmation(null);}},h('option',{value:''},'不关联任务（无任务分组也可下发）'),...tasks.map(row=>h('option',{key:row.key,value:row.key},row.label)))),taskError?h('p',{role:'status'},taskError):null,
         picked&&!chosenValid?h('p',{role:'alert'},'目标已变化或不可用，请刷新并重新选择。'):null,
-        h('button',{className:'atw-primary',type:'button',disabled:busy||!chosenValid||!!journal,onClick:()=>setStep(2)},'下一步：正文')):null,
-      step===2?h('div',null,h('label',{className:'atw-field'},'下发正文',h('textarea',{'aria-label':'下发正文',value:text,maxLength:30000,rows:7,onChange:e=>edit(e.target.value)})),h('p',null,text.length+' / 30000'),h(DraftAssistant,{workspaceId,kind:'command-message',contextKey:JSON.stringify(['task-dispatch',workspaceId,picked?.target,taskKey]),value:text,onApply:edit,onAdoption:(metadata,value)=>{adoption.current=metadata?{metadata,value}:null},active:active&&!journal}),h('button',{type:'button',disabled:busy,onClick:()=>setStep(1)},'返回目标'),h('button',{className:'atw-primary',type:'button',disabled:busy||!text.trim()||text.length>30000||!chosenValid,onClick:prepare},'下一步：确认')):null,
-      step===3?h('div',null,confirmation&&!journal?h('form',{className:'atw-form-section',onSubmit:send},h('h3',null,'确认下发'),dispatchSummary({workspaceId:confirmation.presentation.workspaceId,target:confirmation.target},confirmation.presentation,{manual:true}),h('details',{className:'atw-disclosure'},h('summary',null,'确认目标与请求技术详情'),h('pre',{className:'atw-technical'},stringify(confirmation.target)),h('p',{className:'atw-id'},'operationId：'+confirmation.operationId),h('p',{className:'atw-id'},'textHash：'+confirmation.textHash),h('button',{type:'button',onClick:()=>copy(confirmation.operationId)},'复制确认 operationId')),h('pre',{style:{whiteSpace:'pre-wrap'}},confirmation.text),h('p',null,confirmation.target.kind==='commander'?'基于版本 '+confirmation.target.expectedRevision:'目标将由服务端复核真实会话/父子拓扑'),confirmation.taskRef?h('pre',{className:'atw-technical'},stringify(confirmation.taskRef)):h('p',null,'不关联任务'),h('label',null,h('input',{type:'checkbox','aria-label':'确认真实下发',checked:ack,disabled:busy||!!journal,onChange:e=>setAck(e.target.checked)}),'确认向该目标下发以上正文；接收不代表完成。'),h('div',{className:'atw-row atw-actions'},h('button',{type:'button',disabled:busy||!!journal,onClick:()=>{setAck(false);setStep(2);}},'返回编辑'),h('button',{type:'submit',className:'atw-primary',disabled:busy||!enabled||!ack||!chosenValid||!!journal||!!journalError},busy?'下发中…':'确认下发任务'))):null,
+        h('button',{className:'atw-primary',type:'button',disabled:busy||!chosenValid||!!journal||!!gateAdvice,onClick:()=>setStep(2)},'下一步：正文')):null,
+      step===2?h('div',null,h('label',{className:'atw-field'},'下发正文',h('textarea',{'aria-label':'下发正文',value:text,maxLength:30000,rows:7,onChange:e=>edit(e.target.value)})),h('p',null,text.length+' / 30000'),
+        // Nothing is inserted behind the operator's back: the skeleton lands in the
+        // textarea and can be edited or deleted like any other text.
+        h('button',{type:'button',disabled:busy||!!journal,onClick:()=>edit(text.trim()?text.replace(/\s+$/,'')+'\n'+SKELETON:SKELETON)},'插入四段骨架（目标 / 验收 / 证据 / 依赖）'),
+        h(DraftAssistant,{workspaceId,kind:'command-message',contextKey:JSON.stringify(['task-dispatch',workspaceId,picked?.target,taskKey]),value:text,onApply:edit,onAdoption:(metadata,value)=>{adoption.current=metadata?{metadata,value}:null},active:active&&!journal}),h('button',{type:'button',disabled:busy,onClick:()=>setStep(1)},'返回目标'),h('button',{className:'atw-primary',type:'button',disabled:busy||!text.trim()||text.length>30000||!chosenValid||!!gateAdvice,onClick:prepare},'下一步：确认')):null,
+      step===3?h('div',null,confirmation&&!journal?h('form',{className:'atw-form-section',onSubmit:send},h('h3',null,'确认下发'),dispatchSummary({workspaceId:confirmation.presentation.workspaceId,target:confirmation.target},confirmation.presentation,{manual:true}),h('details',{className:'atw-disclosure'},h('summary',null,'确认目标与请求技术详情'),h('pre',{className:'atw-technical'},stringify(confirmation.target)),h('p',{className:'atw-id'},'operationId：'+confirmation.operationId),h('p',{className:'atw-id'},'textHash：'+confirmation.textHash),h('button',{type:'button',onClick:()=>copy(confirmation.operationId)},'复制确认 operationId')),h('pre',{style:{whiteSpace:'pre-wrap'}},confirmation.text),h('p',null,confirmation.target.kind==='commander'?'基于版本 '+confirmation.target.expectedRevision:'目标将由服务端复核真实会话/父子拓扑'),confirmation.taskRef?h('pre',{className:'atw-technical'},stringify(confirmation.taskRef)):h('p',null,'不关联任务'),h('label',null,h('input',{type:'checkbox','aria-label':'确认真实下发',checked:ack,disabled:busy||!!journal,onChange:e=>setAck(e.target.checked)}),'确认向该目标下发以上正文；接收不代表完成。'),h('div',{className:'atw-row atw-actions'},h('button',{type:'button',disabled:busy||!!journal,onClick:()=>{setAck(false);setStep(2);}},'返回编辑'),h('button',{type:'submit',className:'atw-primary',disabled:busy||!enabled||!ack||!chosenValid||!!journal||!!journalError||!!gateAdvice},busy?'下发中…':'确认下发任务'))):null,
         journal?h('div',{role:'status'},h('p',{className:'atw-id'},'原请求：'+journal.payload.operationId),!receipt?dispatchSummary({workspaceId:journal.payload.workspaceId,target:journal.payload.target},journal.presentation,{manual:true}):null,h('p',null,'查询状态读取已保存回执；查证会向宿主核对原请求，不会重新下发。'),h('button',{type:'button',disabled:busy,onClick:()=>queryPending('task-dispatch-status')},'查询原请求状态'),h('button',{type:'button',disabled:busy,onClick:()=>queryPending('task-dispatch-reconcile')},'按原请求查证'),journal.verifiedNotRegistered?h('button',{type:'button',disabled:busy,onClick:correctRejected},'修正未登记的拒绝并返回目标'):null,h('details',{className:'atw-disclosure'},h('summary',null,'原请求正文与目标'),h('pre',{className:'atw-technical'},stringify(journal.payload)))):null,
         receipt?h(DispatchRecord,{record:receipt,hideQueryActions:true,onUpdate:result=>consume({...journal,ticket:epoch.current},result).catch(error=>setError(dispatchFailure(error)))}):null,
         ['accepted','rejected'].includes(receipt?.command?.status)?h('button',{type:'button',disabled:busy,onClick:newRequest},'明确开始另一条下发'):null):null,

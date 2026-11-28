@@ -636,7 +636,13 @@ export function buildClient(React) {
       ws?.initialized===true?h('p',{className:'atw-status-note'},'当前版本没有独立的协作停用开关。若要停止当前会话的执行，请在 DSH 对话中手动停止；下方的重置仅用于维护和故障恢复。'):null,
       h('h3',null,'能力与原因'),h('div',{className:'atw-summary-grid'},...Object.entries(snapshot?.capabilities||{}).map(([key,value])=>h('p',{key},({sessionCreate:'创建会话',roleBind:'角色绑定',ledgerRead:'读取任务账本',ledgerWrite:'写入任务账本',taskDispatch:'任务下发',aiDraft:'AI 草稿'}[key]||key)+'：'+(value?'可用':'不可用')+(snapshot.reasons?.[key]?' · '+uiReason(snapshot.reasons[key]):'')))),
       h('button',{type:'button',disabled:busy||resetBusy,onClick:read},'重新检测工作区'),
-      ws?.initialized===false||pending&&!pending.corrupt?h('form',{onSubmit:enable},h('h3',null,'启用团队协作'),h('p',null,'先只读预检目录与身份原因，再逐项确认将新增的项目身份。启用保留已有文件，不移动目录、不自动创建或下发任务。'),
+      // The enable form is a WRITE surface, so it must disappear the moment the
+      // workspace reports enabled: keeping it mounted because a local request journal
+      // still exists made a finished enable look unfinished ("启用团队协作" + a
+      // permanently disabled 「原请求不可重试」 button). The retained journal is still
+      // reported, just without offering a second enable.
+      ws?.initialized===true&&pending&&!pending.corrupt?h('p',{className:'atw-status-note'},'本地仍保存着一条启用请求记录（'+pending.requestId+'）；当前工作区已处于启用状态，本次不再重放。该记录仅用于对账。'):null,
+      ws?.initialized!==true&&(ws?.workspaceId===workspaceId&&ws?.initialized===false||!!pending&&!pending.corrupt)?h('form',{onSubmit:enable},h('h3',null,'启用团队协作'),h('p',null,'先只读预检目录与身份原因，再逐项确认将新增的项目身份。启用保留已有文件，不移动目录、不自动创建或下发任务。'),
         h('button',{type:'button',disabled:busy||previewBusy,onClick:inspect},previewBusy?'只读预检中…':'只读预检身份登记'),
         preview?h('section',{className:'atw-identity-preview','aria-label':'身份登记预检'},h('strong',null,`身份登记预检 · ${candidates.length} 个待确认项目`),
           candidates.length?h('div',{className:'atw-identity-list','aria-label':'可勾选的新项目身份'},...candidates.map(row=>h('div',{className:'atw-identity-choice',key:row.legacySlug},h('label',null,h('input',{type:'checkbox',name:'candidate-'+row.legacySlug,checked:!!choices[row.legacySlug],disabled:busy||previewBusy,onChange:e=>setChoices(old=>({...old,[row.legacySlug]:e.target.checked?authorizationKey:false}))}),'确认登记 projects/'+row.legacySlug),h('p',null,'将新增身份：'+asText(row.projectId||row.proposedProjectId||('新项目 · '+row.legacySlug))),h('p',{className:'atw-muted'},'原因：'+oneReason(row.reason||row.issues||'缺少项目身份，需显式登记')),h('details',null,h('summary',null,'查看完整原因'),h('pre',null,asText(row.reason&&row.issues?{reason:row.reason,issues:row.issues}:row.issues||row.reason||'缺少项目身份，需显式登记'))),choices[row.legacySlug]&&choices[row.legacySlug]!==authorizationKey?h('p',{role:'status'},'此前选择已保留，但预检授权已失效；请取消后重新勾选确认。'):null))):h('p',{className:'atw-muted'},'无需登记新项目身份。'),

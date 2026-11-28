@@ -490,7 +490,14 @@ export function createWorkspaceLifecycle(deps = {}) {
       canonicalRoot: context.canonicalRoot,
       projectId: project?.projectId ?? null,
       mappingVersion: mapping?.schemaVersion ?? 0,
-      initialized: context.initialized,
+      // `initialized` must describe the state AFTER this write, not the pre-enable
+      // probe. `context` is resolved before workspace-enable runs, so a fresh enable
+      // used to be recorded as initialized:false in the global index while the
+      // marker on disk said otherwise — the index then contradicted
+      // workspace-status forever (only a manual rebuild repaired it). The marker
+      // handed to this function is the one just written (or the replayed one), and
+      // the tracker probe is the same predicate rebuildIndex uses.
+      initialized: Boolean(marker) && existsSync(join(context.canonicalRoot, 'agent_team.py')),
       enabledAt: marker?.enabledAt ?? null,
       schemaVersion: marker?.schemaVersion ?? null,
       trackerVersion: marker?.trackerVersion ?? null,

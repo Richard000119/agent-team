@@ -1,0 +1,89 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { setImmediate as tick } from 'node:timers/promises'
+import { createDispatchWorkbench } from '../src/dispatch-form.js'
+import { renderSessionPicker } from '../src/session-picker.js'
+
+// P0 轻量化守门：默认自动路由、记住上一目标、四段骨架。
+// 这三项都不能改变授权语义 —— 目标始终由服务端重新解析，本地只记住“形状”。
+const nodes = tree => !tree || typeof tree !== 'object' ? [] : [tree, ...(tree.children || []).flat(Infinity).flatMap(nodes)]
+const text = node => Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.children) : String(node ?? '')
+const find = (tree, predicate) => { const node = nodes(tree).find(predicate); assert.ok(node, 'expected control'); return node }
+
+async function harness(t, { storage = new Map() } = {}) {
+  let runtime
+  const previous = globalThis.localStorage
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) } })
+  t.after(() => Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: previous }))
+  const bindings = [{ bindingId: 'real-binding', sessionId: 'root-real', workspaceId: 'wa', slot: 'project-commander', revision: 2, modelState: 'ready' }]
+  const roots = [{ sessionId: 'root-real', title: 'Real root', modelState: 'ready' }, { sessionId: 'ordinary-root', title: 'Ordinary root', modelState: 'ready' }]
+  async function collaborationApi(body) {
+    if (body.action === 'session-root-inspect') return { bindings }
+    return { workspaceId: body.workspaceId, sessions: roots }
+  }
+  async function api(body) {
+    if (!body) return { features: { unifiedDispatch: true }, taskDispatch: { enabled: true, reason: null } }
+    if (body.action === 'workspace-status') return { workspace: { workspaceId: 'wa', canonicalRoot: '/isolated', registered: true, authorized: true, writable: true, initialized: true } }
+    if (body.action === 'p0-read') return { data: { binding: { workspaceKey: 'k' }, missions: [] } }
+    if (body.action === 'agents') return { root: { id: body.rootSessionId }, agents: [] }
+    return {}
+  }
+  const React = {
+    createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+    useState(initial) { const i = runtime.cursor++; if (!(i in runtime.slots)) runtime.slots[i] = typeof initial === 'function' ? initial() : initial; return [runtime.slots[i], value => { runtime.slots[i] = typeof value === 'function' ? value(runtime.slots[i]) : value }] },
+    useRef(initial) { const i = runtime.cursor++; return runtime.slots[i] ||= { current: initial } },
+    useEffect(fn, deps = []) { const i = runtime.cursor++; if (!runtime.deps[i] || deps.some((d, j) => d !== runtime.deps[i][j])) { runtime.deps[i] = deps; runtime.queue.push(() => { runtime.cleanups[i]?.(); runtime.cleanups[i] = fn() }) } },
+  }
+  const module = createDispatchWorkbench(React, { api, collaborationApi, renderSessionPicker, DraftAssistant: function DraftAssistant() {} })
+  const view = {
+    slots: [], deps: [], queue: [], cleanups: [], cursor: 0, tree: null,
+    props: { workspaceId: 'wa', workspaces: [{ id: 'wa', title: 'Workspace A' }], prefill: {} },
+    render() { runtime = this; this.cursor = 0; this.tree = module.TaskDispatch(this.props); this.queue.splice(0).forEach(fn => fn()); return this.tree },
+    async settle() { for (let i = 0; i < 10; i += 1) { this.render(); await tick() } return this.tree },
+    unmount() { this.cleanups.forEach(fn => fn?.()) },
+  }
+  t.after(() => view.unmount())
+  await view.settle()
+  const control = name => find(view.tree, n => n.props?.['aria-label'] === name)
+  async function click(label) {
+    const button = find(view.tree, n => n.type === 'button' && text(n) === label)
+    assert.equal(!!button.props.disabled, false, label + ' disabled')
+    await button.props.onClick?.(); await view.settle()
+  }
+  return { view, control, click, storage, text: () => text(view.tree) }
+}
+
+test('dispatch defaults to auto routing and needs no manual target pick', async t => {
+  const ui = await harness(t)
+  assert.equal(ui.control('下发目标类型').props.value, 'auto')
+  assert.match(ui.text(), /自动选定/)
+  await ui.click('下一步：正文')
+  assert.ok(ui.control('下发正文'), 'auto target must reach the body step without an extra pick')
+})
+
+test('a remembered target is restored only when it still resolves', async t => {
+  const storage = new Map([['dsh-agent-team.task-dispatch.last.v1:wa', JSON.stringify({ kind: 'session', target: { kind: 'session', sessionId: 'ordinary-root' } })]])
+  const ui = await harness(t, { storage })
+  assert.equal(ui.control('下发目标类型').props.value, 'session')
+  await ui.click('下一步：正文')
+  assert.ok(ui.control('下发正文'), 'the remembered target should restore the picker selection')
+})
+
+test('a remembered target that no longer resolves is ignored, never forced', async t => {
+  const storage = new Map([['dsh-agent-team.task-dispatch.last.v1:wa', JSON.stringify({ kind: 'session', target: { kind: 'session', sessionId: 'archived-root' } })]])
+  const ui = await harness(t, { storage })
+  const button = find(ui.view.tree, n => n.type === 'button' && text(n) === '下一步：正文')
+  assert.equal(button.props.disabled, true, 'an unknown target must not be treated as chosen')
+})
+
+test('the four-section skeleton is inserted into the body and persisted as a draft', async t => {
+  const ui = await harness(t)
+  await ui.click('下一步：正文')
+  ui.control('下发正文').props.onChange({ target: { value: '已有正文' } })
+  await ui.view.settle()
+  await ui.click('插入四段骨架（目标 / 验收 / 证据 / 依赖）')
+  const value = ui.control('下发正文').props.value
+  assert.match(value, /^已有正文\n【目标】/)
+  for (const section of ['【目标】', '【验收】', '【证据】', '【依赖】']) assert.ok(value.includes(section), section)
+  assert.equal(JSON.parse(ui.storage.get('dsh-agent-team.task-dispatch.draft.v1:wa')).text, value, 'the draft must match the textarea')
+})
