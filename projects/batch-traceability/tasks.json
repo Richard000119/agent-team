@@ -1,0 +1,135 @@
+{
+  "updated_at": "2026-11-28T16:41:32+08:00",
+  "tasks": [
+    {
+      "id": "BT-P0-2",
+      "title": "P0-2 全局批次与逐目标派发（排期第 3–5 天）",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "role:开发工程师",
+      "status": "review",
+      "depends_on": [],
+      "description": "按《batch-traceability-contract.md》§2/§4/§5/§6/§7 实现 P0-2。前置条件：P0-1 契约已冻结并入库（plugin/dsh-agent-team/docs/batch-traceability-contract.md，基线提交 9d55c95，阶段分支 codex/p0-2-batch-dispatch）。排期来源：WORKBENCH-DEVELOPMENT-PLAN.md 第 3–5 天。",
+      "acceptance_criteria": [
+        "批次存储落在控制根 .agent-team-manager/batch-traceability/batches.sqlite3，实体与唯一键按契约 §2（Batch/Target/Operation/Dispatch attempt），事务与唯一约束",
+        "实现契约 §4 的 batch-create、batch-dispatch-target、batch-get、batch-reconcile、batch-attach-dispatch；接单/回报/关批属 P0-3/P0-4 本阶段不实现",
+        "幂等与恢复按 §5：每目标只允许一个未结算投递尝试、预留 operationId 与请求指纹、中断后按原 operationId 查证且不产生新尝试、超时与 404 不得作为新发依据",
+        "通过 §7 的 P0-2 必过场景：三个真实工作区目标快照可复核，混合成功/明确拒绝/未知，重启后按原 ID 查证且无重复投递，绑定接任与越权查询与历史补关联有明确结果",
+        "文件放置按 §6：产物落在 projects/<slug>/artifacts/<task-id>/submissions/<submission-id>/ 的 deliverables、evidence、review 三个子目录，项目结项写 reports/final.md",
+        "代码基线：阶段分支 codex/p0-2-batch-dispatch（已含基线提交 9d55c95），本阶段提交全部落在该分支且分阶段提交",
+        "验收方式：用一次真实任务展示并验收（真实批次、真实目标工作区、可查证的派发与拒绝与恢复证据），证据落在 submissions/<submission-id>/evidence 下",
+        "验证：npm test（node --test test/*.test.js）全绿且含新增用例，新增守门判据必须打在真实执行路径上（与生产路径调用同一函数），不得只测辅助函数"
+      ],
+      "artifacts": [
+        "artifacts/BT-P0-2/submissions/s1/deliverables/BT-P0-2-交付说明.md"
+      ],
+      "summary": "P0-2 实现完成：控制根独立 SQLite 批次存储 + 五个动作(batch-create/dispatch-target/get/reconcile/attach-dispatch)，含 §5 幂等预留、按原 operationId 查证恢复、§4 对象级授权与 §6 历史补关联；新增 21 条用例连跑 3 轮全绿；真实三工作区批次演示得到 accepted/rejected/unknown 各 1 且无第二次投递。遗留：P0-1 既有守门 batch-contract-parity 3 条基线失败未决、跨工作区真实宿主投递为 UNKNOWN(未伪造)、未部署。",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T16:26:57+08:00",
+      "updated_at": "2026-11-28T16:41:32+08:00"
+    },
+    {
+      "id": "BT-P0-3",
+      "title": "P0-3 接单与任务关联（排期第 6–8 天）",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "BT-P0-2"
+      ],
+      "description": "契约 §4 的 batch-accept-target 与 §5.3/§5.4 接单路径；依赖 P0-2 批次与派发可用。",
+      "acceptance_criteria": [
+        "新建与关联已有任务两条路径共用目标唯一占位，重复点击与刷新不产生第二个任务",
+        "并发接单只关联一次，切区后无法误绑其他工作区任务",
+        "注入 tracker 已写成功而关联未提交的中断，重启后恢复到同一任务",
+        "文件放置遵循契约 §6 的 submissions/<submission-id>/ 三目录约定",
+        "代码落在阶段分支 codex/p0-3-batch-accept，基线包含 P0-2 合并提交",
+        "npm test 全绿且新增用例打在真实执行路径"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T16:26:57+08:00",
+      "updated_at": "2026-11-28T16:26:57+08:00"
+    },
+    {
+      "id": "BT-P0-4",
+      "title": "P0-4 交付、独审与回报（排期第 9–11 天）",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "BT-P0-3"
+      ],
+      "description": "契约 §4 的 task-submit/task-review/batch-report-target 与 §2 Submission/Review/Report 实体；依赖 P0-3 接单与任务关联可用。",
+      "acceptance_criteria": [
+        "自行执行与转派都能追溯实际执行主体",
+        "执行主体不得审核自己的提交，旧版本审核不得作为当前版本通过证据",
+        "改写后的产物不能冒充被冻结的提交清单",
+        "退回重提后能复审，项目已回报而汇总未生成时仍显示已回报",
+        "提交清单记录路径与 SHA-256，冻结从同一校验过的文件句柄读取",
+        "代码落在阶段分支 codex/p0-4-delivery-review，基线包含 P0-3 合并提交",
+        "npm test 全绿且新增用例打在真实执行路径"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T16:26:58+08:00",
+      "updated_at": "2026-11-28T16:26:58+08:00"
+    },
+    {
+      "id": "BT-P1-01",
+      "title": "P1 共享看板、产物索引与角色提示（排期第 12–13 天）",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "BT-P0-4"
+      ],
+      "description": "排期第 12–13 天；P1 若超出容量先交付只读全局总览与必要操作提示，完整产物浏览与模板扩展顺延，P0 的关联、独审与回报验收保留。依赖 P0-4 交付集成完成。",
+      "acceptance_criteria": [
+        "从项目行可打开任务、产物与审核，研发板按任务 ID 引用",
+        "多行草稿按原格式保留，解析失败保稿并显示一次错误",
+        "派生状态汇总来自各权威来源，不在展示层另算一套",
+        "代码落在阶段分支 codex/p1-board-index，基线包含 P0-4 合并提交",
+        "npm test 全绿"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T16:26:58+08:00",
+      "updated_at": "2026-11-28T16:26:58+08:00"
+    },
+    {
+      "id": "BT-ACCEPT-01",
+      "title": "真实 DSH 现场验收与缓冲（排期第 14–15 天）",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "BT-P1-01"
+      ],
+      "description": "在三个已授权测试工作区演练，核对实际回执、重启恢复和旧记录查询。依赖 P0 交付集成完成；P0 验收通过后再决定发布。",
+      "acceptance_criteria": [
+        "从原始批次逐目标定位派发、任务、产物版本、审核、回报与关批依据",
+        "运行中目标、未查证投递与豁免各有明确提示及权限约束",
+        "核对实际回执、重启恢复与旧记录查询",
+        "所有符合项目预期并可用一个真实任务展示验收"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T16:27:09+08:00",
+      "updated_at": "2026-11-28T16:27:09+08:00"
+    }
+  ]
+}

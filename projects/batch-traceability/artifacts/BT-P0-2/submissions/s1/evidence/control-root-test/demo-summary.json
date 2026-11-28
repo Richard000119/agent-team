@@ -1,0 +1,125 @@
+{
+  "batchId": "c310b291-9257-4bd8-927e-1dade9c6df1f",
+  "24730db3-5382-4239-b570-8ab946ad1bd5": {
+    "dispatchStatus": "unknown",
+    "errorCode": null,
+    "operationId": "83371cbe-5a13-4ec6-a0ec-c032993f2405",
+    "reconcileStatus": "accepted",
+    "reconcileCommandId": "5a97ea91-5af4-40e9-8459-7a7e325eaa2a"
+  },
+  "aa384f0b-1d9e-4997-b547-7069b9f56a07": {
+    "dispatchStatus": "rejected",
+    "errorCode": null,
+    "operationId": "53042305-15d0-473e-ada1-e48293c14220"
+  },
+  "cb85e969-59e2-439c-967d-0bb3e7a982ea": {
+    "dispatchStatus": "unknown",
+    "errorCode": null,
+    "operationId": "0fd1cb69-ef66-4e67-a669-887e25a07de2",
+    "reconcileStatus": "unknown"
+  },
+  "resendAfterUnknown": {
+    "status": 409,
+    "code": "ATTEMPT_UNSETTLED"
+  },
+  "scopedVisibleTargets": [
+    "24730db3-5382-4239-b570-8ab946ad1bd5"
+  ],
+  "scopedTotalTargetCount": 1,
+  "crossScopeReconcile": {
+    "status": 403,
+    "code": "WORKSPACE_FORBIDDEN"
+  },
+  "attach": {
+    "status": 200,
+    "dispatched": false,
+    "linkId": "e04ef6f0-de66-4ff7-aab6-1288ed027fe4"
+  },
+  "attachCrossBatch": {
+    "status": 409,
+    "code": "DISPATCH_ALREADY_LINKED"
+  },
+  "finalSummary": {
+    "targets": 3,
+    "dispatched": 3,
+    "accepted": 1,
+    "rejected": 1,
+    "unknown": 1,
+    "pending": 0
+  },
+  "dispatchCalls": 3,
+  "dispatchLog": [
+    {
+      "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "operationId": "83371cbe-5a13-4ec6-a0ec-c032993f2405"
+    },
+    {
+      "workspaceId": "aa384f0b-1d9e-4997-b547-7069b9f56a07",
+      "operationId": "53042305-15d0-473e-ada1-e48293c14220"
+    },
+    {
+      "workspaceId": "cb85e969-59e2-439c-967d-0bb3e7a982ea",
+      "operationId": "0fd1cb69-ef66-4e67-a669-887e25a07de2"
+    }
+  ],
+  "finalTargets": [
+    {
+      "targetId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "workspaceId": "24730db3-5382-4239-b570-8ab946ad1bd5",
+      "commanderBindingId": "7e3c924f-dc1c-4fa0-a884-86fa97452a1d",
+      "commanderRevision": 6,
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "operationId": "83371cbe-5a13-4ec6-a0ec-c032993f2405",
+          "status": "accepted",
+          "errorCode": null,
+          "commandId": "5a97ea91-5af4-40e9-8459-7a7e325eaa2a"
+        }
+      ],
+      "link": null
+    },
+    {
+      "targetId": "aa384f0b-1d9e-4997-b547-7069b9f56a07",
+      "workspaceId": "aa384f0b-1d9e-4997-b547-7069b9f56a07",
+      "commanderBindingId": "24fe9e55-a882-42c4-abc9-54bc34164ad9",
+      "commanderRevision": 1,
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "operationId": "53042305-15d0-473e-ada1-e48293c14220",
+          "status": "rejected",
+          "errorCode": "WORKSPACE_FORBIDDEN",
+          "commandId": null
+        }
+      ],
+      "link": null
+    },
+    {
+      "targetId": "cb85e969-59e2-439c-967d-0bb3e7a982ea",
+      "workspaceId": "cb85e969-59e2-439c-967d-0bb3e7a982ea",
+      "commanderBindingId": "0d293c3e-e9e3-40bb-84de-c4846e032e27",
+      "commanderRevision": 1,
+      "attempts": [
+        {
+          "attemptNo": 1,
+          "operationId": "0fd1cb69-ef66-4e67-a669-887e25a07de2",
+          "status": "unknown",
+          "errorCode": "DELIVERY_TIMEOUT",
+          "commandId": null
+        }
+      ],
+      "link": null
+    }
+  ],
+  "storeCounts": {
+    "attempts": 3,
+    "audit": 10,
+    "batches": 2,
+    "dispatch_links": 1,
+    "meta": 2,
+    "operations": 6,
+    "targets": 6
+  },
+  "storeFile": "D:\\技术研发部\\agent-team\\projects\\batch-traceability\\artifacts\\BT-P0-2\\submissions\\s1\\evidence\\control-root-test\\.agent-team-manager\\batch-traceability\\batches.sqlite3"
+}

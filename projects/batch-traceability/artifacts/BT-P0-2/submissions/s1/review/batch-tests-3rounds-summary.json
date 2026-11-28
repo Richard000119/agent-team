@@ -1,0 +1,50 @@
+[
+  {
+    "round": 1,
+    "exitCode": 1,
+    "tests": 33,
+    "pass": 30,
+    "fail": 3,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 1022,
+    "failures": [
+      "contract: frozen Dispatch field names still exist in the implementation",
+      "contract: taskIdentity keys equal the implementation default object",
+      "contract: dispatchStatus vocabulary covers every real delivery status"
+    ]
+  },
+  {
+    "round": 2,
+    "exitCode": 1,
+    "tests": 33,
+    "pass": 30,
+    "fail": 3,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 1134,
+    "failures": [
+      "contract: frozen Dispatch field names still exist in the implementation",
+      "contract: taskIdentity keys equal the implementation default object",
+      "contract: dispatchStatus vocabulary covers every real delivery status"
+    ]
+  },
+  {
+    "round": 3,
+    "exitCode": 1,
+    "tests": 33,
+    "pass": 30,
+    "fail": 3,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0,
+    "durationMs": 1011,
+    "failures": [
+      "contract: frozen Dispatch field names still exist in the implementation",
+      "contract: taskIdentity keys equal the implementation default object",
+      "contract: dispatchStatus vocabulary covers every real delivery status"
+    ]
+  }
+]
