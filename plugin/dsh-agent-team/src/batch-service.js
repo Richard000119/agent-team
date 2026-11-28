@@ -29,7 +29,14 @@ const fingerprintOf = value => createHash('sha256').update(canonical(value)).dig
 
 const sha256 = value => createHash('sha256').update(value).digest('hex')
 
-const ACTIONS = ['batch-create', 'batch-dispatch-target', 'batch-get', 'batch-reconcile', 'batch-attach-dispatch', 'batch-accept-target', 'batch-accept-reconcile']
+const ACTIONS = [
+  'batch-create', 'batch-dispatch-target', 'batch-get', 'batch-reconcile', 'batch-attach-dispatch',
+  'batch-accept-target', 'batch-accept-reconcile',
+  // P0-4：交付、独审、回报与过渡身份来源（契约 §7.1）。
+  'principal-register', 'principal-revoke', 'task-submit', 'task-review', 'batch-report-target', 'batch-summary',
+]
+
+const PRINCIPAL_ROLES = ['executor', 'reviewer']
 
 /**
  * 批次服务。
@@ -49,6 +56,12 @@ export function createBatchService({
   readCommand = async () => null,
   resolveAcceptanceTask,
   readClaim = async () => null,
+  // P0-4 端口：冻结证据版本、写任务账本、读证据哈希、写批次汇总。
+  freezeArtifacts,
+  recordSubmission,
+  recordReview,
+  readEvidenceFile,
+  writeSummary,
   now = () => new Date().toISOString(),
   uuid = () => randomUUID(),
 } = {}) {
@@ -86,6 +99,73 @@ export function createBatchService({
       action: entry.action, subject: entry.subject, requestId: entry.requestId ?? null,
       stage: entry.stage ?? null, detail: entry.detail ?? null, at: now(),
     })
+  }
+
+  /**
+   * 主体键与身份来源（契约 §7.1）。
+   * 只有宿主 LiveShare 三元组可标记为已核验；owner 登记与会话身份一律未核验。
+   */
+  function principalOf(auth) {
+    if (!auth) return { key: 'anonymous', source: 'anonymous', verified: false, sessionId: null }
+    if (typeof auth.principalKey === 'string' && auth.principalKey.trim()) {
+      const host = auth.principalSource === 'host-live-share'
+      return {
+        key: auth.principalKey,
+        source: host ? 'host-live-share' : 'owner-registration',
+        verified: host && auth.principalVerified === true,
+        sessionId: auth.sessionId ?? null,
+      }
+    }
+    if (auth.kind === 'owner') {
+      return { key: `owner:${auth.subject ?? 'owner'}`, source: 'owner-peer', verified: false, sessionId: null }
+    }
+    return { key: `session:${auth.sessionId ?? 'unknown'}`, source: 'session', verified: false, sessionId: auth.sessionId ?? null }
+  }
+
+  /** 受信主体登记（未撤销、工作区范围匹配）才具备对应角色。 */
+  function grantOf(principal, workspaceId, role) {
+    const row = store.getPrincipal(principal.key)
+    if (!row || row.revokedAt) return null
+    if (row.workspaceId && row.workspaceId !== workspaceId) return null
+    if (!row.roles.includes(role)) return null
+    return row
+  }
+
+  /** 执行资格：owner、目标绑定的项目指挥，或在目标工作区登记的受信执行人。 */
+  async function assertExecutor(auth, principal, target) {
+    if (auth?.kind === 'owner') return { kind: 'owner' }
+    const row = grantOf(principal, target.workspaceId, 'executor')
+    if (row) return { kind: 'principal', principal: row }
+    try {
+      await authorizeAcceptance(auth, target)
+      return { kind: 'project-commander' }
+    } catch {
+      const registered = store.getPrincipal(principal.key)
+      if (registered && !registered.revokedAt) fail('PRINCIPAL_ROLE_MISSING', 403, '该主体未登记执行角色')
+      fail('PRINCIPAL_REQUIRED', 403, '需要 owner、目标项目指挥或已登记受信执行人')
+    }
+  }
+
+  /** 审核资格：owner、当前总指挥，或在目标工作区登记的受信审核人。 */
+  async function assertReviewer(auth, principal, target) {
+    if (auth?.kind === 'owner') return { kind: 'owner' }
+    if (auth?.slot === 'overall-commander') return { kind: 'overall-commander' }
+    const row = grantOf(principal, target.workspaceId, 'reviewer')
+    if (row) return { kind: 'principal', principal: row }
+    const registered = store.getPrincipal(principal.key)
+    if (registered && !registered.revokedAt) fail('PRINCIPAL_ROLE_MISSING', 403, '该主体未登记审核角色')
+    fail('PRINCIPAL_REQUIRED', 403, '需要 owner、总指挥或已登记受信审核人')
+  }
+
+  /** 独立性依据：执行与审核主体键不同才算独立；未核验来源不得声称已验证。 */
+  function independenceOf(submission, reviewer) {
+    return {
+      identitySource: reviewer.source,
+      verified: reviewer.verified === true,
+      distinct: submission.principalKey !== reviewer.key,
+      executorPrincipalKey: submission.principalKey,
+      reviewerPrincipalKey: reviewer.key,
+    }
   }
 
   // ---------------------------------------------------------------- 建批次
@@ -276,16 +356,18 @@ export function createBatchService({
       byTarget.get(attempt.targetId).push(attempt)
     }
     const visibleTargetIds = new Set(targets.map(target => target.targetId))
-    const summary = { targets: targets.length, dispatched: 0, accepted: 0, rejected: 0, unknown: 0, pending: 0 }
+    const summary = { targets: targets.length, dispatched: 0, accepted: 0, rejected: 0, unknown: 0, pending: 0, delivered: 0, reviewed: 0 }
     for (const target of targets) {
       const list = byTarget.get(target.targetId) ?? []
       const last = list[list.length - 1]
-      if (!last) { summary.pending += 1; continue }
-      if (last.status === 'accepted') summary.accepted += 1
+      if (!last) { summary.pending += 1 } else if (last.status === 'accepted') summary.accepted += 1
       else if (last.status === 'rejected') summary.rejected += 1
       else if (last.status === 'unknown') summary.unknown += 1
       else summary.pending += 1
-      summary.dispatched += 1
+      if (last) summary.dispatched += 1
+      const delivery = describeDelivery(batch.batchId, target.targetId)
+      if (delivery.report) summary.delivered += 1
+      if (delivery.state === 'approved') summary.reviewed += 1
     }
     return {
       batch: {
@@ -305,6 +387,7 @@ export function createBatchService({
         bindingState: target.bindingState, bindingNote: target.bindingNote, createdAt: target.createdAt,
         dispatch: (byTarget.get(target.targetId) ?? []).map(attempt => describeAttempt(attempt, scope)),
         link: store.getDispatchLink(batch.batchId, target.targetId),
+        delivery: describeDelivery(batch.batchId, target.targetId),
       })),
       // 不可见目标的标识同样属于目录范围，只对全批可见的主体披露。
       truncatedTargetIds: scope.all ? allTargets.filter(target => !visibleTargetIds.has(target.targetId)).map(target => target.targetId) : [],
@@ -677,6 +760,482 @@ export function createBatchService({
     }
   }
 
+  // ------------------------------------------- P0-4：受信主体、交付、独审与回报
+  function requireBatchOpen(batchId) {
+    const batch = store.getBatch(batchId)
+    if (!batch) fail('BATCH_NOT_FOUND', 404)
+    if (batch.schemaVersion !== BATCH_SCHEMA_VERSION) fail('SCHEMA_UNSUPPORTED', 409)
+    if (batch.state !== 'open') fail('BATCH_CLOSED', 409)
+    return batch
+  }
+
+  /**
+   * 交付面取目标不做批次可见性判断：受信主体可能不在任何指挥链里。
+   * 执行与审核资格由 assertExecutor / assertReviewer 按登记授权判定（契约 §7.1）。
+   */
+  function loadTarget(batchId, targetId) {
+    const target = store.getTarget(batchId, targetId)
+    if (!target) fail('TARGET_NOT_FOUND', 404)
+    return target
+  }
+
+  /** tracker 写入失败时保留批次侧记录，并把动作标为待恢复（契约 §5.5）。 */
+  async function syncTracker(action, write, scopeInfo) {
+    try {
+      return await write()
+    } catch (error) {
+      store.tx(() => {
+        const operation = store.getOperation(action, scopeInfo.requestId)
+        if (!operation) return
+        store.updateOperation({
+          ...operation, stage: 'needs-recovery',
+          errorCode: error?.code ?? 'TRACKER_WRITE_FAILED', updatedAt: now(),
+        })
+        audit({
+          ...scopeInfo, action, stage: 'needs-recovery',
+          detail: { errorCode: error?.code ?? 'TRACKER_WRITE_FAILED' },
+        })
+      })
+      if (!error.status) error.status = 503
+      throw error
+    }
+  }
+
+  async function principalRegister(auth, input) {
+    const scope = scopeOf(auth)
+    assertManage(scope, 'principal-register')
+    const requestId = identifier(input.requestId)
+    const principalKey = identifier(input.principalKey, 200)
+    const label = text(input.label, 200)
+    const workspaceId = identifier(input.workspaceId)
+    const roles = Array.isArray(input.roles) ? [...new Set(input.roles)] : []
+    if (!roles.length || roles.some(role => !PRINCIPAL_ROLES.includes(role))) {
+      fail('INVALID_FIELD', 400, '角色只能是 executor 或 reviewer')
+    }
+    const identitySource = input.identitySource === 'host-live-share' ? 'host-live-share' : 'owner-registration'
+    const note = input.note === undefined ? null : text(input.note, 500)
+    const fingerprint = fingerprintOf({ action: 'principal-register', principalKey, label, workspaceId, roles, identitySource, note })
+    const subject = subjectOf(auth)
+    const existing = store.getOperation('principal-register', requestId)
+    if (existing) {
+      if (existing.subject !== subject || existing.fingerprint !== fingerprint) fail('REQUEST_ID_CONFLICT', 409)
+      return { replayed: true, principal: store.getPrincipal(existing.resultRef) }
+    }
+    if (!(await resolveTarget(workspaceId))) fail('TARGET_NOT_FOUND', 404, '登记范围不是已注册工作区')
+    const at = now()
+    const principal = store.tx(() => {
+      const row = store.upsertPrincipal({ principalKey, label, workspaceId, roles, identitySource, registeredBy: subject, note, at })
+      store.insertOperation({
+        action: 'principal-register', requestId, subject, fingerprint, stage: 'committed',
+        resultRef: principalKey, createdAt: at, updatedAt: at,
+      })
+      audit({
+        action: 'principal-register', requestId, subject, stage: 'committed',
+        detail: { principalKey, workspaceId, roles, identitySource, revision: row.revision },
+      })
+      return row
+    })
+    return { replayed: false, principal }
+  }
+
+  async function principalRevoke(auth, input) {
+    const scope = scopeOf(auth)
+    assertManage(scope, 'principal-revoke')
+    const requestId = identifier(input.requestId)
+    const principalKey = identifier(input.principalKey, 200)
+    const reason = input.reason === undefined ? null : text(input.reason, 500)
+    const fingerprint = fingerprintOf({ action: 'principal-revoke', principalKey, reason })
+    const subject = subjectOf(auth)
+    const existing = store.getOperation('principal-revoke', requestId)
+    if (existing) {
+      if (existing.subject !== subject || existing.fingerprint !== fingerprint) fail('REQUEST_ID_CONFLICT', 409)
+      return { replayed: true, principal: store.getPrincipal(principalKey) }
+    }
+    const at = now()
+    const principal = store.tx(() => {
+      const row = store.revokePrincipal(principalKey, { at, reason, subject })
+      if (!row) fail('PRINCIPAL_NOT_FOUND', 404)
+      store.insertOperation({
+        action: 'principal-revoke', requestId, subject, fingerprint, stage: 'committed',
+        resultRef: principalKey, createdAt: at, updatedAt: at,
+      })
+      audit({ action: 'principal-revoke', requestId, subject, stage: 'committed', detail: { principalKey, reason } })
+      return row
+    })
+    return { replayed: false, principal }
+  }
+
+  async function retryTracker(action, write, scopeInfo, resultRef) {
+    if (!(await write())) return false
+    store.tx(() => {
+      store.updateOperation({ action, requestId: scopeInfo.requestId, stage: 'committed', resultRef, updatedAt: now() })
+      audit({ ...scopeInfo, action, stage: 'committed', detail: { retriedTracker: true } })
+    })
+    return true
+  }
+
+  async function taskSubmit(auth, input, call = {}) {
+    if (!freezeArtifacts || !recordSubmission) fail('TRACKER_UNAVAILABLE', 503)
+    const action = 'task-submit'
+    const requestId = identifier(input.requestId)
+    const batchId = identifier(input.batchId)
+    const targetId = identifier(input.targetId)
+    const expectedRevision = Number(input.expectedRevision)
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) fail('INVALID_FIELD')
+    const summaryText = text(input.summary, 4000)
+    const files = Array.isArray(input.artifacts) ? input.artifacts : []
+    if (files.length > 64) fail('INVALID_FIELD')
+    for (const file of files) {
+      if (!object(file) || typeof file.path !== 'string' || !file.path.trim() || file.path.length > 500) fail('INVALID_FIELD')
+    }
+    const target = loadTarget(batchId, targetId)
+    const batch = requireBatchOpen(batchId)
+    const association = store.getAssociation(batchId, targetId)
+    if (!association?.result?.taskRef) fail('ASSOCIATION_REQUIRED', 409, '目标尚未关联任务，不能提交')
+    const principal = principalOf(auth)
+    await assertExecutor(auth, principal, target)
+
+    const normalized = files.map(file => ({ path: file.path, role: file.role === 'evidence' ? 'evidence' : 'deliverable' }))
+    const fingerprint = fingerprintOf({ batchId, targetId, expectedRevision, summary: summaryText, files: normalized })
+    const subject = subjectOf(auth)
+    const existing = store.getOperation(action, requestId)
+    if (existing) {
+      if (existing.subject !== subject || existing.fingerprint !== fingerprint) fail('REQUEST_ID_CONFLICT', 409)
+      const submissionId = existing.resultRef
+      if (existing.stage === 'needs-recovery') {
+        const recorded = store.getSubmission(submissionId)
+        await retryTracker(action, () => recordSubmission({
+          workspaceId: target.workspaceId, taskRef: recorded.taskRef, signal: call.signal,
+          entry: {
+            submissionId, summary: recorded.summary, manifest: recorded.manifest,
+            manifestHash: recorded.manifestHash,
+            principal: { key: recorded.principalKey, source: recorded.identitySource, verified: recorded.independenceVerified },
+          },
+        }), { batchId, targetId, requestId, subject }, submissionId)
+      }
+      return { replayed: true, submission: store.getSubmission(submissionId), revision: store.getBatch(batchId).revision }
+    }
+    if (batch.revision !== expectedRevision) {
+      fail('REVISION_CONFLICT', 409, 'REVISION_CONFLICT', { currentRevision: batch.revision })
+    }
+
+    // 先冻结证据版本，再登记：清单哈希对应实际冻结的字节（契约 §6）。
+    const submissionId = uuid()
+    let frozen
+    try {
+      frozen = await freezeArtifacts({
+        workspaceId: target.workspaceId, taskRef: association.result.taskRef,
+        submissionId, files: normalized, signal: call.signal,
+      })
+    } catch (error) {
+      if (error?.code) throw error
+      fail('EVIDENCE_FREEZE_FAILED', 503, '证据冻结失败')
+    }
+    if (!frozen?.manifestHash || !Array.isArray(frozen.manifest)) fail('EVIDENCE_FREEZE_FAILED', 503, '证据冻结结果不完整')
+
+    const at = now()
+    const submission = store.tx(() => {
+      const current = store.getBatch(batchId)
+      if (!current || current.state !== 'open') fail('BATCH_CLOSED', 409)
+      if (current.revision !== expectedRevision) {
+        fail('REVISION_CONFLICT', 409, 'REVISION_CONFLICT', { currentRevision: current.revision })
+      }
+      const seq = store.nextSubmissionSeq(batchId, targetId)
+      store.insertSubmission({
+        submissionId, batchId, targetId, seq, taskRef: association.result.taskRef,
+        summary: summaryText, manifest: frozen.manifest, manifestHash: frozen.manifestHash,
+        location: frozen.location ?? null, principalKey: principal.key, identitySource: principal.source,
+        independenceVerified: principal.verified, subject, sessionId: auth?.sessionId ?? null,
+        createdAt: at, requestId,
+      })
+      store.insertOperation({
+        action, requestId, subject, fingerprint, batchId, targetId, stage: 'committed',
+        resultRef: submissionId, createdAt: at, updatedAt: at,
+      })
+      store.bumpRevision(batchId, at)
+      audit({
+        action, requestId, subject, batchId, targetId, stage: 'committed',
+        detail: { submissionId, seq, manifestHash: frozen.manifestHash, principalKey: principal.key, identitySource: principal.source },
+      })
+      return store.getSubmission(submissionId)
+    })
+    await syncTracker(action, () => recordSubmission({
+      workspaceId: target.workspaceId, taskRef: association.result.taskRef, signal: call.signal,
+      entry: {
+        submissionId, summary: summaryText, manifest: frozen.manifest, manifestHash: frozen.manifestHash,
+        principal: { key: principal.key, source: principal.source, verified: principal.verified },
+      },
+    }), { batchId, targetId, requestId, subject })
+    return { replayed: false, submission, revision: store.getBatch(batchId).revision }
+  }
+
+  async function taskReview(auth, input, call = {}) {
+    if (!recordReview) fail('TRACKER_UNAVAILABLE', 503)
+    const action = 'task-review'
+    const requestId = identifier(input.requestId)
+    const batchId = identifier(input.batchId)
+    const targetId = identifier(input.targetId)
+    const expectedRevision = Number(input.expectedRevision)
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) fail('INVALID_FIELD')
+    const submissionId = identifier(input.submissionId)
+    const decision = input.decision === 'approved' ? 'approved'
+      : ['changes_requested', 'rejected'].includes(input.decision) ? 'changes_requested' : null
+    if (!decision) fail('INVALID_FIELD', 400, 'decision 只能是 approved 或 changes_requested')
+    const feedback = input.feedback === undefined ? null : text(input.feedback, 2000)
+    const target = loadTarget(batchId, targetId)
+    const batch = requireBatchOpen(batchId)
+    const submission = store.getSubmission(submissionId)
+    if (!submission || submission.batchId !== batchId || submission.targetId !== targetId) fail('SUBMISSION_NOT_FOUND', 404)
+    const principal = principalOf(auth)
+    await assertReviewer(auth, principal, target)
+    // 自审禁止：主体键相同即拒绝，换会话或换入口都不改变已登记的主体键。
+    if (principal.key === submission.principalKey) fail('SELF_REVIEW_FORBIDDEN', 409, '执行者不能审核自己的提交')
+    const latest = store.latestSubmission(batchId, targetId)
+    if (latest.submissionId !== submissionId) {
+      fail('SUBMISSION_STALE', 409, '审核必须对准当前提交版本', { currentSubmissionId: latest.submissionId })
+    }
+    const fingerprint = fingerprintOf({ batchId, targetId, expectedRevision, submissionId, decision, feedback })
+    const subject = subjectOf(auth)
+    const existing = store.getOperation(action, requestId)
+    if (existing) {
+      if (existing.subject !== subject || existing.fingerprint !== fingerprint) fail('REQUEST_ID_CONFLICT', 409)
+      const review = store.getReview(existing.resultRef)
+      return { replayed: true, review, independence: independenceOf(submission, principal), revision: store.getBatch(batchId).revision }
+    }
+    if (batch.revision !== expectedRevision) {
+      fail('REVISION_CONFLICT', 409, 'REVISION_CONFLICT', { currentRevision: batch.revision })
+    }
+    const independence = independenceOf(submission, principal)
+    const at = now()
+    const reviewId = uuid()
+    const review = store.tx(() => {
+      const current = store.getBatch(batchId)
+      if (!current || current.state !== 'open') fail('BATCH_CLOSED', 409)
+      if (current.revision !== expectedRevision) {
+        fail('REVISION_CONFLICT', 409, 'REVISION_CONFLICT', { currentRevision: current.revision })
+      }
+      const latestNow = store.latestSubmission(batchId, targetId)
+      if (latestNow.submissionId !== submissionId) {
+        fail('SUBMISSION_STALE', 409, '审核必须对准当前提交版本', { currentSubmissionId: latestNow.submissionId })
+      }
+      const approved = store.listReviews(batchId, targetId)
+        .find(row => row.submissionId === submissionId && row.decision === 'approved')
+      if (approved) fail('REVIEW_CONFLICT', 409, '该提交版本已通过审核')
+      store.insertReview({
+        reviewId, batchId, targetId, submissionId, decision, feedback, manifestHash: submission.manifestHash,
+        principalKey: principal.key, identitySource: principal.source, independenceVerified: principal.verified,
+        subject, sessionId: auth?.sessionId ?? null, createdAt: at, requestId,
+      })
+      store.insertOperation({
+        action, requestId, subject, fingerprint, batchId, targetId, stage: 'committed',
+        resultRef: reviewId, createdAt: at, updatedAt: at,
+      })
+      store.bumpRevision(batchId, at)
+      audit({
+        action, requestId, subject, batchId, targetId, stage: decision,
+        detail: {
+          reviewId, submissionId, manifestHash: submission.manifestHash, principalKey: principal.key,
+          identitySource: principal.source, independence,
+        },
+      })
+      return store.getReview(reviewId)
+    })
+    await syncTracker(action, () => recordReview({
+      workspaceId: target.workspaceId, taskRef: submission.taskRef, signal: call.signal,
+      entry: {
+        reviewId, submissionId, decision, feedback, manifestHash: submission.manifestHash,
+        principal: { key: principal.key, source: principal.source, verified: principal.verified },
+      },
+    }), { batchId, targetId, requestId, subject })
+    return { replayed: false, review, independence, revision: store.getBatch(batchId).revision }
+  }
+
+  async function batchReportTarget(auth, input, call = {}) {
+    if (!readEvidenceFile) fail('TRACKER_UNAVAILABLE', 503)
+    const action = 'batch-report-target'
+    const requestId = identifier(input.requestId)
+    const batchId = identifier(input.batchId)
+    const targetId = identifier(input.targetId)
+    const expectedRevision = Number(input.expectedRevision)
+    if (!Number.isInteger(expectedRevision) || expectedRevision < 0) fail('INVALID_FIELD')
+    const submissionId = identifier(input.submissionId)
+    const reviewId = identifier(input.reviewId)
+    const reportPath = identifier(input.reportPath, 500)
+    const leftovers = input.leftovers === undefined ? null : input.leftovers
+    if (leftovers !== null && (!Array.isArray(leftovers) || leftovers.some(item => typeof item !== 'string'))) fail('INVALID_FIELD')
+    const target = loadTarget(batchId, targetId)
+    const batch = requireBatchOpen(batchId)
+    const principal = principalOf(auth)
+    await assertExecutor(auth, principal, target)
+
+    const submission = store.getSubmission(submissionId)
+    if (!submission || submission.batchId !== batchId || submission.targetId !== targetId) fail('SUBMISSION_NOT_FOUND', 404)
+    const latest = store.latestSubmission(batchId, targetId)
+    if (latest.submissionId !== submissionId) {
+      fail('SUBMISSION_STALE', 409, '回报必须对应当前提交版本', { currentSubmissionId: latest.submissionId })
+    }
+    const review = store.getReview(reviewId)
+    if (!review || review.batchId !== batchId || review.targetId !== targetId || review.submissionId !== submissionId) {
+      fail('REVIEW_NOT_FOUND', 404)
+    }
+    if (review.decision !== 'approved') fail('REVIEW_REQUIRED', 409, '当前提交版本尚未通过审核')
+    // 审核必须对准同一份证据版本，否则不能作为回报依据。
+    if (review.manifestHash !== submission.manifestHash) fail('REVIEW_STALE', 409, '审核证据哈希与当前提交版本不一致')
+
+    // 指纹只取请求意图：省略 reportRevision 时由服务端推导，不参与重放比对。
+    const subject = subjectOf(auth)
+    const fingerprint = fingerprintOf({
+      batchId, targetId, expectedRevision, submissionId, reviewId, reportPath,
+      reportRevision: input.reportRevision === undefined ? null : Number(input.reportRevision), leftovers,
+    })
+    const existing = store.getOperation(action, requestId)
+    if (existing) {
+      if (existing.subject !== subject || existing.fingerprint !== fingerprint) fail('REQUEST_ID_CONFLICT', 409)
+      return { replayed: true, report: store.getReport(existing.resultRef), revision: store.getBatch(batchId).revision }
+    }
+
+    const existingReports = store.listReports(batchId, targetId).filter(row => row.submissionId === submissionId)
+    const latestRevision = existingReports.reduce((max, row) => Math.max(max, row.reportRevision), 0)
+    const reportRevision = input.reportRevision === undefined ? latestRevision + 1 : Number(input.reportRevision)
+    if (!Number.isInteger(reportRevision) || reportRevision < 1 || reportRevision > latestRevision + 1) fail('INVALID_FIELD')
+
+    if (batch.revision !== expectedRevision) {
+      fail('REVISION_CONFLICT', 409, 'REVISION_CONFLICT', { currentRevision: batch.revision })
+    }
+
+    let evidence
+    try {
+      evidence = await readEvidenceFile({ workspaceId: target.workspaceId, path: reportPath, signal: call.signal })
+    } catch (error) {
+      if (error?.code) throw error
+      fail('REPORT_UNREADABLE', 409, '回报证据无法读取或越界')
+    }
+    if (!evidence?.sha256) fail('REPORT_UNREADABLE', 409, '回报证据无法读取或越界')
+
+    const sameVersion = store.findReportByVersion(batchId, targetId, submissionId, reportRevision)
+    if (sameVersion) {
+      if (sameVersion.reportHash === evidence.sha256) {
+        return { replayed: true, report: sameVersion, revision: store.getBatch(batchId).revision }
+      }
+      fail('REPORT_CONFLICT', 409, '同一回报版本已登记不同内容，请以新修订号更正')
+    }
+
+    const at = now()
+    const report = store.tx(() => {
+      const current = store.getBatch(batchId)
+      if (!current || current.state !== 'open') fail('BATCH_CLOSED', 409)
+      if (current.revision !== expectedRevision) {
+        fail('REVISION_CONFLICT', 409, 'REVISION_CONFLICT', { currentRevision: current.revision })
+      }
+      const previous = store.latestReport(batchId, targetId)
+      const reportId = uuid()
+      store.insertReport({
+        reportId, batchId, targetId, submissionId, reviewId, reportRevision,
+        parentReportId: previous?.reportId ?? null, reportPath, reportHash: evidence.sha256,
+        leftovers, principalKey: principal.key, identitySource: principal.source, subject,
+        createdAt: at, requestId,
+      })
+      store.insertOperation({
+        action, requestId, subject, fingerprint, batchId, targetId, stage: 'committed',
+        resultRef: reportId, createdAt: at, updatedAt: at,
+      })
+      store.bumpRevision(batchId, at)
+      audit({
+        action, requestId, subject, batchId, targetId, stage: 'committed',
+        detail: {
+          reportId, submissionId, reviewId, reportRevision, reportHash: evidence.sha256,
+          parentReportId: previous?.reportId ?? null,
+        },
+      })
+      return store.getReport(reportId)
+    })
+    return { replayed: false, report, revision: store.getBatch(batchId).revision }
+  }
+
+  /** 交付与回报状态：按当前提交版本派生（契约 §3），版本不一致不继承旧审核结论。 */
+  function describeDelivery(batchId, targetId) {
+    const submission = store.latestSubmission(batchId, targetId)
+    if (!submission) {
+      return { state: 'pending', submission: null, review: null, staleReview: null, report: null, independenceBasis: null }
+    }
+    const reviews = store.listReviews(batchId, targetId)
+    const current = reviews.filter(row => row.submissionId === submission.submissionId).at(-1) ?? null
+    const staleReview = current ? null : (reviews.at(-1) ?? null)
+    const state = !current ? 'review_pending' : current.decision === 'approved' ? 'approved' : 'changes_requested'
+    return {
+      state,
+      submission,
+      review: current,
+      staleReview,
+      report: store.latestReport(batchId, targetId) ?? null,
+      // 采纳版本与独立性依据成对出现，避免只报“已通过”而隐藏来源。
+      independenceBasis: current ? { identitySource: current.identitySource, verified: current.independenceVerified === true } : null,
+    }
+  }
+
+  function unreportedReason(delivery) {
+    if (delivery.state === 'pending') return 'NO_SUBMISSION'
+    if (delivery.state === 'review_pending') return 'REVIEW_PENDING'
+    if (delivery.state === 'changes_requested') return 'CHANGES_REQUESTED'
+    if (!delivery.report) return 'REPORT_MISSING'
+    return null
+  }
+
+  /** 汇总固定采纳版本，并逐目标写明未回报原因（契约 §3、§7.1）。 */
+  function summaryMarkdown(batch, targets) {
+    const lines = [`# 批次汇总：${batch.title}`, '', `- 批次：\`${batch.batchId}\``, `- 状态：${batch.state}`,
+      `- 修订号：${batch.revision}`, `- 生成时间：${now()}`, '']
+    const unreported = []
+    lines.push('| 目标 | 工作区 | 派发 | 任务 | 当前提交 | 审核 | 独立性依据 | 回报 |')
+    lines.push('|---|---|---|---|---|---|---|---|')
+    for (const target of targets) {
+      const delivery = describeDelivery(batch.batchId, target.targetId)
+      const association = store.getAssociation(batch.batchId, target.targetId)
+      const attempts = store.listAttempts(batch.batchId, target.targetId)
+      const dispatchState = attempts.at(-1)?.status ?? (store.getDispatchLink(batch.batchId, target.targetId) ? 'linked' : 'pending')
+      const submission = delivery.submission
+      const review = delivery.review
+      const basis = delivery.independenceBasis
+        ? `${delivery.independenceBasis.identitySource}（${delivery.independenceBasis.verified ? '已核验' : '未核验'}）`
+        : '—'
+      const report = delivery.report ? `r${delivery.report.reportRevision} ${delivery.report.reportHash.slice(0, 12)}` : '未回报'
+      const reason = unreportedReason(delivery)
+      if (reason) unreported.push({ targetId: target.targetId, reason })
+      lines.push(`| ${target.targetId} | ${target.workspaceId} | ${dispatchState} | ${association?.result?.taskRef?.taskId ?? '未关联'} | ${submission ? `${submission.submissionId.slice(0, 8)}(${submission.manifestHash.slice(0, 8)})` : '—'} | ${review ? review.decision : '—'} | ${basis} | ${report} |`)
+    }
+    lines.push('', '## 未回报目标', '')
+    if (unreported.length === 0) lines.push('全部可见目标均已回报。')
+    else for (const row of unreported) lines.push(`- \`${row.targetId}\`：${row.reason}`)
+    return { markdown: `${lines.join('\n')}\n`, unreported }
+  }
+
+  async function batchSummary(auth, input) {
+    if (!writeSummary) fail('TRACKER_UNAVAILABLE', 503)
+    const scope = scopeOf(auth)
+    assertManage(scope, 'batch-summary')
+    const batchId = identifier(input.batchId)
+    const batch = store.getBatch(batchId)
+    if (!batch) fail('BATCH_NOT_FOUND', 404)
+    if (batch.schemaVersion !== BATCH_SCHEMA_VERSION) fail('SCHEMA_UNSUPPORTED', 409)
+    const targets = store.listTargets(batchId)
+    const { markdown, unreported } = summaryMarkdown(batch, targets)
+    let written
+    try {
+      written = await writeSummary({ batchId, markdown })
+    } catch (error) {
+      if (error?.code) throw error
+      fail('SUMMARY_WRITE_FAILED', 503, '汇总写入失败')
+    }
+    audit({ action: 'batch-summary', requestId: input.requestId ?? null, subject: subjectOf(auth), batchId, stage: 'committed',
+      detail: { unreported: unreported.map(row => row.targetId), path: written?.path ?? null } })
+    return {
+      summary: {
+        path: written?.path ?? null, sha256: written?.sha256 ?? null,
+        targetCount: targets.length, unreported,
+      },
+    }
+  }
+
   function describeAttempt(attempt, scope) {
     if (!attempt) return null
     const target = store.getTarget(attempt.batchId, attempt.targetId)
@@ -689,6 +1248,16 @@ export function createBatchService({
     }
   }
 
+  /** 端口缺失时对应动作不外露：契约 §7.1 的退化条款。 */
+  function actionAvailable(action) {
+    if (action.startsWith('batch-accept-')) return Boolean(resolveAcceptanceTask)
+    if (action === 'task-submit') return Boolean(freezeArtifacts && recordSubmission)
+    if (action === 'task-review') return Boolean(recordReview)
+    if (action === 'batch-report-target') return Boolean(readEvidenceFile)
+    if (action === 'batch-summary') return Boolean(writeSummary)
+    return true
+  }
+
   const handlers = {
     'batch-accept-target': batchAcceptTarget,
     'batch-accept-reconcile': batchAcceptReconcile,
@@ -697,10 +1266,16 @@ export function createBatchService({
     'batch-get': batchGet,
     'batch-reconcile': batchReconcile,
     'batch-attach-dispatch': batchAttachDispatch,
+    'principal-register': principalRegister,
+    'principal-revoke': principalRevoke,
+    'task-submit': taskSubmit,
+    'task-review': taskReview,
+    'batch-report-target': batchReportTarget,
+    'batch-summary': batchSummary,
   }
 
   return {
-    actions: ACTIONS.filter(action => !action.startsWith('batch-accept-') || resolveAcceptanceTask),
+    actions: ACTIONS.filter(action => actionAvailable(action)),
     /**
      * 统一入口。生产路径与测试路径调用的是同一个函数。
      * @param {string} action
@@ -708,6 +1283,7 @@ export function createBatchService({
      */
     async request(action, auth, input = {}, call = {}) {
       if (!ACTIONS.includes(action)) fail('INVALID_ACTION', 400, '未知的批次动作')
+      if (!actionAvailable(action)) fail('TRACKER_UNAVAILABLE', 503, '该宿主缺少对应能力')
       const handler = handlers[action]
       try {
         return await handler(auth, input, call)

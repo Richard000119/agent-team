@@ -289,19 +289,107 @@ def batch_resolve_task(module, request: dict[str, Any]) -> dict[str, Any]:
             "taskGeneration": generation, "taskId": task_id, "projectId": binding["projectId"], "legacySlug": slug}}
 
 
+def _batch_task_target(module, task_ref: Any):
+    """Resolve a batch taskRef to (project, task_id) through the p0 identity store.
+
+    The same checks batch_resolve_task performs on creation are re-applied here:
+    binding path/id/key, mission generation, task entity+generation, and the
+    recorded project binding. A taskRef that no longer resolves is refused
+    instead of writing into a stale project ledger.
+    """
+    if not isinstance(task_ref, dict):
+        raise ValueError("Task reference must be a JSON object")
+    root = module.ROOT.resolve()
+    database = root / ".agent-team-workbench-p0" / "p0.sqlite3"
+    if database.resolve(strict=True) != database:
+        raise ValueError("Task identity store resolves outside its registered path")
+    connection = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
+    connection.row_factory = sqlite3.Row
+    try:
+        connection.execute("BEGIN")
+        binding_row = connection.execute("SELECT record_json FROM bindings ORDER BY rowid DESC LIMIT 1").fetchone()
+        binding = json.loads(binding_row["record_json"]) if binding_row else {}
+        workspace_key = task_ref["workspaceKey"]
+        if (binding.get("registryWorkspaceId"), binding.get("workspaceKey"), binding.get("canonicalPath")) != (
+            task_ref["workspaceId"], workspace_key, str(root)
+        ):
+            raise ValueError("Workspace identity mismatch")
+        mission = connection.execute(
+            "SELECT * FROM identities WHERE workspace_key=? AND kind='mission' AND entity_id=? AND generation=? AND active=1",
+            (workspace_key, task_ref["missionId"], task_ref["missionGeneration"]),
+        ).fetchone()
+        if not mission or not mission["locator"].startswith("projects/"):
+            raise ValueError("Mission identity unavailable")
+        slug = mission["locator"].removeprefix("projects/")
+        project = project_path(module, slug)
+        check_internal_paths(project)
+        identity = connection.execute(
+            "SELECT * FROM identities WHERE workspace_key=? AND kind='task' AND locator=? AND active=1",
+            (workspace_key, mission["entity_id"] + "/" + task_ref["taskId"]),
+        ).fetchone()
+        if not identity:
+            raise ValueError("Task identity unavailable")
+        if (identity["entity_id"], identity["generation"]) != (task_ref["taskEntityId"], task_ref["taskGeneration"]):
+            raise ValueError("Task generation mismatch")
+        metadata = module.load_json(project / "project.json")
+        origin = json.loads(mission["source_origin_json"])
+        if origin.get("currentStatus") != "active" or origin.get("originCreatedAt") != metadata.get("created_at"):
+            raise ValueError("Mission generation mismatch")
+        if task_ref.get("legacySlug", slug) != slug or task_ref.get("projectId", binding["projectId"]) != binding["projectId"]:
+            raise ValueError("Task reference mismatch")
+        return project, task_ref["taskId"]
+    finally:
+        connection.close()
+
+
+def batch_task_submit(module, request: dict[str, Any]) -> dict[str, Any]:
+    entry = request["entry"]
+    if not hasattr(module, "record_batch_submission"):
+        raise ValueError("Workspace tracker must support batch submission records")
+    project, task_id = _batch_task_target(module, request["taskRef"])
+    record = {
+        "submissionId": entry["submissionId"], "summary": entry.get("summary", ""),
+        "manifest": entry.get("manifest") or [], "manifestHash": entry.get("manifestHash"),
+        "principal": entry.get("principal") or {}, "recordedAt": module.now(),
+    }
+    with module.project_lock(project):
+        task = module.record_batch_submission(project, task_id, record)
+    return {"ok": True, "record": {**record, "taskStatus": task.get("status")}}
+
+
+def batch_task_review(module, request: dict[str, Any]) -> dict[str, Any]:
+    entry = request["entry"]
+    if not hasattr(module, "record_batch_review"):
+        raise ValueError("Workspace tracker must support batch review records")
+    project, task_id = _batch_task_target(module, request["taskRef"])
+    record = {
+        "reviewId": entry["reviewId"], "submissionId": entry["submissionId"],
+        "decision": entry["decision"], "feedback": entry.get("feedback", ""),
+        "manifestHash": entry.get("manifestHash"), "principal": entry.get("principal") or {},
+        "recordedAt": module.now(),
+    }
+    with module.project_lock(project):
+        task = module.record_batch_review(project, task_id, record)
+    return {"ok": True, "record": {**record, "taskStatus": task.get("status")}}
+
+
 def dispatch(module, request: Any) -> dict[str, Any]:
     if not isinstance(request, dict):
         raise ValueError("Request must be a JSON object")
     action = request.get("action")
     if action == "batch-resolve-task":
         return batch_resolve_task(module, request)
+    if action == "batch-task-submit":
+        return batch_task_submit(module, request)
+    if action == "batch-task-review":
+        return batch_task_review(module, request)
     if action == "snapshot":
         return snapshot(module)
     if action == "command":
         return command(module, request)
     if action == "artifact":
         return artifact(module, request)
-    raise ValueError("Unknown action; expected snapshot, command, or artifact")
+    raise ValueError("Unknown action; expected snapshot, command, artifact, or batch action")
 
 
 def main(argv: list[str] | None = None) -> int:

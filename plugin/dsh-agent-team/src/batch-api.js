@@ -9,6 +9,13 @@ const FIELDS = {
   'batch-get': ['batchId', 'requestId', 'targetId'],
   'batch-reconcile': ['operationId', 'batchId', 'targetId', 'requestId'],
   'batch-attach-dispatch': ['requestId', 'batchId', 'targetId', 'workspaceId', 'operationId', 'originalRequestId', 'reason'],
+  'principal-register': ['requestId', 'principalKey', 'label', 'workspaceId', 'roles', 'identitySource', 'note'],
+  'principal-revoke': ['requestId', 'principalKey', 'reason'],
+  'task-submit': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'summary', 'artifacts'],
+  'task-review': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'submissionId', 'decision', 'feedback'],
+  'batch-report-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'submissionId', 'reviewId',
+    'reportPath', 'reportRevision', 'leftovers'],
+  'batch-summary': ['batchId', 'requestId'],
 }
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -96,6 +103,59 @@ export function validateBatchRequest(body) {
     if (input.originalRequestId !== undefined && (typeof input.originalRequestId !== 'string' || !input.originalRequestId.trim())) throw err('INVALID_FIELD')
     if (input.reason !== undefined && (typeof input.reason !== 'string' || input.reason.length > 1000)) throw err('INVALID_FIELD')
   }
+  if (action === 'principal-register') {
+    for (const key of ['requestId', 'principalKey', 'label', 'workspaceId']) {
+      if (typeof input[key] !== 'string' || !input[key].trim() || input[key].length > 500) throw err('INVALID_FIELD')
+    }
+    if (!Array.isArray(input.roles) || input.roles.length === 0) throw err('INVALID_FIELD')
+    if (input.roles.some(role => role !== 'executor' && role !== 'reviewer')) throw err('INVALID_FIELD')
+    if (input.identitySource !== undefined && !['host-live-share', 'owner-registration'].includes(input.identitySource)) throw err('INVALID_FIELD')
+    if (input.note !== undefined && (typeof input.note !== 'string' || input.note.length > 500)) throw err('INVALID_FIELD')
+  }
+  if (action === 'principal-revoke') {
+    for (const key of ['requestId', 'principalKey']) {
+      if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    }
+    if (input.reason !== undefined && (typeof input.reason !== 'string' || input.reason.length > 500)) throw err('INVALID_FIELD')
+  }
+  if (action === 'task-submit') {
+    for (const key of ['requestId', 'batchId', 'targetId']) {
+      if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    }
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
+    if (typeof input.summary !== 'string' || !input.summary.trim() || input.summary.length > 4000) throw err('INVALID_FIELD')
+    if (input.artifacts !== undefined) {
+      if (!Array.isArray(input.artifacts) || input.artifacts.length > 64) throw err('INVALID_FIELD')
+      for (const file of input.artifacts) {
+        exact(file, ['path', 'role'])
+        if (typeof file.path !== 'string' || !file.path.trim() || file.path.length > 500) throw err('INVALID_FIELD')
+        if (file.role !== undefined && !['deliverable', 'evidence'].includes(file.role)) throw err('INVALID_FIELD')
+      }
+    }
+  }
+  if (action === 'task-review') {
+    for (const key of ['requestId', 'batchId', 'targetId', 'submissionId']) {
+      if (typeof input[key] !== 'string' || !input[key].trim()) throw err('INVALID_FIELD')
+    }
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
+    if (!['approved', 'changes_requested', 'rejected'].includes(input.decision)) throw err('INVALID_FIELD')
+    if (input.feedback !== undefined && (typeof input.feedback !== 'string' || input.feedback.length > 2000)) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-report-target') {
+    for (const key of ['requestId', 'batchId', 'targetId', 'submissionId', 'reviewId', 'reportPath']) {
+      if (typeof input[key] !== 'string' || !input[key].trim() || input[key].length > 500) throw err('INVALID_FIELD')
+    }
+    if (!Number.isSafeInteger(input.expectedRevision) || input.expectedRevision < 1) throw err('INVALID_FIELD')
+    if (input.reportRevision !== undefined && (!Number.isSafeInteger(input.reportRevision) || input.reportRevision < 1)) throw err('INVALID_FIELD')
+    if (input.leftovers !== undefined) {
+      if (!Array.isArray(input.leftovers) || input.leftovers.length > 100) throw err('INVALID_FIELD')
+      if (input.leftovers.some(item => typeof item !== 'string' || item.length > 500)) throw err('INVALID_FIELD')
+    }
+  }
+  if (action === 'batch-summary') {
+    if (typeof input.batchId !== 'string' || !input.batchId.trim()) throw err('INVALID_FIELD')
+    if (input.requestId !== undefined && (typeof input.requestId !== 'string' || !input.requestId.trim())) throw err('INVALID_FIELD')
+  }
   return input
 }
 
@@ -125,6 +185,7 @@ export function createBatchApi({ service, resolveAuth } = {}) {
               code: typeof error?.code === 'string' ? error.code : 'STORAGE_UNAVAILABLE',
               message: error?.message ?? '批次操作失败',
               ...(error?.currentRevision !== undefined ? { currentRevision: error.currentRevision } : {}),
+              ...(error?.currentSubmissionId ? { currentSubmissionId: error.currentSubmissionId } : {}),
               ...(error?.operationId ? { operationId: error.operationId } : {}),
               ...(error?.attemptNo ? { attemptNo: error.attemptNo } : {}),
             },

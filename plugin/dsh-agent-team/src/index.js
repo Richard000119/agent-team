@@ -46,10 +46,10 @@ import { createWorkspaceLifecycle } from './workspace-lifecycle.js'
 import { identitySlotOf, identityText, withIdentity } from './identity-prompts.js'
 import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
-import { join } from 'node:path'
+import { join, resolve as resolvePath, relative as relativePath, basename, sep } from 'node:path'
 import { homedir } from 'node:os'
 import { realpath } from 'node:fs/promises'
-import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, copyFileSync, writeFileSync, statSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView, lastAssistantText } from './core.js'
 import { reportText } from './report-text.js'
@@ -59,6 +59,15 @@ import { withSessionInspect } from './session-inspect-compat.js'
 
 export const name = 'dsh-agent-team'
 export const inject = ['connection', 'workspaceRegistry', 'sessions', 'sessionPersistence', 'subagents']
+// P0-4 交付面只认工作区内的相对路径：冻结证据与读回报都不允许跳出工作区根。
+function resolveInsideRoot(root, candidate) {
+  if (typeof candidate !== 'string' || !candidate.trim()) throw fail('路径不能为空', 400, 'INVALID_FIELD')
+  const target = resolvePath(root, candidate)
+  const prefix = root.endsWith(sep) ? root : `${root}${sep}`
+  if (target !== root && !target.startsWith(prefix)) throw fail('路径越出工作区', 400, 'INVALID_FIELD')
+  return target
+}
+function toPosixPath(value) { return value.split(sep).join('/') }
 const modelDispatchSchema=Schema.boolean&&Schema.array?{modelDispatch:Schema.object({enabled:Schema.boolean().default(false),allowedRoutes:Schema.array(Schema.object({provider:Schema.string().required(),model:Schema.string().required()})).default([]),allowedRootSessionIds:Schema.array(Schema.string()).default([]),allowedWorkspaceIds:Schema.array(Schema.string()).default([]),notifyMode:Schema.string().default('failures'),reportBody:Schema.boolean().default(true)}).default({enabled:false,allowedRoutes:[],allowedRootSessionIds:[],allowedWorkspaceIds:[],notifyMode:'failures',reportBody:true})}:{}
 // An omitted ledger flag keeps explicit roots in single-root compatibility mode.
 const featuresSchema=Schema.boolean?{features:Schema.object({multiWorkspaceLedger:Schema.boolean(),unifiedCommandEntry:Schema.boolean().default(true),unifiedDispatch:Schema.boolean().default(false),aiDraft:Schema.boolean().default(false)}).default({unifiedCommandEntry:true,unifiedDispatch:false,aiDraft:false})}:{}
@@ -363,6 +372,61 @@ export function apply(ctx, config) {
     readCommand:async(workspaceId,operationId)=>{
       const context=await contexts.resolveContext(workspaceId,'task-dispatch-status')
       return context.stores.manager.findCommand(workspaceId,operationId)
+    },
+    // P0-4 交付面端口（契约 §6/§7.1）：冻结证据版本、把提交与审核写进任务账本、
+    // 读回报证据的哈希、把批次汇总落到控制根。
+    freezeArtifacts:async({workspaceId,taskRef,submissionId,files,signal})=>{
+      const context=await contexts.resolveContext(workspaceId,'batch-task-submit')
+      signal?.throwIfAborted()
+      const root=context.canonicalRoot
+      const taskId=taskRef?.taskId
+      if(!taskId)throw fail('任务引用缺少任务 ID',409,'TASK_BINDING_UNAVAILABLE')
+      const base=join(root,'artifacts',taskId,'submissions',submissionId)
+      const manifest=[]
+      for(const item of files??[]){
+        const source=resolveInsideRoot(root,item.path)
+        if(!statSync(source).isFile())throw fail('清单条目不是文件',400,'INVALID_FIELD')
+        const role=item.role==='evidence'?'evidence':'deliverables'
+        const destinationDir=join(base,role)
+        mkdirSync(destinationDir,{recursive:true})
+        const destination=join(destinationDir,basename(source))
+        copyFileSync(source,destination)
+        const bytes=readFileSync(destination)
+        manifest.push({path:toPosixPath(relativePath(root,destination)),role:item.role==='evidence'?'evidence':'deliverable',
+          sha256:createHash('sha256').update(bytes).digest('hex'),size:bytes.length})
+      }
+      signal?.throwIfAborted()
+      manifest.sort((a,b)=>a.path<b.path?-1:a.path>b.path?1:0)
+      return {manifest,manifestHash:createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),
+        location:toPosixPath(relativePath(root,base))}
+    },
+    recordSubmission:async({workspaceId,taskRef,entry,signal})=>{
+      const context=await contexts.resolveContext(workspaceId,'batch-task-submit')
+      signal?.throwIfAborted()
+      const result=await runBridge(python,bridge,context.canonicalRoot,{action:'batch-task-submit',taskRef,entry})
+      return result?.record??null
+    },
+    recordReview:async({workspaceId,taskRef,entry,signal})=>{
+      const context=await contexts.resolveContext(workspaceId,'batch-task-review')
+      signal?.throwIfAborted()
+      const result=await runBridge(python,bridge,context.canonicalRoot,{action:'batch-task-review',taskRef,entry})
+      return result?.record??null
+    },
+    readEvidenceFile:async({workspaceId,path,signal})=>{
+      const context=await contexts.resolveContext(workspaceId,'batch-report-target')
+      signal?.throwIfAborted()
+      const source=resolveInsideRoot(context.canonicalRoot,path)
+      const bytes=readFileSync(source)
+      if(bytes.length>2_000_000)throw fail('回报证据过大',413,'REPORT_UNREADABLE')
+      return {path:toPosixPath(relativePath(context.canonicalRoot,source)),
+        sha256:createHash('sha256').update(bytes).digest('hex'),size:bytes.length}
+    },
+    writeSummary:async({batchId,markdown})=>{
+      const directory=join(workspaceRoot,'.agent-team-manager','batch-traceability','reports',batchId)
+      mkdirSync(directory,{recursive:true})
+      const file=join(directory,'summary.md')
+      writeFileSync(file,markdown,'utf8')
+      return {path:file}
     },
   })
   const batchApi=createBatchApi({

@@ -118,6 +118,76 @@ const SCHEMA = [
      stage TEXT,
      detail TEXT,
      at TEXT NOT NULL)`,
+  // §7.1 过渡身份来源：owner 登记受信主体（P0-4 修订新增，只增不改）
+  `CREATE TABLE IF NOT EXISTS principals(
+     principal_key TEXT PRIMARY KEY,
+     label TEXT NOT NULL,
+     workspace_id TEXT,
+     roles TEXT NOT NULL,
+     identity_source TEXT NOT NULL,
+     registered_by TEXT NOT NULL,
+     revision INTEGER NOT NULL,
+     revoked_at TEXT,
+     revoke_reason TEXT,
+     note TEXT,
+     created_at TEXT NOT NULL,
+     updated_at TEXT NOT NULL)`,
+  // §5.5 提交：不可变证据版本，同一目标按 seq 递增
+  `CREATE TABLE IF NOT EXISTS submissions(
+     submission_id TEXT PRIMARY KEY,
+     batch_id TEXT NOT NULL,
+     target_id TEXT NOT NULL,
+     seq INTEGER NOT NULL,
+     task_ref TEXT NOT NULL,
+     summary TEXT NOT NULL,
+     manifest TEXT NOT NULL,
+     manifest_hash TEXT NOT NULL,
+     location TEXT,
+     principal_key TEXT NOT NULL,
+     identity_source TEXT NOT NULL,
+     independence_verified INTEGER NOT NULL,
+     subject TEXT NOT NULL,
+     session_id TEXT,
+     created_at TEXT NOT NULL,
+     request_id TEXT NOT NULL,
+     UNIQUE(batch_id, target_id, seq))`,
+  // 审核必须对准当前提交与证据哈希；同一提交只允许一次通过
+  `CREATE TABLE IF NOT EXISTS reviews(
+     review_id TEXT PRIMARY KEY,
+     batch_id TEXT NOT NULL,
+     target_id TEXT NOT NULL,
+     submission_id TEXT NOT NULL,
+     decision TEXT NOT NULL,
+     feedback TEXT,
+     manifest_hash TEXT NOT NULL,
+     principal_key TEXT NOT NULL,
+     identity_source TEXT NOT NULL,
+     independence_verified INTEGER NOT NULL,
+     subject TEXT NOT NULL,
+     session_id TEXT,
+     created_at TEXT NOT NULL,
+     request_id TEXT NOT NULL)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS reviews_one_approved
+     ON reviews(batch_id, target_id, submission_id)
+     WHERE decision = 'approved'`,
+  // §3 回报：每个 (batch,target,submission,reportRevision) 至多一条正式回报
+  `CREATE TABLE IF NOT EXISTS reports(
+     report_id TEXT PRIMARY KEY,
+     batch_id TEXT NOT NULL,
+     target_id TEXT NOT NULL,
+     submission_id TEXT NOT NULL,
+     review_id TEXT NOT NULL,
+     report_revision INTEGER NOT NULL,
+     parent_report_id TEXT,
+     report_path TEXT NOT NULL,
+     report_hash TEXT NOT NULL,
+     leftovers TEXT,
+     principal_key TEXT NOT NULL,
+     identity_source TEXT NOT NULL,
+     subject TEXT NOT NULL,
+     created_at TEXT NOT NULL,
+     request_id TEXT NOT NULL,
+     UNIQUE(batch_id, target_id, submission_id, report_revision))`,
 ]
 
 const ROWS = {
@@ -184,6 +254,71 @@ const ROWS = {
     reason: row.reason,
     subject: row.subject,
     createdAt: row.created_at,
+  }),
+  principal: row => ({
+    principalKey: row.principal_key,
+    label: row.label,
+    workspaceId: row.workspace_id,
+    roles: JSON.parse(row.roles),
+    identitySource: row.identity_source,
+    registeredBy: row.registered_by,
+    revision: row.revision,
+    revokedAt: row.revoked_at,
+    revokeReason: row.revoke_reason,
+    note: row.note,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }),
+  submission: row => ({
+    submissionId: row.submission_id,
+    batchId: row.batch_id,
+    targetId: row.target_id,
+    seq: row.seq,
+    taskRef: JSON.parse(row.task_ref),
+    summary: row.summary,
+    manifest: JSON.parse(row.manifest),
+    manifestHash: row.manifest_hash,
+    location: row.location,
+    principalKey: row.principal_key,
+    identitySource: row.identity_source,
+    independenceVerified: row.independence_verified === 1,
+    subject: row.subject,
+    sessionId: row.session_id,
+    createdAt: row.created_at,
+    requestId: row.request_id,
+  }),
+  review: row => ({
+    reviewId: row.review_id,
+    batchId: row.batch_id,
+    targetId: row.target_id,
+    submissionId: row.submission_id,
+    decision: row.decision,
+    feedback: row.feedback,
+    manifestHash: row.manifest_hash,
+    principalKey: row.principal_key,
+    identitySource: row.identity_source,
+    independenceVerified: row.independence_verified === 1,
+    subject: row.subject,
+    sessionId: row.session_id,
+    createdAt: row.created_at,
+    requestId: row.request_id,
+  }),
+  report: row => ({
+    reportId: row.report_id,
+    batchId: row.batch_id,
+    targetId: row.target_id,
+    submissionId: row.submission_id,
+    reviewId: row.review_id,
+    reportRevision: row.report_revision,
+    parentReportId: row.parent_report_id,
+    reportPath: row.report_path,
+    reportHash: row.report_hash,
+    leftovers: row.leftovers ? JSON.parse(row.leftovers) : null,
+    principalKey: row.principal_key,
+    identitySource: row.identity_source,
+    subject: row.subject,
+    createdAt: row.created_at,
+    requestId: row.request_id,
   }),
 }
 
@@ -378,6 +513,119 @@ export function createBatchStore({ controlRoot, file } = {}) {
           subject: row.subject, requestId: row.request_id, stage: row.stage,
           detail: row.detail ? JSON.parse(row.detail) : null, at: row.at,
         }))
+    },
+
+    // ---- 受信主体（§7.1）----
+    upsertPrincipal(principal) {
+      const existing = this.getPrincipal(principal.principalKey)
+      if (!existing) {
+        open().prepare(`INSERT INTO principals(principal_key,label,workspace_id,roles,identity_source,registered_by,revision,note,created_at,updated_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?)`).run(
+          principal.principalKey, principal.label, principal.workspaceId ?? null,
+          JSON.stringify(principal.roles), principal.identitySource, principal.registeredBy,
+          1, principal.note ?? null, principal.at, principal.at)
+        return this.getPrincipal(principal.principalKey)
+      }
+      open().prepare(`UPDATE principals SET label=?, workspace_id=?, roles=?, identity_source=?, registered_by=?,
+          revision=revision+1, note=?, revoked_at=NULL, revoke_reason=NULL, updated_at=? WHERE principal_key=?`).run(
+        principal.label, principal.workspaceId ?? null, JSON.stringify(principal.roles),
+        principal.identitySource, principal.registeredBy, principal.note ?? null,
+        principal.at, principal.principalKey)
+      return this.getPrincipal(principal.principalKey)
+    },
+    getPrincipal(principalKey) {
+      const row = open().prepare('SELECT * FROM principals WHERE principal_key=?').get(principalKey)
+      return row ? ROWS.principal(row) : null
+    },
+    listPrincipals() {
+      return open().prepare('SELECT * FROM principals ORDER BY principal_key').all().map(ROWS.principal)
+    },
+    revokePrincipal(principalKey, { at, reason, subject }) {
+      const changed = open().prepare(`UPDATE principals SET revoked_at=?, revoke_reason=?, updated_at=?
+        WHERE principal_key=? AND revoked_at IS NULL`).run(at, reason ?? null, at, principalKey).changes
+      if (changed !== 1) return null
+      return ROWS.principal(open().prepare('SELECT * FROM principals WHERE principal_key=?').get(principalKey))
+    },
+
+    // ---- 提交（§5.5）----
+    nextSubmissionSeq(batchId, targetId) {
+      const row = open().prepare('SELECT MAX(seq) AS n FROM submissions WHERE batch_id=? AND target_id=?').get(batchId, targetId)
+      return Number(row?.n ?? 0) + 1
+    },
+    insertSubmission(submission) {
+      open().prepare(`INSERT INTO submissions(submission_id,batch_id,target_id,seq,task_ref,summary,manifest,manifest_hash,location,
+          principal_key,identity_source,independence_verified,subject,session_id,created_at,request_id)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        submission.submissionId, submission.batchId, submission.targetId, submission.seq,
+        JSON.stringify(submission.taskRef), submission.summary, JSON.stringify(submission.manifest),
+        submission.manifestHash, submission.location ?? null, submission.principalKey,
+        submission.identitySource, submission.independenceVerified ? 1 : 0,
+        submission.subject, submission.sessionId ?? null, submission.createdAt, submission.requestId)
+    },
+    getSubmission(submissionId) {
+      const row = open().prepare('SELECT * FROM submissions WHERE submission_id=?').get(submissionId)
+      return row ? ROWS.submission(row) : null
+    },
+    listSubmissions(batchId, targetId) {
+      return open().prepare('SELECT * FROM submissions WHERE batch_id=? AND target_id=? ORDER BY seq').all(batchId, targetId)
+        .map(ROWS.submission)
+    },
+    latestSubmission(batchId, targetId) {
+      const row = open().prepare('SELECT * FROM submissions WHERE batch_id=? AND target_id=? ORDER BY seq DESC LIMIT 1').get(batchId, targetId)
+      return row ? ROWS.submission(row) : null
+    },
+
+    // ---- 审核 ----
+    insertReview(review) {
+      open().prepare(`INSERT INTO reviews(review_id,batch_id,target_id,submission_id,decision,feedback,manifest_hash,
+          principal_key,identity_source,independence_verified,subject,session_id,created_at,request_id)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        review.reviewId, review.batchId, review.targetId, review.submissionId, review.decision,
+        review.feedback ?? null, review.manifestHash, review.principalKey, review.identitySource,
+        review.independenceVerified ? 1 : 0, review.subject, review.sessionId ?? null,
+        review.createdAt, review.requestId)
+    },
+    getReview(reviewId) {
+      const row = open().prepare('SELECT * FROM reviews WHERE review_id=?').get(reviewId)
+      return row ? ROWS.review(row) : null
+    },
+    listReviews(batchId, targetId) {
+      return open().prepare('SELECT * FROM reviews WHERE batch_id=? AND target_id=? ORDER BY created_at, review_id')
+        .all(batchId, targetId).map(ROWS.review)
+    },
+    latestReview(batchId, targetId) {
+      const row = open().prepare('SELECT * FROM reviews WHERE batch_id=? AND target_id=? ORDER BY created_at DESC, review_id DESC LIMIT 1')
+        .get(batchId, targetId)
+      return row ? ROWS.review(row) : null
+    },
+
+    // ---- 回报 ----
+    insertReport(report) {
+      open().prepare(`INSERT INTO reports(report_id,batch_id,target_id,submission_id,review_id,report_revision,parent_report_id,
+          report_path,report_hash,leftovers,principal_key,identity_source,subject,created_at,request_id)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+        report.reportId, report.batchId, report.targetId, report.submissionId, report.reviewId,
+        report.reportRevision, report.parentReportId ?? null, report.reportPath, report.reportHash,
+        report.leftovers ? JSON.stringify(report.leftovers) : null, report.principalKey,
+        report.identitySource, report.subject, report.createdAt, report.requestId)
+    },
+    getReport(reportId) {
+      const row = open().prepare('SELECT * FROM reports WHERE report_id=?').get(reportId)
+      return row ? ROWS.report(row) : null
+    },
+    findReportByVersion(batchId, targetId, submissionId, reportRevision) {
+      const row = open().prepare(`SELECT * FROM reports WHERE batch_id=? AND target_id=? AND submission_id=? AND report_revision=?`)
+        .get(batchId, targetId, submissionId, reportRevision)
+      return row ? ROWS.report(row) : null
+    },
+    listReports(batchId, targetId) {
+      return open().prepare('SELECT * FROM reports WHERE batch_id=? AND target_id=? ORDER BY report_revision')
+        .all(batchId, targetId).map(ROWS.report)
+    },
+    latestReport(batchId, targetId) {
+      const row = open().prepare('SELECT * FROM reports WHERE batch_id=? AND target_id=? ORDER BY report_revision DESC LIMIT 1')
+        .get(batchId, targetId)
+      return row ? ROWS.report(row) : null
     },
   }
   return store

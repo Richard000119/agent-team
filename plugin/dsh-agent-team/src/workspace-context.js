@@ -57,6 +57,8 @@ export const OPERATION_CAPABILITY = Object.freeze({
   'p0-reference-preview': 'ledgerRead', 'p0-plan-validate': 'ledgerRead', 'p0-export': 'ledgerRead',
   // writes
   'batch-accept-target': 'ledgerWrite', 'command': 'ledgerWrite', 'task-acceptance': 'ledgerWrite', 'context-save': 'ledgerWrite',
+  // P0-4 交付面：冻结证据/写账本/读回报都需要工作区可写与真实账本能力。
+  'batch-task-submit': 'ledgerWrite', 'batch-task-review': 'ledgerWrite', 'batch-report-target': 'ledgerWrite',
   'context-decision': 'ledgerWrite', 'attention': 'ledgerWrite', 'management-dispatch': 'taskDispatch',
   'task-dispatch': 'taskDispatch', 'agent-message': 'taskDispatch',
   'workspace-enable': 'ledgerWrite', 'workspace-migration-apply': 'ledgerWrite',

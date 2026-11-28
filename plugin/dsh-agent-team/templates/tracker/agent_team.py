@@ -357,6 +357,57 @@ def create_batch_task(args: argparse.Namespace, creation_id: str) -> dict:
         return _add_task(args, creation_id)
 
 
+def record_batch_submission(project: Path, task_id: str, record: dict[str, Any]) -> dict[str, Any]:
+    """Register one batch submission version on the task.
+
+    Batch delivery is not the interactive start/complete flow: the worker may
+    never have run start-task, so this records the immutable submission id,
+    frozen manifest hash and principal on the task without touching the
+    pending/in_progress state machine. Re-registering the same submission id is
+    a no-op, which is what makes the batch side's recovery replay safe.
+    """
+    submission_id = str(record.get("submissionId") or "").strip()
+    if not submission_id:
+        raise ValueError("提交版本标识不能为空")
+    if not str(record.get("manifestHash") or "").strip():
+        raise ValueError("提交清单哈希不能为空")
+    require_active(project)
+    tasks = get_tasks(project)
+    task = find_task(tasks, task_id)
+    entries = task.setdefault("batch_submissions", [])
+    for existing in entries:
+        if existing.get("submissionId") == submission_id:
+            if existing.get("manifestHash") != record.get("manifestHash"):
+                raise ValueError("同一提交版本的清单哈希不一致")
+            return task
+    entries.append(record)
+    task["updated_at"] = now()
+    save_tasks(project, tasks)
+    event(project, "task.batch_submission", task_id, record)
+    return task
+
+
+def record_batch_review(project: Path, task_id: str, record: dict[str, Any]) -> dict[str, Any]:
+    """Register one batch review decision on the task (independent of progress)."""
+    review_id = str(record.get("reviewId") or "").strip()
+    if not review_id:
+        raise ValueError("审核标识不能为空")
+    if record.get("decision") not in ("approved", "changes_requested"):
+        raise ValueError("审核结论无效")
+    require_active(project)
+    tasks = get_tasks(project)
+    task = find_task(tasks, task_id)
+    entries = task.setdefault("batch_reviews", [])
+    for existing in entries:
+        if existing.get("reviewId") == review_id:
+            return task
+    entries.append(record)
+    task["updated_at"] = now()
+    save_tasks(project, tasks)
+    event(project, "task.batch_review", task_id, record)
+    return task
+
+
 def cmd_seed_demo(args: argparse.Namespace) -> None:
     project = project_dir(args.slug)
     require_active(project); tasks = get_tasks(project)
