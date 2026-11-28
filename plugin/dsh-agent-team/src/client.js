@@ -1059,23 +1059,28 @@ export function buildClient(React) {
       modal?.type === 'command' ? h(Modal, { title: '下发记录详情',scope:'工作区 · '+title(modal.command.workspaceId||workspaceId), onClose: () => setModal(null), foot: '账本未核实不等于未执行；accepted 不代表完成。' },
         commandRecord(modal.command),
         (() => { const decision = resolved.find(item => item.id === modal.command.decisionId) || attention.find(item => item.id === modal.command.decisionId); return decision ? h('article', { className: 'atw-member atw-attention-item' }, h('h3', null, `Decision · ${decision.title || '未命名事项'}`), h('p', { className: 'atw-muted' }, `${title(decision.workspaceId)} · ${date(decision.resolvedAt || decision.createdAt)}`), h('p', { style: { whiteSpace: 'pre-wrap' } }, asText(decision.response) || '尚无回复')) : h('p', { className: 'atw-muted' }, '未找到该命令对应的 Decision 记录。') })()) : null,
-      modal?.type === 'portfolio' ? h(Modal, { title: '切换工作区', width: 'w880', onClose: () => setModal(null), foot: `${visibleWorkspaces.length} / ${options.length} 个工作区` },
-        h('div',{className:'atw-portfolio-toolbar'},h('input',{type:'search','aria-label':'搜索工作区',placeholder:'搜索名称、目录或 ID',value:workspaceSearch,onChange:e=>setWorkspaceSearch(e.target.value)}),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
+      // 术语（操作者定义，2026-11-28）：总指挥所在的那一个注册目录叫「指挥站」，
+      // 其余承载项目指挥的注册目录叫「工作区」。两者都是宿主注册目录，区别只有一点：
+      // 全局总指挥的绑定落在哪一个，哪一个就是指挥站。界面上必须用这两个词，
+      // 不能把指挥站笼统说成“工作区”。
+      modal?.type === 'portfolio' ? h(Modal, { title: '切换指挥站 / 工作区', width: 'w880', onClose: () => setModal(null), foot: `${visibleWorkspaces.length} / ${options.length} 个注册目录（1 个指挥站 + 其余工作区）` },
+        h('div',{className:'atw-portfolio-toolbar'},h('input',{type:'search','aria-label':'搜索指挥站或工作区',placeholder:'搜索名称、目录或 ID',value:workspaceSearch,onChange:e=>setWorkspaceSearch(e.target.value)}),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
         collabFeedback,
-        !visibleWorkspaces.length?h('p',{className:'atw-empty'},options.length?'没有匹配的工作区。':'暂无注册工作区。'):null,
+        !visibleWorkspaces.length?h('p',{className:'atw-empty'},options.length?'没有匹配的指挥站或工作区。':'暂无注册目录。'):null,
         h('div',{className:'atw-pgrid'},...visibleWorkspaces.map(option=>{
-          const row=collabRow(option.id),selected=option.id===workspaceId,path=option.path||row?.path||option.id
+          const row=collabRow(option.id),selected=option.id===workspaceId,path=option.path||row?.path||option.id,station=!!row?.overallCommander
           return h('button',{type:'button',key:option.id,className:'atw-pcell','aria-current':selected||undefined,onClick:()=>{if(!selected)onWorkspace(option.id);setModal(null)}},
-            h('span',{className:'atw-row'},h('strong',{className:'atw-clip'},option.title||option.id),selected?h('span',{className:'atw-mini-badge'},'当前'):null),
+            h('span',{className:'atw-row'},h('strong',{className:'atw-clip'},option.title||option.id),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,selected?h('span',{className:'atw-mini-badge'},'当前'):null),
             h('span',{className:'atw-id atw-muted atw-clip',title:path},path),
-            h('span',{className:'atw-row'},statusChip('协作',row?.enabled,collabLoading),commanderChip('项目指挥',row?.projectCommander,row?.commanderKnown,collabLoading)))
+            h('span',{className:'atw-row'},statusChip('协作',row?.enabled,collabLoading),station?commanderChip('总指挥',row?.overallCommander,row?.commanderKnown,collabLoading):commanderChip('项目指挥',row?.projectCommander,row?.commanderKnown,collabLoading)))
         }))) : null,
-      modal?.type==='commanders'?h(Modal,{title:'指挥官列表',width:'w880',onClose:()=>setModal(null)},
-        h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局总指挥'),overallRow?h('p',{className:'atw-muted'},title(overallRow.workspaceId)+' · '+overallRow.overallCommander.sessionId):null),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
-        h('div',{className:'atw-portfolio-toolbar'},h('h3',null,'项目指挥'),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
+      modal?.type==='commanders'?h(Modal,{title:'指挥站与工作区的指挥',width:'w880',onClose:()=>setModal(null)},
+        h('p',{className:'atw-muted'},'总指挥只有一个，它所在的那个注册目录就是「指挥站」；其余注册目录是「工作区」，每个工作区由自己的项目指挥负责。'),
+        h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局总指挥（指挥站）'),overallRow?h('p',{className:'atw-muted'},'指挥站：'+title(overallRow.workspaceId)+' · '+overallRow.overallCommander.sessionId):h('p',{className:'atw-muted'},'尚未绑定总指挥；绑定后该目录即成为指挥站。')),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
+        h('div',{className:'atw-portfolio-toolbar'},h('h3',null,'工作区的项目指挥'),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
         collabFeedback,
-        ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),binding?h('p',{className:'atw-id atw-muted'},binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未确认')):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,
-      modal?.type==='batch'?h(Modal,{title:'批量设置协作与项目指挥',width:'w880',onClose:()=>setModal({type:modal.back||'portfolio'})},
+        ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander,station=!!row?.overallCommander;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,binding?h('p',{className:'atw-id atw-muted'},binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未确认')):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,
+      modal?.type==='batch'?h(Modal,{title:'批量设置（指挥站与工作区）',width:'w880',onClose:()=>setModal({type:modal.back||'portfolio'})},
         collabFeedback,h(SafePane,{onRetry:true},h(ProjectCommanders,{key:workspaceId,workspaceId,standalone:true,workspaceList:options,statusRows:collabRows,onChanged:()=>{reloadCollab();setShellVersion(v=>v+1);retryCatalog?.();refresh()}}))) : null,
       modal?.type === 'submit' ? h(Modal, { title: '正式提交事项', width: 'w640', busy,onClose: () => setModal(null) }, createForm()) : null)
     if (page === 'archive') {

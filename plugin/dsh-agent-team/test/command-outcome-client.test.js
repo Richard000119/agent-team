@@ -241,7 +241,7 @@ test('workspace switcher searches registered workspaces and keeps failed binding
   assert.match(text(cards()[1]),/协作 · 未启用.*项目指挥 · 未绑定/)
   cards()[0].props.onClick();await ui.flush();assert.deepEqual(switched,[])
   await ui.click('当前工作区 ▾')
-  const search=flatten(ui.tree).find(node=>node.props?.['aria-label']==='搜索工作区')
+  const search=flatten(ui.tree).find(node=>node.props?.['aria-label']==='搜索指挥站或工作区')
   search.props.onChange({target:{value:'D:/other'}});await ui.flush()
   assert.equal(cards().length,1)
   cards()[0].props.onClick();await ui.flush();assert.deepEqual(switched,['ws-other'])

@@ -32,6 +32,8 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
       const live=status.find(item=>item.workspaceId===row.id)||null;
       return {id:row.id,label:row.title||row.path||row.id,
         initialized:live?.enabled,
+        // 指挥站 = 全局总指挥绑定落在的那个注册目录（术语见 client.js 的说明）。
+        station:live?.overallCommander?true:live?.commanderKnown===true?false:null,
         commander:live?.projectCommander?true:live?.commanderKnown===true?false:null,
         modelState:live?.projectCommander?.modelState??null}
     });
@@ -86,15 +88,16 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
     const lines=rows.map(row=>`${row.workspaceId} · ${row.status==='bound'?'已创建并绑定':row.status==='kept'?'已存在（保留）':'失败 '+(row.code||'')} · ${row.sessionId||row.message||''}${row.status==='failed'?'':identityLine(row)}`);
     const enableLines=enableRows.map(row=>`${row.workspaceId} · ${row.status==='enabled'?(row.kept?'已启用（保留）':'已启用'):row.status==='blocked'?'阻断 '+(row.code||''):'失败 '+(row.code||'')} · ${row.enabledAt||row.message||''}`);
     const body=h('section',{className:'atw-form-section','aria-label':'批量项目指挥官'},
-      h('p',{className:'atw-muted'},'选中工作区 → 启用协作 / 创建项目指挥。单行失败不影响其它行。'),
+      h('p',{className:'atw-muted'},'选中指挥站或工作区 → 启用协作 / 创建项目指挥。总指挥所在的那个目录是指挥站，其余是工作区；单行失败不影响其它行。'),
       scope.length?h('div',{className:'atw-field',style:{display:'block'}},null,
-        h('div',{className:'atw-row atw-muted'},`启用范围 · 已选 ${chosen.length}/${scope.length} 个工作区`,h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(true)},'全选'),h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(false)},'清空')),
+        h('div',{className:'atw-row atw-muted'},`启用范围 · 已选 ${chosen.length}/${scope.length} 个目录（指挥站 + 工作区）`,h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(true)},'全选'),h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(false)},'清空')),
         h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(240px,1fr))',gap:'4px 12px',marginTop:'4px'}},...scope.map(row=>h('label',{key:row.id,style:{display:'flex',alignItems:'center',gap:'6px'},title:row.label},
           h('input',{type:'checkbox',checked:chosen.includes(row.id),disabled:busy,onChange:()=>toggleScope(row.id)}),
           h('span',null,row.label),
+          h('span',{className:'atw-mini-badge'},row.station?'指挥站':row.initialized===true?'工作区':'工作区（未启用）'),
           h('span',{className:'atw-mini-badge'},row.initialized===true?'协作 已启用':row.initialized===false?'协作 未启用':'协作 未知'),
           h('span',{className:'atw-mini-badge'},row.commander===true?(row.modelState==='ready'?'项目指挥 已绑定':'项目指挥 已绑定（模型未确认）'):row.commander===false?'项目指挥 无':'项目指挥 未知'))))) : null,
-      none?h('p',{className:'atw-muted'},'勾选要操作的工作区后继续。'):null,
+      none?h('p',{className:'atw-muted'},'勾选要操作的指挥站或工作区后继续。'):null,
       catalog===null?h('p',{role:'status'},error?'模型列表读取失败：'+error:'正在读取模型列表…'):
       h('div',null,
         h('label',{className:'atw-field'},'模型提供方',h('select',{'aria-label':'批量模型提供方',value:provider,disabled:busy,onChange:event=>{const next=groups.find(row=>row.id===event.target.value),first=next?.models?.[0];setProvider(event.target.value);setModel(first?.id||'');setEffort(first?.defaultEffort||'')}},...groups.map(row=>h('option',{key:row.id,value:row.id},row.name||row.id)))),
@@ -104,8 +107,8 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
           h('input',{type:'checkbox',checked:sendIdentity,disabled:busy,onChange:()=>setSendIdentity(current=>!current)}),
           h('span',null,'创建后发送身份说明（第一条消息）'))),
       h('div',{className:'atw-row atw-actions'},
-        h('button',{type:'button',className:'atw-primary',disabled:busy||disabled||none||!provider||!model,onClick:run},busy?'正在创建…':`为选中的 ${chosen.length} 个工作区创建并绑定项目指挥官`),
-        h('button',{type:'button',disabled:busy||disabled||none,onClick:()=>runWorkspaces(false)},busy?'正在启用…':`启用选中的 ${chosen.length} 个工作区协作`),
+        h('button',{type:'button',className:'atw-primary',disabled:busy||disabled||none||!provider||!model,onClick:run},busy?'正在创建…':`为选中的 ${chosen.length} 个目录创建并绑定项目指挥官`),
+        h('button',{type:'button',disabled:busy||disabled||none,onClick:()=>runWorkspaces(false)},busy?'正在启用…':`启用选中的 ${chosen.length} 个目录协作`),
         h('button',{type:'button',disabled:busy||disabled||none||!provider||!model,onClick:()=>runWorkspaces(true)},busy?'正在启用…':'启用协作并创建项目指挥官')),
       enableLines.length?h('pre',{className:'atw-technical'},enableLines.join('\n')):null,
       lines.length?h('pre',{className:'atw-technical'},lines.join('\n')):null,

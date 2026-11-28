@@ -73,6 +73,14 @@ test('a workspace with only the global overseer falls back to it instead of a de
   assert.ok(ui.control('下发正文'), 'the overseer must be dispatchable without extra picks')
 })
 
+test('the form names its directory: 指挥站 where the overseer lives, 工作区 elsewhere', async t => {
+  const station = await harness(t, { slot: 'overall-commander' })
+  assert.match(station.text(), /当前签发目录：指挥站（总指挥所在）/)
+  const workspace = await harness(t)
+  assert.match(workspace.text(), /当前签发目录：工作区/)
+  assert.doesNotMatch(workspace.text(), /当前签发目录：指挥站/)
+})
+
 test('a remembered target is restored only when it still resolves', async t => {
   const storage = new Map([['dsh-agent-team.task-dispatch.last.v1:wa', JSON.stringify({ kind: 'session', target: { kind: 'session', sessionId: 'ordinary-root' } })]])
   const ui = await harness(t, { storage })
