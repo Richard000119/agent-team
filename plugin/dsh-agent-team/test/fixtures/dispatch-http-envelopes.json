@@ -1,0 +1,48 @@
+{
+  "acceptedUnclaimed": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "command": {
+        "status": "accepted",
+        "delivery": {
+          "status": "accepted",
+          "accepted": true
+        }
+      },
+      "outcome": {
+        "state": "registered",
+        "outcome": "pending"
+      }
+    }
+  },
+  "turnEnded": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "command": {
+        "status": "accepted",
+        "delivery": {
+          "status": "accepted",
+          "accepted": true
+        },
+        "outcome": {
+          "status": "unverified"
+        }
+      },
+      "outcome": {
+        "state": "settled",
+        "outcome": "succeeded"
+      }
+    }
+  },
+  "staleRevision": {
+    "status": 409,
+    "body": {
+      "ok": false,
+      "code": "BINDING_STALE",
+      "error": "指挥绑定已变化",
+      "currentRevision": 1
+    }
+  }
+}

@@ -61,7 +61,7 @@ async function harness(t, { storage = new Map(), slot = 'project-commander', sta
 test('dispatch defaults to auto routing and needs no manual target pick', async t => {
   const ui = await harness(t)
   assert.equal(ui.control('下发目标类型').props.value, 'auto')
-  assert.match(ui.text(), /自动选定/)
+  assert.match(ui.text(), /自动选择/)
   await ui.click('下一步：正文')
   assert.ok(ui.control('下发正文'), 'auto target must reach the body step without an extra pick')
 })
@@ -130,14 +130,14 @@ test('a remembered target that no longer resolves is ignored, never forced', asy
   assert.equal(button.props.disabled, true, 'an unknown target must not be treated as chosen')
 })
 
-test('the four-section skeleton is inserted into the body and persisted as a draft', async t => {
+test('the editable task template is inserted into the body and persisted as a draft', async t => {
   const ui = await harness(t)
   await ui.click('下一步：正文')
   ui.control('下发正文').props.onChange({ target: { value: '已有正文' } })
   await ui.view.settle()
-  await ui.click('插入四段骨架（目标 / 验收 / 证据 / 依赖）')
+  await ui.click('插入可编辑任务模板')
   const value = ui.control('下发正文').props.value
   assert.match(value, /^已有正文\n【目标】/)
-  for (const section of ['【目标】', '【验收】', '【证据】', '【依赖】']) assert.ok(value.includes(section), section)
+  for (const section of ['【目标】', '【身份要求（可选）】', '【验收】', '【证据】', '【依赖】']) assert.ok(value.includes(section), section)
   assert.equal(JSON.parse(ui.storage.get('dsh-agent-team.task-dispatch.draft.v1:wa')).text, value, 'the draft must match the textarea')
 })

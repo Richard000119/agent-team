@@ -41,6 +41,7 @@ async function resolveNodeExe() {
   const exec = promisify(execFile)
   const candidates = [
     process.env.TEAM_TEST_NODE,
+    process.execPath,
     'C:\\nvm4w\\nodejs\\node.exe',
     join(process.env.LOCALAPPDATA || process.env.LocalAppData || '', 'Programs', 'nodejs', 'node.exe'),
   ].filter(Boolean)

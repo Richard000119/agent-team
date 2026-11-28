@@ -111,8 +111,8 @@ test('four dimensions keep turn success distinct from business acceptance and pr
   const unknown=dispatchDimensions({command:{status:'unknown'},outcome:{state:'registered',outcome:'unknown',reason:'subscription-unavailable'}});assert.equal(unknown.reason,'结局订阅不可用');assert.equal(unknown.unknown,true);
 });
 
-test('011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions',()=>{
-  const fixtures=JSON.parse(readFileSync(new URL('../../../projects/workbench-next/artifacts/WB-NEXT-011/ui-response-fixtures.json',import.meta.url),'utf8'));
+test('HTTP contract fixtures keep durable acceptance and turn end separate from explicit business decisions',()=>{
+  const fixtures=JSON.parse(readFileSync(new URL('./fixtures/dispatch-http-envelopes.json',import.meta.url),'utf8'));
   const accepted=dispatchDimensions(fixtures.acceptedUnclaimed.body),ended=dispatchDimensions(fixtures.turnEnded.body);
   assert.equal(accepted.delivered,'宿主已接收');assert.equal(accepted.execution,'已关联待执行');assert.equal(accepted.acceptance,'验收状态未知');
   assert.equal(ended.execution,'回合正常结束');assert.equal(ended.review,'未审核');assert.equal(ended.acceptance,'验收状态未知');assert.equal(fixtures.turnEnded.body.command.outcome.status,'unverified');

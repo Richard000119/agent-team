@@ -8,12 +8,12 @@ import {createSessionLinkRuntime} from '../src/session-link-runtime.js'
 import {DatabaseSync} from 'node:sqlite'
 import {createSessionRootStore} from '../src/session-root-store.js'
 
-// Real defineTool implementation/compiler extracted read-only in SESS-002.
-// Only its HarnessError/util-values dependencies and old Schemastery Config are stubs.
+// Run the real defineTool compiler from the pinned npm fixture.
+// The legacy Schemastery plugin config remains stubbed for the isolated host.
 registerHooks({resolve(specifier,context,next){
-  if(specifier==='@deepseek-ai/schemastery')return {url:new URL('./p0-support/schema-stub.js',import.meta.url).href,shortCircuit:true}
-  if(specifier==='@deepseek-ai/dsh-tools')return {url:new URL('../../../projects/session-link-review/artifacts/SESS-002/host-source/dsh-tools/lib/types/schema.js',import.meta.url).href,shortCircuit:true}
+  if(specifier==='@deepseek-ai/dsh-tools')return {url:new URL('./fixtures/dsh-tools/schema.js',import.meta.url).href,shortCircuit:true}
   if(['@deepseek-ai/dsh-llm','@deepseek-ai/dsh-util-values'].includes(specifier))return {url:new URL('./helpers/session-link-host-deps.mjs',import.meta.url).href,shortCircuit:true}
+  if(specifier==='@deepseek-ai/schemastery')return {url:new URL('./p0-support/schema-stub.js',import.meta.url).href,shortCircuit:true}
   return next(specifier,context)
 }})
 const {apply}=await import('../src/index.js')

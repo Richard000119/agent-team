@@ -76,7 +76,7 @@ export function registerSessionLinkTools({tools,defineTool,lookup,registry,run})
         parameters[key]=key==='selection' ? {type:'object',additionalProperties:false,properties:{provider:{type:'string',required:true},model:{type:'string',required:true},reasoningEffort:{type:'string'}}}
           : key==='target' ? {type:'object',additionalProperties:false,properties:{kind:{type:'string',required:true},bindingId:{type:'string'},expectedRevision:{type:'number'},rootSessionId:{type:'string'},parentSessionId:{type:'string'},childSessionId:{type:'string'},sessionId:{type:'string'}}}
           : key==='taskRef' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceId','workspaceKey','projectId','missionId','missionGeneration','taskEntityId','taskGeneration','legacySlug','taskId'].map(name=>[name,{type:'string'}]))}
-          : key==='createTask' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceKey','missionId','missionGeneration','taskId','title','team','role','acceptance','description','dependsOn'].map(name=>[name,{type:'string',required:!['description','dependsOn'].includes(name)}]))}
+          : key==='createTask' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceKey','missionId','missionGeneration','taskId','title','team','role','acceptance','description','dependsOn'].map(name=>[name,{type:'string',...(!['description','dependsOn'].includes(name)?{required:true}:{})}]))}
           : ['confirmed','takeover'].includes(key) ? {type:'boolean'}
           : {type:['expectedRevision','limit'].includes(key)?'number':'string'}
         if (spec.required.includes(key)) parameters[key].required=true

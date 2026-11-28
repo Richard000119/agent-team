@@ -673,7 +673,7 @@ test('R1-F2 the root session is shown with its id and the page explains how to c
   const body = ui.text()
   assert.ok(body.includes(ROOT_SESSION), 'the root session id is shown')
   assert.ok(body.includes('可选根会话'), 'the available root sessions are listed for verification')
-  assert.ok(body.includes('Agent 页'), 'the page explains where to change the root session')
+  assert.ok(body.includes('「Agent 团队」按身份选择根会话'), 'the page explains where to change the root session')
   assert.equal(ui.controls(), 0)
 })
 

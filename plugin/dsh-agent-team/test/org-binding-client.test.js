@@ -40,8 +40,8 @@ async function harness(t,options={}) {
   return {host,view,mount,calls,state,storage,open,control,button,select,click,ack,submit,settle,text:()=>text(view.tree),writes:()=>calls.filter(c=>['org-bind','org-unbind'].includes(c.body.action)),journal:()=>JSON.parse(storage.get('dsh-agent-team.org-binding.v1:a')||'null')};
 }
 
-test('normalizes actual main/session-link envelopes and never guesses an absent revision',async()=>{
-  const fixtures=JSON.parse(await readFile(new URL('../../../projects/workbench-next/artifacts/WB-NEXT-011/ui-response-fixtures.json',import.meta.url),'utf8'));
+test('normalizes main/session-link HTTP contract envelopes and never guesses an absent revision',async()=>{
+  const fixtures=JSON.parse(await readFile(new URL('./fixtures/dispatch-http-envelopes.json',import.meta.url),'utf8'));
   const response=fixtures.staleRevision,error=workbenchApiError(response.body,response.status);
   assert.equal(error.code,'BINDING_STALE');assert.equal(error.currentRevision,1);assert.equal(error.message,response.body.error);assert.equal(error.envelope,response.body);
   const nested=workbenchApiError({ok:false,error:{code:'BINDING_STALE',message:'changed',currentRevision:8}},409);assert.equal(nested.currentRevision,8);assert.equal(nested.message,'changed');

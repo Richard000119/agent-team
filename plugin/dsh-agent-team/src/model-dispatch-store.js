@@ -33,22 +33,23 @@ export function createDispatchStore({root,readOnly=false}) {
  mkdirSync(directory,{recursive:true})
  if(lstatSync(directory).isSymbolicLink())fail('PATH_FORBIDDEN',403)
  if(existsSync(file)&&lstatSync(file).isSymbolicLink())fail('PATH_FORBIDDEN',403)
- if(existsSync(file)){
-  const probe=new DatabaseSync(file,{readOnly:true})
-  try{const v=probe.prepare('PRAGMA user_version').get().user_version;if(v!==2)fail('SCHEMA_UNSUPPORTED',503)}finally{probe.close()}
- }
  const db=new DatabaseSync(file)
- db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; PRAGMA journal_mode=DELETE;')
- const version=db.prepare('PRAGMA user_version').get().user_version
- // v1 lacks task-wide occupancy; do not silently upgrade unknown reservations.
- if(version!==0&&version!==2)fail('SCHEMA_UNSUPPORTED',503)
- if(version===0&&db.prepare("SELECT name FROM sqlite_master WHERE type='table'").get())fail('SCHEMA_UNSUPPORTED',503)
- db.exec(`CREATE TABLE IF NOT EXISTS records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,value TEXT NOT NULL);
- CREATE TABLE IF NOT EXISTS requests(id TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,result TEXT NOT NULL);
- CREATE TABLE IF NOT EXISTS occupancy(task_key TEXT PRIMARY KEY,dispatch_id TEXT NOT NULL UNIQUE);
- PRAGMA user_version=2;`)
- const get=id=>{const row=db.prepare('SELECT value FROM records WHERE id=?').get(id);return row?JSON.parse(row.value):null}
  function transaction(fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
+ try{
+  db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL;')
+  // Serialize schema validation and only initialize an empty database. Reopening
+  // an initialized store must not rewrite the schema or change the journal mode.
+  transaction(()=>{
+   const version=db.prepare('PRAGMA user_version').get().user_version
+   if(version===2)return
+   if(version!==0||db.prepare("SELECT name FROM sqlite_master WHERE type='table'").get())fail('SCHEMA_UNSUPPORTED',503)
+   db.exec(`CREATE TABLE records(id TEXT PRIMARY KEY,kind TEXT NOT NULL,value TEXT NOT NULL);
+    CREATE TABLE requests(id TEXT PRIMARY KEY,fingerprint TEXT NOT NULL,result TEXT NOT NULL);
+    CREATE TABLE occupancy(task_key TEXT PRIMARY KEY,dispatch_id TEXT NOT NULL UNIQUE);
+    PRAGMA user_version=2;`)
+  })
+ }catch(error){db.close();throw error}
+ const get=id=>{const row=db.prepare('SELECT value FROM records WHERE id=?').get(id);return row?JSON.parse(row.value):null}
  function put(id,kind,value){db.prepare('INSERT INTO records VALUES(?,?,?)').run(id,kind,canonical(value));return value}
  function requestRecord(id,fingerprint){const old=db.prepare('SELECT * FROM requests WHERE id=?').get(id);if(!old)return null;if(old.fingerprint!==fingerprint)fail('REQUEST_ID_CONFLICT',409);return JSON.parse(old.result)}
  function recover(previewId,requestId,fingerprint){

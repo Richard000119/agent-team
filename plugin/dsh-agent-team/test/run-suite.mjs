@@ -39,6 +39,7 @@ import { writeFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { randomUUID } from "node:crypto"
 import { spawnSync } from 'node:child_process'
 
 const PLUGIN = resolve(fileURLToPath(new URL('..', import.meta.url)))
@@ -48,7 +49,7 @@ const REPO_ROOT = resolve(PLUGIN, '..', '..')
 const SUITE_RUN_ID =
   process.env.SUITE_RUN_ID && process.env.SUITE_RUN_ID.trim()
     ? process.env.SUITE_RUN_ID.trim()
-    : 'default'
+    : randomUUID()
 
 export const BASELINE_SNAPSHOT_PATH = join(
   tmpdir(),
@@ -92,6 +93,7 @@ const SUITE_FILES = [
 ]
 
 async function main() {
+  process.env.SUITE_RUN_ID = SUITE_RUN_ID
   const { treeFingerprint } = await import('./acceptance-v2-fixtures.mjs')
 
   const extra = []
@@ -117,9 +119,11 @@ async function main() {
   // terminal and the parent received NOTHING to parse, so every counter
   // derived from the output read 0 — including the check that the guard
   // went RED.
+  const files = process.argv.includes('--all') ? ['test/*.test.js'] : SUITE_FILES
+  const concurrency = process.env.TEAM_TEST_CONCURRENCY || (process.argv.includes('--all') ? '4' : '1')
   const res = spawnSync(
     process.execPath,
-    ['--test', '--test-concurrency=1', ...SUITE_FILES, ...extra],
+    ['--test', `--test-concurrency=${concurrency}`, ...files, ...extra],
     {
       cwd: PLUGIN,
       encoding: 'utf8',

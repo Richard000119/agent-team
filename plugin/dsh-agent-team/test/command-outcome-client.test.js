@@ -433,7 +433,7 @@ test('6 the Agent team shows each member\'s own route and never substitutes the 
   assert.ok(!body.includes('parent-model') && !body.includes('parent-provider'), 'the parent session model is never substituted')
   const members = flatten(tree).filter(node => node.type === 'article' && classNames(node).includes('atw-member'))
   assert.equal(members.length, 3, 'three real members rendered')
-  const memberB = members.find(node => text(node).includes('member-b'))
+  const memberB = members.find(node => text(node).includes('成员 B'))
   assert.ok(memberB && text(memberB).includes('未观测'), 'a null route is written 未观测')
   assert.ok(!text(memberB).includes('model-a') && !text(memberB).includes('m3'), 'a null route never borrows a sibling route')
   const routes = flatten(tree).filter(node => node.type === 'code').map(node => text(node))
