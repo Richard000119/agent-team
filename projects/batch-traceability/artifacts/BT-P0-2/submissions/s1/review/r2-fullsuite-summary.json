@@ -1,0 +1,42 @@
+{
+  "measuredAt": "2026-11-28",
+  "worktree": "clean @ 6e0f3e9",
+  "elapsedSec": 86,
+  "excludedGuard": "none",
+  "totals": {
+    "tests": 1012,
+    "pass": 998,
+    "fail": 13,
+    "skipped": 1
+  },
+  "failureNames": [
+    "011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions",
+    "__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核",
+    "entry registers the real draft route, advertises default model, and accepts registered non-tracker workspaces",
+    "normalizes actual main/session-link envelopes and never guesses an absent revision",
+    "test\\\\host-route-guard.test.js",
+    "test\\\\index-initialized-after-enable.test.js",
+    "test\\\\manager-store-concurrency.test.js",
+    "test\\\\outcome-lifecycle.test.js",
+    "test\\\\session-link-integration.test.js",
+    "test\\\\task-acceptance-route.test.js",
+    "test\\\\task-dispatch-taskref.test.js",
+    "test\\\\workspace-lifecycle.test.js",
+    "test\\\\workspace-routing.test.js"
+  ],
+  "newFailures": [],
+  "originByFile": {
+    "entry registers the real draft route, advertises default model, and accepts registered non-tracker workspaces": [
+      "ai-draft-backend.test.js"
+    ],
+    "011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions": [
+      "dispatch-form-client.test.js"
+    ],
+    "normalizes actual main/session-link envelopes and never guesses an absent revision": [
+      "org-binding-client.test.js"
+    ],
+    "__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核": [
+      "zzz-acceptance-v2-guard-final.test.js"
+    ]
+  }
+}

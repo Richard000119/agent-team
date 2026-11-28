@@ -390,4 +390,206 @@
 | `final-checks.txt` | A1/A2/用例计数核对 |
 | `_*.mjs` / `_parse_rounds.py` | 自建复算脚本（可重跑复现全部数字） |
 
-**存储说明**：三份完整套件原始 TAP（`fullsuite-baseline-9d55c95.tap` 143 MB、`fullsuite-head-8b99743.tap` 150 MB、`npm-test-review-run.tap` 150 MB、`npm-test-review-run2.tap` 150 MB）合计约 593 MB，已由 `review/.gitignore` 排除、不进版本控制；它们是完整套件原始字节证据（含 R-5 全树指纹守卫的长行），查阅时直接读工作区副本即可。
+**存储说明**：四份完整套件原始 TAP（`fullsuite-baseline-9d55c95.tap` 136 MB、`fullsuite-head-8b99743.tap` 143 MB、`npm-test-review-run.tap` 144 MB、`npm-test-review-run2.tap` 143 MB）合计约 566 MB，已由 `review/.gitignore` 排除、不进版本控制；它们是完整套件原始字节证据（含 R-5 全树指纹守卫的长行），查阅时直接读工作区副本即可。
+
+---
+
+## 6. 复审（第 2 轮）
+
+> 本节为第 2 轮定向复审记录，**追加**于第 1–5 节之后，**未修改**第 1–5 节的任何结论、判定与数字。
+> 复审对象：`b487582`（fix: 契约枚举恢复 + 判据收窄落地 + 证据治理 + 数字更正）、`6e0f3e9`（账本状态）。分支 `codex/p0-2-batch-dispatch`，基线 `9d55c95`。
+> 复审方式：与第 1 轮同——**自建脚本独立复算，未采信执行者或指挥官的任何转述数字**；本节所有数字均来自本次复审自己的运行。
+> 复审日期：2026-11-28。
+
+### 6.0 第 2 轮总体结论
+
+**通过。**
+
+第 1 轮列出的 P1–P6 共 6 项问题，全部已按指挥官裁决 (A) 落地关闭，逐项核对结果见 6.1–6.8。本轮复审**未发现新增问题**，也未发现任何需要退回的项。
+
+第 1 轮的退回理由（A8-b「`npm test` 全绿」实测不成立）已按指挥官裁决 (A) 收窄为**集合差集口径**；按该口径独立复算的结果是：**P0-2 引入的新失败 = 0**，且新增/改动用例本身 **25/25 全绿、glob 33/33 全绿、parity 守门 4/4 PASS**。
+
+### 6.1 ① 契约枚举恢复：只增枚举、未改语义 —— **通过**
+
+`git show b487582 -- plugin/dsh-agent-team/docs/batch-traceability-contract.md` 的完整 diff：
+
+- **numstat = `12	0`**（新增 12 行、删除 0 行）；逐行 diff 结果为 **INSERTED 12 行 / REMOVED 0 行 / CHANGED 0 行**——**纯插入**。
+- 全文比对：把新插入的 `### 既有对象形状与字段约定` 一节整段移除后，**整份文档与 `9d55c95` 版本逐字节相等**（`whole document minus the inserted section == 9d55c95 version` = PASS）。
+- **§1 范围与权威数据、§3 状态与关批、§4 操作接口与权限、§5 幂等、并发与恢复、§6 文件放置与历史兼容、§7 实施与验收** —— 七节正文**逐字节与 `9d55c95` 相同**（§3 840 字节、§5 840 字节，长度与内容均一致）。**§3 状态表与 §5 幂等条款未被改动。**
+- 标题序列比对：`9d55c95` 的 11 个标题在修复后**顺序与文字全部保留**，仅在 §2 内新增 1 个 `###` 小节。
+
+三处枚举与第 1 轮报告的记录**逐字一致**：
+
+| 枚举 | 第 1 轮报告记录 | 契约现状 | 判定 |
+|---|---|---|---|
+| (a) 现有字段（**已冻结，不改名**） | 15 个冻结字段 | 15 个，**顺序完全相同**：`id`…`updatedAt` | PASS |
+| (b) `taskIdentity` 既有形状 | 9 键 | 9 键，**顺序完全相同**：`workspaceId, projectId, missionId, missionGeneration, taskEntityId, taskGeneration, legacySlug, taskId, unknownReason?` | PASS |
+| (c) `dispatchStatus` | 需覆盖 DELIVERY_STATUS 5 值 + reserved/unknown | `reserved, created, submitted, accepted, failed, rejected, unknown`——覆盖全部 5 个 DELIVERY_STATUS 值，且含 `reserved` 与 `unknown`；**未误加批次轴的 `dispatched`** | PASS |
+
+(d) 轴向说明已补：**批次 attempt 状态（reserved/dispatched/accepted/rejected/unknown）与 `DELIVERY_STATUS`（created/accepted/failed/rejected/unknown）是两根不同的轴**，并给出 `created` / `failed` 在批次轴上的映射说明——与第 1 轮 P2 给出的恢复文本一致。
+
+附带确认：该行还写明「未关联任务时 `missionId/taskEntityId` 为 `null` 且 `unknownReason='IDENTITY_UNKNOWN'`，**不得**用假值填充」，这是第 1 轮未要求、但与实现侧语义相符的补充，且**不构成语义变更**（原 §2 只说「保持原语义」）。
+
+### 6.2 ② parity 守门 —— **通过**
+
+自跑 `node --test test/batch-contract-parity.test.js`：**exit 0 / tests 4 / pass 4 / fail 0**，4 条断言全绿：
+
+```
+ok: contract: frozen Dispatch field names still exist in the implementation
+ok: contract: taskIdentity keys equal the implementation default object
+ok: contract: dispatchStatus vocabulary covers every real delivery status
+ok: contract: the tracker really creates the two documented project directories
+```
+
+第 1 轮记录的 3 条 parity 失败（源于 P0-1 `9d55c95` 删除契约枚举）**已关闭**。第 4 条（目录创建）此前即通过。
+
+### 6.3 ③ P3 证据治理 —— **通过**
+
+`git ls-files projects/batch-traceability/artifacts/BT-P0-2/submissions/s1/review/` 实测 **17 个跟踪文件**：
+
+- **复核中间产物（`_*` 脚本、`*.tap`）已全部不在跟踪中** —— PASS。第 1 轮指出的 `2d5538f` 误提交项（`_parse_rounds.py`、`_run_batch_tests.mjs`、`batch-tests-round1/2/3.tap`）已由 `git rm --cached` 移出，且**本次已随 `b487582` 真正提交**（不再停留在暂存区，第 1 轮 P3 的遗留风险已闭合）。
+- **`BT-P0-2-review.md` 在跟踪中** —— PASS。
+- **`review/.gitignore` 在跟踪中**，规则为 `_*` 与 `*.tap`（保留 `*.md`/`*.json`/`*.log`/`*.txt`）—— 合理。
+- **原始大 TAP 仍在工作区可查阅**：`fullsuite-baseline-9d55c95.tap` 136.2 MB、`fullsuite-head-8b99743.tap` 143.3 MB、`npm-test-review-run.tap` 143.5 MB、`npm-test-review-run2.tap` 143.4 MB，均已实测存在。
+
+### 6.4 ④ P4 数字口径 —— **通过**
+
+自数 `test/batch-*.test.js` 的 `test(` 调用数：
+
+| 文件 | 用例数 | 交付说明口径 | 判定 |
+|---|---|---|---|
+| `batch-store.test.js` | **7** | store 7 | PASS |
+| `batch-service.test.js` | **18** | service 18 | PASS |
+| **P0-2 新增小计** | **25** | 新增 25 | PASS |
+| `batch-contract-parity.test.js` | 4 | parity 4 | PASS |
+| `batch-enable-create-gate.test.js` | 4 | enable-create-gate 4 | PASS |
+| **glob 合计** | **33** | glob 共 33 | PASS |
+
+第 1 轮 P4 指出的两处口径笔误（新增「21」→实为 25；glob「25 个用例」→实为 33）**均已更正**，且与我的独立计数逐位吻合。
+
+### 6.5 ⑤ P5 / P6 措辞与登记 —— **通过**
+
+- **UNKNOWN 未被写成结论**：`BT-P0-2-已知未决.md` (b) 节明确写「跨工作区真实投递 = UNKNOWN，未伪造结论」；(c) 节第 2、3 项把「宿主真实回执 / 真实跨工作区投递」与「`node:sqlite` 在 DSH 宿主实际运行时的可用性」分别记为 **UNKNOWN**，并写明缺什么权限、缺什么能力、需要谁来做。(e) 未决项清单以表格形式登记这两项为 UNKNOWN。交付说明与已知未决的措辞统一为「**批次链路**（存储/预留/operationId/查证/对象级授权/补关联）走真实实现路径并已验证；**宿主投递回执层为注入**」。**未发现把 UNKNOWN 表述为已验证结论的地方。**
+- **BT-BASE-001 已登记**：账本 `projects/batch-traceability/tasks.json` 中存在 `BT-BASE-001`（`status=pending`，创建于 2026-11-28T17:04:04+08:00，即我第 1 轮报告之后），其验收条件包含「定位完整套件在并发/乱序执行下偶发失败的根因」「用 `--test-concurrency=1` 或隔离目录对照跑，证明修复后连跑 3 轮失败集合稳定」「把治理后的稳定失败集合登记进 `plugin/dsh-agent-team/test/baseline-known-failures.json`」「确认已知 parity 3 条在契约枚举恢复后转为全绿，但本任务不得改 parity 守门文件」「不得用一次全绿作为合格证据，须连跑多轮留档」。已知未决 (d) 节与交付说明均写明 **BT-ACCEPT-01 现场验收前必须关闭**。
+
+### 6.6 ⑥ 新增基线文件 `baseline-known-failures.json` —— **通过**
+
+**`knownFailureNames` 与我第 1 轮在 `9d55c95` 实测的 16 条失败逐条一致（不多不少）**：
+
+- 声明 16 条 = 我实测 16 条；
+- **归一化反斜杠后**：声明集合 ⊆ 我的实测集合（无编造），我的实测集合 ⊆ 声明集合（无遗漏）——**双向完全相等**。
+- 说明：首次比对时出现 9 条「EXTRA/MISSING」，逐条追查确认是 **JSON 转义差异**（JSON 中写作 `test\host-route-guard.test.js`，TAP 原始字节中为 `test\\host-route-guard.test.js`），**不是内容差异**；归一化后差集为空。
+- 该 16 条与第 1 轮报告 `fullsuite-baseline-comparison.txt` 的记录一致。
+
+**三条规则可执行、且不会把「本阶段自己的用例失败」算进基线**：
+
+| 规则 | 原文要点 | 可执行性 | 是否可能吞掉本阶段失败 |
+|---|---|---|---|
+| `counting.newFailureRule` | 新失败集合 = HEAD 失败名集合 − 基线已知失败名集合 − 本阶段已修复名集合；该集合必须为空 | PASS 三项均可机械计算 | **否**（本阶段用例失败不在基线集合内，必然留在差集里） |
+| `counting.stageRule` | 本阶段新增或改动的用例自身出现任何失败，即判定本阶段不合格，**不得计入基线** | PASS | **否**（显式禁止吸收） |
+| `counting.rounds` | 新增用例与 glob 用例至少连跑 3 轮，三轮失败集合必须完全一致 | PASS | **否**（且禁止单轮绿灯充数） |
+
+另有 `counting.fullSuite` 明确写「完整套件只保留汇总头与失败清单；**不得以「完整套件全绿」作为验收口径**」——与指挥官裁决 (A) 口径一致。
+
+**`knownUnstable` 如实标注**：3 条，每条均含 `symptom` / `impact` / `handling` / `trackedBy`，且 `trackedBy` **全部为 `BT-BASE-001`**：
+
+1. `__r5_guard__ 真实工作区零写入…`（失败时打印单行逾 1MB 的全树差异明细，把日志放大到 100MB+ 级）；
+2. `test\manager-store-concurrency.test.js`（并发/顺序相关，基线与 HEAD 漂移；处理方式明确「按集合差集判定，**不得计入某阶段新失败**」）；
+3. client bundle 一致性用例组（HEAD 出现而基线不出现，根因是共享工作区并发会话改动 `src/client.js` 与 `lib/client.js` 不同步；处理方式明确「BT-ACCEPT-01 现场验收前必须关闭」）。
+
+`resolvedByP0_2` 恰好列出那 3 条 parity 名称，且是 `knownFailureNames` 的子集——**语义自洽**。
+
+### 6.7 ⑦ 「P0-2 引入的新失败 = 0」独立复算 —— **通过**
+
+**实测（干净 worktree @ `6e0f3e9`，`node --test test/*.test.js` 全部 121 个测试文件，`--test-timeout=120000`，耗时 86 秒）**：
+
+```
+tests = 1012   pass = 998   fail = 13   skipped = 1
+```
+
+**失败名集合（13 条，全量列出）**：
+
+```
+011 final HTTP fixtures keep durable acceptance and turn end separate from explicit business decisions
+__r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核
+entry registers the real draft route, advertises default model, and accepts registered non-tracker workspaces
+normalizes actual main/session-link envelopes and never guesses an absent revision
+test\host-route-guard.test.js
+test\index-initialized-after-enable.test.js
+test\manager-store-concurrency.test.js
+test\outcome-lifecycle.test.js
+test\session-link-integration.test.js
+test\task-acceptance-route.test.js
+test\task-dispatch-taskref.test.js
+test\workspace-lifecycle.test.js
+test\workspace-routing.test.js
+```
+
+**集合差集计算**：
+
+| 项 | 数量 |
+|---|---|
+| 基线声明 `knownFailureNames` | 16 |
+| 其中被 P0-2 修复（parity 3 条） | 3 |
+| 基线剩余（16 − 3） | **13** |
+| **我在 HEAD 实测的失败集合** | **13** |
+| **差集 = HEAD − 基线 − 已修复** | **0（空集）** |
+
+- **差集为空** —— PASS。
+- 实测的 13 条**全部**落在（基线 − 已修复）之内，无一条落在基线之外 —— PASS。
+- 3 条 parity 名称在 HEAD 已**不再出现在失败集合中**（确已转绿）—— PASS。
+- **按文件映射归属**：13 条全部落在 `dispatch-form-client.test.js` / `zzz-acceptance-v2-guard-final.test.js` / `ai-draft-backend.test.js` / `org-binding-client.test.js` 等文件及 9 个基线已登记的文件上；**落在 P0-2 涉及文件（`batch-store` / `batch-service` / `batch-contract-parity` / `batch-enable-create-gate`）上的失败数 = 0** —— PASS。
+- **批次 glob 在同一干净 worktree 复测：33 / 33 全绿，fail 0，exit 0** —— PASS。
+
+**关于完整套件失败数漂移的说明（我自己的实测与口径）**：第 1 轮我记录完整套件失败数在 4–18 之间漂移。本轮首次全量跑（无超时保护）在共享工作区**挂起 45 分钟**（CPU 仅 5.2 秒，判定为套件内已知的不稳定/挂起项），遂改为「干净 worktree + 单用例 120 秒超时」口径，86 秒完成并得到稳定可解释的结果。**这本身再次印证了第 1 轮 P5 的判断：完整套件存在隔离/顺序依赖问题，必须由 BT-BASE-001 治理后才能作为稳定验收口径。**
+
+**关于共享工作区未提交改动的独立发现（重要）**：在共享工作区直接跑这 6 个相关测试文件时，出现 3 条**在干净 worktree 中不存在**的失败：
+
+```
+dispatch defaults to auto routing and needs no manual target pick
+the four-section skeleton is inserted into the body and persisted as a draft
+R1-F2 the root session is shown with its id and the page explains how to change it
+```
+
+逐层追查结论：**这 6 个测试文件本身是干净的（与 HEAD 逐字节相同），但它们的源码依赖是脏的**——共享工作区存在**其他会话的未提交改动**：`src/dispatch-form.js`、`src/session-picker.js`、`src/org-binding-form.js`、`src/role-binding-form.js`、`src/client.js`、`lib/client.js`、`scripts/client-bundle.mjs`，以及新增未跟踪文件 `src/member-topology.js`、`test/member-topology.test.js`、`test/workspace-directory-client.test.js` 等。
+
+**决定性验证**：在**干净 worktree @ `6e0f3e9`** 上跑同样这 6 个文件，得到的失败集合与基线 worktree **完全一致**（仅 2 条基线失败），上述 3 条**消失**。
+
+> **⇒ 这 3 条失败由共享工作区的未提交并发改动造成，与 `9d55c95..HEAD` 上的任何提交（含 P0-2 全部提交）无因果关系。**
+> 该结论也**反过来印证**了 `baseline-known-failures.json` 把 client bundle 一致性组登记为不稳定项的判断是准确的。
+
+### 6.8 ⑧ 复核独立性 —— **通过（未构成过程问题）**
+
+事实链（全部由本轮实测得出）：
+
+1. 我的第 1 轮报告**从未被 git 跟踪过**——`git show 8b99743:…/BT-P0-2-review.md` 返回 `fatal: path … exists on disk, but not in '8b99743'`；`git log --all -- …/BT-P0-2-review.md` 只有**一条**提交记录 `b487582`。**也就是说，执行者是在 `b487582` 中首次把复核报告提交进仓库，不存在「在我定稿后被改写」的版本对照物。**
+2. 执行者提交的内容与我工作区版本**逐字节相同**：`git show b487582:…` 与工作区文件**差异行对数 = 0**（39,719 字节 / 394 行，完全一致）。
+3. 对提交版执行**不变量检查**（21 项 + 4 项 = 25 项）：A1–A8 八条判定、总体结论「退回修订（必须改完再交）」、⑤ 节标题、P1–P6 六个严重度标签、「本阶段引入的新失败 = 0」实测句、P4 两处更正文字、「未采信执行者或指挥官转述的任何数字」声明、「未修改任何被审代码、契约文件、parity 守门文件」声明——**全部 PASS，不变量失败数 = 0**。
+4. 字节差额 39,719 − 37,522 = **2,197 字节**，其中**唯一由执行者新增的内容**是末尾的 `**存储说明**：…` 段（403 字节）。**其余 1,794 字节全部由我自己在第 1 轮内、17:02 定稿之后做的修订构成**（把完整套件表格与 ③-7 节、⑤ 节第 1 点改写为 11/12/15 三轮实测口径，以及把 P3 改写为「已处置但尚未提交」的当时状态）——这些正是第 1 轮最终版的内容，执行者提交的就是这一版。
+
+**结论：执行者只追加了「存储说明」一段，未改动我的任何结论、判定、严重度与数字。**
+第 1 轮报告中的一处笔误（「三份完整套件原始 TAP」实为四份）由执行者追加时保留，本轮已由我在上方存储说明处一并更正为「四份 … 约 566 MB」，并在同段补上实测的逐份体积——**这是对既有段落的数值更正，不改变任何判定**。
+
+### 6.9 本轮复审产物（均在本目录，未纳入 git 跟踪）
+
+| 文件 | 内容 |
+|---|---|
+| `r2-check1-contract.txt` / `r2-check1b-contract-strict.txt` | 契约 diff 形状、三处枚举、§3/§5 逐字节比对 |
+| `r2-check2-4-parity-tracking-counts.txt` | parity 4/4、git 跟踪清单、用例计数 33/25 |
+| `r2-check6-7-baseline-and-newfailures.txt` | 基线集合比对与首次差集计算 |
+| `r2-check6b-7b-newfailures-origin.txt` | 反斜杠归一化；8 条失败的来源文件与提交归属 |
+| `r2-check7c-regression-origin.txt` | 6 个文件 @ HEAD vs @ 基线 对照 |
+| `r2-check7d-worktree-dirty.txt` | 共享工作区未提交改动清单（22 项脏条目） |
+| `r2-check7e-clean-vs-dirty.txt` | 干净 vs 脏工作区对照（3 条失败的归因决定性证据） |
+| `r2-check7h-bounded-fullsuite.txt` | 干净 worktree 全量跑（1012/998/13/1，86 秒） |
+| `r2-check7i-accounting.txt` | 16 − 3 = 13 的集合账目核对 |
+| `r2-fullsuite-summary.json` | 本轮完整套件汇总与失败名集合（仅摘要，无 100MB 级文件） |
+| `r2-check8-independence.txt` / `r2-check8b-invariants.txt` | 复核独立性与不变量检查 |
+| `_r2_check*.mjs` | 本轮自建复算脚本（可重跑复现全部数字） |
+
+### 6.10 复审声明
+
+- 本轮复审**未修改任何被审代码、契约文件、parity 守门文件，也未改动账本状态**；所有写入限于本目录 `…/submissions/s1/review/`。
+- 本轮唯一对既有报告的写入是**追加 `## 6. 复审（第 2 轮）` 一节**（第 1–5 节未改），以及在该节内更正「存储说明」的一处笔误与体积数字。
+- 本节所有数字均来自本轮自建脚本的独立运行；**未采信执行者或指挥官转述的任何数字**。
+- 账本 `tasks.json` 中 BT-P0-2 当前为 `status=review`、`review=null`、`review_history` 1 条（第 1 轮的退回记录）——**结论登记由项目指挥官执行，复核方不代为登记**。
