@@ -174,3 +174,44 @@ test('回报与未回报状态按提交版本隔离，不继承上一版回报',
     assert.deepEqual(summary2.body.summary.unreported, [])
   } finally { h.close() }
 })
+
+test('目标绑定的项目指挥必须先登记主体才能交付，且不能自己复核', async () => {
+  const h = harness()
+  try {
+    await register(h, 'user:bob', ['reviewer'], 'ws-a')
+    const { batchId, revision } = await bootstrap(h)
+
+    // 指挥槽位在接单口径里已授权，但交付需要可追溯主体：未登记的指挥槽位被拒（N-19 现状）
+    const commander = {
+      kind: 'session', sessionId: 'sess-ws-a', workspaceId: 'ws-a',
+      slot: 'project-commander', bindingId: 'bind-ws-a', revision: 1,
+    }
+    const denied = await submit(h, { batchId, revision, caller: commander })
+    assert.equal(denied.status, 403, JSON.stringify(denied.body))
+    assert.equal(denied.body.error.code, 'PRINCIPAL_REQUIRED')
+
+    // 同一会话按 §7.1 登记主体后即可交付
+    await register(h, 'user:dana', ['executor'], 'ws-a', { sessionId: 'sess-ws-a' })
+    const submitted = await submit(h, { batchId, revision, caller: commander, summary: '指挥登记后交付' })
+    assert.equal(submitted.status, 200, JSON.stringify(submitted.body))
+
+    // 该会话不能拿自己当审核人；登记审核人可复核，独立性依据标注未核验
+    const selfReview = await h.ask({
+      action: 'task-review', requestId: 'rev-cmd', batchId, targetId: 'ws-a',
+      expectedRevision: submitted.body.revision, submissionId: submitted.body.submission.submissionId,
+      decision: 'approved',
+    }, commander)
+    assert.equal(selfReview.status, 409, JSON.stringify(selfReview.body))
+    assert.equal(selfReview.body.error.code, 'SELF_REVIEW_FORBIDDEN')
+
+    const approved = await h.ask({
+      action: 'task-review', requestId: 'rev-bob', batchId, targetId: 'ws-a',
+      expectedRevision: submitted.body.revision, submissionId: submitted.body.submission.submissionId,
+      decision: 'approved',
+    }, BOB)
+    assert.equal(approved.status, 200, JSON.stringify(approved.body))
+    assert.equal(approved.body.independence.identitySource, 'owner-registration')
+    assert.equal(approved.body.independence.verified, false)
+    assert.equal(approved.body.independence.distinct, true)
+  } finally { h.close() }
+})

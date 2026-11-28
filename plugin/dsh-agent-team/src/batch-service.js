@@ -145,8 +145,9 @@ export function createBatchService({
   /** 执行资格：owner、目标绑定的项目指挥，或在目标工作区登记的受信执行人。 */
   async function assertExecutor(auth, principal, target) {
     if (auth?.kind === 'owner') return { kind: 'owner' }
-    // 没有可解析的主体键就不存在可追溯的执行主体：不能用共享常量顶替（契约 §7）。
-    if (!principal?.key) fail('PRINCIPAL_REQUIRED', 403, '需要 owner、目标项目指挥或已登记受信执行人，且必须能解析到稳定主体')
+    // 交付必须落到可追溯的稳定主体（契约 §7）：未登记的主体键不能顶替身份。
+    // 目标绑定的项目指挥若要交付，需先按 §7.1 登记主体；接单授权不自动转化为交付主体。
+    if (!principal?.key) fail('PRINCIPAL_REQUIRED', 403, '需要 owner 或已登记受信执行人，且必须能解析到稳定主体（项目指挥需先登记主体）')
     const row = grantOf(principal, target.workspaceId, 'executor')
     if (row) return { kind: 'principal', principal: row }
     try {
