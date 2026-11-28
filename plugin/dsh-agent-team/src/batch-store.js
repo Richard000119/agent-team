@@ -383,6 +383,10 @@ export function createBatchStore({ controlRoot, file } = {}) {
       const row = open().prepare('SELECT * FROM batches WHERE batch_id=?').get(batchId)
       return row ? ROWS.batch(row) : null
     },
+    /** 只读批次目录：新批次在前。可见性由服务层按调用方范围裁剪。 */
+    listBatches() {
+      return open().prepare('SELECT * FROM batches ORDER BY created_at DESC, batch_id DESC').all().map(ROWS.batch)
+    },
     bumpRevision(batchId, at) {
       open().prepare('UPDATE batches SET revision = revision + 1 WHERE batch_id=?').run(batchId)
       return this.getBatch(batchId).revision

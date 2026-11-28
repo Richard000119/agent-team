@@ -5,6 +5,7 @@ import { roleBindingPreview, rootOperationUncertain, roleCandidatePending, bindi
 import { sessionPickerReason, sessionPickerErrorText, renderSessionPicker } from './session-picker.js'
 import { createDispatchWorkbench } from './dispatch-form.js'
 import { createOrgBindingWorkbench, workbenchApiError } from './org-binding-form.js'
+import { applyBatchDraftResult, batchDraftKey, batchDraftParse, batchDraftState, batchDraftTemplate, nextBatchDraft } from './batch-draft.js'
 ﻿/* Dependency-free desktop workbench client. React is supplied by the host. */
 const API = '/api/agent-team'
 // The model dispatch contract has its own exact route. It is never reached through
@@ -255,12 +256,16 @@ const MANAGER_CSS = `
 .atw-agent-route code{font-size:12px;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
 `
   const CSS = `
-.atw-form-section{margin-bottom:24px;display:grid;gap:16px;min-width:0}.atw-form-section>h3{font-size:14px}.atw-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.atw-span-all{grid-column:1/-1}.atw-help{font-size:13px;line-height:1.6;color:var(--atw-muted);margin-top:6px}.atw-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.atw-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:16px 0}.atw-summary-grid>p{padding:12px;background:var(--atw-bg);border-radius:8px}.atw-technical{font:12px/1.65 ui-monospace,monospace;overflow-wrap:anywhere;max-height:280px;overflow:auto}.atw-status-note{padding:12px 16px;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:8px;margin:12px 0}:is(.atw,.dsh-agt) input:is([type=checkbox],[type=radio]){width:16px;height:16px;min-height:0;padding:0;flex:none;accent-color:var(--atw-accent)}:is(.atw,.dsh-agt) summary{cursor:pointer;min-height:28px;padding-block:4px}:is(.atw,.dsh-agt) summary:focus-visible{outline:2px solid var(--atw-accent-text);outline-offset:2px}:is(.atw,.dsh-agt) h4{font-size:14px;margin:16px 0 8px}.atw-manager-pane+.atw-manager-pane{margin-top:16px}.atw-workspace-details{display:grid;gap:12px}.atw-workspace-details>.atw-summary-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:0}.atw-service-summary{margin:12px 0;padding:12px 16px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-card)}.atw-service-summary>.atw-disclosure{padding:0;border:0;background:none;margin:4px 0 0}.atw-service-summary>.atw-row>.atw-help{margin:0}.atw-service-summary>button{margin:8px 8px 0 0}.atw-collaboration>.atw-manager-pane{padding:16px;margin-top:12px}.atw-collaboration>.atw-manager-pane>h3{margin-bottom:8px}.atw-collaboration .atw-form-section{gap:10px;margin-bottom:8px}.atw-collaboration .atw-form-section .atw-field{margin-bottom:4px}.atw-collaboration .atw-actions{margin-top:8px}.atw-collaboration .atw-disclosure{margin:6px 0;padding:6px 10px}.atw-workspace-details>form{padding:20px;border:1px solid var(--atw-line);border-radius:10px}.atw-workspace-details>form>p{margin:8px 0}.atw-workspace-details [role=alert]{--atw-text:#B42318;--atw-muted:#8d2921;color:var(--atw-text);background:#FEF3F2;padding:12px;border-radius:8px}.atw-model-scroll{scrollbar-gutter:stable}
+.atw-form-section{margin-bottom:24px;display:grid;gap:16px;min-width:0}.atw-form-section>h3{font-size:14px}.atw-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.atw-span-all{grid-column:1/-1}.atw-help{font-size:13px;line-height:1.6;color:var(--atw-muted);margin-top:6px}.atw-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.atw-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:16px 0}.atw-summary-grid>p{padding:12px;background:var(--atw-bg);border-radius:8px}.atw-technical{font:11.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:color-mix(in srgb,var(--atw-text) 4%,var(--atw-bg));border:1px solid color-mix(in srgb,var(--atw-line) 80%,transparent);border-radius:6px;padding:8px 12px}.atw-status-note{padding:12px 16px;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:8px;margin:12px 0}:is(.atw,.dsh-agt) input:is([type=checkbox],[type=radio]){width:16px;height:16px;min-height:0;padding:0;flex:none;accent-color:var(--atw-accent)}
+:is(.atw,.dsh-agt) details{border:1px solid var(--atw-line);border-radius:8px;background:color-mix(in srgb,var(--atw-card) 60%,var(--atw-bg));overflow:hidden;margin:8px 0;transition:border-color 150ms}:is(.atw,.dsh-agt) details:hover{border-color:color-mix(in srgb,var(--atw-accent) 35%,var(--atw-line))}:is(.atw,.dsh-agt) details[open]{background:var(--atw-card)}:is(.atw,.dsh-agt) details>summary{cursor:pointer;min-height:30px;padding:6px 10px;list-style:none;display:flex;align-items:center;user-select:none;transition:background-color 140ms;border-radius:6px;font-weight:600;font-size:12.5px}:is(.atw,.dsh-agt) details>summary::-webkit-details-marker{display:none}:is(.atw,.dsh-agt) details>summary:hover{background:color-mix(in srgb,var(--atw-line) 25%,transparent)}:is(.atw,.dsh-agt) details>summary::before{content:"";display:inline-block;width:5px;height:5px;border-right:2px solid var(--atw-muted);border-bottom:2px solid var(--atw-muted);transform:rotate(-45deg);transition:transform 160ms cubic-bezier(0.4,0,0.2,1),border-color 140ms;flex:none;margin-inline:2px 8px}:is(.atw,.dsh-agt) details[open]>summary::before{transform:rotate(45deg);border-color:var(--atw-accent)}:is(.atw,.dsh-agt) details[open]>summary{border-bottom:1px solid color-mix(in srgb,var(--atw-line) 55%,transparent);background:color-mix(in srgb,var(--atw-accent) 4%,transparent);border-radius:0}:is(.atw,.dsh-agt) details>:not(summary){padding-inline:12px}:is(.atw,.dsh-agt) details>:not(summary):first-of-type{padding-top:10px}:is(.atw,.dsh-agt) details>:not(summary):last-child{padding-bottom:10px}
+:is(.atw,.dsh-agt) summary:focus-visible{outline:2px solid var(--atw-accent-text);outline-offset:2px}:is(.atw,.dsh-agt) h4{font-size:14px;margin:16px 0 8px}.atw-manager-pane+.atw-manager-pane{margin-top:16px}.atw-workspace-details{display:grid;gap:12px}.atw-workspace-details>.atw-summary-grid{grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:0}.atw-service-summary{margin:12px 0;padding:12px 16px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-card)}.atw-service-summary>.atw-disclosure{padding:0;border:0;background:none;margin:4px 0 0}.atw-service-summary>.atw-row>.atw-help{margin:0}.atw-service-summary>button{margin:8px 8px 0 0}.atw-collaboration>.atw-manager-pane{padding:16px;margin-top:12px}.atw-collaboration>.atw-manager-pane>h3{margin-bottom:8px}.atw-collaboration .atw-form-section{gap:10px;margin-bottom:8px}.atw-collaboration .atw-form-section .atw-field{margin-bottom:4px}.atw-collaboration .atw-actions{margin-top:8px}.atw-collaboration .atw-disclosure{margin:6px 0;padding:6px 10px}.atw-workspace-details>form{padding:20px;border:1px solid var(--atw-line);border-radius:10px}.atw-workspace-details>form>p{margin:8px 0}.atw-workspace-details [role=alert]{--atw-text:#B42318;--atw-muted:#8d2921;color:var(--atw-text);background:#FEF3F2;padding:12px;border-radius:8px}.atw-model-scroll{scrollbar-gutter:stable}
 .atw-collaboration{container:collaboration / inline-size}.atw-collab-nav{display:flex;flex-wrap:wrap;gap:6px;padding:4px;margin:12px 0;background:color-mix(in srgb,var(--atw-line) 24%,var(--atw-bg));border:1px solid var(--atw-line);border-radius:10px}.atw-collab-nav button{border-color:transparent;background:transparent}.atw-collab-nav button[aria-current=page]{background:var(--atw-card);border-color:var(--atw-line);font-weight:650}.atw-collab-layout{display:grid;grid-template-columns:minmax(210px,.32fr) minmax(0,1fr);gap:14px;align-items:start;min-width:0}.atw-collab-layout>*{min-width:0}.atw-collab-stepper{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}.atw-collab-step{display:inline-flex;align-items:center;gap:7px}.atw-collab-step[aria-current=step]{border-color:var(--atw-accent);background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw-collab-step-number{display:grid;place-items:center;border-radius:50%;width:22px;height:22px;background:var(--atw-bg);font-weight:700}.atw-collab-summary-mobile{display:none}@container collaboration (max-width:820px){.atw-collab-layout{grid-template-columns:minmax(0,1fr)}.atw-collab-summary-desktop{display:none}.atw-collab-summary-mobile{display:block}}
 
 @media(max-width:760px){.atw-form-grid{grid-template-columns:1fr}.atw-modal-overlay{padding:12px}.atw-project-dialog{padding:12px}.atw-modal-body{padding:16px}.atw-archive-tools input{flex:1;min-width:0}}
 
-.atw-disclosure{margin:10px 0;padding:10px 12px;background:rgba(127,127,127,.05);border:1px solid rgba(127,127,127,.2);border-radius:8px;overflow-wrap:anywhere}.atw-disclosure>summary{cursor:pointer;font-weight:600}.atw-disclosure[open]>summary{margin-bottom:10px}.atw-manager-pane h3{margin:0 0 14px}.atw-manager-pane .atw-primary{margin-top:12px}.atw-manager-pane .atw-error{padding:10px;border-left:3px solid currentColor}
+.atw-disclosure{margin:8px 0;border:1px solid var(--atw-line);border-radius:8px;background:color-mix(in srgb,var(--atw-card) 60%,var(--atw-bg));overflow:hidden;overflow-wrap:anywhere;transition:border-color 150ms}.atw-disclosure:hover{border-color:color-mix(in srgb,var(--atw-accent) 35%,var(--atw-line))}.atw-disclosure[open]{background:var(--atw-card);box-shadow:0 1px 3px rgba(0,0,0,.03)}.atw-disclosure>summary{cursor:pointer;font-weight:600;font-size:12.5px;padding:8px 12px;display:flex;align-items:center;min-height:30px;user-select:none;list-style:none}.atw-disclosure>summary::-webkit-details-marker{display:none}.atw-disclosure[open]>summary{margin-bottom:0;border-bottom:1px solid color-mix(in srgb,var(--atw-line) 55%,transparent);background:color-mix(in srgb,var(--atw-accent) 4%,transparent)}.atw-disclosure>:not(summary){padding-inline:12px}.atw-disclosure>:not(summary):first-of-type{padding-top:10px}.atw-disclosure>:not(summary):last-child{padding-bottom:10px}.atw-manager-pane h3{margin:0 0 14px}.atw-manager-pane .atw-primary{margin-top:12px}.atw-manager-pane .atw-error{padding:10px;border-left:3px solid currentColor}
+
+.atw-chain-hero{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--atw-line)}.atw-chain-title{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;margin-bottom:6px;line-height:1.4}.atw-chain-meta{font-size:12px;color:var(--atw-muted);margin:0 0 10px}.atw-chain-why{padding:8px 12px;background:color-mix(in srgb,var(--atw-accent) 5%,var(--atw-bg));border-left:3px solid var(--atw-accent);border-radius:6px;font-size:12.5px;line-height:1.6;margin:8px 0;color:var(--atw-text)}.atw-chain-why strong{color:var(--atw-accent-text);font-weight:650}.atw-chain-action{margin:14px 0;padding:14px;border:1px solid var(--atw-line);border-radius:10px;background:var(--atw-card);box-shadow:0 1px 4px rgba(0,0,0,.03)}.atw-chain-action h4{margin:0 0 10px;font-size:13.5px;font-weight:650}.atw-chain-note{padding:10px 14px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-bg);margin:12px 0}.atw-chain-evidence{margin-top:14px;display:grid;gap:8px}
 
 .atw{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;height:100%;width:100%;overflow:hidden;color:var(--atw-text);background:var(--atw-bg);background:linear-gradient(145deg,color-mix(in srgb,var(--atw-accent) 4%,var(--atw-bg)),var(--atw-bg) 55%);font-family:inherit;font-size:13px;line-height:20px;isolation:isolate;position:relative;container-type:inline-size}
 .atw,.dsh-agt{--atw-text:var(--dsw-alias-label-primary,#202124);--atw-muted:var(--dsw-alias-label-secondary,#565b66);--atw-bg:var(--dsw-alias-bg-layer-1,#f3f4f7);--atw-card:var(--dsw-alias-bg-layer-2,#fff);--atw-line:var(--dsw-alias-border-l2,rgba(25,30,40,.13));--atw-accent:var(--dsw-static-blue-600,#2563eb);--atw-accent-foreground:#fff;--atw-accent-text:var(--atw-accent);--atw-material:color-mix(in srgb,var(--atw-card) 82%,transparent);--atw-material-strong:color-mix(in srgb,var(--atw-card) 94%,transparent);--atw-shadow:0 16px 48px rgba(0,0,0,.16),0 2px 8px rgba(0,0,0,.08);--atw-radius-control:7px;--atw-radius-panel:12px;--atw-control-text:var(--atw-text)}
@@ -310,25 +315,31 @@ const MODEL_CSS = `
 // approved prototype, which derived them from the .atw-outcome-* palette.
 const COCKPIT_CSS = `
 .atw-cockpit-root{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.atw-mission{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:7px 16px;border-bottom:1px solid var(--atw-line);background:var(--atw-card);flex-wrap:wrap}
-.atw-mission-proj{font-weight:650;font-size:14px}
+.atw-mission{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:8px 16px;border-bottom:1px solid var(--atw-line);background:var(--atw-card);flex-wrap:wrap;box-shadow:0 1px 2px rgba(0,0,0,.02)}
+.atw-mission-proj{font-weight:700;font-size:13.5px;padding:4px 10px;border-radius:6px;border:1px solid var(--atw-line);background:color-mix(in srgb,var(--atw-line) 15%,var(--atw-bg));color:var(--atw-text);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:border-color 140ms}
+.atw-mission-proj:hover{border-color:var(--atw-accent)}
 .atw-cockpit-wrap{flex:1;min-height:0;overflow:hidden;padding:12px 16px;display:flex;flex-direction:column;gap:8px;container:cockpit-layout / inline-size}
 .atw-cockpit-notices{flex:none;min-height:0;max-height:30%;overflow:auto;overscroll-behavior:contain}.atw-cockpit-notices:empty{display:none}.atw-cockpit-notices>.atw-banner{margin-bottom:8px}
 .atw-cockpit{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);grid-template-areas:'queue team' 'queue outcomes';grid-template-rows:minmax(0,1fr) minmax(96px,.6fr);gap:12px;flex:1;min-height:0;min-width:0;overflow:hidden}.atw-cockpit.has-empty-team{grid-template-rows:auto minmax(0,1fr)}.atw-cockpit.has-empty-outcomes{grid-template-rows:minmax(0,1fr) auto}.atw-cockpit.has-empty-team.has-empty-outcomes{grid-template-rows:auto minmax(0,1fr);align-content:start}.atw-cockpit.has-empty-team.has-empty-outcomes>.atw-zone-out{align-self:start}
-.atw-zone{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:12px;padding:12px;min-width:0;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.atw-zone{background:var(--atw-card);border:1px solid var(--atw-line);border-radius:12px;padding:12px;min-width:0;display:flex;flex-direction:column;min-height:0;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.02)}
 .atw-zone-queue{grid-area:queue}
 .atw-zone-team{grid-area:team;overflow:auto;overscroll-behavior:contain}.atw-zone-team>.atw-zone-head,.atw-zone-team>.atw-team-more,.atw-zone-team>.atw-team-foot{flex-shrink:0}.atw-zone-team>.atw-teamlist{flex:1 0 auto;min-height:40px;overflow:visible}
 .atw-zone-out{grid-area:outcomes;min-height:0;overflow:auto;background:none;border:0;padding:0;overscroll-behavior:contain}.atw-zone-team.is-empty{gap:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start}.atw-zone-team.is-empty>.atw-zone-head,.atw-zone-team.is-empty>.atw-team-foot{grid-column:1/-1;margin:0}.atw-zone-team.is-empty>.atw-teamlist{min-height:0;align-self:center;color:var(--atw-muted)}.atw-zone-team.is-empty>.atw-team-more{margin:0;align-self:center}.atw-zone-out.is-empty{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}.atw-zone-out.is-empty>.atw-zone-head{margin:0}.atw-zone-out.is-empty .atw-outcomes{display:block}.atw-zone-out>.atw-outcomes{grid-template-columns:1fr;gap:8px}.atw-zone-out .atw-outcome{min-width:0}
 .atw-zone-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .atw-zone-head h2{font-size:14px;font-weight:650}
 .atw-qlist{display:flex;flex-direction:column;gap:8px;flex:1;overflow:auto;min-height:0;overscroll-behavior:contain}
-.atw-qcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start;border:1px solid var(--atw-line);border-radius:8px;padding:12px 14px;background:var(--atw-card)}
+.atw-qcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:start;border:1px solid var(--atw-line);border-radius:10px;padding:12px 14px;background:var(--atw-card);box-shadow:0 1px 2px rgba(0,0,0,.02);transition:border-color 160ms,box-shadow 160ms,transform 120ms}
+.atw-qcard:hover{border-color:color-mix(in srgb,var(--atw-accent) 40%,var(--atw-line));box-shadow:0 3px 12px rgba(0,0,0,.05)}
 .atw-qcard .atw-prio{grid-row:1/span 4;margin-top:2px}
-.atw-qttl{font-size:13px;font-weight:650;line-height:1.4}
-.atw-qmeta{grid-column:2;font-size:13px;color:var(--atw-muted)}
-.atw-qwhy{grid-column:2;font-size:12px;margin-top:4px}
-.atw-qrel{grid-column:2;font-size:13px;color:var(--atw-muted);margin-top:6px}
-.atw-qgo{grid-column:3;grid-row:1/span 4;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.atw-qttl{font-size:13.5px;font-weight:700;color:var(--atw-text);line-height:1.45;letter-spacing:-.1px}
+.atw-qmeta{grid-column:2;font-size:11.5px;color:var(--atw-muted);margin-top:1px}
+.atw-qwhy{grid-column:2;font-size:12.5px;line-height:1.55;margin-top:4px;padding:6px 10px;background:color-mix(in srgb,var(--atw-accent) 4%,var(--atw-bg));border-radius:6px;border-left:3px solid var(--atw-accent);color:var(--atw-text)}
+.atw-qwhy strong{color:var(--atw-accent-text);font-weight:650}
+.atw-qrel{grid-column:2;font-size:11.5px;color:var(--atw-muted);margin-top:3px}
+.atw-qgo{grid-column:3;grid-row:1/span 4;display:flex;flex-direction:column;gap:6px;align-items:stretch;min-width:68px}
+.atw-qgo button.atw-primary{padding:5px 12px;font-weight:650;font-size:12px;border-radius:6px;text-align:center;box-shadow:0 1px 3px rgba(37,99,235,.2)}
+.atw-qgo button.atw-link{text-decoration:none!important;font-size:11.5px;text-align:center;color:var(--atw-muted)!important;padding:3px 6px;border-radius:5px}
+.atw-qgo button.atw-link:hover{color:var(--atw-accent-text)!important;background:color-mix(in srgb,var(--atw-line) 25%,transparent)!important;text-decoration:none!important}
 .atw-qcard.suggested{border-style:dashed}
 .atw-qcard.suggested .atw-qttl{font-size:13px;font-weight:600;color:var(--atw-muted)}
 .atw-qsep{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--atw-muted)}
@@ -341,8 +352,8 @@ const COCKPIT_CSS = `
 .atw-prio.PX{color:var(--atw-muted);background:var(--atw-bg);border-color:var(--atw-line)}
 .atw-teamlist{display:flex;flex-direction:column;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
 .atw-topology{margin-block:12px}.atw-topology-list{list-style:none;margin:8px 0;padding-inline-start:12px;border-inline-start:1px solid var(--atw-line)}.atw-topology-list>li{margin-block:8px;min-width:0;overflow-wrap:anywhere}.atw-topology summary{cursor:pointer}.atw-topology-heading{margin-block:8px}.atw-topology .atw-member{margin-top:6px}
-.atw-teamrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:3px 9px;align-items:center;width:100%;text-align:left;padding:8px 10px;background:none;border:0;border-bottom:1px solid var(--atw-line);border-radius:0}
-.atw-teamrow:hover{background:var(--atw-bg)}
+.atw-teamrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:3px 9px;align-items:center;width:100%;text-align:left;padding:7px 10px;background:none;border:0;border-bottom:1px solid var(--atw-line);border-radius:6px;transition:background-color 140ms}
+.atw-teamrow:hover{background:color-mix(in srgb,var(--atw-line) 25%,transparent)}
 .atw-teamrow .atw-dot{grid-column:1;grid-row:1/span 2}
 .atw-teamnm{grid-column:2;grid-row:1;font-size:13px;font-weight:600;display:flex;gap:6px;align-items:baseline;min-width:0}
 .atw-teamrow .atw-cb{grid-column:3;grid-row:1/span 2}
@@ -368,7 +379,7 @@ const COCKPIT_CSS = `
 .atw-modal.w1080{width:1080px}.atw-modal.w1440{width:1440px}.atw-modal-workspace{height:100%}
 .atw-modal.w640{width:640px}
 .atw-dispatch-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;margin:12px 0 18px}.atw-dispatch-summary>div{min-width:0;padding:8px 0;border-bottom:1px solid var(--atw-line)}.atw-dispatch-summary dt{font-size:12px;color:var(--atw-muted);margin-bottom:4px}.atw-dispatch-summary dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.atw-dispatch-summary>p{grid-column:1/-1}.atw-dispatch-dimensions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.atw-dispatch-dimensions>p{padding:10px;margin:0}.atw-dispatch-body{border:1px solid var(--atw-line);background:var(--atw-bg);border-radius:8px;padding:12px;max-height:300px;overflow:auto}@media(max-width:620px){.atw-dispatch-summary,.atw-dispatch-dimensions{grid-template-columns:1fr}}
-.atw-modal.w880{width:880px}.atw-modal-heading{flex:1;min-width:0}.atw-modal-heading p{margin:3px 0 0;font-size:12px;color:var(--atw-muted)}.atw-modal-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.atw-modal-tools-tabs{flex:none;padding:8px 16px 0;border-bottom:1px solid var(--atw-line);background:var(--atw-card)}.atw-modal-tools-tabs .atw-tabs{margin:0;border:0;padding:0}.atw-icon-button{width:32px;height:32px;min-width:32px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:8px}.atw-icon-button svg{width:16px;height:16px;pointer-events:none}.atw-guide{padding-left:22px;display:grid;gap:18px}.atw-guide li p{margin:4px 0 8px;color:var(--atw-muted)}.atw-workspace-details>button{justify-self:start}.atw-workspace-details>details:last-of-type{margin-top:12px;padding-top:12px;border-top:1px solid var(--atw-line)}.atw-identity-card{margin:12px 0}.atw-identity-card h4{margin:10px 0 4px}.atw-identity-card .atw-actions{margin-top:8px}.atw-mission-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.atw-mission-read{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-left:1px solid var(--atw-line);padding-left:12px}
+.atw-modal.w880{width:880px}.atw-modal-heading{flex:1;min-width:0}.atw-modal-heading p{margin:3px 0 0;font-size:12px;color:var(--atw-muted)}.atw-modal-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.atw-modal-tools-tabs{flex:none;padding:8px 16px 0;border-bottom:1px solid var(--atw-line);background:var(--atw-card)}.atw-modal-tools-tabs .atw-tabs{margin:0;border:0;padding:0}.atw-icon-button{width:32px;height:32px;min-width:32px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:8px}.atw-icon-button svg{width:16px;height:16px;pointer-events:none}.atw-guide{padding-left:22px;display:grid;gap:18px}.atw-guide li p{margin:4px 0 8px;color:var(--atw-muted)}.atw-workspace-details>button{justify-self:start}.atw-workspace-details>details:last-of-type{margin-top:12px;padding-top:12px;border-top:1px solid var(--atw-line)}.atw-identity-card{margin:12px 0}.atw-identity-card h4{margin:10px 0 4px}.atw-identity-card .atw-actions{margin-top:8px}.atw-mission-nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.atw-mission-nav button.atw-link{text-decoration:none!important;font-weight:550;font-size:12px;color:var(--atw-muted)!important;padding:4px 9px;border-radius:6px;border:1px solid transparent!important;background:transparent!important;transition:all 140ms}.atw-mission-nav button.atw-link:hover{color:var(--atw-text)!important;background:color-mix(in srgb,var(--atw-line) 28%,transparent)!important;border-color:var(--atw-line)!important;text-decoration:none!important}.atw-mission-read{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-left:1px solid var(--atw-line);padding-left:12px}
 .atw-modal-head{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--atw-line);flex-wrap:wrap;background:var(--atw-card)}
 .atw-modal-head h3{font-size:14px;font-weight:700}
 .atw-modal-body{padding:24px;overflow:auto;min-height:0;min-width:0}
@@ -961,24 +972,34 @@ export function buildClient(React) {
       const key = attentionKey(item)
       const explicit = item.source === 'explicit'
       return h('article', { key, className: 'atw-attention-item' },
-        h('h3', null, prioBadge(item), ' ', item.title || '未命名事项'), h('p', null, `介入原因：${asText(item.reason) || '未提供'}`), h('p', null, `建议动作：${asText(item.suggestedAction) || '未提供'}`), item.evidence ? h('details', null, h('summary', null, '原始证据'), h('pre', null, asText(item.evidence))) : null, h('p', { className: 'atw-muted' }, `${title(item.workspaceId)} · ${{ explicit: '正式提交', ledger: '任务账本', observation: '观察信息' }[item.source] || item.source || '未知来源'} · ${date(item.createdAt || item.updatedAt)}`),
-        h('pre', null, asText(item.detail) || '暂无详情'),
-        explicit ? h('form', { onSubmit: event => {
-          event.preventDefault()
-          const response = (responses[key] || '').trim()
-          if (!response) { setMutationError('请填写回复或处理意见。'); return }
-          submit({ workspaceId: item.workspaceId, operation: 'resolve', id: item.id, response }, result => {
-            setData(old => old ? {
-              ...old,
-              attention: array(old.attention).filter(row => attentionKey(row) !== key),
-              projects: array(old.projects).map(project => ({ ...project, attention: array(project.attention).filter(row => attentionKey({ ...row, workspaceId: row.workspaceId || project.id }) !== key) })),
-              resolved: result.item ? [result.item, ...array(old.resolved).filter(row => attentionKey(row) !== key)].slice(0, 100) : old.resolved,
-            } : old)
-            editResponse(key,'')
-          })
-        } }, h('label', { className: 'atw-field' }, h('span', null, '回复 / 处理意见'), h('textarea', { value: responses[key] || '', required: true, maxLength: 12000, disabled: busy || !writable, onChange: e => editResponse(key,e.target.value) })), h('button', { type: 'submit', className: 'atw-primary', disabled: busy || !writable }, '提交回复并解决')) : h('p', { className: 'atw-muted' }, item.source === 'ledger' ? '请在项目任务账本中处理；此处不会改变账本状态。' : '观察信息供核查，不作为正式待决策事项。'),
-        managementForm(item),
-        h('button', { type: 'button', disabled: busy || !canEnter(item.workspaceId), style: { marginTop: 8 }, onClick: () => onProject(item.workspaceId, item) }, item.source === 'ledger' ? '进入任务分组处理' : '查看工作区'))
+        h('div', { className: 'atw-chain-hero' },
+          h('h3', { className: 'atw-chain-title' }, prioBadge(item), ' ', item.title || '未命名事项'),
+          h('p', { className: 'atw-chain-meta' }, `${title(item.workspaceId)} · ${{ explicit: '正式提交', ledger: '任务账本', observation: '观察信息' }[item.source] || item.source || '未知来源'} · ${date(item.createdAt || item.updatedAt)}`),
+          h('div', { className: 'atw-chain-why' },
+            h('p', null, h('strong', null, '介入原因：'), asText(item.reason) || '未提供'),
+            h('p', { style: { marginTop: 4 } }, h('strong', null, '建议动作：'), asText(item.suggestedAction) || '未提供'))),
+        item.evidence ? h('details', { className: 'atw-disclosure' }, h('summary', null, '原始证据'), h('pre', { className: 'atw-technical' }, asText(item.evidence))) : null,
+        item.detail ? h('details', { className: 'atw-disclosure' }, h('summary', null, '原始事项说明详情'), h('pre', { className: 'atw-technical' }, asText(item.detail))) : h('p', { className: 'atw-muted' }, '暂无详情'),
+        explicit ? h('div', { className: 'atw-chain-action' },
+          h('h4', null, '处理决定'),
+          h('form', { onSubmit: event => {
+            event.preventDefault()
+            const response = (responses[key] || '').trim()
+            if (!response) { setMutationError('请填写回复或处理意见。'); return }
+            submit({ workspaceId: item.workspaceId, operation: 'resolve', id: item.id, response }, result => {
+              setData(old => old ? {
+                ...old,
+                attention: array(old.attention).filter(row => attentionKey(row) !== key),
+                projects: array(old.projects).map(project => ({ ...project, attention: array(project.attention).filter(row => attentionKey({ ...row, workspaceId: row.workspaceId || project.id }) !== key) })),
+                resolved: result.item ? [result.item, ...array(old.resolved).filter(row => attentionKey(row) !== key)].slice(0, 100) : old.resolved,
+              } : old)
+              editResponse(key,'')
+            })
+          } }, h('label', { className: 'atw-field' }, h('span', null, '回复 / 处理意见'), h('textarea', { value: responses[key] || '', required: true, maxLength: 12000, disabled: busy || !writable, onChange: e => editResponse(key,e.target.value) })), h('button', { type: 'submit', className: 'atw-primary', disabled: busy || !writable }, '提交回复并解决')))
+        : h('div', { className: 'atw-chain-note' }, h('p', { className: 'atw-muted' }, item.source === 'ledger' ? '请在项目任务账本中处理；此处不会改变账本状态。' : '观察信息供核查，不作为正式待决策事项。')),
+        h('div', { className: 'atw-chain-evidence' },
+          managementForm(item),
+          h('button', { type: 'button', disabled: busy || !canEnter(item.workspaceId), style: { marginTop: 8 }, onClick: () => onProject(item.workspaceId, item) }, item.source === 'ledger' ? '进入任务分组处理' : '查看工作区')))
     }
     const queueItems = formal.slice().sort((a, b) => priorityRank(a) - priorityRank(b) || String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))
     const suggestions = attention.filter(item => item.kind === 'suggestion')
@@ -1159,6 +1180,187 @@ export function buildClient(React) {
                 h('span', null, h('span', { className: 'atw-ot' }, `${command.id || '未知 ID'} · ${commandLabel(command)}`), h('span', { className: 'atw-od', title: runtime.reasonText }, runtime.reasonText)))
             }), !commands.length ? h('p', { className: 'atw-muted' }, '尚无管理命令记录。') : null)))),
       modals)
+  }
+  // ── 批次看板（BT-P1-01 · AC-1/AC-2/AC-3）────────────────────────────────
+  // 数据只来自 batch-list / batch-board / batch-artifacts 三个只读动作：派发、
+  // 交付、审核、回报的结论都由服务端按权威来源汇总，界面不另算一套，只负责
+  // 引用账本任务号、打开产物与审核，并把当前焦点翻译成角色化下一步提示。
+  const BATCH_DELIVERY_LABELS = { pending: '待提交', review_pending: '待审核', changes_requested: '要求修改', approved: '已通过' }
+  const BATCH_DISPATCH_LABELS = { pending: '未下发', reserved: '已预留', dispatching: '下发中', dispatched: '已下发', accepted: '已接收', rejected: '被拒绝', failed: '失败', unknown: '结果未知', linked: '已关联' }
+  const BATCH_REASON_LABELS = { NO_SUBMISSION: '未提交', REVIEW_PENDING: '等技术审核', CHANGES_REQUESTED: '已要求修改', REPORT_MISSING: '已通过 · 未回报' }
+  const BATCH_ROLE_LABELS = { commander: '项目指挥', executor: '执行者', reviewer: '独立审核者' }
+  const plainText = value => (typeof value === 'string' ? value : '')
+  function BatchBoard({ workspaceId, active, onOpenTask, onViewArtifact }) {
+    const [batches, setBatches] = useState(null)
+    const [batchId, setBatchId] = useState('')
+    const [board, setBoard] = useState(null)
+    const [draft, setDraft] = useState(batchDraftState())
+    const [artifacts, setArtifacts] = useState({})
+    const [error, setError] = useState('')
+    const [notice, setNotice] = useState('')
+    const [loading, setLoading] = useState(false)
+    const [reloadKey, setReloadKey] = useState(0)
+    const button = (label, onClick, disabled = false, className = '', extra = {}) => h('button', { type: 'button', onClick, disabled, className, ...extra }, label)
+    const empty = text => h('div', { className: 'atw-empty' }, text)
+
+    useEffect(() => {
+      if (active === false || !workspaceId) return
+      const controller = new AbortController()
+      setLoading(true); setError('')
+      api({ workspaceId, action: 'batch-list' }, controller.signal).then(result => {
+        if (controller.signal.aborted) return
+        const rows = Array.isArray(result.batches) ? result.batches : []
+        setBatches(rows)
+        setBatchId(old => (rows.some(row => row?.batchId === old) ? old : (rows[0]?.batchId || '')))
+      }).catch(failure => {
+        if (controller.signal.aborted) return
+        setBatches([]); setBatchId(''); setError(failure.message || String(failure))
+      }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+      return () => controller.abort()
+    }, [active, workspaceId, reloadKey])
+
+    useEffect(() => {
+      let text = ''
+      try { text = globalThis.localStorage?.getItem(batchDraftKey(workspaceId, batchId)) || '' } catch { text = '' }
+      setDraft(batchDraftState(text)); setArtifacts({}); setNotice('')
+    }, [workspaceId, batchId])
+
+    useEffect(() => {
+      if (active === false || !workspaceId || !batchId) { setBoard(null); return }
+      const controller = new AbortController()
+      setLoading(true); setError('')
+      api({ workspaceId, action: 'batch-board', batchId }, controller.signal).then(result => {
+        if (!controller.signal.aborted) setBoard(result)
+      }).catch(failure => {
+        if (controller.signal.aborted) return
+        setBoard(null); setError(failure.message || String(failure))
+      }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+      return () => controller.abort()
+    }, [active, workspaceId, batchId, reloadKey])
+
+    const saveDraft = text => {
+      try { globalThis.localStorage?.setItem(batchDraftKey(workspaceId, batchId), text) } catch { /* 本机存储不可用时草稿只留在当前视图 */ }
+      setDraft(state => nextBatchDraft(state, text))
+      setNotice('')
+    }
+    const fillTemplate = () => saveDraft(batchDraftTemplate(Array.isArray(board?.targets) ? board.targets : []))
+    const parseDraft = () => {
+      const known = Array.isArray(board?.targets) ? board.targets.map(row => row?.targetId).filter(Boolean) : null
+      const result = batchDraftParse(draft.text, known)
+      setDraft(state => applyBatchDraftResult(state, result))
+      setNotice(result.ok ? `草稿解析通过：${result.blocks.length} 个目标分段，原文按输入保留。` : '')
+    }
+    const copy = async text => {
+      try { await globalThis.navigator?.clipboard?.writeText(text); setNotice('已复制到剪贴板。') }
+      catch { setNotice('复制失败：请手动选择文本。') }
+    }
+    const loadArtifacts = targetId => {
+      if (artifacts[targetId]) { setArtifacts(old => ({ ...old, [targetId]: null })); return }
+      api({ workspaceId, action: 'batch-artifacts', batchId, targetId })
+        .then(result => setArtifacts(old => ({ ...old, [targetId]: result })))
+        .catch(failure => setError(failure.message || String(failure)))
+    }
+    const draftBlocks = Array.isArray(draft.blocks) ? draft.blocks : null
+    const selected = Array.isArray(batches) ? batches.find(row => row?.batchId === batchId) : null
+    const rows = Array.isArray(board?.targets) ? board.targets : []
+    // 产物索引只在展开时按需读取；每条提交都带清单、审核与回报，读原文走 artifact 动作。
+    const renderArtifacts = targetId => {
+      const detail = artifacts[targetId]
+      if (!detail) return null
+      const submissions = Array.isArray(detail.submissions) ? detail.submissions : []
+      if (!submissions.length) return h('p', { className: 'atw-muted' }, '该目标还没有提交记录。')
+      return h('div', { className: 'atw-banner' }, ...submissions.map(row => {
+        const manifest = Array.isArray(row.manifest) ? row.manifest : []
+        const reviews = Array.isArray(row.reviews) ? row.reviews : []
+        const reports = Array.isArray(row.reports) ? row.reports : []
+        return h('section', { key: row.submissionId, className: 'atw-section' },
+          h('h3', null, `提交 #${row.seq ?? 1} · ${plainText(row.summary) || '摘要缺失'}`),
+          h('p', { className: 'atw-muted' }, `时间：${date(row.createdAt)} · 主体：${row.principalKey || '未提供'}（${row.identitySource || '来源未知'}）· 清单哈希 ${String(row.manifestHash || '未提供').slice(0, 16)}`),
+          h('p', { className: 'atw-muted' }, `冻结位置：${plainText(row.location) || '未提供'}`),
+          manifest.length ? h('ul', null, ...manifest.map((entry, index) => h('li', { key: index }, `${plainText(entry?.path) || '未命名'}${entry?.bytes != null ? ` · ${entry.bytes} 字节` : ''}${entry?.sha256 ? ` · ${String(entry.sha256).slice(0, 12)}` : ''}`))) : h('p', { className: 'atw-muted' }, '清单为空'),
+          reviews.length ? h('div', null, h('p', null, '审核记录'),
+            ...reviews.map(item => h('p', { key: item.reviewId }, `${item.decision === 'approved' ? '通过' : '要求修改'} · ${item.principalKey || '未提供'} · 独立性 ${item.independenceVerified === true ? '已核验' : '未核验'} · ${date(item.createdAt)}`, h('br'), h('span', { className: 'atw-muted' }, plainText(item.feedback) || '无审核意见')))) : h('p', { className: 'atw-muted' }, '尚无审核记录'),
+          reports.length ? h('div', null, h('p', null, '回报记录'),
+            ...reports.map(item => h('div', { className: 'atw-row', key: item.reportId }, h('span', { className: 'atw-muted' }, `${item.reportPath} · 修订 ${item.reportRevision} · ${date(item.createdAt)}`), button('阅读回报', () => onViewArtifact(item.reportPath))))) : h('p', { className: 'atw-muted' }, '尚无回报记录'))
+      }))
+    }
+    const renderRow = target => {
+      const delivery = target.delivery || {}
+      const guide = target.guide || {}
+      const review = delivery.review
+      const basis = delivery.independenceBasis
+      const detail = artifacts[target.targetId]
+      const dispatchLabel = BATCH_DISPATCH_LABELS[target.dispatch?.status] || target.dispatch?.status || '未知'
+      const deliveryLabel = BATCH_DELIVERY_LABELS[delivery.state] || delivery.state || '未知'
+      const reasonLabel = target.unreportedReason ? ` · ${BATCH_REASON_LABELS[target.unreportedReason] || target.unreportedReason}` : ''
+      return h('article', { className: 'atw-member', key: target.targetId },
+        h('div', { className: 'atw-row' },
+          h('strong', null, target.displayName || target.targetId),
+          h('span', { className: 'atw-pill' }, target.targetId),
+          target.taskId ? button(`账本任务 ${target.taskId}`, () => onOpenTask(target.taskId), false, 'atw-primary') : h('span', { className: 'atw-muted' }, '未接单')),
+        h('p', { className: 'atw-muted' }, `派发：${dispatchLabel} · 交付：${deliveryLabel}${reasonLabel}`),
+        delivery.submission ? h('p', { className: 'atw-muted' }, `提交 #${delivery.submission.seq ?? 1} · ${plainText(delivery.submission.summary) || '摘要缺失'} · 清单哈希 ${String(delivery.submission.manifestHash || '未提供').slice(0, 12)}`) : null,
+        review ? h('div', null,
+          h('p', null, `审核：${review.decision === 'approved' ? '通过' : '要求修改'} · 独立性：${basis?.verified ? '已核验' : '未核验'}（来源 ${basis?.identitySource || review.identitySource || '未提供'}）`),
+          h('p', { className: 'atw-muted', style: { whiteSpace: 'pre-wrap' } }, plainText(review.feedback) || '无审核意见')) : null,
+        delivery.staleReview ? h('p', { className: 'atw-muted' }, `旧版审核结论不再适用（${delivery.staleReview.decision === 'approved' ? '通过' : '要求修改'} · ${delivery.staleReview.submissionId}），需针对当前提交重新审核。`) : null,
+        delivery.report ? h('div', { className: 'atw-row' }, h('span', { className: 'atw-muted' }, `回报：${delivery.report.reportPath} · 修订 ${delivery.report.reportRevision}`), button('阅读回报', () => onViewArtifact(delivery.report.reportPath))) : null,
+        h('div', { className: 'atw-banner' },
+          h('div', { className: 'atw-row' }, h('strong', null, `下一步 · ${BATCH_ROLE_LABELS[guide.role] || guide.role || '待核实'}`), h('span', { className: 'atw-pill' }, guide.action || '只读')),
+          h('p', { className: 'atw-muted' }, plainText(guide.title) || '暂无提示'),
+          plainText(guide.nextStep) ? h('p', { className: 'atw-muted' }, guide.nextStep) : null,
+          plainText(guide.template) ? h('details', null, h('summary', null, '角色化下正文（可直接编辑）'), h('pre', null, guide.template), button('复制这段正文', () => copy(guide.template))) : null),
+        h('div', { className: 'atw-row' },
+          button(detail ? '收起产物索引' : '产物与审核记录', () => loadArtifacts(target.targetId)),
+          target.taskId ? button('打开任务详情', () => onOpenTask(target.taskId)) : null),
+        detail ? renderArtifacts(target.targetId) : null)
+    }
+    const renderStats = () => h('section', { className: 'atw-stats', 'aria-label': '批次统计' },
+      ...[
+        ['批次', board.batchId],
+        ['状态', board.state === 'closed' ? '已关闭' : '进行中'],
+        ['修订号', board.revision],
+        ['可见目标', `${board.visibleTargetCount ?? rows.length}/${board.totalTargetCount ?? rows.length}`],
+        ['待决定', rows.filter(row => row.unreportedReason === 'REPORT_MISSING' || row.delivery?.state === 'changes_requested').length],
+      ].map(([label, value]) => h('div', { className: 'atw-stat', key: label }, h('b', null, value ?? '未知'), h('span', null, label))))
+    const renderSelector = () => {
+      const options = []
+      if (!Array.isArray(batches) || !batches.length) options.push(h('option', { key: 'empty', value: '' }, loading ? '正在读取批次…' : '没有可见批次'))
+      for (const row of Array.isArray(batches) ? batches : []) {
+        const state = row.state === 'closed' ? '已关闭' : '进行中'
+        options.push(h('option', { key: row.batchId, value: row.batchId }, `${row.title || row.batchId} · ${state} · ${row.visibleTargetCount}/${row.targetCount} 目标`))
+      }
+      const select = h('select', { 'aria-label': '选择批次', value: batchId, disabled: loading || !options.length, onChange: event => setBatchId(event.target.value) }, ...options)
+      return h('div', { className: 'atw-row' },
+        h('label', { className: 'atw-field', style: { flex: 1, minWidth: 220 } }, h('span', null, '批次'), select),
+        button(loading ? '读取中…' : '刷新', () => setReloadKey(key => key + 1), loading))
+    }
+    const renderDraft = () => {
+      const blocks = Array.isArray(draft.blocks) ? draft.blocks : []
+      const list = blocks.map(row => h('details', { key: row.targetId },
+        h('summary', null, `${row.targetId} · ${row.text.split('\n').length} 行`),
+        h('pre', null, row.text)))
+      return h('section', { className: 'atw-section' },
+        h('h3', null, '下发草稿（按「### 目标编号」分段）'),
+        h('p', { className: 'atw-muted' }, '草稿按原格式保存：换行、缩进与行尾空格都不改写；解析失败时原文保留，只提示一次错误。草稿只存在本机，不会自动下发。'),
+        h('textarea', { 'aria-label': '批次下发草稿', value: draft.text, rows: 10, style: { width: '100%', fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace' }, placeholder: '### 目标编号\n指令正文…', onChange: event => saveDraft(event.target.value) }),
+        draft.error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, draft.error) : null,
+        h('div', { className: 'atw-row' }, button('生成模板', fillTemplate), button('解析草稿', parseDraft), button('复制草稿', () => copy(draft.text))),
+        blocks.length ? h('div', { className: 'atw-banner' }, h('p', null, `解析结果：${blocks.length} 个分段`), ...list) : null)
+    }
+    const renderBody = () => {
+      if (!Array.isArray(batches)) return empty('正在读取批次目录…')
+      if (!batches.length) return empty(error ? '批次目录不可读取，请重试。' : '当前身份下没有可见批次；批次的创建与派发仍在指挥台完成。')
+      if (!board) return empty(error ? '批次看板不可读取。' : '正在读取批次看板…')
+      const grid = rows.length ? h('div', { className: 'atw-grid' }, ...rows.map(renderRow)) : empty('该批次没有你可见的目标。')
+      return h(React.Fragment, null, renderStats(), grid, renderDraft())
+    }
+    return h(React.Fragment, null,
+      h('p', { className: 'atw-muted atw-toolbar-note' }, '批次看板只读：派发、交付、审核与回报按账本汇总，界面不另算状态，也不代替你下发指令。范围：' + (board?.scope || selected?.scope || '按当前身份裁剪')),
+      renderSelector(),
+      error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null,
+      notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null,
+      renderBody())
   }
   const CONTEXT_FIELDS = [['goal', '项目目标'], ['stack', '技术栈'], ['architecture', '架构说明'], ['development', '开发规范'], ['execution', '执行规范'], ['plan', '当前计划'], ['knownIssues', '已知问题']]
   function ProjectContext({ workspaceId, enabled, writable }) {
@@ -3261,9 +3463,9 @@ export function buildClient(React) {
         workspaceSessionRows?.length === 0 && !workspaceSessionError ? h('p', { className: 'atw-muted', style: { padding: 8 } }, '此工作区暂无可列出的普通会话。') : null),
       h('main', { className: 'atw-main', 'aria-busy': loading || busy }, !drawer && formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null, notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null, ...snapshotErrors.map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.slug || '任务分组'}：${asText(item.error || item)}`)),
         h('div', { className: 'atw-title' }, h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', null, workspace?.title || workspace?.path || '选择工作区'), h('p', { className: 'atw-muted atw-project-path',title:workspace?.path || '观察该工作区会话；账本按任务分组管理。' }, workspace?.path || '观察该工作区会话；账本按任务分组管理。'))),
-        !['observe', 'context'].includes(tab) && project ? h('section', { className: 'atw-stats', 'aria-label': '任务分组统计' }, ...stats.map(([label, value]) => h('div', { className: 'atw-stat', key: label }, h('b', null, value), h('span', null, label)))) : null,
-        h('div', { className: 'atw-tabs', role: 'tablist', 'aria-label': '内容视图' }, ...[[ 'observe', '项目概览' ], ['context', '项目背景'], ['tasks', '任务看板'], ['agents', 'Agent 团队'], ['events', `最近事件 · ${allEvents.length}`]].map(([key, label]) => h('button', { type: 'button', role: 'tab', id: `atw-tab-${key}`, 'aria-controls': `atw-panel-${key}`, 'aria-selected': tab === key, tabIndex: tab === key ? 0 : -1, key, className: 'atw-tab', onClick: () => setTab(key), onKeyDown: e => { const keys = ['observe', 'context', 'tasks', 'agents', 'events']; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = keys[(keys.indexOf(key) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]; setTab(next); e.currentTarget.parentElement.querySelector(`#atw-tab-${next}`)?.focus() } } }, label))),
-        h('div', { role: 'tabpanel', className:tab==='tasks'?'atw-task-panel':undefined, id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard())))
+        !['observe', 'context', 'batches'].includes(tab) && project ? h('section', { className: 'atw-stats', 'aria-label': '任务分组统计' }, ...stats.map(([label, value]) => h('div', { className: 'atw-stat', key: label }, h('b', null, value), h('span', null, label)))) : null,
+        h('div', { className: 'atw-tabs', role: 'tablist', 'aria-label': '内容视图' }, ...[[ 'observe', '项目概览' ], ['context', '项目背景'], ['tasks', '任务看板'], ['agents', 'Agent 团队'], ['batches', '批次看板'], ['events', `最近事件 · ${allEvents.length}`]].map(([key, label]) => h('button', { type: 'button', role: 'tab', id: `atw-tab-${key}`, 'aria-controls': `atw-panel-${key}`, 'aria-selected': tab === key, tabIndex: tab === key ? 0 : -1, key, className: 'atw-tab', onClick: () => setTab(key), onKeyDown: e => { const keys = ['observe', 'context', 'tasks', 'agents', 'batches', 'events']; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = keys[(keys.indexOf(key) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]; setTab(next); e.currentTarget.parentElement.querySelector(`#atw-tab-${next}`)?.focus() } } }, label))),
+        h('div', { role: 'tabpanel', className:tab==='tasks'?'atw-task-panel':undefined, id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : tab === 'batches' ? (workspaceId ? h(SafePane, { onRetry: () => setTab('tasks') }, h(BatchBoard, { workspaceId, active: active !== false, onOpenTask: taskId => open('task', { taskId }), onViewArtifact: path => viewArtifact(path) })) : empty('选择工作区后可查看批次看板。')) : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard())))
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
       h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : 'cockpit', onBack: () => setMode('cockpit'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)} })),
       dispatchOpen?h(DispatchModal,{title:'下发任务',onClose:()=>setDispatchOpen(false)},h(TaskDispatch,{key:workspaceId,workspaceId,workspaces,active:active!==false,prefill:dispatchPrefill})):null,

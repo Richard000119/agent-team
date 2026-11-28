@@ -83,7 +83,7 @@ test('bundle denies unknown exports and imports in the picker module',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'picker-bundle-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
   for(const folder of ['src','scripts'])mkdirSync(join(dir,folder))
   writeFileSync(join(dir,'package.json'),'{"type":"module"}')
-  for(const file of ['src/client.js','src/role-binding-form.js','src/draft-editor-state.js','src/session-picker.js','src/dispatch-form.js','src/org-binding-form.js','src/draft-editor.js','src/member-topology.js','scripts/client-bundle.mjs'])copyFileSync(new URL('../'+file,import.meta.url),join(dir,file))
+  for(const file of ['src/client.js','src/role-binding-form.js','src/draft-editor-state.js','src/session-picker.js','src/dispatch-form.js','src/org-binding-form.js','src/draft-editor.js','src/member-topology.js','src/batch-draft.js','scripts/client-bundle.mjs'])copyFileSync(new URL('../'+file,import.meta.url),join(dir,file))
   const module=await import(pathToFileURL(join(dir,'scripts/client-bundle.mjs')))
   for(const added of ['\nexport const surprise = true\n',"\nimport extra from './external.js'\n"]){
     copyFileSync(new URL('../src/session-picker.js',import.meta.url),join(dir,'src/session-picker.js'))

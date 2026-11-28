@@ -16,6 +16,10 @@ const FIELDS = {
   'batch-report-target': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'submissionId', 'reviewId',
     'reportPath', 'reportRevision', 'leftovers'],
   'batch-summary': ['batchId', 'requestId'],
+  // P1：共享看板、产物索引与批次目录（只读）。
+  'batch-board': ['batchId'],
+  'batch-artifacts': ['batchId', 'targetId', 'submissionId'],
+  'batch-list': ['workspaceId'],
 }
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -156,6 +160,17 @@ export function validateBatchRequest(body) {
   if (action === 'batch-summary') {
     if (typeof input.batchId !== 'string' || !input.batchId.trim()) throw err('INVALID_FIELD')
     if (input.requestId !== undefined && (typeof input.requestId !== 'string' || !input.requestId.trim())) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-board') {
+    if (typeof input.batchId !== 'string' || !input.batchId.trim()) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-artifacts') {
+    if (typeof input.batchId !== 'string' || !input.batchId.trim()) throw err('INVALID_FIELD')
+    if (typeof input.targetId !== 'string' || !input.targetId.trim()) throw err('INVALID_FIELD')
+    if (input.submissionId !== undefined && (typeof input.submissionId !== 'string' || !input.submissionId.trim())) throw err('INVALID_FIELD')
+  }
+  if (action === 'batch-list') {
+    if (input.workspaceId !== undefined && (typeof input.workspaceId !== 'string' || !input.workspaceId.trim())) throw err('INVALID_FIELD')
   }
   return input
 }

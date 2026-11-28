@@ -61,7 +61,7 @@ test('bundle helper rejects extra exports and imports outside its explicit allow
   t.after(()=>rmSync(directory,{recursive:true,force:true}))
   for(const folder of ['src','scripts']) mkdirSync(join(directory,folder))
   writeFileSync(join(directory,'package.json'),JSON.stringify({type:'module'}))
-  for(const file of ['src/client.js','src/role-binding-form.js','src/draft-editor-state.js','src/session-picker.js','src/dispatch-form.js','src/org-binding-form.js','src/draft-editor.js','src/member-topology.js','scripts/client-bundle.mjs']) copyFileSync(new URL('../'+file,import.meta.url),join(directory,file))
+  for(const file of ['src/client.js','src/role-binding-form.js','src/draft-editor-state.js','src/session-picker.js','src/dispatch-form.js','src/org-binding-form.js','src/draft-editor.js','src/member-topology.js','src/batch-draft.js','scripts/client-bundle.mjs']) copyFileSync(new URL('../'+file,import.meta.url),join(directory,file))
   const bundle=await import(pathToFileURL(join(directory,'scripts/client-bundle.mjs')).href)
   assert.ok(bundle.readClientSource().includes('function roleBindingPreview'))
   appendFileSync(join(directory,'src/role-binding-form.js'),'\nexport const unexpected = true\n')

@@ -31,6 +31,16 @@ export function readClientSource() {
   for(const name of ['workbenchApiError','orgBindingPreview','createOrgBindingWorkbench'])
     org=replaceOnce(org,new RegExp('^export function '+name+'\\b','m'),'function '+name,name+' export')
   const topology=replaceOnce(readFileSync(new URL('src/member-topology.js',root),'utf8'),/^export function buildMemberTopology\b/m,'function buildMemberTopology','member topology export')
+  let batchDraft=readFileSync(new URL('src/batch-draft.js',root),'utf8')
+  for(const [name,replacement] of [
+    ['batchDraftText','function batchDraftText'],
+    ['batchDraftTemplate','function batchDraftTemplate'],
+    ['batchDraftParse','function batchDraftParse'],
+    ['batchDraftState','function batchDraftState'],
+    ['nextBatchDraft','function nextBatchDraft'],
+    ['applyBatchDraftResult','function applyBatchDraftResult'],
+    ['batchDraftKey','function batchDraftKey'],
+  ]) batchDraft=replaceOnce(batchDraft,new RegExp('^export function '+name+'\\b','m'),replacement,name+' export')
   let client=replaceOnce(readFileSync(new URL('src/client.js',root),'utf8'),/^import \{ createDraftEditor, reduceDraftEditor \} from '\.\/draft-editor-state\.js'\r?\n/m,'','draft editor import')
   client=replaceOnce(client,/^import \{ buildMemberTopology \} from '\.\/member-topology\.js'\r?\n/m,'','member topology import')
   client=replaceOnce(client,/^import \{ roleBindingPreview, rootOperationUncertain, roleCandidatePending, bindingReceiptMatches, renderRoleBindingForm, missingOperationRecord \} from '\.\/role-binding-form\.js'\r?\n/m,'','role binding import')
@@ -38,6 +48,7 @@ export function readClientSource() {
   client=replaceOnce(client,/^import \{ createDispatchWorkbench \} from '\.\/dispatch-form\.js'\r?\n/m,'','dispatch form import')
   client=replaceOnce(client,/^import \{ createOrgBindingWorkbench, workbenchApiError \} from '\.\/org-binding-form\.js'\r?\n/m,'','org binding form import')
   client=replaceOnce(client,/^import \{ createDraftWorkbench, recordDraftOperation \} from '\.\/draft-editor\.js'\r?\n/m,'','draft workbench import')
+  client=replaceOnce(client,/^import \{ applyBatchDraftResult, batchDraftKey, batchDraftParse, batchDraftState, batchDraftTemplate, nextBatchDraft \} from '\.\/batch-draft\.js'\r?\n/m,'','batch draft import')
   if (/^\s*(?:import|export)\s/m.test(state) || /^\s*import\s/m.test(client) || /^\s*export\s(?!function buildClient\b)/m.test(client)) throw new Error('Unsupported client dependency')
   if((client.match(/^export function buildClient\b/gm)||[]).length!==1)throw new Error('Missing client factory')
   if (/^\s*(?:import|export)\s/m.test(role)) throw new Error('Unsupported role binding dependency')
@@ -46,7 +57,8 @@ export function readClientSource() {
   if (/^\s*(?:import|export)\s/m.test(org)) throw new Error('Unsupported org binding dependency')
   if (/^\s*(?:import|export)\s/m.test(draft)) throw new Error('Unsupported draft editor dependency')
   if (/^\s*(?:import|export)\s/m.test(topology)) throw new Error('Unsupported member topology dependency')
-  return state+'\n'+draft+'\n'+role+'\n'+picker+'\n'+dispatch+'\n'+org+'\n'+topology+'\n'+client
+  if (/^\s*(?:import|export)\s/m.test(batchDraft)) throw new Error('Unsupported batch draft dependency')
+  return state+'\n'+draft+'\n'+role+'\n'+picker+'\n'+dispatch+'\n'+org+'\n'+topology+'\n'+batchDraft+'\n'+client
 }
 export function clientBundle() {
   return `window.__ModuleLoader__.load({id:'dsh-agent-team',factory:(require)=>{\n${readClientSource().replace('export function buildClient','function buildClient')}\nreturn buildClient(require('react'))\n}})\n`
