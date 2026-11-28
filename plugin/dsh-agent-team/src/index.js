@@ -9,6 +9,9 @@ import { createOrgModel } from './org-model.js'
 import { createSessionLinkRuntime,isSessionLinkAction } from './session-link-runtime.js'
 import {createTaskDispatchService} from './task-dispatch-service.js'
 import {createTaskDispatchAuthorization} from './task-dispatch-auth.js'
+import {createBatchStore} from './batch-store.js'
+import {createBatchService} from './batch-service.js'
+import {createBatchApi} from './batch-api.js'
 import {createRootAuthority} from './root-authority.js'
 import {appendResult,advanceCursor,readCommands,resolveTaskRef} from './worker-queue.js'
 import {createSessionRootStore} from './session-root-store.js'
@@ -272,9 +275,52 @@ export function apply(ctx, config) {
   })
   ctx.effect?.(()=>()=>taskDispatcher.close())
   async function runTaskDispatch(action,auth,input,call={}){
-    if(action==='task-dispatch'&&flags.unifiedDispatch!==true&&!call.legacyRoute)throw fail('统一任务下发尚未开启',503,'DISPATCH_DISABLED')
+    if(action==='task-dispatch'&&flags.unifiedDispatch!==true&&!call.legacyRoute&&!call.batchDispatch)throw fail('统一任务下发尚未开启',503,'DISPATCH_DISABLED')
     return taskDispatcher.request(action,auth,input,call)
   }
+  // 批次可追踪性 P0-2：批次存储在控制根下的独立 SQLite 里（契约 §2/§6）。
+  // 批次服务只做批次侧的意图、预留、查证与对象级授权；真正的投递仍然走既有
+  // 派发服务（task-dispatch-service），批次侧只保留 (workspaceId, operationId) 引用。
+  const batchStore=createBatchStore({controlRoot:workspaceRoot})
+  const batchService=createBatchService({
+    store:batchStore,
+    resolveTarget:async workspaceId=>{
+      const row=ctx.workspaceRegistry.get(workspaceId)
+      if(!row)return null
+      let commander=null
+      let bindingNote=null
+      try{const binding=await taskAuth.commander(workspaceId);commander={bindingId:binding.bindingId,revision:binding.revision,sessionId:binding.sessionId,slot:binding.slot}}
+      catch{bindingNote='目标工作区没有项目指挥绑定'}
+      return {workspaceId,displayName:row.title??workspaceId,commander,bindingState:commander?'bound':'unbound',bindingNote}
+    },
+    resolveCaller:async sessionId=>{
+      const store=createSessionRootStore({root:workspaceRoot,readOnly:true})
+      try{
+        const binding=store.bySession(sessionId)
+        if(!binding)return null
+        return {kind:'session',sessionId:binding.sessionId,workspaceId:binding.workspaceId,slot:binding.slot,scope:binding.scope,revision:binding.revision,bindingId:binding.bindingId}
+      }finally{store.close()}
+    },
+    dispatch:async request=>{
+      const result=await runTaskDispatch('task-dispatch',{kind:'owner'},{workspaceId:request.workspaceId,operationId:request.operationId,
+        target:request.target,text:request.text,confirmed:true},{batchDispatch:true})
+      const command=result?.command??null
+      const status=['accepted','rejected','unknown'].includes(command?.status)?command.status:'unknown'
+      return {status,accepted:status==='accepted',commandId:command?.id??null,
+        failureCode:status==='accepted'?null:(command?.error?.code??(status==='unknown'?'DISPATCH_RESULT_UNKNOWN':'DISPATCH_REJECTED')),
+        failureMessage:status==='accepted'?null:(command?.error?.message??null)}
+    },
+    readCommand:async(workspaceId,operationId)=>{
+      const context=await contexts.resolveContext(workspaceId,'task-dispatch-status')
+      return context.stores.manager.findCommand(workspaceId,operationId)
+    },
+  })
+  const batchApi=createBatchApi({
+    service:batchService,
+    // 主体只来自宿主注入的可信上下文；请求体永远不承载身份字段（传输层白名单已拒绝）。
+    resolveAuth:async(_body,call)=>call?.caller??{kind:'owner'},
+  })
+  ctx.effect?.(()=>()=>batchStore.close())
   async function dispatchOrg(body,project){
     const binding=await taskAuth.commander(body.workspaceId)
     const key=body.target||'commander'
@@ -936,7 +982,7 @@ export function apply(ctx, config) {
         if (request.method==='GET') {
           const workspaces = await workspacesList()
           const aiDraftCapability=await aiDraft.probe()
-          return Response.json({ok:true,version,capabilities:[...capabilities,'task-dispatch-status','task-dispatch-reconcile',...(flags.unifiedDispatch?['task-dispatch']:[])],features:{...flags},taskDispatch:{enabled:flags.unifiedDispatch===true,status:true,reconcile:true,reason:flags.unifiedDispatch?null:'DISPATCH_DISABLED'},sessionLink:sessionLink.capabilities(),p0:p0.capabilities,aiDraft:aiDraftCapability,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
+          return Response.json({ok:true,version,capabilities:[...capabilities,'task-dispatch-status','task-dispatch-reconcile',...(flags.unifiedDispatch?['task-dispatch']:[]),'batch-create','batch-dispatch-target','batch-get','batch-reconcile','batch-attach-dispatch'],features:{...flags},taskDispatch:{enabled:flags.unifiedDispatch===true,status:true,reconcile:true,reason:flags.unifiedDispatch?null:'DISPATCH_DISABLED'},batch:{actions:batchApi.capabilities.actions,objectLevelAuthorization:true,recoveryByOperationId:true},sessionLink:sessionLink.capabilities(),p0:p0.capabilities,aiDraft:aiDraftCapability,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
         }
         let body
         try { body = await readBody(request) } catch(error) {
@@ -948,6 +994,10 @@ export function apply(ctx, config) {
           const {action,...input}=body
           try{return Response.json(await runTaskDispatch(action,{kind:'owner'},input,{signal:request.signal}),{headers})}
           catch(error){return Response.json({ok:false,error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message,...(error.capability?{capability:error.capability}:{}),...(error.reasons?{reasons:error.reasons}:{})},status:error.status??503,...(error.command?{command:error.command}:{})},{status:error.status??503,headers})}
+        }
+        if(typeof body.action==='string'&&body.action.startsWith('batch-')){
+          const batchResult=await batchApi.handle(body,{signal:request.signal})
+          return Response.json(batchResult.body,{status:batchResult.status,headers})
         }
         if(isSessionLinkAction(body.action)){
           const result=await sessionLink.request(body,{signal:request.signal})
