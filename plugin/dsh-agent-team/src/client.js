@@ -1,5 +1,6 @@
 import { createDraftWorkbench, recordDraftOperation } from './draft-editor.js'
 import { createDraftEditor, reduceDraftEditor } from './draft-editor-state.js'
+import { buildMemberTopology } from './member-topology.js'
 import { roleBindingPreview, rootOperationUncertain, roleCandidatePending, bindingReceiptMatches, renderRoleBindingForm, missingOperationRecord } from './role-binding-form.js'
 import { sessionPickerReason, sessionPickerErrorText, renderSessionPicker } from './session-picker.js'
 import { createDispatchWorkbench } from './dispatch-form.js'
@@ -88,9 +89,10 @@ const timeZone = () => { try { return Intl.DateTimeFormat().resolvedOptions().ti
 const requestId = () => globalThis.crypto?.randomUUID?.() || `atw-${Date.now()}-${Math.random().toString(36).slice(2)}`
 const date = value => { if (!value) return '暂无时间'; const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString() }
 const activityLabel = value => ({ running: '运行中', idle: '空闲', inactive: '非运行（不代表完成）', unknown: '状态未知' }[value] || '状态未知')
-const shortSessionId = value => String(value || '').length > 18 ? String(value).slice(0,10)+'…'+String(value).slice(-6) : String(value || '未知')
 const slotName = slot => { const text = String(slot || ''); if (text === 'overall-commander') return '总指挥'; if (text === 'project-commander') return '项目指挥'; if (text.startsWith('role:')) return '角色：' + text.slice(5); return text || '未绑定' }
-const sessionName = row => (row.title&&row.title!==row.id?row.title:row.displayTitle&&row.displayTitle!==row.id?row.displayTitle:'未命名会话')+' · '+shortSessionId(row.id || row.sessionId)
+const sessionTitle = row => [row.title, row.displayTitle].find(title => title && title !== row.id && title !== row.sessionId)
+const sessionIdentity = row => row.binding?.slot ? slotName(row.binding.slot) : row.parentId ? '团队成员' : '未绑定会话'
+const sessionName = row => [sessionIdentity(row), sessionTitle(row)].filter(Boolean).join(' · ')
 const UI_REASONS = {
   HOST_UNAVAILABLE:['宿主服务不可用，无法操作会话','重新检测；保留会话快照'],
   MODEL_SERVICES_UNAVAILABLE:['模型服务不可用，无法选模或生成','查看模型配置；手工编辑仍可继续'],
@@ -338,6 +340,7 @@ const COCKPIT_CSS = `
 .atw-prio.P3{color:#45525c;background:#eef1f4;border-color:#c0cad1}
 .atw-prio.PX{color:var(--atw-muted);background:var(--atw-bg);border-color:var(--atw-line)}
 .atw-teamlist{display:flex;flex-direction:column;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
+.atw-topology{margin-block:12px}.atw-topology-list{list-style:none;margin:8px 0;padding-inline-start:12px;border-inline-start:1px solid var(--atw-line)}.atw-topology-list>li{margin-block:8px;min-width:0;overflow-wrap:anywhere}.atw-topology summary{cursor:pointer}.atw-topology-heading{margin-block:8px}.atw-topology .atw-member{margin-top:6px}
 .atw-teamrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:3px 9px;align-items:center;width:100%;text-align:left;padding:8px 10px;background:none;border:0;border-bottom:1px solid var(--atw-line);border-radius:0}
 .atw-teamrow:hover{background:var(--atw-bg)}
 .atw-teamrow .atw-dot{grid-column:1;grid-row:1/span 2}
@@ -426,23 +429,25 @@ export function buildClient(React) {
     }
   }
   function useModalFocus(open,onClose,busy=false) {
-    const shell=useRef(null),opener=useRef(null),state=useRef({open,onClose,busy});state.current={open,onClose,busy}
+    const shell=useRef(null),opener=useRef(null),yielded=useRef(false),state=useRef({open,onClose,busy});state.current={open,onClose,busy}
     const ref=useCallback(node=>{shell.current=node},[])
     useEffect(()=>{
       if(!open)return
+      yielded.current=false
       opener.current=globalThis.document?.activeElement
       shell.current?.focus({preventScroll:true})
       const contain=event=>{
+        if(yielded.current)return
         const dialogs=[...globalThis.document.querySelectorAll('[role="dialog"],dialog:modal')].filter(el=>el.getClientRects().length)
         if(dialogs.at(-1)===shell.current&&!shell.current.contains(event.target))shell.current.focus({preventScroll:true})
       }
       globalThis.document?.addEventListener('focusin',contain)
       globalThis.document?.addEventListener('keydown',onKeyDown)
-      return()=>{globalThis.document?.removeEventListener('focusin',contain);globalThis.document?.removeEventListener('keydown',onKeyDown);if(opener.current?.isConnected)opener.current.focus({preventScroll:true})}
+      return()=>{globalThis.document?.removeEventListener('focusin',contain);globalThis.document?.removeEventListener('keydown',onKeyDown);if(!yielded.current&&opener.current?.isConnected)opener.current.focus({preventScroll:true})}
     },[open])
     function onKeyDown(event){
       const dialogs=[...globalThis.document.querySelectorAll('[role="dialog"],dialog:modal')].filter(el=>el.getClientRects().length)
-      if(event.defaultPrevented||!state.current.open||dialogs.at(-1)!==shell.current)return
+      if(event.defaultPrevented||yielded.current||!state.current.open||dialogs.at(-1)!==shell.current)return
       if(event.key==='Escape'&&!state.current.busy){event.preventDefault();event.stopPropagation();state.current.onClose()}
       if(event.key==='Tab'){
         const controls=[...shell.current.querySelectorAll('button,input,select,textarea,a[href],summary,[tabindex="0"]')].filter(el=>!el.disabled&&el.getClientRects().length&&!el.closest('[hidden],[inert]'))
@@ -452,7 +457,7 @@ export function buildClient(React) {
         else if(!event.shiftKey&&(active===last||active===shell.current)){event.preventDefault();first.focus()}
       }
     }
-    return {ref,onKeyDown}
+    return {ref,onKeyDown,yieldFocus:()=>{yielded.current=true},resumeFocus:()=>{yielded.current=false}}
   }
   function useNativeDialog(open,onClose,busy=false) {
     const element=useRef(null),state=useRef({onClose,busy})
@@ -469,7 +474,8 @@ export function buildClient(React) {
       dialog.addEventListener('click',backdrop)
       return()=>{dialog.removeEventListener('cancel',cancel);dialog.removeEventListener('click',backdrop);if(dialog.open)dialog.close()}
     },[open])
-    return {ref}
+    return {ref, close: () => { if (element.current?.open) element.current.close() },
+      reopen: () => { const dialog=element.current;if(dialog?.isConnected&&!dialog.open)dialog.showModal?.() }}
   }
   // The stylesheet is attached to document.head independently of panel visibility.
   // Detached modal boundaries also carry dsh-agt so scoped controls and tokens
@@ -505,8 +511,7 @@ export function buildClient(React) {
     const execution = row.execution || {}, tool = execution.latestTool
     const phase = { tool_calling: '调用工具', working: '执行中', idle: '空闲', unknown: '未知' }[execution.phase] || '未知'
     return h('section', { className: 'atw-manager-pane', 'aria-label': '执行详情', style: { marginBottom: 16 } },
-      h('div', { className: 'atw-row' }, h('h3', { className: 'atw-spacer' }, `执行详情 · ${row.title || row.id}`), closeControl(onClose)),
-      h('p', { className: 'atw-id' }, `会话：${row.id} · 父会话：${row.parentId || '未知 / 未提供'}`),
+      h('div', { className: 'atw-row' }, h('h3', { className: 'atw-spacer' }, `执行详情 · ${sessionName(row)}`), closeControl(onClose)),
       row.stale ? h('p', { role: 'status', className: 'atw-danger' }, '此项目数据已过期。') : null,
       h('p', null, `执行阶段：${phase} · 来源：${asText(execution.source) || '未知'}`),
       h('p', null, `轮次开始：${execution.turnStartedAt ? date(execution.turnStartedAt) : '未知'}`),
@@ -986,8 +991,12 @@ export function buildClient(React) {
     const dispatchEnabled=!!workspaceId&&catalogMeta?.taskDispatch?.enabled===true&&context?.status?.capabilities?.taskDispatch===true&&workspaceState?.authorized===true&&collaborationEnabled===true&&workspaceState?.writable===true
     const dispatchWhy=!workspaceId?'请选择工作区':collaborationEnabled==null?'协作状态未知，请重新检测':collaborationEnabled===false?uiReason('WORKSPACE_NOT_INITIALIZED'):workspaceState.writable!==true?uiReason('ROOT_NOT_WRITABLE'):catalogMeta?.taskDispatch?.enabled!==true?(catalogMeta?.taskDispatch?.reason||'DISPATCH_DISABLED：任务下发未启用'):uiReason(context.status.reasons?.taskDispatch)
     async function copyIdentity(value){try{if(!globalThis.navigator?.clipboard?.writeText)throw Error('剪贴板不可用，请手动复制');await globalThis.navigator.clipboard.writeText(String(value));setNotice('已复制')}catch(error){setMutationError('复制失败：'+error.message)}}
-    const sessionRow=(row,index,compact=false)=>h('button',{type:'button',key:row.workspaceId+':'+row.id,className:compact?'atw-teamrow':'atw-session-row',title:row.id,onClick:()=>setModal({type:'exec',row,returnToSessions:modal?.type==='sessions'})},
-      h('i',{className:'atw-dot '+row.activity}),h('span',{className:'atw-teamnm'},sessionName(row)),activityBadge(row.activity),h('span',{className:'atw-teamtk'},(row.blockedTasks?.length?'阻塞 · '+row.blockedTasks.map(t=>t.id).join(', ')+' · ':'')+(asText(row.execution?.task)||row.lastText||'暂无文本事件')+' · '+date(row.lastEventTime)))
+    const withSessionBinding = row => ({
+      ...row,
+      binding: array(bindings).find(item => item.sessionId === row.id && item.workspaceId === row.workspaceId),
+    })
+    const sessionRow=(row,index,compact=false)=>h('button',{type:'button',key:row.workspaceId+':'+row.id,className:compact?'atw-teamrow':'atw-session-row',onClick:()=>setModal({type:'exec',row:withSessionBinding(row),returnToSessions:modal?.type==='sessions'})},
+      h('i',{className:'atw-dot '+row.activity}),h('span',{className:'atw-teamnm'},sessionName(withSessionBinding(row))),activityBadge(row.activity),h('span',{className:'atw-teamtk'},(row.blockedTasks?.length?'阻塞 · '+row.blockedTasks.map(t=>t.id).join(', ')+' · ':'')+(asText(row.execution?.task)||(row.lastText ? '最近活动：'+row.lastText : '尚无任务关联'))+' · '+date(row.lastEventTime)))
     const kindAction = { decision: '决策', review: '验收', blocked: '解决', data: '核查' }
     const sourceLabel = { explicit: '正式提交', ledger: '任务账本', observation: '观察信息' }
     const prioBadge = item => h('span', { className: `atw-prio ${/^P[0-3]$/.test(item.priority) ? item.priority : 'PX'}` }, /^P[0-3]$/.test(item.priority) ? item.priority : '未知')
@@ -1053,10 +1062,10 @@ export function buildClient(React) {
       modal?.type === 'chain' ? h(Modal, { title: modal.item.title || '事项详情', scope:'工作区 · '+title(modal.item.workspaceId||workspaceId), onClose: () => setModal(null), foot: 'Decision / Command / Outcome 是三条独立记录；accepted ≠ 完成。' }, h('details',null,h('summary',null,'记录标识'),h('p',{className:'atw-id'},modal.item.id||'未知')),itemView(modal.item)) : null,
       modal?.type==='guide'?h(OperationGuide,{scope:'工作区 · '+title(workspaceId),onClose:()=>setModal(null),onWorkspace:workspaceId?()=>setModal({type:'workspace'}):null,onBind,onDispatch,onTasks,canBind,canDispatch:dispatchEnabled,reason:dispatchWhy}):null,
       modal?.type === 'exec' ? h(Modal, { title: `执行详情 · ${sessionName(modal.row)}`, onClose: () => setModal(modal.returnToSessions?{type:'sessions'}:null), foot: '消息与工具统计仅来自已载入会话的内存事件，不代表完整历史或 token 计费。' }, h(ExecutionDetail, { row: modal.row, onClose: () => setModal(modal.returnToSessions?{type:'sessions'}:null), onProject })) : null,
-      modal?.type==='sessions'?h(Modal,{title:'全部会话 · '+title(workspaceId),onClose:()=>setModal(null)},h('p',{className:'atw-scope'},'工作区 · '+title(workspaceId)+' · 仅列真实已观察会话，不主动恢复历史会话'),h('label',{className:'atw-field'},'搜索会话',h('input',{type:'search','aria-label':'搜索全部会话',value:sessionSearch,onChange:e=>setSessionSearch(e.target.value)})),h('label',{className:'atw-field'},'活动筛选',h('select',{'aria-label':'全部会话活动筛选',value:sessionFilter,onChange:e=>setSessionFilter(e.target.value)},...Object.entries({all:'全部',running:'运行中',idle:'空闲',inactive:'非运行',unknown:'未知'}).map(([key,label])=>h('option',{key,value:key},label)))),...allSessions.filter(row=>(sessionFilter==='all'||(row.activity||'unknown')===sessionFilter)&&[row.id,row.title,row.displayTitle,row.lastText].join(' ').toLocaleLowerCase().includes(sessionSearch.toLocaleLowerCase())).map((row,i)=>sessionRow(row,i)),!allSessions.length?h('p',null,wsProject?.error?'会话观察不可用，请重新检测。':'当前工作区没有已观察会话。'):null):null,
+      modal?.type==='sessions'?h(Modal,{title:'全部会话 · '+title(workspaceId),onClose:()=>setModal(null)},h('p',{className:'atw-scope'},'工作区 · '+title(workspaceId)+' · 仅列真实已观察会话，不主动恢复历史会话'),h('label',{className:'atw-field'},'搜索会话',h('input',{type:'search','aria-label':'搜索全部会话',value:sessionSearch,onChange:e=>setSessionSearch(e.target.value)})),h('label',{className:'atw-field'},'活动筛选',h('select',{'aria-label':'全部会话活动筛选',value:sessionFilter,onChange:e=>setSessionFilter(e.target.value)},...Object.entries({all:'全部',running:'运行中',idle:'空闲',inactive:'非运行',unknown:'未知'}).map(([key,label])=>h('option',{key,value:key},label)))),...allSessions.filter(row=>(sessionFilter==='all'||(row.activity||'unknown')===sessionFilter)&&[sessionName(withSessionBinding(row)),row.lastText].join(' ').toLocaleLowerCase().includes(sessionSearch.toLocaleLowerCase())).map((row,i)=>sessionRow(row,i)),!allSessions.length?h('p',null,wsProject?.error?'会话观察不可用，请重新检测。':'当前工作区没有已观察会话。'):null):null,
       modal?.type==='workspace'?h(Modal,{title:'工作区状态与身份',scope:'当前工作区 · '+title(workspaceId),onClose:()=>setModal(null)},h(WorkspaceDetails,{key:workspaceId,workspaceId,workspaces,onEnabled:()=>{setShellVersion(v=>v+1);retryCatalog?.();refresh()}})):null,
       modal?.type==='identity'?h(Modal,{title:'指挥身份与来源',width:'w640',scope:'当前工作区 · '+title(workspaceId),onClose:()=>setModal(null)},!Array.isArray(bindings)?h('p',{role:'status'},context?'身份未知，请重新检测。':'正在读取指挥身份…'):!array(bindings).some(b=>b.workspaceId===workspaceId)?h('p',null,'本工作区暂无角色绑定'):null,
-        ...array(bindings).filter(b=>b.workspaceId===workspaceId).map(binding=>h('article',{key:binding.bindingId,className:'atw-member atw-identity-card'},h('span',{className:'atw-pill'},slotName(binding.slot)),h('h4',null,sessionName(allSessions.find(s=>s.id===binding.sessionId)||{id:binding.sessionId})),h('p',null,'模型状态：'+(binding.modelState==='ready'?'就绪':binding.modelState||'未知')),h('details',{className:'atw-disclosure'},h('summary',null,'完整绑定信息'),h('pre',{className:'atw-technical'},asText(binding))),h('div',{className:'atw-actions'},h('button',{type:'button',onClick:()=>copyIdentity(binding.sessionId)},'复制会话 ID'),h('button',{type:'button',onClick:()=>copyIdentity(binding.bindingId)},'复制绑定 ID')))),
+        ...array(bindings).filter(b=>b.workspaceId===workspaceId).map(binding=>h('article',{key:binding.bindingId,className:'atw-member atw-identity-card'},h('span',{className:'atw-pill'},slotName(binding.slot)),h('h4',null,sessionTitle(allSessions.find(s=>s.id===binding.sessionId)||{})||'已绑定会话'),h('p',null,'模型状态：'+(binding.modelState==='ready'?'就绪':binding.modelState||'未知')),h('details',{className:'atw-disclosure'},h('summary',null,'完整绑定信息'),h('pre',{className:'atw-technical'},asText(binding))),h('div',{className:'atw-actions'},h('button',{type:'button',onClick:()=>copyIdentity(binding.sessionId)},'复制会话 ID'),h('button',{type:'button',onClick:()=>copyIdentity(binding.bindingId)},'复制绑定 ID')))),
         currentMission?h('details',null,h('summary',null,'任务分组来源证据'),h('p',null,'legacySlug：'+currentMission.slug),h('p',null,'物理路径：projects/'+currentMission.slug+'/'),h('p',{className:'atw-id'},asText(currentMission.missionIdentity||{unknownReason:'IDENTITY_UNKNOWN'})),currentMission.missionIdentity?.missionId?h('button',{type:'button',onClick:()=>copyIdentity(asText(currentMission.missionIdentity))},'复制任务分组身份'):h('p',null,uiReason('IDENTITY_UNKNOWN'))):h('p',null,'全部分组 / 尚无任务分组；会话协作不要求任务分组。'),
         h('button',{type:'button',onClick:()=>{setModal(null);onBind?.()}},'绑定指挥角色'),h('button',{type:'button',onClick:()=>setShellVersion(v=>v+1)},'重新检测指挥身份')):null,
       modal?.type === 'command' ? h(Modal, { title: '下发记录详情',scope:'工作区 · '+title(modal.command.workspaceId||workspaceId), onClose: () => setModal(null), foot: '账本未核实不等于未执行；accepted 不代表完成。' },
@@ -1079,10 +1088,10 @@ export function buildClient(React) {
         }))) : null,
       modal?.type==='commanders'?h(Modal,{title:'指挥站与工作区的指挥',width:'w880',onClose:()=>setModal(null)},
         h('p',{className:'atw-muted'},'总指挥只有一个，它所在的那个注册目录就是「指挥站」；其余注册目录是「工作区」，每个工作区由自己的项目指挥负责。'),
-        h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局总指挥（指挥站）'),overallRow?h('p',{className:'atw-muted'},'指挥站：'+title(overallRow.workspaceId)+' · '+overallRow.overallCommander.sessionId):h('p',{className:'atw-muted'},'尚未绑定总指挥；绑定后该目录即成为指挥站。')),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
+        h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局总指挥（指挥站）'),overallRow?h('p',{className:'atw-muted'},'指挥站：'+title(overallRow.workspaceId)):h('p',{className:'atw-muted'},'尚未绑定总指挥；绑定后该目录即成为指挥站。')),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
         h('div',{className:'atw-portfolio-toolbar'},h('h3',null,'工作区的项目指挥'),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
         collabFeedback,
-        ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander,station=!!row?.overallCommander;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,binding?h('p',{className:'atw-id atw-muted'},binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未确认')):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,
+        ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander,station=!!row?.overallCommander;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,binding?h('p',{className:'atw-id atw-muted'},binding.modelState==='ready'?'模型就绪':'模型未确认'):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,
       modal?.type==='batch'?h(Modal,{title:'批量设置（指挥站与工作区）',width:'w880',onClose:()=>setModal({type:modal.back||'portfolio'})},
         collabFeedback,h(SafePane,{onRetry:true},h(ProjectCommanders,{key:workspaceId,workspaceId,standalone:true,workspaceList:options,statusRows:collabRows,onChanged:()=>{reloadCollab();setShellVersion(v=>v+1);retryCatalog?.();refresh()}}))) : null,
       modal?.type === 'submit' ? h(Modal, { title: '正式提交事项', width: 'w640', busy,onClose: () => setModal(null) }, createForm()) : null)
@@ -1876,10 +1885,10 @@ export function buildClient(React) {
           !roleReady ? h('p', { role: 'alert', className: 'atw-model-reasons' }, '请填写执行角色：顶级会话必须有身份，未填写时不会绑定身份、标题也不含角色。') : null,
           h('label', { className: 'atw-field' }, h('span', null, '补充提示（可选，会追加到冻结正文）'), h('textarea', { rows: 3, 'aria-label': '补充提示', value: promptExtra, disabled: busy || blockedByOperation, placeholder: '例如：只跑与本任务相关的 3 个用例；不要重跑全量回归；预算 10 分钟', onChange: e => setPromptExtra(e.target.value) })),
           h('p', { className: 'atw-muted' }, '补充提示与正文一起冻结、一起哈希；可在准备后展开「完整投递正文」核对。'),
-          roots?.length ? h('details', {className:'atw-disclosure'},h('summary',null,`根会话（${roots.length}）与切换说明`),h('p', { className: 'atw-muted' }, `可选根会话：${roots.map(row => row.id).join('、')}；当前使用 ${rootSessionId || '未选定'}。如需更换根会话，请先在 Agent 页选择根会话后重新进入本页。`)) : null,
+          roots?.length ? h('details', {className:'atw-disclosure'},h('summary',null,`根会话（${roots.length}）与切换说明`),h('p', { className: 'atw-muted' }, `可选根会话 ${roots.length} 个。请在「Agent 团队」按身份选择根会话。`)) : null,
           boundRootSessionId && rootSessionId !== boundRootSessionId
             ? h('div', { role: 'alert', className: 'atw-model-reasons' },
-                h('p', null, `当前根会话 ${rootSessionId || '未选定'} 不是本工作区已绑定的指挥会话（${boundRootSessionId}）；模型分派会返回 ROLE_NOT_BOUND。`),
+                h('p', null, `请选择本工作区已绑定的项目指挥，再进行模型分派。`),
                 onPickRoot ? h('button', { type: 'button', className: 'atw-primary', disabled: busy, onClick: () => onPickRoot(boundRootSessionId) }, '改用已绑定的指挥会话') : null)
             : null,
           registeredTasks.length > 1 ? h('label', { className: 'atw-field' }, h('span', null, '选择已登记任务'), h('select', { 'aria-label': '选择已登记任务', value: task?.rawTaskId || '', disabled: busy || blockedByOperation, onChange: e => { setTaskId(e.target.value); setSource(null); setPreview(null); setPreviewStale(false); setAck(false); preparedTaskRefRef.current = null; staleFromServer.current = false } }, ...registeredTasks.map(row => h('option', { key: row.rawTaskId, value: row.rawTaskId }, `${row.rawTaskId} · ${row.identityStatus}`)))) : null,
@@ -1963,7 +1972,7 @@ export function buildClient(React) {
       h(DraftAssistant,{workspaceId,kind,contextKey:'standalone',value:text,onApply:edit,active,missionScope}))
   }
 
-  function SessionCollaboration({ ctx, workspaceId, workspaces, active, roots, selectedSession, onSelectSession, missionScope, roleEntry, onBindingsChange }) {
+  function SessionCollaboration({ ctx, workspaceId, workspaces, active, roots, selectedSession, onSelectSession, missionScope, roleEntry, onBindingsChange, onOpenConversation }) {
     const storageKey = `dsh-agent-team.collaboration.v1:${workspaceId}`
     // Bindings are globally unique. Keep one journal across workspace selectors
     // so choosing the same source in another view cannot bypass its uncertainty.
@@ -2119,13 +2128,8 @@ export function buildClient(React) {
     const source = bindings.find(row => row.bindingId === sourceId)
     const workspaceLabel = id => workspaces.find(row => row.id === id)?.title || id
     const roleLabel = row => slotName(row.slot)
-    const shortId = id => { const text = String(id || '未知'); return text.length > 18 ? text.slice(0, 10) + '…' + text.slice(-6) : text }
-    const sessionName = row => {
-      const known = array(roots).find(root => root.id === row.sessionId)
-      return known?.title && known.title !== row.sessionId ? known.title : '未命名会话'
-    }
     const modelLabel = row => row.modelState === 'ready' ? '模型就绪' : '待设置模型'
-    const label = row => roleLabel(row) + ' · ' + sessionName(row) + ' · ' + shortId(row.sessionId)
+    const label = row => roleLabel(row) + ' · ' + workspaceLabel(row.workspaceId) + ' · ' + modelLabel(row)
     const pickerRow = row => row && pickerIssues[row.workspaceId] ? {...row,error:pickerIssues[row.workspaceId]} : row
     async function copyPickerId(value) {
       try {
@@ -2483,7 +2487,10 @@ export function buildClient(React) {
     const effortOptions = array(currentModel?.efforts).map(item => ({ value: item.id, label: item.name }))
     // The pick list shows the title but keys on the session id; a session with no
     // title falls back to the id rather than to an empty clickable row.
-    const rootRows = array(roots).map(row => ({ ...row, label: row.title && row.title !== row.id ? `${row.title} · ${row.id.slice(0, 24)}` : row.id }))
+    const rootRows = array(roots).map(row => ({
+      ...row,
+      label: sessionName({ ...row, binding: bindings.find(binding => binding.sessionId === row.id) }),
+    }))
     // Choosing a provider invalidates the model below it: a route only exists as
     // (provider, model) and keeping a stale model would send an impossible pair.
     const chooseProvider = value => { setProvider(value); setModel(''); setEffort(''); setSelectionAck(false) }
@@ -2498,12 +2505,12 @@ export function buildClient(React) {
     // documented host seam (the chat UI injects it for exactly this purpose) and it
     // switches the shell to that session; without it a session row is a dead end.
     const hostWorkspace = (() => { try { return ctx?.get?.('uiWorkspace') ?? ctx?.uiWorkspace ?? null } catch { return null } })()
-    const canOpenConversation = typeof hostWorkspace?.openSession === 'function'
+    const canOpenConversation = typeof hostWorkspace?.openSession === 'function' && typeof onOpenConversation === 'function'
     const [openError, setOpenError] = useState('')
-    const openConversation = sessionId => {
+    const openConversation = async sessionId => {
       if (!sessionId) return
       if (!canOpenConversation) { setOpenError('宿主未提供 openSession，无法在此打开对话。'); return }
-      try { hostWorkspace.openSession(sessionId); setOpenError('') }
+      try { await onOpenConversation(sessionId); setOpenError('') }
       catch (error) { setOpenError(`打开对话失败：${error?.message ?? error}`) }
     }
     const roleForm = renderRoleBindingForm({
@@ -2542,7 +2549,7 @@ export function buildClient(React) {
       roleForm[0],
       journalError?h('div',{role:'alert',className:'atw-banner atw-error'},journalError,' 请恢复本地存储后重新检测服务；当前不会发送。'):null,
       pendingCount?h('p',{role:'status',className:'atw-status-note'},`有 ${pendingCount} 项持久发送记录待查证；请选择对应来源，不会因刷新或切换自动重发。`,button('打开消息协作查证',()=>setSection('messages'))):null,
-      pendingMessage?h('div',{role:'status',className:'atw-status-note'},'本次发送结果未知；此消息不会自动重发。 ',h('span',{className:'atw-id'},`原请求：${pendingMessage.requestId} · ${pendingMessage.source.sessionId} → ${pendingMessage.target.sessionId}`),pendingMessage.messageId?button('查证原请求投递',()=>reconcile(pendingMessage.messageId),!capability?.messages?.reconcile):null,button('查看消息工作区',()=>setSection('messages'))):null,
+      pendingMessage?h('div',{role:'status',className:'atw-status-note'},'本次发送结果未知；此消息不会自动重发。 ',h('span',{className:'atw-id'},`原请求：${pendingMessage.requestId}`),pendingMessage.messageId?button('查证原请求投递',()=>reconcile(pendingMessage.messageId),!capability?.messages?.reconcile):null,button('查看消息工作区',()=>setSection('messages'))):null,
       h('nav',{className:'atw-collab-nav','aria-label':'会话协作区域'},...[["binding","角色绑定"],["messages","消息协作"],["organization","组织权限"],["prompts","角色提示词"]].map(([id,name])=>h('button',{key:id,type:'button','aria-current':section===id?'page':undefined,onClick:()=>setSection(id)},name))),
       section==='binding'?h('div',{className:'atw-collab-layout'},
         h('aside',{className:'atw-manager-pane atw-collab-summary-desktop','aria-label':'已绑定会话摘要'},h('h3',null,'绑定摘要'),bindingSummary(),!bindingsFresh?h('p',{className:'atw-muted'},'绑定快照尚未确认。'):null),
@@ -2562,7 +2569,7 @@ export function buildClient(React) {
         journalError ? h('p', { role: 'alert', className: 'atw-error' }, journalError, ' 请恢复本地存储后重新检测服务；当前不会发送。') : null,
         pendingCount ? h('p', { role: 'status' }, `有 ${pendingCount} 项持久发送记录待查证；请选择对应来源，不会因刷新或切换自动重发。`) : null,
         pendingMessage ? h('div', null, h('p', { role: 'status' }, '本次发送结果未知。请读取消息记录查证；不会自动重发。'),
-          h('p', { className: 'atw-id' }, `原请求：${pendingMessage.requestId} · ${pendingMessage.source.sessionId} → ${pendingMessage.target.sessionId} · 目标版本 ${pendingMessage.target.revision}`),
+          h('p', { className: 'atw-id' }, `原请求：${pendingMessage.requestId} · 目标版本 ${pendingMessage.target.revision}`),
           h('p', { className: 'atw-muted' }, '查不到记录时仍保持未知并禁止隐式新发；新建另一请求可能重复执行，需人工核查。'),
           pendingMessage.messageId ? button('查证原请求投递', () => reconcile(pendingMessage.messageId), !capability?.messages?.reconcile) : null) : null,
         button('读取消息记录', () => run('message', (ticket, selected) => loadMessages(ticket, selected)), !sourceId || !capability?.messages?.inspect),
@@ -2666,10 +2673,8 @@ export function buildClient(React) {
       return () => { live = false }
     }, [workspaceId, active, catalogVersion, rootBindings])
     const rootLabel = row => {
-      const title = rootTitles[row.id] || (row.title && row.title !== row.id ? row.title : null) || row.displayTitle || null
       const bound = array(rootBindings).find(item => item.sessionId === row.id)
-      const marks = [bound ? slotName(bound.slot) : null, ownCurrent?.id === row.id ? '当前会话' : null].filter(Boolean)
-      return `${marks.length ? `【${marks.join('·')}】` : ''}${title || row.id}`
+      return [sessionIdentity({...row, binding: bound}), sessionTitle({...row, title: rootTitles[row.id] || row.title}), ownCurrent?.id === row.id ? '当前会话' : null].filter(Boolean).join(' · ')
     }
     // The bound project commander of THIS workspace: model dispatch authorizes only a
     // bound root, so the panel offers a one-click switch instead of a bare error.
@@ -2685,11 +2690,31 @@ export function buildClient(React) {
     let hostWorkspace = null
     try { hostWorkspace = ctx?.get?.('uiWorkspace') ?? ctx?.uiWorkspace ?? null } catch { /* reported in the session section below */ }
     const canOpenHostSession = typeof hostWorkspace?.openSession === 'function'
-    const openHostSession = id => {
-      if (!id) return
+    const hostSessionOpening = useRef(false)
+    const canRestoreProjectDialog = useRef(false)
+    canRestoreProjectDialog.current = active !== false && mode === 'project' && projectModal
+    const openHostSession = async id => {
+      if (!id || hostSessionOpening.current) return
       if (!canOpenHostSession) { setFormError('宿主未提供 openSession，无法从工作区打开此会话。'); return }
-      try { hostWorkspace.openSession(id); setFormError('') }
-      catch (error) { setFormError(`打开会话失败：${error?.message ?? error}`) }
+      hostSessionOpening.current = true
+      setFormError('')
+      try {
+        projectModalFocus.yieldFocus()
+        projectDialog.close()
+        await hostWorkspace.openSession(id)
+        if (mounted.current) {
+          setProjectModal(false)
+          setMode('cockpit')
+        }
+      } catch (error) {
+        if (mounted.current && canRestoreProjectDialog.current) {
+          projectModalFocus.resumeFocus()
+          projectDialog.reopen()
+          setFormError(`打开会话失败：${error?.message ?? error}`)
+        }
+      } finally {
+        hostSessionOpening.current = false
+      }
     }
     const allEvents = array(project?.events).slice().reverse()
     useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; flight.current?.controller.abort() } }, [])
@@ -2891,14 +2916,14 @@ export function buildClient(React) {
         h('p', { className: 'atw-muted atw-toolbar-note' }, '只读观察当前项目的所有会话，不主动恢复会话。消息与工具统计仅来自已载入会话的内存事件，不代表完整历史或 token 计费；非运行不代表任务完成。'),
         observeError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `观察失败：${observeError}${observeData ? '。下列内容为上次成功数据，已过期。' : ''}`) : null,
         !observeData ? empty(observeError ? '当前没有有效观察数据，请刷新重试。' : loading ? '正在观察会话…' : '等待项目观察数据。') : h(React.Fragment, null,
-          h('section', { className: 'atw-stats', 'aria-label': '项目会话统计' }, ...cards.map(([label, key]) => h('div', { className: 'atw-stat', key }, h('b', null, summary?.[key] ?? 0), h('span', null, label)))),
+          h('section', { className: 'atw-stats', 'aria-label': '项目会话统计' }, ...cards.map(([label, key]) => h('div', { className: 'atw-stat', key }, h('b', null, summary?.[key] ?? '未知'), h('span', null, label)))),
           h('p', { className: 'atw-muted atw-toolbar-note' }, `观察时间：${date(observeData.observedAt)}`),
           ...array(observeData.errors).map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.id || '会话'}：${asText(item.error || item)}`)),
           !array(observeData.sessions).length ? empty('此项目暂无会话。') : h('div', { className: 'atw-grid' }, ...array(observeData.sessions).map(row => h('article', { className: 'atw-member', key: row.id },
-            h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${row.activity}` }), h('h3', null, row.title || row.id), h('span', { className: 'atw-pill' }, activityLabel(row.activity))),
-            h('div', { className: 'atw-id atw-muted' }, row.id),
+            h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${row.activity}` }), h('h3', null, sessionName({...row, binding: array(rootBindings).find(binding => binding.sessionId === row.id)})), h('span', { className: 'atw-pill' }, activityLabel(row.activity))),
+
             h('p', { className: 'atw-muted' }, `${row.loaded ? '已载入' : '未载入 · 不扫描事件'} · 来源：${row.origin || '未知'}`),
-            row.parentId ? h('p', { className: 'atw-id atw-muted' }, `父会话：${row.parentId}`) : null,
+
             h('p', { className: 'atw-muted' }, `最新事件：${date(row.lastEventTime)}`),
             h('pre', null, row.lastText || (row.loaded ? '暂无文本事件' : '未载入会话，暂无内存事件文本')),
             row.loaded ? h('p', { className: 'atw-muted' }, `消息 ${row.metrics?.messages ?? 0} · 工具调用 ${row.metrics?.toolCalls ?? 0} · 工具结果 ${row.metrics?.toolResults ?? 0}`) : null,
@@ -2973,13 +2998,57 @@ export function buildClient(React) {
       const label = `${provider} / ${model}${effort ? ` / effort=${effort}` : ''}`
       return h('code', { title: label }, label)
     }
+    const [topologyOrganization, setTopologyOrganization] = useState(null)
+    useEffect(() => {
+      if (tab !== 'agents' || mode !== 'project' || active === false || !workspaceId || !rootId) return
+      const controller = new AbortController()
+      api({workspaceId, action: 'org'}, controller.signal).then(result => {
+        if (controller.signal.aborted) return
+        setTopologyOrganization(result.workspaceId === workspaceId && !result.error ? {workspaceId, project: result.org?.project} : null)
+      }).catch(() => {
+        if (!controller.signal.aborted) setTopologyOrganization(null)
+      })
+      return () => controller.abort()
+    }, [workspaceId, rootId, tab, mode, active, catalogVersion])
+
+    function renderMemberTopology(members) {
+      const organization = topologyOrganization?.workspaceId === workspaceId ? topologyOrganization.project : null
+      const topology = buildMemberTopology({rootId, members, projects, organization})
+      const taskLink = (task, index) => h('li', { key: index }, `${task.title || task.id} · ${task.id} · ${task.project || '任务分组未核实'}`)
+      function renderMember({member, tasks, teams}) {
+        return h('li', {key: member.id},
+          h('article', {className: 'atw-member'},
+            h('div', {className: 'atw-row'}, h('strong', null, sessionTitle({id:member.id,title:member.label}) || '团队成员'), h('span', {className: 'atw-pill'}, activityLabel(member.activity))),
+            tasks.length ? h('div', null, '当前任务', h('ul', null, ...tasks.map(taskLink))) : h('p', null, '当前任务：未关联'),
+            h('details', null, h('summary', null, '会话详情'), h('p', null, '模型路线：', memberRoute(member)), h('p', {className: 'atw-muted'}, `模式：${member.mode || '未知'} · ${date(member.lastEventTime)}`), member.lastText ? h('pre', null, member.lastText) : null),
+            h('div', {className: 'atw-row'}, button('发消息…', () => open('message', {member}), !workspace?.tracker), button('中断…', () => open('interrupt', {member}), !workspace?.tracker, 'atw-danger'))),
+          teams.length ? renderTeams(teams) : null)
+      }
+      function renderTeams(teams) {
+        return h('ul', {className: 'atw-topology-list'}, ...teams.map(({team, groups}) =>
+          h('li', {key: team === null ? 'unknown' : 'team:' + team},
+            h('h4', {className: 'atw-topology-heading'}, team || '团队未核实'),
+            h('ul', {className: 'atw-topology-list'}, ...groups.map(({key, roleLabel, idle, entries}) =>
+              h('li', {key}, h('details', {open: entries.length === 1},
+                h('summary', null, `${roleLabel || '身份未核实'} · 空闲 ${idle}/${entries.length}`),
+                h('ul', {className: 'atw-topology-list'}, ...entries.map(renderMember)))))))))
+      }
+      return h('section', {className: 'atw-topology', 'aria-label': '成员拓扑图'},
+        h('h3', null, '成员拓扑图'),
+        h('p', {className: 'atw-muted'}, '人数以已确认空闲 / 总数显示，按直属上级、团队和身份分组。'),
+        h('p', {className: 'atw-muted'}, '身份优先采用组织绑定。团队和账本角色按会话 ID 核对，空闲成员可沿用一致的历史分派。当前任务仅显示执行中的账本任务。'),
+        topology.teams.length ? renderTeams(topology.teams) : null,
+        topology.unattached.length ? h('p', {role: 'status'}, `${topology.unattached.length} 位成员的上级关系未核实。列表未将其归入当前组织。`) : null)
+    }
+
     function renderAgents() {
-      const members = array(agentData?.agents)
+      const agentSnapshot = agentData?.root?.id === rootId ? agentData : null
+      const members = array(agentSnapshot?.agents)
       return h(React.Fragment, null,
-        h('div', { className: 'atw-row' }, h('strong', null, 'Commander 根会话'), h('select', { value: rootId, 'aria-label': '选择 Commander 根会话', disabled: busy, onChange: e => { current.current.rootId = e.target.value; setRootId(e.target.value) }, style: { flex: 1, minWidth: 180 } }, h('option', { value: '' }, '选择此工作区的根会话'), ...roots.map(row => h('option', { key: row.id, value: row.id }, `${rootLabel(row)} · ${shortSessionId(row.id)}${owned(row.id) ? ' · 本工作台' : ''}`))), button('新建普通会话并绑定角色…', () => openRoleBinding('new'), !workspaceId)),
+        h('div', { className: 'atw-row' }, h('strong', null, 'Commander 根会话'), h('select', { value: rootId, 'aria-label': '选择 Commander 根会话', disabled: busy, onChange: e => { current.current.rootId = e.target.value; setRootId(e.target.value) }, style: { flex: 1, minWidth: 180 } }, h('option', { value: '' }, '选择此工作区的根会话'), ...roots.map(row => h('option', { key: row.id, value: row.id }, `${rootLabel(row)}${owned(row.id) ? ' · 本工作台' : ''}`))), button('新建普通会话并绑定角色…', () => openRoleBinding('new'), !workspaceId)),
         h('p', { className: 'atw-muted atw-toolbar-note' }, '仅显示 cwd 匹配当前工作区的根会话。既有会话保持原生 owner；创建不会自动执行项目。inactive 仅表示当前不运行，不等于任务完成。'),
         !workspace?.tracker ? h('p', { className: 'atw-banner atw-muted' }, '此项目未启用任务账本。可新建普通会话并绑定角色；任务账本操作需先启用账本。') : null,
-        rootId ? h('div', { className: 'atw-banner' }, h('div', { className: 'atw-row' }, h('strong', null, agentData?.root?.title || 'Commander'), h('span', { className: 'atw-pill' }, activityLabel(agentData?.root?.activity))), h('div', { className: 'atw-id' }, rootId), h('div', { className: 'atw-row', style: { marginTop: 10 } }, button('发送任务分组执行指令', () => prepareSend(), !project || !workspace?.tracker, 'atw-primary'), ownCurrent?.id === rootId && conversation ? button(showConversation ? '收起当前会话' : '显示当前会话', () => setShowConversation(old => !old)) : owned(rootId) ? button('恢复本工作台会话', restoreCommander, !workspace?.tracker) : null)) : empty('尚无 Commander。你仍可以查看项目和任务；按需创建会话，或选择现有根会话。'),
+        rootId ? h('div', { className: 'atw-banner' }, h('div', { className: 'atw-row' }, h('strong', null, agentSnapshot?.root?.title || 'Commander'), h('span', { className: 'atw-pill' }, activityLabel(agentSnapshot?.root?.activity))), h('div', { className: 'atw-row', style: { marginTop: 10 } }, button('发送任务分组执行指令', () => prepareSend(), !project || !workspace?.tracker, 'atw-primary'), ownCurrent?.id === rootId && conversation ? button(showConversation ? '收起当前会话' : '显示当前会话', () => setShowConversation(old => !old)) : owned(rootId) ? button('恢复本工作台会话', restoreCommander, !workspace?.tracker) : null)) : empty('尚无 Commander。你仍可以查看项目和任务；按需创建会话，或选择现有根会话。'),
         h('div', { className: 'atw-banner', 'aria-label': '指挥身份' },
           h('div', { className: 'atw-row' },
             h('strong', null, '指挥身份'),
@@ -2989,8 +3058,8 @@ export function buildClient(React) {
             button('选模创建普通会话…', () => openRoleBinding('new'))),
           h('p', { className: 'atw-muted' }, '创建会话 ≠ 担任指挥：绑定后该会话才能以指挥身份使用会话协作与模型分派工具。普通会话落在当前工作区（项目分组账本按 slug 管理，会话层只有工作区）。')),
         agentError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, agentError) : null,
-        ...array(agentData?.diagnostics).map((item, index) => h('div', { className: 'atw-banner atw-muted', key: index }, asText(item))),
-        h('div', { className: 'atw-grid' }, ...members.map(member => h('article', { className: 'atw-member', key: member.id }, h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${member.activity}` }), h('h3', null, member.label || member.id)), h('p', null, activityLabel(member.activity)), h('div', { className: 'atw-id atw-muted' }, member.id), h('div', { className: 'atw-muted' }, `模式：${member.mode || '未知'} · ${date(member.lastEventTime)}`), h('p', { className: 'atw-agent-route' }, h('span', { className: 'atw-muted' }, '模型路线：'), memberRoute(member)), h('pre', null, member.lastText || '暂无文本事件'), h('div', { className: 'atw-row' }, button('发消息…', () => open('message', { member }), !workspace?.tracker), button('中断…', () => open('interrupt', { member }), !workspace?.tracker, 'atw-danger'))))),
+        ...array(agentSnapshot?.diagnostics).map((item, index) => h('div', { className: 'atw-banner atw-muted', key: index }, asText(item))),
+        members.length ? renderMemberTopology(members) : null,
         rootId && !members.length && !agentError ? empty(loading ? '正在读取真实成员状态…' : '未发现成员。这里不会把任务角色虚构为 Agent。') : null,
         showConversation && ownCurrent?.id === rootId && conversation ? h('div', { className: 'atw-conversation' }, conversation) : null)
     }
@@ -3071,26 +3140,115 @@ export function buildClient(React) {
       } else {
         const interrupt = drawer.type === 'interrupt'
         title = interrupt ? '确认中断成员' : '给成员发送消息'
-        content = h('form', { onSubmit: memberAction }, h('h3', null, drawer.member.label || drawer.member.id), h('p', { className: 'atw-id atw-muted atw-toolbar-note' }, `${drawer.member.parentId || rootId} → ${drawer.member.id}`), interrupt ? h('p', null, '将请求停止该成员当前工作。中断不会自动更新任务账本、撤回产物或标记任务完成。') : field('text', '消息内容（入队投递）', { multiline: true, required: true }), confirmation(interrupt ? '我确认中断此成员。' : '我确认向此真实成员发送上述消息。'), submit(interrupt ? '确认中断' : '确认发送消息'))
+        content = h('form', { onSubmit: memberAction }, h('h3', null, sessionTitle({id:drawer.member.id,title:drawer.member.label}) || '团队成员'), interrupt ? h('p', null, '将请求停止该成员当前工作。中断不会自动更新任务账本、撤回产物或标记任务完成。') : field('text', '消息内容（入队投递）', { multiline: true, required: true }), confirmation(interrupt ? '我确认中断此成员。' : '我确认向此真实成员发送上述消息。'), submit(interrupt ? '确认中断' : '确认发送消息'))
       }
       return h('div', { className: 'atw-overlay', onClick: e => { if (e.target === e.currentTarget && !busy) setDrawer(null) } }, h('aside', { className: 'atw-drawer', role: 'dialog', 'aria-modal': true, 'aria-label': title, tabIndex:-1, ...drawerFocus }, h('div', { className: 'atw-drawer-head' }, h('h2', null, title), closeControl(() => setDrawer(null),busy)), h('div', { className: 'atw-drawer-body' }, formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, content)))
     }
     const stats = [['任务总数', tasks.length], ['执行中', tasks.filter(t => t.status === 'in_progress').length], ['待审核', tasks.filter(t => t.status === 'review').length], ['阻塞', tasks.filter(t => t.status === 'blocked').length], ['已完成', `${tasks.filter(t => t.status === 'completed').length}/${tasks.length}`]]
 
     const closeProject=()=>{setProjectModal(false);setMode('cockpit')}
-    const projectDialog=useNativeDialog(mode==='project'&&projectModal,closeProject,busy)
-    const projectModalFocus=useModalFocus(mode==='project'&&projectModal,closeProject,busy)
+    const projectDialog=useNativeDialog(active!==false&&mode==='project'&&projectModal,closeProject,busy)
+    const projectModalFocus=useModalFocus(active!==false&&mode==='project'&&projectModal,closeProject,busy)
     const projectModalRef=useCallback(node=>{projectDialog.ref(node);projectModalFocus.ref(node)},[projectDialog.ref,projectModalFocus.ref])
     const toolsModalFocus=useModalFocus(toolsOpen,()=>setToolsOpen(false),busy)
+    const toolsOverlayRef=useRef(null)
+    const toolSessionOpening=useRef(false)
+    const toolHandoffContext=useRef({active:active!==false,workspaceId,mode})
+    toolHandoffContext.current={active:active!==false,workspaceId,mode}
+    const openToolConversation=async sessionId=>{
+      if(!sessionId||toolSessionOpening.current)return
+      toolSessionOpening.current=true
+      const restore=active!==false&&toolsOpen
+      const origin={workspaceId,mode}
+      const overlay=toolsOverlayRef.current
+      if(restore){
+        toolsModalFocus.yieldFocus()
+        if(overlay?.style)overlay.style.display='none'
+        setToolsOpen(false)
+      }
+      try{await hostWorkspace.openSession(sessionId)}
+      catch(error){
+        const currentOrigin=toolHandoffContext.current
+        if(restore&&currentOrigin.active&&currentOrigin.workspaceId===origin.workspaceId&&currentOrigin.mode===origin.mode){
+          if(overlay?.style)overlay.style.display=''
+          toolsModalFocus.resumeFocus()
+          setToolsOpen(true)
+        }
+        throw error
+      }finally{toolSessionOpening.current=false}
+    }
     const drawerFocus=useModalFocus(!!drawer,()=>setDrawer(null),busy)
     const toolTabs = [['p0', 'P0 项目准备'], ['model', '模型分派'], ['collaboration', '会话协作']]
     const managerProps = { guideRequest, active: active !== false&&mode!=='project', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities,catalogMeta,onBind:()=>openRoleBinding(roots.length?'existing':'new',rootId),onOverallBind:sessionId=>openRoleBinding(sessionId||roots.length?'existing':'new',sessionId,'overall-commander'),onCollaboration:openCollaboration,missionSlug:slug,onMission:setSlug,onMissions:setProjects, workspaces, onProject: enterProject, workspaceId, onWorkspace: switchWorkspace }
+    const [directoryEntries, setDirectoryEntries] = useState({})
+    const directoryRequests = useRef(null)
+    const directoryScope = JSON.stringify(workspaces.map(row => row.id).sort())
+    const bindingRevision = JSON.stringify(array(rootBindings)
+      .map(row => JSON.stringify([row.workspaceId, row.bindingId, row.revision, row.sessionId]))
+      .sort())
+    useEffect(() => {
+      if (active === false || mode !== 'project' || !projectModal) return
+      const controller = new AbortController()
+      const ids = JSON.parse(directoryScope)
+      const pending = new Set()
+      const load = async id => {
+        if (controller.signal.aborted || pending.has(id) || !ids.includes(id)) return
+        pending.add(id)
+        const update = value => {
+          if (!controller.signal.aborted) setDirectoryEntries(previous => ({
+            ...previous, [id]: value(previous[id])
+          }))
+        }
+        update(previous => ({ ...previous, loading: true, error: '' }))
+        try {
+          const result = await api({ action: 'workspace-status', workspaceId: id }, controller.signal)
+          const state = result.workspace
+          if (state?.workspaceId !== id) throw Error('工作区状态范围不符')
+          if (state.authorized !== true || (!state.markerError && state.initialized !== true)) {
+            update(() => ({ visible: false }))
+            return
+          }
+          if (state.markerError) throw Error('协作状态暂不可用')
+          update(previous => ({ ...previous, visible: true, loading: true }))
+          const listed = await collaborationApi({ action: 'session-root-list', workspaceId: id }, controller.signal)
+          if (listed.workspaceId !== id || !Array.isArray(listed.sessions)) throw Error('会话范围不符')
+          const sessions = listed.sessions.filter(session => session?.sessionId && session.binding?.bindingId && session.binding.slot)
+          update(() => ({ visible: true, sessions }))
+        } catch {
+          update(() => ({ error: '读取协作状态或身份会话失败' }))
+        } finally {
+          pending.delete(id)
+        }
+      }
+      directoryRequests.current = load
+      setDirectoryEntries(previous => Object.fromEntries(ids.map(id => [id, previous[id]])))
+      ids.forEach(load)
+      return () => { controller.abort(); directoryRequests.current = null }
+    }, [active, mode, projectModal, directoryScope, catalogVersion, bindingRevision])
+
+    const collaborationDirectory = workspaces.map(workspace => ({ ...workspace, ...directoryEntries[workspace.id] }))
+      .filter(row => row.visible || row.error || row.loading)
+    const renderCollaborationDirectory = () => h('section', { 'aria-label': '协作工作区' },
+      h('div', { className: 'atw-sidebar-head' }, h('strong', null, '协作工作区')),
+      !collaborationDirectory.length ? h('p', { className: 'atw-muted' }, '暂无已核实的协作工作区') : null,
+      ...collaborationDirectory.map(row => h('div', { key: row.id },
+        h('button', { type: 'button', className: 'atw-project', disabled: !row.visible || row.loading, 'aria-current': row.id === workspaceId, onClick: () => switchWorkspace(row.id) }, h('strong', null, row.title || row.id)),
+        row.loading ? h('p', { role: 'status', className: 'atw-muted' }, '正在读取…') : null,
+        row.error ? h('div', { className: 'atw-row' }, h('span', { role: 'alert' }, row.error),
+          button('重试', () => directoryRequests.current?.(row.id))) : null,
+        ...array(row.sessions).map(session => h('button', {
+          key: session.sessionId, type: 'button', className: 'atw-project', style: { paddingInlineStart: 18 },
+          disabled: !canOpenHostSession || row.loading, 'aria-current': currentSession === session.sessionId,
+          onClick: () => openHostSession(session.sessionId)
+        }, h('strong', null, slotName(session.binding.slot)), h('span', { className: 'atw-muted' }, sessionTitle(session)))))))
+
+    const directorySessionIds = new Set(array(collaborationDirectory.find(row => row.id === workspaceId)?.sessions).map(session => session.sessionId))
     const projectBody = h(React.Fragment, null,
-      h('nav', { className: 'atw-sidebar', 'aria-label': '项目与会话导航' }, h('div', { className: 'atw-sidebar-head' }, h('strong', null, '任务分组'), button('+ 新建', () => open('project'), !workspace?.tracker)), ...projects.map(item => h('button', { type: 'button', key: item.slug, className: 'atw-project', disabled: busy, 'aria-current': item.slug === slug, onClick: () => { setSlug(item.slug); setDrawer(null); setTeam(''); setSearch('') } }, h('strong', null, item.slug), h('span', { className: 'atw-muted' }, `${array(item.tasks).length} 个任务 · ${item.metadata?.status === 'completed' ? '已完成' : item.metadata?.status || 'active'}`))), !projects.length ? h('p', { className: 'atw-muted', style: { padding: 8 } }, workspace?.tracker ? loading ? '读取任务分组中…' : '暂无任务分组' : '此工作区未启用任务账本；可在项目概览中只读观察会话。') : null,
-        h('div', { className: 'atw-sidebar-head', style: { marginTop: 12, borderTop: '1px solid var(--atw-line)', paddingTop: 12 } }, h('strong', null, `工作区会话 · ${workspaceSessionRows?.length ?? '…'}`), button('刷新', () => setCatalogVersion(value => value + 1), busy)),
+      h('nav', { className: 'atw-sidebar', 'aria-label': '项目与会话导航' }, renderCollaborationDirectory(), h('div', { className: 'atw-sidebar-head' }, h('strong', null, '任务分组'), button('+ 新建', () => open('project'), !workspace?.tracker)), ...projects.map(item => h('button', { type: 'button', key: item.slug, className: 'atw-project', disabled: busy, 'aria-current': item.slug === slug, onClick: () => { setSlug(item.slug); setDrawer(null); setTeam(''); setSearch('') } }, h('strong', null, item.slug), h('span', { className: 'atw-muted' }, `${array(item.tasks).length} 个任务 · ${item.metadata?.status === 'completed' ? '已完成' : item.metadata?.status || 'active'}`))), !projects.length ? h('p', { className: 'atw-muted', style: { padding: 8 } }, workspace?.tracker ? loading ? '读取任务分组中…' : '暂无任务分组' : '此工作区未启用任务账本；可在项目概览中只读观察会话。') : null,
+        h('div', { className: 'atw-sidebar-head', style: { marginTop: 12, borderTop: '1px solid var(--atw-line)', paddingTop: 12 } }, h('strong', null, `其他工作区会话 · ${workspaceSessionRows?.filter(row => !directorySessionIds.has(row.sessionId)).length ?? '…'}`), button('刷新', () => setCatalogVersion(value => value + 1), busy)),
         workspaceSessionError ? h('p', { role: 'alert', className: 'atw-muted' }, `会话列表不可用：${workspaceSessionError}`) : null,
         !canOpenHostSession ? h('p', { className: 'atw-muted', style: { padding: 8 } }, '宿主未提供 openSession；会话可查看，暂不能从这里切换到对话。') : null,
-        workspaceSessionRows === null ? h('p', { className: 'atw-muted', style: { padding: 8 } }, '正在读取宿主会话…') : workspaceSessionRows.map(row => h('button', { type: 'button', key: row.sessionId, className: 'atw-project', disabled: !canOpenHostSession, 'aria-current': currentSession === row.sessionId, title: row.sessionId, onClick: () => openHostSession(row.sessionId) }, h('strong', null, row.title || row.sessionId), h('span', { className: 'atw-muted' }, `${currentSession === row.sessionId ? '当前会话 · ' : ''}${row.binding ? `${slotName(row.binding.slot)} · ` : ''}${shortSessionId(row.sessionId)}`))),
+        workspaceSessionRows === null ? h('p', { className: 'atw-muted', style: { padding: 8 } }, '正在读取宿主会话…') : workspaceSessionRows.filter(row => !directorySessionIds.has(row.sessionId)).map(row => h('button', { type: 'button', key: row.sessionId, className: 'atw-project', disabled: !canOpenHostSession, 'aria-current': currentSession === row.sessionId, onClick: () => openHostSession(row.sessionId) }, h('strong', null, sessionIdentity(row)), h('span', { className: 'atw-muted' }, `${[currentSession === row.sessionId ? '当前会话' : null, sessionTitle(row)].filter(Boolean).join(' · ')}`))),
         workspaceSessionRows?.length === 0 && !workspaceSessionError ? h('p', { className: 'atw-muted', style: { padding: 8 } }, '此工作区暂无可列出的普通会话。') : null),
       h('main', { className: 'atw-main', 'aria-busy': loading || busy }, !drawer && formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null, notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null, ...snapshotErrors.map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.slug || '任务分组'}：${asText(item.error || item)}`)),
         h('div', { className: 'atw-title' }, h('div', { style: { flex: 1, minWidth: 0 } }, h('h2', null, workspace?.title || workspace?.path || '选择工作区'), h('p', { className: 'atw-muted atw-project-path',title:workspace?.path || '观察该工作区会话；账本按任务分组管理。' }, workspace?.path || '观察该工作区会话；账本按任务分组管理。'))),
@@ -3103,13 +3261,13 @@ export function buildClient(React) {
       mode === 'project' && projectModal ? h('dialog', { className: 'atw-project-dialog dsh-agt', role:'dialog', 'aria-modal':true, 'aria-label': '任务看板与工作区钻取', tabIndex: -1, ref: projectModalRef, onKeyDown:projectModalFocus.onKeyDown }, h('section', { className: 'atw-modal w1440 atw-modal-workspace dsh-agt' },
         h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
         h('div', { className: 'atw-modal-body atw-project-body' }, projectBody))) : null,
-      h('div', { className: 'atw-modal-overlay', style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080 atw-modal-workspace dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作', tabIndex: -1, ...toolsModalFocus },
+      h('div', { className: 'atw-modal-overlay', ref:toolsOverlayRef, style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080 atw-modal-workspace dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作', tabIndex: -1, ...toolsModalFocus },
         h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),button('操作指引',()=>{setToolsOpen(false);setProjectModal(false);setMode('cockpit');setGuideRequest(x=>x+1)}),closeControl(()=>setToolsOpen(false),busy)),
         h('div',{className:'atw-modal-tools-tabs'},h('div',{className:'atw-tabs'},...toolTabs.map(([key,label])=>h('button',{type:'button',key,className:'atw-tab','aria-selected':toolsTab===key,onClick:()=>setToolsTab(key)},label)))),
         h('div', { className: 'atw-modal-body atw-tools-body', style: { display: 'flex', flexDirection: 'column' } },
           h('div', { className: 'atw-body', style: toolsTab === 'p0' ? undefined : { display: 'none' } }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && toolsOpen && toolsTab === 'p0' })),
           h('div', { className: 'atw-body', style: toolsTab === 'model' ? undefined : { display: 'none' } }, h(ModelDispatch, { workspaceId, rootSessionId: rootId, roots, boundRootSessionId, onPickRoot: pickRoot, ledgerTasks: tasks, enabled: !!workspaceId, active: active !== false && toolsOpen && toolsTab === 'model' })),
-          h('div', { className: 'atw-body', style: toolsTab === 'collaboration' ? undefined : { display: 'none' } }, h(SessionCollaboration, { key: workspaceId, ctx, workspaceId, workspaces, roots, roleEntry, onBindingsChange:setRootBindings, missionScope:draftScope, active: active !== false && toolsOpen && toolsTab === 'collaboration' }))))),
+          h('div', { className: 'atw-body', style: toolsTab === 'collaboration' ? undefined : { display: 'none' } }, h(SessionCollaboration, { key: workspaceId, ctx, workspaceId, workspaces, roots, roleEntry, onBindingsChange:setRootBindings, missionScope:draftScope, active: active !== false && toolsOpen && toolsTab === 'collaboration', onOpenConversation:openToolConversation }))))),
       h('p', { className: 'atw-foot' }, `${workspace?.path || '未选择工作区'} · 任务完成以账本及审核证据为准；此面板不是后台调度器。`), renderDrawer())
   }
   return {

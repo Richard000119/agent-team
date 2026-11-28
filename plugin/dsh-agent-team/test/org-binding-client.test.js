@@ -51,7 +51,10 @@ test('normalizes actual main/session-link envelopes and never guesses an absent 
 });
 
 test('real HTTP CAS bind/unbind/rebind reads monotonic revision and explicit binding identity',async t=>{
-  const ui=await harness(t);assert.equal(ui.calls.length,0,'closed panel has no reads/writes');await ui.open();assert.match(ui.text(),/roots 当前无此角色绑定/);
+  const ui=await harness(t);assert.equal(ui.calls.length,0,'closed panel has no reads/writes');await ui.open();assert.match(ui.text(),/当前角色未绑定/);
+  const candidate=find(ui.view.tree,n=>n.type==='option'&&n.props.value==='root-a');
+  assert.match(candidate.children.join(''),/未绑定/);
+  assert.doesNotMatch(candidate.children.join(''),/root-a/);
   await ui.select('组织候选根会话','root-a');await ui.select('组织操作说明人','人工说明原稿');await ui.submit();assert.equal(ui.writes().length,1);assert.equal(ui.writes()[0].body.expectedRevision,0);assert.equal(ui.journal().receipt.binding.revision,1);
   await ui.click('重新核对并返回编辑');assert.equal(ui.control('组织操作说明人').props.value,'人工说明原稿');assert.equal(ui.control('组织候选根会话').props.value,'');
   await ui.select('组织操作','unbind');await ui.submit();const unbind=ui.writes()[1].body;assert.equal(unbind.expectedRevision,1);assert.equal(unbind.bindingId,ui.writes()[0].response.body.binding.bindingId);assert.equal(ui.journal().receipt.revoked.revision,2);
@@ -64,7 +67,7 @@ test('overall commander uses the global slot revision, not the project slot',asy
 
 test('legacy history stays separate from current roots; explicit cleanup never revokes roots',async t=>{
   const ui=await harness(t);const legacy={version:2,overallCommander:null,projects:{a:{commander:{sessionId:'root-a',source:'manual'},roles:{},history:[]}},history:[],requests:{},dispatches:{}};
-  await writeFile(join(ui.host.a.path,'.agent-team-manager','org.json'),JSON.stringify(legacy));await ui.open();assert.match(ui.text(),/roots 当前无此角色绑定/);assert.match(ui.text(),/authority.*legacy/s);
+  await writeFile(join(ui.host.a.path,'.agent-team-manager','org.json'),JSON.stringify(legacy));await ui.open();assert.match(ui.text(),/当前角色未绑定/);assert.match(ui.text(),/authority.*legacy/s);
   await ui.host.bind();await ui.click('重新检测组织与 roots');const before=orgBindingPreview({roots:ui.calls.filter(c=>c.body.action==='session-root-inspect').at(-1).response.body.data},'a','commander').current;
   await ui.select('组织操作','legacy');await ui.submit();const body=ui.writes()[0].body;assert.equal(body.legacyOnly,true);assert.equal(body.expectedRevision,undefined);assert.equal(body.bindingId,undefined);assert.equal(ui.journal().receipt.rootsUnchanged,true);
   const roots=await ui.host.post({action:'session-root-inspect',contractVersion:1,workspaceId:'a'},'/api/agent-team/session-link');assert.equal(roots.body.data.bindings[0].bindingId,before.bindingId);assert.equal(roots.body.data.slotRevisions['project-commander:a'],1);

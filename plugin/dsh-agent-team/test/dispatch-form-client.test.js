@@ -62,9 +62,14 @@ test('three real target kinds use shared picker and exact fresh payload, with op
   for(const kind of ['commander','session','member'])await t.test(kind,async t=>{
     const ui=await harness(t);await ui.choose(kind);
     const choices=nodes(ui.control('下发目标')).filter(n=>n.type==='option');assert.ok(!choices.some(n=>n.props.value.includes('foreign-binding')));
+    assert.ok(!choices.some(n=>/root-real|ordinary-root|parent-real|child-real/.test(text(n))));
     if(kind==='member')assert.ok(choices.some(n=>n.props.disabled&&text(n).includes('成员不可继续执行')));
     await ui.select('下发关联任务',JSON.stringify(dispatchTaskOptions(fixtureSnapshot,'wa')[0].ref));await ui.click('下一步：正文');ui.control('下发正文').props.onChange({target:{value:' original\n正文 '}});await ui.view.settle();await ui.click('下一步：确认');
-    assert.match(ui.text(),/textHash/);await ui.send();
+    assert.match(ui.text(),/textHash/);
+    assert.match(ui.text(),/关联任务：actual-group \/ T-1/);
+    const technical=nodes(ui.view.tree).find(n=>n.type==='details'&&text(n).includes('确认目标与请求技术详情'));
+    assert.match(text(technical),/actual-task-entity/);
+    await ui.send();
     const sent=ui.calls.filter(c=>c.action==='task-dispatch');assert.equal(sent.length,1);assert.equal(sent[0].target.kind,kind);assert.equal(sent[0].text,' original\n正文 ');assert.equal(sent[0].taskRef.taskEntityId,'actual-task-entity');assert.equal(sent[0].confirmed,true);assert.equal(sent[0].contractVersion,undefined);
     if(kind==='commander')assert.equal(sent[0].target.expectedRevision,1);
     if(kind==='member')assert.deepEqual(sent[0].target,{kind:'member',rootSessionId:'root-real',parentSessionId:'parent-real',childSessionId:'child-real'});
@@ -165,12 +170,12 @@ test('real task options require stable registered identity and never fabricate s
 test('confirmation freezes workspace and authoritative target role independently of conflicting session titles',async t=>{
   const ui=await harness(t,{slot:'overall-commander',rootTitle:'uat项目指挥'});await ui.prepare('完整正文\n'+ '任务细节'.repeat(70));
   const summary=find(ui.view.tree,n=>n.props?.['aria-label']==='下发来源与目标');
-  assert.match(text(summary),/人工下发（owner）/);assert.match(text(summary),/目标角色总指挥/);assert.match(text(summary),/会话名称uat项目指挥/);assert.match(text(summary),/Workspace A · wa/);assert.match(text(summary),/root-real/);
+  assert.match(text(summary),/人工下发/);assert.match(text(summary),/目标身份总指挥/);assert.match(text(summary),/Workspace A/);assert.doesNotMatch(text(summary),/uat项目指挥|root-real|Workspace A · wa/);
   ui.state.rootTitle='Renamed root';ui.view.props={...ui.view.props,workspaces:[{id:'wa',title:'Renamed workspace'}]};await ui.click('刷新下发目标与能力');
-  const frozen=find(ui.view.tree,n=>n.props?.['aria-label']==='下发来源与目标');assert.match(text(frozen),/Workspace A · wa/);assert.match(text(frozen),/uat项目指挥/);assert.ok(!text(frozen).includes('Renamed'));
+  const frozen=find(ui.view.tree,n=>n.props?.['aria-label']==='下发来源与目标');assert.match(text(frozen),/Workspace A/);assert.ok(!text(frozen).includes('Renamed'));
   await ui.send();const posted=ui.calls.find(c=>c.action==='task-dispatch'),journal=JSON.parse(ui.storage.get('dsh-agent-team.task-dispatch.v1:wa'));
-  assert.equal(posted.presentation,undefined);assert.equal(posted.actor,undefined);assert.equal(posted.sourceBindingId,undefined);assert.equal(journal.presentation.slot,'overall-commander');assert.equal(journal.presentation.sessionTitle,'uat项目指挥');assert.equal(journal.receipt.presentation.workspaceLabel,'Workspace A');
-  const detail=ui.mount(ui.module.DispatchRecord,{record:journal.receipt});await detail.settle();assert.match(text(detail.tree),/来源未知/);assert.ok(text(detail.tree).includes(posted.text));assert.match(text(detail.tree),/目标角色总指挥/);
+  assert.equal(posted.presentation,undefined);assert.equal(posted.actor,undefined);assert.equal(posted.sourceBindingId,undefined);assert.equal(journal.presentation.slot,'overall-commander');assert.equal(journal.presentation.sessionId,'root-real');assert.equal(journal.receipt.presentation.workspaceLabel,'Workspace A');
+  const detail=ui.mount(ui.module.DispatchRecord,{record:journal.receipt});await detail.settle();assert.match(text(detail.tree),/来源未知/);assert.ok(text(detail.tree).includes(posted.text));assert.match(text(detail.tree),/目标身份总指挥/);
 });
 
 test('historical dispatch source and target come from command evidence rather than the current workspace',async t=>{
@@ -178,22 +183,38 @@ test('historical dispatch source and target come from command evidence rather th
   const command={operationId:'old-op',workspaceId:'wb',target:{kind:'commander',bindingId:'historic'},deliveryTarget:{sessionId:'actual-historical-target'},text:body,status:'accepted',actor:{kind:'session',sessionId:'actual-source'}};
   const wrongSnapshot={workspaceId:'wa',workspaceLabel:'Wrong workspace',target:command.target,slot:'overall-commander',sessionTitle:'Wrong title'};
   const detail=ui.mount(ui.module.DispatchRecord,{record:{command,presentation:wrongSnapshot}});await detail.settle();
-  assert.match(text(detail.tree),/会话工具调用 · actual-source/);assert.match(text(detail.tree),/目标工作区wb/);assert.match(text(detail.tree),/指挥（绑定角色未提供）/);assert.match(text(detail.tree),/actual-historical-target/);assert.ok(!text(detail.tree).includes('Wrong'));assert.ok(text(detail.tree).includes(body));
-  detail.props={record:{command:{...command,actor:{kind:'owner'}}}};await detail.settle();assert.match(text(detail.tree),/人工下发（owner）/);assert.ok(!text(detail.tree).includes('actual-source'));
+  const summary=text(find(detail.tree,n=>n.props?.['aria-label']==='下发来源与目标'));
+  assert.match(summary,/会话工具调用/);assert.match(summary,/目标工作区wb/);assert.match(summary,/指挥身份未核实/);assert.doesNotMatch(summary,/actual-source|actual-historical-target|Wrong/);assert.ok(text(detail.tree).includes(body));
+  const evidence=nodes(detail.tree).find(n=>n.type==='details'&&text(n).includes('完整下发证据'));assert.match(text(evidence),/actual-historical-target/);
+  detail.props={record:{command:{...command,actor:{kind:'owner'}}}};await detail.settle();assert.match(text(detail.tree),/人工下发/);assert.ok(!text(detail.tree).includes('actual-source'));
 });
 
-test('all target kinds show their exact session identity before confirmation',async t=>{
+test('session and member targets display identity while technical details and payload keep exact routing',async t=>{
   for(const kind of ['session','member'])await t.test(kind,async t=>{
     const ui=await harness(t);await ui.prepare('正文',kind);const summary=text(find(ui.view.tree,n=>n.props?.['aria-label']==='下发来源与目标'));
-    assert.match(summary,/Workspace A · wa/);assert.match(summary,/人工下发（owner）/);
-    if(kind==='member'){assert.match(summary,/真实成员（续作）/);assert.match(summary,/所属根会话root-real/);assert.match(summary,/父会话parent-real/);assert.match(summary,/目标会话 IDchild-real/);}else{assert.match(summary,/普通主会话/);assert.match(summary,/目标会话 IDroot-real/);}
+    assert.match(summary,/Workspace A/);assert.match(summary,/人工下发/);
+    assert.match(summary,kind==='member'?/成员（角色未核实）/:/项目指挥/);
+    assert.doesNotMatch(summary,/root-real|parent-real|child-real/);
+    const evidence=nodes(ui.view.tree).find(n=>n.type==='details'&&text(n).includes('确认目标与请求技术详情'));assert.match(text(evidence),kind==='member'?/child-real/:/root-real/);
   });
+});
+
+test('editable identity requirements stay in the draft body and do not override the selected binding',async t=>{
+  const ui=await harness(t);await ui.choose();await ui.click('下一步：正文');
+  await ui.click('插入可编辑任务模板');
+  assert.match(ui.control('下发正文').props.value,/身份要求（可选）/);
+  const body='【身份要求】执行人具备只读环境权限；另一人审核。';
+  await ui.select('下发正文',body);
+  await ui.click('下一步：确认');await ui.send();
+  const posted=ui.calls.find(c=>c.action==='task-dispatch');
+  assert.equal(posted.text,body);
+  assert.deepEqual(posted.target,{kind:'commander',bindingId:'real-binding',expectedRevision:1});
 });
 
 test('actual dispatch bundle equals generated source and rejects added imports/exports outside the bounded allowlist',async t=>{
   assert.equal(clientBundle(),readFileSync(new URL('../lib/client.js',import.meta.url),'utf8'));
   const dir=mkdtempSync(join(tmpdir(),'dispatch-bundle-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));for(const folder of ['src','scripts'])mkdirSync(join(dir,folder));writeFileSync(join(dir,'package.json'),'{"type":"module"}');
-  for(const file of ['src/client.js','src/session-picker.js','src/dispatch-form.js','src/role-binding-form.js','src/org-binding-form.js','src/draft-editor.js','src/draft-editor-state.js','scripts/client-bundle.mjs'])copyFileSync(new URL('../'+file,import.meta.url),join(dir,file));
+  for(const file of ['src/client.js','src/session-picker.js','src/dispatch-form.js','src/role-binding-form.js','src/org-binding-form.js','src/draft-editor.js','src/draft-editor-state.js','src/member-topology.js','scripts/client-bundle.mjs'])copyFileSync(new URL('../'+file,import.meta.url),join(dir,file));
   const bundler=await import(pathToFileURL(join(dir,'scripts/client-bundle.mjs')));
   for(const extra of ['\nexport const unapproved=true;\n',"\nimport x from 'unapproved';\n"]){copyFileSync(new URL('../src/dispatch-form.js',import.meta.url),join(dir,'src/dispatch-form.js'));appendFileSync(join(dir,'src/dispatch-form.js'),extra);assert.throws(()=>bundler.readClientSource(),/Unsupported dispatch form dependency/);}
 });

@@ -90,7 +90,11 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
       if(row.identity.status==='skipped')return ' · 身份说明未发送';
       return ` · 身份说明${row.identity.status}${row.identity.code?' '+row.identity.code:''}`;
     };
-    const lines=rows.map(row=>`${row.workspaceId} · ${row.status==='bound'?'已创建并绑定':row.status==='kept'?'已存在（保留）':'失败 '+(row.code||'')} · ${row.sessionId||row.message||''}${row.status==='failed'?'':identityLine(row)}`);
+    const lines=rows.map(row=>{
+      const workspace=scope.find(item=>item.id===row.workspaceId)?.label||row.workspaceId;
+      const outcome=row.status==='bound'?'已创建并绑定':row.status==='kept'?'已保留':`失败 ${row.code||''}`;
+      return `${workspace} · 项目指挥 · ${outcome}${row.status==='failed'&&row.message?' · '+row.message:identityLine(row)}`;
+    });
     const enableLines=enableRows.map(row=>`${row.workspaceId} · ${row.status==='enabled'?(row.kept?'已启用（保留）':'已启用'):row.status==='blocked'?'阻断 '+(row.code||''):'失败 '+(row.code||'')} · ${row.enabledAt||row.message||''}`);
     const body=h('section',{className:'atw-form-section','aria-label':'批量项目指挥官'},
       h('p',{className:'atw-muted'},'选中指挥站或工作区 → 启用协作 / 创建项目指挥。总指挥所在的那个目录是指挥站，其余是工作区；单行失败不影响其它行。'),
@@ -185,20 +189,27 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
       await send(journal,ticket);
     }catch(error){if(valid(ticket))setError(failure(error))}finally{flight.current=false;if(alive.current)setBusy(false)}}
     async function correct(){if(!journal?.completed&&!journal?.rejected)return;try{if(!await refresh())return;persist(null);edit({sessionId:''});setAck(false);setNotice('已保留草稿；请重新选择会话并人工确认。')}catch(error){setError(failure(error))}}
-    const current=preview.current,currentText=current?`${current.sessionId} · bindingId ${current.bindingId} · revision ${current.revision}`:'roots 当前无此角色绑定';
+    const current=preview.current;
     // The selector below is a draft, not the truth: print both real slots so an
     // existing overall-commander binding can never read as 项目指挥.
     const allBindings=Array.isArray(snapshot?.roots?.bindings)?snapshot.roots.bindings:[];
     const actualSlot=slot=>allBindings.find(row=>row.slot===slot&&(slot==='overall-commander'||row.workspaceId===workspaceId))||null;
-    const actualText=`实际绑定 · 总指挥 ${actualSlot('overall-commander')?actualSlot('overall-commander').sessionId+'（版本 '+actualSlot('overall-commander').revision+'）':'未绑定'} · 项目指挥 ${actualSlot('project-commander')?actualSlot('project-commander').sessionId+'（版本 '+actualSlot('project-commander').revision+'）':'未绑定'}`;
+    const roleLabel=slot=>slot==='overall-commander'?'总指挥':slot==='project-commander'?'项目指挥':slot?.startsWith('role:')?slot.slice(5):'未绑定';
+    const currentText=current?roleLabel(current.slot)+'已绑定':'当前角色未绑定';
+    const actualText=['overall-commander','project-commander'].map(slot=>roleLabel(slot)+' '+(actualSlot(slot)?'已绑定（版本 '+actualSlot(slot).revision+'）':'未绑定')).join(' · ');
     return h('details',{className:'atw-disclosure',onToggle:event=>setOpen(event.currentTarget.open)},h('summary',null,'组织权限与遗留历史'),open?h('section',{className:'atw-form-section','aria-label':'组织绑定与历史'},
       h('p',null,'当前指挥身份只来自 roots。遗留信息仅供核对；组织角色映射不授予指挥权限。'),h('button',{type:'button',disabled:busy,onClick:refresh},'重新检测组织与 roots'),
-      h('p',{className:'atw-id'},currentText),h('p',null,'槽位版本：'+(preview.revision??'未知，不能猜测 0')),h('p',{className:'atw-id'},actualText),
+      h('p',null,currentText),h('p',null,'槽位版本：'+(preview.revision??'未知，不能猜测 0')),h('p',null,'实际绑定 · '+actualText),
+      current?h('details',{className:'atw-disclosure'},h('summary',null,'查看当前绑定详情'),h('pre',{className:'atw-technical'},encode(current))):null,
       h('form',{className:'atw-form-section',onSubmit:submit},h('label',{className:'atw-field'},'组织指挥角色',h('select',{'aria-label':'组织指挥角色',value:draft.kind,disabled:busy||!!journal&&!journal.completed,onChange:e=>edit({kind:e.target.value,sessionId:''})},h('option',{value:'commander'},'项目指挥'),h('option',{value:'overall-commander'},'总指挥'))),
         h('label',{className:'atw-field'},'组织操作',h('select',{'aria-label':'组织操作',value:draft.mode,disabled:busy||!!journal&&!journal.completed,onChange:e=>edit({mode:e.target.value})},h('option',{value:'bind'},'绑定 / 接任当前指挥'),h('option',{value:'unbind'},'撤销当前 roots 绑定'),h('option',{value:'legacy'},'仅清除遗留历史提示'))),
-        draft.mode==='bind'?h('label',{className:'atw-field'},'组织候选根会话',h('select',{'aria-label':'组织候选根会话',value:draft.sessionId,disabled:busy||!!journal&&!journal.completed,onChange:e=>edit({sessionId:e.target.value})},h('option',{value:''},'请选择授权根会话'),...(snapshot?.sessions||[]).map(row=>h('option',{key:row.sessionId,value:row.sessionId,disabled:row.archived===true},(row.title||'未命名会话')+' · '+row.sessionId)))):null,
+        draft.mode==='bind'?h('label',{className:'atw-field'},'组织候选根会话',h('select',{'aria-label':'组织候选根会话',value:draft.sessionId,disabled:busy||!!journal&&!journal.completed,onChange:e=>edit({sessionId:e.target.value})},h('option',{value:''},'请选择授权根会话'),...(snapshot?.sessions||[]).map((row,index)=>{
+          const binding=allBindings.find(item=>item.sessionId===row.sessionId&&item.workspaceId===workspaceId);
+          const title=row.title&&row.title!==row.sessionId?row.title:'会话 '+(index+1);
+          return h('option',{key:row.sessionId,value:row.sessionId,disabled:row.archived===true},roleLabel(binding?.slot)+' · '+title);
+        }))):null,
         h('label',{className:'atw-field'},'组织操作说明人（仅声明）',h('input',{'aria-label':'组织操作说明人',value:draft.declaredBy,maxLength:200,disabled:busy||!!journal&&!journal.completed,onChange:e=>edit({declaredBy:e.target.value})})),
-        draft.mode==='legacy'?h('p',null,legacy?'遗留信息待确认：'+legacy.sessionId+'；仅清提示，不撤销 roots':'没有此角色的遗留提示'):null,
+        draft.mode==='legacy'?h('p',null,legacy?'此角色有待清除的遗留提示，当前指挥绑定继续有效。':'没有此角色的遗留提示'):null,
         h('label',null,h('input',{type:'checkbox','aria-label':'确认组织权限变更',checked:ack,disabled:busy||!fresh||!!journal&&!journal.completed,onChange:e=>setAck(e.target.checked)}),'我已核对真实目标、版本与操作范围'),
         draft.mode==='bind'?h('label',{title:'勾选后绑定成功即向该会话发一条身份说明；取消勾选则绑定只授予权限，会话里没有任何身份说明。'},h('input',{type:'checkbox','aria-label':'绑定后发送身份说明',checked:identityChecked,disabled:busy||!!journal&&!journal.completed,onChange:e=>setIdentityChecked(e.target.checked)}),'绑定后发送身份说明（总指挥 / 项目指挥的角色定义）'):null,
         identityResult?h('p',{role:'status'},'身份说明：'+(identityResult.status==='accepted'?'已发送':identityResult.status==='failed'||identityResult.status==='rejected'?'失败 '+(identityResult.code||''):identityResult.status)):null,

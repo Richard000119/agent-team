@@ -75,6 +75,7 @@ export function renderRoleBindingForm({
   const field=(label,value,onChange,options={})=>h('label',{className:'atw-field'},h('span',null,label),h('input',{value,'aria-label':label,disabled:busy,onChange:event=>onChange(event.target.value),...options}))
   const selectField=(label,value,onChange,options,placeholder)=>h('label',{className:'atw-field'},h('span',null,label),h('select',{'aria-label':label,value,disabled:busy||!options.length,onChange:event=>onChange(event.target.value)},placeholder?h('option',{value:''},placeholder):null,...options.map(option=>h('option',{key:option.value,value:option.value},option.label))))
   const rootReceipt=rootWork?.operation
+  const candidateLabel=candidate?rootRows.find(row=>row.id===candidate)?.label||'已核对的普通会话':'先返回第一步核对或创建'
   const recoverableSessionId=rootReceipt?.sessionId||rootWork?.sessionId||rootReceipt?.requestedSessionId
   const canReuseReceipt=rootReceipt?.error?.code==='ABANDONED_BY_OPERATOR'&&recoverableSessionId
   const previousDescription=previous?`现任：${label(previous)} · 工作区 ${workspaceLabel(previous.workspaceId)} · 版本 ${expectedRevision??'待刷新'}`:expectedRevision===0?'该角色当前没有绑定。':'角色版本尚未确认，请刷新持久绑定。'
@@ -134,13 +135,15 @@ export function renderRoleBindingForm({
     h('form',{className:'atw-form-section',onSubmit:onEnsure},h('p',null,`工作区：${workspaceLabel(workspaceId)||'请先选择已登记工作区'}`),
       mode==='existing'?h(React.Fragment,null,details('复用会话说明',h('p',null,'只验证并复用所填根会话，不存在时不会创建。保留原模型；待确认模型仍可绑定，但暂不可下发。')),
         rootRows.length?selectField('从本工作区选择根会话',sessionId,setSessionId,rootRows.map(row=>({value:row.id,label:row.label})),'请选择会话'):null,
-        field('已有普通会话 ID',sessionId,setSessionId,{required:true}),!sessionId.trim()?h('p',{className:'atw-muted atw-help'},'填入现有普通会话 ID 后再核对。'):null)
+        details('通过会话 ID 核对',field('已有普通会话 ID',sessionId,setSessionId)),
+        !sessionId.trim()?h('p',{className:'atw-muted atw-help'},rootRows.length?'请选择本工作区的根会话。':'填入现有普通会话 ID 后再核对。'):null)
       :modelFields(),details('显示标题（可选）',field('显示标题（可选）',title,setTitle)),
       h('button',{className:'atw-primary',type:'submit',disabled:busy||!canEnsure(mode)||!workspaceId||!capability?.roots?.inspect||(mode==='new'?!capability?.roots?.create||!selectionAck||!provider.trim()||!model.trim():!sessionId.trim())},mode==='new'?'创建并选择明确模型':'核对并复用（不创建）'),
       ensureBlocked?h('p',{role:'status',className:'atw-muted atw-help'},`新建/核对暂不可用：${ensureBlocked}`):null),
     ensureError?h('p',{role:'alert',className:'atw-error'},ensureError):null,
     candidate?button('继续到绑定核对',()=>setFlowStep('confirm'),false):h('p',{role:'status',className:'atw-muted atw-help'},bindBlocked?`绑定暂不可用：${bindBlocked}`:'核对或创建普通会话后，再查看绑定确认。'))
-  const confirm=card('核对并确认绑定',h('p',{className:'atw-id'},`候选根会话：${candidate||'先返回第一步核对或创建'}`),
+  const confirm=card('核对并确认绑定',h('p',null,`候选根会话：${candidateLabel}`),
+    candidate?details('技术核对',h('p',{className:'atw-id'},`会话 ID：${candidate}`)):null,
     h('p',null,`角色：${slot==='overall-commander'?'总指挥（全局唯一）':'项目指挥'} · 工作区 ${workspaceLabel(workspaceId)} · 模型 ${candidateModelState==='ready'?'就绪':'待设置（仍可绑定，暂不可发送）'}`),
     h('p',null,previous?`当前已绑定：${label(previous)} · 版本 ${expectedRevision??'待刷新'}；保存会替换它`:'该角色当前没有绑定。'),
     h('label',null,h('input',{type:'checkbox',checked:bindAck,disabled:busy||!!uncertain(rootWork)||!!uncertain(bindWork),onChange:event=>setBindAck(event.target.checked)}),' 我已核对候选会话、角色与工作区。'),
@@ -152,7 +155,8 @@ export function renderRoleBindingForm({
   // last pick and must never relabel a completed overall-commander binding.
   const boundSlot=bindWork?.operation?.binding?.slot||slot
   const complete=card('绑定已核对',h('p',{role:'status'},`当前工作区 · ${workspaceLabel(workspaceId)} · ${boundSlot==='overall-commander'?'总指挥（全局唯一）':boundSlot==='project-commander'?'项目指挥':String(boundSlot||'未确认')}`),
-    h('p',{className:'atw-id'},`会话 · ${candidate}`),h('p',null,`绑定版本 · ${bindWork?.operation?.binding?.revision??'未知'}`),
+    h('p',null,`绑定版本 · ${bindWork?.operation?.binding?.revision??'未知'}`),
+    candidate?details('技术核对',h('p',{className:'atw-id'},`会话 ID：${candidate}`)):null,
     button('打开此会话对话',()=>openConversation(candidate),!candidate||!canOpenConversation),button('进入消息协作',onOpenMessages),
     h('p',{className:'atw-muted atw-help'},'真实会话在 DSH 对话中打开；此面板不代替会话发送消息。'))
   const flow=section!=='binding'?null:h(React.Fragment,null,stepper,flowStep==='choose'?choose:flowStep==='confirm'?confirm:completionValid?complete:choose)

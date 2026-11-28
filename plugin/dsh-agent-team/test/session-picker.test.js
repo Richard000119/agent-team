@@ -65,6 +65,8 @@ test('renderer owns native search/select, blocks forged option selection and exp
   const h=(type,props,...children)=>{const node={type,props:props||{},children};nodes.push(node);return node}
   renderSessionPicker({h,kind:'target',bindings:[overall,project],source:overall,chosen:project,query:'',roots:[],workspaces:[],bindingsFresh:true,busy:false,onQuery(){},onChoose:r=>chosen.push(r),onCopy:value=>copied.push(value)})
   const select=nodes.find(n=>n.type==='select')
+  assert.equal(nodes.find(n=>n.type==='option'&&n.props.value==='b').children.join(''),'模型就绪')
+  assert.equal(nodes.find(n=>n.type==='strong').children.join(''),'项目指挥')
   select.props.onChange({target:{value:'a'}});assert.equal(chosen.length,0)
   select.props.onChange({target:{value:'b'}});assert.equal(chosen[0].sessionId,'sb')
   const copies=nodes.filter(n=>n.type==='button'&&n.props['aria-label']?.startsWith('复制'))
@@ -81,7 +83,7 @@ test('bundle denies unknown exports and imports in the picker module',async t=>{
   const dir=mkdtempSync(join(tmpdir(),'picker-bundle-'));t.after(()=>rmSync(dir,{recursive:true,force:true}))
   for(const folder of ['src','scripts'])mkdirSync(join(dir,folder))
   writeFileSync(join(dir,'package.json'),'{"type":"module"}')
-  for(const file of ['src/client.js','src/role-binding-form.js','src/draft-editor-state.js','src/session-picker.js','src/dispatch-form.js','src/org-binding-form.js','src/draft-editor.js','scripts/client-bundle.mjs'])copyFileSync(new URL('../'+file,import.meta.url),join(dir,file))
+  for(const file of ['src/client.js','src/role-binding-form.js','src/draft-editor-state.js','src/session-picker.js','src/dispatch-form.js','src/org-binding-form.js','src/draft-editor.js','src/member-topology.js','scripts/client-bundle.mjs'])copyFileSync(new URL('../'+file,import.meta.url),join(dir,file))
   const module=await import(pathToFileURL(join(dir,'scripts/client-bundle.mjs')))
   for(const added of ['\nexport const surprise = true\n',"\nimport extra from './external.js'\n"]){
     copyFileSync(new URL('../src/session-picker.js',import.meta.url),join(dir,'src/session-picker.js'))

@@ -132,8 +132,9 @@ function harness(t, options = {}) {
   const collaboration = nodes(panelTree).find(node => node.type?.name === 'SessionCollaboration')
   assert.ok(collaboration)
   component = collaboration.type
+  const componentProps = {...collaboration.props, ...props}
   slots = []; deps = []; cleanups = []; pendingEffects = []; cursor = 0
-  function render() { cursor = 0; tree = component(props); const effects = pendingEffects; pendingEffects = []; for (const effect of effects) effect(); return tree }
+  function render() { Object.assign(componentProps, props); cursor = 0; tree = component(componentProps); const effects = pendingEffects; pendingEffects = []; for (const effect of effects) effect(); return tree }
   async function settle() { for (let i = 0; i < 8; i++) { render(); await tick() }; return tree }
   function navigate(section){const name={binding:'角色绑定',messages:'消息协作',organization:'组织权限',prompts:'角色提示词'}[section];const nav=nodes(tree).find(row=>row.type==='button'&&text(row)===name);if(nav){nav.props.onClick();render()}}
   function flowStep(step){navigate('binding');const title={choose:'选择角色与会话',confirm:'核对并确认绑定',complete:'查看完成回执'}[step];const button=nodes(tree).find(row=>row.type==='button'&&row.props?.className==='atw-collab-step'&&text(row).includes(title));if(button&&!button.props.disabled&&button.props['aria-current']!=='step'){button.props.onClick();render()}if(step==='confirm'&&nodes(tree).some(row=>row.type==='button'&&text(row)==='继续到绑定核对')){const next=nodes(tree).find(row=>row.type==='button'&&text(row)==='继续到绑定核对');next.props.onClick();render()}}
@@ -180,7 +181,7 @@ function harness(t, options = {}) {
     setBindings(value) { bindings = value },
     getBindings: () => copy(bindings),
     unmount() { cleanups.forEach(fn => fn?.()); cleanups = [] },
-    async switchWorkspace(id) { cleanups.forEach(fn => fn?.()); slots = []; deps = []; cleanups = []; pendingEffects = []; props = {...props, workspaceId: id}; render(); await settle() },
+    async switchWorkspace(id) { cleanups.forEach(fn => fn?.()); slots = []; deps = []; cleanups = []; pendingEffects = []; props = {...props, workspaceId: id}; Object.assign(componentProps, props); render(); await settle() },
   }
   t.after(() => cleanups.forEach(fn => fn?.()))
   render()
@@ -897,7 +898,7 @@ test('cockpit container adapts only the content grid without changing the host s
 })
 
 // --- opening a real conversation from the control plane ----------------------
-test('a bound session opens the host conversation through uiWorkspace',async t=>{
+test('a bound session hands off to the panel conversation opener through uiWorkspace',async t=>{
   const opened=[]
   const h=harness(t,{uiWorkspace:{openSession:id=>opened.push(id)}})
   await h.settle()
@@ -905,9 +906,23 @@ test('a bound session opens the host conversation through uiWorkspace',async t=>
   const row=nodes(h.tree).find(node=>node.type==='button'&&text(node)==='打开对话')
   assert.ok(row,'bound rows should offer 打开对话')
   assert.ok(!row.props.disabled)
-  row.props.onClick(); h.render()
+  await row.props.onClick(); h.render()
   // openSession takes the real SESSION id, not the binding id.
   assert.deepEqual(opened,['sa'])
+})
+
+test('the role-binding completion action also uses the panel conversation handoff',async t=>{
+  const opened=[]
+  const h=harness(t,{uiWorkspace:{openSession:id=>opened.push(id)}})
+  await h.settle()
+  h.input('已有普通会话 ID','new-root')
+  h.submit('核对并复用（不创建）');await h.settle()
+  h.check('已核对候选会话',true)
+  h.submit('保存角色绑定');await h.settle()
+  const button=nodes(h.tree).find(node=>node.type==='button'&&text(node)==='打开此会话对话')
+  assert.ok(button,'a valid binding completion should offer the same session handoff')
+  await button.props.onClick();h.render()
+  assert.deepEqual(opened,['new-root'])
 })
 
 test('opening is blocked with a clear reason when the host has no openSession',async t=>{
@@ -925,9 +940,17 @@ test('a failing openSession surfaces an error instead of swallowing it',async t=
   const h=harness(t,{uiWorkspace:{openSession:()=>{throw new Error('shell busy')}}})
   await h.settle()
   const row=nodes(h.tree).find(node=>node.type==='button'&&text(node)==='打开对话')
-  row.props.onClick(); h.render()
+  await row.props.onClick(); h.render()
   assert.match(h.text(),/打开对话失败/)
   assert.match(h.text(),/shell busy/)
+})
+
+test('an async host refusal is surfaced by the conversation handoff',async t=>{
+  const h=harness(t,{uiWorkspace:{openSession:async()=>{await Promise.resolve();throw new Error('navigation refused')}}})
+  await h.settle()
+  const row=nodes(h.tree).find(node=>node.type==='button'&&text(node)==='打开对话')
+  await row.props.onClick();h.render()
+  assert.match(h.text(),/打开对话失败：navigation refused/)
 })
 
 // --- stylesheet must not depend on our root element surviving ----------------

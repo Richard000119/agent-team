@@ -34,7 +34,6 @@ export function sessionPickerReason({row,source,bindings,kind='target',bindingsF
 }
 
 export function sessionPickerData({kind,bindings,source,chosen,query='',roots=[],workspaces=[],bindingsFresh=true}) {
-  const short=id=>{const text=String(id||'未知');return text.length>18?text.slice(0,10)+'…'+text.slice(-6):text;};
   const workspace=id=>workspaces.find(row=>row.id===id)?.title||id;
   const role=row=>row.slot==='overall-commander'?'总指挥':row.slot==='project-commander'?'项目指挥':'未知角色';
   const name=row=>{
@@ -47,7 +46,7 @@ export function sessionPickerData({kind,bindings,source,chosen,query='',roots=[]
     return (route?route+' · ':'')+(row.modelState==='ready'?'模型就绪':'待设置模型');
   };
   const reason=row=>sessionPickerReason({row,source,bindings,kind,bindingsFresh});
-  const label=row=>role(row)+' · '+name(row)+' · '+short(row.sessionId);
+  const label=row=>role(row);
   const needle=query.trim().toLocaleLowerCase();
   const matches=row=>!needle||[role(row),name(row),workspace(row.workspaceId),row.workspaceId,row.sessionId,row.bindingId,model(row),sessionPickerErrorText(reason(row))].join(' ').toLocaleLowerCase().includes(needle);
   const shown=bindings.filter(matches);
@@ -58,10 +57,10 @@ export function sessionPickerData({kind,bindings,source,chosen,query='',roots=[]
   const groups=new Map();
   for(const row of shown){
     const key=row.slot+':'+row.workspaceId;
-    if(!groups.has(key))groups.set(key,{key,label:role(row)+' · '+workspace(row.workspaceId)+' · '+short(row.workspaceId),items:[]});
+    if(!groups.has(key))groups.set(key,{key,label:role(row)+' · '+workspace(row.workspaceId),items:[]});
     const code=reason(row),stale=code==='BINDING_STALE';
     groups.get(key).items.push({row,code,value:stale?`stale:${row.bindingId}:${row.revision}:${row.sessionId}`:row.bindingId,
-      label:name(row)+' · '+short(row.sessionId)+' · '+model(row)+(code?' · '+(sessionPickerErrorText(code)||row.error?.message||code):'')
+      label:[name(row)==='未命名会话'?null:name(row),model(row)].filter(Boolean).join(' · ')+(code?' · '+(sessionPickerErrorText(code)||row.error?.message||code):'')
         +(hiddenChoice&&row===chosen?'（保留当前选择）':'')});
   }
   return {groups:[...groups.values()],hiddenChoice,matchCount:bindings.filter(matches).length,

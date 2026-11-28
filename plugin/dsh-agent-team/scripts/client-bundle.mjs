@@ -30,7 +30,9 @@ export function readClientSource() {
   let org=readFileSync(new URL('src/org-binding-form.js',root),'utf8')
   for(const name of ['workbenchApiError','orgBindingPreview','createOrgBindingWorkbench'])
     org=replaceOnce(org,new RegExp('^export function '+name+'\\b','m'),'function '+name,name+' export')
+  const topology=replaceOnce(readFileSync(new URL('src/member-topology.js',root),'utf8'),/^export function buildMemberTopology\b/m,'function buildMemberTopology','member topology export')
   let client=replaceOnce(readFileSync(new URL('src/client.js',root),'utf8'),/^import \{ createDraftEditor, reduceDraftEditor \} from '\.\/draft-editor-state\.js'\r?\n/m,'','draft editor import')
+  client=replaceOnce(client,/^import \{ buildMemberTopology \} from '\.\/member-topology\.js'\r?\n/m,'','member topology import')
   client=replaceOnce(client,/^import \{ roleBindingPreview, rootOperationUncertain, roleCandidatePending, bindingReceiptMatches, renderRoleBindingForm, missingOperationRecord \} from '\.\/role-binding-form\.js'\r?\n/m,'','role binding import')
   client=replaceOnce(client,/^import \{ sessionPickerReason, sessionPickerErrorText, renderSessionPicker \} from '\.\/session-picker\.js'\r?\n/m,'','session picker import')
   client=replaceOnce(client,/^import \{ createDispatchWorkbench \} from '\.\/dispatch-form\.js'\r?\n/m,'','dispatch form import')
@@ -43,7 +45,8 @@ export function readClientSource() {
   if (/^\s*(?:import|export)\s/m.test(dispatch)) throw new Error('Unsupported dispatch form dependency')
   if (/^\s*(?:import|export)\s/m.test(org)) throw new Error('Unsupported org binding dependency')
   if (/^\s*(?:import|export)\s/m.test(draft)) throw new Error('Unsupported draft editor dependency')
-  return state+'\n'+draft+'\n'+role+'\n'+picker+'\n'+dispatch+'\n'+org+'\n'+client
+  if (/^\s*(?:import|export)\s/m.test(topology)) throw new Error('Unsupported member topology dependency')
+  return state+'\n'+draft+'\n'+role+'\n'+picker+'\n'+dispatch+'\n'+org+'\n'+topology+'\n'+client
 }
 export function clientBundle() {
   return `window.__ModuleLoader__.load({id:'dsh-agent-team',factory:(require)=>{\n${readClientSource().replace('export function buildClient','function buildClient')}\nreturn buildClient(require('react'))\n}})\n`

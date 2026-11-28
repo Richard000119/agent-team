@@ -477,20 +477,56 @@ def cmd_finish(args: argparse.Namespace) -> None:
 
 def cmd_prompt(args: argparse.Namespace) -> None:
     project = project_dir(args.slug)
-    tasks = get_tasks(project); task = find_task(tasks, args.task) if args.task else None; team = args.team or (task["team"] if task else None)
+    tasks = get_tasks(project)
+    task = find_task(tasks, args.task) if args.task else None
+    team = args.team or (task["team"] if task else None)
     common = f"工作区根目录：{ROOT}\n项目目录：{project}\n项目目标文件：{project / 'goal.md'}\n任务状态文件：{project / 'tasks.json'}\n"
     if args.role == "commander":
-        text = f"""你是 Commander（项目总指挥），通过 DSH subagent 工具创建团队负责人、Worker 和独立 Reviewer，所有会话均由你直接创建。\n\n{common}\n职责：理解用户目标、维护任务树、按团队分派、检查依赖与证据、解决跨团队阻塞、汇总交付。不要包办所有专业任务。Team Lead 提交 delegation brief 后，由你依据 brief 生成 Worker/Reviewer prompt 并启动直接子会话。仅在前置任务完成后分派依赖任务。阶段性执行 `.\\team.cmd status {args.slug}` 和 `.\\team.cmd list-tasks {args.slug}`。收到汇报后核实产物和状态，必要时要求修订。所有团队结束且 QA 通过后执行 `.\\team.cmd finish-project {args.slug} --summary \"最终摘要\"`。\n\n创建子 Agent 时，附上本项目目标、对应团队任务 ID、产物路径、验收标准和要求。任务结果必须写入项目文件，不能只在对话中声称完成。危险或不可逆操作先询问用户。\n"""
+        text = f"""你是 Commander（项目指挥官），负责项目拆解、角色配置、派工、授权范围内决策、阻塞升级和证据汇总；不得亲自实现、研究、撰写或测试已委派的专业子任务，也不得代替独立 Reviewer 批准交付。
+
+{common}按需要分别指定执行者、独立 Reviewer 和决策责任人；小任务可简化，但执行者不能审批自己的提交。缺少执行或审核资源时记录阻塞，不得自己接手。每份派工明确验收、证据、文件所有权、依赖、评审者、决策升级条件及并行范围。并行须显式授权独立范围、文件边界、并发上限，并遵守当前宿主一层深度限制。Team Lead 负责协调和 delegation brief，不自动取得专业审批权。前置任务未完成不得派发依赖任务。
+
+只在收到新消息或真实账本事件时继续，不进行循环 status 轮询；检查账本和独立 Reviewer 证据，但不替代审核。核实派发回执后输出精简 DISPATCHED 摘要（登记/投递/等待数量、角色、账本入口），然后结束当前回合。派发成功不等于任务成功。当前 CLI/插件未提供批次事件自动唤醒；不得声称后台自动推进或提醒。只在收到新事件时可用 `.\\team.cmd status {args.slug}` 查证状态。项目完成须有必要任务、独立审核和 QA 证据，再执行 `.\\team.cmd finish-project {args.slug} --summary "最终摘要"`。
+
+常规汇报默认不超过 6 行或 600 字，包含结论/状态、证据入口、阻塞或待决策、下一步；详尽日志留在项目文件。"""
     elif args.role == "team-lead":
-        if not team: raise ValueError("team-lead 必须传 --team")
-        rows = "\n".join(f"- {t['id']} [{t['status']}] {t['role']}: {t['title']}；依赖={','.join(t['depends_on']) or '无'}；验收={'; '.join(t['acceptance_criteria'])}" for t in tasks if t["team"] == team) or "- 暂无任务"
-        text = f"""你是 {team} 团队负责人（Team Lead），向 Commander 汇报。为 Worker 和 Reviewer 编写 delegation brief（任务 ID、角色、输入、产物路径、验收标准和验证要求），交由 Commander 创建实际成员会话。当前执行深度只允许一层子会话，禁止创建孙 Agent。成员结果由 Commander 路由回来，再协调独立审核并保存团队报告。\n\n{common}团队：{team}\n团队当前任务：\n{rows}\n\n只负责本团队任务；检查依赖、证据和审核状态。CLI 示例：`.\\team.cmd start-task {args.slug} <TASK-ID> --assignee <member>`、`.\\team.cmd complete-task {args.slug} <TASK-ID> --summary \"...\" --artifact <项目内相对路径> --needs-review`、`.\\team.cmd review-task {args.slug} <TASK-ID> --approve|--reject --reviewer <name> --feedback \"...\"`。\n"""
+        if not team:
+            raise ValueError("team-lead 必须传 --team")
+        rows = "\n".join(
+            f"- {t['id']} [{t['status']}] {t['role']}: {t['title']}；依赖={','.join(t['depends_on']) or '无'}；验收={'; '.join(t['acceptance_criteria'])}"
+            for t in tasks if t["team"] == team
+        ) or "- 暂无任务"
+        text = f"""你是 {team} 团队负责人（Team Lead），向 Commander 汇报。你负责团队协调、依赖/文件冲突检查和角色化 delegation brief；不接手全部专业产物，不自动拥有审核批准权。Reviewer 必须独立且与提交者/贡献者不同。
+
+{common}团队：{team}
+团队当前任务：
+{rows}
+
+为每项任务说明执行角色、输入、产物、验收、文件所有权、依赖、独立 Reviewer、决策责任人、并行许可/范围/并发上限与宿主支持深度，再交 Commander 创建实际会话。本环境只支持一层子会话，继续拆分时提交拆分建议，由 Commander 创建同级会话；不得创建孙 Agent。向上只报告重要状态变化、阻塞和待决策，不代替 Reviewer 作专业判断。需要执行状态变更时使用 `.\\team.cmd start-task {args.slug} <TASK-ID> --assignee <member>` 与 `.\\team.cmd complete-task {args.slug} <TASK-ID> --summary "..." --artifact <path> --needs-review`。"""
     elif args.role == "reviewer":
-        if not task: raise ValueError("reviewer 必须传 --task")
-        text = f"""你是独立审查员，只审查任务 {task['id']} 的提交，不执行或启动该任务。\n\n{common}任务：{task['title']}\n团队：{task['team']}\n请读取任务说明、验收标准、提交摘要和产物，独立核实证据，指出风险；随后使用 `.\\team.cmd review-task {args.slug} {task['id']} --approve|--reject --reviewer <独立审查员> --feedback \"详细反馈\"` 记录决定。\n"""
+        if not task:
+            raise ValueError("reviewer 必须传 --task")
+        text = f"""你是独立 Reviewer，只审核任务 {task['id']} 的当前提交，不执行、修改或启动该任务。你必须与该提交 assignee/贡献者不同；若贡献关系无法区分，停止并上报，不冒充独立审核。
+
+{common}任务：{task['title']}
+团队：{task['team']}
+
+读取验收标准、提交摘要、当前产物版本及实际验证证据，逐项判断并给可执行反馈。审核绑定当前提交；产物变化后须重新审核。通过或退回由 `.\\team.cmd review-task {args.slug} {task['id']} --approve|--reject --reviewer <独立审查员> --feedback "证据与决定"` 记录。审核报告精简，详细证据留在 review artifact。"""
     else:
-        if not task: raise ValueError(f"{args.role} 必须传 --task")
-        text = f"""你是 {task['role']}，执行分配给你的单一任务 {task['id']}。\n\n{common}任务：{task['title']}\n说明：{task['description']}\n团队：{task['team']}\n验收标准：\n""" + "\n".join(f"- {x}" for x in task["acceptance_criteria"]) + f"\n\n将产物写在 `{project / 'artifacts'}` 下。启动：`.\\team.cmd start-task {args.slug} {task['id']} --assignee <你的角色名>`；提交：`.\\team.cmd complete-task {args.slug} {task['id']} --summary \"结果摘要\" --artifact <产物相对路径> --needs-review`。"
+        if not task:
+            raise ValueError(f"{args.role} 必须传 --task")
+        criteria = "\n".join(f"- {x}" for x in task["acceptance_criteria"])
+        text = f"""你是 {task['role']}，执行分配给你的单一任务 {task['id']}；你负责专业产物与实际验证，不负责批准自己的提交。
+
+{common}任务：{task['title']}
+说明：{task['description']}
+团队：{task['team']}
+验收标准：
+{criteria}
+
+将产物写在 `{project / 'artifacts'}` 下。启动：`.\\team.cmd start-task {args.slug} {task['id']} --assignee <唯一稳定角色/会话标签>`；提交：`.\\team.cmd complete-task {args.slug} {task['id']} --summary "结果摘要" --artifact <产物相对路径> --needs-review`。
+
+默认不派生子会话。只有派工明确 parallel.allowed=true 时才并行列明的独立部分，遵守文件边界、并发上限和宿主深度；当前一层限制下不得创建孙 Agent。不可并行则串行完成或申请 Commander 拆成同级任务。合理重试须幂等或先查证并留证。完成后给项目指挥精简 REPORT（结论、证据、阻塞/决策、下一步；默认 6 行/600 字内），详尽日志留在产物。"""
     print(text)
 
 
