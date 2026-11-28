@@ -196,7 +196,7 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
         return [{key:dispatchKey({kind:'auto'}),target:{kind:'auto'},slot:bound?.slot,sessionId:bound?.sessionId,sessionTitle:bound?title:undefined,group:'自动路由 · 项目指挥官 · '+group,
           label:bound?'自动选定 · '+title+' · '+(bound.modelState==='ready'?'模型就绪':'模型未就绪'):'自动选定 · 该工作区尚未绑定项目指挥官',
           reason:bound?(bound.modelState==='ready'?'':'MODEL_REQUIRED：项目指挥官模型未就绪'):'ROLE_NOT_BOUND：该工作区尚未绑定项目指挥官；可改用「指挥」直接下发给已有的总指挥'}];}
-      if(activeKind==='commander')return data.bindings.map(binding=>{
+      if(activeKind==='commander')return data.bindings.filter(binding=>['overall-commander','project-commander'].includes(binding.slot)).map(binding=>{
         // 总指挥属于指挥站（全局唯一），可以从任何工作区下发；它的 session 不在本工作区，
         // 所以标题与分组要用指挥站自己的目录名，不能当成当前工作区。
         const overseer=binding.slot==='overall-commander'
@@ -204,8 +204,8 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
         const where=workspaces.find(w=>w.id===binding.workspaceId)?.title||binding.workspaceId
         const title=data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话'
         return {key:dispatchKey({kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}),target:{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision},slot:binding.slot,sessionId:binding.sessionId,sessionTitle:title,
-          group:(overseer?'指挥站 · 总指挥':'指挥')+' · '+(cross?where:group),
-          label:(overseer?(cross?'总指挥（指挥站：'+where+'）':'总指挥'):title)+' · '+binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未就绪'),
+          group:overseer?'指挥站':'工作区',
+          label:roleName(binding.slot)+' · '+(cross?where:group)+' · '+(binding.modelState==='ready'?'模型就绪':'模型未就绪'),
           reason:binding.error?.message||binding.error?.code||(binding.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪')};
       });
       if(activeKind==='session')return data.roots.map(root=>{const binding=data.bindings.find(b=>b.sessionId===root.sessionId);return {key:dispatchKey({kind:'session',sessionId:root.sessionId})+(binding?'@'+binding.bindingId+':'+binding.revision:''),target:{kind:'session',sessionId:root.sessionId},sessionId:root.sessionId,sessionTitle:root.title,group:'普通主会话 · '+group,label:root.title+' · '+root.sessionId+' · '+(root.modelState==='ready'?'模型就绪':'模型未就绪'),reason:root.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪'};});

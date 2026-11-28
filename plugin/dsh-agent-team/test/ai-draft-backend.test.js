@@ -54,6 +54,22 @@ test('malformed schema, fabricated roles, and unselected references are rejected
   try{const result=await g.service.generate(request());assert.deepEqual(result.proposal.references,[]);assert.ok(result.missingInformation.length)}finally{await g.service.close();await rm(g.temp,{recursive:true,force:true})}
 })
 
+test('command draft preserves raw and escaped model line breaks while still validating the schema',async()=>{
+  const body='正文 "标题"\\路径\r\n\r\n- 第一项\n- 第二项'
+  const output=JSON.stringify({proposal:proposal('command-message',{body}),missingInformation:[]},null,2)
+  const raw=output.replace('\\r\\n\\r\\n','\r\n\r\n').replace('第一项\\n','第一项\n')
+  const f=await fixture({run:async(_model,messages)=>{
+    const input=JSON.parse(messages.input).input
+    assert.equal(input,body)
+    return raw
+  }})
+  try{const result=await f.service.generate(request('command-message',{input:body}));assert.equal(result.proposal.body,body)}
+  finally{await f.service.close();await rm(f.temp,{recursive:true,force:true})}
+  const malformed=await fixture({run:async()=>raw.replace('"dispatch"','"invalid"')})
+  try{await assert.rejects(malformed.service.generate(request()),e=>e.code==='DRAFT_SCHEMA_INVALID')}
+  finally{await malformed.service.close();await rm(malformed.temp,{recursive:true,force:true})}
+})
+
 test('explicit context rejects secret paths, traversal, symlinks, and accepts a bounded selected file',async()=>{
   const root=await mkdtemp(join(tmpdir(),'ai-context-'));await mkdir(join(root,'projects','demo'),{recursive:true});await writeFile(join(root,'projects','demo','goal.md'),'goal')
   const context={canonicalRoot:root,roles:[]}

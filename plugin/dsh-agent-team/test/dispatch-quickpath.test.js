@@ -94,8 +94,11 @@ test('a workspace lists the station overseer as a cross-directory target', async
   assert.ok(options.length >= 2, 'both the local commander and the station overseer must be offered')
   const stationOption = options.find(option => text(option).includes('总指挥'))
   assert.ok(stationOption, 'the overseer must be an explicit option')
-  assert.match(text(stationOption), /指挥站/)
-  assert.match(text(stationOption), /总指挥（指挥站：指挥站A）/, 'the option itself must name the station')
+  // 选项文案必须同时点名「总指挥」和它所属的指挥站目录，避免与工作区项目指挥混淆。
+  assert.match(text(stationOption), /总指挥/)
+  assert.match(text(stationOption), /指挥站A/, 'the option must name the station directory')
+  const stationGroup = nodes(picker).filter(n => n.type === 'optgroup' && /指挥站/.test(String(n.props.label)))
+  assert.ok(stationGroup.length > 0, 'the overseer must sit under a 指挥站 group, not under the workspace')
   // 选它必须能进正文步（服务端已允许跨目录下发给总指挥）。
   ui.control('下发目标').props.onChange({ target: { value: stationOption.props.value } })
   await ui.view.settle()
