@@ -46,10 +46,10 @@ import { createWorkspaceLifecycle } from './workspace-lifecycle.js'
 import { identitySlotOf, identityText, withIdentity } from './identity-prompts.js'
 import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
-import { join, resolve as resolvePath, relative as relativePath, basename, sep } from 'node:path'
+import { join, resolve as resolvePath, relative as relativePath, dirname, sep } from 'node:path'
 import { homedir } from 'node:os'
 import { realpath } from 'node:fs/promises'
-import { appendFileSync, mkdirSync, readFileSync, copyFileSync, writeFileSync, statSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, copyFileSync, writeFileSync, statSync, realpathSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView, lastAssistantText } from './core.js'
 import { reportText } from './report-text.js'
@@ -65,7 +65,17 @@ function resolveInsideRoot(root, candidate) {
   const target = resolvePath(root, candidate)
   const prefix = root.endsWith(sep) ? root : `${root}${sep}`
   if (target !== root && !target.startsWith(prefix)) throw fail('路径越出工作区', 400, 'INVALID_FIELD')
-  return target
+  // 词法判据挡不住 junction/symlink：再按真实路径比一次，越界一律拒绝。
+  let realRoot, realTarget
+  try {
+    realRoot = realpathSync(root)
+    realTarget = realpathSync(target)
+  } catch {
+    throw fail('路径不存在或不可读', 400, 'INVALID_FIELD')
+  }
+  const realPrefix = realRoot.endsWith(sep) ? realRoot : `${realRoot}${sep}`
+  if (realTarget !== realRoot && !realTarget.startsWith(realPrefix)) throw fail('路径越出工作区', 400, 'INVALID_FIELD')
+  return realTarget
 }
 function toPosixPath(value) { return value.split(sep).join('/') }
 const modelDispatchSchema=Schema.boolean&&Schema.array?{modelDispatch:Schema.object({enabled:Schema.boolean().default(false),allowedRoutes:Schema.array(Schema.object({provider:Schema.string().required(),model:Schema.string().required()})).default([]),allowedRootSessionIds:Schema.array(Schema.string()).default([]),allowedWorkspaceIds:Schema.array(Schema.string()).default([]),notifyMode:Schema.string().default('failures'),reportBody:Schema.boolean().default(true)}).default({enabled:false,allowedRoutes:[],allowedRootSessionIds:[],allowedWorkspaceIds:[],notifyMode:'failures',reportBody:true})}:{}
@@ -389,7 +399,9 @@ export function apply(ctx, config) {
         const role=item.role==='evidence'?'evidence':'deliverables'
         const destinationDir=join(base,role)
         mkdirSync(destinationDir,{recursive:true})
-        const destination=join(destinationDir,basename(source))
+        // 保留源文件在工作区内的相对路径，避免不同目录下的同名文件互相覆盖。
+        const destination=join(destinationDir,...toPosixPath(relativePath(root,source)).split('/'))
+        mkdirSync(dirname(destination),{recursive:true})
         copyFileSync(source,destination)
         const bytes=readFileSync(destination)
         manifest.push({path:toPosixPath(relativePath(root,destination)),role:item.role==='evidence'?'evidence':'deliverable',
@@ -426,7 +438,7 @@ export function apply(ctx, config) {
       mkdirSync(directory,{recursive:true})
       const file=join(directory,'summary.md')
       writeFileSync(file,markdown,'utf8')
-      return {path:file}
+      return {path:file,sha256:createHash('sha256').update(markdown,'utf8').digest('hex')}
     },
   })
   const batchApi=createBatchApi({
@@ -434,6 +446,8 @@ export function apply(ctx, config) {
     // 主体只来自宿主注入的可信上下文；请求体永远不承载身份字段（传输层白名单已拒绝）。
     resolveAuth:async(_body,call)=>call?.caller??{kind:'owner'},
   })
+  // 无前缀的批次动作：交付与受信主体管理都必须能从控制台调用（契约 §7.1）。
+  const BATCH_CONSOLE_ACTIONS=new Set(['principal-register','principal-revoke','task-submit','task-review','batch-report-target','batch-summary'])
   const acceptanceLifetime = new AbortController()
   const acceptanceRecovery = Promise.resolve().then(() => batchService.recoverAcceptances({ signal: acceptanceLifetime.signal }))
     .catch(error => ctx.logger?.warn?.('dsh-agent-team: batch acceptance recovery unavailable: %s', error.code ?? 'RECOVERY_FAILED'))
@@ -1112,7 +1126,9 @@ export function apply(ctx, config) {
           try{return Response.json(await runTaskDispatch(action,{kind:'owner'},input,{signal:request.signal}),{headers})}
           catch(error){return Response.json({ok:false,error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message,...(error.capability?{capability:error.capability}:{}),...(error.reasons?{reasons:error.reasons}:{})},status:error.status??503,...(error.command?{command:error.command}:{})},{status:error.status??503,headers})}
         }
-        if(typeof body.action==='string'&&body.action.startsWith('batch-')){
+        // 批次动作走同一服务：既含 batch-* 前缀，也含交付/主体管理这些无前缀动作。
+        // 会话侧另经 session-link 工具走同一条 handle，这里保留 owner 控制台入口。
+        if(typeof body.action==='string'&&(body.action.startsWith('batch-')||BATCH_CONSOLE_ACTIONS.has(body.action))){
           const batchResult=await batchApi.handle(body,{signal:request.signal})
           return Response.json(batchResult.body,{status:batchResult.status,headers})
         }

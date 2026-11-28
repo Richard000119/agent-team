@@ -126,6 +126,7 @@ const SCHEMA = [
      roles TEXT NOT NULL,
      identity_source TEXT NOT NULL,
      registered_by TEXT NOT NULL,
+     session_id TEXT,
      revision INTEGER NOT NULL,
      revoked_at TEXT,
      revoke_reason TEXT,
@@ -170,6 +171,8 @@ const SCHEMA = [
   `CREATE UNIQUE INDEX IF NOT EXISTS reviews_one_approved
      ON reviews(batch_id, target_id, submission_id)
      WHERE decision = 'approved'`,
+  // 会话绑定：同一登记主体跨会话归一到同一主体键（契约 §7.1）
+  `CREATE INDEX IF NOT EXISTS principals_session ON principals(session_id)`,
   // §3 回报：每个 (batch,target,submission,reportRevision) 至多一条正式回报
   `CREATE TABLE IF NOT EXISTS reports(
      report_id TEXT PRIMARY KEY,
@@ -262,6 +265,7 @@ const ROWS = {
     roles: JSON.parse(row.roles),
     identitySource: row.identity_source,
     registeredBy: row.registered_by,
+    sessionId: row.session_id ?? null,
     revision: row.revision,
     revokedAt: row.revoked_at,
     revokeReason: row.revoke_reason,
@@ -339,6 +343,9 @@ export function createBatchStore({ controlRoot, file } = {}) {
     db.exec('PRAGMA journal_mode = WAL')
     db.exec('PRAGMA foreign_keys = ON')
     for (const statement of SCHEMA) db.exec(statement)
+    // 旧库升级：principals 在 rc.55 之前没有 session_id 列（只增列，不改既有数据）。
+    const columns = db.prepare('PRAGMA table_info(principals)').all().map(row => row.name)
+    if (!columns.includes('session_id')) db.exec('ALTER TABLE principals ADD COLUMN session_id TEXT')
     db.prepare('INSERT OR IGNORE INTO meta(key,value) VALUES(?,?)').run('schemaVersion', String(BATCH_SCHEMA_VERSION))
     db.prepare('INSERT OR IGNORE INTO meta(key,value) VALUES(?,?)').run('storeKind', BATCH_STORE_KIND)
     return db
@@ -519,22 +526,34 @@ export function createBatchStore({ controlRoot, file } = {}) {
     upsertPrincipal(principal) {
       const existing = this.getPrincipal(principal.principalKey)
       if (!existing) {
-        open().prepare(`INSERT INTO principals(principal_key,label,workspace_id,roles,identity_source,registered_by,revision,note,created_at,updated_at)
-          VALUES(?,?,?,?,?,?,?,?,?,?)`).run(
+        open().prepare(`INSERT INTO principals(principal_key,label,workspace_id,roles,identity_source,registered_by,session_id,revision,note,created_at,updated_at)
+          VALUES(?,?,?,?,?,?,?,?,?,?,?)`).run(
           principal.principalKey, principal.label, principal.workspaceId ?? null,
           JSON.stringify(principal.roles), principal.identitySource, principal.registeredBy,
-          1, principal.note ?? null, principal.at, principal.at)
+          principal.sessionId ?? null, 1, principal.note ?? null, principal.at, principal.at)
         return this.getPrincipal(principal.principalKey)
       }
       open().prepare(`UPDATE principals SET label=?, workspace_id=?, roles=?, identity_source=?, registered_by=?,
-          revision=revision+1, note=?, revoked_at=NULL, revoke_reason=NULL, updated_at=? WHERE principal_key=?`).run(
+          session_id=?, revision=revision+1, note=?, revoked_at=NULL, revoke_reason=NULL, updated_at=? WHERE principal_key=?`).run(
         principal.label, principal.workspaceId ?? null, JSON.stringify(principal.roles),
-        principal.identitySource, principal.registeredBy, principal.note ?? null,
-        principal.at, principal.principalKey)
+        principal.identitySource, principal.registeredBy, principal.sessionId ?? existing.sessionId ?? null,
+        principal.note ?? null, principal.at, principal.principalKey)
       return this.getPrincipal(principal.principalKey)
     },
     getPrincipal(principalKey) {
       const row = open().prepare('SELECT * FROM principals WHERE principal_key=?').get(principalKey)
+      return row ? ROWS.principal(row) : null
+    },
+    /** 会话绑定查询：同一主体换会话仍归一到同一 principalKey（契约 §7.1）。 */
+    getPrincipalBySession(sessionId) {
+      if (!sessionId) return null
+      const row = open().prepare('SELECT * FROM principals WHERE session_id=? AND revoked_at IS NULL ORDER BY updated_at DESC LIMIT 1').get(sessionId)
+      return row ? ROWS.principal(row) : null
+    },
+    findPrincipalBoundToSession(sessionId, exceptKey) {
+      if (!sessionId) return null
+      const row = open().prepare('SELECT * FROM principals WHERE session_id=? AND revoked_at IS NULL AND principal_key<>? LIMIT 1')
+        .get(sessionId, exceptKey ?? '')
       return row ? ROWS.principal(row) : null
     },
     listPrincipals() {
@@ -622,9 +641,10 @@ export function createBatchStore({ controlRoot, file } = {}) {
       return open().prepare('SELECT * FROM reports WHERE batch_id=? AND target_id=? ORDER BY report_revision')
         .all(batchId, targetId).map(ROWS.report)
     },
-    latestReport(batchId, targetId) {
-      const row = open().prepare('SELECT * FROM reports WHERE batch_id=? AND target_id=? ORDER BY report_revision DESC LIMIT 1')
-        .get(batchId, targetId)
+    /** 回报按提交版本隔离：跨版本不继承上一版的回报与父版本（契约 §3）。 */
+    latestReport(batchId, targetId, submissionId) {
+      const row = open().prepare(`SELECT * FROM reports WHERE batch_id=? AND target_id=? AND submission_id=?
+        ORDER BY report_revision DESC LIMIT 1`).get(batchId, targetId, submissionId)
       return row ? ROWS.report(row) : null
     },
   }

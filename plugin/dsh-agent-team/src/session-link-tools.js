@@ -21,11 +21,30 @@ export const SESSION_LINK_ACTIONS = Object.freeze({
   'command-message-review':{service:'messages',method:'review',tool:null,keys:['messageId','decision','note'],required:['messageId','decision']},
   'batch-accept-reconcile':{service:'batch',tool:'batch_accept_reconcile',keys:['batchId','targetId','requestId','takeover'],required:['batchId','targetId']},
   'batch-accept-target':{service:'batch',tool:'batch_accept_target',keys:['requestId','batchId','targetId','expectedRevision','taskRef','createTask'],required:['requestId','batchId','targetId','expectedRevision']},
+  // P0-4：交付与独审必须从会话主体发起，否则登记授权在生产不可达（契约 §7.1）。
+  'task-submit':{service:'batch',tool:'batch_task_submit',keys:['requestId','batchId','targetId','expectedRevision','summary','artifacts'],required:['requestId','batchId','targetId','expectedRevision','summary']},
+  'task-review':{service:'batch',tool:'batch_task_review',keys:['requestId','batchId','targetId','expectedRevision','submissionId','decision','feedback'],required:['requestId','batchId','targetId','expectedRevision','submissionId','decision']},
+  'batch-report-target':{service:'batch',tool:'batch_report_target',keys:['requestId','batchId','targetId','expectedRevision','submissionId','reviewId','reportPath','reportRevision','leftovers'],required:['requestId','batchId','targetId','expectedRevision','submissionId','reviewId','reportPath']},
+  // 登记与汇总属于 owner 管理面，只留给工作台/owner，不注册成模型工具。
+  'principal-register':{service:'batch',tool:null,keys:['requestId','principalKey','label','workspaceId','roles','identitySource','sessionId','note'],required:['requestId','principalKey','label','workspaceId','roles']},
+  'principal-revoke':{service:'batch',tool:null,keys:['requestId','principalKey','reason'],required:['requestId','principalKey']},
+  'batch-summary':{service:'batch',tool:null,keys:['batchId','requestId'],required:['batchId','requestId']},
   'task-dispatch':{service:'dispatch',tool:'task_dispatch',keys:['workspaceId','operationId','target','text','taskRef','confirmed','clientTimeZone'],required:['workspaceId','operationId','target','text','confirmed']},
   'task-dispatch-status':{service:'dispatch',tool:'task_dispatch_status',keys:['workspaceId','operationId'],required:['workspaceId','operationId']},
   'task-dispatch-reconcile':{service:'dispatch',tool:'task_dispatch_reconcile',keys:['workspaceId','operationId'],required:['workspaceId','operationId']},
 })
 const failure = (code,status = 400) => Object.assign(new Error(code),{code,status})
+// 每个批次动作的用途各不同，工具描述必须是动作自己的，避免模型把复核当接单调用。
+const BATCH_DESCRIPTIONS = Object.freeze({
+  'batch-accept-target': '由当前项目指挥接单，新建账本任务或关联已有稳定任务引用。',
+  'batch-accept-reconcile': '对未确认的接单结果做查证或显式接管；只在下发结果未知时使用。',
+  'task-submit': '提交交付：冻结证据清单并登记提交版本。提交后只能由另一主体审核，换会话不改变主体身份。',
+  'task-review': '审核当前提交版本：approved 或 changes_requested。执行者本人（含同一会话切权）会被判自审拒绝。',
+  'batch-report-target': '在审核通过后回报交付结果；同一提交版本内按修订号更正，跨版本不继承。',
+  'principal-register': '登记受信执行/审核主体（owner 管理面），可绑定会话使其跨入口归一到同一主体。',
+  'principal-revoke': '撤销受信主体；撤销后其提交与审核立即失效。',
+  'batch-summary': '生成批次汇总并固定采纳版本，逐目标列出未回报原因。',
+})
 export function sessionLinkError(error) {
   const status = Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599 ? error.status : 500
   return {ok:false,error:{code:error?.code ?? 'SESSION_LINK_FAILED',message:String(error?.message ?? '会话服务不可用').slice(0,500),...(Number.isSafeInteger(error?.currentRevision)?{currentRevision:error.currentRevision}:{})},status}
@@ -77,15 +96,18 @@ export function registerSessionLinkTools({tools,defineTool,lookup,registry,run})
           : key==='target' ? {type:'object',additionalProperties:false,properties:{kind:{type:'string',required:true},bindingId:{type:'string'},expectedRevision:{type:'number'},rootSessionId:{type:'string'},parentSessionId:{type:'string'},childSessionId:{type:'string'},sessionId:{type:'string'}}}
           : key==='taskRef' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceId','workspaceKey','projectId','missionId','missionGeneration','taskEntityId','taskGeneration','legacySlug','taskId'].map(name=>[name,{type:'string'}]))}
           : key==='createTask' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceKey','missionId','missionGeneration','taskId','title','team','role','acceptance','description','dependsOn'].map(name=>[name,{type:'string',...(!['description','dependsOn'].includes(name)?{required:true}:{})}]))}
+          : key==='artifacts' ? {type:'array',items:{type:'object',additionalProperties:false,properties:{path:{type:'string',required:true},role:{type:'string'}}}}
+          : key==='leftovers' ? {type:'array',items:{type:'string'}}
+          : key==='roles' ? {type:'array',items:{type:'string'},required:true}
           : ['confirmed','takeover'].includes(key) ? {type:'boolean'}
-          : {type:['expectedRevision','limit'].includes(key)?'number':'string'}
+          : {type:['expectedRevision','limit','reportRevision'].includes(key)?'number':'string'}
         if (spec.required.includes(key)) parameters[key].required=true
       }
       const definition=defineTool({
         name:spec.tool,
         description:spec.service==='roots' ? '管理或查询已登记工作区的普通根会话。新建显式选模会保存宿主默认模型；绑定需要授权。'
           : spec.service==='dispatch' ? '持久登记、下发或查证原任务指令。confirmed:true 才真实投递；unknown 只能按原 operationId 查证，禁止新 ID 重投。accepted 不代表验收。'
-          : spec.service==='batch' ? '由当前项目指挥接单，新建账本任务或关联已有稳定任务引用。'
+          : spec.service==='batch' ? BATCH_DESCRIPTIONS[action]
           : '向已绑定普通会话发送或查询持久消息。accepted仅表示接收；unknown不得自动重发。',
         parameters,
         output:{schema:{type:'string'},render:(_args,value)=>[{type:'text',text:value}]},

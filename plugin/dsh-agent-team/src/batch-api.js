@@ -9,7 +9,7 @@ const FIELDS = {
   'batch-get': ['batchId', 'requestId', 'targetId'],
   'batch-reconcile': ['operationId', 'batchId', 'targetId', 'requestId'],
   'batch-attach-dispatch': ['requestId', 'batchId', 'targetId', 'workspaceId', 'operationId', 'originalRequestId', 'reason'],
-  'principal-register': ['requestId', 'principalKey', 'label', 'workspaceId', 'roles', 'identitySource', 'note'],
+  'principal-register': ['requestId', 'principalKey', 'label', 'workspaceId', 'roles', 'identitySource', 'sessionId', 'note'],
   'principal-revoke': ['requestId', 'principalKey', 'reason'],
   'task-submit': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'summary', 'artifacts'],
   'task-review': ['requestId', 'batchId', 'targetId', 'expectedRevision', 'submissionId', 'decision', 'feedback'],
@@ -110,6 +110,7 @@ export function validateBatchRequest(body) {
     if (!Array.isArray(input.roles) || input.roles.length === 0) throw err('INVALID_FIELD')
     if (input.roles.some(role => role !== 'executor' && role !== 'reviewer')) throw err('INVALID_FIELD')
     if (input.identitySource !== undefined && !['host-live-share', 'owner-registration'].includes(input.identitySource)) throw err('INVALID_FIELD')
+    if (input.sessionId !== undefined && (typeof input.sessionId !== 'string' || !input.sessionId.trim() || input.sessionId.length > 200)) throw err('INVALID_FIELD')
     if (input.note !== undefined && (typeof input.note !== 'string' || input.note.length > 500)) throw err('INVALID_FIELD')
   }
   if (action === 'principal-revoke') {

@@ -119,6 +119,17 @@ export function createBatchService({
     if (auth.kind === 'owner') {
       return { key: `owner:${auth.subject ?? 'owner'}`, source: 'owner-peer', verified: false, sessionId: null }
     }
+    // 会话绑定：同一登记主体换会话仍归一到同一主体键，否则换会话就能绕过自审（契约 §7.1）。
+    const bound = auth.sessionId ? store.getPrincipalBySession(auth.sessionId) : null
+    if (bound) {
+      const host = bound.identitySource === 'host-live-share'
+      return {
+        key: bound.principalKey,
+        source: bound.identitySource,
+        verified: host && auth.principalVerified === true,
+        sessionId: auth.sessionId,
+      }
+    }
     return { key: `session:${auth.sessionId ?? 'unknown'}`, source: 'session', verified: false, sessionId: auth.sessionId ?? null }
   }
 
@@ -146,15 +157,19 @@ export function createBatchService({
     }
   }
 
-  /** 审核资格：owner、当前总指挥，或在目标工作区登记的受信审核人。 */
+  /**
+   * 审核资格：owner、已核验宿主主体，或在目标工作区登记的受信审核人。
+   * 不再给 overall-commander 槽位免登记通道：指挥槽位不是独立主体，
+   * 免登记会让「同一会话切权」变成自审（契约 §7.1）。
+   */
   async function assertReviewer(auth, principal, target) {
     if (auth?.kind === 'owner') return { kind: 'owner' }
-    if (auth?.slot === 'overall-commander') return { kind: 'overall-commander' }
     const row = grantOf(principal, target.workspaceId, 'reviewer')
     if (row) return { kind: 'principal', principal: row }
+    if (principal.source === 'host-live-share' && principal.verified) return { kind: 'host-live-share' }
     const registered = store.getPrincipal(principal.key)
     if (registered && !registered.revokedAt) fail('PRINCIPAL_ROLE_MISSING', 403, '该主体未登记审核角色')
-    fail('PRINCIPAL_REQUIRED', 403, '需要 owner、总指挥或已登记受信审核人')
+    fail('PRINCIPAL_REQUIRED', 403, '需要 owner 或已登记受信审核人')
   }
 
   /** 独立性依据：执行与审核主体键不同才算独立；未核验来源不得声称已验证。 */
@@ -814,7 +829,9 @@ export function createBatchService({
     }
     const identitySource = input.identitySource === 'host-live-share' ? 'host-live-share' : 'owner-registration'
     const note = input.note === undefined ? null : text(input.note, 500)
-    const fingerprint = fingerprintOf({ action: 'principal-register', principalKey, label, workspaceId, roles, identitySource, note })
+    // 会话绑定让登记主体在其它入口（RPC、CLI）也能解析回同一主体键（契约 §7.1）。
+    const sessionId = input.sessionId === undefined ? null : identifier(input.sessionId, 200)
+    const fingerprint = fingerprintOf({ action: 'principal-register', principalKey, label, workspaceId, roles, identitySource, sessionId, note })
     const subject = subjectOf(auth)
     const existing = store.getOperation('principal-register', requestId)
     if (existing) {
@@ -822,16 +839,19 @@ export function createBatchService({
       return { replayed: true, principal: store.getPrincipal(existing.resultRef) }
     }
     if (!(await resolveTarget(workspaceId))) fail('TARGET_NOT_FOUND', 404, '登记范围不是已注册工作区')
+    // 一个会话只能绑定一个主体：否则同一会话可以换键自审。
+    const bound = sessionId ? store.findPrincipalBoundToSession(sessionId, principalKey) : null
+    if (bound) fail('SESSION_ALREADY_BOUND', 409, `该会话已绑定主体 ${bound.principalKey}`)
     const at = now()
     const principal = store.tx(() => {
-      const row = store.upsertPrincipal({ principalKey, label, workspaceId, roles, identitySource, registeredBy: subject, note, at })
+      const row = store.upsertPrincipal({ principalKey, label, workspaceId, roles, identitySource, registeredBy: subject, sessionId, note, at })
       store.insertOperation({
         action: 'principal-register', requestId, subject, fingerprint, stage: 'committed',
         resultRef: principalKey, createdAt: at, updatedAt: at,
       })
       audit({
         action: 'principal-register', requestId, subject, stage: 'committed',
-        detail: { principalKey, workspaceId, roles, identitySource, revision: row.revision },
+        detail: { principalKey, workspaceId, roles, identitySource, sessionId, revision: row.revision },
       })
       return row
     })
@@ -866,7 +886,8 @@ export function createBatchService({
   }
 
   async function retryTracker(action, write, scopeInfo, resultRef) {
-    if (!(await write())) return false
+    // 重放时补写 tracker 失败必须如实报错，不能因为批次侧已记录就回 200。
+    if (!(await write())) fail('TRACKER_RETRY_FAILED', 503, 'tracker 补写未确认，重试后再查')
     store.tx(() => {
       store.updateOperation({ action, requestId: scopeInfo.requestId, stage: 'committed', resultRef, updatedAt: now() })
       audit({ ...scopeInfo, action, stage: 'committed', detail: { retriedTracker: true } })
@@ -987,9 +1008,18 @@ export function createBatchService({
     const submission = store.getSubmission(submissionId)
     if (!submission || submission.batchId !== batchId || submission.targetId !== targetId) fail('SUBMISSION_NOT_FOUND', 404)
     const principal = principalOf(auth)
-    await assertReviewer(auth, principal, target)
-    // 自审禁止：主体键相同即拒绝，换会话或换入口都不改变已登记的主体键。
+    // 自审禁止按主体键判定：换会话、换入口都不改变已登记的主体键。
+    // 先判自审再判角色，避免同一主体因为缺审核角色而拿到 403、掩盖自审事实。
     if (principal.key === submission.principalKey) fail('SELF_REVIEW_FORBIDDEN', 409, '执行者不能审核自己的提交')
+    // 同一会话切权同样视为同一主体（契约 §7.1）。
+    if (submission.sessionId && auth?.sessionId && submission.sessionId === auth.sessionId) {
+      fail('SELF_REVIEW_FORBIDDEN', 409, '同一会话不能审核自己的提交')
+    }
+    const reviewerRole = await assertReviewer(auth, principal, target)
+    // owner 提交不能由控制台身份自己背书：必须由另一已登记主体或已核验宿主主体复核。
+    if (submission.identitySource === 'owner-peer' && reviewerRole.kind === 'owner') {
+      fail('SELF_REVIEW_FORBIDDEN', 409, 'owner 提交需由另一已登记审核主体复核')
+    }
     const latest = store.latestSubmission(batchId, targetId)
     if (latest.submissionId !== submissionId) {
       fail('SUBMISSION_STALE', 409, '审核必须对准当前提交版本', { currentSubmissionId: latest.submissionId })
@@ -1021,11 +1051,17 @@ export function createBatchService({
       const approved = store.listReviews(batchId, targetId)
         .find(row => row.submissionId === submissionId && row.decision === 'approved')
       if (approved) fail('REVIEW_CONFLICT', 409, '该提交版本已通过审核')
-      store.insertReview({
-        reviewId, batchId, targetId, submissionId, decision, feedback, manifestHash: submission.manifestHash,
-        principalKey: principal.key, identitySource: principal.source, independenceVerified: principal.verified,
-        subject, sessionId: auth?.sessionId ?? null, createdAt: at, requestId,
-      })
+      try {
+        store.insertReview({
+          reviewId, batchId, targetId, submissionId, decision, feedback, manifestHash: submission.manifestHash,
+          principalKey: principal.key, identitySource: principal.source, independenceVerified: principal.verified,
+          subject, sessionId: auth?.sessionId ?? null, createdAt: at, requestId,
+        })
+      } catch (error) {
+        // 唯一索引兜底：并发下第二个 approved 不得把裸 SQLITE 报错透给调用方。
+        if (/UNIQUE|constraint/i.test(String(error?.message ?? ''))) fail('REVIEW_CONFLICT', 409, '该提交版本已通过审核')
+        throw error
+      }
       store.insertOperation({
         action, requestId, subject, fingerprint, batchId, targetId, stage: 'committed',
         resultRef: reviewId, createdAt: at, updatedAt: at,
@@ -1127,7 +1163,7 @@ export function createBatchService({
       if (current.revision !== expectedRevision) {
         fail('REVISION_CONFLICT', 409, 'REVISION_CONFLICT', { currentRevision: current.revision })
       }
-      const previous = store.latestReport(batchId, targetId)
+      const previous = store.latestReport(batchId, targetId, submissionId)
       const reportId = uuid()
       store.insertReport({
         reportId, batchId, targetId, submissionId, reviewId, reportRevision,
@@ -1162,12 +1198,15 @@ export function createBatchService({
     const current = reviews.filter(row => row.submissionId === submission.submissionId).at(-1) ?? null
     const staleReview = current ? null : (reviews.at(-1) ?? null)
     const state = !current ? 'review_pending' : current.decision === 'approved' ? 'approved' : 'changes_requested'
+    // 回报按提交版本隔离：上一版提交的回报不能充当这一版的回报（契约 §3）。
+    const reportRow = store.latestReport(batchId, targetId, submission.submissionId)
+    const report = reportRow && current && reportRow.reviewId === current.reviewId ? reportRow : null
     return {
       state,
       submission,
       review: current,
       staleReview,
-      report: store.latestReport(batchId, targetId) ?? null,
+      report,
       // 采纳版本与独立性依据成对出现，避免只报“已通过”而隐藏来源。
       independenceBasis: current ? { identitySource: current.identitySource, verified: current.independenceVerified === true } : null,
     }
