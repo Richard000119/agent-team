@@ -10,7 +10,7 @@ const nodes = tree => !tree || typeof tree !== 'object' ? [] : [tree, ...(tree.c
 const text = node => Array.isArray(node) ? node.map(text).join('') : node && typeof node === 'object' ? text(node.children) : String(node ?? '')
 const find = (tree, predicate) => { const node = nodes(tree).find(predicate); assert.ok(node, 'expected control'); return node }
 
-async function harness(t, { storage = new Map(), slot = 'project-commander' } = {}) {
+async function harness(t, { storage = new Map(), slot = 'project-commander', station = null, prefill = {} } = {}) {
   let runtime
   const previous = globalThis.localStorage
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) } })
@@ -18,7 +18,10 @@ async function harness(t, { storage = new Map(), slot = 'project-commander' } = 
   const bindings = slot === null
     ? []
     : [{ bindingId: 'real-binding', sessionId: 'root-real', workspaceId: 'wa', slot, revision: 2, modelState: 'ready' }]
-  const roots = [{ sessionId: 'root-real', title: 'Real root', modelState: 'ready' }, { sessionId: 'ordinary-root', title: 'Ordinary root', modelState: 'ready' }]
+  // 指挥站：总指挥绑定落在另一个目录（station），它的会话也不属于本工作区。
+  if (station) bindings.push({ bindingId: 'overseer-binding', sessionId: 'root-station', workspaceId: station, slot: 'overall-commander', revision: 1, modelState: 'ready' })
+  const roots = [{ sessionId: 'root-real', title: 'Real root', modelState: 'ready' }, { sessionId: 'ordinary-root', title: 'Ordinary root', modelState: 'ready' }, ...(station ? [{ sessionId: 'root-station', title: 'Station root', modelState: 'ready' }] : [])]
+  const workspaceList = [{ id: 'wa', title: 'Workspace A' }, ...(station ? [{ id: station, title: '指挥站A' }] : [])]
   async function collaborationApi(body) {
     if (body.action === 'session-root-inspect') return { bindings }
     return { workspaceId: body.workspaceId, sessions: roots }
@@ -39,7 +42,7 @@ async function harness(t, { storage = new Map(), slot = 'project-commander' } = 
   const module = createDispatchWorkbench(React, { api, collaborationApi, renderSessionPicker, DraftAssistant: function DraftAssistant() {} })
   const view = {
     slots: [], deps: [], queue: [], cleanups: [], cursor: 0, tree: null,
-    props: { workspaceId: 'wa', workspaces: [{ id: 'wa', title: 'Workspace A' }], prefill: {} },
+    props: { workspaceId: 'wa', workspaces: workspaceList, prefill },
     render() { runtime = this; this.cursor = 0; this.tree = module.TaskDispatch(this.props); this.queue.splice(0).forEach(fn => fn()); return this.tree },
     async settle() { for (let i = 0; i < 10; i += 1) { this.render(); await tick() } return this.tree },
     unmount() { this.cleanups.forEach(fn => fn?.()) },
@@ -79,6 +82,34 @@ test('the form names its directory: 指挥站 where the overseer lives, 工作�
   const workspace = await harness(t)
   assert.match(workspace.text(), /当前签发目录：工作区/)
   assert.doesNotMatch(workspace.text(), /当前签发目录：指挥站/)
+})
+
+test('a workspace lists the station overseer as a cross-directory target', async t => {
+  const ui = await harness(t, { station: 'station-a' })
+  // 本工作区仍只有自己的项目指挥；总指挥来自指挥站，分组里必须写明是指挥站。
+  ui.control('下发目标类型').props.onChange({ target: { value: 'commander' } })
+  await ui.view.settle()
+  const picker = ui.control('下发目标')
+  const options = nodes(picker).filter(n => n.type === 'option' && n.props.value)
+  assert.ok(options.length >= 2, 'both the local commander and the station overseer must be offered')
+  const stationOption = options.find(option => text(option).includes('总指挥'))
+  assert.ok(stationOption, 'the overseer must be an explicit option')
+  assert.match(text(stationOption), /指挥站/)
+  assert.match(text(stationOption), /总指挥（指挥站：指挥站A）/, 'the option itself must name the station')
+  // 选它必须能进正文步（服务端已允许跨目录下发给总指挥）。
+  ui.control('下发目标').props.onChange({ target: { value: stationOption.props.value } })
+  await ui.view.settle()
+  await ui.click('下一步：正文')
+  assert.ok(ui.control('下发正文'))
+  assert.match(ui.text(), /总指挥/)
+})
+
+test('the 下发给总指挥 entry preselects the overseer from any workspace', async t => {
+  const ui = await harness(t, { station: 'station-a', prefill: { preferOverseer: true } })
+  assert.equal(ui.control('下发目标类型').props.value, 'commander', 'the overseer entry must open the commander list')
+  await ui.click('下一步：正文')
+  assert.match(ui.text(), /总指挥/)
+  assert.ok(ui.control('下发正文'), 'one click must be enough to reach the body')
 })
 
 test('a remembered target is restored only when it still resolves', async t => {

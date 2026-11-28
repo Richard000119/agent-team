@@ -99,6 +99,9 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
     const sourcePath=sourceBinding?registry.get(sourceBinding.workspaceId)?.path:null
     const targetPath=registry.get(context.workspaceId)?.path
     let binding,result
+    // 操作者裁定（2026-11-28）：指挥站的总指挥是全局角色（scope='*'），任何工作区都可以
+    // 直接向它下发；只有这一个槽位允许跨目录，其余目标仍必须属于签发目录。
+    let crossDirectory=false
     if(input.kind==='auto') {
       // Auto routing for the overall commander: the workspace the task belongs to decides
       // which project commander coordinates it. The pick happens here, under the same
@@ -111,7 +114,8 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
       result={sessionId:binding.sessionId,mechanism:'session-controller-prompt',bindingId:binding.bindingId,revision:binding.revision,slot:binding.slot,auto:true}
     } else if(input.kind==='commander') {
       binding=await withRoots((store,roots)=>roots.resolveBinding(input.bindingId,input.expectedRevision,call))
-      if(binding.workspaceId!==context.workspaceId)fail('WORKSPACE_FORBIDDEN')
+      crossDirectory=binding.slot==='overall-commander'&&binding.workspaceId!==context.workspaceId
+      if(binding.workspaceId!==context.workspaceId&&!crossDirectory)fail('WORKSPACE_FORBIDDEN')
       result={sessionId:binding.sessionId,mechanism:'session-controller-prompt',bindingId:binding.bindingId,revision:binding.revision,slot:binding.slot}
     } else if(input.kind==='session') {
       await root(context,input.sessionId,{...call,requireModel:true})
@@ -128,6 +132,10 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
         mechanism:'subagent-prompt',bindingId:binding.bindingId,revision:binding.revision,slot:binding.slot}
     }
     await finalRecheck(auth,context,sourceBinding,binding,call)
+    // Every session-level check below must run against the directory the TARGET session
+    // actually lives in: for the station's overseer that is the station, not the
+    // workspace that issued the instruction.
+    const targetContext=crossDirectory?{workspaceId:binding.workspaceId,canonicalRoot:await realpath(registry.get(binding.workspaceId).path)}:context
     // Trusted in-memory capability only: never serialized into the route,
     // fingerprint, command ledger or owner/tool response.
     return Object.defineProperty(result,'recheckAuthorization',{value:async()=>{
@@ -139,13 +147,13 @@ export function createTaskDispatchAuthorization({registry,lookup,controlRoot,aut
         await root({workspaceId:sourceBinding.workspaceId,canonicalRoot:await realpath(workspace.path)},sourceBinding.sessionId,{...call,requireModel:true})
       }
       const modelSessionId=input.kind==='member'?input.rootSessionId:result.sessionId
-      await root(context,modelSessionId,{...call,requireModel:true})
+      await root(targetContext,modelSessionId,{...call,requireModel:true})
       return ()=>{
         if(!targetPath||!samePath(registry.get(context.workspaceId)?.path??'',targetPath))fail('WORKSPACE_FORBIDDEN')
         if(sourceBinding&&(!sourcePath||!samePath(registry.get(sourceBinding.workspaceId)?.path??'',sourcePath)))fail('IDENTITY_REQUIRED')
         if(sourceBinding)recheckRoot(sourceBinding,{...call,requireModel:true})
         if(binding)recheckRoot(binding,call)
-        if(input.kind!=='member'&&!(registry.get(context.workspaceId)?.sessionIds??[]).includes(result.sessionId))fail('WORKSPACE_FORBIDDEN')
+        if(input.kind!=='member'&&!(registry.get(targetContext.workspaceId)?.sessionIds??[]).includes(result.sessionId))fail('WORKSPACE_FORBIDDEN')
         if((registry.archivedSessionIds??[]).includes(result.sessionId))fail('SESSION_ARCHIVED',409)
         call.signal?.throwIfAborted()
       }

@@ -30,13 +30,17 @@ export async function dispatchFixture(t,{multi=false,enabled=true,subscription=t
   const prompts=[],beforePrompt=[]
   let behavior=async()=>({accepted:true,messageId:'spy-message'})
   const emit=(name,...args)=>{for(const fn of listeners.get(name)??[])fn(...args)}
+  // 跨目录下发（工作区 → 指挥站总指挥）把命令登记在**签发**的工作区，所以目标会话所在
+  // 目录可能还没有账本文件。这里按“能读就读，读不到就是 null”记录，避免把夹具假设
+  // 当成产品约束；同目录下发的既有断言行为不变。
+  const readIfPresent=async file=>{try{return JSON.parse(await readFile(file,'utf8'))}catch{return null}}
   const invoke=async(request,signal,channel)=>{
     prompts.push({request,signal,channel})
     const sessionId=request.sessionId??request.childSessionId
     const row=sessionId==='root-b'?b:a
     const fileRoot=row.path
-    const ledger=JSON.parse(await readFile(join(fileRoot,'.agent-team-manager','management.json'),'utf8'))
-    const outcomes=JSON.parse(await readFile(join(fileRoot,'.agent-team-manager','outcomes.json'),'utf8'))
+    const ledger=await readIfPresent(join(fileRoot,'.agent-team-manager','management.json'))
+    const outcomes=await readIfPresent(join(fileRoot,'.agent-team-manager','outcomes.json'))
     beforePrompt.push({ledger,outcomes})
     return behavior(request,signal,channel)
   }

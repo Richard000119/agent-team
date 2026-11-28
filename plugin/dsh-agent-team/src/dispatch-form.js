@@ -166,7 +166,7 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
     // Default route is `auto`: when the project commander exists, the target is a
     // read-only chip and the operator only writes the body. A remembered target type
     // wins over the default; an unknown stored value falls back to `auto`.
-    const [kind,setKind]=useState(()=>readLast(workspaceId)?.kind||'auto'),[picked,setPicked]=useState(null),[query,setQuery]=useState(''),[catalog,setCatalog]=useState({bindings:[],roots:[],members:[]}),[fresh,setFresh]=useState(false),[capability,setCapability]=useState(null),[gate,setGate]=useState(null),[tasks,setTasks]=useState([]),[taskKey,setTaskKey]=useState(''),[taskError,setTaskError]=useState('');
+    const [kind,setKind]=useState(()=>prefill?.preferOverseer?'commander':readLast(workspaceId)?.kind||'auto'),[picked,setPicked]=useState(null),[query,setQuery]=useState(''),[catalog,setCatalog]=useState({bindings:[],roots:[],members:[]}),[fresh,setFresh]=useState(false),[capability,setCapability]=useState(null),[gate,setGate]=useState(null),[tasks,setTasks]=useState([]),[taskKey,setTaskKey]=useState(''),[taskError,setTaskError]=useState('');
     const [text,setText]=useState(()=>{try{return JSON.parse(globalThis.localStorage?.getItem(draftKey(workspaceId))||'null')?.text||prefill.text||'';}catch{return prefill.text||'';}}),[step,setStep]=useState(1),[confirmation,setConfirmation]=useState(null),[ack,setAck]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[receipt,setReceipt]=useState(null),[journal,setJournal]=useState(null),[journalError,setJournalError]=useState('');
     const alive=useRef(true),flight=useRef(false),epoch=useRef(0),adoption=useRef(null),context=useRef({workspaceId,active});context.current={workspaceId,active};
     const valid=ticket=>alive.current&&context.current.workspaceId===workspaceId&&context.current.active&&ticket===epoch.current;
@@ -196,7 +196,18 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
         return [{key:dispatchKey({kind:'auto'}),target:{kind:'auto'},slot:bound?.slot,sessionId:bound?.sessionId,sessionTitle:bound?title:undefined,group:'自动路由 · 项目指挥官 · '+group,
           label:bound?'自动选定 · '+title+' · '+(bound.modelState==='ready'?'模型就绪':'模型未就绪'):'自动选定 · 该工作区尚未绑定项目指挥官',
           reason:bound?(bound.modelState==='ready'?'':'MODEL_REQUIRED：项目指挥官模型未就绪'):'ROLE_NOT_BOUND：该工作区尚未绑定项目指挥官；可改用「指挥」直接下发给已有的总指挥'}];}
-      if(activeKind==='commander')return data.bindings.map(binding=>({key:dispatchKey({kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}),target:{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision},slot:binding.slot,sessionId:binding.sessionId,sessionTitle:data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话',group:roleName(binding.slot)+' · '+group,label:(data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话')+' · '+binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未就绪'),reason:binding.error?.message||binding.error?.code||(binding.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪')}));
+      if(activeKind==='commander')return data.bindings.map(binding=>{
+        // 总指挥属于指挥站（全局唯一），可以从任何工作区下发；它的 session 不在本工作区，
+        // 所以标题与分组要用指挥站自己的目录名，不能当成当前工作区。
+        const overseer=binding.slot==='overall-commander'
+        const cross=overseer&&binding.workspaceId!==workspaceId
+        const where=workspaces.find(w=>w.id===binding.workspaceId)?.title||binding.workspaceId
+        const title=data.roots.find(r=>r.sessionId===binding.sessionId)?.title||'未命名会话'
+        return {key:dispatchKey({kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision}),target:{kind:'commander',bindingId:binding.bindingId,expectedRevision:binding.revision},slot:binding.slot,sessionId:binding.sessionId,sessionTitle:title,
+          group:(overseer?'指挥站 · 总指挥':'指挥')+' · '+(cross?where:group),
+          label:(overseer?(cross?'总指挥（指挥站：'+where+'）':'总指挥'):title)+' · '+binding.sessionId+' · '+(binding.modelState==='ready'?'模型就绪':'模型未就绪'),
+          reason:binding.error?.message||binding.error?.code||(binding.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪')};
+      });
       if(activeKind==='session')return data.roots.map(root=>{const binding=data.bindings.find(b=>b.sessionId===root.sessionId);return {key:dispatchKey({kind:'session',sessionId:root.sessionId})+(binding?'@'+binding.bindingId+':'+binding.revision:''),target:{kind:'session',sessionId:root.sessionId},sessionId:root.sessionId,sessionTitle:root.title,group:'普通主会话 · '+group,label:root.title+' · '+root.sessionId+' · '+(root.modelState==='ready'?'模型就绪':'模型未就绪'),reason:root.modelState==='ready'?'':'MODEL_REQUIRED：模型未就绪'};});
       return data.members.map(member=>({key:dispatchKey(member.target)+'@'+member.revision,target:member.target,sessionId:member.target.childSessionId,sessionTitle:member.title||member.label||'未命名成员',group:'真实成员 · '+member.target.rootSessionId+' · '+group,label:(member.title||member.label||'未命名成员')+' · '+member.id+' · '+(member.mode||'未知模式'),reason:member.rootModelState!=='ready'?'MODEL_REQUIRED：所属指挥模型未就绪':member.mode==='continuable'?'':'成员不可继续执行'}));
     }
@@ -205,8 +216,9 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       const bindings=await collaborationApi({action:'session-root-inspect',workspaceId});
       const roots=await collaborationApi({action:'session-root-list',workspaceId});
       if(!Array.isArray(bindings.bindings)||roots.workspaceId!==workspaceId||!Array.isArray(roots.sessions))throw new Error('授权目标响应范围不完整');
-      const local=bindings.bindings.filter(b=>b.workspaceId===workspaceId),members=[];
-      for(const binding of local){try{const topology=await api({action:'agents',workspaceId,rootSessionId:binding.sessionId});if(topology.root?.id!==binding.sessionId||!Array.isArray(topology.agents))throw new Error('成员拓扑范围不符');for(const row of topology.agents)if(row.id&&row.parentId)members.push({...row,revision:binding.revision,rootModelState:binding.modelState,target:{kind:'member',rootSessionId:binding.sessionId,parentSessionId:row.parentId,childSessionId:row.id}});}catch(error){if(valid(ticket))setError('部分成员拓扑读取失败：'+dispatchFailure(error));}}
+      // 总指挥（指挥站）允许跨目录作为目标；其余绑定仍只保留本工作区的。
+      const local=bindings.bindings.filter(b=>b.workspaceId===workspaceId||b.slot==='overall-commander'),members=[];
+      for(const binding of local.filter(b=>b.workspaceId===workspaceId)){try{const topology=await api({action:'agents',workspaceId,rootSessionId:binding.sessionId});if(topology.root?.id!==binding.sessionId||!Array.isArray(topology.agents))throw new Error('成员拓扑范围不符');for(const row of topology.agents)if(row.id&&row.parentId)members.push({...row,revision:binding.revision,rootModelState:binding.modelState,target:{kind:'member',rootSessionId:binding.sessionId,parentSessionId:row.parentId,childSessionId:row.id}});}catch(error){if(valid(ticket))setError('部分成员拓扑读取失败：'+dispatchFailure(error));}}
       const next={bindings:local,roots:roots.sessions,members};if(valid(ticket)){setCatalog(next);setFresh(true);}return next;
     }    async function refresh(){if(flight.current)return;flight.current=true;setBusy(true);setError('');const ticket=epoch.current;try{const caps=await api();if(valid(ticket))setCapability(caps);const status=await readGate().catch(error=>{if(valid(ticket))setGate({error:dispatchFailure(error)});return null;});if(status&&valid(ticket))setGate(status);await loadTargets(ticket);}catch(error){if(valid(ticket)){setFresh(false);setError(dispatchFailure(error));}}finally{flight.current=false;if(valid(ticket))setBusy(false);}}
     useEffect(()=>{if(!active)return;const ticket=++epoch.current;try{const work=read(workspaceId);setJournal(work);if(work){setText(work.payload.text);setStep(3);setReceipt(work.receipt||null);}}catch(error){setJournalError(error.message);}
@@ -218,6 +230,12 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
     const restored=useRef(false),userChose=useRef(false);
     useEffect(()=>{
       if(restored.current||!fresh||picked||journal)return;
+      // 「下发给总指挥」入口：直接选中指挥站的总指挥，无论当前站在哪个目录。
+      if(prefill?.preferOverseer){
+        const overseer=candidates(catalog,'commander').find(item=>item.slot==='overall-commander'&&!item.reason);
+        if(overseer){restored.current=true;setKind('commander');setPicked(overseer);}
+        return;
+      }
       // `auto` has exactly one candidate by construction: the project commander of this
       // workspace, re-resolved by the host at dispatch time. Picking it for the operator
       // removes a click without weakening anything — the server still authorizes.
@@ -238,7 +256,7 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       const row=candidates().find(item=>!item.reason&&dispatchKey(item.target)===dispatchKey(last.target));
       if(!row)return;
       restored.current=true;setPicked(row);
-    },[fresh,catalog,kind,picked,journal,workspaceId]);
+    },[fresh,catalog,kind,picked,journal,workspaceId,prefill]);
     const available=candidates(),current=picked&&available.find(row=>row.key===picked.key),chosenValid=!!current&&!current.reason&&fresh;
     const latestInput=useRef({text,targetKey:picked?.key,taskKey});latestInput.current={text,targetKey:picked?.key,taskKey};
     const selectedTask=tasks.find(row=>row.key===taskKey);
@@ -292,7 +310,7 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       !journal&&step<3&&picked?dispatchSummary({workspaceId,target:picked.target},{workspaceId,workspaceLabel:group,target:picked.target,slot:picked.slot,sessionTitle:picked.sessionTitle,sessionId:picked.sessionId},{manual:true}):null,
       step===1?h('div',null,
         // 术语（操作者定义）：总指挥所在目录 = 指挥站；其余目录 = 工作区。
-        h('p',{className:'atw-muted'},isStation?'当前签发目录：指挥站（总指挥所在）· 下发给总指挥，由它分派到各工作区的项目指挥。':'当前签发目录：工作区 · 由本工作区的项目指挥承接；要下发给总指挥请先在该工作区的「切换指挥站 / 工作区」里切到指挥站。'),
+        h('p',{className:'atw-muted'},isStation?'当前签发目录：指挥站（总指挥所在）· 下发给总指挥，由它分派到各工作区的项目指挥。':'当前签发目录：工作区 · 「自动」下发给本工作区的项目指挥；目标类型选「指挥」可直接下发给指挥站的总指挥。'),
         h('label',{className:'atw-field'},'目标类型',h('select',{'aria-label':'下发目标类型',value:kind,disabled:busy||!!journal,onChange:e=>{userChose.current=true;setKind(e.target.value);setPicked(null);setQuery('');setConfirmation(null);setAck(false);}},...Object.entries({auto:'自动（本工作区项目指挥）',commander:'指挥（总指挥 / 项目指挥）',member:'成员',session:'会话'}).map(([value,label])=>h('option',{key:value,value},label)))),renderSessionPicker({h,candidates:available,selectedKey:chosenValid?picked.key:'',name:'下发目标',query,busy,onQuery:setQuery,onChoose:row=>{setPicked(row);setConfirmation(null);setAck(false);},onCopy:copy}),
         h('label',{className:'atw-field'},'关联任务（可选）',h('select',{'aria-label':'下发关联任务',value:taskKey,disabled:busy,onChange:e=>{setTaskKey(e.target.value);setConfirmation(null);}},h('option',{value:''},'不关联任务（无任务分组也可下发）'),...tasks.map(row=>h('option',{key:row.key,value:row.key},row.label)))),taskError?h('p',{role:'status'},taskError):null,
         picked&&!chosenValid?h('p',{role:'alert'},'目标已变化或不可用，请刷新并重新选择。'):null,
