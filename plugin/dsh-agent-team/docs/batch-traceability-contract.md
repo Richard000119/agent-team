@@ -1,264 +1,130 @@
-# 批次可追踪性契约（P0-1 冻结稿）
+# 批次可追踪性契约（P0-1 修订稿）
 
-状态：**待评审**（2026-11-28）。评审通过后本文件即冻结；之后 P0-2/P0-3/P0-4 只允许**新增可选字段**，不得改名或改变既有字段语义。
+状态为 P0-1 复审通过，作为开发基线冻结。数据一致性、身份权限和业务流程三路复审均通过。本文定义 P0-2 批次与派发、P0-3 接单与任务关联、P0-4 交付审核与回报的共同接口和验收标准。后续改变字段语义、权限或状态规则时，须记录兼容影响并重新评审。
 
-对应排期：`WORKBENCH-DEVELOPMENT-PLAN.md` 第 1–2 天「P0 契约与文件规范」。阶段验收条件：*形成可评审的数据流、状态表和目录约定；旧派发仍能查询，未能关联的记录明确显示待关联。*
+## 1. 范围与权威数据
 
----
+一次批次面向多个已注册工作区，每个工作区一个目标，每个目标至多关联一个主任务。项目指挥可自行执行，也可在本项目账本拆分子任务或转派。主任务的验收条件应涵盖必要子任务。全局总指挥负责批次收口。
 
-## 0. 范围与非目标
+- 控制根的批次存储管理目标快照、操作意图、派发引用、任务关联、正式回报和关批决定。
+- 工作台既有 Command 和执行观测分别管理投递和会话领取证据。
+- 工作区 tracker 管理任务状态、执行人、提交和审核。全局看板按授权读取各来源并生成投影。Codex 研发板通过任务引用关联。
+- 项目结项文档和全局汇总是可读产物。项目对批次的正式回报可以早于整个项目结项。
+- 本期以逐目标投递为交互基础。批次可部分成功，已确认的独立步骤保留。
 
-**范围**：把「一次跨项目下发」从非结构化的一串命令，变成可枚举、可关联、可汇总的批次；冻结批次/目标/派发/任务/交付/审核/回报七个实体的字段、唯一键、写入方与状态来源；冻结产物与证据的目录约定。
+## 2. 存储与标识
 
-**非目标**（本阶段不做）：
-- 不实现批次 UI、不做批量下发接口（P0-2）。
-- 不实现接单动作、不新建任务（P0-3）。
-- 不改 tracker 的 `tasks.json` 结构，不迁移旧数据。
-- 不引入第二个账本：项目执行状态仍以工作区账本为唯一权威，批次侧只保存引用与快照。
+建议控制根使用独立 SQLite 文件 `.agent-team-manager/batch-traceability/batches.sqlite3`。同库写入意图、业务对象与审计事件使用事务和唯一约束。工作区 tracker、既有 Command 存储和宿主投递各有独立提交边界，按第 5 节恢复。
 
----
+| 实体 | 标识与必填字段 | 写入方 |
+|---|---|---|
+| Batch | `batchId`，`schemaVersion=1`，标题、目标、源工作区、服务端解析的创建者与创建时间、`revision`，关批后另记决定和关闭时间 | 批次服务 |
+| Target | 唯一 `(batchId,targetId)`，本期 `targetId=workspaceId`。保存工作区标识、展示名称及目标确认时的项目指挥绑定 ID 与修订号。无绑定的目标可保留为空并显示原因。 | 批次服务 |
+| Operation | 每个权威存储内 `(action,requestId)` 唯一。保存已授权主体、规范化请求指纹、对象引用、阶段、结果引用或安全错误 | 各动作服务 |
+| Dispatch attempt | `(batchId,targetId,attemptNo)` 唯一。保存目标绑定快照、`(workspaceId,operationId)`、请求指纹和时间。每条 Command 最多属于一个批次目标。 | 批次服务持有引用，原派发服务持有 Command |
+| Association | `(batchId,targetId)` 唯一。保存 `taskRef`、接单操作 ID、`existing/created`、确认人和时间。自行执行或转派由账本记录。 | 批次服务经 tracker 验证提交 |
+| Submission | `submissionId` 唯一。保存完整 `taskRef`、提交人、可核验的执行主体、提交时间、摘要、带路径和 SHA-256 的清单及清单哈希 | tracker 提交动作 |
+| Review | `reviewId` 唯一。保存 `taskRef`、`submissionId`、审核主体、`approved/changes_requested`、验收反馈及时间 | tracker 审核动作 |
+| Report | `reportId` 唯一，每个 `(batchId,targetId,submissionId,reviewId,reportRevision)` 至多一条正式回报。保存 `taskRef`、不可变报告定位与哈希、遗留项、回报者及时间。同版本同内容返回原记录，内容不同返回 `REPORT_CONFLICT`。仅更正回报说明或定位时，以预期版本新增修订并引用上一版，沿用原交付和审核。产物改变时重新提交、审核和回报。 | 批次回报接口 |
+| Close decision | 每批次一份关批决定，保存操作者、时间及每个目标采纳的回报 ID 或批准豁免。 | 批次服务 |
 
-## 1. 实体、存放位置与唯一键
+`taskRef` 复用工作台现有稳定任务引用，包含 workspaceId、workspaceKey、missionId、missionGeneration、taskEntityId、taskGeneration 和 taskId。两个 generation 字段沿用字符串类型，projectId 和 legacySlug 按既有接口可选。人类可读的 slug、任务 ID 和会话标题用于展示。解析失败或代数不匹配时进入待查证。
 
-| 实体 | 唯一键 | 权威存放位置 | 写入方（唯一） |
-| --- | --- | --- | --- |
-| **Batch 批次** | `batchId`（uuid v4） | 控制根 `.agent-team-manager/batches/<batchId>/batch.json` | 派发方（owner 或总指挥会话），经由批次接口 |
-| **Target 批次目标** | `batchId` + `targetId`（`targetId = workspaceId`） | 同上目录 `targets.json` | 派发方；状态字段由投递与关联动作更新 |
-| **Dispatch 派发** | `workspaceId` + `operationId` | 各工作区 `.agent-team-manager/management.json` → `commands[]`（**已有**） | `task-dispatch-service`（写），`manager-store`（持久） |
-| **Association 接单关联** | `batchId` + `targetId` + `taskId` | 批次目录 `associations.json` | 接单方：该工作区的项目指挥（P0-3 实现） |
-| **Task 任务** | `projects/<slug>/tasks.json` → `tasks[].id` | 工作区账本（**已有**） | tracker CLI（`add-task` / `start-task` / `complete-task` / `review-task`） |
-| **Submission 交付** | `taskId` + `submittedAt` | `tasks[].artifacts` + `tasks[].summary` + `tasks[].status='review'`（**已有**） | tracker `complete-task` |
-| **Review 审核** | `taskId` + `review.at` | `tasks[].review` / `tasks[].review_history`（**已有**） | tracker `review-task` |
-| **Report 回报/结项** | `projectSlug`（项目一份） / `batchId`（批次一份） | `projects/<slug>/reports/final.md`；批次 `.agent-team-manager/batches/<batchId>/summary.md` | 项目指挥（项目结项）；派发方（批次汇总） |
+现有 `Command.taskIdentity` 保持原语义。新派发由批次服务预先保留 operationId，并将批次关系写入批次索引。历史补关联也使用此索引。
 
-**为什么批次放控制根而不是某个工作区**：批次天然跨工作区；放进任一工作区账本都会让「谁拥有这条批次」依赖签发时的当前工作区，而签发工作区可以中途切换。控制根 `.agent-team-manager/` 已是全局簿记（`workspaces.json` / `org.json` / `outcomes.json` 都在这里），语义一致。
+## 3. 状态与关批
 
-**为什么交付与审核不双写**：`tasks.json` 已经是唯一权威。批次侧只保存**引用快照**（`taskId` + `artifacts` 路径数组 + `summaryHash`），用于汇总与「未回报原因」定位，不复制正文。
+状态按独立证据计算。界面可以生成当前操作提示，每个证据维度仍可查看。
 
----
+| 维度 | 状态与来源 |
+|---|---|
+| 派发 | 无尝试为待派发。Command 已登记或 `reserved` 为待投递，`accepted` 为宿主已接收，`unknown` 为待查证。拒绝或失败展示真实错误和重试资格。 |
+| 领取 | 只有可归因于该派发的会话执行观测才能显示已领取。没有观测时显示未观测到。 |
+| 接单 | 已提交且仍能解析到原实体的 Association 为已关联任务。创建意图未结算时显示待恢复。 |
+| 交付与审核 | 展示账本最新提交。审核必须匹配当前提交 ID 和证据版本。退回后显示待修改，重提后显示待复审。 |
+| 回报 | 当前获准交付版本拥有已登记 Report 才显示已回报。关联沟通消息的通知状态单独展示。 |
+| 豁免 | 总指挥或具备权限的 owner 显式批准，记录理由、范围、主体、时间。投递未知时同时保留原查证事项。 |
 
-## 2. 数据流（一次跨项目下发）
+批次初始为开放。关批必须为每个目标明确选定当前回报或显式豁免。读取各工作区账本时记录观测时间和提交、审核版本。批次存储在同一事务校验调用方预期的批次 revision、采纳引用和目标快照，提交决定并递增 revision。任何改变关批依据的批次侧写入都递增 revision。同一事务检查全部目标的派发、接单和回报意图。仍可产生业务副作用的意图须先结算，或通过同一个互斥门取消尚未开始的意图；已进入外部调用的意图不得标为已取消。投递未知只有在冻结后续动作并显式批准豁免时才可关批，原请求保留供查证。
 
-```
-派发方               控制根                       目标工作区                        接单方
-  │                    │                              │                              │
-  ├─(1) 建批次 ───────▶ batch.json + targets.json     │                              │
-  │                    │                              │                              │
-  ├─(2) 逐目标派发 ────┼─────────────────────────────▶ commands[]（已有 task-dispatch）│
-  │                    │                              │                              │
-  │                    │             (3) 投递对话 ────▶ 指挥站/工作区会话              │
-  │                    │                              │                              │
-  │                    │        (4) 接单：新建或关联任务 ──────────────────────────▶ associations.json
-  │                    │                              │  tasks.json（新任务或关联已有）│
-  │                    │        (5) 交付：complete-task ──▶ artifacts + summary        │
-  │                    │        (6) 独审：review-task ─────▶ review / review_history    │
-  │                    │        (7) 结项：final.md ───────▶ projects/<slug>/reports/    │
-  │◀─(8) 汇总 ───────── summary.md（引用各 final.md 与 sha256）                       │
-```
+关批是对所列证据快照的确认。各工作区账本独立提交，观测后出现的新提交、撤回或失效显示为「关批后证据变化」，保留原决定。批次关闭后只允许对账、生成汇总和读取历史，补交付另建批次，记录原批次、原目标与补救原因；新批次重新确认授权、目标与验收条件。汇总文件生成失败可按原关批记录重建。
 
-每一步的**唯一写入方**见 §1 表格。任何一步失败都不回滚前序步骤：批次与派发是「已发生的事实」，失败只体现在该目标的状态与原因上。
+## 4. 操作接口与权限
 
----
+以下为逻辑动作，具体传输可复用工作台现有 API。所有写操作接受 requestId，响应返回稳定对象标识、当前操作阶段和安全错误。服务端从登录或宿主会话获取主体和授权，按工作区过滤返回的记录与证据。
 
-## 3. 字段契约
+| 动作 | 输入与授权 |
+|---|---|
+| `batch-create` | 源工作区、批次目标、候选工作区清单。授权 owner 或当前总指挥确认名单。 |
+| `batch-dispatch-target` | 批次、目标、期望修订号、正文。授权 owner 或当前总指挥发起，服务端复核目标项目指挥绑定和派发资格。 |
+| `batch-get` / `batch-reconcile` | 按批次或原请求查证。全局角色读取授权范围，项目角色只读取自身工作区及必要来源信息。查证动作可以补齐已确认事实。 |
+| `batch-accept-target` | 批次、目标、期望修订号与新建参数或完整 taskRef。当前绑定的目标项目指挥执行。 |
+| `task-submit` / `task-review` | 执行人提交证据版本，授权审核人审核同一版本。通过审核要求执行和审核主体可核验且不同。 |
+| `batch-report-target` | 当前项目指挥提交任务、提交和审核引用及回报证据。服务端核验同一目标和当前版本。 |
+| `batch-attach-dispatch` / `batch-waive-target` / `batch-close` | 授权 owner 可补关联历史派发。关批与豁免由授权 owner 或当前总指挥决定，保存理由和审计事件。 |
 
-### 3.1 Batch（`batches/<batchId>/batch.json`）
+接任后按当前绑定授权新操作。旧绑定仍可用来解释历史收件人。待发尝试遇到 `BINDING_STALE` 时要求按新绑定重新确认。对原尝试结果的查证继续使用原 operationId。
 
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `schemaVersion` | int | 是 | 本稿为 `1` |
-| `batchId` | uuid | 是 | 唯一键 |
-| `goal` | string | 是 | 一句话目的，供汇总标题使用 |
-| `createdAt` | ISO8601 | 是 | |
-| `createdBy` | `{kind:'owner'}` \| `{kind:'session',sessionId}` | 是 | 与 Command.actor 同构 |
-| `sourceWorkspaceId` | string | 是 | 签发时所在工作区（术语：指挥站或工作区） |
-| `status` | `open` \| `closed` | 是 | 仅由「所有目标终态」推导后显式关闭 |
-| `closedAt` | ISO8601 | 否 | |
+接单要求目标已有原派发，并有持久 accepted 回执，或存在可验证且唯一匹配原工作区、operationId 和原收件会话的领取记录。后者单独记录到达证据，保留原投递状态。标题、聊天自述和时间接近不能作为证明。项目指挥可以接手前任已收到的目标，审计同时保留原收件身份和当前接单身份。提交和审核必须经认证入口核验主体与动作权限，保存稳定主体标识、会话或入口、授权依据、taskRef 与 submissionId。独立性比较稳定执行与审核主体，切换会话不改变主体身份。宿主无法解析稳定主体、直接 CLI 自填和手工账本记录均标为未核验，不能推进审核通过及关批。
 
-### 3.2 Target（`targets.json`，数组一行一目标）
+### 对象级授权
 
-| 字段 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `batchId` | uuid | 是 | |
-| `targetId` | string | 是 | **本稿取 `workspaceId`**：同一批次对同一工作区最多一个目标；需要多目标请开新批次 |
-| `workspaceId` | string | 是 | 目标工作区 |
-| `slot` | `project-commander` | 是 | 本期只对项目指挥下发；总指挥作为 `sourceWorkspaceId` 的属主不进入目标表 |
-| `bindingId` / `expectedRevision` | string / int | 是 | 派发瞬间的绑定快照，投递前服务端复核，变化即 `BINDING_STALE` |
-| `operationId` | uuid | 是 | 对应 `commands[].operationId` |
-| `status` | `pending` \| `delivered` \| `linked` \| `submitted` \| `reviewed` \| `reported` \| `skipped` \| `failed` | 是 | 见 §4 |
-| `skipReason` | string | 否 | `status=skipped` 时必填：`NOT_INITIALIZED` / `ROLE_NOT_BOUND` / `MODEL_REQUIRED` / `BINDING_STALE` / `USER_SKIPPED` |
-| `dispatchStatus` | `reserved` \| `created` \| `submitted` \| `accepted` \| `failed` \| `rejected` \| `unknown` | 是 | 从 `commands[].delivery.status` 派生（只读）。`reserved` 由 manager 预留、`created` 起来自 `DELIVERY_STATUS`，二者都不能被 UI 说成「已送达」 |
-| `linkedTaskId` | string | 否 | 接单后写入，来自 Association |
-| `lastError` | `{code,message,at}` | 否 | 失败原因原文，供汇总展示 |
+建批次时验证源工作区及每个所选目标的管理权限，返回结果按调用方可见范围裁剪。派发、接单、回报和补关联逐次检查目标工作区授权、对象归属及当前绑定。只读查询与写入查证结果分别授权。部分可见的调用方只获取本方可见目标，目录、正文、状态、数量、错误和汇总均按同一范围过滤。只有对全批具备相应权限的主体可关批或下载完整汇总。证据下载再次检查工作区、任务和提交版本的访问权限。
 
-### 3.3 Dispatch（扩展 `commands[]`，只**新增可选字段**）
+## 5. 幂等、并发与恢复
 
-现有字段（**已冻结，不改名**）：`id`、`workspaceId`、`operationId`、`requestId`、`target`、`deliveryTarget`、`text`、`textHash`、`fingerprint`、`taskIdentity`、`actor`、`delivery`、`status`、`createdAt`、`updatedAt`。
+1. **建批次与请求重放。** 批次和目标快照一起提交。每次重放先检查当前读取权限。相同主体、动作及 requestId 且指纹一致时返回原操作。指纹、作用范围或主体冲突时拒绝并避免泄露原操作内容。规范化指纹包含业务字段与预期版本，排除展示名称与服务端时间。
+2. **逐目标派发。** 每目标只允许一个未结算投递尝试。在批次事务中预留 attempt、operationId 及不可变指纹，再由授权批次服务调用现有派发服务。沿用原输入白名单，批次字段留在批次索引。中断后按保留的 operationId 查 Command 和宿主证据，再补齐状态。批次已预留但 Command 未登记，与 Command 已登记但宿主结果未知分别记录。超时或 404 不能作为新发依据。允许继续的未登记意图沿原 operationId 恢复并重新验权，已登记且宿主结果未知时仅查证。同 operationId 并发命中也检查指纹。无法确认时保留 `unknown`。仅在原尝试明确未送出且操作者重新确认后，创建新尝试。
+3. **接单新建。** 新建和关联已有任务共用目标唯一占位。事务检查批次开放、预期 revision 和目标占位后保存不可变接单意图。新建意图先记录确定性创建标识，再调用 tracker。tracker 在项目锁内将任务快照与创建标识一起原子提交。恢复时先查该标识，找到唯一任务后补关联。找不到且明确未创建时沿原意图继续。结果冲突或无法核实时停在待查证。另一请求并发接单时仅能读取已预留意图或已提交关联。
+4. **接单关联已有任务。** 在目标工作区解析完整 taskRef，检查实体代数和关联资格。已有任务路径取得同一目标占位后提交关联。两条路径的竞争方读取已有意图或结果。已有结果与新选择冲突时返回 `ASSOCIATION_CONFLICT`。
+5. **提交与审核。** 提交保存不可变证据版本或内容寻址快照，并在 tracker 项目锁内登记提交 ID。审核提交时再次核对当前提交 ID 和证据哈希。创建、提交和审核的操作 ID、版本引用及恢复所需最小数据与任务快照原子保存。事件可按稳定 ID 补记和去重；仅追加事件不作为唯一恢复凭据。中断后按操作 ID 对账。身份或证据不完整时保持待核验。
+6. **回报与关批。** 记录正式回报后可另行发通知。通知失败支持按原消息请求查证。关批、审计和被采纳引用在同一事务提交。生成汇总、发送通知等副作用可以按已提交记录重试。
+7. **恢复入口。** 启动和人工查证都能读取未结算意图，按步骤恢复。记录阶段、错误、最后查证时间及关联标识。补记已核实的事实可继续。仍需创建任务或产生新投递等副作用时，重新验证当前授权和目标绑定。绑定及权限在实际产生副作用前复核。原主体权限失效时保留意图，由有权主体显式接管并记录新旧身份和绑定代数。关批后只允许补记外部已发生事实，禁止恢复执行派发或建账。任意一步写入结果不明时先查证。
 
-新增可选字段：
+## 6. 文件放置与历史兼容
 
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `batchId` | uuid | 缺省 = 历史派发，见 §6 |
-| `targetId` | string | 缺省同上 |
-| `proposedTaskRef` | object | 派发方**建议**的任务（现有 `taskIdentity` 即此语义；保留旧名，新代码读 `taskIdentity` 亦可） |
-
-`taskIdentity` 既有形状：`{workspaceId, projectId, missionId, missionGeneration, taskEntityId, taskGeneration, legacySlug, taskId, unknownReason?}`。未关联任务时 `missionId/taskEntityId` 为 `null` 且 `unknownReason='IDENTITY_UNKNOWN'`，**不得**用假值填充。
-
-### 3.4 Association（`associations.json`）
-
-| 字段 | 类型 | 说明 |
-| --- | --- | --- |
-| `batchId` / `targetId` / `taskId` | string | 复合唯一键 |
-| `workspaceId` / `projectSlug` | string | 定位项目 |
-| `mode` | `existing` \| `created` \| `delegated` | 关联已有任务 / 新建任务 / 转派他人执行 |
-| `taskRef` | object | 与 `taskIdentity` 同构，接单方确认后的**权威**关联 |
-| `confirmedBy` | `{kind,sessionId}` | 接单方会话 |
-| `confirmedAt` | ISO8601 | |
-| `idempotencyKey` | string | `batchId+targetId+taskId`，重复接单只落一次 |
-
-**派发方的建议 vs 接单方的确认**：二者可不同。契约只承认 `Association.taskRef` 为权威关联；`commands[].taskIdentity` 仅为建议，展示时标注「建议」字样。
-
-### 3.5 Submission / Review（复用 `tasks.json`，不新增字段）
-
-- 交付：`status='review'`、`artifacts[]`（项目内相对路径，必须存在）、`summary`。
-- 审核：`review={approved,reviewer,at,feedback}`、`review_history[]`。
-- **独审约束**：`review.reviewer` 非空且 `reviewer !== assignee`；`assignee` 为空时视为「无执行人」，不允许审核通过（P0-4 在 tracker 侧强制，本阶段只冻结规则）。
-
-### 3.6 Report
-
-| 载体 | 位置 | 内容要求 |
-| --- | --- | --- |
-| 项目结项 | `projects/<slug>/reports/final.md` | 【结论】【证据路径】【阻塞项】【下一步建议】四段；首行写明 `taskId` 列表 |
-| 批次汇总 | `batches/<batchId>/summary.md` | 逐目标一节：状态、`linkedTaskId`、`final.md` 路径 + `sha256`、未结项原因 |
-
-**回报不以会话文本为权威**：总指挥收到的 `REPORT:` 消息只作为促发信号；数据权威是上述两份文件。
-
----
-
-## 4. 状态来源（唯一写入方）
-
-| 展示状态 | 唯一来源 | 派生规则 |
-| --- | --- | --- |
-| 未下发 / 已下发 | `targets[].dispatchStatus` | 由 `commands[].delivery.status` 同步；`reserved/submitted` → `delivered` |
-| 已接单 | `targets[].status='linked'` | 存在该目标的 Association |
-| 已交付 | `status='submitted'` | `tasks[].status='review'` 且有 `artifacts` |
-| 已审核 | `status='reviewed'` | `tasks[].review.approved===true` |
-| 已回报 | `status='reported'` | `reports/final.md` 存在且批次汇总已记录其 sha256 |
-| 跳过 / 失败 | `status='skipped' / 'failed'` | `skipReason` / `lastError` 必填 |
-
-UI 不得把「会话说完成了」当成任何一档；`delivered` 只表示宿主接受了提示，不等于接单。
-
----
-
-## 5. 目录与文件约定
-
-```
-<workspaceRoot>/
-  .agent-team-manager/                     # 控制根：全局簿记
-    batches/<batchId>/{batch.json,targets.json,associations.json,summary.md}
-    workspaces.json / org.json / management.json / outcomes.json
-  projects/<slug>/
-    project.json  tasks.json  decisions.json  goal.md  events.jsonl
-    artifacts/<task-id>/<file>             # 交付产物（新写入必须按此布局）
-    evidence/<task-id>/<file>              # 验证证据（P0-4 起强制）
-    review/<task-id>.md                    # 审核意见（P0-4 起强制）
-    reports/final.md                       # 项目结项
+```text
+<控制根>/.agent-team-manager/batch-traceability/
+  batches.sqlite3
+  reports/<batchId>/summary.md
+<工作区>/projects/<slug>/
+  goal.md / project.json / tasks.json / events.jsonl
+  artifacts/<task-id>/submissions/<submission-id>/
+    deliverables/
+    evidence/
+    review/
+  reports/final.md
 ```
 
-**强制时点**：`artifacts/<task-id>/` 自 P0-4 起在建任务时创建并校验；`evidence/`、`review/` 自 P0-4 起在 `complete-task` / `review-task` 时创建。**本阶段只冻结约定，不改 tracker**；旧任务允许继续使用任意项目内相对路径，保持可读、不迁移（见 §6）。
+产物定位使用工作区 ID 和工作区相对路径。服务端验证权限，解析后核对真实路径位于授权工作区和对应项目内，拒绝路径穿越与越界链接，包括 Windows 重解析点。冻结时从同一经校验的文件句柄读取并计算哈希，落入不可变快照，下载提供经过校验的快照。提交清单记录路径、哈希和必要大小。共享记录只保存验收需要的证据及引用。
 
----
+旧命令继续通过原请求查询。批次视图中可显式标记待关联，owner 补关联须核对原工作区、目标名单、原始项目指挥身份、指令范围和已持久化 Command。无匹配目标、归属不符、已有冲突尝试或已归其他批次时拒绝。补关联只记录历史引用，不触发派发。原命令、请求指纹与旧产物路径继续可读。旧审核缺少可信主体或提交版本时显示「历史审核，版本或独立性未核验」。新字段缺失按未知处理。高于支持版本的批次禁写并提示升级。
 
-## 6. 历史兼容
+P0-2 实现前验证批次存储与备份边界。P0-3 和 P0-4 的创建标识、提交及审核引用须与任务快照在同一原子提交中保存，持久事件可由权威记录重建。实现验收须确认旧 CLI 读取和写回时保留这些证据。
 
-1. **无 `batchId` 的派发**：一律视为「历史派发」，在批次视图中归入 `待关联` 分区；**不允许自动推断**批次，只能由 owner 显式补关联（动作 `batch-attach-dispatch`，P0-2 提供）。
-2. **旧记录可查询**：保留现有 `task-dispatch-status` / `task-dispatch-reconcile` 原请求查证能力，语义不变；批次只是新增视图，不替代原请求查证。
-3. **旧产物路径**：不迁移、不改写；新约定只约束新写入。
-4. **schema 版本**：`batch.json.schemaVersion` 缺失或高于已知值 → 批次视图只读并显式提示，不猜测字段。
-5. **待关联的展示**：`待关联` 必须是显式状态，不能显示为「未下发」或「进行中」。
+## 7. 实施与验收
 
----
+P0-4 开工前须在真实 DSH 核验稳定主体来源。同一主体跨会话应归一到相同标识，两个独立主体应可区分，并能验证审核授权。宿主能力不足时保留未核验状态，无法据此通过独审或关批。owner 审核也须能证明其与执行主体独立。
 
-## 7. 幂等与并发
+| 阶段 | 必过场景 |
+|---|---|
+| P0-2 批次与派发 | 三个真实工作区的目标快照可复核。混合成功、明确拒绝及未知，重启后按原 ID 查证且无重复投递。绑定接任、越权查询和历史补关联有明确结果。 |
+| P0-3 接单与任务关联 | 新建和已有任务两条路径。并发接单和跨区同名任务正确处理。注入「tracker 已写成功、关联尚未提交」的中断，重启后恢复到同一个任务。 |
+| P0-4 交付审核与回报 | 自行执行和转派都能追溯实际主体。自审、旧版本审核和改写后的产物均无法作为当前版本的通过证据。退回重提后能复审。项目已经回报、汇总尚未生成时仍显示已回报。 |
+| 现场验收 | 原始批次能逐目标定位派发、任务、产物版本、审核、回报和关批依据。运行中目标、未查证投递和豁免各有明确提示及权限约束。 |
 
-| 场景 | 规则 |
-| --- | --- |
-| 重复建批次 | `batchId` 由客户端生成；同 `batchId` 重放返回原批次，payload 指纹不同 → `REQUEST_ID_CONFLICT` |
-| 重复派发 | 沿用现有 `workspaceId+operationId` 幂等 + `fingerprint` 冲突检测 |
-| 重复接单 | `Association.idempotencyKey` 唯一；第二次请求返回首次结果，不新建 |
-| 并发接单 | 以 `targets[].status` 的 CAS（`expectedStatus`）保护；失败返回 `TARGET_STALE` |
-| 重开后恢复 | 批次状态全部在磁盘，重启后由文件重建；不以内存为准 |
+### 实现回归用例
 
----
+| 注入场景 | 预期结果 |
+|---|---|
+| 同一目标并发新建与关联已有任务，tracker 写入后中断 | 只保留一个目标占位，恢复关联原任务，无孤立或重复任务 |
+| 派发预留后、Command 登记后或宿主调用后中断 | 原 operationId 可查证，404 或超时不产生新尝试 |
+| 宿主回执丢失，但有匹配和不匹配的领取证据 | 只接受匹配证据，原回执仍保留未知 |
+| 关批尝试与已预留派发或建账并发 | 未安全结算前拒绝关批，关批后仅能补记事实 |
+| 只允许访问一个项目的主体查询批次、查证或下载 | 看不到其他目标的正文、错误、数量和证据，也无法写入查证结果 |
+| 同一主体换会话自审，或仅填写 CLI 名称 | 不能通过独审。换权或接任后有可信留痕 |
+| 任务快照写入成功后事件追加失败 | 重启按稳定操作 ID 恢复并补记，事件无重复 |
+| 文件检查后被替换，或经重解析点越界 | 不采纳越界内容，提交清单对应实际冻结的字节 |
+| 更正报告后关批，或关批后另开补救批次 | 汇总固定采纳版本，后续能追溯修订与原目标 |
 
-## 8. 验收判据
-
-**P0-1 评审项**（本阶段）：
-1. §1 七个实体的唯一键与写入方无歧义，且与附录 A 的实现锚点逐项对得上。
-2. §3 字段名与现有 `commands[]`、`tasks.json`、`taskIdentity` 完全一致（只允许新增可选字段）。
-3. §5 目录约定明确「新写入强制、旧文件只读兼容」。
-4. §6 待关联规则明确「不推断、可显式补关联」。
-5. §8 后续各阶段的测试点可由本契约直接推出（P0-2：部分失败/投递未知后重开仍按原请求核对且不重投；P0-3：重复点击/刷新/并发只关联一次、切区不误绑；P0-4：自行执行/转派/退回重提三条路径、独审拒绝自审、总指挥可定位未回报原因）。
-
-**评审通过后**：字段冻结；实现阶段若必须变更，需在本文件追加「修订记录」并说明兼容影响。
-
----
-
-## 附录 A：实现锚点（现状 vs 需扩展）
-
-| 契约项 | 现状 | 锚点 |
-| --- | --- | --- |
-| Command 账本 | 已有：reserve / finishDelivery / findCommand | `src/manager-store.js:131-134`，`.agent-team-manager/management.json` → `commands[]` |
-| 派发校验与幂等 | 已有：`taskRef` 白名单、`fingerprint`、`REQUEST_ID_CONFLICT` | `src/task-dispatch-service.js:21-43,82-95` |
-| 任务身份 | 已有：`{missionId,generation,taskEntityId,taskGeneration,rawTaskId}` | `src/project-identity.js:463-495`，`src/task-dispatch-service.js:89-91` |
-| 投递状态 | 已有：`created/accepted/failed/rejected/unknown` | `src/session-delivery.js:34-40` |
-| 结局观测 | 已有：claim / turn / settled | `src/command-outcome.js:596-651` |
-| 任务账本 | 已有：task 记录与产物校验 | `agent_team.py:310-314`（`_task_record`）、`:397`（`complete-task` 必须有产物）、`:414`（`review-task`） |
-| 项目目录 | 已有：`reports/`、`artifacts/` | `agent_team.py:300` |
-| **Batch / Target / Association / summary** | **缺失**（本期新增） | 控制根 `batches/<batchId>/` |
-| `evidence/`、`review/` 目录 | 缺失（P0-4 强制） | 项目目录下 |
-
-## 附录 B：最小样例
-
-```jsonc
-// .agent-team-manager/batches/<batchId>/batch.json
-{
-  "schemaVersion": 1,
-  "batchId": "6f1c…",
-  "goal": "三个项目各出一份可核对的交付并汇总",
-  "createdAt": "2026-11-28T06:20:00.000Z",
-  "createdBy": { "kind": "owner" },
-  "sourceWorkspaceId": "0020014b-…",   // 指挥站
-  "status": "open"
-}
-```
-
-```jsonc
-// targets.json（一行一目标）
-[{
-  "batchId": "6f1c…",
-  "targetId": "24730db3-…",
-  "workspaceId": "24730db3-…",
-  "slot": "project-commander",
-  "bindingId": "157e8f35-…",
-  "expectedRevision": 3,
-  "operationId": "9a02…",
-  "status": "linked",
-  "dispatchStatus": "accepted",
-  "linkedTaskId": "WKS-001"
-}]
-```
-
-```jsonc
-// associations.json
-[{
-  "batchId": "6f1c…", "targetId": "24730db3-…", "taskId": "WKS-001",
-  "workspaceId": "24730db3-…", "projectSlug": "workbench-v10",
-  "mode": "existing",
-  "taskRef": { "workspaceId": "24730db3-…", "missionId": "…", "missionGeneration": 1, "taskEntityId": "…", "taskGeneration": 1, "taskId": "WKS-001" },
-  "confirmedBy": { "kind": "session", "sessionId": "session-5bf6…" },
-  "confirmedAt": "2026-11-28T07:05:00.000Z",
-  "idempotencyKey": "6f1c…:24730db3-…:WKS-001"
-}]
-```
+首版交付通过上述验收后进入发布评审。多行草稿修复可独立验证和发布。

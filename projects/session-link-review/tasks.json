@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-27T14:24:09+08:00",
+  "updated_at": "2026-11-28T14:55:06+08:00",
   "tasks": [
     {
       "id": "AUDIT-001",
@@ -379,7 +379,7 @@
       "team": "qa",
       "role": "test_engineer",
       "assignee": "dsh-acceptance-session",
-      "status": "in_progress",
+      "status": "completed",
       "depends_on": [
         "SESS-007"
       ],
@@ -388,18 +388,30 @@
         "记录安装包哈希与已加载状态；A到B再到A有真实会话及关联证据；跨工作区和重启恢复通过；调用范围次数明确"
       ],
       "artifacts": [
+        "artifacts/SESS-008/qa/acceptance-report.md",
+        "artifacts/SESS-008/qa/anti-fabrication.md",
+        "artifacts/SESS-008/qa/call-scope.md",
+        "artifacts/SESS-008/review/review-report.md",
         "artifacts/DSH-acceptance-round2.md",
-        "artifacts/会话协作使用手册.md",
-        "artifacts/bootstrap-fix/",
-        "artifacts/a2-workbench/A2-REFACTOR.md",
-        "artifacts/a2-workbench/LAYOUT-FIX.md",
-        "artifacts/a2-workbench/OPEN-CHAT.md"
+        "artifacts/会话协作使用手册.md"
       ],
-      "summary": "",
-      "review": null,
-      "review_history": [],
+      "summary": "真实DSH普通会话双向闭环验收完成并经独立复核。AC1 安装包哈希与已加载状态：文件级已独立证实（已装目录与 rc.17 tgz 逐文件一致），运行期加载版本=未核实（401 门禁无版本查询通道，不作“已加载”表述）。AC2 A到B再到A：双向落地与关联链可查证（两侧转录 agent/inbox/spliced + target=next-turn + 匹配 rpcId，messages 表 thread/replyTo/hop 链一致），未闭环环节如实标注（execution_state=unknown、reply 行 response_state=pending、A 未做插件级正式回复）。AC3 跨工作区与重启恢复通过：两会话分属不同 workspace 目录，两次只读取库规范化 sha256 一致（写在前读在后），重启证据取 06:10:58Z/14:10:58 本地那一次。AC4 调用范围次数明确：35 行表、23/23 可核对项与独立重算一致、0 次行齐全、不可观测项 count=null 不估数。产物：artifacts/SESS-008/qa/acceptance-report.md、artifacts/SESS-008/qa/anti-fabrication.md、artifacts/SESS-008/qa/call-scope.md、artifacts/SESS-008/review/review-report.md、artifacts/DSH-acceptance-round2.md、artifacts/会话协作使用手册.md",
+      "review": {
+        "approved": true,
+        "reviewer": "dsh-independent-review",
+        "feedback": "独立复核（dsh-independent-review，role=security_reviewer）自写脚本对一手数据源重算，四项判定与 Worker 完全一致：AC4 35 行中 23 个可核对数字 23/23 吻合、md↔json 0 不一致；八项反造假检查全部通过，未发现 P0/P1/P2 级造假。批准通过。以下保留必须随结论一并转达、下游不得省略：①AC1 运行期加载版本=未核实，不得出现“实测运行版本=0.7.0-rc.17/rc.8”一类表述；②AC2 不得表述为“双向闭环通过”或“A 已回复并验收”，须同时标注 execution_state=unknown、reply 行 response_state=pending、A 未做插件级正式回复；③AC3 重启证据只用 06:10:58Z/14:10:58 本地那一次，当日共 16 次宿主启动均属宿主应用级 reload（他因），不得用“最新进程”或文件 mtime 充当重启证据；④AC4 第 25 行 DSH Desktop 进程数 7 是瞬时采样值不可稳定复现，稳定可复现的是监听 PID 757080@16:15:16。遗留观察：plugin 工作树存在并发未提交改动，后续验收轮次开始前应冻结或声明源码树处于并发开发中。",
+        "at": "2026-11-28T14:55:06+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "dsh-independent-review",
+          "feedback": "独立复核（dsh-independent-review，role=security_reviewer）自写脚本对一手数据源重算，四项判定与 Worker 完全一致：AC4 35 行中 23 个可核对数字 23/23 吻合、md↔json 0 不一致；八项反造假检查全部通过，未发现 P0/P1/P2 级造假。批准通过。以下保留必须随结论一并转达、下游不得省略：①AC1 运行期加载版本=未核实，不得出现“实测运行版本=0.7.0-rc.17/rc.8”一类表述；②AC2 不得表述为“双向闭环通过”或“A 已回复并验收”，须同时标注 execution_state=unknown、reply 行 response_state=pending、A 未做插件级正式回复；③AC3 重启证据只用 06:10:58Z/14:10:58 本地那一次，当日共 16 次宿主启动均属宿主应用级 reload（他因），不得用“最新进程”或文件 mtime 充当重启证据；④AC4 第 25 行 DSH Desktop 进程数 7 是瞬时采样值不可稳定复现，稳定可复现的是监听 PID 757080@16:15:16。遗留观察：plugin 工作树存在并发未提交改动，后续验收轮次开始前应冻结或声明源码树处于并发开发中。",
+          "at": "2026-11-28T14:55:06+08:00"
+        }
+      ],
       "created_at": "2026-11-25T13:56:52+08:00",
-      "updated_at": "2026-11-27T14:24:09+08:00"
+      "updated_at": "2026-11-28T14:55:06+08:00"
     }
   ]
 }

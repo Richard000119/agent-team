@@ -1,0 +1,2452 @@
+[
+ {
+  "slug": "session-link-review",
+  "project_json": {
+   "slug": "session-link-review",
+   "goal": "复核 DSH 工作台普通会话创建与双向通信能力，形成裁定和可执行下一阶段任务",
+   "status": "active",
+   "created_at": "2026-11-25T13:51:57+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 10,
+  "task_status_counts": {
+   "completed": 9,
+   "in_progress": 1
+  },
+  "tasks": [
+   {
+    "id": "AUDIT-001",
+    "title": "源码与会话能力独立复核",
+    "team": "engineering",
+    "role": "reviewer",
+    "assignee": "codex-workspace-review",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-25T13:54:10+08:00"
+   },
+   {
+    "id": "PLAN-001",
+    "title": "裁定下一阶段架构与实施顺序",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "codex-session-architect",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "AUDIT-001"
+    ],
+    "updated_at": "2026-11-25T13:58:44+08:00"
+   },
+   {
+    "id": "SESS-001",
+    "title": "恢复可复现的Windows测试基线",
+    "team": "qa",
+    "role": "test_engineer",
+    "assignee": "codex-baseline",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "PLAN-001"
+    ],
+    "updated_at": "2026-11-25T14:16:47+08:00"
+   },
+   {
+    "id": "SESS-002",
+    "title": "核实宿主普通会话接口并冻结契约",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "codex-host-contract",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "PLAN-001"
+    ],
+    "updated_at": "2026-11-25T14:18:31+08:00"
+   },
+   {
+    "id": "SESS-003",
+    "title": "普通会话创建复用与稳定绑定",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-root-builder",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "SESS-001",
+     "SESS-002"
+    ],
+    "updated_at": "2026-11-25T14:44:35+08:00"
+   },
+   {
+    "id": "SESS-004",
+    "title": "持久消息投递与状态恢复",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-message-builder",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "SESS-001",
+     "SESS-002"
+    ],
+    "updated_at": "2026-11-25T14:45:35+08:00"
+   },
+   {
+    "id": "SESS-005",
+    "title": "普通会话发送工具与关联回复",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-integration-builder",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "SESS-003",
+     "SESS-004"
+    ],
+    "updated_at": "2026-11-25T15:08:34+08:00"
+   },
+   {
+    "id": "SESS-006",
+    "title": "会话创建通信界面与使用说明",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-frontend-builder",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "SESS-003",
+     "SESS-004"
+    ],
+    "updated_at": "2026-11-25T15:27:11+08:00"
+   },
+   {
+    "id": "SESS-007",
+    "title": "独立回归审查与交付检查",
+    "team": "qa",
+    "role": "security_reviewer",
+    "assignee": "codex-final-qa",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "SESS-005",
+     "SESS-006"
+    ],
+    "updated_at": "2026-11-25T15:48:22+08:00"
+   },
+   {
+    "id": "SESS-008",
+    "title": "真实DSH普通会话双向闭环验收",
+    "team": "qa",
+    "role": "test_engineer",
+    "assignee": "dsh-acceptance-session",
+    "status": "in_progress",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "SESS-007"
+    ],
+    "updated_at": "2026-11-27T14:24:09+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "AUDIT-001",
+   "AUDIT-001-round2-verification.md",
+   "AUDIT-001-round3-verification.md",
+   "AUDIT-001-round4-verification.md",
+   "AUDIT-001-round5-verification.md",
+   "AUDIT-001-round6-verification.md",
+   "AUDIT-001.md",
+   "DECISION.md",
+   "DSH-acceptance-handoff.md",
+   "DSH-acceptance-round2.md",
+   "DSH-acceptance.md",
+   "PLAN-001-review.md",
+   "PLAN-001.md",
+   "SESS-001",
+   "SESS-002",
+   "SESS-003",
+   "SESS-004",
+   "SESS-005",
+   "SESS-006",
+   "SESS-007",
+   "SESS-008",
+   "a2-workbench",
+   "bootstrap-fix",
+   "candidate",
+   "commander-verification.md",
+   "install-0.5.8",
+   "install-0.6.0-cockpit",
+   "js-evidence-index.log",
+   "python-regression.log",
+   "reviews",
+   "会话协作使用手册.md"
+  ],
+  "artifact_md_count": 91,
+  "artifact_md_sample": [
+   "artifacts/AUDIT-001-round2-verification.md",
+   "artifacts/AUDIT-001-round3-verification.md",
+   "artifacts/AUDIT-001-round4-verification.md",
+   "artifacts/AUDIT-001-round5-verification.md",
+   "artifacts/AUDIT-001-round6-verification.md",
+   "artifacts/AUDIT-001.md",
+   "artifacts/DECISION.md",
+   "artifacts/DSH-acceptance-handoff.md",
+   "artifacts/DSH-acceptance-round2.md",
+   "artifacts/DSH-acceptance.md",
+   "artifacts/PLAN-001-review.md",
+   "artifacts/PLAN-001.md"
+  ],
+  "reports": [
+   "codex-delivery.md",
+   "codex-implementation-sessions.md",
+   "engineering-round2.md",
+   "engineering-round4.md",
+   "engineering.md",
+   "qa.md",
+   "sessions.md"
+  ],
+  "events_count": 55,
+  "last_event_at": "2026-11-27T14:24:09+08:00",
+  "last_event_type": "task.started",
+  "dir_mtime": "2026-11-27T14:24:09"
+ },
+ {
+  "slug": "team-smoke",
+  "project_json": {
+   "slug": "team-smoke",
+   "goal": "通过真实分层 Agent 验证需求说明的交付与独立审核",
+   "status": "completed",
+   "created_at": "2026-11-19T14:36:33+08:00",
+   "completed_at": "2026-11-19T14:50:29+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 1,
+  "task_status_counts": {
+   "completed": 1
+  },
+  "tasks": [
+   {
+    "id": "PROD-001",
+    "title": "编写团队协作演示验收说明",
+    "team": "product",
+    "role": "analyst",
+    "assignee": "commander-product-analyst",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-19T14:43:21+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "acceptance.md",
+   "review.md"
+  ],
+  "artifact_md_count": 2,
+  "artifact_md_sample": [
+   "artifacts/acceptance.md",
+   "artifacts/review.md"
+  ],
+  "reports": [
+   "final.md",
+   "lead-plan.md",
+   "product-handoff.md",
+   "product.md",
+   "resume-check-2026-11-20.md",
+   "sessions.md"
+  ],
+  "events_count": 7,
+  "last_event_at": "2026-11-19T14:50:29+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "todo-api",
+  "project_json": {
+   "slug": "todo-api",
+   "goal": "实现一个本地 Todo API，支持新增、查询、修改和删除，附设计、自动化测试与独立审查",
+   "status": "active",
+   "created_at": "2026-11-19T14:43:32+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 4,
+  "task_status_counts": {
+   "pending": 4
+  },
+  "tasks": [
+   {
+    "id": "PROD-001",
+    "title": "整理需求和验收标准",
+    "team": "product",
+    "role": "analyst",
+    "assignee": null,
+    "status": "pending",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [],
+    "updated_at": "2026-11-19T14:43:32+08:00"
+   },
+   {
+    "id": "ENG-001",
+    "title": "设计 API 契约",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": null,
+    "status": "pending",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "PROD-001"
+    ],
+    "updated_at": "2026-11-19T14:43:32+08:00"
+   },
+   {
+    "id": "ENG-002",
+    "title": "实现 API 与自动化测试",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": null,
+    "status": "pending",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "ENG-001"
+    ],
+    "updated_at": "2026-11-19T14:43:32+08:00"
+   },
+   {
+    "id": "QA-001",
+    "title": "独立审查实现和测试证据",
+    "team": "qa",
+    "role": "reviewer",
+    "assignee": null,
+    "status": "pending",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "ENG-002"
+    ],
+    "updated_at": "2026-11-19T14:43:32+08:00"
+   }
+  ],
+  "artifacts_entries": [],
+  "artifact_md_count": 0,
+  "artifact_md_sample": [],
+  "reports": [],
+  "events_count": 5,
+  "last_event_at": "2026-11-19T14:43:32+08:00",
+  "last_event_type": "task.created",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "ui-004",
+  "project_json": {
+   "slug": "ui-004",
+   "goal": "压缩会话协作页的首屏长度与分步骤会话绑定操作",
+   "status": "active",
+   "created_at": "2026-11-27T19:25:39+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 3,
+  "task_status_counts": {
+   "completed": 1,
+   "in_progress": 1,
+   "pending": 1
+  },
+  "tasks": [
+   {
+    "id": "UI-004",
+    "title": "会话协作分步布局压缩",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "UI-004-architect",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-27T19:41:17+08:00"
+   },
+   {
+    "id": "UI-004-IMPL",
+    "title": "实现会话协作三步紧凑布局",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "UI-004-coder",
+    "status": "in_progress",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "UI-004"
+    ],
+    "updated_at": "2026-11-27T19:46:02+08:00"
+   },
+   {
+    "id": "UI-005-IMPL",
+    "title": "修复任务看板弹窗层级遮挡",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": null,
+    "status": "pending",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "UI-004-IMPL"
+    ],
+    "updated_at": "2026-11-27T20:17:45+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "UI-004",
+   "UI-004-IMPL"
+  ],
+  "artifact_md_count": 2,
+  "artifact_md_sample": [
+   "artifacts/UI-004/design.md",
+   "artifacts/UI-004-IMPL/review.md"
+  ],
+  "reports": [],
+  "events_count": 8,
+  "last_event_at": "2026-11-27T20:17:45+08:00",
+  "last_event_type": "task.created",
+  "dir_mtime": "2026-11-27T20:17:45"
+ },
+ {
+  "slug": "workbench-acceptance",
+  "project_json": {
+   "slug": "workbench-acceptance",
+   "goal": "让管理者通过工作台查看任务交付与审核并显式记录验收决定，候选源码交付不部署",
+   "status": "active",
+   "created_at": "2026-11-23T17:44:24+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 2,
+  "task_status_counts": {
+   "completed": 1,
+   "review": 1
+  },
+  "tasks": [
+   {
+    "id": "WB-ACCEPT-001",
+    "title": "任务交付与用户验收最小闭环",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "WB-ACCEPT-001-developer-3e4b4e0b",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T18:34:27+08:00"
+   },
+   {
+    "id": "WB-ACCEPT-002",
+    "title": "验收入口可用性修复：横幅不隐瞒待决定项、入口打开最该决定项",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "captain",
+    "status": "review",
+    "reviewed": null,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T23:27:59+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "implementation.md"
+  ],
+  "artifact_md_count": 1,
+  "artifact_md_sample": [
+   "artifacts/implementation.md"
+  ],
+  "reports": [
+   "WB-ACCEPT-001-review.md",
+   "WB-ACCEPT-002-review.md",
+   "WB-ACCEPT-003-review.md",
+   "WB-ACCEPT-004-review.md",
+   "WB-ACCEPT-005-review.md",
+   "WB-ACCEPT-006-review.md",
+   "current-progress.md",
+   "first-acceptance-verified.md",
+   "install-0.5.7-record.md",
+   "load-verification-0.5.7.md",
+   "stage1-stage2-rework-assessment.md",
+   "what-to-do-now.md",
+   "why-two-workbenches.md"
+  ],
+  "events_count": 33,
+  "last_event_at": "2026-11-23T23:27:59+08:00",
+  "last_event_type": "task.submitted",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-install-052",
+  "project_json": {
+   "slug": "workbench-install-052",
+   "goal": "在授权下把 0.5.2 候选 r3-v052b 安装进 web profile：六项备份、新路径安装、落地 25/25 复核、重启前后证据",
+   "status": "active",
+   "created_at": "2026-11-23T08:59:09+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 5,
+  "task_status_counts": {
+   "completed": 1,
+   "blocked": 1,
+   "review": 3
+  },
+  "tasks": [
+   {
+    "id": "V08-INSTALL-001",
+    "title": "备份并安装 0.5.2 候选、落地复核",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "commander-install-20261123",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T12:22:13+08:00"
+   },
+   {
+    "id": "V08-INSTALL-002",
+    "title": "重启后复核落地与结局归因可达性",
+    "team": "qa",
+    "role": "test_engineer",
+    "assignee": null,
+    "status": "blocked",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "V08-INSTALL-001"
+    ],
+    "updated_at": "2026-11-23T12:22:36+08:00"
+   },
+   {
+    "id": "V08-FIX-001",
+    "title": "修复 modelDispatch 路由 inject 缺陷并发布 0.5.3",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "commander-fix-20261123",
+    "status": "review",
+    "reviewed": null,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T12:33:00+08:00"
+   },
+   {
+    "id": "V08-FIX-002",
+    "title": "修复适配器 inject 缺陷、真实错误码展示并发布 0.5.5",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "commander-fix-round3",
+    "status": "review",
+    "reviewed": null,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T12:41:22+08:00"
+   },
+   {
+    "id": "V08-WS-001",
+    "title": "控制面开放到所有工作区并发布 0.5.6",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "commander-ws-round",
+    "status": "review",
+    "reviewed": null,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T13:40:41+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "backup-20261123",
+   "bind-p0-baseline.py",
+   "fix-053-inject-defect.md",
+   "fix-055-inject-adapter.md",
+   "install-record.md",
+   "install-stdout.txt",
+   "multi-workspace-control-plane.md",
+   "p0-baseline-and-modeldispatch.md",
+   "post-restart-verification.md"
+  ],
+  "artifact_md_count": 7,
+  "artifact_md_sample": [
+   "artifacts/fix-053-inject-defect.md",
+   "artifacts/fix-055-inject-adapter.md",
+   "artifacts/install-record.md",
+   "artifacts/multi-workspace-control-plane.md",
+   "artifacts/p0-baseline-and-modeldispatch.md",
+   "artifacts/post-restart-verification.md",
+   "artifacts/backup-20261123/node_modules-dsh-agent-team/README.md"
+  ],
+  "reports": [],
+  "events_count": 16,
+  "last_event_at": "2026-11-23T13:40:41+08:00",
+  "last_event_type": "task.submitted",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-live-readonly",
+  "project_json": {
+   "slug": "workbench-live-readonly",
+   "goal": "只读核验已审定候选包在真实DSH环境中的安装可用性、GUI入口与HTTP可观测性，不安装不改配置，如实区分已验证与未验证",
+   "status": "completed",
+   "created_at": "2026-11-20T17:15:08+08:00",
+   "completed_at": "2026-11-20T18:52:23+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 3,
+  "task_status_counts": {
+   "completed": 3
+  },
+  "tasks": [
+   {
+    "id": "LIVE-001",
+    "title": "只读盘点宿主插件安装面与候选可用性差异",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "LIVE-001-architect-031a87ba-a05f-4f96-8869-3db80f496096",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T18:01:14+08:00"
+   },
+   {
+    "id": "LIVE-002",
+    "title": "只读探测GUI与HTTP入口可观测性",
+    "team": "qa",
+    "role": "test_engineer",
+    "assignee": "LIVE-002-test-engineer-594369d5-bb8d-4ea6-9fb8-84a6fbac7a88",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "LIVE-001"
+    ],
+    "updated_at": "2026-11-20T18:21:55+08:00"
+   },
+   {
+    "id": "LIVE-003",
+    "title": "汇总只读验收边界与后续受权动作清单",
+    "team": "qa",
+    "role": "security_reviewer",
+    "assignee": "LIVE-003-security-reviewer-37f37dba-a427-4563-bc4d-5da282251bea",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "LIVE-002"
+    ],
+    "updated_at": "2026-11-20T18:51:57+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "LIVE-001-evidence.json",
+   "LIVE-001-host-inventory.md",
+   "LIVE-001-r3-fix-and-selfcheck.py",
+   "LIVE-001-r3-meta.py",
+   "LIVE-001-r3-verify.py",
+   "LIVE-002-build.py",
+   "LIVE-002-evidence.json",
+   "LIVE-002-gui-http-probe.md",
+   "LIVE-002-harness-log-scan.json",
+   "LIVE-002-http-probe-static.json",
+   "LIVE-002-http-probe-static.py",
+   "LIVE-002-http-probe.json",
+   "LIVE-002-http-probe.py",
+   "LIVE-002-log-scan.py",
+   "LIVE-002-verify.py",
+   "LIVE-003-boundary-and-authorization.md",
+   "LIVE-003-build.py",
+   "LIVE-003-evidence.json",
+   "LIVE-003-probe.json",
+   "LIVE-003-probe.py",
+   "LIVE-003-verify.json",
+   "LIVE-003-verify.py",
+   "live-001-review-feedback.txt",
+   "live-001-review-hashes.json",
+   "live-001-review-r2-feedback.txt",
+   "live-001-review-r2-recompute.py",
+   "live-001-review-r2-verification.json",
+   "live-001-review-r3-feedback.txt",
+   "live-001-review-r3-verification.json",
+   "live-001-review-r3-verify.py",
+   "live-001-review-verification.json",
+   "live-002-review-feedback.txt",
+   "live-002-review-r2-feedback.txt",
+   "live-002-review-r2-verification.json",
+   "live-002-review-verification.json",
+   "live-002-review-verify.py",
+   "live-003-review-feedback.txt",
+   "live-003-review-r2-feedback.txt",
+   "live-003-review-r2-verification.json",
+   "live-003-review-r3-feedback.txt",
+   "live-003-review-r3-verification.json",
+   "live-003-review-verification.json"
+  ],
+  "artifact_md_count": 3,
+  "artifact_md_sample": [
+   "artifacts/LIVE-001-host-inventory.md",
+   "artifacts/LIVE-002-gui-http-probe.md",
+   "artifacts/LIVE-003-boundary-and-authorization.md"
+  ],
+  "reports": [
+   "final.md",
+   "live-001-review-r2.md",
+   "live-001-review-r3.md",
+   "live-001-review.md",
+   "live-002-review-r2.md",
+   "live-002-review.md",
+   "live-003-review-r2.md",
+   "live-003-review-r3.md",
+   "live-003-review.md",
+   "root-directive-defects.md"
+  ],
+  "events_count": 29,
+  "last_event_at": "2026-11-20T18:52:23+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-next",
+  "project_json": {
+   "slug": "workbench-next",
+   "goal": "工作台多工作区协作与AI辅助改进",
+   "status": "active",
+   "created_at": "2026-11-26T10:31:45+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 25,
+  "task_status_counts": {
+   "completed": 22,
+   "in_progress": 1,
+   "pending": 2
+  },
+  "tasks": [
+   {
+    "id": "WB-NEXT-001",
+    "title": "冻结运行版本并核实测试基线",
+    "team": "qa",
+    "role": "test-generator",
+    "assignee": "qa-baseline-001",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-26T10:53:48+08:00"
+   },
+   {
+    "id": "WB-NEXT-002",
+    "title": "修复经复现的验收拒绝缺陷",
+    "team": "engineering",
+    "role": "debug-detective",
+    "assignee": "eng-debug-002",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-001"
+    ],
+    "updated_at": "2026-11-26T11:00:28+08:00"
+   },
+   {
+    "id": "WB-NEXT-003",
+    "title": "冻结多工作区与角色消息数据契约",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "eng-architect-003",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-001"
+    ],
+    "updated_at": "2026-11-26T11:21:15+08:00"
+   },
+   {
+    "id": "WB-NEXT-004",
+    "title": "冻结指挥入口与协作页面新版设计",
+    "team": "product",
+    "role": "documenter",
+    "assignee": "prod-design-004",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-003"
+    ],
+    "updated_at": "2026-11-26T11:48:27+08:00"
+   },
+   {
+    "id": "WB-NEXT-005",
+    "title": "实现按注册工作区隔离的上下文与数据路由",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "eng-coder-005",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-003",
+     "WB-NEXT-002"
+    ],
+    "updated_at": "2026-11-26T12:00:39+08:00"
+   },
+   {
+    "id": "WB-NEXT-006",
+    "title": "实现工作区启用与旧数据兼容迁移",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "eng-coder-006",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-005"
+    ],
+    "updated_at": "2026-11-26T12:39:02+08:00"
+   },
+   {
+    "id": "WB-NEXT-007",
+    "title": "统一新建已有普通会话与角色绑定",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "codex-session-007",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-003",
+     "WB-NEXT-004"
+    ],
+    "updated_at": "2026-11-26T14:31:42+08:00"
+   },
+   {
+    "id": "WB-NEXT-008",
+    "title": "重做发送身份与消息目标选择器",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "codex-ordinary-ui-008",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-007"
+    ],
+    "updated_at": "2026-11-26T15:06:44+08:00"
+   },
+   {
+    "id": "WB-NEXT-009",
+    "title": "实现首页层级与刷新草稿稳定性",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "codex-frontend-009",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-008",
+     "WB-NEXT-004"
+    ],
+    "updated_at": "2026-11-26T16:34:38+08:00"
+   },
+   {
+    "id": "WB-NEXT-010",
+    "title": "统一任务下发持久登记与宿主回执",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "codex-ordinary-backend-010",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-006",
+     "WB-NEXT-007"
+    ],
+    "updated_at": "2026-11-26T15:54:50+08:00"
+   },
+   {
+    "id": "WB-NEXT-011",
+    "title": "补齐结局归因与跨入口权限审计",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "codex-backend-011",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-010"
+    ],
+    "updated_at": "2026-11-26T17:26:37+08:00"
+   },
+   {
+    "id": "WB-NEXT-012",
+    "title": "实现现有模型驱动的AI草稿服务",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "codex-ai-mainline-012",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-003"
+    ],
+    "updated_at": "2026-11-26T13:53:10+08:00"
+   },
+   {
+    "id": "WB-NEXT-013",
+    "title": "集成AI草稿预览采用撤销与过期保护",
+    "team": "engineering",
+    "role": "coder",
+    "assignee": "codex-frontend-013",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-009",
+     "WB-NEXT-012"
+    ],
+    "updated_at": "2026-11-26T18:10:54+08:00"
+   },
+   {
+    "id": "WB-NEXT-014",
+    "title": "执行隔离多根与故障闭环回归",
+    "team": "qa",
+    "role": "test-generator",
+    "assignee": "codex-qa-014",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-002",
+     "WB-NEXT-006",
+     "WB-NEXT-009",
+     "WB-NEXT-011",
+     "WB-NEXT-013"
+    ],
+    "updated_at": "2026-11-26T19:35:01+08:00"
+   },
+   {
+    "id": "WB-NEXT-015",
+    "title": "交付使用迁移回退与验收操作文档",
+    "team": "product",
+    "role": "documenter",
+    "assignee": "codex-docs-015",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-NEXT-006",
+     "WB-NEXT-009",
+     "WB-NEXT-011",
+     "WB-NEXT-013"
+    ],
+    "updated_at": "2026-11-26T18:33:03+08:00"
+   },
+   {
+    "id": "WB-NEXT-016",
+    "title": "冻结候选并执行真实DSH多工作区现场验收",
+    "team": "qa",
+    "role": "test-generator",
+    "assignee": "lead",
+    "status": "in_progress",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "WB-NEXT-014",
+     "WB-NEXT-015"
+    ],
+    "updated_at": "2026-11-26T19:46:31+08:00"
+   },
+   {
+    "id": "WB-NEXT-017",
+    "title": "独立复核最终候选与证据",
+    "team": "engineering",
+    "role": "code-reviewer",
+    "assignee": null,
+    "status": "pending",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "WB-NEXT-015",
+     "WB-NEXT-016"
+    ],
+    "updated_at": "2026-11-26T10:33:11+08:00"
+   },
+   {
+    "id": "WB-NEXT-018",
+    "title": "打包发布与回退演练",
+    "team": "engineering",
+    "role": "release-manager",
+    "assignee": null,
+    "status": "pending",
+    "reviewed": null,
+    "has_summary": false,
+    "depends_on": [
+     "WB-NEXT-017"
+    ],
+    "updated_at": "2026-11-26T10:33:12+08:00"
+   },
+   {
+    "id": "WB-PAR-001",
+    "title": "冻结可并行的选择器与AI草稿前端契约",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "codex-parallel-lead",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-26T10:59:06+08:00"
+   },
+   {
+    "id": "WB-PAR-002",
+    "title": "实现可搜索指挥消息选择器及草稿交互集成",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-ordinary-ui-par002",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-PAR-001"
+    ],
+    "updated_at": "2026-11-26T14:06:58+08:00"
+   },
+   {
+    "id": "WB-PAR-003",
+    "title": "实现草稿预览采用撤销及过期保护状态模块",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-draft-state",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-PAR-001"
+    ],
+    "updated_at": "2026-11-26T11:13:45+08:00"
+   },
+   {
+    "id": "WB-PAR-004",
+    "title": "独立交付可搜索的指挥消息选择器",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-message-picker",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-PAR-001"
+    ],
+    "updated_at": "2026-11-26T11:22:35+08:00"
+   },
+   {
+    "id": "WB-PAR-005",
+    "title": "冻结真实模型草稿服务与页面接入增量契约",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "codex-ai-integration-lead",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-26T11:37:36+08:00"
+   },
+   {
+    "id": "WB-PAR-006",
+    "title": "接入真实模型的结构化AI草稿服务与路由",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-ai-backend",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-PAR-005"
+    ],
+    "updated_at": "2026-11-26T12:50:38+08:00"
+   },
+   {
+    "id": "WB-PAR-007",
+    "title": "接入任务角色消息的草稿页面与编辑保护",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "codex-ai-frontend",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "WB-PAR-005"
+    ],
+    "updated_at": "2026-11-26T12:50:39+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "WB-NEXT-001",
+   "WB-NEXT-002",
+   "WB-NEXT-003",
+   "WB-NEXT-004",
+   "WB-NEXT-005",
+   "WB-NEXT-006",
+   "WB-NEXT-007",
+   "WB-NEXT-008",
+   "WB-NEXT-009",
+   "WB-NEXT-010",
+   "WB-NEXT-011",
+   "WB-NEXT-012",
+   "WB-NEXT-013",
+   "WB-NEXT-014",
+   "WB-NEXT-015",
+   "WB-NEXT-016",
+   "WB-NEXT-016-rc10",
+   "WB-NEXT-016-rc11",
+   "WB-NEXT-016-rc12",
+   "WB-NEXT-016-rc13",
+   "WB-NEXT-016-rc14",
+   "WB-NEXT-016-rc15",
+   "WB-NEXT-016-rc16",
+   "WB-NEXT-016-rc17",
+   "WB-NEXT-016-rc18",
+   "WB-NEXT-016-rc19",
+   "WB-NEXT-016-rc2",
+   "WB-NEXT-016-rc20",
+   "WB-NEXT-016-rc21",
+   "WB-NEXT-016-rc22",
+   "WB-NEXT-016-rc23",
+   "WB-NEXT-016-rc24",
+   "WB-NEXT-016-rc25",
+   "WB-NEXT-016-rc26",
+   "WB-NEXT-016-rc27",
+   "WB-NEXT-016-rc28",
+   "WB-NEXT-016-rc29",
+   "WB-NEXT-016-rc30",
+   "WB-NEXT-016-rc31",
+   "WB-NEXT-016-rc4",
+   "WB-NEXT-016-rc5",
+   "WB-NEXT-016-rc5b",
+   "WB-NEXT-016-rc6",
+   "WB-NEXT-016-rc7",
+   "WB-NEXT-016-rc8",
+   "WB-NEXT-016-rc9",
+   "WB-PAR-001",
+   "WB-PAR-003",
+   "WB-PAR-004",
+   "WB-PAR-005",
+   "WB-PAR-006",
+   "WB-PAR-007",
+   "WB-PAR-007-component.tmp",
+   "WB-PLAN-001-review.md",
+   "coordination-notes.md",
+   "rc2-repair"
+  ],
+  "artifact_md_count": 934,
+  "artifact_md_sample": [
+   "artifacts/WB-PLAN-001-review.md",
+   "artifacts/coordination-notes.md",
+   "artifacts/rc2-repair/FLOW-AND-EFFECTS.md",
+   "artifacts/rc2-repair/HANDOFF.md",
+   "artifacts/rc2-repair/contract.md",
+   "artifacts/rc2-repair/coordination.md",
+   "artifacts/rc2-repair/host-contract.md",
+   "artifacts/rc2-repair/lock-contract.md",
+   "artifacts/rc2-repair/message-gate-coordination.md",
+   "artifacts/rc2-repair/model-gate-coordination.md",
+   "artifacts/rc2-repair/progress.md",
+   "artifacts/rc2-repair/review-final.md"
+  ],
+  "reports": [
+   "ai-resume",
+   "codex-parallel-delivery.md",
+   "codex-parallel-handoff.md",
+   "codex-parallel-ownership.md",
+   "codex-parallel-team.md",
+   "engineering.md",
+   "remaining-work"
+  ],
+  "events_count": 122,
+  "last_event_at": "2026-11-26T19:46:31+08:00",
+  "last_event_type": "task.started",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-p0",
+  "project_json": {
+   "slug": "workbench-p0",
+   "goal": "实施已审工作台P0-A只读兼容底座和P0-B小白概览背景草稿结构化计划；真实团队分派独审验证并记录模型能力",
+   "status": "completed",
+   "created_at": "2026-11-20T11:28:36+08:00",
+   "completed_at": "2026-11-20T17:01:29+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 9,
+  "task_status_counts": {
+   "completed": 9
+  },
+  "tasks": [
+   {
+    "id": "ARCH-001",
+    "title": "P0技术拆分与能力核实",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "ARCH-001-architect-7125b05f-9b85-4e4a-b138-738228dfba15",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T11:46:18+08:00"
+   },
+   {
+    "id": "BACK-001",
+    "title": "实现只读兼容与SQLite草稿事务库",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "BACK-001-developer-store-worker",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "ARCH-001"
+    ],
+    "updated_at": "2026-11-20T12:39:42+08:00"
+   },
+   {
+    "id": "BACK-002",
+    "title": "接入P0宿主API与权限门",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "BACK-002-developer-api-worker",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "BACK-001"
+    ],
+    "updated_at": "2026-11-20T13:15:34+08:00"
+   },
+   {
+    "id": "FRONT-001",
+    "title": "实现小白概览背景草稿与结构化计划",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "FRONT-001-frontend-worker",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "ARCH-001"
+    ],
+    "updated_at": "2026-11-20T12:35:27+08:00"
+   },
+   {
+    "id": "QA-001",
+    "title": "独立集成与P0回归验证",
+    "team": "qa",
+    "role": "test_engineer",
+    "assignee": "QA-001-test-engineer-21c9d69a-05d4-45e1-a765-350a1ac1ed81",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "BACK-002",
+     "FRONT-001"
+    ],
+    "updated_at": "2026-11-20T16:58:59+08:00"
+   },
+   {
+    "id": "INTEGRATE-001",
+    "title": "集成发布清单与候选构建核验",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "INTEGRATE-001-release-worker-session-a69e4ca1-9807-4c04-956f-9e3f63c22cd9",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "BACK-002",
+     "FRONT-001"
+    ],
+    "updated_at": "2026-11-20T16:24:07+08:00"
+   },
+   {
+    "id": "MODEL-001",
+    "title": "核实宿主模型目录选择及实际生效接口",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "MODEL-001-architect-model-capability",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T12:10:18+08:00"
+   },
+   {
+    "id": "MODEL-002",
+    "title": "实现模型目录与受控模型分派后端",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "MODEL-002-developer-dispatch-worker",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "MODEL-001"
+    ],
+    "updated_at": "2026-11-20T14:24:10+08:00"
+   },
+   {
+    "id": "MODEL-003",
+    "title": "接入任务下发模型选择与生效状态前端",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "MODEL-003-frontend-worker-session-a69e4ca1",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "MODEL-002",
+     "FRONT-001"
+    ],
+    "updated_at": "2026-11-20T15:54:33+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "backend-api-implementation.md",
+   "backend-api-input-after.json",
+   "backend-api-input-before.json",
+   "backend-api-r1-after.json",
+   "backend-api-r1-attempt1.txt",
+   "backend-api-r1-attempt2.txt",
+   "backend-api-r1-before.json",
+   "backend-api-r1-implementation.md",
+   "backend-api-r1-tests-utf8.txt",
+   "backend-api-source-hashes.json",
+   "backend-api-tests-utf8.txt",
+   "backend-store-backup-output.txt",
+   "backend-store-implementation-v2.md",
+   "backend-store-implementation.md",
+   "backend-store-source-hashes.txt",
+   "backend-store-test-final.txt",
+   "backend-store-test-output.txt",
+   "backend-store-test-v2.txt",
+   "fixture-recovery-assessment.md",
+   "fixture-v2-before-after.md",
+   "fixture-v2-provenance.json",
+   "fixture-v2-verify-output.json",
+   "fixture-v2-verify.mjs",
+   "frontend-f1-before.txt",
+   "frontend-f1-v2-tests.txt",
+   "frontend-implementation.md",
+   "frontend-test-evidence.txt",
+   "host-selection-before.cordis.patch.yml",
+   "integrate-001-review-packdry",
+   "integrate-001-review-unpacked",
+   "integration",
+   "integration-build-manifest.mjs",
+   "integration-bundle-recompute-final.json",
+   "integration-bundle-recompute.json",
+   "integration-bundle-recompute.mjs",
+   "integration-compare-unpacked.mjs",
+   "integration-dryrun-analysis.json",
+   "integration-finalize-log.mjs",
+   "integration-manifest.json",
+   "integration-parse-dryrun.mjs",
+   "integration-product-diff.json",
+   "integration-product-diff.mjs",
+   "integration-protection-after.json",
+   "integration-protection-before.json",
+   "integration-protection-diff.json",
+   "integration-protection-diff.mjs",
+   "integration-protection-hash.mjs",
+   "integration-r3-freeze-check.mjs",
+   "integration-recoverable-README.md.before",
+   "integration-recoverable-package.json.before",
+   "integration-release-checklist.md",
+   "integration-run.mjs",
+   "integration-smoke-unpacked-final.json",
+   "integration-smoke-unpacked.json",
+   "integration-smoke-unpacked.mjs",
+   "integration-static-scan.json",
+   "integration-static-scan.mjs",
+   "integration-trim-log.mjs",
+   "integration-unpacked-compare-final.json",
+   "integration-unpacked-compare.json",
+   "integration-utf8.txt",
+   "model-dispatch-back-r1-utf8.txt",
+   "model-dispatch-capability.md",
+   "model-dispatch-client-r1-utf8.txt",
+   "model-dispatch-frontend-baseline-hashes.json",
+   "model-dispatch-frontend-hash-tool.mjs",
+   "model-dispatch-frontend-hashes.json",
+   "model-dispatch-frontend-implementation.md",
+   "model-dispatch-frontend-r1-baseline-hashes.json",
+   "model-dispatch-frontend-r1-drift-check.mjs",
+   "model-dispatch-frontend-r1-hash-tool.mjs",
+   "model-dispatch-frontend-r1-hashes.json",
+   "model-dispatch-frontend-r1-hashes.mjs",
+   "model-dispatch-frontend-r1-implementation.md",
+   "model-dispatch-frontend-r1-probe-contract-utf8.txt",
+   "model-dispatch-frontend-r1-probe-contract.mjs",
+   "model-dispatch-frontend-r1-recoverable-lib-client.js",
+   "model-dispatch-frontend-r1-recoverable-model-client.test.js",
+   "model-dispatch-frontend-r1-recoverable-src-client.js",
+   "model-dispatch-frontend-r1-reviewer-probe-contract-utf8.txt",
+   "model-dispatch-frontend-r1-reviewer-probe-contract.mjs",
+   "model-dispatch-frontend-r1-reviewer-probe-ui-utf8.txt",
+   "model-dispatch-frontend-r1-reviewer-probe-ui.mjs",
+   "model-dispatch-frontend-r1-tests-utf8.txt",
+   "model-dispatch-frontend-r2-drift-check.mjs",
+   "model-dispatch-frontend-r2-hashes.json",
+   "model-dispatch-frontend-r2-hashes.mjs",
+   "model-dispatch-frontend-r2-implementation.md",
+   "model-dispatch-frontend-r2-tests-utf8.txt",
+   "model-dispatch-frontend-r3-drift-check.mjs",
+   "model-dispatch-frontend-r3-hashes.json",
+   "model-dispatch-frontend-r3-hashes.mjs",
+   "model-dispatch-frontend-r3-implementation.md",
+   "model-dispatch-frontend-r3-restore-r2-hashes.mjs",
+   "model-dispatch-frontend-r3-seam-probe-utf8.txt",
+   "model-dispatch-frontend-r3-seam-probe.mjs",
+   "model-dispatch-frontend-r3-tests-utf8.txt",
+   "model-dispatch-frontend-recoverable-lib-client.js",
+   "model-dispatch-frontend-recoverable-src-client.js",
+   "model-dispatch-frontend-tests-utf8.txt",
+   "model-dispatch-frontend-verify.mjs",
+   "model-dispatch-implementation.md",
+   "model-dispatch-index-handoff-plan.md",
+   "model-dispatch-m2r1-hashes.json",
+   "model-dispatch-m2r1-implementation.md",
+   "model-dispatch-m2r1-protection.json",
+   "model-dispatch-m2r1-utf8.txt",
+   "model-dispatch-model-r1-utf8.txt",
+   "model-dispatch-model-r2-utf8.txt",
+   "model-dispatch-protected-after.json",
+   "model-dispatch-protected-before.json",
+   "model-dispatch-protection-current-v2.json",
+   "model-dispatch-protection-scope-r2.md",
+   "model-dispatch-r2-hashes.json",
+   "model-dispatch-test-utf8.txt",
+   "model-evidence",
+   "p0-architecture.md",
+   "qa-001-env-stdout.txt",
+   "qa-001-env.json",
+   "qa-001-model-stdout.txt",
+   "qa-001-model.json",
+   "qa-001-probe-syntax.txt",
+   "qa-001-q01-q10-stdout.txt",
+   "qa-001-q01-q10.json",
+   "qa-001-q02-q07-q09-stdout.txt",
+   "qa-001-q02-q07-q09.json",
+   "qa-001-q03-q06-stdout.txt",
+   "qa-001-q03-q06.json",
+   "qa-001-q08-stdout.txt",
+   "qa-001-q08.json",
+   "qa-001-q11-stdout.txt",
+   "qa-001-q11.json",
+   "qa-001-q12-stdout.txt",
+   "qa-001-q12.json",
+   "qa-001-review-final-audit.txt",
+   "qa-001-review-postcheck-stdout.txt",
+   "qa-001-review-protection-before.json",
+   "qa-001-review-q01-q09-q10-stdout.txt",
+   "qa-001-review-q02-q07-stdout.txt",
+   "qa-001-review-q03-q05-stdout.txt",
+   "qa-001-review-q08-stdout.txt",
+   "qa-001-review-q11-stdout.txt",
+   "qa-001-review-q12-stdout.txt",
+   "qa-001-review-rv-postcheck.json",
+   "qa-001-review-rv-q01-q09-q10.json",
+   "qa-001-review-rv-q02-q07.json",
+   "qa-001-review-rv-q03-q04-q05.json",
+   "qa-001-review-rv-q08.json",
+   "qa-001-review-rv-q11.json",
+   "qa-001-review-rv-q12.json",
+   "qa-001-review-summary.json",
+   "qa-001-review-tests-full-suite.txt",
+   "qa-001-review-tests-host-l4.txt",
+   "qa-001-review-tests-model-4files.txt",
+   "qa-001-review-tests-p0-5files.txt",
+   "qa-001-summary-stdout.txt",
+   "qa-001-summary.json",
+   "qa-001-tests-full-suite-utf8.txt",
+   "qa-001-tests-model-4files-utf8.txt",
+   "qa-001-tests-p0-5files-utf8.txt",
+   "release"
+  ],
+  "artifact_md_count": 22,
+  "artifact_md_sample": [
+   "artifacts/backend-api-implementation.md",
+   "artifacts/backend-api-r1-implementation.md",
+   "artifacts/backend-store-implementation-v2.md",
+   "artifacts/backend-store-implementation.md",
+   "artifacts/fixture-recovery-assessment.md",
+   "artifacts/fixture-v2-before-after.md",
+   "artifacts/frontend-implementation.md",
+   "artifacts/integration-release-checklist.md",
+   "artifacts/model-dispatch-capability.md",
+   "artifacts/model-dispatch-frontend-implementation.md",
+   "artifacts/model-dispatch-frontend-r1-implementation.md",
+   "artifacts/model-dispatch-frontend-r2-implementation.md"
+  ],
+  "reports": [
+   "arch-001-review.md",
+   "back-001-fixture-incident.md",
+   "back-001-old-hashes-decoded-gb18030-utf8.txt",
+   "back-001-old-hashes-decoded-utf8.txt",
+   "back-001-review.md",
+   "back-001-v2-audit.mjs",
+   "back-001-v2-hashes.json",
+   "back-001-v2-provenance-readonly.json",
+   "back-001-v2-tests-utf8.txt",
+   "back-002-r1-review-after.json",
+   "back-002-r1-review-before.json",
+   "back-002-r1-review-probe-utf8.txt",
+   "back-002-r1-review-tests-utf8.txt",
+   "back-002-review-after-final.json",
+   "back-002-review-after.json",
+   "back-002-review-before.json",
+   "back-002-review-probe-confirmed-utf8.txt",
+   "back-002-review-probe-final-utf8.txt",
+   "back-002-review-probe-utf8.txt",
+   "back-002-review-probe-v2-utf8.txt",
+   "back-002-review-probe-v3-utf8.txt",
+   "back-002-review-probe-verified-utf8.txt",
+   "back-002-review-probe.mjs",
+   "back-002-review-probe.txt",
+   "back-002-review-tests-utf8.txt",
+   "back-002-review-tests.txt",
+   "back-002-review.md",
+   "commander-run.md",
+   "current-model-assignment-policy.md",
+   "engineering-delegation.md",
+   "engineering.md",
+   "final.md",
+   "fixture-incident-coordination.md",
+   "front-001-review-probe-corrected-utf8.txt",
+   "front-001-review-probe-utf8.txt",
+   "front-001-review-probe.mjs",
+   "front-001-review-tests-utf8.txt",
+   "front-001-review-v2-probe-utf8.txt",
+   "front-001-review-v2-probe.mjs",
+   "front-001-review-v2-tests-utf8.txt",
+   "front-001-review-v2.md",
+   "front-001-review.md",
+   "integrate-001-review-claims-utf8.txt",
+   "integrate-001-review-claims.json",
+   "integrate-001-review-claims.mjs",
+   "integrate-001-review-freeze-utf8.txt",
+   "integrate-001-review-freeze.json",
+   "integrate-001-review-freeze.mjs",
+   "integrate-001-review-old-tarball-readme.md",
+   "integrate-001-review-packdry-raw.txt",
+   "integrate-001-review-packdry-raw.txt.err",
+   "integrate-001-review-packdry-utf8.txt",
+   "integrate-001-review-packdry.json",
+   "integrate-001-review-packdry.mjs",
+   "integrate-001-review-smoke-utf8.txt",
+   "integrate-001-review-smoke.json",
+   "integrate-001-review-smoke.mjs",
+   "integrate-001-review-tarball-utf8.txt",
+   "integrate-001-review-tarball.json",
+   "integrate-001-review-tarball.mjs",
+   "integrate-001-review-tarlist.txt",
+   "integrate-001-review-tests-utf8.txt",
+   "integrate-001-review.md",
+   "model-001-review.md",
+   "model-002-m2r1-resumed-integrity.json",
+   "model-002-m2r1-resumed-integrity.mjs",
+   "model-002-m2r1-resumed-ledger-readback.json",
+   "model-002-m2r1-resumed-probe-utf8.txt",
+   "model-002-m2r1-resumed-probe.mjs",
+   "model-002-m2r1-resumed-review.md",
+   "model-002-m2r1-resumed-tests-utf8.txt",
+   "model-002-module-preaudit-probe.mjs",
+   "model-002-module-preaudit.md",
+   "model-002-preaudit-adapter-view.txt",
+   "model-002-preaudit-api-view.txt",
+   "model-002-r2-preaudit-probe-utf8.txt",
+   "model-002-r2-preaudit-probe.mjs",
+   "model-002-r2-preaudit.md",
+   "model-002-review-after.json",
+   "model-002-review-back-utf8.txt",
+   "model-002-review-before.json",
+   "model-002-review-client-utf8.txt",
+   "model-002-review-model-utf8.txt",
+   "model-002-review-probe-utf8.txt",
+   "model-002-review-probe.mjs",
+   "model-002-review-protected-historical-check.json",
+   "model-002-review-protection-check.json",
+   "model-002-review-src-model-dispatch-adapter-js-view.txt",
+   "model-002-review-test-model-dispatch-api-test-js-view.txt",
+   "model-002-review-test-model-dispatch-store-test-js-view.txt",
+   "model-002-review-test-model-dispatch-test-js-view.txt",
+   "model-002-review.md",
+   "model-003-r1-review-hashes-utf8.txt",
+   "model-003-r1-review-hashes.mjs",
+   "model-003-r1-review-probe-contract-utf8.txt",
+   "model-003-r1-review-probe-contract.mjs",
+   "model-003-r1-review-probe-ui-utf8.txt",
+   "model-003-r1-review-probe-ui.mjs",
+   "model-003-r1-review-tests-utf8.txt",
+   "model-003-r1-review.md",
+   "model-003-r2-review-hashes-utf8.txt",
+   "model-003-r2-review-hashes.mjs",
+   "model-003-r2-review-probe-backend-utf8.txt",
+   "model-003-r2-review-probe-backend.mjs",
+   "model-003-r2-review-probe-ui-utf8.txt",
+   "model-003-r2-review-probe-ui.mjs",
+   "model-003-r2-review-tests-utf8.txt",
+   "model-003-r2-review.md",
+   "model-003-r3-review-hashes-utf8.txt",
+   "model-003-r3-review-hashes.mjs",
+   "model-003-r3-review-probe-backend-utf8.txt",
+   "model-003-r3-review-probe-backend.mjs",
+   "model-003-r3-review-probe-ui-utf8.txt",
+   "model-003-r3-review-probe-ui.mjs",
+   "model-003-r3-review-tests-utf8.txt",
+   "model-003-r3-review.md",
+   "model-003-review-probe-contract-utf8.txt",
+   "model-003-review-probe-contract.mjs",
+   "model-003-review-probe-ui-utf8.txt",
+   "model-003-review-probe-ui.mjs",
+   "model-003-review-tests-utf8.txt",
+   "model-003-review.md",
+   "model-owner-route-contract-check.md",
+   "model-selection-final-delivery.md",
+   "model-selection-host-config-check.md",
+   "model-selection-resumed-brief-integrate-qa.md",
+   "model-selection-resumed-brief-model003-r1.md",
+   "model-selection-resumed-brief-model003.md",
+   "model-selection-resumed-project-command.md",
+   "model-selection-resumed-root-check.md",
+   "model-selection-session-handoff.md",
+   "model-ui-qa-gates.md",
+   "next-worker-prompts.md",
+   "qa-001-integration-report.md",
+   "qa-001-review.md",
+   "qa-delegation.md"
+  ],
+  "events_count": 60,
+  "last_event_at": "2026-11-20T17:01:29+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-upgrade",
+  "project_json": {
+   "slug": "workbench-upgrade",
+   "goal": "依据桌面工作台.md完成以项目为中心的Agent工作台升级需求、数据模型、交互设计和渐进迁移方案；以当前真实任务验证任务分派、交付与独立审核",
+   "status": "completed",
+   "created_at": "2026-11-20T09:41:33+08:00",
+   "completed_at": "2026-11-20T11:22:12+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 5,
+  "task_status_counts": {
+   "completed": 5
+  },
+  "tasks": [
+   {
+    "id": "PROD-001",
+    "title": "产品需求与功能边界分析",
+    "team": "product",
+    "role": "analyst",
+    "assignee": "PROD-001-analyst-90211e34",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T09:55:50+08:00"
+   },
+   {
+    "id": "ENG-001",
+    "title": "核心对象与关联数据模型",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "ENG-001-architect-4680d67e-4f71-47dd-a075-04fd570add22",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "PROD-001"
+    ],
+    "updated_at": "2026-11-20T10:09:21+08:00"
+   },
+   {
+    "id": "UX-001",
+    "title": "小白使用流程与页面交互方案",
+    "team": "product",
+    "role": "researcher",
+    "assignee": "UX-001-researcher-6f6c8f8a-2e15-4cea-a41e-f8258ecfcfff",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "ENG-001"
+    ],
+    "updated_at": "2026-11-20T10:23:42+08:00"
+   },
+   {
+    "id": "QA-001",
+    "title": "渐进迁移及工作台试用验收报告",
+    "team": "qa",
+    "role": "test_engineer",
+    "assignee": "QA-001-test_engineer-90357e9e-3d5a-49b8-9ef9-8ee79b54ba93",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "UX-001"
+    ],
+    "updated_at": "2026-11-20T11:17:44+08:00"
+   },
+   {
+    "id": "UI-001",
+    "title": "关键页面可交互高保真原型",
+    "team": "product",
+    "role": "researcher",
+    "assignee": "UI-001-researcher-87f51141",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "UX-001"
+    ],
+    "updated_at": "2026-11-20T10:50:57+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "data-model.md",
+   "interaction.md",
+   "migration-and-trial.md",
+   "prototype-notes.md",
+   "prototype.html",
+   "requirements.md"
+  ],
+  "artifact_md_count": 5,
+  "artifact_md_sample": [
+   "artifacts/data-model.md",
+   "artifacts/interaction.md",
+   "artifacts/migration-and-trial.md",
+   "artifacts/prototype-notes.md",
+   "artifacts/requirements.md"
+  ],
+  "reports": [
+   "baseline-node-tests-utf8.txt",
+   "baseline-node-tests.txt",
+   "bridge-snapshot.json",
+   "commander-run.md",
+   "deployment-hashes.txt",
+   "engineering-ENG-001-review.md",
+   "engineering-qa-delegation.md",
+   "engineering.md",
+   "final-archived-snapshot.json",
+   "final-prearchive-snapshot.json",
+   "final.md",
+   "product-PROD-001-review.md",
+   "product-UI-001-review.md",
+   "product-UX-001-review.md",
+   "product-delegation.md",
+   "product.md",
+   "prototype-delegation.md",
+   "qa-QA-001-review.md",
+   "qa-bridge-snapshot.json",
+   "qa.md",
+   "ui-review-test.txt",
+   "交付导览.md",
+   "任务拆解与执行计划.md",
+   "使用本次任务观察工作台.md",
+   "最终验收检查清单.md"
+  ],
+  "events_count": 32,
+  "last_event_at": "2026-11-20T11:22:12+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-v06",
+  "project_json": {
+   "slug": "workbench-v06",
+   "goal": "补齐工作台 v0.6 数据可得性与产物证据链：并行开展宿主 Run 绑定调研、Agent 能力/负载来源调研与证据索引后端实现",
+   "status": "completed",
+   "created_at": "2026-11-20T18:15:16+08:00",
+   "completed_at": "2026-11-20T19:13:23+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 5,
+  "task_status_counts": {
+   "completed": 5
+  },
+  "tasks": [
+   {
+    "id": "V06-RUN-001",
+    "title": "宿主 Run 标识与命令完成事件可得性调研",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "V06-RUN-001-architect-lane1",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T18:51:37+08:00"
+   },
+   {
+    "id": "V06-CAP-001",
+    "title": "Agent 能力字段、负载与历史成功率来源调研",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "V06-CAP-001-architect-lane2",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T18:54:56+08:00"
+   },
+   {
+    "id": "V06-EVID-001",
+    "title": "产物证据索引后端与测试",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V06-EVID-001-developer-lane3",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T18:35:04+08:00"
+   },
+   {
+    "id": "V06-HEALTH-001",
+    "title": "交付健康接入产物证据索引",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V06-HEALTH-001-developer-lane4",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T19:00:04+08:00"
+   },
+   {
+    "id": "V06-HEALTH-002",
+    "title": "更正 HEALTH-001 证据时点与 IO 表述",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V06-HEALTH-002-developer-lane4",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T19:12:52+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "V06-CAP-001-agent-fields.md",
+   "V06-CAP-001-evidence.json",
+   "V06-CAP-001-ledger-stats.txt",
+   "V06-CAP-001-probe.mjs",
+   "V06-CAP-001-utf8.txt",
+   "V06-EVID-001-implementation.md",
+   "V06-EVID-001-tests-utf8.txt",
+   "V06-HEALTH-001-implementation.md",
+   "V06-HEALTH-001-tests-utf8.txt",
+   "V06-RUN-001-evidence.json",
+   "V06-RUN-001-host-extracts",
+   "V06-RUN-001-host-extracts-rev2",
+   "V06-RUN-001-host-run-capability.md",
+   "V06-RUN-001-tools",
+   "V06-RUN-001-utf8.txt",
+   "v06-cap-001-review-probe.mjs",
+   "v06-cap-001-review-utf8.txt",
+   "v06-evid-001-review-probe.mjs",
+   "v06-evid-001-review-utf8.txt",
+   "v06-health-001-review-probe.mjs",
+   "v06-health-001-review-utf8.txt",
+   "v06-health-002-review-probe.mjs",
+   "v06-health-002-review-utf8.txt",
+   "v06-run-001-review-probe.mjs",
+   "v06-run-001-review-utf8.txt",
+   "v06-run-001-review2-probe.mjs",
+   "v06-run-001-review2-utf8.txt"
+  ],
+  "artifact_md_count": 22,
+  "artifact_md_sample": [
+   "artifacts/V06-CAP-001-agent-fields.md",
+   "artifacts/V06-EVID-001-implementation.md",
+   "artifacts/V06-HEALTH-001-implementation.md",
+   "artifacts/V06-RUN-001-host-run-capability.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-agent/README.zh.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-agent-loop/README.zh.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-api-session-controller/README.zh.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-client-connection/README.zh.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-commands/README.zh.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-experimental-agent-team/README.zh.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-native-command/README.zh.md",
+   "artifacts/V06-RUN-001-host-extracts/node_modules/@deepseek-ai/dsh-scope/README.zh.md"
+  ],
+  "reports": [
+   "final.md",
+   "v06-cap-001-review-r2.md",
+   "v06-cap-001-review-r3.md",
+   "v06-cap-001-review.md",
+   "v06-evid-001-review.md",
+   "v06-health-001-review.md",
+   "v06-health-002-review.md",
+   "v06-run-001-review-rev2.md",
+   "v06-run-001-review.md"
+  ],
+  "events_count": 31,
+  "last_event_at": "2026-11-20T19:13:23+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-v07",
+  "project_json": {
+   "slug": "workbench-v07",
+   "goal": "把管理命令从已接收升级为可验证结局：投递前订阅事件、按 requestId 到 turn 归因、暴露 Agent 真实模型路线，并打包 0.5.2 候选（不安装）",
+   "status": "completed",
+   "created_at": "2026-11-20T23:15:45+08:00",
+   "completed_at": "2026-11-21T00:41:56+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 4,
+  "task_status_counts": {
+   "completed": 4
+  },
+  "tasks": [
+   {
+    "id": "V07-CMD-001",
+    "title": "命令结局归因后端与 Agent 模型路线暴露",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V07-CMD-001-developer-lane1",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-20T23:46:02+08:00"
+   },
+   {
+    "id": "V07-CMD-002",
+    "title": "处理记录展示命令结局与 Agent 模型路线",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V07-CMD-002-developer-lane2",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "V07-CMD-001"
+    ],
+    "updated_at": "2026-11-21T00:12:44+08:00"
+   },
+   {
+    "id": "V07-PKG-001",
+    "title": "打包 0.5.2 候选并核验（不安装）",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V07-PKG-001-developer-lane3",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "V07-CMD-002"
+    ],
+    "updated_at": "2026-11-21T00:28:55+08:00"
+   },
+   {
+    "id": "V07-PKG-002",
+    "title": "订正安装前条件清单与证据瑕疵",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V07-PKG-002-developer-lane3",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "V07-PKG-001"
+    ],
+    "updated_at": "2026-11-21T00:41:21+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "V07-CMD-001-host-extracts",
+   "V07-CMD-001-implementation.md",
+   "V07-CMD-001-tests-utf8.txt",
+   "V07-CMD-002-implementation.md",
+   "V07-CMD-002-tests-utf8.txt",
+   "V07-PKG-001-release-checklist.md",
+   "V07-PKG-001-utf8.txt",
+   "release",
+   "v07-cmd-001-review-probe.mjs",
+   "v07-cmd-001-review-utf8.txt",
+   "v07-cmd-002-review-probe.mjs",
+   "v07-cmd-002-review-utf8.txt",
+   "v07-pkg-001-review-probe.mjs",
+   "v07-pkg-001-review-utf8.txt",
+   "v07-pkg-002-review-probe.mjs",
+   "v07-pkg-002-review-utf8.txt"
+  ],
+  "artifact_md_count": 6,
+  "artifact_md_sample": [
+   "artifacts/V07-CMD-001-implementation.md",
+   "artifacts/V07-CMD-002-implementation.md",
+   "artifacts/V07-PKG-001-release-checklist.md",
+   "artifacts/release/r3-v052/_prev-r2-0.5.1/package/README.md",
+   "artifacts/release/r3-v052/_unpacked-0.5.2/package/README.md",
+   "artifacts/release/r3-v052b/_unpacked-0.5.2b/package/README.md"
+  ],
+  "reports": [
+   "final.md",
+   "v07-cmd-001-review.md",
+   "v07-cmd-002-review.md",
+   "v07-pkg-001-review.md",
+   "v07-pkg-002-review.md"
+  ],
+  "events_count": 18,
+  "last_event_at": "2026-11-21T00:41:56+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-v08",
+  "project_json": {
+   "slug": "workbench-v08",
+   "goal": "建立组织模型底层：总指挥/项目指挥官/角色成员三层实体与显式绑定，命令按层级寻址",
+   "status": "completed",
+   "created_at": "2026-11-23T15:49:52+08:00",
+   "completed_at": "2026-11-23T17:11:20+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 3,
+  "task_status_counts": {
+   "completed": 3
+  },
+  "tasks": [
+   {
+    "id": "V08-ORG-001",
+    "title": "组织模型存储与绑定 API",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "V08-ORG-001-architect-org",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T16:21:05+08:00"
+   },
+   {
+    "id": "V08-ORG-002",
+    "title": "组织模型数据完整性加固",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "V08-ORG-002-developer-org",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "V08-ORG-001"
+    ],
+    "updated_at": "2026-11-23T16:43:07+08:00"
+   },
+   {
+    "id": "V08-ORG-003",
+    "title": "层级命令寻址：总指挥到项目指挥官",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "V08-ORG-003-architect-org",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "V08-ORG-002"
+    ],
+    "updated_at": "2026-11-23T17:09:54+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "V08-ORG-001-implementation.md",
+   "V08-ORG-001-tests-utf8.txt",
+   "V08-ORG-002-hardening.md",
+   "V08-ORG-002-tests-utf8.txt",
+   "V08-ORG-003-dispatch.md",
+   "V08-ORG-003-tests-utf8.txt",
+   "v08-org-001-review-probe.mjs",
+   "v08-org-001-review-utf8.txt",
+   "v08-org-001-review-v1-real.json",
+   "v08-org-002-review-probe.mjs",
+   "v08-org-002-review-utf8.txt",
+   "v08-org-003-review-probe.mjs",
+   "v08-org-003-review-utf8.txt"
+  ],
+  "artifact_md_count": 3,
+  "artifact_md_sample": [
+   "artifacts/V08-ORG-001-implementation.md",
+   "artifacts/V08-ORG-002-hardening.md",
+   "artifacts/V08-ORG-003-dispatch.md"
+  ],
+  "reports": [
+   "final.md",
+   "v08-org-001-review.md",
+   "v08-org-002-review.md",
+   "v08-org-003-review.md"
+  ],
+  "events_count": 17,
+  "last_event_at": "2026-11-23T17:11:20+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-v09",
+  "project_json": {
+   "slug": "workbench-v09",
+   "goal": "按桌面方案执行阶段一：现状核验与契约冻结，产出能力矩阵、统一术语、数据权威表、范围与验收用例",
+   "status": "completed",
+   "created_at": "2026-11-23T16:47:52+08:00",
+   "completed_at": "2026-11-23T17:11:21+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 1,
+  "task_status_counts": {
+   "completed": 1
+  },
+  "tasks": [
+   {
+    "id": "V09-AUDIT-001",
+    "title": "阶段一：现状核验与契约冻结",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "V09-AUDIT-001-architect-audit",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-23T17:10:18+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "V09-00-route-decision.md",
+   "V09-01-capability-matrix.md",
+   "V09-02-契约冻结.md",
+   "V09-03-数据权威表.md",
+   "V09-04-范围与验收用例.md",
+   "V09-05-分歧清单.md"
+  ],
+  "artifact_md_count": 6,
+  "artifact_md_sample": [
+   "artifacts/V09-00-route-decision.md",
+   "artifacts/V09-01-capability-matrix.md",
+   "artifacts/V09-02-契约冻结.md",
+   "artifacts/V09-03-数据权威表.md",
+   "artifacts/V09-04-范围与验收用例.md",
+   "artifacts/V09-05-分歧清单.md"
+  ],
+  "reports": [
+   "V09-AUDIT-001-acceptance-summary.md",
+   "V09-AUDIT-001-chain-check.md",
+   "V09-AUDIT-001-errata.md",
+   "V09-AUDIT-001-stage1-rework-disposition.md",
+   "final.md",
+   "v09-audit-001-review.md"
+  ],
+  "events_count": 6,
+  "last_event_at": "2026-11-23T17:11:21+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T10:48:04"
+ },
+ {
+  "slug": "workbench-v10",
+  "project_json": {
+   "slug": "workbench-v10",
+   "goal": "按桌面方案执行阶段二：核心关联模型 - 建立 projectId 映射表与旧账本零变化证明，新增 Assignment/Attempt/Submission/Review 四张关联表（事务型 SQLite），幂等与修订冲突检测，旧组织/管理存储适配器只读接入；不改大页面、不启动真实Agent",
+   "status": "completed",
+   "created_at": "2026-11-23T17:44:29+08:00",
+   "completed_at": "2026-11-24T11:12:38+08:00"
+  },
+  "tasks_file_exists": true,
+  "task_count": 6,
+  "task_status_counts": {
+   "completed": 6
+  },
+  "tasks": [
+   {
+    "id": "P2-001",
+    "title": "阶段二基线快照与旧账本零变化校验工具",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "eng-dev",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [],
+    "updated_at": "2026-11-24T10:56:22+08:00"
+   },
+   {
+    "id": "P2-002",
+    "title": "Project/Mission 稳定身份映射表与反填迁移工具",
+    "team": "engineering",
+    "role": "architect",
+    "assignee": "eng-architect",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "P2-001"
+    ],
+    "updated_at": "2026-11-24T10:56:29+08:00"
+   },
+   {
+    "id": "P2-003",
+    "title": "SQLite 关联扩展库与四张核心表（Assignment/Attempt/Submission/Review）",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "eng-dev",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "P2-002"
+    ],
+    "updated_at": "2026-11-24T10:56:52+08:00"
+   },
+   {
+    "id": "P2-004",
+    "title": "旧存储只读适配器（management/attention/outcomes/org 及 decisions.json/p0 快照）",
+    "team": "engineering",
+    "role": "developer",
+    "assignee": "eng-dev",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "P2-002"
+    ],
+    "updated_at": "2026-11-24T10:56:59+08:00"
+   },
+   {
+    "id": "P2-005",
+    "title": "阶段二验收用例自动化（T2-01~T2-14）",
+    "team": "qa",
+    "role": "test_engineer",
+    "assignee": "qa-tester-m3",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "P2-003",
+     "P2-004"
+    ],
+    "updated_at": "2026-11-24T11:02:22+08:00"
+   },
+   {
+    "id": "P2-006",
+    "title": "阶段二独立复审：契约一致性、旧账本零破坏与诚实性审计",
+    "team": "qa",
+    "role": "security_reviewer",
+    "assignee": "security_reviewer",
+    "status": "completed",
+    "reviewed": true,
+    "has_summary": true,
+    "depends_on": [
+     "P2-005"
+    ],
+    "updated_at": "2026-11-24T11:10:09+08:00"
+   }
+  ],
+  "artifacts_entries": [
+   "P2-001-baseline.md",
+   "P2-002-mapping.md",
+   "P2-003-store.md",
+   "P2-004-adapters.md",
+   "P2-005-acceptance.md",
+   "stage2-candidate-2026-11-24T09-45-32-630Z",
+   "stage2-candidate-2026-11-24T09-47-07-981Z",
+   "stage2-candidate-2026-11-24T09-49-05-289Z",
+   "stage2-candidate-2026-11-24T09-50-07-365Z"
+  ],
+  "artifact_md_count": 5,
+  "artifact_md_sample": [
+   "artifacts/P2-001-baseline.md",
+   "artifacts/P2-002-mapping.md",
+   "artifacts/P2-003-store.md",
+   "artifacts/P2-004-adapters.md",
+   "artifacts/P2-005-acceptance.md"
+  ],
+  "reports": [
+   "P2-006-final-summary.md",
+   "P2-006-review.md",
+   "P2-007-review.md",
+   "P2-009-final-review.md",
+   "P2-012-final-review.md",
+   "backup-recovery-drill.mjs",
+   "baseline-diff-run1-vs-run2.txt",
+   "baseline-diff-run2-vs-run3.txt",
+   "baseline-hashes.txt",
+   "build-stage2-candidate.mjs",
+   "final.md",
+   "p2-002-checkpoint.json",
+   "p2-002-mapping-after.txt",
+   "p2-002-mapping-before.txt",
+   "p2-002-mapping-diff.txt",
+   "p2-002-mappings.md",
+   "p2-002-p0-crossref.json",
+   "p2-002-preview-rerun.txt",
+   "p2-002-preview.txt",
+   "p2-003-ledger-check.txt",
+   "p2-003-ledger-diff.txt",
+   "p2-004-after.txt",
+   "p2-004-ledger-check.txt",
+   "p2-004-ledger-diff.txt",
+   "p2-005-ledger-after.txt",
+   "p2-005-ledger-diff-vs-baseline.txt",
+   "p2-005-run-final.txt",
+   "p2-006-acceptance-round5.txt",
+   "p2-006-after.txt",
+   "p2-006-after2.txt",
+   "p2-006-fulltest-round1.txt",
+   "p2-006-ledger-compare.txt",
+   "p2-006-ledger-compare2.txt",
+   "p2-006-module-tests.txt",
+   "p2-006-phase2test-round1.txt",
+   "p2-006-preview-probe.txt",
+   "p2-007-4file-rounds.txt",
+   "p2-007-count-evidence.mjs",
+   "p2-007-evidence.txt",
+   "p2-007-ledger-after.txt",
+   "p2-007-ledger-after2.txt",
+   "p2-007-ledger-compare.txt",
+   "p2-007-ledger-compare2.txt",
+   "p2-007-ledger-counts.mjs",
+   "p2-007-ledger-diff-vs-t5.txt",
+   "p2-007-mutation-guard-check.mjs",
+   "p2-007-run-round0.txt",
+   "p2-007-selfcheck-after.txt",
+   "p2-007-selfcheck-before.txt",
+   "p2-007-selfcheck-diff.txt",
+   "p2-007-selfcheck-ledger.mjs",
+   "p2-007-stability-round1.txt",
+   "p2-007-stability-round2.txt",
+   "p2-007-stability-round3.txt",
+   "p2-007-stability-round4.txt",
+   "p2-007-stability-round5.txt",
+   "p2-007-stability-summary.json",
+   "p2-007-stability.mjs",
+   "p2-008-capture-evidence.mjs",
+   "p2-008-collect-facts.mjs",
+   "p2-008-concurrency-loop.mjs",
+   "p2-008-concurrency-repro.mjs",
+   "p2-008-d4-rule-check.mjs",
+   "p2-008-d4-rule-out.txt",
+   "p2-008-evidence-summary.json",
+   "p2-008-evidence.txt",
+   "p2-008-final-proof.mjs",
+   "p2-008-phaseB-run1.txt",
+   "p2-008-phaseB-run2.txt",
+   "p2-008-phaseB-run3.txt",
+   "p2-008-phaseB-run4.txt",
+   "p2-008-phaseB-run5.txt",
+   "p2-008-probe-fixtures-out.txt",
+   "p2-008-probe-fixtures.mjs",
+   "p2-008-probe-fp-out.txt",
+   "p2-008-probe-fp.mjs",
+   "p2-008-probe-hash-out.txt",
+   "p2-008-probe-hash.mjs",
+   "p2-008-run.mjs",
+   "p2-008-stability-round1.txt",
+   "p2-008-stability-round2.txt",
+   "p2-008-stability-round3.txt",
+   "p2-008-stability-round4.txt",
+   "p2-008-stability-round5.txt",
+   "p2-008-stability-summary.json",
+   "p2-009-d1-attack-out.txt",
+   "p2-009-d1-attack.mjs",
+   "p2-009-guard-attack-out.txt",
+   "p2-009-guard-attack.mjs",
+   "p2-009-round1.txt",
+   "p2-009-round2.txt",
+   "p2-009-round3.txt",
+   "p2-009-victim-backup.json",
+   "p2-009-victim-run.txt",
+   "p2-010-add-seq-rounds.mjs",
+   "p2-010-classify-failures.mjs",
+   "p2-010-concurrency-proof-out.txt",
+   "p2-010-concurrency-proof.mjs",
+   "p2-010-final-sweep.mjs",
+   "p2-010-fix-f4.mjs",
+   "p2-010-fix-slug.mjs",
+   "p2-010-hardbound-check.mjs",
+   "p2-010-hardbound-out.txt",
+   "p2-010-insert-sections.mjs",
+   "p2-010-insert-t201b.mjs",
+   "p2-010-label-historical.mjs",
+   "p2-010-probe-baseline.mjs",
+   "p2-010-probe-baseline2.mjs",
+   "p2-010-reverse-experiments-out.txt",
+   "p2-010-reverse-experiments.mjs",
+   "p2-010-show-lines.mjs",
+   "p2-010-update-conclusion.mjs",
+   "p2-010-update-report.mjs",
+   "p2-010-update-sec7.mjs",
+   "p2-011-concurrency-proof-out.txt",
+   "p2-011-concurrency-proof.mjs",
+   "p2-011-e2e-out.txt",
+   "p2-011-e2e.mjs",
+   "p2-011-extend-hardbound.mjs",
+   "p2-011-hardbound-out.txt",
+   "p2-011-insert-16.mjs",
+   "p2-011-insert-22.mjs",
+   "p2-011-insert-t201c.mjs",
+   "p2-011-make-concurrency.mjs",
+   "p2-011-real-guard-proof-out.txt",
+   "p2-011-real-guard-proof.mjs",
+   "p2-011-reverse-experiments-out.txt",
+   "p2-011-reverse-experiments.mjs",
+   "p2-011-same-code-path-proof-out.txt",
+   "p2-011-same-code-path-proof.mjs",
+   "p2-011-update-conclusion.mjs",
+   "p2-011-update-head.mjs",
+   "p2-011-update-sec9.mjs",
+   "p2-011-update-t201.mjs",
+   "p2-011-verify-report.mjs",
+   "p2-013-final.txt",
+   "project-mapping-confirmation.md",
+   "stage12-closeout.md",
+   "stage12-drill-evidence.json",
+   "stage12-frozen-fingerprints.json",
+   "stage2-candidate-report.md"
+  ],
+  "events_count": 26,
+  "last_event_at": "2026-11-24T11:12:38+08:00",
+  "last_event_type": "project.completed",
+  "dir_mtime": "2026-11-27T22:43:59"
+ },
+ {
+  "slug": "workspace-overview",
+  "project_json": {
+   "__error__": "FileNotFoundError(2, 'No such file or directory')"
+  },
+  "tasks_file_exists": false,
+  "task_count": 0,
+  "task_status_counts": {},
+  "tasks": [],
+  "artifacts_entries": [
+   "collect"
+  ],
+  "artifact_md_count": 0,
+  "artifact_md_sample": [],
+  "reports": [],
+  "events_count": 0,
+  "last_event_at": null,
+  "last_event_type": null,
+  "dir_mtime": "2026-11-28T14:54:16"
+ }
+]

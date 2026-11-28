@@ -1,0 +1,57 @@
+LIVE_DISTRIBUTION {'completed': 72, 'pending': 7, 'in_progress': 2, 'review': 5, 'blocked': 1}
+======================================================================
+PASS 被引用路径全部存在 - 缺失: []
+PASS projects/ 子目录数 = 16 - 实际 16: ['session-link-review', 'team-smoke', 'todo-api', 'ui-004', 'workbench-acceptance', 'workbench-install-052', 'workbench-live-readonly', 'workbench-next', 'workbench-p0', 'workbench-upgrade', 'workbench-v06', 'workbench-v07', 'workbench-v08', 'workbench-v09', 'workbench-v10', 'workspace-overview']
+PASS 任务总数 = 87 - 实际 87
+PASS 任务状态分布之和 = 总数 - 实际 {'completed': 72, 'pending': 7, 'in_progress': 2, 'review': 5, 'blocked': 1}
+PASS 文档所写分布之和 = 87 - 文档快照: completed 72 / review 4 / in_progress 3 / pending 7 / blocked 1
+PASS workbench-next\artifacts 直接子项 = 56 - 实际 56
+PASS workbench-next\artifacts 递归文件(os.walk) = 25306 - 实际 25306
+PASS 文档 L35 写入 25,306 
+PASS README 源码版本行可读 - 0.7.0-rc.32
+PASS README 装盘版本行可读 - 0.7.0-rc.20
+PASS README 源码版本 = 0.7.0-rc.32 - 0.7.0-rc.32
+PASS README 装盘版本 = 0.7.0-rc.20 - 0.7.0-rc.20
+PASS protocols/task-status.md 存在 - ['agent-rules.md', 'task-status.md']
+PASS AGENTS.md 行数 = 25 - 实际 25
+PASS README.md 行数 = 291 - 实际 291
+PASS team.cmd 行数 = 22 - 实际 22
+PASS agent_team.py 行数 = 538 - 实际 538
+PASS protocols/agent-rules.md 行数 = 26 - 实际 26
+PASS protocols/task-status.md 行数 = 25 - 实际 25
+PASS 缺陷清单含 D-01 
+PASS 缺陷清单含 D-02 
+PASS 缺陷清单含 D-03 
+PASS 缺陷清单含 D-04 
+PASS 缺陷清单含 D-05 
+PASS 缺陷清单含 D-06 
+PASS 缺陷清单含 D-07 
+PASS 缺陷清单含 D-11 
+PASS 缺陷清单含 D-12 
+PASS 缺陷清单含 D-14 
+PASS 缺陷清单 P0/P1/P2/P3 分级存在 
+PASS 缺陷清单 506 行 - 实际 506
+PASS 文档含章节 ## 1. 工作区定位与用途 
+PASS 文档含章节 ## 2. 承载项目清单 
+PASS 文档含章节 ## 3. 账本与证据位置 
+PASS 文档含章节 ## 4. 当前有效入口与约定 
+PASS 文档含章节 ## 5. 已知限制与未决项 
+PASS 文档条目含 slug session-link-review 
+PASS 文档条目含 slug team-smoke 
+PASS 文档条目含 slug todo-api 
+PASS 文档条目含 slug ui-004 
+PASS 文档条目含 slug workbench-acceptance 
+PASS 文档条目含 slug workbench-install-052 
+PASS 文档条目含 slug workbench-live-readonly 
+PASS 文档条目含 slug workbench-next 
+PASS 文档条目含 slug workbench-p0 
+PASS 文档条目含 slug workbench-upgrade 
+PASS 文档条目含 slug workbench-v06 
+PASS 文档条目含 slug workbench-v07 
+PASS 文档条目含 slug workbench-v08 
+PASS 文档条目含 slug workbench-v09 
+PASS 文档条目含 slug workbench-v10 
+PASS 文档条目含 slug workspace-overview 
+PASS 文档字节数 > 10000 - 37971
+======================================================================
+总计 53 项，通过 53，失败 0
