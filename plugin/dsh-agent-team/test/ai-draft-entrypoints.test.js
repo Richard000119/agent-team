@@ -72,6 +72,9 @@ test('permanent draft entry offers three kinds and role adoption only updates lo
 test('real collaboration editor invalidates draft when source or target binding revision changes',async t=>{
  for(const changed of ['source','target']){
   const ui=await harness(t);const collaboration=ui.mount({...named(ui.root.tree,'SessionCollaboration'),props:{...named(ui.root.tree,'SessionCollaboration').props,active:true}});await collaboration.settle()
+  // The message composer and its draft assistant live in the "messages" section; the default
+  // section is the role binding one, which renders neither.
+  button(collaboration.tree,'消息协作').props.onClick();await collaboration.settle()
   find(collaboration.tree,n=>n.props?.['aria-label']==='发送身份').props.onChange({target:{value:'source'}});await collaboration.settle();find(collaboration.tree,n=>n.props?.['aria-label']==='接收对象').props.onChange({target:{value:'target'}});await collaboration.settle()
   assert.equal(find(collaboration.tree,n=>n.props?.['aria-label']==='发送身份').props.value,'source','source binding must be selected before generating')
   assert.equal(find(collaboration.tree,n=>n.props?.['aria-label']==='接收对象').props.value,'target','target binding must be selected before generating')

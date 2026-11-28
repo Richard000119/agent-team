@@ -204,7 +204,11 @@ test('model ready gate and wrong workspace binding fail before host, preserving 
   const h=await modelFixture(t);await h.bind()
   let s=createSessionRootStore({root:h.control})
   s.reserve({actor:'owner',operationId:'model-unknown',fingerprint:'m',action:'ensure',input:{mode:'new'},sessionId:'r',modelState:'model-required'})
-  s.close();h.sessions.get('r').events=[];await assert.rejects(h.read(h.input),{code:'MODEL_REQUIRED'});await assert.rejects(h.context(h.input),{code:'MODEL_REQUIRED'})
+  s.close();h.sessions.get('r').events=[]
+  // Read-only surfaces must answer without a confirmed model — the operator needs the
+  // catalog in order to choose one. The model-ready gate stays on the dispatch path.
+  assert.equal(await h.read(h.input),true)
+  await assert.rejects(h.context(h.input),{code:'MODEL_REQUIRED'})
   const otherScope={...h.scope,allowedWorkspaceIds:[],resolveAuthorizedWorkspace:async()=>({root:h.root})}
   h.services.workspaceRegistry={get:id=>({id,path:h.root,sessionIds:['r']}),archivedSessionIds:[]}
   await assert.rejects(createHostReadAuth(otherScope)({workspaceId:'foreign',rootSessionId:'r'}),{code:'WORKSPACE_FORBIDDEN'})
@@ -217,13 +221,16 @@ test('catalog reads a cold bound root via durable inspection; member dispatch st
   assert.equal(await h.read(h.input),true)
   await assert.rejects(h.context(h.input),{code:'PARENT_NOT_LIVE'})
   h.sessions.get('r').events=[]
-  await assert.rejects(h.read(h.input),{code:'MODEL_REQUIRED'})
+  // Cold-but-bound root: the catalog still answers; dispatch is what needs the live parent.
+  assert.equal(await h.read(h.input),true)
 })
 
 test('store ready never replaces host model evidence and absent context authority fails closed',async t=>{
   const h=await modelFixture(t);await h.bind()
   h.sessions.get('r').events=[]
-  await assert.rejects(h.read(h.input),{code:'MODEL_REQUIRED'})
+  // A stored `ready` never substitutes for host evidence: the read may answer (it has to,
+  // so a model can be chosen), but dispatch still refuses before reaching the host.
+  assert.equal(await h.read(h.input),true)
   await assert.rejects(h.context(h.input),{code:'MODEL_REQUIRED'})
   const unsafe=createRootAuthority({controlRoot:h.control,registry:h.registry,lookup:name=>h.services[name]})
   await assert.rejects(unsafe.bound({workspaceId:'w',sessionId:'r'}),{code:'WORKSPACE_AUTH_UNAVAILABLE'})

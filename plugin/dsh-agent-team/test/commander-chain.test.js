@@ -67,8 +67,13 @@ test('commander chain: existing root enters shared form, explicit overall gate b
   assert.equal(find(form.tree,n=>n.props['aria-label']==='绑定角色').props.value,'project-commander')
   assert.equal(find(form.tree,n=>n.props['aria-label']==='已有普通会话 ID').props.value,'root-1')
   assert.equal(h.calls.some(c=>c.body?.action==='session-root-bind'),false)
-  await h.submit(form,'核对并复用（不创建）');h.change(form,'绑定角色','overall-commander')
-  assert.match(text(form.tree),/跨工作区的唯一角色/);assert.equal(button(form.tree,'保存角色绑定').props.disabled,true)
+  // The role select belongs to step 1. Verifying the session advances the flow to the
+  // confirmation step, so the role has to be chosen before the session is verified.
+  h.change(form,'绑定角色','overall-commander')
+  assert.match(text(form.tree),/总指挥跨工作区唯一/)
+  await h.submit(form,'核对并复用（不创建）')
+  // Saving is still a separate confirmation that needs its own acknowledgement.
+  assert.equal(button(form.tree,'保存角色绑定').props.disabled,true)
   h.check(form,'已核对候选会话');await h.submit(form,'保存角色绑定')
   const bind=h.calls.find(c=>c.body?.action==='session-root-bind').body
   assert.equal(bind.slot,'overall-commander');assert.equal(bind.sessionId,'root-1');assert.equal(bind.expectedRevision,0)
@@ -120,6 +125,10 @@ test('network-unknown dispatch persists original ID across repeat click and remo
   assert.equal(h.calls.find(c=>c.body?.action==='task-dispatch-status').body.operationId,original.operationId)
   assert.match(text(h.dispatchView.tree),new RegExp(original.operationId));assert.equal(h.remoteCalls.length,0)
   h.dispatchView.unmount();h.root.unmount()
+  // Opening a drawer persists cockpit mode, so a plain remount lands on the cockpit instead of
+  // the project dashboard. Re-entering the project is what a user does after a restart; the
+  // dispatch journal surviving that is what this test is about.
+  h.storage.set('dsh-agent-team.manager.v1',JSON.stringify({mode:'project',workspaceId:'ws'}))
   const restored=await harness(t,{tracker:true,hasGroup:true,storage:h.storage});await restored.dispatch()
   assert.equal(restored.dispatchText(),'persistent draft');assert.ok(!nodes(restored.dispatchView.tree).some(n=>n.type==='button'&&text(n)==='确认下发任务'))
   button(restored.dispatchView.tree,'按原请求查证').props.onClick();await restored.dispatchView.settle()

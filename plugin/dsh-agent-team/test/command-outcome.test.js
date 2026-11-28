@@ -680,6 +680,8 @@ test('agents expose their own model route and never inherit the parent route',as
     assert.ok(plain.body.agents.every(row=>row.route===null))
   }finally{
     await disposeTestRoot(root)
-    await rm(root2,{recursive:true,force:true})
+    // The second host holds its own subscriptions; removing the directory alone leaves them
+    // live and keeps the test process from exiting.
+    await disposeTestRoot(root2)
   }
 })

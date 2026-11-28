@@ -23,8 +23,22 @@ function harness(t,{kind='command-message',intercept,available=true,roles=['deve
  const element=panel({active:false,service:{},entry:{}});const panelTree=element.type(element.props)
  const collab=nodes(panelTree).find(n=>n.type?.name==='SessionCollaboration');assert.ok(collab)
  slots=[];deps=[];queue=[];cursor=0
- const collabTree=collab.type({...collab.props,workspaceId:'wa',workspaces:[],roots:[],active:false})
- component=nodes(collabTree).find(n=>n.type?.name==='DraftAssistant').type
+ // DraftAssistant only renders inside the "messages" section of SessionCollaboration, so the
+ // default (binding) section legitimately has no draft component. Switch sections first instead
+ // of asserting the component out of a view that never shows it.
+ const collabProps={...collab.props,workspaceId:'wa',workspaces:[],roots:[],active:false}
+ let collabTree=collab.type(collabProps)
+ let draftNode=nodes(collabTree).find(n=>n.type?.name==='DraftAssistant')
+ if(!draftNode){
+  const messagesNav=nodes(collabTree).find(n=>n.type==='button'&&text(n)==='消息协作')
+  assert.ok(messagesNav,'会话协作需提供「消息协作」分区入口')
+  messagesNav.props.onClick()
+  cursor=0
+  collabTree=collab.type(collabProps)
+  draftNode=nodes(collabTree).find(n=>n.type?.name==='DraftAssistant')
+ }
+ assert.ok(draftNode,'会话协作的「消息协作」分区需渲染 DraftAssistant 草稿组件')
+ component=draftNode.type
  slots=[];deps=[];queue=[];cleanups=[];cursor=0
  function render(){cursor=0;tree=component(props);const pending=queue;queue=[];pending.forEach(fn=>fn());return tree}
  async function settle(){for(let i=0;i<5;i++){render();await tick()}return tree}

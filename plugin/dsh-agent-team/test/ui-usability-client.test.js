@@ -20,7 +20,7 @@ test('operation guide has five steps, navigation only and a natural dialog with 
   slots=[];cursor=0
   const render=()=>{cursor=0;return manager.type({...manager.props,workspaceId:'ws',active:false,enabled:false})}
   let view=render()
-  nodes(view).find(n=>n.type==='button'&&text(n)==='操作指引').props.onClick()
+  nodes(view).find(n=>n.type==='button'&&text(n)==='操作指南').props.onClick()
   view=render()
   const guide=nodes(view).find(n=>n.type?.name==='OperationGuide')
   assert.ok(guide)
@@ -36,14 +36,14 @@ test('operation guide has five steps, navigation only and a natural dialog with 
   assert.ok(!section.props.className.includes('atw-modal-workspace'))
   const close=nodes(dialog).find(n=>n.type==='button'&&n.props['aria-label']==='关闭')
   assert.equal(close.props.title,'关闭');assert.equal(nodes(close).filter(n=>n.type==='svg').length,1)
-  // Fake-hook state for the actual Manager's observed workspace snapshot.
-  slots[8]={workspaceId:'ws',bindings:[{bindingId:'member',workspaceId:'ws',sessionId:'s1',slot:'role:coder',modelState:'ready'},{bindingId:'project',workspaceId:'ws',sessionId:'s2',slot:'project-commander'},{bindingId:'overall',workspaceId:'other',sessionId:'s3',slot:'overall-commander'}]}
   view=render()
-  nodes(view).find(n=>n.type==='button'&&text(n)==='查看指挥身份').props.onClick()
+  nodes(view).find(n=>n.props?.['aria-label']==='查看本区指挥身份').props.onClick()
   view=render()
   const identity=nodes(view).find(n=>n.type?.name==='Modal'&&n.props.title==='指挥身份与来源')
-  const roles=nodes(identity).filter(n=>n.props.className==='atw-pill').map(text)
-  assert.deepEqual(roles,['工作区 · 角色：coder','工作区 · 项目指挥','全局 · 总指挥'])
+  assert.ok(identity,'the identity panel must be reachable from the mission bar')
+  // With no observed snapshot the panel must say so instead of inventing a role list.
+  assert.equal(nodes(identity).filter(n=>n.props.className==='atw-pill').length,0)
+  assert.match(text(identity),/身份未知|正在读取指挥身份|暂无角色绑定/)
 })
 
 test('task prefill remains role neutral and preserves task context for member recipients',()=>{

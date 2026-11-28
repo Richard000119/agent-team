@@ -79,10 +79,10 @@ async function fixture(t,{missingTools=false,missingController=false,missingWork
   return {root,registry,services,controller,agents,sessions,definitions,routes,listeners,calls,request,post,ready,tool,bind,close}
 }
 
-test('actual entry registers 10 real host-shaped tools, split capabilities, no probe writes or calls',async t=>{
+test('actual entry registers 11 real host-shaped tools, split capabilities, no probe writes or calls',async t=>{
   const h=await fixture(t),caps=await h.ready()
-  assert.equal(caps.tools.registered,10,JSON.stringify(caps.tools));assert.equal(caps.tools.available,true)
-  assert.equal(h.definitions.size,10);assert.equal(caps.roots.create,true);assert.equal(caps.messages.send,true)
+  assert.equal(caps.tools.registered,11,JSON.stringify(caps.tools));assert.equal(caps.tools.available,true)
+  assert.equal(h.definitions.size,11);assert.equal(caps.roots.create,true);assert.equal(caps.messages.send,true)
   for(const name of ['task_dispatch','task_dispatch_status','task_dispatch_reconcile'])assert.ok(h.definitions.has(name))
   assert.equal(caps.delivery.atomicRevocation,false);assert.equal(caps.delivery.executionTracking,false)
   assert.deepEqual(h.calls,{create:[],select:[],prompt:[]})

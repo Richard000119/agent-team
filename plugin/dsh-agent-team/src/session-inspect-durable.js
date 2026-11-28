@@ -15,6 +15,11 @@
 
 export const rootInspectError = (code, status = 404) => Object.assign(new Error(code), {code, status})
 
+// A refused/forbidden host read is an authorization answer, not a cold session. Falling back to
+// the durable copy would answer a denied read anyway, so those errors always propagate.
+const isHostRefusal = error =>
+  [401, 403].includes(error?.status) || /(PERMISSION|FORBIDDEN|DENIED|AUTH)/.test(String(error?.code ?? ''))
+
 export function createDurableInspectAdapter({lookup, fail: failure = rootInspectError} = {}) {
   // Why a durable read produced no evidence is the one thing an operator cannot see from
   // the outside, and a silent `[]` looks exactly like "this session never chose a model".
@@ -73,6 +78,7 @@ export function createDurableInspectAdapter({lookup, fail: failure = rootInspect
         try {
           live = await controller.inspect(id, call.signal)
         } catch (error) {
+          if (isHostRefusal(error)) throw error
           const cold = await persisted(id)
           if (cold) return cold
           throw error
