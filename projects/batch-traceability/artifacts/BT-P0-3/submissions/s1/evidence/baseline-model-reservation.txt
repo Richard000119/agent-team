@@ -1,0 +1,195 @@
+✔ independent processes reserve one child; killed reserved process never recreates (279.1372ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 379.4514
+✔ independent processes reserve one child; killed reserved process never recreates (276.6402ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 373.087
+✔ independent processes reserve one child; killed reserved process never recreates (278.89ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.1743
+✔ independent processes reserve one child; killed reserved process never recreates (283.6901ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 380.6886
+✖ independent processes reserve one child; killed reserved process never recreates (161.7528ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 265.8021
+
+✖ failing tests:
+
+test at test\model-dispatch-store.test.js:11:1
+✖ independent processes reserve one child; killed reserved process never recreates (161.7528ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at ChildProcess.<anonymous> (file:///C:/Users/Administrator/AppData/Local/Temp/bt-p0-3-base-7375b68f7f184e4bba17437af7269ae1/plugin/dsh-agent-team/test/model-dispatch-store.test.js:13:628)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1172:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+✔ independent processes reserve one child; killed reserved process never recreates (301.8654ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 396.9137
+✔ independent processes reserve one child; killed reserved process never recreates (276.9897ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 374.7779
+✖ independent processes reserve one child; killed reserved process never recreates (142.9766ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.4268
+
+✖ failing tests:
+
+test at test\model-dispatch-store.test.js:11:1
+✖ independent processes reserve one child; killed reserved process never recreates (142.9766ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at ChildProcess.<anonymous> (file:///C:/Users/Administrator/AppData/Local/Temp/bt-p0-3-base-7375b68f7f184e4bba17437af7269ae1/plugin/dsh-agent-team/test/model-dispatch-store.test.js:13:628)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1172:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+✔ independent processes reserve one child; killed reserved process never recreates (275.6974ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 382.0805
+✔ independent processes reserve one child; killed reserved process never recreates (271.5004ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372.7623
+✔ independent processes reserve one child; killed reserved process never recreates (281.2904ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 377.6388
+✖ independent processes reserve one child; killed reserved process never recreates (140.1951ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.4339
+
+✖ failing tests:
+
+test at test\model-dispatch-store.test.js:11:1
+✖ independent processes reserve one child; killed reserved process never recreates (140.1951ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at ChildProcess.<anonymous> (file:///C:/Users/Administrator/AppData/Local/Temp/bt-p0-3-base-7375b68f7f184e4bba17437af7269ae1/plugin/dsh-agent-team/test/model-dispatch-store.test.js:13:628)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1172:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+✔ independent processes reserve one child; killed reserved process never recreates (291.5085ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 389.8753
+✔ independent processes reserve one child; killed reserved process never recreates (283.7183ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 384.1104
+✔ independent processes reserve one child; killed reserved process never recreates (276.2261ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 374.7777
+✔ independent processes reserve one child; killed reserved process never recreates (284.0557ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 387.1499
+✔ independent processes reserve one child; killed reserved process never recreates (294.0109ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 392.6474
+✔ independent processes reserve one child; killed reserved process never recreates (271.3486ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 364.2042

@@ -1,0 +1,126 @@
+✔ durable unique reservation and request fingerprint survive reopening (75.7736ms)
+✔ independent processes reserve one child; killed reserved process never recreates (280.1243ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (450.7057ms)
+✔ P1 different previews across processes share persistent identity occupancy (200.0003ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (94.2534ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1203.3645
+✔ durable unique reservation and request fingerprint survive reopening (77.5274ms)
+✔ independent processes reserve one child; killed reserved process never recreates (277.1151ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (442.9948ms)
+✖ P1 different previews across processes share persistent identity occupancy (147.4262ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (94.6455ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1142.5573
+
+✖ failing tests:
+
+test at test\model-dispatch-store.test.js:27:1
+✖ P1 different previews across processes share persistent identity occupancy (147.4262ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at ChildProcess.<anonymous> (file:///C:/Users/Administrator/AppData/Local/Temp/bt-p0-3-base-7375b68f7f184e4bba17437af7269ae1/plugin/dsh-agent-team/test/model-dispatch-store.test.js:28:1090)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1172:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+✔ durable unique reservation and request fingerprint survive reopening (75.3847ms)
+✔ independent processes reserve one child; killed reserved process never recreates (281.3796ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (439.5455ms)
+✖ P1 different previews across processes share persistent identity occupancy (169.488ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (94.7577ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1157.9043
+
+✖ failing tests:
+
+test at test\model-dispatch-store.test.js:27:1
+✖ P1 different previews across processes share persistent identity occupancy (169.488ms)
+  SyntaxError [Error]: Unexpected end of JSON input
+      at JSON.parse (<anonymous>)
+      at ChildProcess.<anonymous> (file:///C:/Users/Administrator/AppData/Local/Temp/bt-p0-3-base-7375b68f7f184e4bba17437af7269ae1/plugin/dsh-agent-team/test/model-dispatch-store.test.js:28:1090)
+      at ChildProcess.emit (node:events:514:28)
+      at maybeClose (node:internal/child_process:1172:16)
+      at ChildProcess._handle.onexit (node:internal/child_process:335:5)
+✔ durable unique reservation and request fingerprint survive reopening (75.0013ms)
+✔ independent processes reserve one child; killed reserved process never recreates (288.2346ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (453.606ms)
+✔ P1 different previews across processes share persistent identity occupancy (214.446ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (89.2455ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1221.788
+✔ durable unique reservation and request fingerprint survive reopening (79.8829ms)
+✔ independent processes reserve one child; killed reserved process never recreates (278.4818ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (463.3942ms)
+✔ P1 different previews across processes share persistent identity occupancy (227.2278ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (98.8229ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1249.8541
+✔ durable unique reservation and request fingerprint survive reopening (75.4869ms)
+✔ independent processes reserve one child; killed reserved process never recreates (271.2385ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (428.5842ms)
+✔ P1 different previews across processes share persistent identity occupancy (207.9328ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (91.9457ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1175.9122
+✔ durable unique reservation and request fingerprint survive reopening (78.3964ms)
+✔ independent processes reserve one child; killed reserved process never recreates (266.4501ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (435.6971ms)
+✔ P1 different previews across processes share persistent identity occupancy (209.4497ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (99.7922ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1185.6722
+✔ durable unique reservation and request fingerprint survive reopening (72.0276ms)
+✔ independent processes reserve one child; killed reserved process never recreates (284.7828ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (459.9265ms)
+✔ P1 different previews across processes share persistent identity occupancy (208.1067ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (99.1154ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1232.5675
