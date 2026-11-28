@@ -31,6 +31,22 @@ Get-FileHash -LiteralPath $candidate -Algorithm SHA256
 
 宿主正常界面确实要求登录时才由操作者登录；匿名GET401不能证明桌面登出。不要提取token/cookie或为测试开放调试口。新CUA已能读DSH，但曾被用户Escape停止；后续操作须重新协调，不能据此宣称插件管理页已核验。
 
+### 运行中的进程会继续用旧 generation 的真实路径（2026-11-28 事故）
+
+实证：把旧 generation 目录从 `.generations/live/` 移走（为安装新版本腾位置）后，正在运行的 Harness 立刻在任务分组上报
+`HTTP 500 · 任务工具未返回有效结果（退出 2）… can't open file '…live/dsh-agent-team+0.7.0-rc.32+…/src/bridge.py'`。
+原因是 Node 在 import 时把 profile 里的 junction 解析成**真实路径**，进程后续按该真实路径 spawn `bridge.py` / `p0-*.py`、读 `templates/`；目录一旦移动就全部失效，而宿主不会重新解析。
+
+因此安装顺序固定为：
+
+1. 建新 generation 并投影（desired.json / overrides / node_modules junction 全部指向新 id）；
+2. **保留旧 generation 目录原样**，先正常重启 Harness；
+3. 重启确认新版本已加载后，再清理旧 generation。
+
+任何情况下都不得在 Harness 运行期间移动或删除它正在使用的 generation 目录。若已误移，最小恢复是把该目录按**原路径**放回（包内容缺失时可用新 generation 的文件回填——`bridge.py`、`p0-*.py`、`templates/` 在两个版本间未变），并用只读请求自证：
+`'{"action":"snapshot"}' | python -X utf8 <原路径>/src/bridge.py --workspace <工作区>` 返回 `{"ok": true, …}`。
+
+
 ## 旧数据迁移
 
 workspace-*动作经已认证正常宿主入口发送POST /api/agent-team，以真实workspaceId选择注册根，不接收任意目录。以下是维护者请求形状说明，不是要粘贴到DSH聊天发送消息；使用宿主支持的API调用面板/操作入口，未提供的按钮不能自行假设存在。
