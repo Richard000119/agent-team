@@ -43,10 +43,24 @@ async function post(body) {
   return { status: out.status, body: out.json ?? { raw: out.text.slice(0, 400) } }
 }
 
+const errorCode = response => response.body?.error?.code ?? null
+
 async function capabilities() {
   const out = await client.call('/api/agent-team')
   const json = out.json ?? {}
   return { status: out.status, version: json.version ?? null, batch: json.batch ?? null, actions: json.batch?.actions ?? [] }
+}
+
+function writeState(extra) {
+  mkdirSync(dirname(statePath), { recursive: true })
+  const state = {
+    ...extra,
+    checkpoints,
+    passed: checkpoints.filter(row => row.ok).length,
+    total: checkpoints.length,
+  }
+  writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`)
+  return state
 }
 
 // ---------------------------------------------------------------- preflight
@@ -67,21 +81,29 @@ if (phase === 'preflight') {
 
 // ---------------------------------------------------------------- run
 
+/** 从宿主的项目清单取候选目标：排除源工作区与停用工作区，优先有项目指挥的。 */
 async function discover() {
   const overview = await post({ action: 'overview' })
-  const projects = overview.body?.projects ?? overview.body?.data?.projects ?? []
+  const projects = overview.body?.projects ?? []
   const cwd = process.cwd().toLowerCase()
-  const here = projects.find(row => String(row.path ?? '').toLowerCase() === cwd)
-    ?? projects.find(row => cwd.startsWith(String(row.path ?? '∅').toLowerCase()))
-    ?? projects[0]
-  const sourceWorkspaceId = arg('source', here?.workspaceId ?? null)
+  const here = projects.find(row => String(row.path ?? '').toLowerCase() === cwd) ?? null
+  const sourceWorkspaceId = arg('source', here?.id ?? null)
   if (!sourceWorkspaceId) throw new Error('overview 没有返回工作区，请用 --source 指定')
+
   const collab = await post({ action: 'collab-status', workspaceId: sourceWorkspaceId })
-  const rows = collab.body?.rows ?? collab.body?.data?.rows ?? []
-  const candidates = rows
-    .filter(row => row.workspaceId && row.workspaceId !== sourceWorkspaceId)
-    .map(row => ({ workspaceId: row.workspaceId, displayName: row.displayName ?? row.name ?? row.workspaceId, commander: row.commander ?? null }))
-  return { sourceWorkspaceId, candidates }
+  const rows = collab.body?.rows ?? []
+  const commanderOf = new Map(rows.map(row => [row.workspaceId, row.projectCommander ?? row.overallCommander ?? null]))
+
+  const others = projects
+    .filter(row => row.id && row.id !== sourceWorkspaceId && row.enabled !== false)
+    .map(row => ({
+      workspaceId: row.id,
+      displayName: row.title ?? row.id,
+      path: row.path ?? null,
+      commander: commanderOf.get(row.id) ?? null,
+    }))
+    .sort((left, right) => Number(Boolean(right.commander)) - Number(Boolean(left.commander)))
+  return { sourceWorkspaceId, others }
 }
 
 if (phase === 'run') {
@@ -92,9 +114,11 @@ if (phase === 'run') {
     process.exit(3)
   }
 
-  const { sourceWorkspaceId, candidates } = await discover()
-  const picked = candidates.slice(0, 3)
-  if (!record('三个候选目标工作区', picked.length === 3, picked.map(row => row.workspaceId))) process.exit(2)
+  const { sourceWorkspaceId, others } = await discover()
+  const picked = others.slice(0, 3)
+  if (!record('三个候选目标工作区', picked.length === 3, picked.map(row => ({ id: row.workspaceId, title: row.displayName, commander: Boolean(row.commander) })))) {
+    process.exit(2)
+  }
 
   const stamp = new Date().toISOString()
   const created = await post({
@@ -103,80 +127,96 @@ if (phase === 'run') {
     targets: picked.map(row => ({ targetId: row.workspaceId, workspaceId: row.workspaceId, displayName: row.displayName })),
   })
   const batchId = created.body?.batch?.batchId
-  if (!record('batch-create 建三目标批次', created.status === 200 && Boolean(batchId), { status: created.status, batchId, error: created.body?.error })) process.exit(2)
+  if (!record('batch-create 建三目标批次', created.status === 200 && Boolean(batchId), { status: created.status, batchId, error: created.body?.error })) {
+    process.exit(2)
+  }
   let revision = created.body.batch.revision
 
-  // 目标 1：真实下发，核对实际回执
-  const [first, second, third] = picked.map(row => row.workspaceId)
-  const dispatched = await post({
-    action: 'batch-dispatch-target', requestId: `fa-dispatch-${stamp}`, batchId, targetId: first,
-    expectedRevision: revision,
-    text: [
-      `# 现场验收派发（${stamp}）`,
-      '',
-      '目标：确认批次链路在真实宿主上可追溯。',
-      '验收：产出 artifacts/<task-id>/submissions/<submission-id>/deliverables/ 下的说明与 evidence 证据。',
-    ].join('\n'),
-  })
-  let dispatchStatus = dispatched.status
-  let operationId = dispatched.body?.attempt?.operationId ?? dispatched.body?.dispatch?.operationId ?? null
-  if (dispatched.status === 409) {
-    const reconciled = await post({ action: 'batch-reconcile', operationId })
-    record('batch-dispatch-target 真实回执', reconciled.status === 200, { dispatch: dispatched.body?.error?.code, reconcile: reconciled.body?.attempt?.status ?? reconciled.body?.status })
-    operationId = operationId ?? reconciled.body?.attempt?.operationId ?? null
-  } else {
-    record('batch-dispatch-target 真实回执', dispatched.status === 200, { status: dispatched.status, operationId, error: dispatched.body?.error })
-    revision = dispatched.body?.revision ?? revision
+  // 真实下发：按候选顺序尝试，直到有一个工作区真的收下指令。
+  const attemptLog = []
+  let dispatchedTarget = null
+  let operationId = null
+  let dispatchFailure = null
+  for (const row of picked) {
+    if (dispatchedTarget) break
+    const response = await post({
+      action: 'batch-dispatch-target', requestId: `fa-dispatch-${stamp}-${row.workspaceId.slice(0, 8)}`,
+      batchId, targetId: row.workspaceId, expectedRevision: revision,
+      text: [
+        '# 现场验收派发',
+        '',
+        `目标：确认批次链路在真实宿主上可追溯（${stamp}）。`,
+        '验收：产出 artifacts/<task-id>/submissions/<submission-id>/deliverables/ 下的说明与 evidence 证据。',
+      ].join('\n'),
+    })
+    const code = errorCode(response)
+    operationId = response.body?.attempt?.operationId ?? response.body?.dispatch?.operationId ?? operationId
+    attemptLog.push({ targetId: row.workspaceId, title: row.displayName, status: response.status, code })
+    if (response.status === 200) {
+      dispatchedTarget = row.workspaceId
+      revision = response.body?.revision ?? revision
+    } else if (code === 'ATTEMPT_UNSETTLED') {
+      dispatchFailure = code
+    } else {
+      dispatchFailure = code
+    }
   }
+  record('batch-dispatch-target 真实回执', Boolean(dispatchedTarget), { dispatchedTarget, operationId, attempts: attemptLog, lastCode: dispatchFailure })
 
-  // 看板：三个目标的状态与角色提示必须区分开
+  // 看板：三个目标的状态与角色提示必须区分开。
   const board = await post({ action: 'batch-board', batchId })
   const rows = board.body?.targets ?? []
   record('batch-board 三目标可见', board.status === 200 && rows.length === 3, { count: rows.length, scope: board.body?.scope })
-  const rowFirst = rows.find(row => row.targetId === first)
-  const rowSecond = rows.find(row => row.targetId === second)
-  record('目标1 派发状态来自权威来源',
-    Boolean(rowFirst) && ['accepted', 'unknown', 'reserved', 'dispatched', 'pending'].includes(rowFirst.dispatch.status),
-    rowFirst?.dispatch)
-  record('目标2 未下发仍显示待派发提示',
-    rowSecond?.guide?.action === 'batch-dispatch-target' || rowSecond?.dispatch.status === 'pending',
-    { action: rowSecond?.guide?.action, status: rowSecond?.dispatch.status })
+  const rowOf = targetId => rows.find(row => row.targetId === targetId) ?? null
+  const firstRow = dispatchedTarget ? rowOf(dispatchedTarget) : null
+  record('已派发目标的状态来自权威来源',
+    Boolean(firstRow) && ['accepted', 'unknown', 'reserved', 'dispatched', 'pending'].includes(firstRow.dispatch?.status),
+    firstRow?.dispatch)
+  const pendingRow = rows.find(row => row.targetId !== dispatchedTarget) ?? null
+  record('未下发目标显示待派发提示',
+    Boolean(pendingRow) && (pendingRow.guide?.action === 'batch-dispatch-target' || pendingRow.dispatch?.status === 'pending'),
+    { targetId: pendingRow?.targetId, action: pendingRow?.guide?.action, status: pendingRow?.dispatch?.status })
+  const waiveTarget = rows
+    .map(row => row.targetId)
+    .filter(targetId => targetId !== dispatchedTarget)
+    .at(-1) ?? null
 
-  // 目标 3：显式豁免（记录理由/主体/时间，投递未知时保留查证事项）
-  const waived = await post({
-    action: 'batch-waive-target', requestId: `fa-waive-${stamp}`, batchId, targetId: third,
-    expectedRevision: board.body?.batch?.revision ?? revision,
-    reason: '现场验收：该目标本轮不派发，显式豁免以核对关批守卫与提示',
-  })
+  // 显式豁免：记录理由/主体/时间；投递未知时保留查证事项。
+  const waived = waiveTarget
+    ? await post({
+      action: 'batch-waive-target', requestId: `fa-waive-${stamp}`, batchId, targetId: waiveTarget,
+      expectedRevision: board.body?.batch?.revision ?? revision,
+      reason: '现场验收：该目标本轮不派发，显式豁免以核对关批守卫与提示',
+    })
+    : { status: 0, body: {} }
   record('batch-waive-target 记录豁免', waived.status === 200,
-    { status: waived.status, waiver: waived.body?.waiver, error: waived.body?.error })
+    { targetId: waiveTarget, status: waived.status, waiver: waived.body?.waiver, error: waived.body?.error })
 
   const afterWaive = await post({ action: 'batch-board', batchId })
-  const rowThird = (afterWaive.body?.targets ?? []).find(row => row.targetId === third)
+  const waivedRow = (afterWaive.body?.targets ?? []).find(row => row.targetId === waiveTarget) ?? null
   record('豁免在看板上可见且有下一步提示',
-    Boolean(rowThird?.waiver) && rowThird?.guide?.action === 'batch-close',
-    { waiver: rowThird?.waiver, action: rowThird?.guide?.action })
+    Boolean(waivedRow?.waiver) && waivedRow?.guide?.action === 'batch-close',
+    { waiver: waivedRow?.waiver, action: waivedRow?.guide?.action })
 
-  // 关批守卫：目标 1 尚无回报，关批必须被拒并说明原因
+  // 关批守卫：还有目标没回报，关批必须被拒并说明原因。
+  const currentRevision = afterWaive.body?.batch?.revision ?? revision
   const premature = await post({
-    action: 'batch-close', requestId: `fa-close-early-${stamp}`, batchId,
-    expectedRevision: afterWaive.body?.batch?.revision ?? revision,
+    action: 'batch-close', requestId: `fa-close-early-${stamp}`, batchId, expectedRevision: currentRevision,
   })
   record('关批守卫：未回报目标被拒绝并给出原因',
-    premature.status === 409 && ['CLOSE_UNSETTLED', 'ATTEMPT_UNSETTLED'].includes(premature.body?.error?.code),
-    { status: premature.status, code: premature.body?.error?.code, message: premature.body?.error?.message })
+    premature.status === 409 && ['CLOSE_UNSETTLED', 'ATTEMPT_UNSETTLED'].includes(errorCode(premature)),
+    { status: premature.status, code: errorCode(premature), message: premature.body?.error?.message })
 
-  // 独立审核守卫：同一主体键不能自审
+  // 独立审核守卫：同一主体键不能自审。
   const selfReview = await post({
-    action: 'task-review', requestId: `fa-review-${stamp}`, batchId, targetId: first,
-    expectedRevision: afterWaive.body?.batch?.revision ?? revision,
-    submissionId: 'sub-none', decision: 'approved', feedback: '现场验收自审探测',
+    action: 'task-review', requestId: `fa-review-${stamp}`, batchId, targetId: dispatchedTarget ?? picked[0].workspaceId,
+    expectedRevision: currentRevision, submissionId: 'sub-none', decision: 'approved', feedback: '现场验收自审探测',
   })
   record('独立审核守卫：自审被拒',
-    ['SELF_REVIEW_FORBIDDEN', 'SUBMISSION_NOT_FOUND'].includes(selfReview.body?.error?.code),
-    { status: selfReview.status, code: selfReview.body?.error?.code })
+    ['SELF_REVIEW_FORBIDDEN', 'SUBMISSION_NOT_FOUND'].includes(errorCode(selfReview)),
+    { status: selfReview.status, code: errorCode(selfReview) })
 
-  // 旧记录查询：批次目录与单批次读取都能回到同一条记录
+  // 旧记录查询：批次目录与单批次读取落到同一条记录。
   const list = await post({ action: 'batch-list' })
   const inList = (list.body?.batches ?? []).some(row => row.batchId === batchId)
   const fetched = await post({ action: 'batch-get', batchId })
@@ -184,14 +224,12 @@ if (phase === 'run') {
     list.status === 200 && inList && fetched.status === 200,
     { inList, state: fetched.body?.batch?.state, revision: fetched.body?.batch?.revision })
 
-  mkdirSync(dirname(statePath), { recursive: true })
-  const state = {
+  const state = writeState({
     at: stamp, base, version: caps.version, batchId, sourceWorkspaceId,
-    targets: { dispatched: first, pending: second, waived: third },
-    operationId, checkpoints,
-    passed: checkpoints.filter(row => row.ok).length, total: checkpoints.length,
-  }
-  writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`)
+    targets: { dispatched: dispatchedTarget, waived: waiveTarget, all: picked.map(row => row.workspaceId) },
+    operationId, attemptLog,
+    board: rows.map(row => ({ targetId: row.targetId, dispatch: row.dispatch?.status, delivery: row.delivery?.state, waiver: Boolean(row.waiver), guide: row.guide?.action })),
+  })
   console.log(`\n${state.passed}/${state.total} 通过；状态写入 ${statePath}`)
   if (state.passed !== state.total) process.exitCode = 1
   else console.log('下一步：重启 DSH，然后跑 --phase verify 核对重启恢复与旧记录。')
@@ -205,16 +243,17 @@ if (phase === 'verify') {
   const rows = board.body?.targets ?? []
   record('重启后仍能读取原批次', board.status === 200 && rows.length === 3,
     { status: board.status, count: rows.length, revision: board.body?.batch?.revision })
-  const waived = rows.find(row => row.targetId === state.targets.waived)
+  const waived = rows.find(row => row.targetId === state.targets.waived) ?? null
   record('重启后豁免仍可查', Boolean(waived?.waiver?.reason), waived?.waiver)
-  const dispatched = rows.find(row => row.targetId === state.targets.dispatched)
+  const dispatched = rows.find(row => row.targetId === state.targets.dispatched) ?? null
   record('重启后派发回执仍可查', Boolean(dispatched?.dispatch?.lastAttempt?.operationId || dispatched?.dispatch?.link),
     dispatched?.dispatch?.lastAttempt ?? dispatched?.dispatch?.link)
-  const version = await capabilities()
-  record('重启后宿主已换新世代', version.version !== state.version || version.actions.includes('batch-close'),
-    { before: state.version, after: version.version })
-  const total = checkpoints.length
+  const caps = await capabilities()
+  record('重启后宿主已换新世代', caps.version !== state.version || caps.actions.includes('batch-close'),
+    { before: state.version, after: caps.version })
+  const verified = { ...state, verifyCheckpoints: checkpoints, verifiedAt: new Date().toISOString() }
+  writeFileSync(statePath, `${JSON.stringify(verified, null, 2)}\n`)
   const passed = checkpoints.filter(row => row.ok).length
-  console.log(`\n${passed}/${total} 通过`)
-  if (passed !== total) process.exitCode = 1
+  console.log(`\n${passed}/${checkpoints.length} 通过`)
+  if (passed !== checkpoints.length) process.exitCode = 1
 }
