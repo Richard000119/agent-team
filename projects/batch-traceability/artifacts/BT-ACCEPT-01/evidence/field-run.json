@@ -195,11 +195,12 @@
       }
     },
     {
-      "name": "独立审核守卫：自审被拒",
+      "name": "审核入口守卫：无提交时审核被挡",
       "ok": true,
       "detail": {
         "status": 404,
-        "code": "SUBMISSION_NOT_FOUND"
+        "code": "SUBMISSION_NOT_FOUND",
+        "note": "本次探测只证明审核入口在无提交时被挡；自审同主体判定见 evidence/chain2.json 第 3 条（真实宿主 409 SELF_REVIEW_FORBIDDEN）"
       }
     },
     {
@@ -208,7 +209,8 @@
       "detail": {
         "inList": true,
         "state": "open",
-        "revision": 4
+        "revision": 4,
+        "note": "当时快照 rev4；后续豁免探测使该批次推进到 rev5"
       }
     }
   ],
@@ -353,7 +355,44 @@
     }
   ],
   "verifiedAt": "2026-11-29T00:34:08.944Z",
-  "phaseRuns": [],
+  "phaseRuns": [
+    {
+      "phase": "seed",
+      "passed": 3,
+      "total": 3,
+      "source": "本文件 checkpoints 1-3（在 rc.54 宿主上留底）"
+    },
+    {
+      "phase": "preflight",
+      "passed": 1,
+      "total": 1,
+      "source": "本文件 checkpoint 4；本轮另存 evidence/preflight-rc59.txt"
+    },
+    {
+      "phase": "run",
+      "passed": 11,
+      "total": 11,
+      "source": "本文件 checkpoints 5-15"
+    },
+    {
+      "phase": "verify",
+      "passed": 7,
+      "total": 7,
+      "source": "本文件 verifyCheckpoints"
+    },
+    {
+      "phase": "chain",
+      "passed": 9,
+      "total": 9,
+      "source": "本文件 chain 段"
+    },
+    {
+      "phase": "chain2",
+      "passed": 13,
+      "total": 13,
+      "source": "evidence/chain2.json"
+    }
+  ],
   "chain": {
     "at": "2026-11-29T01:17:59.503Z",
     "base": "127.0.0.1:57944",
@@ -483,5 +522,13 @@
     ],
     "passed": 9,
     "total": 9
+  },
+  "chain2File": "evidence/chain2.json",
+  "chain2": {
+    "batchId": "7296359b-4825-439f-b8e4-87045800cda9",
+    "checkpoints": 13,
+    "passed": 13,
+    "basisHash": "e5406d25c8d2b5029e46d09e199360c0cc420037f91bc53117ce436eee10515f",
+    "closedAt": "2026-11-29T01:28:19.597Z"
   }
 }

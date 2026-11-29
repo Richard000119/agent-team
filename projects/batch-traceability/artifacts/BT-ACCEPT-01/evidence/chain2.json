@@ -1,0 +1,194 @@
+{
+  "at": "2026-11-29T01:27:31.393Z",
+  "base": "http://127.0.0.1:57944",
+  "batchId": "7296359b-4825-439f-b8e4-87045800cda9",
+  "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+  "checkpoints": [
+    {
+      "name": "建批（自审/关批链路）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "batchId": "7296359b-4825-439f-b8e4-87045800cda9"
+      }
+    },
+    {
+      "name": "真实下发",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "attempt": "accepted",
+        "attemptNo": 1,
+        "operationId": "e59fa08e-6842-4e4c-9cb5-397aa9439adc",
+        "commandId": "5d649cda-5b54-4b73-9033-0db783ea1d95",
+        "reservedAt": "2026-11-29T01:27:30.997Z",
+        "acceptedAt": "2026-11-29T01:27:31.387Z",
+        "revision": 3,
+        "note": "回执取 batch-get 的 targets[0].dispatch[0]"
+      }
+    },
+    {
+      "name": "同主体自审被拒（真实宿主）",
+      "ok": true,
+      "detail": {
+        "action": "task-review",
+        "subject": "session:session-a3e4db4a-4ebc-434d-96a2-17bd3d3c5be3",
+        "principalKey": "field-acceptance-exec",
+        "submissionId": "70cf7b40-5850-47b2-ac7d-d173683e1c22",
+        "status": 409,
+        "code": "SELF_REVIEW_FORBIDDEN",
+        "message": "执行者不能审核自己的提交"
+      }
+    },
+    {
+      "name": "会话提交已登记",
+      "ok": true,
+      "detail": {
+        "revision": 6,
+        "submissionId": "70cf7b40-5850-47b2-ac7d-d173683e1c22",
+        "principalKey": "field-acceptance-exec"
+      }
+    },
+    {
+      "name": "控制台独立复核",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "reviewId": "485f114b-71c7-4b8c-957f-e82a46ec98e4",
+        "independence": null,
+        "revision": 7
+      }
+    },
+    {
+      "name": "关批后仍可生成汇总",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\dsh-agent-team\\.agent-team-manager\\batch-traceability\\reports\\7296359b-4825-439f-b8e4-87045800cda9\\summary.md",
+        "sha256": "1f86dc1ef6198abe31d55455ab9c519ca86d6d5877054101e97bb94ff5239543"
+      }
+    },
+    {
+      "name": "复核结论已登记（approved）",
+      "ok": true,
+      "detail": {
+        "revision": 7,
+        "submissionId": "70cf7b40-5850-47b2-ac7d-d173683e1c22",
+        "reviewId": "485f114b-71c7-4b8c-957f-e82a46ec98e4",
+        "decision": "approved",
+        "independence": {
+          "identitySource": "owner-peer",
+          "verified": false
+        }
+      }
+    },
+    {
+      "name": "回报可读",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "reportId": "77dc219f-d00c-48a5-b935-d810fd4235b3",
+        "reportRevision": 1,
+        "reportHash": "a9dc5b780e31c7a853ff69cadcadd5b5cadddcc38aba0601d3b2389d58695b6a",
+        "revision": 8,
+        "error": null
+      }
+    },
+    {
+      "name": "关批并固定依据",
+      "ok": true,
+      "detail": {
+        "state": "closed",
+        "closedAt": "2026-11-29T01:28:19.597Z",
+        "basisHash": "e5406d25c8d2b5029e46d09e199360c0cc420037f91bc53117ce436eee10515f",
+        "adoptKind": "report",
+        "reportId": "77dc219f-d00c-48a5-b935-d810fd4235b3",
+        "reviewId": "485f114b-71c7-4b8c-957f-e82a46ec98e4",
+        "note": "closeDecision 由 batch-board 返回（batch-get 的 batch 不含该字段）"
+      }
+    },
+    {
+      "name": "关批后提交被挡（BATCH_CLOSED）",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "code": "BATCH_CLOSED",
+        "message": "BATCH_CLOSED"
+      }
+    },
+    {
+      "name": "关批重放幂等（同 requestId）",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "replayed": true
+      }
+    },
+    {
+      "name": "关批后看板只读提示",
+      "ok": true,
+      "detail": {
+        "state": "closed",
+        "guideTitle": "批次已关闭：只允许读取与对账",
+        "guideAction": null
+      }
+    },
+    {
+      "name": "关批后可生成汇总",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "path": "C:\\Users\\Administrator\\AppData\\Local\\dsh-agent-team\\.agent-team-manager\\batch-traceability\\reports\\7296359b-4825-439f-b8e4-87045800cda9\\summary.md",
+        "sha256": "d938857ae2d8baebab994b3ca5c7c4fa4e820b517ad631d585f480c96d66603a"
+      }
+    }
+  ],
+  "revision": 3,
+  "operationId": null,
+  "batchRevision": 3,
+  "association": {
+    "taskId": "ACC-FIELD-02",
+    "taskEntityId": "991882a3-0a30-4b3b-a404-c9c8d2f316e8",
+    "missionId": "05585203-f390-4e57-a5de-013065f1a78a",
+    "mode": "created",
+    "acceptedAt": "2026-11-29T01:27:46.391Z",
+    "bindingRevision": 4
+  },
+  "submission": {
+    "submissionId": "70cf7b40-5850-47b2-ac7d-d173683e1c22",
+    "manifestHash": "5ed4604ececca91d351c4d47a12a6f42a4d21587b30c5c7e617809c50c20e434",
+    "principalKey": "field-acceptance-exec",
+    "identitySource": "owner-registration",
+    "location": "artifacts/ACC-FIELD-02/submissions/70cf7b40-5850-47b2-ac7d-d173683e1c22",
+    "createdAt": "2026-11-29T01:27:48.295Z"
+  },
+  "closedAt": null,
+  "basisHash": null,
+  "finishedAt": "2026-11-29T01:28:19.615Z",
+  "reviewId": "485f114b-71c7-4b8c-957f-e82a46ec98e4",
+  "reportId": "77dc219f-d00c-48a5-b935-d810fd4235b3",
+  "reportHash": "a9dc5b780e31c7a853ff69cadcadd5b5cadddcc38aba0601d3b2389d58695b6a",
+  "closeDecision": {
+    "closedAt": "2026-11-29T01:28:19.597Z",
+    "subject": "owner",
+    "note": "现场验收：自审与关批守卫",
+    "targets": [
+      {
+        "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+        "kind": "report",
+        "reportId": "77dc219f-d00c-48a5-b935-d810fd4235b3",
+        "reportRevision": 1,
+        "reportHash": "a9dc5b780e31c7a853ff69cadcadd5b5cadddcc38aba0601d3b2389d58695b6a",
+        "reportPath": "projects/workbench-acceptance/artifacts/ACC-FIELD-02/report-1.md",
+        "submissionId": "70cf7b40-5850-47b2-ac7d-d173683e1c22",
+        "reviewId": "485f114b-71c7-4b8c-957f-e82a46ec98e4",
+        "independenceBasis": {
+          "identitySource": "owner-peer",
+          "verified": false
+        },
+        "pendingOperationId": null
+      }
+    ],
+    "basisHash": "e5406d25c8d2b5029e46d09e199360c0cc420037f91bc53117ce436eee10515f"
+  }
+}

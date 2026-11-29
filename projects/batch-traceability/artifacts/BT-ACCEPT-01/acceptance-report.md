@@ -1,23 +1,24 @@
-# BT-ACCEPT-01 现场验收报告（第 3 版，补跑 AC④ 真实链路）
+# BT-ACCEPT-01 现场验收报告（第 4 版：补 AC② 自审真实探测 + 证据口径修正）
 
-- 记录时间：2026-11-29 02:18–02:24（rc.54 留底 + 第一次重启）／08:26–08:33（rc.59 验收与复核）／09:17–09:18（AC④ 接单→提交→审核→回报→关批）
-- 宿主：DSH Desktop `0.7.0-rc.54` → **`0.7.0-rc.59`**（重启后 `/api/agent-team` 载入 18 个动作，缺失 0）
-- 驱动：`plugin/dsh-agent-team/scripts/acceptance/field-acceptance.mjs`（`--phase seed|preflight|run|verify`）；AC④ 链路用 `scripts/acceptance/_chain-*.mjs` 直接打真实路由
+- 记录时间：2026-11-29 02:18–02:24（rc.54 留底 + 第一次重启）／08:26–08:33（rc.59 验收）／09:17–09:18（AC④ 链路 `fe58bc6f`）／09:27–09:28（AC② 自审与关批守卫链路 `7296359b`）
+- 宿主：DSH Desktop `0.7.0-rc.54` → **`0.7.0-rc.59`**（`/api/agent-team` 载入 18 个动作，缺失 0）
+- 驱动：`plugin/dsh-agent-team/scripts/acceptance/field-acceptance.mjs`（`--phase seed|preflight|run|verify`）；两条链路分别用 `scripts/acceptance/_chain-*.mjs`、`_chain2*.mjs`、`_rebind.mjs` 直接打真实路由
 - 账本（绝对路径，SQLite + WAL）：`C:\Users\Administrator\AppData\Local\dsh-agent-team\.agent-team-manager\batch-traceability\batches.sqlite3`（写入主要落在 `-wal`）
-- 证据：`evidence/field-run.json`（`preRestart` / `phaseRuns` / `verifyCheckpoints` / **`chain`**）、`evidence/preflight-rc54.txt`、`evidence/full-suite.log`
+- 证据：`evidence/field-run.json`（`preRestart` / `phaseRuns` / `verifyCheckpoints` / `chain` / `chain2File`）、`evidence/chain2.json`、`evidence/preflight-rc54.txt`、`evidence/preflight-rc59.txt`、`evidence/suite-after-chain.log`
 
 ## 0. 与上一版的差异
 
-第 2 版按第 1 次审核意见修订（引证、口径、检查点命名）。第 3 版只补一件事：**AC④ 的真实链路补跑**，并把 AC① 从「部分满足」升到「满足」。
+第 4 版按第 3 次审核意见逐条修正，并补一次真实的自审探测。
 
-| 项 | 第 2 版 | 第 3 版 |
+| 项 | 第 3 版问题（审核意见） | 第 4 版处理 |
 | --- | --- | --- |
-| AC① | 部分满足（账本 associations/submissions/reviews/reports 为空表） | **满足**：真实批次 `fe58bc6f` 里接单、提交、审核、回报、关批逐环有实例（§2.1） |
-| AC④ | 未满足，交发布方裁决 | **满足**：真实任务 `ACC-FIELD-01` 走完 接单→提交→独立审核→回报→关批（§5） |
-| AC② | 部分满足 | 部分满足，但补了一个真实 `batch-accept-reconcile` 提示实例（§3） |
-| 改动 | — | 临时把项目指挥槽位改绑到验收会话，链路跑完立即改回原会话（§5.2） |
+| AC② 自审证据 | `field-run.json` 第 14 条叫「独立审核守卫：自审被拒」，实际只是 404 `SUBMISSION_NOT_FOUND`，且脚本早已改名，证据与脚本不同源 | 该条改名为「审核入口守卫：无提交时审核被挡」并注明自审同主体判定另见；**新增真实探测**：同主体 `task-review` → 409 `SELF_REVIEW_FORBIDDEN`（`evidence/chain2.json` 第 3 条） |
+| `phaseRuns` | 空数组，但报告把它当证据 | 按阶段落地为 `seed 3/3`、`preflight 1/1`、`run 11/11`、`verify 7/7`、`chain 9/9`、`chain2 13/13`，每条带 `source` 指向对应检查点 |
+| 关批后只读 | 报告称 409 `BATCH_CLOSED` / `replayed:true`，证据没落盘 | 第二链路把两者都落盘：`chain2.json` 第 10、11 条 |
+| §1 时间链 | 把 08:33 的 preflight 说成 `field-run.json` run 段第一条检查点（该段落盘于 08:28，不能互证） | 删除该行，改为引用 `evidence/preflight-rc59.txt`（本轮补采：`57944 → 0.7.0-rc.59`、18 动作、缺 0） |
+| 旧记录 revision | §2/§3 写 `c5db14d8` rev4 | 标注为「当时 rev4，后续豁免探测推进到 rev5」 |
 
-## 1. 重启事实链（不再混用日志）
+## 1. 重启事实链（不混用日志）
 
 | 时刻 | 事实 | 证据 |
 | --- | --- | --- |
@@ -26,11 +27,11 @@
 | 02:24:04 | 复查「停止后仍在运行：无」 | 同日志 L4 |
 | 02:24:06 | 重新拉起 `DSH Desktop.exe` | 同日志 L5 |
 | 02:24:16 | 端口探测选中 `43127`，该端口回 **401**（同进程裸 API），preflight 五次全失败 exit 3 | 同日志 L6–L28 |
-| 08:26:32 | 对 `51195` 跑 preflight：`version=0.7.0-rc.59`，**18 个动作 / 缺失 0** | 本机实测（会话 m01229 附近） |
-| 08:27:00 | 又发生一次重启：所有 DSH Desktop 进程 StartTime 均为 08:27:00–08:27:01，界面换到 `57944`；账本记录仍可读 | 进程表 + `field-run.json` verify 段 |
-| 08:33 | 对 `57944` 再跑 preflight：`0.7.0-rc.59`、18 动作、缺 0 | `field-run.json` run 阶段第 1 条检查点 |
+| 08:26:32 | 对 `51195` 跑 preflight：`version=0.7.0-rc.59`，**18 个动作 / 缺失 0** | 会话实测（该次未落盘，见下条补采） |
+| 08:27:00 | 又发生一次重启：DSH Desktop 各进程 StartTime 08:27:00–08:27:01，界面换到 `57944`；账本记录仍可读 | 进程表 + `field-run.json` verify 段 |
+| 09:27 | 对 `57944` 补采 preflight：`0.7.0-rc.59`、18 动作、缺 0 | `evidence/preflight-rc59.txt` |
 
-结论：换代是真的（7 → 18 个动作、版本号变化），但**不是** 02:23 那份日志自证的结果——那份日志只证明了进程被杀掉并重新拉起，而它自己的前置检查因为选错端口报了旧世代。端口选择已修（提交 `c6fac83`：只认 200，401 不算界面）。
+结论：换代是真的（7 → 18 个动作、版本号变化），但**不是** 02:23 那份日志自证的结果——那份日志只证明进程被杀掉并重新拉起，它自己的前置检查因为选错端口报了旧世代。端口选择已修（提交 `c6fac83`：只认 200，401 不算界面）。
 
 ## 2. AC① 从原始批次逐目标定位派发、任务、产物版本、审核、回报与关批依据 —— **满足**
 
@@ -74,7 +75,8 @@
 - 未回报关批：409 `CLOSE_UNSETTLED`，报文逐字为
   `目标 133ca73e-09ce-442f-acf8-eb5e104757a8（NO_SUBMISSION）、92ab26c6-5281-4d56-9cb8-3247acdde1db（NO_SUBMISSION） 还没有回报或豁免`
 - 控制台代接单：403 `ASSOCIATION_FORBIDDEN`（`authorizeAcceptance`，`src/batch-service.js:591`）——这条在改绑前后都实测过：改绑前是 403，改绑后才 200。
-- 关批后写操作：409 `BATCH_CLOSED`（链路结束后重试 `task-submit` 得此码），读取与 `batch-summary` 仍 200。
+- 关批后写操作：409 `BATCH_CLOSED`（第二链路 `7296359b` 关批后重试 `task-submit` 得此码，见 `evidence/chain2.json` 第 10 条），读取与 `batch-summary` 仍 200。
+- **自审被拒**（第 4 版新增，真实宿主）：同一主体（`field-acceptance-exec` / 同一会话 `session-a3e4db4a…`）对自己刚提交的 `70cf7b40…` 调 `task-review` → **409 `SELF_REVIEW_FORBIDDEN`**「执行者不能审核自己的提交」（`src/batch-service.js:1025`，先判自审再判角色）。随后换成控制台 owner 复核才通过（`reviewId 485f114b…`，独立性与提交主体不同）。
 
 **缺口**：`ATTEMPT_UNSETTLED`（投递未知）在真实批次里仍没有实例——要制造它得让投递卡在 `unknown`，本轮没有人为破坏投递。它由代码（`src/batch-service.js` 的 `ATTEMPT_UNSETTLED` 分支）与单测 `test/batch-waive-close.test.js`「未结算投递守卫」覆盖。
 
@@ -87,7 +89,7 @@
 | 重启后仍能读取重启前的批次 | PASS `9e28255c…`，3 目标，rev 3 |
 | 重启前的真实投递回执仍在 | PASS attempt#1 accepted，operationId `04af7d8d…`，commandId `fdab1bec…` |
 | 旧记录出现在批次目录里 | PASS `batch-list` 含该批次（open，rev 3，3 目标） |
-| 重启后仍能读取本轮批次 | PASS `c5db14d8…`，rev 4 |
+| 重启后仍能读取本轮批次 | PASS `c5db14d8…`，当时 rev 4（后续豁免探测推进到 rev 5） |
 | 重启后豁免仍可查 | PASS 理由/范围/主体/时间齐全 |
 | 重启后派发回执仍可查 | PASS operationId `05979aac…` accepted |
 | 重启后动作集扩到全集 | PASS before rc.54/7 → after rc.59/18 |
@@ -123,8 +125,10 @@
 | --- | --- | --- |
 | 09:15:19 | `session-root-bind`（owner）`project-commander@92ab26c6` → `session-a3e4db4a…` | 200，binding `c3f7d15d…`，rev 1 → **2** |
 | 09:17:24 | `principal-register`：`field-acceptance-exec`（roles `executor`，绑定同一会话，`owner-registration`） | 200，rev 1 |
-| 09:17:41 | 链路关批完成 | `fe58bc6f` rev 9 |
+| 09:17:41 | 链路 `fe58bc6f` 关批完成 | rev 9 |
 | 09:18:02 | `session-root-bind`（owner）改回 → `session-6b0abaac…` | 200，binding `c3f7d15d…`，rev 2 → **3** |
+| 09:27:33 | 第 4 版补 AC② 自审探测：再改绑到 `session-a3e4db4a…` | 200，rev 3 → **4** |
+| 09:28:19 | 链路 `7296359b` 关批完成；09:28:33 改回 `session-6b0abaac…` | 200，rev 4 → **5** |
 
 改绑前实测 `batch-accept-target` 403 `ASSOCIATION_FORBIDDEN`，改绑后 200；恢复后再读批次仍可读，说明绑定不改变账本。项目指挥回到原会话后，期间的旧动作可能遇到一次 `BINDING_STALE`，重新读取即可。
 
@@ -136,32 +140,55 @@
 - 一次失败的接单留在批次 `c5db14d8` 的目标 `92ab26c6` 上（intent 无 result，guide=`batch-accept-reconcile`），原因是当时选的 mission `workbench-v10` 已 completed；它被保留为「半途接单要对账」的真实样本，没有删账。
 - 同一链路的自动化覆盖：`test/batch-waive-close.test.js` 12 例、`test/batch-board.test.js` 15 例、`test/batch-board-guide.test.js` 13 例、`test/batch-draft.test.js` 15 例、`test/batch-delivery.test.js`、`test/batch-contract-parity.test.js`，批次组 73 例全绿；全量 `node test/run-suite.mjs --all` = **1190 tests / 1187 pass / 0 fail / 3 skip**。
 
+### 5.4 第二链路 `7296359b`（第 4 版新增：自审约束 + 关批后守卫）
+
+目的：把 AC② 的「自审约束」和「关批后只读」从「只有代码与单测」变成真实宿主实例。批次 `7296359b-4825-439f-b8e4-87045800cda9`，单目标 `92ab26c6…`，`evidence/chain2.json` 13/13 PASS。
+
+| 检查点 | 真实值 |
+| --- | --- |
+| 建批 + 真实下发 | rev 1 → 3；attempt#1 `accepted`，operationId `e59fa08e-6842-4e4c-9cb5-397aa9439adc`，commandId `5d649cda-5b54-4b73-9033-0db783ea1d95`，acceptedAt `01:27:31.387Z` |
+| 接单建任务 | 任务 `ACC-FIELD-02`，taskEntityId `991882a3-0a30-4b3b-a404-c9c8d2f316e8`，接单主体 `session:session-a3e4db4a…`，rev 5 |
+| 提交 | `submissionId 70cf7b40-5850-47b2-ac7d-d173683e1c22`，manifestHash `5ed4604e…`，principalKey `field-acceptance-exec`，rev 6 |
+| **同主体自审** | **409 `SELF_REVIEW_FORBIDDEN`「执行者不能审核自己的提交」**（rev 6，同一会话、同一主体键） |
+| 控制台复核 | `reviewId 485f114b-71c7-4b8c-957f-e82a46ec98e4`，`approved`，审核主体 `owner:owner`，rev 7 |
+| 回报 | `reportId 77dc219f-d00c-48a5-b935-d810fd4235b3`，rev 1，`reportHash a9dc5b78…`，rev 8 |
+| 关批 | `state closed`，`closedAt 2026-11-29T01:28:19.597Z`，`basisHash e5406d25c8d2b5029e46d09e199360c0cc420037f91bc53117ce436eee10515f`，rev 9；`decision.targets[0].kind = report` |
+| 关批后提交 | 409 `BATCH_CLOSED` |
+| 关批重放（同 requestId） | 200，`replayed:true` |
+| 关批后看板 | `state=closed`，guide = `批次已关闭：只允许读取与对账`（`action=null`） |
+| 关批后汇总 | 200，`…\reports\7296359b-…\summary.md`，sha256 `d938857a…` |
+
+改绑与恢复：`project-commander@92ab26c6` 本轮从 rev 3 → **4**（改到验收会话），链路跑完 rev 4 → **5**（改回 `session-6b0abaac…`）；`batch-board` 的 `commanderRevision` 是派发时的快照值，恢复后旧目标不会自动刷新，属预期（可能需要一次 `BINDING_STALE` 重试）。
+
 ## 6. 代码与契约对照（行号按当前文件）
 
 | 位置 | 内容 |
 | --- | --- |
 | `src/batch-service.js:591` | `authorizeAcceptance`：session + project-commander + workspaceId + binding 三元组 |
 | `src/batch-service.js:150` / `:172` | `assertExecutor` / `assertReviewer`（owner 放行；会话须有稳定主体键：执行要 executor 授权，审核要 reviewer 授权或已核验宿主主体） |
+| `src/batch-service.js:1025` / `:1027` | `SELF_REVIEW_FORBIDDEN`：同主体键 / 同会话都不能审自己的提交（先判自审再判角色） |
 | `src/batch-service.js:1565` | `batchWaiveTarget`：`MANAGEMENT_FORBIDDEN` / `BATCH_CLOSED` / `WAIVE_NOT_NEEDED` / `pendingOperationId` |
 | `src/batch-service.js:1622` | `batchClose`：`MANAGE_ALL_REQUIRED` / `REVISION_CONFLICT` / `ADOPTION_MISMATCH` / `WAIVER_REQUIRED` / `ATTEMPT_UNSETTLED` / `CLOSE_UNSETTLED` |
 | `src/batch-service.js:652` | `DISPATCH_EVIDENCE_REQUIRED`（接单必须有投递回执） |
-| `src/batch-service.js:1025` 附近 | `SELF_REVIEW_FORBIDDEN`（同主体自审） |
 | `src/batch-store.js:194` / `:415` | `waivers` 表定义 / `closeBatch`（写 close_decision + state + revision+1） |
 | `src/batch-api.js:24-25` / `:86-109` | `batch-waive-target`、`batch-close` 的 FIELDS 与精确校验 |
-| `src/index.js:449` | 控制台 `resolveAuth` 只给 owner 主体 |
+| `src/index.js:449` | 控制台 `resolveAuth`：没有 caller 时默认 `{kind:'owner'}`（不是「只接受 owner」） |
 
 ## 7. 既有问题与收尾待办（非阻断）
 
 1. `test/acceptance-v2.test.js` T2-06 断言 `projects/workbench-v10/mappings.json` 的 D-1 冻结 workspaceId；GUI 在本机重跑会重写该文件（本次已 `git checkout --` 复原）。带脏改动跑全量会假失败，验收应冻结工作树或用独立 worktree。
 2. 同进程会同时开两个监听（界面端口 + 裸 API 端口回 401），重启脚本按 200 选端口，已修。
 3. `batch-board` 全批视角下打开无权目标会落到「任务已不可用」，缺少显式说明（reviewer O1）。
-4. 收尾待办：审核结束后撤销 `field-acceptance-exec` 主体（`principal-revoke`），避免执行授权长期留在验收会话上。
-5. 收尾待办：批次 `c5db14d8` 的目标 `92ab26c6` 上留着一条半途接单的 intent（guide=`batch-accept-reconcile`）。它是真实样本，未删账；如果要把它结掉，由项目指挥跑一次 `batch-accept-reconcile` 并把结果写进该批次历史。
-6. 现场验收任务 `ACC-FIELD-01` 落在 `projects/workbench-acceptance`，是演练任务，不应计入该项目的产品交付。
+4. **`batch-get` 的 `batch` 不回传 `closeDecision`**（`batch-board` 才回传，`batch-store.js` 的 `ROWS.batch` 映射未含该列）：要查关批依据只能走看板。这是读模型的缺口，建议补 `batch-get`（本轮靠 `batch-board` 取证）。
+5. 冻结产物落在**工作区根** `artifacts/<taskId>/submissions/<sid>/`（`src/index.js:396` 用 `canonicalRoot`），而契约 §6 / tracker 描述写的是 `projects/<slug>/artifacts/...`；且只生成 `deliverables/`，没有 `evidence/`、`review/` 子目录。契约与实现需择一对齐。
+6. 关批不回写账本任务状态：`ACC-FIELD-01/02` 在 `projects/workbench-acceptance/tasks.json` 里仍是 `pending`，而批次已关批采纳回报；`batch_reports` 也没有任务侧记录（回报只存批次库）。要按 AC① 在任务账本里定位回报，需要说明这是设计还是缺口。
+7. 收尾待办：审核结束后撤销 `field-acceptance-exec` 主体（`principal-revoke`）。
+8. 收尾待办：批次 `c5db14d8` 的目标 `92ab26c6` 上留着一条半途接单的 intent（guide=`batch-accept-reconcile`）；批次 `9e28255c`、`c5db14d8`、`321b3c6f` 仍是 open，仅 `fe58bc6f`、`7296359b` 已关批。它们都是真实验收样本，未删账。
+9. `ACC-FIELD-01`、`ACC-FIELD-02` 落在 `projects/workbench-acceptance`，是演练任务，不应计入该项目的产品交付。
 
 ## 8. 结论
 
-- **AC① 满足**（真实批次 `fe58bc6f` 的派发/任务/产物版本/审核/回报/关批依据逐环有实例）、**AC③ 满足**（7/7 跨重启读回）、**AC④ 满足**（真实任务 `ACC-FIELD-01` 走完接单→提交→独立审核→回报→关批，9/9 检查点）。
-- **AC② 部分满足**：未下发、待接单、已豁免、接单半途失败（对账提示）、未回报关批、控制台越权、关批后只读都有真实实例；只剩「投递未知（`ATTEMPT_UNSETTLED`）」没有真实样本，由代码与单测覆盖。
+- **AC① 满足**（真实批次 `fe58bc6f` / `7296359b` 的派发、任务、产物版本、审核、回报、关批依据逐环有实例）、**AC③ 满足**（7/7 跨重启读回）、**AC④ 满足**（`ACC-FIELD-01` 与 `ACC-FIELD-02` 各走完一条完整链路，9/9 与 13/13）。
+- **AC② 基本满足**：未下发、待接单、已豁免、接单半途失败（对账提示）、未回报关批、控制台越权、**同主体自审被拒**、关批后只读都有真实实例；唯一缺口是「投递未知（`ATTEMPT_UNSETTLED`）」没有真实样本，由代码与单测覆盖。
 - P1 与 P1 收口在真实宿主 rc.59 上可用：18 个动作全部加载，看板、产物索引、角色提示、豁免、关批守卫、旧记录查询行为与契约一致。
 - 发布决策建议：P0/P1 功能面可按 rc.59 放行；发布说明里应写明两条边界——(a) 「投递未知」路径未在真实宿主演练过，(b) 独立性证据目前只到「主体键不同」，host-live-share 已核验级独立性仍待接入。

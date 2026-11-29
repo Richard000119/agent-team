@@ -1,0 +1,36 @@
+# BT-ACCEPT-01 收尾（complete-task）现场回显 — 原样记录，未修改账本
+# 采集时间: 2026-11-29T08:33+08:00  工作目录: D:\06_personal\agent-team
+
+## [1] 尝试提交完成
+$ .\team.cmd complete-task batch-traceability BT-ACCEPT-01 --needs-review --summary "<单行总结>" \
+    --artifact ".../submissions/s1/deliverables/交付说明.md" \
+    --artifact ".../submissions/s1/evidence/ledger.json" \
+    --artifact ".../submissions/s1/evidence/dispatch-command.json" \
+    --artifact ".../submissions/s1/evidence/hashes.txt"
+
+stderr:
+错误: 只有 in_progress 任务可以提交完成；请先 start-task
+exit code: 1
+
+## [2] 查证实际状态（按派工单要求，不强改）
+$ .\team.cmd status batch-traceability
+
+batch-traceability | active | 83% (5/6 tasks)
+按《batch-traceability-contract.md》分阶段实现 DSH 工作台批次可追踪性能力；每阶段在 git 分支留基线，并用真实任务验收
+completed: 5 | review: 1
+- BT-ACCEPT-01 [review] 真实 DSH 现场验收与缓冲（排期第 14–15 天）
+
+## [3] 结论
+任务当前状态 = review（此前已于 2026-11-29T08:29:45+08:00 由 assignee=field-acceptance 提交过一次，
+见 evidence/ledger.json 的 eventTail 末条 task.submitted）。因此 complete-task 被 CLI 拒绝，
+本会话未执行 start-task、未强改任务状态、未修改 projects/batch-traceability/tasks.json。
+s1 交付物已落盘并通过 hashes.txt 自校验；是否重开该任务由 Commander/审核者决定。
+
+## [4] 并行写入观测（非本会话所为，如实记录）
+本会话执行期间，既有文件 artifacts/BT-ACCEPT-01/evidence/field-run.json 被另一会话改写：
+- 第一次快照 2026-11-29T08:32:5x+08:00：SHA256=e54da3859f962a39d064155b53478ec91aa0185c4776f22b80a11be5428978e1
+- 第二次快照 2026-11-29T08:34:1x+08:00：SHA256=ea15be1dcb42b190abc81aac944b21cd25f96ba8641f91adf1bbb329dead25fb，mtime=2026-11-29T00:34:08.945Z，size=9790
+该文件不在本会话写入范围（build 脚本只写 submissions/s1/ 与 tree/hashes），本会话未编辑它。
+后果：hashes.txt 中 field-run.json 一行记录的是本会话最后一次快照时刻的值；若并行会话继续写入，
+该行会与其后状态不一致——这属于并行写入的既成事实，不是本交付的伪造。
+

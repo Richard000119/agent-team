@@ -1,0 +1,17 @@
+bf2bf5cc0f2280a6320ab2261587ae56e437e64bf85f221b5705461765105b46  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/batch-tool-probe.json
+3bff4aa42124a93a1095af3b9220fcad8783ea83f36a26d5646847ecb0e1b78e  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/field-gap.md
+ea15be1dcb42b190abc81aac944b21cd25f96ba8641f91adf1bbb329dead25fb  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/field-run.json
+c8fd9bec7c720a89b4c0e4f6d02441fc6bf77592525ffc6faac8d0fb15fb0cb0  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/preflight-rc54.txt
+18996c547d66e794ec51e1c148b021e1141b6befca1610258dc7750068514d4b  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/restart-20261129-022118.log
+55a97ce35dbaea2a6413bc89104155b11f7804da1bf013577cc2daac29f6e800  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/restart-20261129-022342.log
+fca1ad4e9ec2ca89d0d1141767183670393c19bcea673740a996662bf2e9dc34  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/restart-done.json
+692e19a6a7f3b4d4210cc4184b7b5dd5336782741216e97a2a9edcb65911e85f  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/resume.md
+8f67a75253599ce34e389b3298f97646c9af71185542a06482c7c23bc8cadb36  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/waive-close-suite.log
+7475ba0d080f6f8b81384c15ac9a78716363b84f32eb25e42ee338dfa0d1dd95  projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/waive-close.md
+eb2243d87f81ef5b67868f81227047013a13324fd1a37d16f2378eb12252267a  projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/s1/deliverables/交付说明.md
+bf2bf5cc0f2280a6320ab2261587ae56e437e64bf85f221b5705461765105b46  projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/s1/evidence/batch-tool-probe.json
+e37e45f9880ca4a473adfdc06020629cfaf94af5c42f52299e3b3ee216029ece  projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/s1/evidence/close-attempt.txt
+6cbebae8574839262f7bedd27fc9504524196da0610519588d3e8d927929d1e0  projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/s1/evidence/dispatch-command.json
+4083ff817f4109103870d5fca452b9e64b5ef1e0b8175f93e6ce89c847f13757  projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/s1/evidence/git-status.txt
+53ae037cf9a242c286141bf46a7f012f5cb1f13a159d5a9198eee737273d5ceb  projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/s1/evidence/ledger.json
+c31584cf5575fc9bd72a08fc098d5d284a32ed4b22c4f32bc5f669a3a36a061d  projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/s1/evidence/submission-tree.txt

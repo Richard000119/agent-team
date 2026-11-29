@@ -1,0 +1,39 @@
+{
+  "workspaceId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+  "operationId": "05979aac-618b-4330-a0c1-ec704611038b",
+  "requestId": "05979aac-618b-4330-a0c1-ec704611038b",
+  "target": {
+    "kind": "commander",
+    "bindingId": "c3f7d15d-180c-47fb-85f8-6b8525f5c31a",
+    "expectedRevision": 1
+  },
+  "deliveryTarget": {
+    "sessionId": "session-6b0abaac-fcf8-4753-be63-51646edfce05",
+    "mechanism": "session-controller-prompt",
+    "bindingId": "c3f7d15d-180c-47fb-85f8-6b8525f5c31a",
+    "revision": 1,
+    "slot": "project-commander"
+  },
+  "textHash": "68250a1883d68a29f84cd8be1eb75157dd7b6a643772e46ca0f2f58792cbcb3e",
+  "fingerprint": "8f6f11c70a55e188bfd5f24e50a4a0fe69cbee87e5681af9e929bb419b0b773e",
+  "taskIdentity": {
+    "workspaceId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+    "projectId": null,
+    "missionId": null,
+    "missionGeneration": null,
+    "taskEntityId": null,
+    "taskGeneration": null,
+    "legacySlug": "",
+    "taskId": "",
+    "unknownReason": "IDENTITY_UNKNOWN"
+  },
+  "delivery": {
+    "status": "accepted",
+    "failureCode": null,
+    "failureMessage": null,
+    "accepted": true
+  },
+  "status": "accepted",
+  "createdAt": "2026-11-29T00:28:08.544Z",
+  "updatedAt": "2026-11-29T00:28:08.814Z"
+}

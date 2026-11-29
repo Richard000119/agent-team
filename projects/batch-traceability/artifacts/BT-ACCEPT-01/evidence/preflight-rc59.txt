@@ -1,0 +1,3 @@
+﻿host http://127.0.0.1:57944 -> 200 version=0.7.0-rc.59
+载入动作 18 个；缺失 0 个
+PASS  preflight: 宿主已装本仓库能力  {"version":"0.7.0-rc.59","actions":18}

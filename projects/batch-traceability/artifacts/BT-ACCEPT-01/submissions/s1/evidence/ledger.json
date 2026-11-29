@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-11-29T00:34:30.169Z",
+  "generator": "tmp/bt-accept-01-build.js (executor, role:executor)",
+  "cwd": "D:\\06_personal\\agent-team",
+  "reproduce": "node tmp/bt-accept-01-build.js",
+  "source": {
+    "tasksJson": "projects/batch-traceability/tasks.json",
+    "tasksJsonSha256": "384d63ccaab29d071f288730d12bbe358a6b80a531a5c09511803abb5d6b0a49",
+    "eventsJsonl": "projects/batch-traceability/events.jsonl",
+    "eventsJsonlSha256": "422df961cd21aa4f1fd46f4e8c6462d5ae7a38c66884b3608f1e230f5e1e7960"
+  },
+  "task": {
+    "id": "BT-ACCEPT-01",
+    "title": "真实 DSH 现场验收与缓冲（排期第 14–15 天）",
+    "status": "review",
+    "assignee": "field-acceptance",
+    "depends_on": [
+      "BT-P1-01"
+    ],
+    "artifacts": [
+      "artifacts/BT-ACCEPT-01/acceptance-report.md",
+      "artifacts/BT-ACCEPT-01/evidence/field-run.json",
+      "artifacts/BT-ACCEPT-01/evidence/restart-20261129-022342.log",
+      "artifacts/BT-ACCEPT-01/evidence/restart-done.json"
+    ],
+    "updated_at": "2026-11-29T08:29:45+08:00"
+  },
+  "eventTotal": 38,
+  "eventTail": [
+    {
+      "at": "2026-11-28T23:17:25+08:00",
+      "type": "team.reported",
+      "task_id": null,
+      "detail": {
+        "team": "engineering",
+        "path": "reports\\engineering.md"
+      }
+    },
+    {
+      "at": "2026-11-28T23:17:36+08:00",
+      "type": "task.started",
+      "task_id": "BT-P0-4",
+      "detail": {
+        "assignee": "codex-batch-developer"
+      }
+    },
+    {
+      "at": "2026-11-28T23:18:40+08:00",
+      "type": "task.reviewed",
+      "task_id": "BT-BASE-001",
+      "detail": {
+        "approved": true,
+        "reviewer": "codex-batch-reviewer",
+        "feedback": "独立完整复跑 1108 通过、0 失败、2 项条件跳过。全量 runner、断言与空基线一致。详见 artifacts/BT-BASE-001/submissions/s1/review/independent-review.md",
+        "at": "2026-11-28T23:18:40+08:00"
+      }
+    },
+    {
+      "at": "2026-11-28T23:19:13+08:00",
+      "type": "task.blocked",
+      "task_id": "BT-P0-4",
+      "detail": {
+        "reason": "契约 §7 真实 DSH 稳定主体预检未通过：宿主已在线，接口要求认证。现有工作台入口只提供会话身份或通用 owner 类型，缺少可信跨会话主体映射、独立复核主体与工作区审核授权证据。见 artifacts/BT-P0-4/submissions/s1/evidence/host-principal-preflight.md。"
+      }
+    },
+    {
+      "at": "2026-11-29T00:15:04+08:00",
+      "type": "task.submitted",
+      "task_id": "BT-P0-4",
+      "detail": {
+        "summary": "按路线 A 落地 P0-4：契约 §7 拆成宿主主体与 §7.1 owner 登记受信主体两级，交付链路不再被 LiveShare 预检阻塞。实现 principal-register/principal-revoke/task-submit/task-review/batch-report-target/batch-summary 六个动作，提交先冻结清单再登记，独立性按主体键判定（换会话仍拒自审），旧版本审核不作数，tracker 写失败标 needs-recovery 且同 requestId 重放只写一次；bridge 新增 batch-task-submit/batch-task-review 在项目锁内写 batch_submissions/batch_reviews。生产接线注入五个端口，证据落 artifacts/<taskId>/submissions/<id>/，汇总落控制根。全量 1128 例 1125 通过 0 失败 3 跳过，新增交付用例 16 例全绿。宿主主体核验仍未完成，独立性依据恒标 owner 登记（未核验）。待独立复核：本提交作者不能自审。",
+        "artifacts": [
+          "artifacts/BT-P0-4/submissions/s2/deliverables/route-a-delivery-wiring.md",
+          "artifacts/BT-P0-4/submissions/s2/evidence/delivery-tests.txt",
+          "artifacts/BT-P0-4/submissions/s2/evidence/full-suite.txt"
+        ]
+      }
+    },
+    {
+      "at": "2026-11-29T01:10:16+08:00",
+      "type": "task.started",
+      "task_id": "BT-P1-01",
+      "detail": {
+        "assignee": "codex-p1-developer"
+      }
+    },
+    {
+      "at": "2026-11-29T01:47:11+08:00",
+      "type": "task.submitted",
+      "task_id": "BT-P1-01",
+      "detail": {
+        "summary": "P1 完成并提交 2e25af3（分支 codex/p1-board-index，13 文件 +1779/-74）。后端新增 batch-list、guideFor 角色提示、batch-board 增 taskId/guide、batch-artifacts 扩为 taskRef/guide；前端新增批次看板标签页（行内打开账本任务、展开产物与审核、阅读回报、多行草稿保稿）。测试新增 43 用例。主检出全量 1178/1175 pass/0 fail/3 skip exit 0；提交后干净 worktree 复核同样 exit 0（首跑 9 失败系 node_modules 未跟踪导致 @deepseek-ai/schemastery 无法解析，接回后转绿）。",
+        "artifacts": [
+          "artifacts/BT-P1-01/submissions/s1/deliverables/delivery.md",
+          "artifacts/BT-P1-01/submissions/s1/evidence/full-suite.log",
+          "artifacts/BT-P1-01/submissions/s1/evidence/clean-worktree-suite.log",
+          "artifacts/BT-P1-01/submissions/s1/evidence/git-facts.txt"
+        ]
+      }
+    },
+    {
+      "at": "2026-11-29T01:51:33+08:00",
+      "type": "task.reviewed",
+      "task_id": "BT-P1-01",
+      "detail": {
+        "approved": true,
+        "reviewer": "p1-independent-reviewer",
+        "feedback": "五条验收逐条实测通过。1 从项目行可开任务与产物审核：service 1371 的 taskId 取自 association.result.taskRef，client 1300 渲染账本任务按钮接 open(task,taskId)，1307 与 1284 阅读回报接 viewArtifact，1314 展开 batch-artifacts 含清单与审核记录，标签页 3468 经 SafePane 接线。2 多行草稿：batch-draft 13 行 HEADER 带 CRLF 兼容，88 到 92 只裁段首尾空行，111 到 115 失败保原文且单条错误，UI 1347 只渲染一处错误。3 派生状态：guideFor 1242 为唯一推断点，前端仅 1188 到 1191 标签映射，无第二套状态机。4 git branch 为 codex/p1-board-index，merge-base is-ancestor 2c8730b 2e25af3 退出 0，之间 3 个提交。5 定向 node --test 五个文件实测 61 tests 61 pass 0 fail 0 skip exit 0 耗时 2462ms；全量 node test/run-suite.mjs --all 即 npm test 的等价命令，实测 1178 tests 1175 pass 0 fail 3 skipped 环境门控 exit 0 耗时 54774ms，跑前跑后 mappings.json 均不在脏列表无需 revert 也无 T2-06 假失败。夹带判断：提交内 src/client.js 加 237 减 35，其中 P1 相关加 185，指挥台介入卡片视觉加 52 减 32，lib client 加 357 全部为 bundle 投影，实测 clientBundle 输出与 lib/client.js 逐字节相同 493568 字节，CSS 与标记同批自洽，已披露且全量无回归，判定可接受不构成打回。限制与顺延：O1 打开任务与阅读回报依赖当前项目快照与 slug，全批视角看别的工作区行会落到任务已不可用；O2 guideFor 与标签表中 dispatching failed 为永不命中的死分支；O3 待决定计数在前端聚合；O4 reserved 已到达未接单 接单意图未落定 三个 guide 分支缺用例；O5 审核记录按任务书写在 evidence 而契约 6 的规范位置是 review。详见 evidence/review-record.md。结论 approved。",
+        "at": "2026-11-29T01:51:33+08:00"
+      }
+    },
+    {
+      "at": "2026-11-29T01:54:34+08:00",
+      "type": "task.started",
+      "task_id": "BT-ACCEPT-01",
+      "detail": {
+        "assignee": "field-acceptance"
+      }
+    },
+    {
+      "at": "2026-11-29T08:29:45+08:00",
+      "type": "task.submitted",
+      "task_id": "BT-ACCEPT-01",
+      "detail": {
+        "summary": "真实宿主 rc.59 验收：seed/preflight/run/verify 全通过（run 12/12、verify 7/7）；重启前批次 9e28255c 与派发回执 operationId 04af7d8d 在重启后仍可读，旧记录出现在 batch-list；豁免与关批守卫按契约 409 拒绝；完整接单闭环受身份约束（需绑定会话）。",
+        "artifacts": [
+          "artifacts/BT-ACCEPT-01/acceptance-report.md",
+          "artifacts/BT-ACCEPT-01/evidence/field-run.json",
+          "artifacts/BT-ACCEPT-01/evidence/restart-20261129-022342.log",
+          "artifacts/BT-ACCEPT-01/evidence/restart-done.json"
+        ]
+      }
+    }
+  ],
+  "batchStoreProbe": {
+    "path": ".agent-team-manager/batch-traceability/batches.sqlite3",
+    "absolutePath": "D:\\06_personal\\agent-team\\.agent-team-manager\\batch-traceability\\batches.sqlite3",
+    "method": "fs.existsSync / Test-Path",
+    "exists": false,
+    "checkedAt": "2026-11-29T00:34:30.169Z",
+    "scan": {
+      "command": "Get-ChildItem -Path 'D:\\06_personal' -Recurse -Depth 6 -Filter 'batches.sqlite3'",
+      "root": "D:\\06_personal",
+      "depth": 6,
+      "matchCount": 0,
+      "matches": []
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T09:17:32+08:00",
+  "updated_at": "2026-11-29T09:28:01+08:00",
   "tasks": [
     {
       "id": "WB-ACCEPT-001",
@@ -130,6 +130,64 @@
             "verified": false
           },
           "recordedAt": "2026-11-29T09:17:32+08:00"
+        }
+      ]
+    },
+    {
+      "id": "ACC-FIELD-02",
+      "title": "批次验收第二链路（自审约束与关批守卫）",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [],
+      "description": "验证自审约束与关批后只读守卫",
+      "acceptance_criteria": [
+        "同一主体审核自己的提交被挡",
+        "控制台复核通过后可回报",
+        "关批后写入被挡且关批重放幂等"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-29T09:27:46+08:00",
+      "updated_at": "2026-11-29T09:28:01+08:00",
+      "batch_creation_id": "7ef524ee2952d77f72f58f0c51590ce93735ef936521747f177b2af781f33ecc",
+      "batch_submissions": [
+        {
+          "submissionId": "70cf7b40-5850-47b2-ac7d-d173683e1c22",
+          "summary": "第二链路提交：说明接单与自审约束验证方式，交付物一份。",
+          "manifest": [
+            {
+              "path": "artifacts/ACC-FIELD-02/submissions/70cf7b40-5850-47b2-ac7d-d173683e1c22/deliverables/projects/workbench-acceptance/artifacts/ACC-FIELD-02/field-delivery.md",
+              "role": "deliverable",
+              "sha256": "1fa4aa3be58a522976dc18c95cdd0d01c406d3b6f4e7eed8fe90e64a8980089b",
+              "size": 628
+            }
+          ],
+          "manifestHash": "5ed4604ececca91d351c4d47a12a6f42a4d21587b30c5c7e617809c50c20e434",
+          "principal": {
+            "key": "field-acceptance-exec",
+            "source": "owner-registration",
+            "verified": false
+          },
+          "recordedAt": "2026-11-29T09:27:48+08:00"
+        }
+      ],
+      "batch_reviews": [
+        {
+          "reviewId": "485f114b-71c7-4b8c-957f-e82a46ec98e4",
+          "submissionId": "70cf7b40-5850-47b2-ac7d-d173683e1c22",
+          "decision": "approved",
+          "feedback": "复核通过：交付物与清单哈希一致。",
+          "manifestHash": "5ed4604ececca91d351c4d47a12a6f42a4d21587b30c5c7e617809c50c20e434",
+          "principal": {
+            "key": "owner:owner",
+            "source": "owner-peer",
+            "verified": false
+          },
+          "recordedAt": "2026-11-29T09:28:01+08:00"
         }
       ]
     }

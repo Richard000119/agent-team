@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T08:38:04+08:00",
+  "updated_at": "2026-11-29T09:21:36+08:00",
   "tasks": [
     {
       "id": "BT-P0-2",
@@ -285,7 +285,7 @@
       "team": "qa",
       "role": "test_engineer",
       "assignee": "field-acceptance",
-      "status": "in_progress",
+      "status": "review",
       "depends_on": [
         "BT-P1-01"
       ],
@@ -299,10 +299,9 @@
       "artifacts": [
         "artifacts/BT-ACCEPT-01/acceptance-report.md",
         "artifacts/BT-ACCEPT-01/evidence/field-run.json",
-        "artifacts/BT-ACCEPT-01/evidence/restart-20261129-022342.log",
-        "artifacts/BT-ACCEPT-01/evidence/restart-done.json"
+        "artifacts/BT-ACCEPT-01/evidence/suite-after-chain.log"
       ],
-      "summary": "真实宿主 rc.59 验收：seed/preflight/run/verify 全通过（run 12/12、verify 7/7）；重启前批次 9e28255c 与派发回执 operationId 04af7d8d 在重启后仍可读，旧记录出现在 batch-list；豁免与关批守卫按契约 409 拒绝；完整接单闭环受身份约束（需绑定会话）。",
+      "summary": "第 3 版：在 rc.59 真实宿主补跑 AC④ 全链路（建批-下发-接单-提交-独立审核-回报-关批，9/9 检查点），AC①③④ 满足、AC② 部分满足（仅投递未知缺真实样本）。全量套件 1190/1187/0/3。",
       "review": null,
       "review_history": [
         {
@@ -313,7 +312,7 @@
         }
       ],
       "created_at": "2026-11-28T16:27:09+08:00",
-      "updated_at": "2026-11-29T08:38:04+08:00"
+      "updated_at": "2026-11-29T09:21:36+08:00"
     },
     {
       "id": "BT-BASE-001",

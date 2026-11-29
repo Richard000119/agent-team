@@ -1,0 +1,49 @@
+capturedAt: 2026-11-29T00:34:30.169Z
+cwd: D:\06_personal\agent-team
+
+# git rev-parse HEAD
+c6fac835283152f466900682f85c55bdfbc7e723
+
+# git status --porcelain
+ M inspect_asar.py
+ M plugin/dsh-agent-team/scripts/acceptance/field-acceptance.mjs
+ M plugin/dsh-agent-team/scripts/cockpit-preview.mjs
+ M plugin/dsh-agent-team/scripts/ui-003-preview.mjs
+ M projects/batch-traceability/events.jsonl
+ M projects/batch-traceability/tasks.json
+ M projects/session-link-review/artifacts/SESS-008/qa/acceptance-report.md
+ M projects/session-link-review/artifacts/SESS-008/qa/anti-fabrication.md
+ M projects/session-link-review/artifacts/SESS-008/review/raw/20261127-164519-ac4-spotcheck2.json
+ M projects/session-link-review/artifacts/SESS-008/review/review-report.md
+ M projects/ui-004/events.jsonl
+ M projects/ui-004/tasks.json
+?? chain-proof/
+?? output/cockpit-redesign/
+?? output/p0-4-delivery/
+?? output/p0-4-principal-probe/
+?? output/p0-4-review2/
+?? output/p0-4-review3/
+?? output/p0-4-review4/
+?? plugin/dsh-agent-team/scripts/_desired-check.js
+?? plugin/dsh-agent-team/scripts/gui-api-probe.mjs
+?? plugin/dsh-agent-team/scripts/gui-browser-shot.mjs
+?? plugin/dsh-agent-team/scripts/gui-drive.mjs
+?? plugin/dsh-agent-team/scripts/gui-flow-check.mjs
+?? plugin/dsh-agent-team/scripts/replay-user-state.mjs
+?? plugin/dsh-agent-team/scripts/ui-004-collab-preview.mjs
+?? projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/
+?? projects/batch-traceability/artifacts/BT-ACCEPT-01/submissions/
+?? projects/batch-traceability/artifacts/BT-P1-01/
+?? projects/dep-graph-hardening/
+?? projects/p2/
+?? projects/session-link-review/artifacts/SESS-008/review/anti-fabrication.md
+?? projects/session-link-review/artifacts/SESS-008/review/ledger-review.md
+?? projects/session-link-review/artifacts/SESS-008/review/raw/20261128-014845-md-json-cmp.json
+?? projects/session-link-review/artifacts/SESS-008/review/raw/20261128-014845-md-json-cmp.py
+?? projects/ui-004/artifacts/UI-004-IMPL/baseline-vs-current.txt
+?? projects/ui-004/artifacts/UI-004-IMPL/preview-evidence.md
+?? projects/ui-004/artifacts/UI-004-IMPL/preview/
+?? projects/ui-004/artifacts/UI-004-IMPL/verification.md
+?? tests/test_dep_graph.py
+?? tmp-test-out.txt
+?? tmp/
