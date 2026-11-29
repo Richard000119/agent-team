@@ -1,6 +1,7 @@
-import json, struct
+import json, os, struct
 from pathlib import Path
-archive=Path(r'C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\resources\app.asar')
+_local_app_data = Path(os.environ.get('LOCALAPPDATA') or Path.home() / 'AppData' / 'Local')
+archive=_local_app_data / 'Programs' / 'DSH Desktop' / 'resources' / 'app.asar'
 with archive.open('rb') as f:
     prefix=f.read(16)
     size=struct.unpack('<I',prefix[12:16])[0]

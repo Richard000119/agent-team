@@ -1,0 +1,493 @@
+{
+ "task": "SESS-008",
+ "item": "F3",
+ "purpose": "以行号 + operand 名双匹配，重做 qa\\call-scope.md 与 qa\\ac4-call-counts.json 的逐行比对，替代已失效的 164444 旧比对与 spotcheck2 中键名缺陷的 consistency 块",
+ "generatedAtLocal": "2026-11-28T01:49:01.441+08:00",
+ "script": "20261128-014845-md-json-cmp.py",
+ "scriptPath": "D:\\06_personal\\agent-team\\projects\\session-link-review\\artifacts\\SESS-008\\review\\raw\\20261128-014845-md-json-cmp.py",
+ "scriptSha256": "2c4641e3cd6a5b5412c02cfff3f89a4b3a2c91fc1fd22c68c9474940d0589925",
+ "inputs": {
+  "md": {
+   "path": "D:\\06_personal\\agent-team\\projects\\session-link-review\\artifacts\\SESS-008\\qa\\call-scope.md",
+   "bytes": 8383,
+   "sha256": "52477f5f9b40de4e83b7a1ef265a761bbbd467f693abcd2e1341dc8c978c199d",
+   "totalLines": 55,
+   "dataRows": 35,
+   "dataRowLineRange": [
+    19,
+    53
+   ]
+  },
+  "json": {
+   "path": "D:\\06_personal\\agent-team\\projects\\session-link-review\\artifacts\\SESS-008\\qa\\ac4-call-counts.json",
+   "bytes": 15510,
+   "sha256": "613efe68891b165a540d4056ec80eee9f0d43fce93316961b6e768b00895a2c9",
+   "rowCountDeclared": 35,
+   "rowsLen": 35,
+   "rowKeys": [
+    "count",
+    "note",
+    "observability",
+    "operation",
+    "sessionOrWorkspace",
+    "source",
+    "time",
+    "workspace"
+   ]
+  }
+ },
+ "method": {
+  "matchKey": "md 表格首列行号 <-> json rows 行序号（1-based），并对 operation 逐字二次校验",
+  "notUsed": "未使用 id / n 键（spotcheck2 的 mismatches=35 即由该键缺失导致，属键名缺陷）",
+  "fieldsCompared": [
+   {
+    "mdColumn": "操作 / 工具",
+    "jsonKey": "operation"
+   },
+   {
+    "mdColumn": "次数",
+    "jsonKey": "count"
+   },
+   {
+    "mdColumn": "会话 / 工作区",
+    "jsonKey": "sessionOrWorkspace"
+   },
+   {
+    "mdColumn": "时间",
+    "jsonKey": "time"
+   },
+   {
+    "mdColumn": "来源",
+    "jsonKey": "source"
+   },
+   {
+    "mdColumn": "备注",
+    "jsonKey": "note"
+   }
+  ],
+  "notComparableFields": [
+   "json.workspace",
+   "json.observability"
+  ],
+  "notComparableReason": "md 表格无独立列；workspace 并入 会话/工作区 列、observability 由 次数 列的 **未核实** 表达",
+  "normalization": "单元格去除首尾空白；备注列 \\| 转义管道还原为 |；operation 的 └ 树形前缀两侧逐字保留（不归一化）",
+  "countComparison": "md **未核实** 与 json count=null 视为同一事实（unverifiable，不计不一致）"
+ },
+ "totalRows": 35,
+ "matchedRows": 35,
+ "consistent": 33,
+ "mismatch": 0,
+ "unverifiable": 2,
+ "formatOnly": 0,
+ "substantialMismatch": 0,
+ "differences": [
+  {
+   "field": "count",
+   "label": "次数",
+   "md": "**未核实**",
+   "json": null,
+   "kind": "unverifiable",
+   "note": "md 标注未核实，json 用 count=null + observability=unobservable 表达同一事实，语义等价，不计为不一致",
+   "row": 33,
+   "mdFileLine": 51,
+   "mdRowIndex": 33
+  },
+  {
+   "field": "count",
+   "label": "次数",
+   "md": "**未核实**",
+   "json": null,
+   "kind": "unverifiable",
+   "note": "md 标注未核实，json 用 count=null + observability=unobservable 表达同一事实，语义等价，不计为不一致",
+   "row": 35,
+   "mdFileLine": 53,
+   "mdRowIndex": 35
+  }
+ ],
+ "perRow": [
+  {
+   "row": 1,
+   "mdFileLine": 19,
+   "mdRowIndex": 1,
+   "operation": "command_message_send (发起通信, 落入 messages 表)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 2,
+   "mdFileLine": 20,
+   "mdRowIndex": 2,
+   "operation": "└ message_events 事件",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 3,
+   "mdFileLine": 21,
+   "mdRowIndex": 3,
+   "operation": "└ delivery_attempts 投递尝试",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 4,
+   "mdFileLine": 22,
+   "mdRowIndex": 4,
+   "operation": "command_message_reply (回复)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 5,
+   "mdFileLine": 23,
+   "mdRowIndex": 5,
+   "operation": "session_root_ensure / session_root_bind / org bind (绑定类操作)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 6,
+   "mdFileLine": 24,
+   "mdRowIndex": 6,
+   "operation": "└ bindings 当前行",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 7,
+   "mdFileLine": 25,
+   "mdRowIndex": 7,
+   "operation": "└ slot_revisions 当前行",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 8,
+   "mdFileLine": 26,
+   "mdRowIndex": 8,
+   "operation": "转录工具调用 [A]: bash",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 9,
+   "mdFileLine": 27,
+   "mdRowIndex": 9,
+   "operation": "转录工具调用 [A]: grep",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 10,
+   "mdFileLine": 28,
+   "mdRowIndex": 10,
+   "operation": "转录工具调用 [A]: list_agents",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 11,
+   "mdFileLine": 29,
+   "mdRowIndex": 11,
+   "operation": "转录工具调用 [A]: read",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 12,
+   "mdFileLine": 30,
+   "mdRowIndex": 12,
+   "operation": "转录工具调用 [A]: read_image",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 13,
+   "mdFileLine": 31,
+   "mdRowIndex": 13,
+   "operation": "转录工具调用 [A]: web_fetch",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 14,
+   "mdFileLine": 32,
+   "mdRowIndex": 14,
+   "operation": "转录工具调用 [A]: web_search",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 15,
+   "mdFileLine": 33,
+   "mdRowIndex": 15,
+   "operation": "转录工具调用 [A]: working_directory",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 16,
+   "mdFileLine": 34,
+   "mdRowIndex": 16,
+   "operation": "转录工具调用 [B]: bash",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 17,
+   "mdFileLine": 35,
+   "mdRowIndex": 17,
+   "operation": "转录工具调用 [B]: command_message_inspect",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 18,
+   "mdFileLine": 36,
+   "mdRowIndex": 18,
+   "operation": "转录工具调用 [B]: command_message_reply",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 19,
+   "mdFileLine": 37,
+   "mdRowIndex": 19,
+   "operation": "转录工具调用 [B]: edit",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 20,
+   "mdFileLine": 38,
+   "mdRowIndex": 20,
+   "operation": "转录工具调用 [B]: list_agents",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 21,
+   "mdFileLine": 39,
+   "mdRowIndex": 21,
+   "operation": "转录工具调用 [B]: pwsh",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 22,
+   "mdFileLine": 40,
+   "mdRowIndex": 22,
+   "operation": "转录工具调用 [B]: read",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 23,
+   "mdFileLine": 41,
+   "mdRowIndex": 23,
+   "operation": "转录工具调用 [B]: subagent",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 24,
+   "mdFileLine": 42,
+   "mdRowIndex": 24,
+   "operation": "转录工具调用 [B]: write",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 25,
+   "mdFileLine": 43,
+   "mdRowIndex": 25,
+   "operation": "DSH Desktop 进程数 (取样时刻)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 26,
+   "mdFileLine": 44,
+   "mdRowIndex": 26,
+   "operation": "宿主重启 (2026-11-27 当天)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 27,
+   "mdFileLine": 45,
+   "mdRowIndex": 27,
+   "operation": "本轮 Worker 主动重启宿主",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 28,
+   "mdFileLine": 46,
+   "mdRowIndex": 28,
+   "operation": "本轮 Worker 安装/卸载/升级包",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 29,
+   "mdFileLine": 47,
+   "mdRowIndex": 29,
+   "operation": "本轮 Worker 调用 command_message_send/reply/reconcile",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 30,
+   "mdFileLine": 48,
+   "mdRowIndex": 30,
+   "operation": "本轮 Worker 创建孙 Agent (subagent/subagent_fork/workflow)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 31,
+   "mdFileLine": 49,
+   "mdRowIndex": 31,
+   "operation": "本轮 Worker 修改 tasks.json/events.jsonl/management.json/workspace.json",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 32,
+   "mdFileLine": 50,
+   "mdRowIndex": 32,
+   "operation": "本轮 Worker 写入 C:\\Users\\Administrator\\AppData\\Roaming\\dsh-desktop\\**",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 33,
+   "mdFileLine": 51,
+   "mdRowIndex": 33,
+   "operation": "宿主运行期实测加载的 dsh-agent-team 版本",
+   "fieldsCompared": 6,
+   "fieldsEqual": 5,
+   "status": "unverifiable",
+   "differences": [
+    {
+     "field": "count",
+     "label": "次数",
+     "md": "**未核实**",
+     "json": null,
+     "kind": "unverifiable",
+     "note": "md 标注未核实，json 用 count=null + observability=unobservable 表达同一事实，语义等价，不计为不一致",
+     "row": 33,
+     "mdFileLine": 51,
+     "mdRowIndex": 33
+    }
+   ]
+  },
+  {
+   "row": 34,
+   "mdFileLine": 52,
+   "mdRowIndex": 34,
+   "operation": "A 对第 2 条消息的正式回复 (response_state 落为 replied 的那一次)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 6,
+   "status": "consistent",
+   "differences": []
+  },
+  {
+   "row": 35,
+   "mdFileLine": 53,
+   "mdRowIndex": 35,
+   "operation": "消息投递后的宿主侧执行归因 (execution_state)",
+   "fieldsCompared": 6,
+   "fieldsEqual": 5,
+   "status": "unverifiable",
+   "differences": [
+    {
+     "field": "count",
+     "label": "次数",
+     "md": "**未核实**",
+     "json": null,
+     "kind": "unverifiable",
+     "note": "md 标注未核实，json 用 count=null + observability=unobservable 表达同一事实，语义等价，不计为不一致",
+     "row": 35,
+     "mdFileLine": 53,
+     "mdRowIndex": 35
+    }
+   ]
+  }
+ ],
+ "conclusion": "35 数据行按行号一一对齐，operation 全部逐字相等；实质不一致 0 条；不可核 2 条（第 33/35 行次数 md=**未核实** vs json=null，语义等价）",
+ "crossCheckWithSpotcheck2": {
+  "file": "D:\\06_personal\\agent-team\\projects\\session-link-review\\artifacts\\SESS-008\\review\\raw\\20261127-164519-ac4-spotcheck2.json",
+  "note": "该文件 consistency.mismatches=35（issue 均为 missing in json）为键名缺陷残留，勿采信；其 summary 的 totalRows=35/consistent=23/mismatch=1/unverifiable=11 是「对照复核方独立实测值」维度的分档，与本文件的「md↔json 一致性」维度正交，两者不矛盾",
+  "dimensionDifference": "本文件只回答 md 与 json 是否同源同值；spotcheck2.summary 回答 md 的 35 个数字能否被复核方独立复现"
+ },
+ "notes": [
+  "比对脚本与结果同目录落盘，脚本只读，未修改 qa 侧任何文件",
+  "md 与 json 的 mtime 均记录在各自的 inputs 中；两者同为 qa 侧 16:39 一轮生成"
+ ]
+}

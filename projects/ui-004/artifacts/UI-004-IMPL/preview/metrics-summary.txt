@@ -1,0 +1,30 @@
+browser=158.0.4370.45 path=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe
+1. [PASS] wide: collaboration panel has no horizontal overflow :: {"scrollWidth":1030,"clientWidth":1030}
+2. [PASS] wide: document has no horizontal overflow :: {"scrollWidth":1440,"clientWidth":1440}
+3. [PASS] wide: layout is a two-column grid :: {"columns":"234.656px 733.344px"}
+4. [PASS] wide: desktop summary aside is visible :: {"display":"block"}
+5. [PASS] wide: default state renders no empty recovery card :: {"emptyRecoveryVisible":false,"recoveryCardCount":0}
+6. [PASS] wide: first step is active :: {"activeStep":"1\n选择角色与会话"}
+7. [PASS] confirmation step: no bind POST before explicit confirmation :: {"bindPosts":0}
+8. [PASS] narrow: collaboration panel has no horizontal overflow :: {"width":618,"scrollWidth":618,"clientWidth":618}
+9. [PASS] narrow: document has no horizontal overflow :: {"scrollWidth":700,"clientWidth":700}
+10. [PASS] narrow: desktop summary aside is folded away :: {"display":"none"}
+11. [PASS] narrow: native details summary is available :: {"display":"block","visible":true}
+12. [PASS] narrow: confirmation step is active :: {"activeStep":"2\n核对并确认绑定"}
+13. [PASS] narrow: candidate line shows the inspected session :: {"candidate":true}
+14. [PASS] narrow: no empty recovery card :: {"recoveryCardCount":0}
+15. [PASS] after confirmation: exactly one bind POST :: {"bindPosts":1,"actions":["overview","workspace-status","snapshot","session-root-inspect","session-root-list","agents","p0-read","workspace-status","snapshot","session-root-inspect","agents","session-root-inspect","session-root-list","session-root-list","session-root-ensure","session-root-bind","session-root-inspect","session-root-list","session-root-list"]}
+16. [PASS] completion: verified receipt card is shown :: {"hasCompleteCard":true}
+17. [PASS] completion: step 3 is the active step :: {"activeStep":"3\n查看完成回执"}
+18. [PASS] completion: no horizontal overflow :: {"scrollWidth":618,"clientWidth":618}
+19. [PASS] wide completion: still a two-column grid without overflow :: {"columns":"234.656px 733.344px","scrollWidth":1030,"clientWidth":1030}
+20. [PASS] browser: no page errors :: []
+21. [PASS] collaboration: no failed session-link responses :: []
+22. [PASS] collaboration: no console errors from the panel itself :: []
+--- metrics ---
+wide vp=1440x900 panel=1030/scroll1030/client1030 doc=1440/1440 cols="234.656px 733.344px" summary=block fold=none/vis false recovery=0 emptyRecovery=false active="1\n选择角色与会话" completeCard=false candidate=false hiddenFocusable=0
+confirm vp=700x600 panel=618/scroll618/client618 doc=700/700 cols="570px" summary=none fold=block/vis true recovery=0 emptyRecovery=false active="2\n核对并确认绑定" completeCard=false candidate=true hiddenFocusable=0
+narrow-complete vp=700x600 panel=618/scroll618/client618 doc=700/700 cols="570px" summary=none fold=block/vis true recovery=0 emptyRecovery=false active="3\n查看完成回执" completeCard=true candidate=false hiddenFocusable=0
+wide-complete vp=1440x900 panel=1030/scroll1030/client1030 doc=1440/1440 cols="234.656px 733.344px" summary=block fold=none/vis false recovery=0 emptyRecovery=false active="3\n查看完成回执" completeCard=true candidate=false hiddenFocusable=0
+pageErrors=0 consoleErrors=0 failedResponses=0 failures=0
+bindPosts=1 totalPosts=19

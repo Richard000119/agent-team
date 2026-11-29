@@ -619,6 +619,15 @@
         "id": "35",
         "issue": "missing in json"
       }
-    ]
+    ],
+    "note": "【F3 整改注记，2026-11-28 补】本块的 mismatches=35（issue 全为 `missing in json`）是旧脚本按不存在的 id/n 键匹配 json 行导致的键名缺陷残留，勿采信。mismatches 原始数字按要求保留不改。md↔json 的权威比对见 review\\raw\\20261128-014845-md-json-cmp.json（按行号 + 操作名匹配：totalRows 35 / consistent 33 / mismatch 0 / unverifiable 2）。",
+    "noteAddedBy": "sess-008-artifact-repair (F3)",
+    "noteAddedAtLocal": "2026-11-28T01:49:10+08:00",
+    "authoritativeReplacement": "review\\raw\\20261128-014845-md-json-cmp.json",
+    "supersededNumbers": {
+      "mismatches": 35,
+      "issue": "missing in json",
+      "cause": "旧脚本用 id/n 键匹配，json 行无该键"
+    }
   }
 }

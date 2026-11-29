@@ -140,7 +140,7 @@
 | A/B 转录记录数 397 / 601、zstd 帧数 227 / 约 250 | `20261127-162700-dezstd-frames.log`、`20261127-162718-ac2-transcript-correlation.log` |
 | standalone 入站：A 2 条(msg2)、B 2 条(msg1) | `20261127-162718-ac2-transcript-correlation.log` |
 | skill-registry 簇 06:04:47.491Z / 06:04:47.970Z | `20261127-162827-L5-skill-registry.log` |
-| AC4 37 行次数表 | `20261127-162856-ac4-call-counts.{json,log}` |
+| AC4 35 行次数表 | `20261127-162856-ac4-call-counts.{json,log}` |
 
 ---
 

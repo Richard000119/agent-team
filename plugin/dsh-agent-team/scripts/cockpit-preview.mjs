@@ -66,7 +66,7 @@ await writeFile(join(dir, 'preview.html'), html)
 await mkdir(OUT, { recursive: true })
 
 const browser = await chromium.launch({
-  executablePath: join(process.env.LOCALAPPDATA, 'ms-playwright/chromium-1255/chrome-win64/chrome.exe'),
+  executablePath: process.env.UI_PREVIEW_CHROMIUM || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   args: ['--allow-file-access-from-files'],
 })
 const page = await browser.newPage({ viewport: { width: 1687, height: 1050 } })
@@ -101,9 +101,9 @@ await page.click('.atw-mission >> text=任务看板'); await page.waitForTimeout
 await page.click('.atw-tabs >> text=Agent 团队'); await page.waitForTimeout(700); await shot('06-Agent身份条-真实数据')
 const bindEntry = await page.$('text=绑定为总指挥…')
 if (bindEntry) { await bindEntry.click(); await page.waitForTimeout(400); await shot('07-绑定确认抽屉-真实数据'); await page.keyboard.press('Escape'); await page.waitForTimeout(300) }
-await page.click('.atw-modal-head >> text=关闭'); await page.waitForTimeout(300)
+await page.keyboard.press('Escape'); await page.waitForTimeout(400)
 await page.click('.atw-mission >> text=工具'); await page.waitForTimeout(600); await shot('04-工具弹窗-真实数据')
-await page.click('.atw-modal-head >> text=关闭'); await page.waitForTimeout(300)
+await page.keyboard.press('Escape'); await page.waitForTimeout(400)
 await page.click('.atw-mission >> text=档案'); await page.waitForTimeout(600); await shot('05-档案-真实数据')
 const probe = await page.evaluate(() => ({
   rail: document.querySelectorAll('.atw-rail, .atw-rail-item').length,

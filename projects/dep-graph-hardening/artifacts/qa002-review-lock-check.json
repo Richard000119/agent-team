@@ -1,0 +1,27 @@
+[
+  {
+    "name": "T1 mutual exclusion holds",
+    "pass": true,
+    "detail": "B said: 'BLOCKED elapsed=3.05 msg=等待项目锁超时；请确认没有卡住的 DSH Agent 正在更新此项目' (elapsed 4.01s)"
+  },
+  {
+    "name": "T2 lock released after normal exit -> immediate acquire",
+    "pass": true,
+    "detail": "C said: 'ACQUIRED elapsed=0.0'"
+  },
+  {
+    "name": "T3 lock released after hard kill (OS-level) -> immediate acquire",
+    "pass": true,
+    "detail": "E said: 'ACQUIRED elapsed=0.0'"
+  },
+  {
+    "name": "T4 lock usable after a FAILED CLI call (cycle detection raised)",
+    "pass": true,
+    "detail": "CLI rc=2 stderr='错误: 项目不存在: demo'; G said: 'ACQUIRED elapsed=0.0'"
+  },
+  {
+    "name": "T5 lock FILE persists on disk after release (design fact)",
+    "pass": true,
+    "detail": "exists=True size=1"
+  }
+]

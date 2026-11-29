@@ -1,0 +1,403 @@
+{
+  "results": [
+    {
+      "case": "S-1.1 ready 读路径原子性",
+      "ok": true,
+      "detail": {
+        "cmd": [
+          "ready",
+          "s1"
+        ],
+        "exit": 2,
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: A -> B -> A",
+        "before": {
+          "tasks_sha256": "48c31f56540500118f9ced83af1de412474dd95b4a685ecf3d827b6a8f3489ec",
+          "tasks_bytes": 855,
+          "events_lines": 1,
+          "events_sha256": "74eefc5871ebaf9dbe5802e364304ffc6ef905348a8260c135fe7d6916354c55",
+          "lock_exists": false,
+          "lock_bytes": -1
+        },
+        "after": {
+          "tasks_sha256": "48c31f56540500118f9ced83af1de412474dd95b4a685ecf3d827b6a8f3489ec",
+          "tasks_bytes": 855,
+          "events_lines": 1,
+          "events_sha256": "74eefc5871ebaf9dbe5802e364304ffc6ef905348a8260c135fe7d6916354c55",
+          "lock_exists": true,
+          "lock_bytes": 1
+        }
+      },
+      "note": "exit=2 tasks_sha 变化=False events 行数 1->1"
+    },
+    {
+      "case": "S-1.2 add-task 写路径原子性",
+      "ok": true,
+      "detail": {
+        "cmd": [
+          "add-task",
+          "s1",
+          "NEW-1",
+          "title",
+          "--team",
+          "qa",
+          "--role",
+          "test_engineer",
+          "--acceptance",
+          "a"
+        ],
+        "exit": 2,
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: A -> B -> A",
+        "before": {
+          "tasks_sha256": "48c31f56540500118f9ced83af1de412474dd95b4a685ecf3d827b6a8f3489ec",
+          "tasks_bytes": 855,
+          "events_lines": 1,
+          "events_sha256": "74eefc5871ebaf9dbe5802e364304ffc6ef905348a8260c135fe7d6916354c55",
+          "lock_exists": true,
+          "lock_bytes": 1
+        },
+        "after": {
+          "tasks_sha256": "48c31f56540500118f9ced83af1de412474dd95b4a685ecf3d827b6a8f3489ec",
+          "tasks_bytes": 855,
+          "events_lines": 1,
+          "events_sha256": "74eefc5871ebaf9dbe5802e364304ffc6ef905348a8260c135fe7d6916354c55",
+          "lock_exists": true,
+          "lock_bytes": 1
+        }
+      },
+      "note": "exit=2 tasks_sha 变化=False events 1->1"
+    },
+    {
+      "case": "S-2.1 连续失败调用后可再入锁",
+      "ok": true,
+      "detail": {
+        "r1_exit": 2,
+        "r1_stderr": "错误: 任务账本格式错误：检测到任务依赖环: A -> B -> A",
+        "r2_exit": 2,
+        "r3_exit": 2,
+        "r3_stderr": "错误: 任务账本格式错误：检测到任务依赖环: A -> B -> A",
+        "lock_bytes_after": 1
+      },
+      "note": "锁文件 size=1（期望 0 或 1）；第三次调用 exit=2"
+    },
+    {
+      "case": "S-2.2 无锁超时残留",
+      "ok": true,
+      "detail": {
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: A -> B -> A"
+      },
+      "note": "stderr 不含锁超时提示"
+    },
+    {
+      "case": "S-3.1 ready 无泄露且含完整环路径",
+      "ok": true,
+      "detail": {
+        "cmd": [
+          "ready",
+          "s3"
+        ],
+        "exit": 2,
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A",
+        "forbidden_hits": [],
+        "has_ring": true,
+        "has_closed_path": true,
+        "has_traceback": false
+      },
+      "note": "命中=[] 含环=True 含闭合路径=True"
+    },
+    {
+      "case": "S-3.2 list-tasks 无泄露且含完整环路径",
+      "ok": true,
+      "detail": {
+        "cmd": [
+          "list-tasks",
+          "s3"
+        ],
+        "exit": 2,
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A",
+        "forbidden_hits": [],
+        "has_ring": true,
+        "has_closed_path": true,
+        "has_traceback": false
+      },
+      "note": "命中=[] 含环=True 含闭合路径=True"
+    },
+    {
+      "case": "S-3.3 status 无泄露且含完整环路径",
+      "ok": true,
+      "detail": {
+        "cmd": [
+          "status",
+          "s3"
+        ],
+        "exit": 2,
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A",
+        "forbidden_hits": [],
+        "has_ring": true,
+        "has_closed_path": true,
+        "has_traceback": false
+      },
+      "note": "命中=[] 含环=True 含闭合路径=True"
+    },
+    {
+      "case": "S-3.4 三命令 stderr 一致（无分裂）",
+      "ok": true,
+      "detail": {
+        "distinct": [
+          "错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A"
+        ]
+      },
+      "note": "distinct=1"
+    },
+    {
+      "case": "S-4.1 深链 n=500 无 RecursionError",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stderr": "",
+        "wall": 0.303,
+        "stdout_head": [
+          "T00000 [qa] task T00000"
+        ]
+      },
+      "note": "exit=0 wall=0.303s 无堆栈=True"
+    },
+    {
+      "case": "S-4.1 深链 n=2000 无 RecursionError",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stderr": "",
+        "wall": 0.291,
+        "stdout_head": [
+          "T00000 [qa] task T00000"
+        ]
+      },
+      "note": "exit=0 wall=0.291s 无堆栈=True"
+    },
+    {
+      "case": "S-4.1 深链 n=5000 无 RecursionError",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stderr": "",
+        "wall": 0.324,
+        "stdout_head": [
+          "T00000 [qa] task T00000"
+        ]
+      },
+      "note": "exit=0 wall=0.324s 无堆栈=True"
+    },
+    {
+      "case": "S-4.2 库级 compute_depths 对成环输入",
+      "ok": true,
+      "finding": "compute_depths 对成环输入无限循环（无环检测）",
+      "detail": {
+        "timed_out": true,
+        "stdout_tail": "",
+        "cli_reachable": false,
+        "reachability_reason": "compute_depths <- sort_ready_by_topology <- cmd_ready(:419)；cmd_ready 在 :415 先经 get_tasks() 环检测抛错，CLI 不可达"
+      },
+      "note": "FINDING（非 CLI 契约失败）：库函数缺环检测，建议加固"
+    },
+    {
+      "case": "S-5.1 ready 3 次逐字节相同",
+      "ok": true,
+      "detail": {
+        "outputs": [
+          "S1 [qa] task S1\nS2 [qa] task S2\nS3 [qa] task S3\n",
+          "S1 [qa] task S1\nS2 [qa] task S2\nS3 [qa] task S3\n",
+          "S1 [qa] task S1\nS2 [qa] task S2\nS3 [qa] task S3\n"
+        ],
+        "exits": [
+          0,
+          0,
+          0
+        ]
+      },
+      "note": "distinct=1 stdout='S1 [qa] task S1\\nS2 [qa] task S2\\nS3 [qa] task S3\\n'"
+    },
+    {
+      "case": "S-5.2 ready 深度非降序（区分退化实现）",
+      "ok": true,
+      "detail": {
+        "order": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "depth_seq": [
+          1,
+          2,
+          3
+        ],
+        "candidates": [
+          "S1",
+          "S2",
+          "S3"
+        ],
+        "expected_candidates": [
+          "S1",
+          "S2",
+          "S3"
+        ]
+      },
+      "note": "order=['S1', 'S2', 'S3'] depths=[1, 2, 3] 候选集=['S1', 'S2', 'S3']（空集则视为断言无效 FAIL）"
+    },
+    {
+      "case": "S-5.3 环路径 3 次相同",
+      "ok": true,
+      "detail": {
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: Z1 -> Z2 -> Z1"
+      },
+      "note": "distinct=1 stderr=错误: 任务账本格式错误：检测到任务依赖环: Z1 -> Z2 -> Z1"
+    },
+    {
+      "case": "S-6.1 8 进程并发在成环账本上全部 exit=2",
+      "ok": true,
+      "detail": {
+        "exits": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      "note": "exits=[2, 2, 2, 2, 2, 2, 2, 2]"
+    },
+    {
+      "case": "S-6.2 并发 stderr 无 traceback 且全为业务错误",
+      "ok": true,
+      "detail": {
+        "distinct_count": 1,
+        "variants": [
+          "错误: 任务账本格式错误：检测到任务依赖环: A -> B -> A"
+        ]
+      },
+      "note": "distinct=1 variants=['错误: 任务账本格式错误：检测到任务依赖环: A -> B -> A']"
+    },
+    {
+      "case": "S-6.3 并发后锁可再获取",
+      "ok": true,
+      "detail": {
+        "lock_bytes": 1
+      },
+      "note": "lock size=1"
+    },
+    {
+      "case": "S-6.4 并发后账本字节不变",
+      "ok": true,
+      "detail": {
+        "tasks_sha256": "48c31f56540500118f9ced83af1de412474dd95b4a685ecf3d827b6a8f3489ec"
+      },
+      "note": "sha256=48c31f5654050011..."
+    },
+    {
+      "case": "S-7.1 仅缺失→依赖任务不存在且不含环",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "错误: 依赖任务不存在: MISSING-1, MISSING-2"
+      },
+      "note": "stderr='错误: 依赖任务不存在: MISSING-1, MISSING-2'"
+    },
+    {
+      "case": "S-7.2 缺失+成环→只报环",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: C1 -> C2 -> C1"
+      },
+      "note": "stderr='错误: 任务账本格式错误：检测到任务依赖环: C1 -> C2 -> C1'"
+    },
+    {
+      "case": "S-7.3 重复 ID",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "错误: 任务 ID 已存在: DUP"
+      },
+      "note": "stderr='错误: 任务 ID 已存在: DUP'"
+    },
+    {
+      "case": "S-7.4 空标题被拒",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "错误: 任务标题和验收标准不能为空"
+      },
+      "note": "stderr='错误: 任务标题和验收标准不能为空'"
+    },
+    {
+      "case": "S-7.5 新任务依赖既有任务合法放行",
+      "ok": true,
+      "detail": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "已创建任务 SELF2"
+      },
+      "note": "exit=0 stdout='已创建任务 SELF2'"
+    },
+    {
+      "case": "S-7.6 自环被识别为环（A -> A）",
+      "ok": true,
+      "detail": {
+        "exit": 2,
+        "stderr": "错误: 任务账本格式错误：检测到任务依赖环: A -> A"
+      },
+      "note": "stderr='错误: 任务账本格式错误：检测到任务依赖环: A -> A'"
+    },
+    {
+      "case": "S-8.1 现有测试套件全绿",
+      "ok": true,
+      "detail": {
+        "returncode": 0,
+        "ran_line": [
+          "Ran 71 tests in 6.265s"
+        ],
+        "verdict": [
+          "OK"
+        ],
+        "tail": ""
+      },
+      "note": "rc=0 ['Ran 71 tests in 6.265s'] ['OK']"
+    },
+    {
+      "case": "S-8.1b 测试总数已记录",
+      "ok": true,
+      "detail": {
+        "ran": "Ran 71 tests in 6.265s",
+        "n_total": "71"
+      },
+      "note": "实测总数=71"
+    },
+    {
+      "case": "S-8.2 pristine/worktree 在合法账本上输出一致",
+      "ok": true,
+      "detail": {
+        "pristine": [
+          0,
+          "P2 [qa] task P2\nP3 [qa] task P3\n"
+        ],
+        "worktree": [
+          0,
+          "P2 [qa] task P2\nP3 [qa] task P3\n"
+        ]
+      },
+      "note": "pristine='P2 [qa] task P2\\nP3 [qa] task P3\\n' worktree='P2 [qa] task P2\\nP3 [qa] task P3\\n'"
+    },
+    {
+      "case": "K-17.1 --help 输出与 pristine 完全一致",
+      "ok": true,
+      "detail": {
+        "pristine": "mo,list-tasks,status,ready,start-task,block-task,complete-task,review-task,report,finish-project,prompt}\n                     ...\n\nDSH Agent Team MVP project/task CLI\n\npositional arguments:\n  {init,create-project,add-task,seed-demo,list-tasks,status,ready,start-task,block-task,complete-task,review-task,report,finish-project,prompt}\n\noptions:\n  -h, --help            show this help message and exit\n",
+        "worktree": "mo,list-tasks,status,ready,start-task,block-task,complete-task,review-task,report,finish-project,prompt}\n                     ...\n\nDSH Agent Team MVP project/task CLI\n\npositional arguments:\n  {init,create-project,add-task,seed-demo,list-tasks,status,ready,start-task,block-task,complete-task,review-task,report,finish-project,prompt}\n\noptions:\n  -h, --help            show this help message and exit\n"
+      },
+      "note": "same=True"
+    }
+  ],
+  "failures": []
+}

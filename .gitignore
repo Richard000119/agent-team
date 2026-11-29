@@ -79,3 +79,9 @@ _persistence-*.ts
 _sc-*.js
 _sc-*.md
 .edge-probe/
+
+# 本地预览与截图证据（可再生，保留在磁盘不入库）
+output/
+tmp/
+tmp-test-out.txt
+chain-proof/.tmp/

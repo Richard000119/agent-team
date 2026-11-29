@@ -1,0 +1,188 @@
+[
+  {
+    "section": "S-1",
+    "name": "S-1.1 read-path exit=2",
+    "verdict": "PASS",
+    "detail": "got=2 want=2 | stderr=错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.1 tasks.json SHA unchanged",
+    "verdict": "PASS",
+    "detail": "got='76540a2bcdd8314daf273889265fe0d6dfdcbd95b096129d2533d02119d24d02' want='76540a2bcdd8314daf273889265fe0d6dfdcbd95b096129d2533d02119d24d02'"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.1 project dir file list unchanged",
+    "verdict": "PASS",
+    "detail": "got=['artifacts', 'decisions.json', 'events.jsonl', 'goal.md', 'project.json', 'reports', 'tasks.json'] want=['artifacts', 'decisions.json', 'events.jsonl', 'goal.md', 'project.json', 'reports', 'tasks.json'] | before=['artifacts', 'decisions.json', 'events.jsonl', 'goal.md', 'project.json', 'reports', 'tasks.json'] after=['artifacts', 'decisions.json', 'events.jsonl', 'goal.md', 'project.json', 'reports', 'tasks.json']"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.1 events.jsonl line count unchanged",
+    "verdict": "PASS",
+    "detail": "got=1 want=1"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.1 no 'task.created' appended",
+    "verdict": "PASS",
+    "detail": ""
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.2 write-path exit=2",
+    "verdict": "PASS",
+    "detail": "got=2 want=2 | stderr=错误: 任务账本格式错误：检测到任务依赖环: W1 -> W2 -> W1"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.2 tasks.json SHA unchanged",
+    "verdict": "PASS",
+    "detail": "got='48a54f2829c23fe38cfd0c7dc96cf7e73a7430c805beaeee63b42cf8793be31e' want='48a54f2829c23fe38cfd0c7dc96cf7e73a7430c805beaeee63b42cf8793be31e'"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.2 project dir file list unchanged",
+    "verdict": "PASS",
+    "detail": "got=['artifacts', 'decisions.json', 'events.jsonl', 'goal.md', 'project.json', 'reports', 'tasks.json'] want=['artifacts', 'decisions.json', 'events.jsonl', 'goal.md', 'project.json', 'reports', 'tasks.json']"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.2 events.jsonl line count unchanged",
+    "verdict": "PASS",
+    "detail": "got=1 want=1"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.3 cyclic ledger rejects add-task (read-path guard first)",
+    "verdict": "PASS",
+    "detail": "rc=2 stdout= stderr=错误: 任务账本格式错误：检测到任务依赖环: X -> Y -> X"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.3 tasks.json SHA unchanged (no partial write)",
+    "verdict": "PASS",
+    "detail": "got='b02eebbf117b233d215e74f848305c834ceaecfa259d0af541ac1fba7f88e63d' want='b02eebbf117b233d215e74f848305c834ceaecfa259d0af541ac1fba7f88e63d'"
+  },
+  {
+    "section": "S-1",
+    "name": "S-1.4 no temp file leftovers",
+    "verdict": "PASS",
+    "detail": "got=[] want=[]"
+  },
+  {
+    "section": "S-2",
+    "name": "S-2.1 repeated failing calls exit=2",
+    "verdict": "PASS",
+    "detail": "got=[2, 2, 2] want=[2, 2, 2]"
+  },
+  {
+    "section": "S-2",
+    "name": "S-2.2 no lock timeout message",
+    "verdict": "PASS",
+    "detail": "stderr must not mention lock timeout"
+  },
+  {
+    "section": "S-2",
+    "name": "S-2.3 immediate re-acquire (fast)",
+    "verdict": "PASS",
+    "detail": "rc=2 elapsed=0.117s (lock timeout is 15s)"
+  },
+  {
+    "section": "S-2",
+    "name": "S-2.4 lock file size",
+    "verdict": "PASS",
+    "detail": "size=1 content='0'"
+  },
+  {
+    "section": "S-3",
+    "name": "S-3.1 no banned strings in any of 14 subcommand stderr",
+    "verdict": "PASS",
+    "detail": "got={} want={} | scanned=14 commands"
+  },
+  {
+    "section": "S-3",
+    "name": "S-3.2 all ledger-reading commands exit=2 on cyclic ledger",
+    "verdict": "PASS",
+    "detail": "got=[2] want=[2] | exits={'init': 0, 'create-project': 0, 'add-task': 2, 'seed-demo': 2, 'list-tasks': 2, 'status': 2, 'ready': 2, 'start-task': 2, 'block-task': 2, 'complete-task': 2, 'review-task': 2, 'report': 2, 'finish-project': 2, 'prompt': 2}"
+  },
+  {
+    "section": "S-3",
+    "name": "S-3.3 distinct stderr count across ledger commands",
+    "verdict": "PASS",
+    "detail": "got=1 want=1 | distinct=1 sample=错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A\n"
+  },
+  {
+    "section": "S-3",
+    "name": "S-3.4 stderr names the cycle",
+    "verdict": "PASS",
+    "detail": "错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A\n"
+  },
+  {
+    "section": "S-3",
+    "name": "S-3.5 stderr contains closed cycle path",
+    "verdict": "PASS",
+    "detail": "错误: 任务账本格式错误：检测到任务依赖环: CYCLE-A -> CYCLE-B -> CYCLE-A\n"
+  },
+  {
+    "section": "S-3",
+    "name": "S-3.6 malformed task IDs -> stderr banned-string scan",
+    "verdict": "PASS",
+    "detail": "rc=2 hits=[] stderr='错误: 任务账本格式错误：检测到任务依赖环: 中\"文\\'引号 -> X2 -> 中\"文\\'引号'"
+  },
+  {
+    "section": "S-3",
+    "name": "S-3.7 malformed IDs stdout leak scan",
+    "verdict": "PASS",
+    "detail": "stdout=''"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.1 deep chain n=500",
+    "verdict": "PASS",
+    "detail": "rc=0 elapsed=0.172s traceback=False"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.1 deep chain n=2000",
+    "verdict": "PASS",
+    "detail": "rc=0 elapsed=0.190s traceback=False"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.1 deep chain n=5000",
+    "verdict": "PASS",
+    "detail": "rc=0 elapsed=0.242s traceback=False"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.2 wide graph n=50000",
+    "verdict": "PASS",
+    "detail": "rc=0 elapsed=0.989s stdout_lines=50000"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.3 single node with 10000 deps",
+    "verdict": "PASS",
+    "detail": "rc=0 elapsed=0.332s"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.4 compute_depths on cyclic graph (2-node)",
+    "verdict": "FINDING",
+    "detail": "TIMEOUT 20s -> infinite loop (no cycle guard in compute_depths)"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.4 compute_depths on cyclic graph (self-loop)",
+    "verdict": "FINDING",
+    "detail": "TIMEOUT 20s -> infinite loop (no cycle guard in compute_depths)"
+  },
+  {
+    "section": "S-4",
+    "name": "S-4.4 compute_depths on cyclic graph (4-node)",
+    "verdict": "FINDING",
+    "detail": "TIMEOUT 20s -> infinite loop (no cycle guard in compute_depths)"
+  }
+]

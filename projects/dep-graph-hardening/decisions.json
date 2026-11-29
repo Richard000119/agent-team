@@ -1,0 +1,38 @@
+{
+  "decisions": [
+    {
+      "id": "DEC-001",
+      "title": "U-1 环检测失败模式：get_tasks 遇环抛错",
+      "decided_by": "lead (Commander)",
+      "decided_at": "2026-11-24T22:03:48+08:00",
+      "status": "decided",
+      "context": "PRD requirements.md 第6节列出3个待决方案：(1) 仅告警；(2) get_tasks 抛错；(3) 独立子命令。U-1 需 Commander 与 QA-002 拍板。",
+      "decision": "采用方案(2)：get_tasks() 读取路径检测到环时抛出 ValueError，错误信息必须包含完整成环路径（如 A -> B -> C -> A）。同时在 cmd_add_task 写路径做纵深防御。不新增任何 CLI 参数（K-17）。",
+      "rationale": [
+        "方案(1) 仅告警解决不了静默饿死：当前症状是 ready 输出 0 行、exit 0、零告警，调度器完全无感知；仅往 stderr 写一行后 ready 的 stdout 依然为空。",
+        "带环账本本身是坏数据，依赖语义已失效，基于它产出的任何调度结果都不可信。响亮失败优于静默产出错误结果。",
+        "不改变范式：get_tasks() 已有同类语义校验（tasks.json 格式错误系列），环检测属于同类扩展而非新增概念。",
+        "可修复性前提：抛错信息含完整环路径，用户可据此手工修复 tasks.json。这是方案(2) 成立的前提条件。"
+      ],
+      "constraints": [
+        "错误必须符合现有约定：stderr + \"错误: \" 前缀 + exit 2 + ValueError",
+        "必须包含完整闭合成环路径，节点为真实任务 ID",
+        "禁止包含绝对路径、主目录、临时目录、堆栈信息",
+        "检测必须在任何持久化写入之前完成（拒绝原子性）",
+        "禁止无深度限制的递归 DFS：main() 异常捕获列表不含 RecursionError，深图会打印 traceback 并 exit 1"
+      ],
+      "references": [
+        "projects/dep-graph-hardening/artifacts/requirements.md 第6节 建议3；第3.1节 A-1~A-6；第3.2节 B-1~B-4",
+        "PRD 第7节 R-1 状态需由 \"待拍板\" 更新为 \"已拍板：get_tasks 遇环抛错\"",
+        "PRD 第4.3节 错误优先级矩阵：环检测(5) 优先于 依赖存在性(6)"
+      ],
+      "affects": [
+        "PROD-001",
+        "ENG-001",
+        "ENG-002",
+        "QA-001",
+        "QA-002"
+      ]
+    }
+  ]
+}

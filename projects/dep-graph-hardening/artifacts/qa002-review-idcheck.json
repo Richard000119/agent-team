@@ -1,0 +1,57 @@
+[
+  {
+    "name": "1.1 valid_ident 正则与源码一致",
+    "pass": true,
+    "detail": "pattern=[a-zA-Z0-9][a-zA-Z0-9_-]{0,47}"
+  },
+  {
+    "name": "2.1 含 ' -> ' 的任务 ID 被 add-task 拒绝",
+    "pass": true,
+    "detail": "accepted labels=['hyphen-ok', 'underscore-ok', 'alnum-ok']"
+  },
+  {
+    "name": "2.2 含空格的 ID 被拒绝",
+    "pass": true,
+    "detail": "accepted labels=['hyphen-ok', 'underscore-ok', 'alnum-ok']"
+  },
+  {
+    "name": "2.3 含中文的 ID 被拒绝",
+    "pass": true,
+    "detail": "accepted labels=['hyphen-ok', 'underscore-ok', 'alnum-ok']"
+  },
+  {
+    "name": "2.4 含引号的 ID 被拒绝",
+    "pass": true,
+    "detail": "accepted labels=['hyphen-ok', 'underscore-ok', 'alnum-ok']"
+  },
+  {
+    "name": "2.5 含控制字符(tab/newline)的 ID 被拒绝",
+    "pass": true,
+    "detail": "accepted labels=['hyphen-ok', 'underscore-ok', 'alnum-ok']"
+  },
+  {
+    "name": "2.6 含 ANSI/零宽/emoji 的 ID 被拒绝",
+    "pass": true,
+    "detail": "accepted labels=['hyphen-ok', 'underscore-ok', 'alnum-ok']"
+  },
+  {
+    "name": "2.7 合法 ID (AB9 / A_B / A-B) 被接受",
+    "pass": true,
+    "detail": "accepted labels=['hyphen-ok', 'underscore-ok', 'alnum-ok']"
+  },
+  {
+    "name": "3.1 valid_ident 允许字符集与环路径分隔符 ' -> ' 无歧义",
+    "pass": true,
+    "detail": "允许字符集 = [A-Za-z0-9_-]（不含空格、不含 '>'）→ 任何合法 ID 都不可能包含 ' -> '，环路径可无歧义解析"
+  },
+  {
+    "name": "4.1 外部篡改的含 ' -> ' ID 会被 CLI 接受并输出歧义路径",
+    "pass": true,
+    "detail": "rc=2 stderr='错误: 任务账本格式错误：检测到任务依赖环: A -> B -> B -> A -> B'"
+  },
+  {
+    "name": "4.2 该歧义路径仍指向正确的一对任务（错误消息仍含两端 ID）",
+    "pass": true,
+    "detail": "stderr='错误: 任务账本格式错误：检测到任务依赖环: A -> B -> B -> A -> B'"
+  }
+]

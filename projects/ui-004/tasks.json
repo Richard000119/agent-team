@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-27T20:17:45+08:00",
+  "updated_at": "2026-11-28T01:50:17+08:00",
   "tasks": [
     {
       "id": "UI-004",
@@ -45,8 +45,8 @@
       "title": "实现会话协作三步紧凑布局",
       "team": "engineering",
       "role": "coder",
-      "assignee": "UI-004-coder",
-      "status": "in_progress",
+      "assignee": "UI-004-coder-repair",
+      "status": "review",
       "depends_on": [
         "UI-004"
       ],
@@ -54,12 +54,17 @@
       "acceptance_criteria": [
         "三步真实渲染并满足设计稿;宽屏摘要与当前步骤双栏、窄屏折叠无溢出;模型待修复原会话和unknown原operationId查证恢复始终可达且不换请求;消息pending journal在所有分区有只读查证入口;完成仅在匹配fresh binding receipt workspace/slot/candidate;API字段与确认门不变;真实bundle宽窄屏及定向回归通过并记录证据"
       ],
-      "artifacts": [],
-      "summary": "",
+      "artifacts": [
+        "artifacts/UI-004-IMPL/verification.md",
+        "artifacts/UI-004-IMPL/preview-evidence.md",
+        "artifacts/UI-004-IMPL/scoped-tests.log",
+        "artifacts/UI-004-IMPL/preview/collab-metrics.json"
+      ],
+      "summary": "定向测试重跑 exit 0：role-binding-form + session-collaboration-client 共 85 tests / 85 pass / 0 fail（16+69）；真实 bundle 浏览器取证（本机 Edge 158.0.4370.45，playwright-core 1.65.1，chromium-1255 本机缺失）22/22 断言 PASS：1440x900 会话面板 1030/1030 无横向溢出、grid 双列 234.656px+733.344px、默认态 recoveryCardCount=0/emptyRecoveryVisible=false、activeStep=选择角色与会话；700x600 面板 618/618 无溢出、aside display:none、原生 details visible 可展开、activeStep=核对并确认绑定、候选根会话 root-preview 可见；确认前 session-root-bind POST=0，点保存角色绑定后恰好=1（共 19 条 POST，无消息发送）；完成页出现绑定已核对、aria-current=3 查看完成回执，宽屏完成态仍双列且无溢出；pageErrors=0、consoleErrors=0、失败响应=0。缺陷1（默认态空恢复卡）与缺陷2（完成页/第三步/只读查证入口缺证据）均已闭环；恢复卡在真实未知/失败操作下仍由组件测试覆盖（含 unknown ensure/bind 放弃与显式查证）。无回归：baseline-vs-current.txt 显示 10 个相关测试文件工作树与 HEAD 完全一致；role-binding-presentation 3、ai-draft-client 22、dispatch-form-client 1 属 HEAD 存量失败，未声称全量通过。",
       "review": null,
       "review_history": [],
       "created_at": "2026-11-27T19:44:52+08:00",
-      "updated_at": "2026-11-27T19:46:02+08:00"
+      "updated_at": "2026-11-28T01:50:17+08:00"
     },
     {
       "id": "UI-005-IMPL",

@@ -1,0 +1,574 @@
+{
+  "generatedAt": "2026-11-27T17:49:47.638Z",
+  "browser": {
+    "name": "local Microsoft Edge (playwright-core)",
+    "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "version": "158.0.4370.45"
+  },
+  "assertions": [
+    {
+      "name": "wide: collaboration panel has no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "scrollWidth": 1030,
+        "clientWidth": 1030
+      }
+    },
+    {
+      "name": "wide: document has no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      }
+    },
+    {
+      "name": "wide: layout is a two-column grid",
+      "pass": true,
+      "detail": {
+        "columns": "234.656px 733.344px"
+      }
+    },
+    {
+      "name": "wide: desktop summary aside is visible",
+      "pass": true,
+      "detail": {
+        "display": "block"
+      }
+    },
+    {
+      "name": "wide: default state renders no empty recovery card",
+      "pass": true,
+      "detail": {
+        "emptyRecoveryVisible": false,
+        "recoveryCardCount": 0
+      }
+    },
+    {
+      "name": "wide: first step is active",
+      "pass": true,
+      "detail": {
+        "activeStep": "1\n选择角色与会话"
+      }
+    },
+    {
+      "name": "confirmation step: no bind POST before explicit confirmation",
+      "pass": true,
+      "detail": {
+        "bindPosts": 0
+      }
+    },
+    {
+      "name": "narrow: collaboration panel has no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "width": 618,
+        "scrollWidth": 618,
+        "clientWidth": 618
+      }
+    },
+    {
+      "name": "narrow: document has no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "scrollWidth": 700,
+        "clientWidth": 700
+      }
+    },
+    {
+      "name": "narrow: desktop summary aside is folded away",
+      "pass": true,
+      "detail": {
+        "display": "none"
+      }
+    },
+    {
+      "name": "narrow: native details summary is available",
+      "pass": true,
+      "detail": {
+        "display": "block",
+        "visible": true
+      }
+    },
+    {
+      "name": "narrow: confirmation step is active",
+      "pass": true,
+      "detail": {
+        "activeStep": "2\n核对并确认绑定"
+      }
+    },
+    {
+      "name": "narrow: candidate line shows the inspected session",
+      "pass": true,
+      "detail": {
+        "candidate": true
+      }
+    },
+    {
+      "name": "narrow: no empty recovery card",
+      "pass": true,
+      "detail": {
+        "recoveryCardCount": 0
+      }
+    },
+    {
+      "name": "after confirmation: exactly one bind POST",
+      "pass": true,
+      "detail": {
+        "bindPosts": 1,
+        "actions": [
+          "overview",
+          "workspace-status",
+          "snapshot",
+          "session-root-inspect",
+          "session-root-list",
+          "agents",
+          "p0-read",
+          "workspace-status",
+          "snapshot",
+          "session-root-inspect",
+          "agents",
+          "session-root-inspect",
+          "session-root-list",
+          "session-root-list",
+          "session-root-ensure",
+          "session-root-bind",
+          "session-root-inspect",
+          "session-root-list",
+          "session-root-list"
+        ]
+      }
+    },
+    {
+      "name": "completion: verified receipt card is shown",
+      "pass": true,
+      "detail": {
+        "hasCompleteCard": true
+      }
+    },
+    {
+      "name": "completion: step 3 is the active step",
+      "pass": true,
+      "detail": {
+        "activeStep": "3\n查看完成回执"
+      }
+    },
+    {
+      "name": "completion: no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "scrollWidth": 618,
+        "clientWidth": 618
+      }
+    },
+    {
+      "name": "wide completion: still a two-column grid without overflow",
+      "pass": true,
+      "detail": {
+        "columns": "234.656px 733.344px",
+        "scrollWidth": 1030,
+        "clientWidth": 1030
+      }
+    },
+    {
+      "name": "browser: no page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "collaboration: no failed session-link responses",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "collaboration: no console errors from the panel itself",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "metrics": [
+    {
+      "name": "wide",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "panel": {
+        "left": 205,
+        "right": 1235,
+        "width": 1030,
+        "clientWidth": 1030,
+        "scrollWidth": 1030,
+        "overflowX": "auto"
+      },
+      "document": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      },
+      "layout": {
+        "columns": "234.656px 733.344px",
+        "box": {
+          "left": 229,
+          "right": 1211,
+          "top": 492.390625,
+          "bottom": 1274.78125,
+          "width": 982,
+          "height": 782.390625
+        },
+        "current": {
+          "left": 477.65625,
+          "right": 1211,
+          "top": 492.390625,
+          "bottom": 1274.78125,
+          "width": 733.34375,
+          "height": 782.390625
+        },
+        "summary": {
+          "left": 229,
+          "right": 463.65625,
+          "top": 492.390625,
+          "bottom": 696.390625,
+          "width": 234.65625,
+          "height": 204
+        }
+      },
+      "summaryDisplay": "block",
+      "summaryVisible": true,
+      "foldDisplay": "none",
+      "foldVisible": false,
+      "foldOpen": false,
+      "recoveryCardCount": 0,
+      "emptyRecoveryVisible": false,
+      "activeStep": "1\n选择角色与会话",
+      "currentStepText": "1\n选择角色与会话\n2\n核对并确认绑定\n3\n查看完成回执\n选择角色与会话\n\n当前工作区 · agent-team\n\n绑定角色\n项目指挥\n总指挥（可选，全局唯一）\n\n项目指挥仅作用于当前工作区。\n\n现任：项目指挥 · Commander 预览 · root-preview · 工作区 agent-team · 版本 1\n\n核对已有会话\n新建普通会话\n\n工作区：agent-team\n\n复用会话说明\n从本工作区选择根会话\n请选择会话\nCommander 预览 · root-preview\n已有普通会话 ID\n\n填入现有普通会话 ID 后再核对。\n\n显示标题（可选）\n核对并复用（不创建）\n\n绑定暂不可用：请先在①完成会话核对或创建；没有候选会话时不能绑定。",
+      "stepButtons": [
+        {
+          "text": "1\n选择角色与会话",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "2\n核对并确认绑定",
+          "visible": true,
+          "disabled": true
+        },
+        {
+          "text": "3\n查看完成回执",
+          "visible": true,
+          "disabled": true
+        }
+      ],
+      "hiddenFocusable": [],
+      "hasCompleteCard": false,
+      "hasCandidateLine": false
+    },
+    {
+      "name": "confirm",
+      "viewport": {
+        "width": 700,
+        "height": 600
+      },
+      "panel": {
+        "left": 41,
+        "right": 659,
+        "width": 618,
+        "clientWidth": 618,
+        "scrollWidth": 618,
+        "overflowX": "auto"
+      },
+      "document": {
+        "scrollWidth": 700,
+        "clientWidth": 700
+      },
+      "layout": {
+        "columns": "570px",
+        "box": {
+          "left": 65,
+          "right": 635,
+          "top": 432.1875,
+          "bottom": 907.78125,
+          "width": 570,
+          "height": 475.59375
+        },
+        "current": {
+          "left": 65,
+          "right": 635,
+          "top": 500.1875,
+          "bottom": 907.78125,
+          "width": 570,
+          "height": 407.59375
+        },
+        "summary": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      "summaryDisplay": "none",
+      "summaryVisible": false,
+      "foldDisplay": "block",
+      "foldVisible": true,
+      "foldOpen": false,
+      "recoveryCardCount": 0,
+      "emptyRecoveryVisible": false,
+      "activeStep": "2\n核对并确认绑定",
+      "currentStepText": "1\n选择角色与会话\n2\n核对并确认绑定\n3\n查看完成回执\n核对并确认绑定\n\n候选根会话：root-preview\n\n角色：项目指挥 · 工作区 agent-team · 模型 就绪\n\n当前已绑定：项目指挥 · Commander 预览 · root-preview · 版本 1；保存会替换它\n\n 我已核对候选会话、角色与工作区。\n保存角色绑定\n\n绑定暂不可用：请先勾选「我已核对候选会话与上述角色绑定」。\n\n返回上一步\n\n保存是单独确认操作；步骤切换不会提交绑定。",
+      "stepButtons": [
+        {
+          "text": "1\n选择角色与会话",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "2\n核对并确认绑定",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "3\n查看完成回执",
+          "visible": true,
+          "disabled": true
+        }
+      ],
+      "hiddenFocusable": [],
+      "hasCompleteCard": false,
+      "hasCandidateLine": true
+    },
+    {
+      "name": "narrow-complete",
+      "viewport": {
+        "width": 700,
+        "height": 600
+      },
+      "panel": {
+        "left": 41,
+        "right": 659,
+        "width": 618,
+        "clientWidth": 618,
+        "scrollWidth": 618,
+        "overflowX": "auto"
+      },
+      "document": {
+        "scrollWidth": 700,
+        "clientWidth": 700
+      },
+      "layout": {
+        "columns": "570px",
+        "box": {
+          "left": 65,
+          "right": 635,
+          "top": 144.1875,
+          "bottom": 534.984375,
+          "width": 570,
+          "height": 390.796875
+        },
+        "current": {
+          "left": 65,
+          "right": 635,
+          "top": 212.1875,
+          "bottom": 534.984375,
+          "width": 570,
+          "height": 322.796875
+        },
+        "summary": {
+          "left": 0,
+          "right": 0,
+          "top": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        }
+      },
+      "summaryDisplay": "none",
+      "summaryVisible": false,
+      "foldDisplay": "block",
+      "foldVisible": true,
+      "foldOpen": false,
+      "recoveryCardCount": 0,
+      "emptyRecoveryVisible": false,
+      "activeStep": "3\n查看完成回执",
+      "currentStepText": "1\n选择角色与会话\n2\n核对并确认绑定\n3\n查看完成回执\n绑定已核对\n\n当前工作区 · agent-team · 项目指挥\n\n会话 · root-preview\n\n绑定版本 · 2\n\n打开此会话对话\n进入消息协作\n\n真实会话在 DSH 对话中打开；此面板不代替会话发送消息。",
+      "stepButtons": [
+        {
+          "text": "1\n选择角色与会话",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "2\n核对并确认绑定",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "3\n查看完成回执",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "hiddenFocusable": [],
+      "hasCompleteCard": true,
+      "hasCandidateLine": false
+    },
+    {
+      "name": "wide-complete",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "panel": {
+        "left": 205,
+        "right": 1235,
+        "width": 1030,
+        "clientWidth": 1030,
+        "scrollWidth": 1030,
+        "overflowX": "auto"
+      },
+      "document": {
+        "scrollWidth": 1440,
+        "clientWidth": 1440
+      },
+      "layout": {
+        "columns": "234.656px 733.344px",
+        "box": {
+          "left": 229,
+          "right": 1211,
+          "top": 504.390625,
+          "bottom": 827.1875,
+          "width": 982,
+          "height": 322.796875
+        },
+        "current": {
+          "left": 477.65625,
+          "right": 1211,
+          "top": 504.390625,
+          "bottom": 827.1875,
+          "width": 733.34375,
+          "height": 322.796875
+        },
+        "summary": {
+          "left": 229,
+          "right": 463.65625,
+          "top": 504.390625,
+          "bottom": 708.390625,
+          "width": 234.65625,
+          "height": 204
+        }
+      },
+      "summaryDisplay": "block",
+      "summaryVisible": true,
+      "foldDisplay": "none",
+      "foldVisible": false,
+      "foldOpen": false,
+      "recoveryCardCount": 0,
+      "emptyRecoveryVisible": false,
+      "activeStep": "3\n查看完成回执",
+      "currentStepText": "1\n选择角色与会话\n2\n核对并确认绑定\n3\n查看完成回执\n绑定已核对\n\n当前工作区 · agent-team · 项目指挥\n\n会话 · root-preview\n\n绑定版本 · 2\n\n打开此会话对话\n进入消息协作\n\n真实会话在 DSH 对话中打开；此面板不代替会话发送消息。",
+      "stepButtons": [
+        {
+          "text": "1\n选择角色与会话",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "2\n核对并确认绑定",
+          "visible": true,
+          "disabled": false
+        },
+        {
+          "text": "3\n查看完成回执",
+          "visible": true,
+          "disabled": false
+        }
+      ],
+      "hiddenFocusable": [],
+      "hasCompleteCard": true,
+      "hasCandidateLine": false
+    }
+  ],
+  "posts": [
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "overview"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "workspace-status"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "snapshot"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-inspect"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-list"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "agents"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "p0-read"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "workspace-status"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "snapshot"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-inspect"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team",
+      "action": "agents"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-inspect"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-list"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-list"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-ensure"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-bind"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-inspect"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-list"
+    },
+    {
+      "url": "http://127.0.0.1:58336/api/agent-team/session-link",
+      "action": "session-root-list"
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedResponses": [],
+  "failures": [],
+  "domExcerpt": null
+}

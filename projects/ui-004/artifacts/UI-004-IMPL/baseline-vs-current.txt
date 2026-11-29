@@ -1,0 +1,11 @@
+file | working exit | HEAD exit | working pass/fail | HEAD pass/fail
+role-binding-form | 0 | 0 | ? pass 16 ? fail 0 | ? pass 16 ? fail 0
+role-binding-presentation | 1 | 1 | ? pass 0 ? fail 3 | ? pass 0 ? fail 3
+session-picker | 0 | 0 | ? pass 8 ? fail 0 | ? pass 8 ? fail 0
+root-operation-recovery | 0 | 0 | ? pass 4 ? fail 0 | ? pass 4 ? fail 0
+session-collaboration-client | 0 | 0 | ? pass 69 ? fail 0 | ? pass 69 ? fail 0
+ai-draft-client | 1 | 1 | ? pass 3 ? fail 22 | ? pass 3 ? fail 22
+dispatch-form-client | 1 | 1 | ? pass 26 ? fail 1 | ? pass 26 ? fail 1
+draft-editor-http | 0 | 0 | ? pass 5 ? fail 0 | ? pass 5 ? fail 0
+draft-editor-state | 0 | 0 | ? pass 14 ? fail 0 | ? pass 14 ? fail 0
+role-prompt-client | 0 | 0 | ? pass 5 ? fail 0 | ? pass 5 ? fail 0

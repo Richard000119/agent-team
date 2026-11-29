@@ -1,0 +1,66 @@
+{
+  "baseline": {
+    "returncode": 0,
+    "ran": [],
+    "failures": []
+  },
+  "mutations": [
+    {
+      "id": "M-1",
+      "desc": "sort_ready_by_topology 排序键去掉插入序 (纯 depth)",
+      "applied": true,
+      "expect": "预期：同层任务的插入序被打乱 → 应有测试失败",
+      "returncode": 1,
+      "ran": [],
+      "failed_tests": [],
+      "detected": true,
+      "hung": false,
+      "verdict": "测试捕获该变异（测试对该行为敏感）",
+      "mutated_sha256": "6a30b34027edd1abca69621e87a26f6e616f4dce80f1a6500dcefdb4e53842e5",
+      "original_sha256": "9febd7767cddab9c914bed577573ba26eb805c50cd8a73011ac5f10beaa7e123"
+    },
+    {
+      "id": "M-2",
+      "desc": "compute_depths 深度公式 1+max(...) -> max(...)（深度偏一）",
+      "applied": true,
+      "expect": "预期：深度偏一 → 应有测试失败",
+      "returncode": 1,
+      "ran": [],
+      "failed_tests": [],
+      "detected": true,
+      "hung": false,
+      "verdict": "测试捕获该变异（测试对该行为敏感）",
+      "mutated_sha256": "2b9c728dd19176a9c0fc2508bc93f32ade8d533ed7aa6ced430b8fc415d6c81f",
+      "original_sha256": "9febd7767cddab9c914bed577573ba26eb805c50cd8a73011ac5f10beaa7e123"
+    },
+    {
+      "id": "M-3",
+      "desc": "find_cycle 自环判定去除（dep == node 时不视为环）",
+      "applied": true,
+      "expect": "预期：自环不再识别 → 应有测试失败",
+      "returncode": "TIMEOUT",
+      "ran": [],
+      "failed_tests": [],
+      "detected": true,
+      "hung": true,
+      "verdict": "测试挂死（变异使实现进入无限循环）—— 强捕获信号",
+      "mutated_sha256": "70f32301077b180afb6afdf8823ef4b618543eec514236f196b628b05587e6ed",
+      "original_sha256": "9febd7767cddab9c914bed577573ba26eb805c50cd8a73011ac5f10beaa7e123"
+    },
+    {
+      "id": "M-4",
+      "desc": "compute_depths 注入环检测（加固版）",
+      "applied": true,
+      "expect": "预期：若仍全绿 ⇒ 现有测试未覆盖「compute_depths 对成环输入」维度",
+      "returncode": 0,
+      "ran": [],
+      "failed_tests": [],
+      "detected": false,
+      "hung": false,
+      "verdict": "测试未捕获（覆盖盲区）",
+      "mutated_sha256": "c5b44f2f0c567cd46d2683968602d6759d784a1e183e360e09ddc7222d05ebde",
+      "original_sha256": "9febd7767cddab9c914bed577573ba26eb805c50cd8a73011ac5f10beaa7e123"
+    }
+  ],
+  "worktree_sha256_after": "9febd7767cddab9c914bed577573ba26eb805c50cd8a73011ac5f10beaa7e123"
+}
