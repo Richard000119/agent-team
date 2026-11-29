@@ -1,0 +1,85 @@
+{
+  "at": "2026-11-29T03:35:21.953Z",
+  "base": "http://127.0.0.1:49422",
+  "dbPath": "C:\\Users\\Administrator\\AppData\\Local\\dsh-agent-team\\.agent-team-session-roots\\roots.sqlite3",
+  "total": 7,
+  "results": [
+    {
+      "operationId": "org:2455527d7eb77e52f0f09ddf4805a115e2efc58b9173fd74b25a84beace995df",
+      "actor": "org-owner",
+      "action": "org-bind",
+      "workspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+      "sessionId": "session-820b5059-7e97-44ec-8200-a2a5be2919e3",
+      "status": 200,
+      "abandoned": true,
+      "stateAfter": "rejected",
+      "code": null
+    },
+    {
+      "operationId": "org:2455527d7eb77e52f0f09ddf4805a115e2efc58b9173fd74b25a84beace995df",
+      "actor": "owner",
+      "action": "bind",
+      "workspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+      "sessionId": "session-820b5059-7e97-44ec-8200-a2a5be2919e3",
+      "status": 200,
+      "abandoned": false,
+      "stateAfter": "rejected",
+      "code": null
+    },
+    {
+      "operationId": "8ea98ac3-73ba-463f-8f61-c1fd07df4654",
+      "actor": "owner",
+      "action": "bind",
+      "workspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+      "sessionId": "session-820b5059-7e97-44ec-8200-a2a5be2919e3",
+      "status": 200,
+      "abandoned": true,
+      "stateAfter": "rejected",
+      "code": null
+    },
+    {
+      "operationId": "org:545a1a38a7a3db4b90cf020c8c308540640f0ff8e29cfd50a51166c44e86a70c",
+      "actor": "org-owner",
+      "action": "org-bind",
+      "workspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+      "sessionId": "session-820b5059-7e97-44ec-8200-a2a5be2919e3",
+      "status": 200,
+      "abandoned": true,
+      "stateAfter": "rejected",
+      "code": null
+    },
+    {
+      "operationId": "org:545a1a38a7a3db4b90cf020c8c308540640f0ff8e29cfd50a51166c44e86a70c",
+      "actor": "owner",
+      "action": "bind",
+      "workspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+      "sessionId": "session-820b5059-7e97-44ec-8200-a2a5be2919e3",
+      "status": 200,
+      "abandoned": false,
+      "stateAfter": "rejected",
+      "code": null
+    },
+    {
+      "operationId": "org:e791d2abd4949ece5a103b374c33c0f01adfff8241320fff8e10856a734e6007",
+      "actor": "org-owner",
+      "action": "org-unbind",
+      "workspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+      "sessionId": "session-820b5059-7e97-44ec-8200-a2a5be2919e3",
+      "status": 409,
+      "abandoned": false,
+      "stateAfter": null,
+      "code": "OPERATION_ALREADY_CREATED"
+    },
+    {
+      "operationId": "org:b48ad56264a389d91c46ed5cb93b456e68d300e2e57b5bf1833bc830eba46f99",
+      "actor": "org-owner",
+      "action": "org-bind",
+      "workspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+      "sessionId": "session-820b5059-7e97-44ec-8200-a2a5be2919e3",
+      "status": 409,
+      "abandoned": false,
+      "stateAfter": null,
+      "code": "OPERATION_ALREADY_CREATED"
+    }
+  ]
+}

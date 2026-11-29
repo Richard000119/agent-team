@@ -1195,7 +1195,9 @@ export function apply(ctx, config) {
             ? body.workspaceIds.filter(id=>typeof id==='string'&&id)
             : ctx.workspaceRegistry.list().map(row=>row.id))]
           const bindings = await authority.inspect(registered.id).then(result => result.bindings).catch(() => null)
-          const slotRow = row => row ? {sessionId:row.sessionId,bindingId:row.bindingId??null,revision:row.revision??null,modelState:row.modelState??null} : null
+          const slotRow = row => row ? {sessionId:row.sessionId,bindingId:row.bindingId??null,revision:row.revision??null,modelState:row.modelState??null,workspaceId:row.workspaceId??null} : null
+          // 总指挥的作用域是 `*`：它对所有工作区生效，不能只在它登记时所在的那一行出现。
+          const overallBinding = Array.isArray(bindings) ? bindings.find(row=>row.slot==='overall-commander') : null
           const rows = await Promise.all(ids.map(async id => {
             const registryRow = ctx.workspaceRegistry.get(id)
             let enabled = null, enabledAt = null, authorized = false
@@ -1214,7 +1216,10 @@ export function apply(ctx, config) {
               path:registryRow?.canonicalRoot ?? registryRow?.path ?? null,
               enabled, enabledAt, commanderKnown,
               projectCommander:commanderKnown ? slotRow(bindings.find(row=>row.slot==='project-commander'&&row.workspaceId===id)) : null,
-              overallCommander:commanderKnown ? slotRow(bindings.find(row=>row.slot==='overall-commander'&&row.workspaceId===id)) : null,
+              overallCommander:commanderKnown ? slotRow(overallBinding) : null,
+              // 指挥站在哪一行、以及其它工作区是否也能看见总指挥，要分开表达。
+              overallStation:overallBinding?.workspaceId ?? null,
+              station:Boolean(overallBinding && overallBinding.workspaceId === id),
             }
           }))
           return Response.json({ok:true,workspaceId:body.workspaceId,rows},{headers})

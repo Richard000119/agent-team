@@ -398,6 +398,8 @@ export function createBatchService({
         sourceWorkspaceId: batch.sourceWorkspaceId, creatorSubject: batch.creatorSubject,
         creatorKind: batch.creatorKind, createdAt: batch.createdAt, revision: batch.revision,
         state: batch.state, closedAt: batch.closedAt,
+        // 关批依据与看板同源：batch-get 也要能读到，不能只在 batch-board 里出现。
+        closeDecision: batch.closeDecision ? JSON.parse(batch.closeDecision) : null,
       },
       scope: scope.scope,
       visibleTargetCount: targets.length,
@@ -1241,7 +1243,7 @@ export function createBatchService({
    * 状态本身仍来自各权威来源（契约 §3），因此展示层不需要也不允许另算一套。
    * 模板按目标编号分段（`### 目标`），界面可直接编辑后回灌 batch-dispatch-target。
    */
-  function guideFor(batch, target, dispatch, association, delivery) {
+  function guideFor(batch, target, dispatch, association, delivery, commander = null) {
     const where = [
       `- 批次：${batch.batchId}（修订号 ${batch.revision}）`,
       `- 目标：${target.targetId}（${target.displayName || target.workspaceId}）`,
@@ -1277,6 +1279,12 @@ export function createBatchService({
       return guide('commander', 'batch-reconcile', '派发尚未结算：先查证再决定',
         '先按原 operationId 查证本次投递；未结算前该目标不接受新的派发尝试。',
         ['该目标已有未结算的投递尝试（契约 §5.2）。'])
+    }
+    if (!commander && !association && !dispatch.link) {
+      return guide('commander', null, '目标工作区还没有项目指挥：先绑定再下发',
+        '该工作区当前没有项目指挥绑定，派发会被拒绝（ROLE_NOT_BOUND）；先在目标工作区绑定项目指挥，再回到本目标下发。',
+        ['未绑定项目指挥时 batch-dispatch-target 返回 409 ROLE_NOT_BOUND，指令不会到达任何会话。',
+          '绑定后用同一个批次重新下发本目标即可，不必新建批次。'])
     }
     if (!association && !dispatch.link && ['pending', 'rejected', 'failed'].includes(dispatch.status)) {
       const retry = dispatch.status === 'pending' ? []
@@ -1363,6 +1371,13 @@ export function createBatchService({
       const association = store.getAssociation(batchId, target.targetId)
       const delivery = describeDelivery(batchId, target.targetId)
       const reason = unreportedReason(delivery)
+      // 目标工作区是否已有项目指挥，决定派发能不能成立；解析失败按“没有”处理并如实展示。
+      let commander = null
+      try {
+        commander = (await resolveTarget(target.workspaceId))?.commander ?? null
+      } catch {
+        commander = null
+      }
       const lastAttempt = attempts.at(-1) ?? null
       const dispatch = {
         status: lastAttempt?.status ?? (link ? 'linked' : 'pending'),
@@ -1381,6 +1396,10 @@ export function createBatchService({
         displayName: target.displayName,
         // 账本任务号来自接单结果本身；展示层只引用，不自己拼。
         taskId: association?.result?.taskRef?.taskId ?? null,
+        commander: commander ? {
+          sessionId: commander.sessionId, bindingId: commander.bindingId ?? null,
+          revision: commander.revision ?? null, modelState: commander.modelState ?? null,
+        } : null,
         dispatch: dispatch,
         association: association?.result ? {
           taskRef: association.result.taskRef,
@@ -1419,7 +1438,7 @@ export function createBatchService({
             pendingOperationId: row.pendingOperationId, createdAt: row.createdAt } : null
         })(),
         // 角色化模板与下一步提示（契约 §3「界面可以生成当前操作提示」）。
-        guide: guideFor(batch, target, dispatch, association, delivery),
+        guide: guideFor(batch, target, dispatch, association, delivery, commander),
       })
     }
     return {
@@ -1491,12 +1510,22 @@ export function createBatchService({
       lastAttempt: lastAttempt ? { attemptNo: lastAttempt.attemptNo, operationId: lastAttempt.operationId, status: lastAttempt.status, errorCode: lastAttempt.dispatchErrorCode } : null,
       link: link ? { linkId: link.linkId, operationId: link.operationId, source: link.source } : null,
     }
+    let commander = null
+    try {
+      commander = (await resolveTarget(target.workspaceId))?.commander ?? null
+    } catch {
+      commander = null
+    }
     return {
       batchId, targetId,
       displayName: target.displayName,
+      commander: commander ? {
+        sessionId: commander.sessionId, bindingId: commander.bindingId ?? null,
+        revision: commander.revision ?? null, modelState: commander.modelState ?? null,
+      } : null,
       // 任务号来自接单结果，供「从目标行打开账本任务」使用（AC-1）。
       taskRef: association?.result?.taskRef ?? null,
-      guide: guideFor(batch, target, dispatch, association, delivery),
+      guide: guideFor(batch, target, dispatch, association, delivery, commander),
       submissions: result,
     }
   }
