@@ -382,15 +382,20 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   await page.locator('.atw-mission .atw-top-mode-switch button', { hasText: '首页' }).click()
   await page.waitForSelector('.atw-cockpit', { timeout: 5000 })
 
-  // 5. Open Task Board / Project view: toggle between 状态看板 / 依赖树 / 成员拓扑图, then verify BatchBoard tab.
+  // 5. Open Task Board / Project view: verify refactored sidebar & hero, toggle 状态看板 / 依赖树 / XMind 成员拓扑图, then verify BatchBoard tab.
   await page.locator('.atw-mission-nav button', { hasText: '任务看板' }).click()
   await page.waitForSelector('.atw-board', { timeout: 8000 })
+  await page.waitForSelector('.atw-project-sidebar .atw-sb-ws-group', { timeout: 5000 })
+  const sidebarText = await page.locator('.atw-project-sidebar [aria-label="协作工作区"]').innerText()
+  assert.ok(sidebarText.includes('Alpha 项目'), 'enabled workspace must appear in left 协作工作区 card')
+  assert.ok(!sidebarText.includes('Beta 项目'), 'unenabled workspace must not appear in left 协作工作区')
+  assert.ok(await page.locator('.atw-project-hero .atw-stats-inline').count() >= 1, 'compact hero KPI strip must render')
   await page.locator('.atw-view-switch button', { hasText: '依赖树' }).click()
   await page.waitForSelector('[aria-label="任务依赖树"] .atw-tree-card', { timeout: 5000 })
   const treeText = await page.locator('[aria-label="任务依赖树"]').innerText()
   assert.ok(treeText.includes('T-1') && treeText.includes('T-2') && treeText.includes('可开工'), 'dependency tree must render parent/child tasks and ready badge')
 
-  // Switch directly from 依赖树 → 成员拓扑图 → 状态看板.
+  // Switch directly from 依赖树 → 成员拓扑图 (XMind inside Task Board) → 状态看板.
   await page.locator('.atw-view-switch button', { hasText: '成员拓扑图' }).click()
   await page.waitForFunction(() => document.body.innerText.includes('Commander 根会话'), { timeout: 5000 })
   await page.locator('.atw-agents-switch-bar .atw-view-switch button', { hasText: '状态看板' }).click()
