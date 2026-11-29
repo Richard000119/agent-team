@@ -190,7 +190,7 @@
 4. **`batch-get` 的 `batch` 不回传 `closeDecision`**（`batch-board` 才回传，`batch-store.js` 的 `ROWS.batch` 映射未含该列）：要查关批依据只能走看板。这是读模型的缺口，建议补 `batch-get`（本轮靠 `batch-board` 取证）。
 5. 冻结产物落在**工作区根** `artifacts/<taskId>/submissions/<sid>/`（`src/index.js:396` 用 `canonicalRoot`），而契约 §6 / tracker 描述写的是 `projects/<slug>/artifacts/...`；且只生成 `deliverables/`，没有 `evidence/`、`review/` 子目录。契约与实现需择一对齐。
 6. 关批不回写账本任务状态：`ACC-FIELD-01/02` 在 `projects/workbench-acceptance/tasks.json` 里仍是 `pending`，而批次已关批采纳回报；`batch_reports` 也没有任务侧记录（回报只存批次库）。要按 AC① 在任务账本里定位回报，需要说明这是设计还是缺口。
-7. 收尾待办：审核结束后撤销 `field-acceptance-exec` 主体（`principal-revoke`）。
+7. ~~收尾待办：审核结束后撤销 `field-acceptance-exec` 主体~~ **已完成**：2026-11-29T01:46:51.216Z `principal-revoke`（requestId `field-acceptance-revoke-1`，reason「BT-ACCEPT-01 验收结项，撤销演练用执行主体」，revision 1）。
 8. 收尾待办：批次 `c5db14d8` 的目标 `92ab26c6` 上留着一条半途接单的 intent（guide=`batch-accept-reconcile`）；批次 `9e28255c`、`c5db14d8`、`321b3c6f` 仍是 open，仅 `fe58bc6f`、`7296359b` 已关批。它们都是真实验收样本，未删账。
 9. `ACC-FIELD-01`、`ACC-FIELD-02` 落在 `projects/workbench-acceptance`，是演练任务，不应计入该项目的产品交付。
 10. 读模型形状差异：`batch-board` 的 `dispatch` 是 `{status, attemptCount, lastAttempt}` 对象，`batch-get` 的 `dispatch` 是尝试数组；同一份证据里混用会读空（本轮 `_chain2-evidence.mjs` 首跑就因此把「真实下发回执」判成 FAIL，已按两种形状兼容）。
