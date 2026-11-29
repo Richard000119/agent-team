@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createDispatchWorkbench,dispatchDimensions,dispatchTaskOptions,dispatchBusinessReview} from '../src/dispatch-form.js';
 import {renderSessionPicker} from '../src/session-picker.js';
-import {clientBundle} from '../scripts/client-bundle.mjs';
+import {clientBundle, CLIENT_MODULE_FILES} from '../scripts/client-bundle.mjs';
 
 const nodes=tree=>!tree||typeof tree!=='object'?[]:[tree,...(tree.children||[]).flat(Infinity).flatMap(nodes)];
 const text=node=>Array.isArray(node)?node.map(text).join(''):node&&typeof node==='object'?text(node.children):String(node??'');
@@ -214,7 +214,7 @@ test('editable identity requirements stay in the draft body and do not override 
 test('actual dispatch bundle equals generated source and rejects added imports/exports outside the bounded allowlist',async t=>{
   assert.equal(clientBundle(),readFileSync(new URL('../lib/client.js',import.meta.url),'utf8'));
   const dir=mkdtempSync(join(tmpdir(),'dispatch-bundle-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));for(const folder of ['src','scripts'])mkdirSync(join(dir,folder));writeFileSync(join(dir,'package.json'),'{"type":"module"}');
-  for(const file of ['src/client.js','src/session-picker.js','src/dispatch-form.js','src/role-binding-form.js','src/org-binding-form.js','src/draft-editor.js','src/draft-editor-state.js','src/member-topology.js','src/batch-draft.js','scripts/client-bundle.mjs'])copyFileSync(new URL('../'+file,import.meta.url),join(dir,file));
+  for(const file of CLIENT_MODULE_FILES)copyFileSync(new URL('../'+file,import.meta.url),join(dir,file));
   const bundler=await import(pathToFileURL(join(dir,'scripts/client-bundle.mjs')));
   for(const extra of ['\nexport const unapproved=true;\n',"\nimport x from 'unapproved';\n"]){copyFileSync(new URL('../src/dispatch-form.js',import.meta.url),join(dir,'src/dispatch-form.js'));appendFileSync(join(dir,'src/dispatch-form.js'),extra);assert.throws(()=>bundler.readClientSource(),/Unsupported dispatch form dependency/);}
 });

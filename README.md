@@ -192,7 +192,7 @@ npm test                   :: node test/run-suite.mjs --all
 
 | 分组 | 代表模块 | 职责 |
 |---|---|---|
-| 存储底座 | `core.js`、`store-file-lock.js`、`sqlite-helper.js`、`poll-scheduler.js`、`manager-store.js` | 稳定错误码、统一跨进程文件锁与原子写（含 Windows EPERM/EBUSY 重试与 token 释放校验）、统一 SQLite 连接与 PRAGMA/URI 编码、防重入后台轮询 |
+| 存储与调度 | `core.js`、`store-file-lock.js`、`sqlite-helper.js`、`poll-scheduler.js`、`bridge-runner.js`、`background-sweeps.js`、`collab-handlers.js`、`manager-store.js` | 稳定错误码、统一跨进程文件锁与原子写、统一 SQLite 连接与 URI 编码、防重入轮询与后台回报、racy-safe 快照缓存与统一桥接并发闸门 |
 | 会话根 | `session-root-adapter/store/service.js`、`root-authority.js` | roots 权威、代际 generation、谁可以代表根会话写入 |
 | 会话协作 | `session-link-runtime/tools.js`、`session-delivery.js` | 把根会话/交付/命令消息装配成运行时，暴露联动工具 |
 | 命令消息 | `command-message-store/service.js` | 消息、回合、审核三段状态机（SQLite，含旧库就地迁移） |
@@ -202,7 +202,7 @@ npm test                   :: node test/run-suite.mjs --all
 | AI 草稿 | `ai-draft-host/service/route.js` | 只调宿主已配置路由，拒绝 URL/凭据/目录参数 |
 | 账本与观察 | `project-identity.js`、`relation-store.js`、`loop-store.js`、`observe.js`、`evidence-index.js` | 任务身份、关系与循环、观察、产物证据索引 |
 | 模型分派 | `model-dispatch-adapter/api/store.js` | 显式模型预览 → 冻结 → 确认；超时/取消落到真实 `AbortSignal` |
-| 前端源码 | `client.js`、`draft-editor*.js`、`dispatch-form.js`、`org-binding-form.js`、`role-binding-form.js`、`session-picker.js` | 单屏指挥舱与各表单模块，由 `scripts/client-bundle.mjs` 打包 |
+| 前端源码 | `client.js`、`batch-board-panel.js`、`p0-workbench-panel.js`、`model-dispatch-panel.js`、`draft-editor*.js`、`dispatch-form.js`、`org-binding-form.js`、`role-binding-form.js`、`session-picker.js` | 单屏指挥舱与各独立面板/表单模块，由声明式清单打包器 `scripts/client-bundle.mjs` 打包 |
 | Python 桥 | `bridge.py`、`p0-read.py`、`p0-store.py` | 三个兄弟脚本必须在同目录 |
 
 ### 7.3 数据落盘（均在目标工作区根下，本地不入库）
@@ -223,7 +223,7 @@ npm test                   :: node test/run-suite.mjs --all
 
 | 项 | 结果 |
 |---|---|
-| 插件 JS 用例 | `node test/run-suite.mjs --all`：1,238 例（**1,235 通过 / 3 跳过 / 0 失败**），R-5 真实工作区零写入守卫通过 |
+| 插件 JS 用例 | `node test/run-suite.mjs --all`：1,243 例（**1,240 通过 / 3 跳过 / 0 失败**，含 Playwright 无头浏览器 E2E 冒烟），R-5 真实工作区零写入守卫通过 |
 | 静态检查 | `npm run lint`：**0 问题**（覆盖语法、BOM、重复对象键、未用导入、架构守卫与模板一致性） |
 | 根目录 Python 用例 | `unittest discover -s tests`：**84/84 通过**（覆盖 `agent_team.py`、依赖图、`bridge.py`、半初始化目录防护） |
 | 客户端打包 | `node scripts/build.mjs` 输出 `lib/client.js` 与源码逐字节一致，同时核对 `templates/tracker/` 哈希 |

@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import vm from 'node:vm'
 import {roleBindingPreview,rootOperationUncertain,roleCandidatePending,bindingReceiptMatches,renderRoleBindingForm} from '../src/role-binding-form.js'
-import {clientBundle} from '../scripts/client-bundle.mjs'
+import {clientBundle,CLIENT_MODULE_FILES} from '../scripts/client-bundle.mjs'
 
 test('role preview uses the exact slot key without guessing from candidate or incumbent revision',()=>{
   const bindings=[{slot:'overall-commander',workspaceId:'a',sessionId:'old',revision:99}]
@@ -61,7 +61,7 @@ test('bundle helper rejects extra exports and imports outside its explicit allow
   t.after(()=>rmSync(directory,{recursive:true,force:true}))
   for(const folder of ['src','scripts']) mkdirSync(join(directory,folder))
   writeFileSync(join(directory,'package.json'),JSON.stringify({type:'module'}))
-  for(const file of ['src/client.js','src/role-binding-form.js','src/draft-editor-state.js','src/session-picker.js','src/dispatch-form.js','src/org-binding-form.js','src/draft-editor.js','src/member-topology.js','src/batch-draft.js','scripts/client-bundle.mjs']) copyFileSync(new URL('../'+file,import.meta.url),join(directory,file))
+  for(const file of CLIENT_MODULE_FILES) copyFileSync(new URL('../'+file,import.meta.url),join(directory,file))
   const bundle=await import(pathToFileURL(join(directory,'scripts/client-bundle.mjs')).href)
   assert.ok(bundle.readClientSource().includes('function roleBindingPreview'))
   appendFileSync(join(directory,'src/role-binding-form.js'),'\nexport const unexpected = true\n')
