@@ -2377,6 +2377,8 @@ function buildClient(React) {
     const openBulk = () => setModal({type:'batch',back:modal?.type})
     const overallRow = collabRows?.find(row => row.overallCommander)
     const overallStationId = collabRows?.find(row => row.station === true)?.workspaceId ?? overallRow?.overallStation ?? null
+    // 绑定记录存在不等于会话存在：本机没有可用的总指挥会话时按「未设置」显示。
+    const overallState = collabRows?.find(row => row.overallState)?.overallState ?? (overallRow ? 'ready' : 'unbound')
     const overallKnown = options.length>0 && options.every(row => collabRow(row.id)?.commanderKnown===true)
     const modals = h(React.Fragment, null,
       modal?.type === 'chain' ? h(Modal, { title: modal.item.title || '事项详情', scope:'工作区 · '+title(modal.item.workspaceId||workspaceId), onClose: () => setModal(null), foot: 'Decision / Command / Outcome 是三条独立记录；accepted ≠ 完成。' }, h('details',null,h('summary',null,'记录标识'),h('p',{className:'atw-id'},modal.item.id||'未知')),itemView(modal.item)) : null,
@@ -2408,7 +2410,7 @@ function buildClient(React) {
         }))) : null,
       modal?.type==='commanders'?h(Modal,{title:'指挥站与工作区的指挥',width:'w880',onClose:()=>setModal(null)},
         h('p',{className:'atw-muted'},'总指挥只有一个，它所在的那个注册目录就是「指挥站」；其余注册目录是「工作区」，每个工作区由自己的项目指挥负责。'),
-        h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局总指挥（指挥站）'),overallRow?h('p',{className:'atw-muted'},'指挥站：'+title(overallStationId)):h('p',{className:'atw-muted'},'尚未绑定总指挥；绑定后该目录即成为指挥站。')),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
+        h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局指挥官'),overallRow?h('p',{className:'atw-muted'},'指挥站：'+title(overallStationId)):h('p',{className:'atw-muted'},overallState==='session-missing'?'未设置：原绑定指向的会话在本机不存在或为空，已按未设置处理。/ 重新设置后会新建或选择一条真实会话。':'未设置：还没有绑定全局指挥官；绑定后该目录即成为指挥站。')),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
         h('div',{className:'atw-portfolio-toolbar'},h('h3',null,'工作区的项目指挥'),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
         collabFeedback,
         ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander,station=row?.station===true;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,binding?h('p',{className:'atw-id atw-muted'},binding.modelState==='ready'?'模型就绪':'模型未确认'):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,

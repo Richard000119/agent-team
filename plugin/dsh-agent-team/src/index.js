@@ -1196,8 +1196,18 @@ export function apply(ctx, config) {
             : ctx.workspaceRegistry.list().map(row=>row.id))]
           const bindings = await authority.inspect(registered.id).then(result => result.bindings).catch(() => null)
           const slotRow = row => row ? {sessionId:row.sessionId,bindingId:row.bindingId??null,revision:row.revision??null,modelState:row.modelState??null,workspaceId:row.workspaceId??null} : null
+          const sessionPresent = async sessionId => {
+            if (typeof sessionId !== 'string' || !sessionId) return false
+            try { if (ctx.sessions?.get?.(sessionId)) return true } catch { /* not registered live */ }
+            try { const stat = await ctx.sessionPersistence?.stat?.(sessionId); return Boolean(stat?.header) } catch { return false }
+          }
           // 总指挥的作用域是 `*`：它对所有工作区生效，不能只在它登记时所在的那一行出现。
-          const overallBinding = Array.isArray(bindings) ? bindings.find(row=>row.slot==='overall-commander') : null
+          const recordedOverall = Array.isArray(bindings) ? bindings.find(row=>row.slot==='overall-commander') : null
+          const overallReal = recordedOverall ? await sessionPresent(recordedOverall.sessionId) : false
+          const overallBinding = overallReal ? recordedOverall : null
+          // unbound：从未设置；session-missing：有绑定记录但会话在本机不存在；
+          // ready：绑定与会话都能核实。三种情况在界面上必须能区分。
+          const overallState = !recordedOverall ? 'unbound' : (overallReal ? 'ready' : 'session-missing')
           const rows = await Promise.all(ids.map(async id => {
             const registryRow = ctx.workspaceRegistry.get(id)
             let enabled = null, enabledAt = null, authorized = false
@@ -1219,6 +1229,7 @@ export function apply(ctx, config) {
               overallCommander:commanderKnown ? slotRow(overallBinding) : null,
               // 指挥站在哪一行、以及其它工作区是否也能看见总指挥，要分开表达。
               overallStation:overallBinding?.workspaceId ?? null,
+              overallState,
               station:Boolean(overallBinding && overallBinding.workspaceId === id),
             }
           }))
