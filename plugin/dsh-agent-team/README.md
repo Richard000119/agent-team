@@ -4,7 +4,14 @@ DSH 原生工作台插件，支持注册工作区查看与启用、普通会话�
 
 ## 版本与交付状态
 
-当前源码清单版本为 **0.7.0-rc.53**。安装包应移除作者机器的路径，自动验证 Python，并包含工作区启用恢复、指挥角色模型守门、指挥站/工作区术语与跨目录下发总指挥的修复。
+当前源码清单版本为 **0.7.4**（完整变更日志见 [CHANGELOG.md](CHANGELOG.md)）。
+
+`0.7.1`–`0.7.4` 相对 `0.7.0` 装盘基线的主要演进：
+
+- **0.7.4**：全局视图统一 **`[首页 | 成员拓扑]`** 切换与 **XMind 水平分支架构图**（严格身份约束，过滤匿名与未启用目录）；任务看板支持 **状态看板 / 依赖树 / 成员拓扑图** 三视图切换、分组卡片式「协作工作区」侧栏与一键收起/展开；点击会话默认站内聚焦，保留独立 `↗` 按需跳转原生聊天，并新增宿主工作区切换同步提示条；切换指挥站/工作区仅显示已启用目录，批量设置承载全量目录筛选与勾选；完成剩余大文件模块化拆解（`batch-read-models.js`、`org-profiles.js`）。
+- **0.7.1–0.7.3**：SQLite 事务加固、跨进程写锁与桥接安全校验、客户端模块化拆包（声明式 `scripts/client-bundle.mjs`）、`npm run lint` 架构守卫、Playwright 浏览器冒烟测试与 `scripts/verify-package.mjs` 逐文件打包核验。
+
+以下是 `0.7.0` 系列关键里程碑记录（安装包移除作者机器路径，自动验证 Python，包含工作区启用恢复、指挥角色模型守门、指挥站/工作区术语与跨目录下发总指挥修复）：
 
 rc.16 把 Worker 改为**顶级会话**（方案 B，用户裁定）：
 
@@ -58,9 +65,9 @@ rc.6 的装盘记录见工作区 `projects/workbench-next/artifacts/WB-NEXT-016-
 
 ## 开始使用
 
-DSH 侧栏选择「工作台 → 团队指挥台」。首页区分工作区、项目身份、任务分组，显示全局/本区事项；主入口为「创建/绑定指挥」「下发任务」。待决定默认前五，可展开；历史会话收在「全部会话」，团队板依据真实拓扑、运行和可信近期事件显示。
+DSH 侧栏选择「工作台 → 团队指挥台」。全视图提供 **`[首页 | 成员拓扑]`** 顶栏切换：首页区分工作区、项目身份与任务分组，主入口为「创建/绑定指挥」「下发任务」；「成员拓扑」以 XMind 水平分支架构图展示有明确身份的指挥与角色成员；任务看板支持 **状态看板 / 依赖树 / 成员拓扑图** 切换，左侧「协作工作区」可一键收起，点击会话默认站内聚焦并由独立 `↗` 按钮按需打开原生聊天窗口。
 
-1. 选择已注册且获授权的工作区，检查注册、授权、可写、已启用四态。指挥台可直接管理所选工作区，无需切换当前聊天；查看不初始化目标根。启用前先做只读身份预检，对歧义目录逐项确认登记。
+1. 「切换指挥站 / 工作区」仅展示已启用团队协作的目录；需要查看或启用未启用目录时，打开「批量设置」按状态筛选与勾选。查看不初始化目标根，启用前先做只读身份预检，对歧义目录逐项确认登记。
 2. 核对已有普通根会话时保留原模型，无需重新选择；模型未知仍可绑定，但禁止下发。新建会话须显式选模，失败保留原会话 ID，通过模型核对/修复恢复。无任务分组也能协作。
 3. 首页直接下发与当前任务预填进入同一三步表单：目标、正文、确认/回执。任务关联可选。
 4. 分别核对登记、投递、执行和业务审核，unknown 按原 ID 查询，不自动重发。
@@ -100,6 +107,6 @@ unknown、断网、超时、重启不证明未执行；清浏览器恢复记录�
 | lib/client.js | 宿主加载的预构建客户端 |
 | package.json、cordis.patch.yml、docs/*.md、README、LICENSE | 清单、配置及操作文档 |
 
-开发构建用 `node scripts/build.mjs`。受限 bundle 组合 client、draft-editor/state、role-binding、org-binding、session-picker、dispatch-form 等模块，不能只复制 client.js；运行包不需要开发服务器。测试、构建脚本、node_modules、真实账本、报告、字节码不应入包。
+开发构建用 `node scripts/build.mjs`，静态与架构守卫检查用 `npm run lint`。受限 bundle 按 `scripts/client-bundle.mjs` 声明式组合前端模块（含 `client`、`topology-panel`、`member-topology`、`task-tree`、`batch-board-panel`、`p0-workbench-panel`、`model-dispatch-panel`、`draft-editor`、`role-binding`、`org-binding`、`session-picker`、`dispatch-form` 等），不能只复制 `client.js`；运行包不需要开发服务器。测试、构建脚本、node_modules、真实账本、报告、字节码不应入包。
 
-候选在受控源码上构建验证一次，随后 `npm pack --ignore-scripts --pack-destination <绝对目录>`，dry-run 同样加 --ignore-scripts。普通 npm pack 会执行 prepack 重写 bundle，不能用于已冻结候选。正常安装经 DSH Plugin Manager 的 bundle 入口选择同一绝对 tgz，核 application 后再核实际加载，见升级指南。
+候选在受控源码上构建验证一次，随后 `npm pack --ignore-scripts --pack-destination <绝对目录>`，并用 `node scripts/verify-package.mjs <tgz绝对路径>` 对压缩包内全部文件逐一校验完整性与 SHA256；dry-run 同样加 `--ignore-scripts`。普通 `npm pack` 会执行 `prepack` 重写 bundle，不能用于已冻结候选。正常安装经 DSH Plugin Manager 的 bundle 入口选择同一绝对 tgz，核 application 后再核实际加载，见[升级迁移回退](docs/upgrade-rollback.md)。
