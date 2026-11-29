@@ -1,0 +1,11 @@
+﻿captured 2026-11-29T11:52:10.4169458+08:00 base http://127.0.0.1:59403
+PASS agent-team 版本 :: {"status":200,"version":"0.7.0-rc.61"}
+PASS collab-status 行数 :: {"status":200,"rows":8}
+PASS 每行都带 overallState :: {"states":["unbound"]}
+PASS 没有真实会话时不冒充已设置 :: {"overall":[],"stations":[]}
+PASS batch-board 三目标 :: {"status":200,"targets":3}
+PASS 目标行带指挥状态 :: {"commanders":[{"targetId":"133ca73e-09ce-442f-acf8-eb5e104757a8","commander":null},{"targetId":"77e604b3-b03d-4284-b04d-54e0e1c08b44","commander":null},{"targetId":"92ab26c6-5281-4d56-9cb8-3247acdde1db","commander":"session-6b0abaac-fcf8-4753-be63-51646edfce05"}]}
+PASS 无指挥的目标不会误导去下发 :: {"guides":[{"targetId":"133ca73e-09ce-442f-acf8-eb5e104757a8","commander":null,"action":null,"title":"目标工作区还没有项目指挥：先绑定再下发"},{"targetId":"77e604b3-b03d-4284-b04d-54e0e1c08b44","commander":null,"action":"batch-close","title":"已豁免：等齐其余目标后关批"},{"targetId":"92ab26c6-5281-4d56-9cb8-3247acdde1db","commander":"session-6b0abaac-fcf8-4753-be63-51646edfce05","action":"batch-accept-reconcile","title":"接单结果未落定：先对账，不重复接单"}]}
+PASS batch-get 回传 closeDecision :: {"closedAt":"2026-11-29T01:28:19.597Z","basisHash":"e5406d25c8d2b5029e46d09e199360c0cc420037f91bc53117ce436eee10515f"}
+
+8/8 PASS
