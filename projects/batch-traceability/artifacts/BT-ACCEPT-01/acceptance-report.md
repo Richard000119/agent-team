@@ -18,8 +18,8 @@
 | `chain.checkpoints[7]` 的 sha | 磁盘 `summary.md` 现为 `e2e41ff6…`，证据里留 `ab87d69c…` | 该条 detail 增加 `summarySha256Now` 与覆盖原因说明（保留当时值，不掩盖） |
 | 行号 | `:1027` 是 `if`，同会话自审的 `fail` 在 `:1028` | §6 改为 `:1025`（主体键）/ `:1028`（同会话） |
 | 读模型差异 | — | §7 第 10 条补记：`batch-board` 的 `dispatch` 是 `{status,attemptCount,lastAttempt}` 对象，`batch-get` 的是尝试数组，两者形状不同 |
-| `seed.at` 假值 | `phaseRuns[0].at` 与 run 相同（`00:28:08.453Z`），与同文件 `verifyCheckpoints[1].detail.attempt.reservedAt 18:23:00.295Z`、活宿主 `batch-get 9e28255c` 的 `createdAt 2026-11-28T18:23:00.288Z` 冲突 | 改为 `2026-11-28T18:23:00.288Z`，并加 `timeSource`；`base` 改回 seed 实际连接的 `http://127.0.0.1:63364`；`writeState` 现在也自己写 `source`（`checkpoints a-b`），不再靠人工补 |
-| `distinct` 出处 | 报告与证据里 `distinct` 没有落盘字段 | `chain.checkpoints[4].detail` 与 `chain2.checkpoints[5].detail` 增加 `distinct`/`distinctBasis`（均由 `batch-artifacts` 的提交主体与审核主体现算） |
+| `seed.at` 假值 | `phaseRuns[0].at` 与 run 相同（`00:28:08.453Z`），与同文件 `verifyCheckpoints[1].detail.attempt.reservedAt 18:23:00.295Z`、活宿主 `batch-get 9e28255c` 的 `createdAt 2026-11-28T18:23:00.288Z` 冲突 | 改为 `2026-11-28T18:23:00.288Z`，并加 `timeSource`；`base` 改回 seed 实际连接的 `http://127.0.0.1:63364`；seed/run 两条 `phaseRuns` 现由 `writeState` 自己写 `source`（`checkpoints a-b`）；verify/chain/chain2 三条仍是汇总时人工写，其值分别等于 `verifyCheckpoints`、`chain.checkpoints`、`chain2.json` 的长度 |
+| `distinct` 出处 | 报告与证据里 `distinct` 没有落盘字段 | `chain.checkpoints[4].detail` 增加 `distinct`/`distinctBasis`，`chain2.checkpoints[5].detail` 增加 `distinct`/`distinctBasis`（均由 `batch-artifacts` 的提交主体与审核主体现算；依据是 `independenceOf`，`src/batch-service.js:188`） |
 
 ## 1. 重启事实链（不混用日志）
 
@@ -61,7 +61,7 @@
 | 派发 | attempt#1 `accepted`，operationId `d2f77a66-f2d0-4064-b0ca-c731721b2b88`，commandId `388e6809-59a2-4db3-b439-d59308d64172`，机制 `session-controller-prompt` |
 | 任务 | `ACC-FIELD-01`，mission `workbench-acceptance`（`05585203…`/`f7629062…`），taskEntityId `9ad23be7-cfe6-4907-afd9-49122def2849`，接单模式 `created` |
 | 产物版本 | `submissionId 55cfed9f-c3bc-4471-8ef1-6603b45b7f7c`，manifestHash `ac553dcffc817c085831d2fe31f6ba1603003fc4a7ed1d658ee22451e1a9ac4e`，location `artifacts/ACC-FIELD-01/submissions/55cfed9f…`，1 个交付物 1341 B |
-| 审核 | `reviewId 7d1d34ad-c6e2-4e58-8d4d-788d749ed9af`，`approved`，审核主体 `owner:owner`，独立性 `distinct=true / verified=false`（`distinct` 已落证据：执行主体 `field-acceptance-exec` ≠ 审核主体 `owner:owner`，依据 `assertReviewer` 的 `submission.principalKey !== reviewer.principalKey`） |
+| 审核 | `reviewId 7d1d34ad-c6e2-4e58-8d4d-788d749ed9af`，`approved`，审核主体 `owner:owner`，独立性 `distinct=true / verified=false`（`distinct` 已落证据：执行主体 `field-acceptance-exec` ≠ 审核主体 `owner:owner`，依据 `independenceOf`（`src/batch-service.js:188`）的 `submission.principalKey !== reviewer.key`） |
 | 回报 | `reportId 27835785-e768-4730-9e4b-8534fbcd82c7`，rev 1，`reportHash 6e759148…`，`leftovers` 2 条（提交入参，`batch-artifacts` 读模型不回传，见 §7.11） |
 | 关批依据 | `basisHash 723d320b3263d922ca034f6cd3e212b2f2fa7fc3362bc933c1a1a44c91464847`，逐目标 `kind: report` |
 

@@ -456,7 +456,7 @@
           "independenceVerified": false,
           "createdAt": "2026-11-29T01:17:32.031Z",
           "distinct": true,
-          "distinctBasis": "assertReviewer（src/batch-service.js:172）：submission.principalKey !== reviewer.principalKey"
+          "distinctBasis": "independenceOf（src/batch-service.js:188）：submission.principalKey !== reviewer.key；本链路 field-acceptance-exec ≠ owner:owner"
         }
       },
       {

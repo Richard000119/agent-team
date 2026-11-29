@@ -1,6 +1,6 @@
 {
-  "at": "2026-11-29T01:42:52.080Z",
-  "rebuiltAt": "2026-11-29T01:42:52.080Z",
+  "at": "2026-11-29T01:45:20.649Z",
+  "rebuiltAt": "2026-11-29T01:45:20.649Z",
   "rebuiltBy": "scripts/acceptance/_chain2-evidence.mjs（只读重读账本事实）",
   "base": "http://127.0.0.1:57944",
   "batchId": "7296359b-4825-439f-b8e4-87045800cda9",
@@ -22,7 +22,7 @@
     "manifestHash": "5ed4604ececca91d351c4d47a12a6f42a4d21587b30c5c7e617809c50c20e434",
     "principalKey": "field-acceptance-exec",
     "identitySource": "owner-registration",
-    "location": null
+    "location": "artifacts/ACC-FIELD-02/submissions/70cf7b40-5850-47b2-ac7d-d173683e1c22"
   },
   "reviewId": "485f114b-71c7-4b8c-957f-e82a46ec98e4",
   "reportId": "77dc219f-d00c-48a5-b935-d810fd4235b3",
@@ -135,6 +135,7 @@
           "verified": false
         },
         "distinct": true,
+        "distinctBasis": "independenceOf（src/batch-service.js:188）：submission.principalKey !== reviewer.key",
         "createdAt": "2026-11-29T01:28:01.014Z"
       }
     },

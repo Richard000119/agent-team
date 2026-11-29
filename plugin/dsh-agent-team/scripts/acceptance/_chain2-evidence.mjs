@@ -79,6 +79,7 @@ check('控制台独立复核 approved', review?.decision === 'approved', 'live-r
   reviewId: review?.reviewId ?? null, decision: review?.decision ?? null,
   reviewer: reviewerKey, independence: review?.independence ?? delivery?.independenceBasis ?? null,
   distinct: Boolean(submission?.principalKey && reviewerKey && submission.principalKey !== reviewerKey),
+  distinctBasis: 'independenceOf（src/batch-service.js:188）：submission.principalKey !== reviewer.key',
   createdAt: review?.createdAt ?? null,
 })
 
@@ -123,7 +124,7 @@ const written = {
   closedAt: decision?.closedAt ?? null,
   basisHash: decision?.basisHash ?? null,
   association: recorded,
-  submission: submission ? { submissionId: submission.submissionId, manifestHash: submission.manifestHash ?? null, principalKey: submission.principalKey ?? null, identitySource: submission.identitySource ?? null, location: submission.location ?? null } : null,
+  submission: submission ? { submissionId: submission.submissionId, manifestHash: submission.manifestHash ?? null, principalKey: submission.principalKey ?? null, identitySource: submission.identitySource ?? null, location: submissionLocation } : null,
   reviewId: review?.reviewId ?? null,
   reportId: report?.reportId ?? null,
   reportHash: report?.reportHash ?? null,
