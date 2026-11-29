@@ -1,6 +1,7 @@
 {
   "slug": "batch-traceability",
   "goal": "按《batch-traceability-contract.md》分阶段实现 DSH 工作台批次可追踪性能力；每阶段在 git 分支留基线，并用真实任务验收",
-  "status": "active",
-  "created_at": "2026-11-28T16:26:57+08:00"
+  "status": "completed",
+  "created_at": "2026-11-28T16:26:57+08:00",
+  "completed_at": "2026-11-29T09:47:00+08:00"
 }

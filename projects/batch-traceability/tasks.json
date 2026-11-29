@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T09:21:36+08:00",
+  "updated_at": "2026-11-29T09:46:45+08:00",
   "tasks": [
     {
       "id": "BT-P0-2",
@@ -285,7 +285,7 @@
       "team": "qa",
       "role": "test_engineer",
       "assignee": "field-acceptance",
-      "status": "review",
+      "status": "completed",
       "depends_on": [
         "BT-P1-01"
       ],
@@ -299,20 +299,55 @@
       "artifacts": [
         "artifacts/BT-ACCEPT-01/acceptance-report.md",
         "artifacts/BT-ACCEPT-01/evidence/field-run.json",
-        "artifacts/BT-ACCEPT-01/evidence/suite-after-chain.log"
+        "artifacts/BT-ACCEPT-01/evidence/chain2.json"
       ],
-      "summary": "第 3 版：在 rc.59 真实宿主补跑 AC④ 全链路（建批-下发-接单-提交-独立审核-回报-关批，9/9 检查点），AC①③④ 满足、AC② 部分满足（仅投递未知缺真实样本）。全量套件 1190/1187/0/3。",
-      "review": null,
+      "summary": "第 5 版（修正 distinct 依据引用、顶层 location、source 覆盖范围）：两链路 9/9、12/12，verify 7/7，全量 1190/1187/0/3。",
+      "review": {
+        "approved": true,
+        "reviewer": "acceptance-reviewer-4",
+        "feedback": "第 5 版四条 AC 经复核：AC①③④ 满足，AC② 部分满足（ATTEMPT_UNSETTLED 与 :1028 同会话分支为已披露边界）。证据可复现（chain2.json 重跑仅差时间戳 12/12），全量 1190/1187/0/3，批次组 73/73。通过。",
+        "at": "2026-11-29T09:46:45+08:00"
+      },
       "review_history": [
         {
           "approved": false,
           "reviewer": "acceptance-reviewer",
           "feedback": "changes_requested：AC①/② 部分满足（真实账本 associations/submissions/reviews/reports/principals 为空表）；AC③ 引证需换成 preflight-rc54 与重启后 18 动作；AC④ 未满足须交发布方裁决。已按意见出第 2 版报告与检查点口径。",
           "at": "2026-11-29T08:38:01+08:00"
+        },
+        {
+          "approved": false,
+          "reviewer": "acceptance-reviewer-2",
+          "feedback": "第 3 次审核 changes_requested：AC② 的自审条目实为 404 SUBMISSION_NOT_FOUND 且与脚本不同源；phaseRuns 为空；关批后 409/replayed 未落盘；§1 时间链与证据互相不能自证。作者已在第 4 版逐条修正，退回后重新提交复核。",
+          "at": "2026-11-29T09:29:45+08:00"
+        },
+        {
+          "approved": false,
+          "reviewer": "acceptance-reviewer-3",
+          "feedback": "四条 AC 实质复核成立；chain2.json 与 phaseRuns 的证据可复现性问题需修：新增 _chain2-evidence.mjs 只读重建并标 source，phaseRuns 改为 seed 3/run 12/verify 7/chain 9/chain2 12。",
+          "at": "2026-11-29T09:37:12+08:00"
+        },
+        {
+          "approved": false,
+          "reviewer": "acceptance-reviewer-4",
+          "feedback": "B-1（seed.at 假值）+ N-1（location 回落与报告陈述）+ N-2（distinct 出处）已修，提交 9524e3c。",
+          "at": "2026-11-29T09:43:36+08:00"
+        },
+        {
+          "approved": false,
+          "reviewer": "acceptance-reviewer-4",
+          "feedback": "B-2（distinctBasis 引用 assertReviewer 且属性名 reviewer.principalKey）已改为 independenceOf:188 的 reviewer.key；顶层 location 与 §0 措辞、waive-close 计划稿标注同批处理。",
+          "at": "2026-11-29T09:45:30+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "acceptance-reviewer-4",
+          "feedback": "第 5 版四条 AC 经复核：AC①③④ 满足，AC② 部分满足（ATTEMPT_UNSETTLED 与 :1028 同会话分支为已披露边界）。证据可复现（chain2.json 重跑仅差时间戳 12/12），全量 1190/1187/0/3，批次组 73/73。通过。",
+          "at": "2026-11-29T09:46:45+08:00"
         }
       ],
       "created_at": "2026-11-28T16:27:09+08:00",
-      "updated_at": "2026-11-29T09:21:36+08:00"
+      "updated_at": "2026-11-29T09:46:45+08:00"
     },
     {
       "id": "BT-BASE-001",

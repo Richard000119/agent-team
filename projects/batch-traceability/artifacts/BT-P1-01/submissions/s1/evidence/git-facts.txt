@@ -1,0 +1,18 @@
+﻿captured: 2026-11-29T01:42:37.6585919+08:00
+branch: codex/p1-board-index
+head: e96d4d4d49dc425d0b1788a557a501cda931b3a3 chore(release): 0.7.0-rc.58 与 N-18~N-22 已知限制记录
+P0-4 merge commit present: yes
+npm test command: node test/run-suite.mjs --all (package.json: npm test)
+full suite: tests 1178 / pass 1175 / fail 0 / skip 3 / exit 0  (see full-suite.log)
+P1 targeted: tests 61 / pass 61 / fail 0 (batch-board 15, batch-board-guide 13, batch-draft 15, batch-delivery 16, parity 2) (see p1-tests.log)
+node --check src/client.js: exit 0
+node scripts/build.mjs: Built dsh-agent-team client
+mappings.json drift: reverted via git checkout -- projects/workbench-v10/mappings.json (GUI rewrote workspaceId to 92ab26c6-..., breaking acceptance-v2 T2-06 which freezes 24730db3-...)
+
+--- post-commit verification (clean worktree) ---
+worktree: git worktree add --detach %TEMP%\wt-p1 2e25af3
+commit: 2e25af3 feat(agent-team): BT-P1-01 批次看板、产物索引与角色提示 (13 files, +1779/-74)
+first run (worktree without node_modules): tests 1127 / pass 1116 / fail 9
+  cause: ERR_MODULE_NOT_FOUND @deepseek-ai/schemastery from src/index.js -- node_modules is untracked, so a bare worktree cannot load the plugin entry. Environment artifact, not a P1 regression.
+second run (node_modules junctioned into the worktree): tests 1178 / pass 1175 / fail 0 / skip 3 / exit 0 (see clean-worktree-suite.log)
+conclusion: the committed tree reproduces the green suite independently of the primary checkout's dirty files.
