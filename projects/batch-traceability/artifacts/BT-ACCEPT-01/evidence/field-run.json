@@ -361,8 +361,9 @@
       "passed": 3,
       "total": 3,
       "source": "checkpoints 1-3",
-      "at": "2026-11-29T00:28:08.453Z",
-      "base": "http://127.0.0.1:57944"
+      "at": "2026-11-28T18:23:00.288Z",
+      "base": "http://127.0.0.1:63364",
+      "timeSource": "batch 9e28255c.createdAt（verifyCheckpoints[1].detail.attempt.reservedAt 18:23:00.295Z 与之一致）"
     },
     {
       "phase": "run",
@@ -438,7 +439,9 @@
         "detail": {
           "submissionId": "55cfed9f-c3bc-4471-8ef1-6603b45b7f7c",
           "manifestHash": "ac553dcffc817c085831d2fe31f6ba1603003fc4a7ed1d658ee22451e1a9ac4e",
-          "location": "artifacts/ACC-FIELD-01/submissions/55cfed9f-c3bc-4471-8ef1-6603b45b7f7c"
+          "location": "artifacts/ACC-FIELD-01/submissions/55cfed9f-c3bc-4471-8ef1-6603b45b7f7c",
+          "principalKey": "field-acceptance-exec",
+          "identitySource": "owner-registration"
         }
       },
       {
@@ -451,7 +454,9 @@
           "principalKey": "owner:owner",
           "identitySource": "owner-peer",
           "independenceVerified": false,
-          "createdAt": "2026-11-29T01:17:32.031Z"
+          "createdAt": "2026-11-29T01:17:32.031Z",
+          "distinct": true,
+          "distinctBasis": "assertReviewer（src/batch-service.js:172）：submission.principalKey !== reviewer.principalKey"
         }
       },
       {

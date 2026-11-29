@@ -65,17 +65,20 @@ const selfReview = (previous.checkpoints ?? []).find(point => point.name.startsW
 check('同主体自审被拒（409 SELF_REVIEW_FORBIDDEN）', Boolean(selfReview), 'recorded', selfReview?.detail ?? null)
 
 const submission = delivery?.submission ?? submissions[0] ?? null
+const submissionLocation = delivery?.submission?.location ?? submissions[0]?.location ?? null
 check('会话提交已冻结', Boolean(submission?.submissionId), 'live-read', {
   submissionId: submission?.submissionId ?? null, revision: submission?.seq ?? null,
   principalKey: submission?.principalKey ?? null, identitySource: submission?.identitySource ?? null,
-  manifestHash: submission?.manifestHash ?? null, location: submission?.location ?? null,
+  manifestHash: submission?.manifestHash ?? null, location: submissionLocation,
   createdAt: submission?.createdAt ?? null,
 })
 
 const review = delivery?.review ?? reviews.at(-1) ?? null
+const reviewerKey = review?.principalKey ?? review?.reviewer ?? null
 check('控制台独立复核 approved', review?.decision === 'approved', 'live-read', {
   reviewId: review?.reviewId ?? null, decision: review?.decision ?? null,
-  reviewer: review?.principalKey ?? null, independence: review?.independence ?? delivery?.independenceBasis ?? null,
+  reviewer: reviewerKey, independence: review?.independence ?? delivery?.independenceBasis ?? null,
+  distinct: Boolean(submission?.principalKey && reviewerKey && submission.principalKey !== reviewerKey),
   createdAt: review?.createdAt ?? null,
 })
 

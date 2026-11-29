@@ -17,7 +17,9 @@
 | `phaseRuns` | 分相与脚本语义相反（`preflight 1/1` 不可能由 `--phase preflight` 产生） | 改为 `seed 3/3`、`run 12/12`、`verify 7/7`、`chain 9/9`、`chain2 12/12`，每条带 `at`/`base`/`source`；并注明 preflight 不单独落盘，其结论在 checkpoints 4 与两份 `preflight-*.txt` |
 | `chain.checkpoints[7]` 的 sha | 磁盘 `summary.md` 现为 `e2e41ff6…`，证据里留 `ab87d69c…` | 该条 detail 增加 `summarySha256Now` 与覆盖原因说明（保留当时值，不掩盖） |
 | 行号 | `:1027` 是 `if`，同会话自审的 `fail` 在 `:1028` | §6 改为 `:1025`（主体键）/ `:1028`（同会话） |
-| 读模型差异 | — | §7.4 补记：`batch-board` 的 `dispatch` 是 `{status,attemptCount,lastAttempt}` 对象，`batch-get` 的是尝试数组，两者形状不同 |
+| 读模型差异 | — | §7 第 10 条补记：`batch-board` 的 `dispatch` 是 `{status,attemptCount,lastAttempt}` 对象，`batch-get` 的是尝试数组，两者形状不同 |
+| `seed.at` 假值 | `phaseRuns[0].at` 与 run 相同（`00:28:08.453Z`），与同文件 `verifyCheckpoints[1].detail.attempt.reservedAt 18:23:00.295Z`、活宿主 `batch-get 9e28255c` 的 `createdAt 2026-11-28T18:23:00.288Z` 冲突 | 改为 `2026-11-28T18:23:00.288Z`，并加 `timeSource`；`base` 改回 seed 实际连接的 `http://127.0.0.1:63364`；`writeState` 现在也自己写 `source`（`checkpoints a-b`），不再靠人工补 |
+| `distinct` 出处 | 报告与证据里 `distinct` 没有落盘字段 | `chain.checkpoints[4].detail` 与 `chain2.checkpoints[5].detail` 增加 `distinct`/`distinctBasis`（均由 `batch-artifacts` 的提交主体与审核主体现算） |
 
 ## 1. 重启事实链（不混用日志）
 
@@ -59,7 +61,7 @@
 | 派发 | attempt#1 `accepted`，operationId `d2f77a66-f2d0-4064-b0ca-c731721b2b88`，commandId `388e6809-59a2-4db3-b439-d59308d64172`，机制 `session-controller-prompt` |
 | 任务 | `ACC-FIELD-01`，mission `workbench-acceptance`（`05585203…`/`f7629062…`），taskEntityId `9ad23be7-cfe6-4907-afd9-49122def2849`，接单模式 `created` |
 | 产物版本 | `submissionId 55cfed9f-c3bc-4471-8ef1-6603b45b7f7c`，manifestHash `ac553dcffc817c085831d2fe31f6ba1603003fc4a7ed1d658ee22451e1a9ac4e`，location `artifacts/ACC-FIELD-01/submissions/55cfed9f…`，1 个交付物 1341 B |
-| 审核 | `reviewId 7d1d34ad-c6e2-4e58-8d4d-788d749ed9af`，`approved`，审核主体 `owner:owner`，独立性 `distinct=true / verified=false` |
+| 审核 | `reviewId 7d1d34ad-c6e2-4e58-8d4d-788d749ed9af`，`approved`，审核主体 `owner:owner`，独立性 `distinct=true / verified=false`（`distinct` 已落证据：执行主体 `field-acceptance-exec` ≠ 审核主体 `owner:owner`，依据 `assertReviewer` 的 `submission.principalKey !== reviewer.principalKey`） |
 | 回报 | `reportId 27835785-e768-4730-9e4b-8534fbcd82c7`，rev 1，`reportHash 6e759148…`，`leftovers` 2 条（提交入参，`batch-artifacts` 读模型不回传，见 §7.11） |
 | 关批依据 | `basisHash 723d320b3263d922ca034f6cd3e212b2f2fa7fc3362bc933c1a1a44c91464847`，逐目标 `kind: report` |
 
@@ -80,6 +82,8 @@
 - **自审被拒**（第 4 版新增，真实宿主）：同一主体（`field-acceptance-exec` / 同一会话 `session-a3e4db4a…`）对自己刚提交的 `70cf7b40…` 调 `task-review` → **409 `SELF_REVIEW_FORBIDDEN`**「执行者不能审核自己的提交」（`src/batch-service.js:1025`，先判自审再判角色）。随后换成控制台 owner 复核才通过（`reviewId 485f114b…`，独立性与提交主体不同）。
 
 **缺口**：`ATTEMPT_UNSETTLED`（投递未知）在真实批次里仍没有实例——要制造它得让投递卡在 `unknown`，本轮没有人为破坏投递。它由代码（`src/batch-service.js` 的 `ATTEMPT_UNSETTLED` 分支）与单测 `test/batch-waive-close.test.js`「未结算投递守卫」覆盖。
+
+第二个纯单测分支：`src/batch-service.js:1028`（同一会话、主体键不同时也拒审）本轮没有真实实例——真实命中的是 `:1025`（同主体键）。报告 §6 按代码顺序列了两条，覆盖度差异在此说明。
 
 ## 4. AC③ 实际回执、重启恢复与旧记录查询 —— **满足**
 
@@ -111,7 +115,7 @@
 | 2. 真实下发 | `batch-dispatch-target`（rev 1） | 200，attempt#1 `accepted`，op `d2f77a66…`，commandId `388e6809…` |
 | 3. 接单建任务 | `batch-accept-target`（rev 3，`createTask` → mission `workbench-acceptance`） | 200，任务 `ACC-FIELD-01`，回执 `accepted`，rev 5 |
 | 4. 提交交付 | `task-submit`（rev 5，1 个交付物） | 200，`submissionId 55cfed9f…`，manifestHash `ac553dcf…`，rev 6 |
-| 5. 独立审核 | `task-review`（控制台 owner，rev 6，`approved`） | 200，`reviewId 7d1d34ad…`，`independence.distinct=true`、`verified=false`，rev 7 |
+| 5. 独立审核 | `task-review`（控制台 owner，rev 6，`approved`） | 200，`reviewId 7d1d34ad…`，`independence.verified=false`，`distinct=true`（由两主体键推出，已落 `chain.checkpoints[4].detail.distinct`），rev 7 |
 | 6. 回报 | `batch-report-target`（rev 7，回报文件 1 份 + 2 条遗留） | 200，`reportId 27835785…`，`reportHash 6e759148…`，rev 8 |
 | 7. 关批 | `batch-close`（owner，rev 8，采纳该回报） | 200，`state=closed`，rev 9，`basisHash 723d320b…` |
 | 8. 关批后守卫 | 再 `task-submit` / 再 `batch-close` / `batch-summary` | 409 `BATCH_CLOSED` ／ 200 `replayed:true` ／ 200（汇总落盘） |
@@ -154,7 +158,7 @@
 | 3 | 接单建任务（会话授权） | recorded | 任务 `ACC-FIELD-02`，taskEntityId `991882a3-0a30-4b3b-a404-c9c8d2f316e8`，mission `workbench-acceptance`，bindingRevision 4 |
 | 4 | **同主体自审被拒** | recorded | **409 `SELF_REVIEW_FORBIDDEN`「执行者不能审核自己的提交」**（同一会话、同一主体键 `field-acceptance-exec`） |
 | 5 | 提交已冻结 | live-read | `submissionId 70cf7b40-5850-47b2-ac7d-d173683e1c22`，manifestHash `5ed4604e…`，principalKey `field-acceptance-exec`，identitySource `owner-registration`，`createdAt 01:27:48.295Z` |
-| 6 | 控制台独立复核 approved | live-read | `reviewId 485f114b-71c7-4b8c-957f-e82a46ec98e4`，主体 `owner:owner`，`independence.distinct=true`、`verified=false` |
+| 6 | 控制台独立复核 approved | live-read | `reviewId 485f114b-71c7-4b8c-957f-e82a46ec98e4`，主体 `owner:owner`，`distinct=true`（`field-acceptance-exec` ≠ `owner:owner`）、`verified=false` |
 | 7 | 回报可读 | live-read | `reportId 77dc219f-d00c-48a5-b935-d810fd4235b3`，rev 1，`reportHash a9dc5b78…`，`createdAt 01:28:19.590Z` |
 | 8 | 关批并固定依据 | live-read | `state closed`，`closedAt 2026-11-29T01:28:19.597Z`，`basisHash e5406d25c8d2b5029e46d09e199360c0cc420037f91bc53117ce436eee10515f`，`targets[0].kind=report` |
 | 9 | 关批后提交被挡 | recorded | 409 `BATCH_CLOSED` |
@@ -190,7 +194,7 @@
 8. 收尾待办：批次 `c5db14d8` 的目标 `92ab26c6` 上留着一条半途接单的 intent（guide=`batch-accept-reconcile`）；批次 `9e28255c`、`c5db14d8`、`321b3c6f` 仍是 open，仅 `fe58bc6f`、`7296359b` 已关批。它们都是真实验收样本，未删账。
 9. `ACC-FIELD-01`、`ACC-FIELD-02` 落在 `projects/workbench-acceptance`，是演练任务，不应计入该项目的产品交付。
 10. 读模型形状差异：`batch-board` 的 `dispatch` 是 `{status, attemptCount, lastAttempt}` 对象，`batch-get` 的 `dispatch` 是尝试数组；同一份证据里混用会读空（本轮 `_chain2-evidence.mjs` 首跑就因此把「真实下发回执」判成 FAIL，已按两种形状兼容）。
-11. `batch-artifacts` 的读模型不回传 `leftovers` 与冻结 `location`；`leftovers` 只能从回报入参看，`location` 要按 §7.5 的落点规则自己拼。
+11. `batch-artifacts` 的读模型不回传 `leftovers`（只能从回报入参看）；**`location` 是回传的**（`submissions[].location`），但 `batch-board` 的 `delivery.submission` 没有该字段——先读 board 再取 location 会读到 null，需回落到 `batch-artifacts`（`_chain2-evidence.mjs` 已按此兼容，见 `chain2.json` 第 5 条）。
 12. 汇总产物会被重跑覆盖：`reports/<batch>/summary.md` 每次 `batch-summary` 都重写，`chain.checkpoints[7]` 记录的 sha `ab87d69c…` 在 09:2x 重跑后变为 `e2e41ff6…`。`field-run.json` 已在该条补 `summarySha256Now`，不掩盖当时值。
 
 ## 8. 结论

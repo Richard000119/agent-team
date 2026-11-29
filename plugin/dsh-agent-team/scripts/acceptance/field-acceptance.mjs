@@ -62,8 +62,10 @@ function writeState(extra) {
     previous = JSON.parse(readFileSync(statePath, 'utf8'))
   } catch { previous = {} }
   const runPassed = checkpoints.filter(row => row.ok).length
+  const offset = Array.isArray(previous.checkpoints) ? previous.checkpoints.length : 0
+  const source = checkpoints.length === 0 ? 'none' : `checkpoints ${offset + 1}-${offset + checkpoints.length}`
   const phaseRuns = [...(Array.isArray(previous.phaseRuns) ? previous.phaseRuns : [])]
-  phaseRuns.push({ phase, at: new Date().toISOString(), base, passed: runPassed, total: checkpoints.length })
+  phaseRuns.push({ phase, at: new Date().toISOString(), base, passed: runPassed, total: checkpoints.length, source })
   const state = {
     ...previous,
     ...extra,
