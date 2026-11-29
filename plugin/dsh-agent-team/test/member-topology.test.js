@@ -93,8 +93,10 @@ test('buildIdentifiedOrgTree builds station -> commanders -> identified members 
   assert.equal(tree.overallBound, true)
   assert.equal(tree.roots.length, 1)
   assert.equal(tree.roots[0].kind, 'station')
-  assert.equal(tree.roots[0].identity, '全局总指挥')
-  assert.equal(tree.roots[0].children.length, 2)
+  assert.equal(tree.roots[0].identity, '全局总指挥（兼项目指挥）')
+  // Overall commander session must NOT be duplicated into Level 2 when shared with station workspace
+  assert.equal(tree.roots[0].children.length, 1)
+  assert.equal(tree.roots[0].children.some(n => n.sessionId === 's-over'), false)
   assert.equal(tree.stats.hiddenWorkspaces, 1, 'unenabled workspace must be hidden and counted')
   assert.equal(tree.stats.filteredAnonymous, 1, 'anonymous child session must be filtered and counted')
   assert.equal(tree.stats.members, 3, 'only the 3 identified members enter the tree')
@@ -135,4 +137,73 @@ test('buildIdentifiedOrgTree hides raw identity-descriptor marker from card subt
   })
   assert.equal(tree.roots[0].subtitle, '全局统筹指挥站')
   assert.equal(tree.roots[0].children[0].subtitle, 'D:/agent-team')
+})
+
+test('buildIdentifiedOrgTree displays top-level bound role sessions (parentId=null) and avoids duplicating station-only overall commander', () => {
+  const tree = buildIdentifiedOrgTree({
+    workspaces: [
+      {id: 'ws-station', title: '总控台', path: 'D:/station'},
+      {id: 'ws-agent-team', title: 'agent-team', path: 'D:/agent-team'},
+    ],
+    collabRows: [
+      {
+        workspaceId: 'ws-station',
+        enabled: true,
+        station: true,
+        commanderKnown: true,
+        overallState: 'ready',
+        overallCommander: {sessionId: 's-over', bindingId: 'b-over', modelState: 'ready'},
+        projectCommander: null,
+        roleBindings: [],
+      },
+      {
+        workspaceId: 'ws-agent-team',
+        enabled: true,
+        station: false,
+        commanderKnown: true,
+        overallState: 'ready',
+        overallCommander: {sessionId: 's-over', bindingId: 'b-over', modelState: 'ready'},
+        projectCommander: {sessionId: 's-proj', bindingId: 'b-proj', modelState: 'ready'},
+        roleBindings: [
+          {slot: 'role:analyst', role: 'analyst', sessionId: 's-analyst', bindingId: 'b-analyst', modelState: 'ready'},
+        ],
+      },
+    ],
+    overviewProjects: [
+      {id: 'ws-station', sessions: [{id: 's-over', title: '总指挥', activity: 'idle', parentId: null}], ledger: {projects: []}},
+      {
+        id: 'ws-agent-team',
+        sessions: [
+          {id: 's-proj', title: '项目指挥', activity: 'idle', parentId: null},
+          {id: 's-analyst', title: '分析员顶级会话', activity: 'running', parentId: null},
+        ],
+        ledger: {
+          projects: [{
+            slug: 'board-ui-20261129',
+            tasks: [{id: 'BU-01', title: '根因定位', assignee: 's-analyst', team: 'engineering', role: 'developer', status: 'in_progress'}],
+          }],
+        },
+      },
+    ],
+    agentsByWorkspace: {
+      'ws-agent-team': {root: {id: 's-proj', title: '项目指挥', activity: 'idle'}, members: [], organization: null},
+    },
+  })
+
+  assert.equal(tree.roots.length, 1)
+  assert.equal(tree.roots[0].kind, 'station')
+  assert.equal(tree.roots[0].identity, '全局总指挥')
+  assert.equal(tree.roots[0].children.length, 1, 'station-only overall commander must not appear again at Level 2')
+  const projNode = tree.roots[0].children[0]
+  assert.equal(projNode.sessionId, 's-proj')
+  assert.equal(projNode.children.length, 1, 'top-level role:analyst session must appear under project commander')
+  const analystNode = projNode.children[0]
+  assert.equal(analystNode.sessionId, 's-analyst')
+  assert.equal(analystNode.identity, '项目分析')
+  assert.equal(analystNode.identitySource, 'roots')
+  assert.equal(analystNode.activity, 'running')
+  assert.equal(analystNode.tasks.length, 1)
+  assert.equal(analystNode.tasks[0].id, 'BU-01')
+  assert.equal(tree.stats.members, 1)
+  assert.equal(tree.stats.running, 1)
 })

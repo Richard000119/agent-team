@@ -1,6 +1,7 @@
 @echo off
 setlocal
 set "PYTHONUTF8=1"
+set "PYTHONIOENCODING=utf-8"
 set "TEAM_PYTHON="
 if defined AGENT_TEAM_PYTHON if exist "%AGENT_TEAM_PYTHON%" set "TEAM_PYTHON=%AGENT_TEAM_PYTHON%"
 if not defined TEAM_PYTHON if exist "%LocalAppData%\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe" set "TEAM_PYTHON=%LocalAppData%\Programs\DSH Desktop\resources\office-runtime\primary-runtime\dependencies\python\python.exe"

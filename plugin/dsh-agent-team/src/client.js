@@ -468,6 +468,30 @@ const COCKPIT_CSS = `
 .atw-outcome.ok .atw-oic{color:#0b6b3a}
 .atw-outcome.err .atw-oic{color:#9c1c1c}
 .atw-outcome.unknown .atw-oic{color:var(--atw-muted)}
+.atw-progress-panel{border:1px solid var(--atw-line);border-radius:12px;background:var(--atw-card);padding:12px 14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.atw-progress-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.atw-progress-head h2{margin:0;font-size:14px;font-weight:700}
+.atw-progress-track{height:7px;border-radius:999px;background:color-mix(in srgb,var(--atw-line) 55%,var(--atw-bg));overflow:hidden;flex:1 1 140px;min-width:100px}
+.atw-progress-fill{height:100%;border-radius:999px;background:var(--atw-accent);transition:width 180ms ease}
+.atw-progress-projects{display:flex;gap:8px;flex-wrap:wrap}
+.atw-progress-proj{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-bg);font-size:12px;min-width:0}
+.atw-progress-rows{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto;overscroll-behavior:contain}
+.atw-progress-row{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1.6fr) auto;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-bg);font-size:12.5px;min-width:0}
+.atw-progress-row-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.atw-progress-row-who{display:inline-flex;align-items:center;gap:5px;color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.atw-progress-row-sum{color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.atw-board-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:8px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card);font-size:12.5px}
+.atw-batch-stepper{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.atw-batch-step{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;border:1px solid var(--atw-line);font-size:11.5px;color:var(--atw-muted);background:var(--atw-bg)}
+.atw-batch-step-dot{width:7px;height:7px;border-radius:50%;background:var(--atw-line);display:inline-block}
+.atw-batch-step[data-state=done]{color:#0b6b3a;border-color:#8ec9a6;background:#e5f6ec}.atw-batch-step[data-state=done] .atw-batch-step-dot{background:#12805c}
+.atw-batch-step[data-state=active]{color:#14506e;border-color:#a3c6df;background:#e6f1f9;font-weight:600}.atw-batch-step[data-state=active] .atw-batch-step-dot{background:#14506e}
+.atw-batch-step[data-state=warn]{color:#9c1c1c;border-color:#ecaaaa;background:#fdeaea;font-weight:600}.atw-batch-step[data-state=warn] .atw-batch-step-dot{background:#9c1c1c}
+.atw-decision-digest{border:1px solid var(--atw-line);border-radius:10px;background:var(--atw-bg);padding:10px 12px;margin:10px 0;display:flex;flex-direction:column;gap:6px;min-width:0}
+.atw-digest-preview{margin:4px 0 6px;font-size:12.5px;line-height:1.5;color:var(--atw-text);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.atw-digest-full{max-height:240px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.atw-session-group-head{margin:12px 0 6px;font-size:12.5px;font-weight:700;color:var(--atw-muted);display:flex;align-items:center;gap:6px}
+@media(max-width:860px){.atw-progress-row{grid-template-columns:auto minmax(0,1fr) auto}.atw-progress-row-who,.atw-progress-row-sum{display:none}}
 .atw-ot{display:block;font-size:12px;font-weight:600;line-height:1.45}
 .atw-od{display:block;font-size:13px;color:var(--atw-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .atw-modal-overlay{position:absolute;inset:0;background:#0f111552;z-index:40;display:flex;align-items:center;justify-content:center;padding:24px}
@@ -601,6 +625,37 @@ export function buildClient(React) {
   // remain styled without relying on a particular outer workbench wrapper.
   // The token keeps a second mount from duplicating the sheet.
   const STYLE_ID = 'dsh-agent-team:panels'
+  // Call-chain presentation (BU-02): foldable entries, single-line summaries,
+  // truncation with an explicit expand control, and a bounded height for the
+  // tool output <pre> so a 2910-char result can no longer become an 816px block.
+  const CHAIN_CSS = `
+.atw-limitations{margin:8px 0;padding-left:18px;min-width:0}
+.atw-limitations li{margin:4px 0;overflow-wrap:anywhere}
+.atw-chain{display:flex;flex-direction:column;gap:6px;min-width:0;max-width:100%}
+.atw-chain>.atw-chain-entry,.atw-chain>.atw-chain-group{min-width:0;max-width:100%;border-left:3px solid var(--atw-accent);background:var(--atw-card);border-radius:0 7px 7px 0;padding:8px 12px}
+.atw-chain-error{border-left-color:#c0392b}
+.atw-chain-summary{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;max-width:100%;cursor:pointer}
+.atw-chain-head{display:flex;align-items:baseline;flex-wrap:nowrap;gap:6px;min-width:0;width:100%;max-width:100%}
+.atw-chain-head>strong{flex:0 1 auto;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atw-chain-head>.atw-mini-badge{flex:0 0 auto}
+.atw-chain-index{flex:0 0 auto;color:var(--atw-muted);font-size:12px;font-variant-numeric:tabular-nums}
+.atw-chain-dur{flex:0 0 auto;font-size:12px}
+.atw-chain-time{flex:0 1 96px;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.atw-chain-preview{display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--atw-muted)}
+.atw-chain-body{min-width:0;padding-top:8px}
+.atw-chain-body>p{margin:4px 0}
+.atw-chain-args{margin:6px 0;min-width:0}
+.atw-chain-args>summary,.atw-long>summary{cursor:pointer;font-size:12.5px;color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atw-chain-text{min-width:0}
+.atw-chain-cut{margin:4px 0 0;font-size:12px}
+.atw-member .atw-chain pre,.atw-recent-events .atw-chain pre,.atw-modal .atw-chain pre{max-height:240px;overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere}
+.atw-modal-body pre{max-height:320px;overflow:auto;overscroll-behavior:contain}
+.atw-chain-clip{margin:4px 0}
+.atw-chain-group-body{display:flex;flex-direction:column;gap:6px}
+.atw-chain-group-body .atw-chain-entry{background:color-mix(in srgb,var(--atw-card) 88%,var(--atw-bg))}
+.atw-event{min-width:0}
+@media(max-width:760px){.atw-chain-time{display:none}.atw-chain-summary>strong{max-width:55%}}
+`
   function ensureStyles() {
     if (typeof document === 'undefined' || !document.head) return
     let node = document.getElementById(STYLE_ID)
@@ -609,7 +664,7 @@ export function buildClient(React) {
       node.id = STYLE_ID
       document.head.appendChild(node)
     }
-    node.textContent = [CSS, SHELL_CSS, COCKPIT_CSS, MODEL_CSS, MANAGER_CSS].join('\n')
+    node.textContent = [CSS, SHELL_CSS, COCKPIT_CSS, MODEL_CSS, MANAGER_CSS, CHAIN_CSS].join('\n')
   }  function useStore(store) {
     const [snapshot, setSnapshot] = useState(() => store?.getSnapshot?.() || EMPTY_LIST)
     useEffect(() => {
@@ -625,22 +680,205 @@ export function buildClient(React) {
       ...dimensions.map((dimension, index) => h('div', { key: dimension.key || index, className: 'atw-session-row' }, h('strong', null, `${dimension.label || dimension.key || '维度'} · ${{ attention: '需关注', observed: '已观察', unknown: '未知' }[dimension.status] || '未知'}`), h('p', null, asText(dimension.reason) || '未提供判断依据'), h('p', { className: 'atw-muted' }, `来源：${asText(dimension.source) || '未知'}`))),
       !dimensions.length ? h('p', { className: 'atw-muted' }, '服务尚未提供健康维度，不计算健康分数。') : null)
   }
+  // —— 工具调用链（BU-02）：tool/call 与 tool/result 按调用配对、相邻同名调用合并、
+  //    默认折叠、长参数与长输出分别折叠、长文本截断后给出展开入口。 ——
+  // observe 端已给出 recentGroups；旧 payload 或概览路径没有该字段时，前端用同一规则
+  // 现场分组，保证两个渲染点的条目数一致。
+  const CHAIN_TEXT_LIMIT = 600
+  const chainMs = (from, to) => {
+    const a = typeof from === 'number' ? from : Date.parse(from ?? '')
+    const b = typeof to === 'number' ? to : Date.parse(to ?? '')
+    return Number.isFinite(a) && Number.isFinite(b) && b >= a ? b - a : null
+  }
+  const chainDuration = ms => !Number.isFinite(ms) ? '' : ms < 1000 ? `${Math.round(ms)}ms` : `${(ms / 1000).toFixed(ms < 10000 ? 1 : 0)}s`
+  const chainPreview = (value, limit = 90) => {
+    const line = asText(value).replace(/\s+/g, ' ').trim()
+    return line.length > limit ? `${line.slice(0, limit)}…` : line
+  }
+  const chainStatus = item => item.pending ? { label: '调用中', state: 'unknown' } : item.error ? { label: '失败', state: 'blocked' } : { label: '完成', state: 'ready' }
+  function groupChainItems(items) {
+    const groups = []
+    for (const item of array(items)) {
+      const runnable = item.kind === 'tool' || item.kind === 'tool-result'
+      const last = groups[groups.length - 1]
+      if (runnable && last && last.kind === 'tool-run' && last.name === (item.name ?? null)) { last.items.push(item); last.count += 1; continue }
+      if (runnable && last && (last.kind === 'tool' || last.kind === 'tool-result') && last.name === (item.name ?? null)) {
+        groups[groups.length - 1] = { kind: 'tool-run', key: `run-${item.name ?? 'tool'}-${last.seq ?? last.key}`, name: item.name ?? null, count: 2, items: [last, item] }
+        continue
+      }
+      groups.push(item)
+    }
+    return groups
+  }
+  function chainFromRecent(events) {
+    const items = []; const byId = new Map()
+    array(events).slice(-12).forEach((event, index) => {
+      const base = { seq: event.seq ?? null, time: event.time ?? null }
+      const text = asText(event.text ?? '')
+      const error = Boolean(event.error)
+      if (event.type === 'tool/call') {
+        const item = { kind: 'tool', key: `tool-${event.toolId ?? 'x'}-${event.seq ?? index}`, name: event.toolName ?? null, id: event.toolId ?? null, ...base,
+          argsText: asText(event.args ?? ''), argsChars: 0, argsTruncated: false, text: '', chars: 0, truncated: false, error, pending: true, duration: null }
+        if (event.toolId != null) byId.set(event.toolId, item)
+        items.push(item); return
+      }
+      if (event.type === 'tool/result') {
+        const paired = event.toolId != null ? byId.get(event.toolId) : null
+        if (paired && paired.pending) {
+          paired.text = text; paired.chars = text.length; paired.error = error; paired.pending = false
+          paired.duration = chainMs(paired.time, event.time); return
+        }
+        items.push({ kind: 'tool-result', key: `res-${event.toolId ?? 'x'}-${event.seq ?? index}`, name: event.toolName ?? null, id: event.toolId ?? null, ...base,
+          argsText: '', argsChars: 0, argsTruncated: false, text, chars: text.length, truncated: false, error, pending: false, duration: null }); return
+      }
+      items.push({ kind: 'event', key: `evt-${event.seq ?? index}-${index}`, type: event.type || '事件', ...base,
+        argsText: '', argsChars: 0, argsTruncated: false, text, chars: text.length, truncated: false, error, pending: false, duration: null })
+    })
+    return groupChainItems(items)
+  }
+  function chainGroups(events, groups) {
+    const provided = array(groups)
+    if (provided.length) return provided.map((entry, index) => entry && typeof entry === 'object'
+      ? { ...entry, key: entry.key ?? `grp-${entry.seq ?? index}-${index}` }
+      : { kind: 'event', key: `grp-${index}`, type: '事件', text: asText(entry), truncated: false, chars: 0, pending: false, duration: null })
+    return chainFromRecent(events)
+  }
+  // Text that is truncated by the data layer says so; text that is only long is
+  // clipped here and expands in place. Neither path hides content silently.
+  function ChainText({ text, truncated, chars }) {
+    const value = asText(text)
+    if (!value) return h('p', { className: 'atw-muted' }, '无文本内容')
+    const clip = !truncated && value.length > CHAIN_TEXT_LIMIT
+    return h('div', { className: 'atw-chain-text' },
+      h('pre', { className: 'atw-chain-clip' }, clip ? `${value.slice(0, CHAIN_TEXT_LIMIT)}…` : value),
+      clip ? h('details', { className: 'atw-long' }, h('summary', null, `展开全部（共 ${value.length} 字）`), h('pre', null, value)) : null,
+      truncated ? h('p', { className: 'atw-muted atw-chain-cut' }, `内容过长：数据层仅保留最近 2000 字（原始 ${chars || '未知'} 字），头部已截断，无法展开。`) : null)
+  }
+  function ChainEntry({ item, order }) {
+    const isTool = item.kind === 'tool' || item.kind === 'tool-result'
+    const status = chainStatus(item)
+    const duration = isTool ? chainDuration(item.duration) : ''
+    const preview = chainPreview(item.text || item.argsText || '') || (isTool ? '等待输出' : '无文本内容')
+    return h('details', { className: `atw-chain-entry atw-event${item.error ? ' atw-chain-error' : ''}`, key: item.key, 'data-kind': item.kind },
+      h('summary', { className: 'atw-chain-summary' },
+        h('span', { className: 'atw-chain-head' },
+          h('span', { className: 'atw-chain-index' }, String(order)),
+          h('strong', null, isTool ? item.name || '工具' : item.type || '事件'),
+          isTool ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': status.state }, status.label) : null,
+          duration ? h('span', { className: 'atw-muted atw-chain-dur' }, duration) : null,
+          h('span', { className: 'atw-muted atw-chain-time' }, date(item.time))),
+        h('span', { className: 'atw-chain-preview', title: preview }, preview)),
+      h('div', { className: 'atw-chain-body' },
+        isTool && item.id ? h('p', { className: 'atw-id atw-muted' }, `调用：${item.id}`) : null,
+        isTool && item.argsText ? h('details', { className: 'atw-chain-args' },
+          h('summary', null, `工具参数（${item.argsChars || item.argsText.length} 字）· 展开`),
+          h('pre', null, item.argsText),
+          item.argsTruncated ? h('p', { className: 'atw-muted atw-chain-cut' }, '参数过长：仅保留前 2000 字。') : null) : null,
+        h('p', { className: 'atw-muted' }, isTool ? '输出' : '内容'),
+        ChainText({ text: item.text, truncated: item.truncated, chars: item.chars }),
+        asText(item.text).includes('\uFFFD') ? h('p', { className: 'atw-muted atw-chain-cut' }, '原始输出含非 UTF-8 的替换字符（\\uFFFD），无法还原。') : null))
+  }
+  function ChainGroup({ group, start }) {
+    const items = array(group.items)
+    const failed = items.filter(item => item.error).length
+    const preview = chainPreview(items.map(item => item.text || item.argsText || '').filter(Boolean).join(' · ')) || '相邻同类调用'
+    return h('details', { className: 'atw-chain-group atw-event', key: group.key, 'data-kind': 'tool-run', 'data-count': items.length },
+      h('summary', { className: 'atw-chain-summary' },
+        h('span', { className: 'atw-chain-head' },
+          h('span', { className: 'atw-chain-index' }, `${start}–${start + Math.max(items.length, 1) - 1}`),
+          h('strong', null, `${group.name || '工具'} ×${items.length}`),
+          failed ? h('span', { className: 'atw-mini-badge atw-danger' }, `失败 ${failed}`) : h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, '全部完成'),
+          h('span', { className: 'atw-muted atw-chain-time' }, items[0] ? `${date(items[0].time)} 起` : '暂无时间')),
+        h('span', { className: 'atw-chain-preview', title: preview }, preview)),
+      h('div', { className: 'atw-chain-body atw-chain-group-body' },
+        ...items.map((item, index) => h(ChainEntry, { item, order: start + index, key: item.key ?? `run-item-${start + index}` }))))
+  }
+  function EventChain({ events, groups, emptyText = '暂无可用的最近事件。' }) {
+    const list = chainGroups(events, groups)
+    if (!list.length) return h('p', { className: 'atw-muted' }, emptyText)
+    let order = 0
+    return h('div', { className: 'atw-chain', 'data-chain-entries': list.length },
+      ...list.map((entry, index) => {
+        if (entry && entry.kind === 'tool-run') {
+          const start = order + 1; order += array(entry.items).length || 1
+          return h(ChainGroup, { group: entry, start, key: entry.key ?? `run-${start}` })
+        }
+        order += 1
+        return h(ChainEntry, { item: entry, order, key: entry?.key ?? `entry-${order}-${index}` })
+      }))
+  }
+  // Progressive-disclosure helper: strips internal protocol headers and extracts
+  // explicitly marked report sections (【结论】【阻塞】【证据】) when present, without
+  // ever inventing text. Falls back to a clean clipped preview of the real text.
+  function decisionDigest(raw, limit = 160) {
+    const original = typeof raw === 'string' ? raw.trim() : ''
+    if (!original) return { summary: '', conclusion: '', blocker: '', evidence: '', cleaned: '', truncated: false }
+    let cleaned = original
+    if (cleaned.startsWith('[[DSH-AGENT-TEAM-IDENTITY]]')) {
+      const sepIdx = cleaned.indexOf('\n---\n')
+      if (sepIdx !== -1) cleaned = cleaned.slice(sepIdx + 5).trim()
+    } else if (cleaned.startsWith('[[DSH-AGENT-TEAM-RESULT]]')) {
+      const marker = '下游最终回复摘要：'
+      const idx = cleaned.indexOf(marker)
+      if (idx !== -1) cleaned = cleaned.slice(idx + marker.length).trim()
+    }
+    const grab = pattern => {
+      const match = cleaned.match(pattern)
+      return match && match[1] ? match[1].trim().replace(/\s+/g, ' ') : ''
+    }
+    const conclusion = grab(/【结论】\s*[:：]?\s*([^\n]+)/)
+    const blocker = grab(/【阻塞(?:\/决策)?】\s*[:：]?\s*([^\n]+)/)
+    const evidence = grab(/【证据(?:路径)?】\s*[:：]?\s*([^\n]+)/)
+    let summary = conclusion
+    if (!summary) {
+      const flat = cleaned.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(Boolean).join(' ')
+      summary = flat.length > limit ? `${flat.slice(0, limit)}…` : flat
+    } else if (summary.length > limit) {
+      summary = `${summary.slice(0, limit)}…`
+    }
+    const truncated = cleaned.length > limit || original.length > limit || (Boolean(conclusion) && cleaned.length > conclusion.length + 20)
+    return { summary, conclusion, blocker, evidence, cleaned, truncated }
+  }
   function ExecutionDetail({ row, onClose, onProject }) {
     if (!row) return null
     const execution = row.execution || {}, tool = execution.latestTool
     const phase = { tool_calling: '调用工具', working: '执行中', idle: '空闲', unknown: '未知' }[execution.phase] || '未知'
+    const limitations = [...new Set(array(execution.limitations).map(asText).filter(Boolean))]
+    const recentEvents = array(row.recent).slice(-12)
+    const toolArgs = tool && tool.args != null ? asText(tool.args) : ''
+    const digest = decisionDigest(row.lastText, 200)
+    const hasBlocker = Boolean(digest.blocker && !/^无[。.]?$/.test(digest.blocker))
     return h('section', { className: 'atw-manager-pane', 'aria-label': '执行详情', style: { marginBottom: 16 } },
       h('div', { className: 'atw-row' }, h('h3', { className: 'atw-spacer' }, `执行详情 · ${sessionName(row)}`), closeControl(onClose)),
       row.stale ? h('p', { role: 'status', className: 'atw-danger' }, '此项目数据已过期。') : null,
-      h('p', null, `执行阶段：${phase} · 来源：${asText(execution.source) || '未知'}`),
-      h('p', null, `轮次开始：${execution.turnStartedAt ? date(execution.turnStartedAt) : '未知'}`),
-      h('p', null, `当前任务：${asText(execution.task) || '未知（无任务关联）'} · Run：${asText(execution.runId) || '未知（无 Run 关联）'}`),
-      h('h3', null, '最近工具'), tool ? h('pre', null, asText({ name: tool.name, id: tool.id, time: tool.time, ...(tool.error != null ? { error: tool.error } : {}) })) : h('p', { className: 'atw-muted' }, '未提供最近工具调用。'),
-      ...array(execution.limitations).map((text, index) => h('p', { className: 'atw-muted', key: index }, asText(text))),
-      h('h3', null, '最近事件（最多 12 条）'), h('p', { className: 'atw-muted' }, `会话来源：${row.origin || '未知'} · 事件来源以服务字段为准；未提供 token、Git 或测试数据。`),
-      ...array(row.recent).slice(-12).map((event, index) => h('article', { className: 'atw-session-row', key: index }, h('p', null, `${event.type || '事件'} · ${date(event.time)} · 来源：${asText(event.source) || asText(execution.source) || '未知'}`), h('pre', null, asText(event.text ?? event)))),
-      !array(row.recent).length ? h('p', { className: 'atw-muted' }, '暂无可用的最近事件。') : null,
-      onProject ? h('button', { type: 'button', onClick: () => onProject(row.workspaceId, { sessionId: row.id }) }, '进入项目观察') : null)
+      h('div', { className: 'atw-decision-digest', 'aria-label': '决策摘要' },
+        h('div', { className: 'atw-row' },
+          h('strong', null, '决策摘要'),
+          h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': execution.phase === 'tool_calling' || execution.phase === 'working' ? 'ready' : 'inactive' }, phase),
+          hasBlocker ? h('span', { className: 'atw-mini-badge atw-danger' }, '存在阻塞') : null,
+          h('span', { className: 'atw-muted', style: { fontSize: 12 } }, `轮次开始：${execution.turnStartedAt ? date(execution.turnStartedAt) : '未知'}`)),
+        h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12 } }, `执行阶段：${phase} · 来源：${asText(execution.source) || '未知'} · 当前任务：${asText(execution.task) || '未知（无任务关联）'} · Run：${asText(execution.runId) || '未知（无 Run 关联）'}`),
+        digest.summary ? h('p', { className: 'atw-digest-preview', style: { margin: 0 } }, digest.conclusion ? `结论：${digest.conclusion}` : digest.summary) : h('p', { className: 'atw-muted', style: { margin: 0 } }, '暂无最新回复摘要。'),
+        hasBlocker ? h('p', { className: 'atw-danger', style: { margin: 0, fontSize: 12.5 } }, `阻塞 / 待决策：${digest.blocker}`) : null,
+        digest.evidence ? h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12 } }, `证据：${digest.evidence}`) : null,
+        digest.truncated ? h('details', { className: 'atw-disclosure' },
+          h('summary', null, `展开最新回复全文（${digest.cleaned.length} 字）`),
+          h('pre', { className: 'atw-digest-full' }, digest.cleaned)) : null),
+      h('h3', null, '最近工具'),
+      // One summary line; long arguments live in their own folded block instead of
+      // being stringified into the same pre as the metadata.
+      tool ? h('div', { className: 'atw-chain-tool' },
+        h('p', null, `工具：${asText(tool.name) || '未知'} · 调用：${asText(tool.id) || '未知'} · 时间：${date(tool.time)}${tool.error ? ' · 失败' : ''}`),
+        toolArgs ? h('details', { className: 'atw-chain-args' }, h('summary', null, `最近工具参数（${toolArgs.length} 字）· 展开`), h('pre', null, toolArgs)) : null)
+        : h('p', { className: 'atw-muted' }, '未提供最近工具调用。'),
+      limitations.length ? h('ul', { className: 'atw-limitations' },
+        ...limitations.map((text, index) => h('li', { className: 'atw-muted', key: `lim-${index}` }, text))) : null,
+      h('details', { className: 'atw-disclosure', style: { marginTop: 10 } },
+        h('summary', null, `过程事件与工具调用链（${recentEvents.length} 条原始事件 · 默认折叠，排障时展开）`),
+        h('p', { className: 'atw-muted', style: { margin: '6px 0' } }, `会话来源：${row.origin || '未知'} · 事件来源以服务字段为准；未提供 token、Git 或测试数据。`),
+        h('div', { className: 'atw-recent-events' },
+          h(EventChain, { events: recentEvents, groups: row.recentGroups, emptyText: '暂无可用的最近事件。' }))),
+      onProject ? h('button', { type: 'button', style: { marginTop: 10 }, onClick: () => onProject(row.workspaceId, { sessionId: row.id }) }, '进入项目观察') : null)
   }
   function closeControl(onClose,busy=false) {
     return h('button',{type:'button',className:'atw-icon-button','aria-label':'关闭',title:'关闭',disabled:busy,onClick:onClose},h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.8,'aria-hidden':true},h('path',{d:'M6 6l12 12M18 6L6 18',strokeLinecap:'round'})))
@@ -669,10 +907,11 @@ export function buildClient(React) {
     const storageKey='dsh-agent-team.enable.v1:'+workspaceId
     const [snapshot,setSnapshot]=useState(null),[error,setError]=useState(''),[ack,setAck]=useState(false),[busy,setBusy]=useState(false),[pending,setPending]=useState(()=>{try{const value=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.enable.v1:'+workspaceId)||'null');return value===null?null:value?.action==='workspace-enable'&&value.workspaceId===workspaceId&&typeof value.requestId==='string'&&value.requestId&&value.confirmed===true?value:{corrupt:true}}catch{return {corrupt:true}}}),[notice,setNotice]=useState('')
     const [preview,setPreview]=useState(null),[choices,setChoices]=useState({}),[previewBusy,setPreviewBusy]=useState(false)
+    const [disableAck,setDisableAck]=useState(false),[disableBusy,setDisableBusy]=useState(false)
     const [resetAck,setResetAck]=useState(false),[resetName,setResetName]=useState(''),[resetBusy,setResetBusy]=useState(false),[resetResult,setResetResult]=useState(null)
-    const flight=useRef(false),alive=useRef(true),previewFlight=useRef(false),scope=useRef(workspaceId),previewTicket=useRef(0),resetFlight=useRef(false)
+    const flight=useRef(false),alive=useRef(true),previewFlight=useRef(false),scope=useRef(workspaceId),previewTicket=useRef(0),disableFlight=useRef(false),resetFlight=useRef(false)
     scope.current=workspaceId
-    useEffect(()=>{alive.current=true;setPreview(null);setAck(false);read();return()=>{alive.current=false}},[workspaceId])
+    useEffect(()=>{alive.current=true;setPreview(null);setAck(false);setDisableAck(false);read();return()=>{alive.current=false}},[workspaceId])
     // Authorization derives from the preview RESULT (fingerprint + candidate set),
     // never from a render-time epoch. Several checks inside one preview therefore
     // stay valid, and only a NEW successful preview result replaces the key.
@@ -729,6 +968,24 @@ export function buildClient(React) {
       globalThis.localStorage.setItem(storageKey,encoded);if(globalThis.localStorage.getItem(storageKey)!==encoded)throw Error('启用请求无法持久保存');setPending(body)
       const result=await api(body);if(alive.current){setNotice((result.replayed?'已回放原启用请求':'启用操作已返回，请重新检测四态')+(result.checkpoint?' · 检查点：'+asText(result.checkpoint):''));setAck(false);setPreview(null);await read();onEnabled?.()}
     }catch(error){if(alive.current){setPreview(null);setAck(false);setError(uiFailure(error)+(error.detail?' · 检查点：'+asText(error.detail):'')+'；原请求号与完整 payload 保留，用户输入保留但旧授权失效，必须重新只读预检。')}}finally{flight.current=false;if(alive.current)setBusy(false)}}
+    const canDisable=disableAck===true&&ws?.workspaceId===workspaceId&&ws?.initialized===true
+    async function disableCollab(event){
+      event.preventDefault()
+      if(!canDisable||flight.current||previewFlight.current||disableFlight.current||resetFlight.current)return
+      disableFlight.current=true;setDisableBusy(true);setError('');setNotice('')
+      const target=workspaceId
+      try{
+        const result=await api({action:'workspace-disable',workspaceId:target,confirmed:true})
+        if(result?.workspace?.workspaceId!==target)throw Error('关闭协作结果范围不符')
+        try{globalThis.localStorage?.removeItem?.(storageKey)}catch{/* best effort */}
+        if(alive.current){
+          setPending(null);setPreview(null);setChoices({});setAck(false);setDisableAck(false)
+          setNotice(result.notice||'已关闭该工作区的团队协作；项目账本与历史数据原位保留，可随时重新启用。')
+          await read();onEnabled?.()
+        }
+      }catch(error){if(alive.current)setError('关闭协作失败：'+uiFailure(error))}
+      finally{disableFlight.current=false;if(alive.current)setDisableBusy(false)}
+    }
     // Reset (A 方案): plugin state ONLY. `projects/*` task content is never moved;
     // the server records each moved item with bytes/sha256 in a backup directory.
     const canReset=resetAck===true&&resetName.trim().length>0&&ws?.workspaceId===workspaceId
@@ -757,7 +1014,11 @@ export function buildClient(React) {
       h('p',{className:'atw-id'},'项目身份：'+(identity?.projectId||'身份未知（历史记录）')),identity?.projectId?h('button',{type:'button',onClick:()=>copy(identity.projectId)},'复制项目身份'):h('p',null,uiReason(identity?.unknownReason||'IDENTITY_UNKNOWN'))),
       h('div',{className:'atw-summary-grid'},...Object.entries({registered:'已注册',authorized:'已授权',writable:'可写',initialized:'已启用'}).map(([key,label])=>h('p',{key},label+'：'+(typeof ws?.[key]==='boolean'&&!(key==='initialized'&&ws.markerError)?(ws[key]?'是':'否'):'未知')))),
       ws?.markerError?h('p',{role:'alert'},'启用记录无法读取，请核查工作区状态。'):null,
-      ws?.initialized===true?h('p',{className:'atw-status-note'},'当前版本没有独立的协作停用开关。若要停止当前会话的执行，请在 DSH 对话中手动停止；下方的重置仅用于维护和故障恢复。'):null,
+      ws?.initialized===true?h('form',{className:'atw-form-section',onSubmit:disableCollab},
+        h('h3',null,'关闭团队协作'),
+        h('p',{className:'atw-muted'},'关闭后将移除本工作区的协作启用标记，不再出现在已启用切换列表与拓扑图中；projects/* 任务账本、绑定记录与历史数据原位保留，可随时重新启用。若要中止正在运行的会话，请在 DSH 对话中手动停止。'),
+        h('label',null,h('input',{type:'checkbox',name:'disable-ack',checked:disableAck,disabled:busy||disableBusy||resetBusy,onChange:e=>setDisableAck(e.target.checked)}),'我确认关闭此工作区的团队协作（保留账本与历史）'),
+        h('button',{type:'submit',name:'disable-submit',disabled:busy||disableBusy||resetBusy||!canDisable},disableBusy?'正在关闭…':'确认关闭团队协作')):null,
       h('h3',null,'能力与原因'),h('div',{className:'atw-summary-grid'},...Object.entries(snapshot?.capabilities||{}).map(([key,value])=>h('p',{key},({sessionCreate:'创建会话',roleBind:'角色绑定',ledgerRead:'读取任务账本',ledgerWrite:'写入任务账本',taskDispatch:'任务下发',aiDraft:'AI 草稿'}[key]||key)+'：'+(value?'可用':'不可用')+(snapshot.reasons?.[key]?' · '+uiReason(snapshot.reasons[key]):'')))),
       h('button',{type:'button',disabled:busy||resetBusy,onClick:read},'重新检测工作区'),
       // The enable form is a WRITE surface, so it must disappear the moment the
@@ -948,6 +1209,7 @@ export function buildClient(React) {
     const [workspaceSearch, setWorkspaceSearch] = useState('')
     const [topoAgents, setTopoAgents] = useState({})
     const [topoLoading, setTopoLoading] = useState(false)
+    const [progressExpanded, setProgressExpanded] = useState(false)
     const collabOpen = page === 'topology' || ['portfolio','commanders','batch'].includes(modal?.type) || (active && enabled && bindingOpen)
     const collabScope = JSON.stringify(options.map(row => row.id))
     const reloadCollab = () => { setCollab(null); setCollabError(''); setCollabVersion(v => v + 1) }
@@ -1157,8 +1419,12 @@ export function buildClient(React) {
       ...row,
       binding: array(bindings).find(item => item.sessionId === row.id && item.workspaceId === row.workspaceId),
     })
-    const sessionRow=(row,index,compact=false)=>h('button',{type:'button',key:row.workspaceId+':'+row.id,className:compact?'atw-teamrow':'atw-session-row',onClick:()=>setModal({type:'exec',row:withSessionBinding(row),returnToSessions:modal?.type==='sessions'})},
-      h('i',{className:'atw-dot '+row.activity}),h('span',{className:'atw-teamnm'},sessionName(withSessionBinding(row))),activityBadge(row.activity),h('span',{className:'atw-teamtk'},(row.blockedTasks?.length?'阻塞 · '+row.blockedTasks.map(t=>t.id).join(', ')+' · ':'')+(asText(row.execution?.task)||(row.lastText ? '最近活动：'+row.lastText : '尚无任务关联'))+' · '+date(row.lastEventTime)))
+    const sessionRow=(row,index,compact=false)=>{
+      const digest = decisionDigest(row.lastText, 90)
+      const tail = asText(row.execution?.task) || (digest.summary ? (digest.conclusion ? '结论：'+digest.conclusion : '进展：'+digest.summary) : '尚无任务关联')
+      return h('button',{type:'button',key:row.workspaceId+':'+row.id,className:compact?'atw-teamrow':'atw-session-row',onClick:()=>setModal({type:'exec',row:withSessionBinding(row),returnToSessions:modal?.type==='sessions'})},
+        h('i',{className:'atw-dot '+row.activity}),h('span',{className:'atw-teamnm'},sessionName(withSessionBinding(row))),activityBadge(row.activity),h('span',{className:'atw-teamtk'},(row.blockedTasks?.length?'阻塞 · '+row.blockedTasks.map(t=>t.id).join(', ')+' · ':'')+tail+' · '+date(row.lastEventTime)))
+    }
     const kindAction = { decision: '决策', review: '验收', blocked: '解决', data: '核查' }
     const sourceLabel = { explicit: '正式提交', ledger: '任务账本', observation: '观察信息' }
     const prioBadge = item => h('span', { className: `atw-prio ${/^P[0-3]$/.test(item.priority) ? item.priority : 'PX'}` }, /^P[0-3]$/.test(item.priority) ? item.priority : '未知')
@@ -1241,7 +1507,22 @@ export function buildClient(React) {
       modal?.type === 'chain' ? h(Modal, { title: modal.item.title || '事项详情', scope:'工作区 · '+title(modal.item.workspaceId||workspaceId), onClose: () => setModal(null), foot: 'Decision / Command / Outcome 是三条独立记录；accepted ≠ 完成。' }, h('details',null,h('summary',null,'记录标识'),h('p',{className:'atw-id'},modal.item.id||'未知')),itemView(modal.item)) : null,
       modal?.type==='guide'?h(OperationGuide,{scope:'工作区 · '+title(workspaceId),onClose:()=>setModal(null),onWorkspace:workspaceId?()=>setModal({type:'workspace'}):null,onBind,onDispatch,onTasks,canBind,canDispatch:dispatchEnabled,reason:dispatchWhy}):null,
       modal?.type === 'exec' ? h(Modal, { title: `执行详情 · ${sessionName(modal.row)}`, onClose: () => setModal(modal.returnToSessions?{type:'sessions'}:null), foot: '消息与工具统计仅来自已载入会话的内存事件，不代表完整历史或 token 计费。' }, h(ExecutionDetail, { row: modal.row, onClose: () => setModal(modal.returnToSessions?{type:'sessions'}:null), onProject })) : null,
-      modal?.type==='sessions'?h(Modal,{title:'全部会话 · '+title(workspaceId),onClose:()=>setModal(null)},h('p',{className:'atw-scope'},'工作区 · '+title(workspaceId)+' · 仅列真实已观察会话，不主动恢复历史会话'),h('label',{className:'atw-field'},'搜索会话',h('input',{type:'search','aria-label':'搜索全部会话',value:sessionSearch,onChange:e=>setSessionSearch(e.target.value)})),h('label',{className:'atw-field'},'活动筛选',h('select',{'aria-label':'全部会话活动筛选',value:sessionFilter,onChange:e=>setSessionFilter(e.target.value)},...Object.entries({all:'全部',running:'运行中',idle:'空闲',inactive:'非运行',unknown:'未知'}).map(([key,label])=>h('option',{key,value:key},label)))),...allSessions.filter(row=>(sessionFilter==='all'||(row.activity||'unknown')===sessionFilter)&&[sessionName(withSessionBinding(row)),row.lastText].join(' ').toLocaleLowerCase().includes(sessionSearch.toLocaleLowerCase())).map((row,i)=>sessionRow(row,i)),!allSessions.length?h('p',null,wsProject?.error?'会话观察不可用，请重新检测。':'当前工作区没有已观察会话。'):null):null,
+      modal?.type==='sessions'?(()=>{
+        const filteredSessions = allSessions.filter(row=>(sessionFilter==='all'||(row.activity||'unknown')===sessionFilter)&&[sessionName(withSessionBinding(row)),row.lastText].join(' ').toLocaleLowerCase().includes(sessionSearch.toLocaleLowerCase()))
+        const boundSessions = filteredSessions.filter(row => boundIds.has(row.id))
+        const otherSessions = filteredSessions.filter(row => !boundIds.has(row.id))
+        return h(Modal,{title:'全部会话 · '+title(workspaceId),onClose:()=>setModal(null)},
+          h('p',{className:'atw-scope'},'工作区 · '+title(workspaceId)+' · 已绑定协作角色置顶展示，其余历史/未绑定会话默认折叠'),
+          h('label',{className:'atw-field'},'搜索会话',h('input',{type:'search','aria-label':'搜索全部会话',value:sessionSearch,onChange:e=>setSessionSearch(e.target.value)})),
+          h('label',{className:'atw-field'},'活动筛选',h('select',{'aria-label':'全部会话活动筛选',value:sessionFilter,onChange:e=>setSessionFilter(e.target.value)},...Object.entries({all:'全部',running:'运行中',idle:'空闲',inactive:'非运行',unknown:'未知'}).map(([key,label])=>h('option',{key,value:key},label)))),
+          boundSessions.length ? h(React.Fragment, null,
+            h('div', { className: 'atw-session-group-head' }, '已绑定协作角色', h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, boundSessions.length)),
+            ...boundSessions.map((row,i)=>sessionRow(row,i))) : null,
+          otherSessions.length ? h('details', { className: 'atw-disclosure', open: !boundSessions.length || Boolean(sessionSearch.trim()), style: { marginTop: 10 } },
+            h('summary', null, `其他会话（${otherSessions.length} 个未绑定 / 历史会话）`),
+            ...otherSessions.map((row,i)=>sessionRow(row,i))) : null,
+          !allSessions.length?h('p',null,wsProject?.error?'会话观察不可用，请重新检测。':'当前工作区没有已观察会话。'):(!filteredSessions.length?h('p',{className:'atw-muted'},'没有匹配的会话。'):null))
+      })():null,
       modal?.type==='workspace'?h(Modal,{title:'工作区状态与身份',scope:'当前工作区 · '+title(workspaceId),onClose:()=>setModal(null)},h(WorkspaceDetails,{key:workspaceId,workspaceId,workspaces,onEnabled:()=>{setShellVersion(v=>v+1);retryCatalog?.();refresh()}})):null,
       modal?.type==='identity'?h(Modal,{title:'指挥身份与来源',width:'w640',scope:'当前工作区 · '+title(workspaceId),onClose:()=>setModal(null)},!Array.isArray(bindings)?h('p',{role:'status'},context?'身份未知，请重新检测。':'正在读取指挥身份…'):!array(bindings).some(b=>b.workspaceId===workspaceId)?h('p',null,'本工作区暂无角色绑定'):null,
         ...array(bindings).filter(b=>b.workspaceId===workspaceId).map(binding=>h('article',{key:binding.bindingId,className:'atw-member atw-identity-card'},h('span',{className:'atw-pill'},slotName(binding.slot)),h('h4',null,sessionTitle(allSessions.find(s=>s.id===binding.sessionId)||{})||'已绑定会话'),h('p',null,'模型状态：'+(binding.modelState==='ready'?'就绪':binding.modelState||'未知')),h('details',{className:'atw-disclosure'},h('summary',null,'完整绑定信息'),h('pre',{className:'atw-technical'},asText(binding))),h('div',{className:'atw-actions'},h('button',{type:'button',onClick:()=>copyIdentity(binding.sessionId)},'复制会话 ID'),h('button',{type:'button',onClick:()=>copyIdentity(binding.bindingId)},'复制绑定 ID')))),
@@ -1324,8 +1605,69 @@ export function buildClient(React) {
           !shownResolved.length ? h('div', { className: 'atw-empty' }, resolved.length ? '没有匹配的决策记录。' : '尚无已解决事项；在指挥舱提交回复并解决正式事项后，处理意见会保留在这里。') : null),
         h('p', { className: 'atw-muted' }, '档案只读：追溯不改变任何状态。'), modals)
     }
+    const ledgerProjects = array(wsProject?.ledger?.projects)
+    const allLedgerTasks = ledgerProjects.flatMap(proj => array(proj?.tasks).map(task => ({ ...task, _projectSlug: proj.slug || 'default', _projectTitle: proj.goal || proj.title || proj.slug || 'default' })))
+    const taskCounts = { total: allLedgerTasks.length, done: 0, in_progress: 0, review: 0, blocked: 0, pending: 0 }
+    for (const t of allLedgerTasks) {
+      if (t.status === 'done' || t.status === 'completed') taskCounts.done += 1
+      else if (t.status === 'in_progress') taskCounts.in_progress += 1
+      else if (t.status === 'review') taskCounts.review += 1
+      else if (t.status === 'blocked') taskCounts.blocked += 1
+      else taskCounts.pending += 1
+    }
+    const completionPct = taskCounts.total ? Math.round((taskCounts.done / taskCounts.total) * 100) : 0
+    const statusOrder = { in_progress: 0, blocked: 1, review: 2, pending: 3, done: 4, completed: 4 }
+    const statusTextMap = { in_progress: '进行中', review: '待审核', blocked: '阻塞', pending: '待开始', done: '已完成', completed: '已完成' }
+    const activeTasks = allLedgerTasks
+      .filter(t => ['in_progress', 'review', 'blocked'].includes(t.status))
+      .sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || String(b.updated_at || '').localeCompare(String(a.updated_at || '')))
+    const assigneeInfo = assignee => {
+      if (!assignee) return { label: '未指派', activity: 'inactive' }
+      const matchedSession = allSessions.find(s => s.id === assignee)
+      const matchedBinding = array(bindings).find(b => b.sessionId === assignee)
+      const label = matchedBinding ? `${slotName(matchedBinding.slot)}${matchedSession?.title && matchedSession.title !== assignee ? ' · ' + matchedSession.title : ''}`
+        : matchedSession ? sessionName(withSessionBinding(matchedSession)) : assignee
+      return { label, activity: matchedSession?.activity || 'unknown' }
+    }
+    const progressOverview = taskCounts.total > 0
+      ? h('section', { className: 'atw-progress-panel', 'aria-label': '执行进度总览' },
+          h('div', { className: 'atw-progress-head' },
+            h('h2', null, '执行进度总览'),
+            h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': completionPct === 100 ? 'ready' : 'unknown' }, `${taskCounts.done}/${taskCounts.total}（${completionPct}%）`),
+            h('div', { className: 'atw-progress-track', role: 'progressbar', 'aria-valuenow': completionPct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': '总体任务完成进度' },
+              h('div', { className: 'atw-progress-fill', style: { width: `${completionPct}%` } })),
+            taskCounts.in_progress ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, `进行中 ${taskCounts.in_progress}`) : null,
+            taskCounts.review ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'unknown' }, `待审核 ${taskCounts.review}`) : null,
+            taskCounts.blocked ? h('span', { className: 'atw-mini-badge atw-danger' }, `阻塞 ${taskCounts.blocked}`) : null,
+            taskCounts.pending ? h('span', { className: 'atw-mini-badge' }, `待开始 ${taskCounts.pending}`) : null,
+            h('span', { className: 'atw-spacer' }),
+            h('button', { type: 'button', className: 'atw-link', onClick: onTasks }, '打开任务看板')),
+          ledgerProjects.length > 1 ? h('div', { className: 'atw-progress-projects' },
+            ...ledgerProjects.slice(0, 6).map(proj => {
+              const list = array(proj.tasks)
+              const done = list.filter(t => t.status === 'done' || t.status === 'completed').length
+              const activeCnt = list.filter(t => ['in_progress', 'review', 'blocked'].includes(t.status)).length
+              const pct = list.length ? Math.round((done / list.length) * 100) : 0
+              return h('span', { key: proj.slug, className: 'atw-progress-proj' },
+                h('strong', null, proj.slug),
+                h('span', { className: 'atw-muted' }, `${done}/${list.length} (${pct}%)`),
+                activeCnt ? h('span', { className: 'atw-mini-badge' }, `推进中 ${activeCnt}`) : null)
+            })) : null,
+          activeTasks.length ? h('div', { className: 'atw-progress-rows' },
+            ...(progressExpanded ? activeTasks : activeTasks.slice(0, 5)).map(task => {
+              const who = assigneeInfo(task.assignee)
+              const progressText = task.block_reason || task.summary || (task.status === 'review' ? '已提交，等待独立评审' : task.status === 'blocked' ? '任务阻塞，待处理' : '执行推进中，暂无摘要')
+              return h('div', { key: `${task._projectSlug}:${task.id}`, className: 'atw-progress-row' },
+                h('span', { className: `atw-cb ${task.status === 'blocked' ? 'err' : task.status === 'review' ? 'info' : 'ok'}` }, statusTextMap[task.status] || task.status),
+                h('span', { className: 'atw-progress-row-title', title: `${task._projectSlug} / ${task.id} · ${task.title}` }, `${task.id} · ${task.title}`),
+                h('span', { className: 'atw-progress-row-who', title: who.label }, h('i', { className: `atw-dot ${who.activity}` }), who.label),
+                h('span', { className: 'atw-progress-row-sum', title: progressText }, progressText),
+                h('button', { type: 'button', className: 'atw-link', onClick: () => onProject?.(workspaceId, { slug: task._projectSlug, taskId: task.id }) }, '查看'))
+            })) : h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12.5 } }, taskCounts.done === taskCounts.total ? '当前工作区所有已登记任务均已完成。' : `当前无进行中/待审核/阻塞任务，尚有 ${taskCounts.pending} 项待开始任务。`),
+          activeTasks.length > 5 ? h('button', { type: 'button', className: 'atw-link', style: { alignSelf: 'flex-start' }, onClick: () => setProgressExpanded(v => !v) }, progressExpanded ? '收起为前 5 项' : `展开全部 ${activeTasks.length} 项推进中任务`) : null)
+      : null
     return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading }, h('style', null, MANAGER_CSS), missionBar(), hostSyncBar,
-      h('div', { className: 'atw-cockpit-wrap' }, h('div',{className:'atw-cockpit-notices'},banners),
+      h('div', { className: 'atw-cockpit-wrap' }, h('div',{className:'atw-cockpit-notices'},banners), progressOverview,
         h('div', { className: 'atw-cockpit'+(!teamRows.length?' has-empty-team':'')+(!commands.length?' has-empty-outcomes':'') },
           h('section', { className: 'atw-zone atw-zone-queue', 'aria-label': '待你决定' },
             h('div', { className: 'atw-zone-head' }, h('h2', null, '待你决定'), h('span', { className: 'atw-cb info' }, '全局 '+totalCount), h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '按优先级与更新时间排序'), h('span', { className: 'atw-spacer' }), h('button', { type: 'button', onClick: () => setModal({ type: 'submit' }) }, '＋ 正式提交')),
@@ -2449,18 +2791,23 @@ export function buildClient(React) {
           h('section', { className: 'atw-stats', 'aria-label': '项目会话统计' }, ...cards.map(([label, key]) => h('div', { className: 'atw-stat', key }, h('b', null, summary?.[key] ?? '未知'), h('span', null, label)))),
           h('p', { className: 'atw-muted atw-toolbar-note' }, `观察时间：${date(observeData.observedAt)}`),
           ...array(observeData.errors).map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.id || '会话'}：${asText(item.error || item)}`)),
-          !array(observeData.sessions).length ? empty('此项目暂无会话。') : h('div', { className: 'atw-grid' }, ...array(observeData.sessions).map(row => h('article', { className: 'atw-member', key: row.id },
-            h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${row.activity}` }), h('h3', null, sessionName({...row, binding: array(rootBindings).find(binding => binding.sessionId === row.id)})), h('span', { className: 'atw-pill' }, activityLabel(row.activity))),
-
-            h('p', { className: 'atw-muted' }, `${row.loaded ? '已载入' : '未载入 · 不扫描事件'} · 来源：${row.origin || '未知'}`),
-
-            h('p', { className: 'atw-muted' }, `最新事件：${date(row.lastEventTime)}`),
-            h('pre', null, row.lastText || (row.loaded ? '暂无文本事件' : '未载入会话，暂无内存事件文本')),
-            row.loaded ? h('p', { className: 'atw-muted' }, `消息 ${row.metrics?.messages ?? 0} · 工具调用 ${row.metrics?.toolCalls ?? 0} · 工具结果 ${row.metrics?.toolResults ?? 0}`) : null,
-            capabilities?.includes('execution-details') ? button(expandedSession === row.id ? '收起执行详情' : '查看执行详情', () => setExpandedSession(old => old === row.id ? '' : row.id)) : null,
-            expandedSession === row.id && capabilities?.includes('execution-details') ? h(ExecutionDetail, { row, onClose: () => setExpandedSession('') }) : null,
-            row.loaded ? button(expandedSession === row.id ? '收起最近事件' : '展开最近事件（最多 12 条）', () => setExpandedSession(old => old === row.id ? '' : row.id), false, '', { 'aria-expanded': expandedSession === row.id }) : null,
-            expandedSession === row.id && row.loaded ? h('div', { className: 'atw-events', style: { marginTop: 10 } }, ...array(row.recent).slice(-12).map((event, index) => h('article', { className: 'atw-event', key: index }, h('div', { className: 'atw-row' }, h('strong', null, event.type || '事件'), h('time', { className: 'atw-muted' }, date(event.time))), h('pre', null, asText(event.text)))), !array(row.recent).length ? h('p', { className: 'atw-muted' }, '暂无内存事件。') : null) : null)))))
+          !array(observeData.sessions).length ? empty('此项目暂无会话。') : h('div', { className: 'atw-grid' }, ...array(observeData.sessions).map(row => {
+            const digest = decisionDigest(row.lastText, 140)
+            const hasBlocker = Boolean(digest.blocker && !/^无[。.]?$/.test(digest.blocker))
+            return h('article', { className: 'atw-member', key: row.id },
+              h('div', { className: 'atw-row' }, h('i', { className: `atw-dot ${row.activity}` }), h('h3', null, sessionName({...row, binding: array(rootBindings).find(binding => binding.sessionId === row.id)})), h('span', { className: 'atw-pill' }, activityLabel(row.activity)), hasBlocker ? h('span', { className: 'atw-mini-badge atw-danger' }, '有阻塞') : null),
+              h('p', { className: 'atw-muted' }, `${row.loaded ? '已载入' : '未载入 · 不扫描事件'} · 来源：${row.origin || '未知'} · 最新事件：${date(row.lastEventTime)}`),
+              h('p', { className: 'atw-digest-preview', title: digest.summary || '' }, digest.summary ? (digest.conclusion ? `结论：${digest.conclusion}` : digest.summary) : (row.loaded ? '暂无文本事件' : '未载入会话，暂无内存事件文本')),
+              hasBlocker ? h('p', { className: 'atw-danger', style: { margin: '0 0 6px', fontSize: 12 } }, `阻塞：${digest.blocker}`) : null,
+              digest.truncated ? h('details', { className: 'atw-disclosure', style: { marginBottom: 6 } },
+                h('summary', null, `展开最新回复全文（${digest.cleaned.length} 字）`),
+                h('pre', { className: 'atw-digest-full' }, digest.cleaned)) : null,
+              row.loaded ? h('p', { className: 'atw-muted' }, `消息 ${row.metrics?.messages ?? 0} · 工具调用 ${row.metrics?.toolCalls ?? 0} · 工具结果 ${row.metrics?.toolResults ?? 0}`) : null,
+              capabilities?.includes('execution-details') ? button(expandedSession === row.id ? '收起执行详情' : '查看执行详情', () => setExpandedSession(old => old === row.id ? '' : row.id)) : null,
+              expandedSession === row.id && capabilities?.includes('execution-details') ? h(ExecutionDetail, { row, onClose: () => setExpandedSession('') }) : null,
+              row.loaded ? button(expandedSession === row.id ? '收起最近事件' : '展开最近事件（最多 12 条）', () => setExpandedSession(old => old === row.id ? '' : row.id), false, '', { 'aria-expanded': expandedSession === row.id }) : null,
+              expandedSession === row.id && row.loaded ? h('div', { className: 'atw-events', style: { marginTop: 10 } }, h(EventChain, { events: array(row.recent).slice(-12), groups: row.recentGroups, emptyText: '暂无内存事件。' })) : null)
+          }))))
     }
     function renderBoard() {
       const selectedTasks = tasks.filter(task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.summary}`.toLowerCase().includes(search.toLowerCase()))
@@ -2588,7 +2935,21 @@ export function buildClient(React) {
           cycleElements.length ? h('div', null, h('h4', { className: 'atw-topology-heading' }, '循环依赖任务'), h('ul', { className: 'atw-tree-list atw-tree-roots' }, ...cycleElements)) : null)
       }
       const compactDecision = !acceptanceError && capabilities?.includes('task-acceptance') && userDecisionTasks.length === 0
+      const boardDone = tasks.filter(t => t.status === 'done' || t.status === 'completed').length
+      const boardInProgress = tasks.filter(t => t.status === 'in_progress').length
+      const boardReview = tasks.filter(t => t.status === 'review').length
+      const boardBlocked = tasks.filter(t => t.status === 'blocked').length
+      const boardPending = tasks.filter(t => t.status === 'pending').length
+      const boardPct = tasks.length ? Math.round((boardDone / tasks.length) * 100) : 0
       return h(React.Fragment, null,
+        tasks.length ? h('div', { className: 'atw-board-progress', 'aria-label': '项目任务总体进度' },
+          h('strong', null, `总体进度：${boardDone}/${tasks.length}（${boardPct}%）`),
+          h('div', { className: 'atw-progress-track', role: 'progressbar', 'aria-valuenow': boardPct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+            h('div', { className: 'atw-progress-fill', style: { width: `${boardPct}%` } })),
+          boardInProgress ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, `进行中 ${boardInProgress}`) : null,
+          boardReview ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'unknown' }, `待审核 ${boardReview}`) : null,
+          boardBlocked ? h('span', { className: 'atw-mini-badge atw-danger' }, `阻塞 ${boardBlocked}`) : null,
+          boardPending ? h('span', { className: 'atw-mini-badge' }, `待开始 ${boardPending}`) : null) : null,
         compactDecision
           ? h('div', { className: 'atw-banner atw-decision-strip' },
               h('div', { className: 'atw-row' },
@@ -2643,8 +3004,11 @@ export function buildClient(React) {
           overallState: boundRoot?.slot === 'overall-commander' ? 'ready' : 'unbound',
           overallCommander: boundRoot?.slot === 'overall-commander' ? { sessionId: rootId, bindingId: boundRoot.bindingId, modelState: boundRoot.modelState } : null,
           projectCommander: { sessionId: rootId, bindingId: boundRoot?.bindingId || null, modelState: boundRoot?.modelState || null },
+          roleBindings: array(rootBindings)
+            .filter(row => typeof row?.slot === 'string' && row.slot.startsWith('role:') && row.workspaceId === workspaceId && row.sessionId)
+            .map(row => ({ ...row, role: row.slot.slice(5) })),
         }],
-        overviewProjects: [{ id: workspaceId || 'workspace', sessions: [], ledger: { projects } }],
+        overviewProjects: [{ id: workspaceId || 'workspace', sessions: array(observeData?.sessions), ledger: { projects } }],
         agentsByWorkspace: {
           [workspaceId || 'workspace']: {
             root: agentData?.root?.id === rootId ? agentData.root : { id: rootId, title: rootRow ? rootLabel(rootRow) : 'Commander', activity: 'unknown' },
@@ -2699,14 +3063,16 @@ export function buildClient(React) {
                 }))
             : empty('尚未选择已绑定的指挥根会话。')),
         identifiedTree.stats.members === 0 && members.length > 0 ? h('p', { role: 'status', className: 'atw-muted', style: { marginTop: 8 } }, `当前观测到 ${members.length} 个子会话，但均未绑定组织角色或任务账本身份；XMind 架构图仅展示有身份节点。`) : null,
-        selectedMember ? h('div', { className: 'atw-xmind-inspector', style: { marginTop: 10 }, 'aria-label': '选中成员操作' },
+        selectedNode?.kind === 'member' ? h('div', { className: 'atw-xmind-inspector', style: { marginTop: 10 }, 'aria-label': '选中成员操作' },
           h('div', { className: 'atw-row' },
             h('span', { className: 'atw-xmind-identity', 'data-accent': selectedNode.accent || 'member' }, selectedNode.identity),
             h('strong', null, selectedNode.title),
-            h('span', { className: 'atw-muted' }, activityLabel(selectedMember.activity)),
+            h('span', { className: 'atw-muted' }, activityLabel(selectedMember ? selectedMember.activity : selectedNode.activity)),
+            selectedNode.sessionId ? h('span', { className: 'atw-id atw-muted' }, selectedNode.sessionId) : null,
             h('span', { className: 'atw-spacer' }),
-            button('发消息…', () => open('message', { member: selectedMember }), !workspace?.tracker),
-            button('中断…', () => open('interrupt', { member: selectedMember }), !workspace?.tracker, 'atw-danger'),
+            selectedMember ? button('发消息…', () => open('message', { member: selectedMember }), !workspace?.tracker) : null,
+            selectedMember ? button('中断…', () => open('interrupt', { member: selectedMember }), !workspace?.tracker, 'atw-danger') : null,
+            !selectedMember && selectedNode.sessionId && openHostSession ? button('↗ 去聊天窗口', () => openHostSession(selectedNode.sessionId)) : null,
             h('button', { type: 'button', className: 'atw-link', onClick: () => setAgentTopoSelectedId('') }, '收起'))) : null,
         h('details', { className: 'atw-disclosure', style: { marginTop: 10 } },
           h('summary', null, `全部观测成员与模型路线明细（${members.length}）`),
@@ -2718,6 +3084,8 @@ export function buildClient(React) {
     function renderAgents() {
       const agentSnapshot = agentData?.root?.id === rootId ? agentData : null
       const members = array(agentSnapshot?.agents)
+      const workspaceRoleBindings = array(rootBindings).filter(row => typeof row?.slot === 'string' && row.slot.startsWith('role:') && row.workspaceId === workspaceId && row.sessionId && row.sessionId !== rootId)
+      const hasTopologyMembers = members.length > 0 || workspaceRoleBindings.length > 0
       return h(React.Fragment, null,
         h('div', { className: 'atw-agents-switch-bar' },
           h('div', { className: 'atw-view-switch', role: 'group', 'aria-label': '任务与拓扑视图切换' },
@@ -2739,8 +3107,8 @@ export function buildClient(React) {
           h('p', { className: 'atw-muted' }, '创建会话 ≠ 担任指挥：绑定后该会话才能以指挥身份使用会话协作与模型分派工具。普通会话落在当前工作区（项目分组账本按 slug 管理，会话层只有工作区）。')),
         agentError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, agentError) : null,
         ...array(agentSnapshot?.diagnostics).map((item, index) => h('div', { className: 'atw-banner atw-muted', key: index }, asText(item))),
-        members.length ? renderMemberTopology(members) : null,
-        rootId && !members.length && !agentError ? empty(loading ? '正在读取真实成员状态…' : '未发现成员。这里不会把任务角色虚构为 Agent。') : null,
+        rootId && hasTopologyMembers ? renderMemberTopology(members) : null,
+        rootId && !hasTopologyMembers && !agentError ? empty(loading ? '正在读取真实成员状态…' : '未发现成员。这里不会把任务角色虚构为 Agent。') : null,
         showConversation && ownCurrent?.id === rootId && conversation ? h('div', { className: 'atw-conversation' }, conversation) : null)
     }
     function renderEvents() {
@@ -2992,7 +3360,7 @@ export function buildClient(React) {
             h('p', { className: 'atw-muted atw-project-path', title: workspace?.path || '观察该工作区会话；账本按任务分组管理。' }, workspace?.path || '观察该工作区会话；账本按任务分组管理。')),
           !['observe', 'context', 'batches'].includes(tab) && project ? h('section', { className: 'atw-stats atw-stats-inline', 'aria-label': '任务分组统计' }, ...stats.map(([label, value]) => h('div', { className: 'atw-stat', key: label }, h('b', null, value), h('span', null, label)))) : null),
         h('div', { className: 'atw-tabs', role: 'tablist', 'aria-label': '内容视图' }, ...[[ 'observe', '项目概览' ], ['context', '项目背景'], ['tasks', '任务看板'], ['agents', 'Agent 团队'], ['batches', '批次看板'], ['events', `最近事件 · ${allEvents.length}`]].map(([key, label]) => h('button', { type: 'button', role: 'tab', id: `atw-tab-${key}`, 'aria-controls': `atw-panel-${key}`, 'aria-selected': tab === key, tabIndex: tab === key ? 0 : -1, key, className: 'atw-tab', onClick: () => setTab(key), onKeyDown: e => { const keys = ['observe', 'context', 'tasks', 'agents', 'batches', 'events']; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = keys[(keys.indexOf(key) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]; setTab(next); e.currentTarget.parentElement.querySelector(`#atw-tab-${next}`)?.focus() } } }, label))),
-        h('div', { role: 'tabpanel', className:tab==='tasks'?'atw-task-panel':undefined, id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : tab === 'batches' ? (workspaceId ? h(SafePane, { onRetry: () => setTab('tasks') }, h(BatchBoard, { workspaceId, active: active !== false, onOpenTask: taskId => open('task', { taskId }), onViewArtifact: path => viewArtifact(path) })) : empty('选择工作区后可查看批次看板。')) : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard())))
+        h('div', { role: 'tabpanel', className:tab==='tasks'?'atw-task-panel':undefined, id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : tab === 'batches' ? (workspaceId ? h(SafePane, { onRetry: () => setTab('tasks') }, h(BatchBoard, { workspaceId, active: active !== false, projects, onOpenTask: taskId => open('task', { taskId }), onOpenProject: targetSlug => { setSlug(targetSlug); setTab('tasks') }, onViewArtifact: path => viewArtifact(path) })) : empty('选择工作区后可查看批次看板。')) : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard())))
     const modalViewSwitch = () => h('div', { className: 'atw-top-mode-switch', role: 'group', 'aria-label': '工作台主视图切换' },
       h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('cockpit') } }, '首页'),
       h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('topology') } }, '成员拓扑'))

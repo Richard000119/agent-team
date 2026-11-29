@@ -85,7 +85,9 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
       catch(error){setError(failure(error))}
       finally{setBusy(false);onChanged?.()}
     }
+    const enabledChosen=chosenRows.filter(row=>row.initialized===true);
     const [enableRows,setEnableRows]=useState([]);
+    const [disableRows,setDisableRows]=useState([]);
     // Batch enable is a separate write path from provisioning: it never touches a
     // workspace whose preview reports a path violation.
     async function runWorkspaces(){
@@ -93,6 +95,15 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
       try{
         const result=await api({action:'workspaces-ensure',workspaceId,...(scope.length?{workspaceIds:chosen}:{})});
         setEnableRows(Array.isArray(result?.rows)?result.rows:[]);
+      }
+      catch(error){setError(failure(error))}
+      finally{setBusy(false);onChanged?.()}
+    }
+    async function runDisableWorkspaces(){
+      if(busy||disabled||none||!enabledChosen.length)return;setBusy(true);setError('');
+      try{
+        const result=await api({action:'workspaces-disable',workspaceId,workspaceIds:enabledChosen.map(row=>row.id)});
+        setDisableRows(Array.isArray(result?.rows)?result.rows:[]);
       }
       catch(error){setError(failure(error))}
       finally{setBusy(false);onChanged?.()}
@@ -109,6 +120,7 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
       return `${workspace} · 项目指挥 · ${outcome}${row.status==='failed'&&row.message?' · '+row.message:identityLine(row)}`;
     });
     const enableLines=enableRows.map(row=>`${row.workspaceId} · ${row.status==='enabled'?(row.kept?'已启用（保留）':'已启用'):row.status==='blocked'?'阻断 '+(row.code||''):'失败 '+(row.code||'')} · ${row.enabledAt||row.message||''}`);
+    const disableLines=disableRows.map(row=>`${row.workspaceId} · ${row.status==='disabled'?(row.kept?'未启用（无需关闭）':'已关闭协作'):'失败 '+(row.code||'')} · ${row.disabledAt||row.message||''}`);
     const filterTabs=[
       ['all',`全部 ${scope.length}`],
       ['disabled',`未启用 ${disabledCount}`],
@@ -152,11 +164,12 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
         })):h('p',{className:'atw-empty'},'当前筛选条件下没有匹配的目录。')) : null,
       h('div',{className:'atw-bulk-ops'},
         h('div',{className:'atw-bulk-panel'},
-          h('h4',null,'2. 启用目录协作'),
-          h('p',{className:'atw-muted'},'为未启用的目录写入协作标记与任务账本脚手架；已启用的目录自动跳过保留，启用后即可在切换列表展示。'),
+          h('h4',null,'2. 启用 / 关闭目录协作'),
+          h('p',{className:'atw-muted'},'启用会为目录写入协作标记与任务账本脚手架；关闭仅移除协作标记，保留项目账本与历史数据，可随时重新启用。'),
           none?h('p',{className:'atw-muted'},'勾选要操作的指挥站或工作区后继续。'):null,
           h('div',{className:'atw-bulk-panel-foot'},
-            h('button',{type:'button',disabled:busy||disabled||none,onClick:runWorkspaces},busy?'正在启用…':`启用选中的 ${chosen.length} 个目录协作`))),
+            h('button',{type:'button',disabled:busy||disabled||none,onClick:runWorkspaces},busy?'处理中…':`启用选中的 ${chosen.length} 个目录协作`),
+            h('button',{type:'button',className:'atw-danger',disabled:busy||disabled||!enabledChosen.length,title:enabledChosen.length?'关闭所选已启用目录的团队协作（保留账本与历史）':'所选目录均未启用协作',onClick:runDisableWorkspaces},busy?'处理中…':`关闭选中的 ${enabledChosen.length} 个目录协作`))),
         h('div',{className:'atw-bulk-panel'},
           h('h4',null,'3. 配置模型并批量分配项目指挥'),
           h('p',{className:'atw-muted'},'创建项目指挥会新建一个会话，并把身份说明作为它的第一条消息投递过去。'),
@@ -170,11 +183,12 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
           h('div',{className:'atw-bulk-panel-foot'},
             h('button',{type:'button',className:'atw-primary',disabled:busy||disabled||none||!provider||!model||!allEnabled,title:allEnabled?'':'先启用所选目录的协作，再创建项目指挥',onClick:run},busy?'正在创建…':`为选中的 ${chosen.length} 个目录创建项目指挥`)))),
       enableLines.length?h('div',{className:'atw-bulk-card'},h('h4',null,'协作启用结果'),h('pre',{className:'atw-technical'},enableLines.join('\n'))):null,
+      disableLines.length?h('div',{className:'atw-bulk-card'},h('h4',null,'协作关闭结果'),h('pre',{className:'atw-technical'},disableLines.join('\n'))):null,
       lines.length?h('div',{className:'atw-bulk-card'},h('h4',null,'项目指挥结果'),h('pre',{className:'atw-technical'},lines.join('\n'))):null,
       error?h('p',{role:'alert',className:'atw-banner atw-error'},error):null);
     if(standalone)return body;
     return h('details',{className:'atw-disclosure',onToggle:event=>setOpen(event.currentTarget.open)},
-      h('summary',null,'批量启用协作与创建项目指挥（指挥站 + 工作区）'),
+      h('summary',null,'批量启用 / 关闭协作与创建项目指挥（指挥站 + 工作区）'),
       open?body:null);
   }
 

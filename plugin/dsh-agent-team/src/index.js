@@ -193,7 +193,89 @@ export function apply(ctx, config) {
   // with no persistence, so a subscription created after delivery can never see it.
   // It is created before the org model because `org-dispatch` must register the
   // attribution BEFORE the prompt is delivered, and the org model owns that order.
-  const outcomes=createCommandOutcomes({root:workspaceRoot})
+  // Automatic upstream result relay: when a session-dispatched command settles
+  // (`turn/end`), deliver a concise structured summary back to the caller session
+  // (e.g., role session -> project commander, project commander -> overall commander).
+  // Uses session-delivery directly (never task_dispatch) and records idempotent
+  // callback status per (workspaceId, requestId) so it can never loop or double-send.
+  const relayedOutcomes = new Set()
+  const OUTCOME_LABEL = {
+    succeeded: '回合正常结束',
+    failed: '回合失败',
+    interrupted: '回合中断',
+    truncated: '输出截断（max-tokens）',
+    unknown: '结局未知',
+  }
+  async function extractSessionReply(sessionId) {
+    try {
+      const live = ctx.sessions?.get?.(sessionId)
+      if (live) {
+        const textValue = lastAssistantText(live.snapshotEvents?.() ?? [], 1800)
+        if (textValue) return textValue
+      }
+    } catch { /* fall through to inspect */ }
+    try {
+      const inspected = await serviceOf(ctx, 'sessionController')?.inspect?.(sessionId)
+      const textValue = lastAssistantText(inspected?.events ?? [], 1800)
+      if (textValue) return textValue
+    } catch { /* best effort */ }
+    return ''
+  }
+  async function relayCommandResult({ record, table }) {
+    if (!record?.callerSessionId || record.callerSessionId === record.childSessionId) return
+    if (record.callback?.status === 'delivered') return
+    const dedupeKey = `${record.workspaceId}\u0000${record.requestId}`
+    if (relayedOutcomes.has(dedupeKey)) return
+    relayedOutcomes.add(dedupeKey)
+    const callbackRequestId = `result-relay:${record.requestId}`
+    try {
+      const excerpt = await extractSessionReply(record.childSessionId)
+      const slotLabel = record.targetSlot || '执行会话'
+      const outcomeText = OUTCOME_LABEL[record.outcome] || record.outcome || '结局未知'
+      const lines = [
+        `[[DSH-AGENT-TEAM-RESULT]] requestId=${record.requestId}`,
+        '下游执行会话回合已结束，以下是自动回传的执行结果：',
+        `- 来源会话：${record.childSessionId}（身份：${slotLabel}）`,
+        `- 工作区：${record.workspaceId}`,
+        `- 原指令 ID：${record.requestId}${record.commandId ? `（commandId：${record.commandId}）` : ''}`,
+        `- 回合结局：${outcomeText}（reason=${record.reasonKind ?? 'unknown'}, turn=${record.turn ?? '未知'}）`,
+        '- 下游最终回复摘要：',
+        excerpt || '（未捕获到助手文本回复，请检查账本与会话事件）',
+        '',
+        '注：以上为下游回合结束的自动结果回传；业务完成与验收仍以项目账本（tasks.json / events.jsonl）与独立审核证据为准。',
+      ]
+      const delivery = createSessionDelivery({ lookup: key => serviceOf(ctx, key) })
+      const delivered = await delivery.deliver({
+        requestId: callbackRequestId,
+        sessionId: record.callerSessionId,
+        text: lines.join('\n'),
+      })
+      const ok = delivered?.status === 'accepted'
+      table?.recordCallback?.({
+        workspaceId: record.workspaceId,
+        requestId: record.requestId,
+        status: ok ? 'delivered' : 'failed',
+        callbackRequestId,
+        failureCode: ok ? null : (delivered?.failureCode ?? delivered?.status ?? 'DELIVERY_FAILED'),
+        summaryExcerpt: excerpt ? excerpt.slice(0, 600) : null,
+      })
+      if (!ok) relayedOutcomes.delete(dedupeKey)
+    } catch (error) {
+      relayedOutcomes.delete(dedupeKey)
+      try {
+        table?.recordCallback?.({
+          workspaceId: record.workspaceId,
+          requestId: record.requestId,
+          status: 'failed',
+          callbackRequestId,
+          failureCode: String(error?.code ?? 'RELAY_EXCEPTION'),
+          summaryExcerpt: null,
+        })
+      } catch { /* ignore */ }
+      ctx.logger?.warn?.('dsh-agent-team: result relay failed for %s: %s', record.requestId, String(error?.message ?? error))
+    }
+  }
+  const outcomes=createCommandOutcomes({root:workspaceRoot,onSettled:relayCommandResult})
   ctx.effect?.(()=>()=>outcomes.close())
   try { outcomes.installSubscription(ctx) } catch(error){ ctx.logger?.warn?.('command outcome subscription unavailable: %s',error.message) }
   // Explicit organization bindings (overall commander / project commander / the
@@ -229,6 +311,7 @@ export function apply(ctx, config) {
     }catch(error){ctx.logger?.warn?.('shared outcome subscription unavailable: %s',error.message)}
   }
   const subscribeOutcomes=table=>{
+    table.setOnSettled?.(relayCommandResult)
     if(outcomeSubscriptionAvailable)table.installSubscription({on:(name,listener)=>{
       const set=outcomeListeners.get(name)
       if(!set)return undefined
@@ -1023,6 +1106,9 @@ export function apply(ctx, config) {
         }
         if (body.action === 'project-commanders-ensure' || body.action === 'workspaces-ensure') {
           return Response.json(await collabHandlers.ensureWorkspacesOrCommanders(body), { headers })
+        }
+        if (body.action === 'workspaces-disable') {
+          return Response.json(await collabHandlers.disableWorkspaces(body), { headers })
         }
         if (body.action === 'relation-read' || body.action === 'loop-read') {
           try {

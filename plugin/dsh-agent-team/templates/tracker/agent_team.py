@@ -14,6 +14,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+# Force UTF-8 stdio on Windows so Chinese task titles/summaries never turn into
+# GBK mojibake when captured by UTF-8 agent terminals or PowerShell pipelines.
+for _stream in (sys.stdin, sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 ROOT = Path(__file__).resolve().parent
 PROJECTS = ROOT / "projects"
 TEAMS = ROOT / "teams"

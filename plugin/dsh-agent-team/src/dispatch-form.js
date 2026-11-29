@@ -54,13 +54,15 @@ export function dispatchDimensions(record){
   const registered=({submitted:'已登记',accepted:'登记并回执',unknown:'登记结果未知',rejected:'登记被拒'})[command.status]||'登记状态未知';
   const delivered=({created:'待投递',reserved:'待投递',dispatching:'投递中',accepted:'宿主已接收',failed:'投递失败',rejected:'宿主拒绝',unknown:'投递未知'})[delivery.status]||'投递未知';
   const execution=outcome?.state==='settled'?({succeeded:'回合正常结束',failed:'回合失败',interrupted:'回合中断',truncated:'证据截断',unknown:'未核实'})[outcome.outcome]||'未核实':outcome?.state==='claimed'?'执行中':outcome?.state==='registered'?'已关联待执行':'未核实';
+  const cb=outcome?.callback||null;
+  const callback=cb?.status==='delivered'?'结果已回传':cb?.status==='failed'?'回传失败'+(cb.failureCode?'（'+cb.failureCode+'）':''):outcome?.callerSessionId&&outcome?.state==='settled'?'待回传':null;
   // Turn evidence never supplies business review. Only explicitly sourced
   // ledger projections may render those decisions.
   const business=record?.readError?null:record?.businessReview;
   const review=business?.source&&business.review?({approved:'审核通过',rejected:'审核拒绝',pending:'待审核'})[business.review?.approved===true?'approved':business.review?.approved===false?'rejected':'pending']:'未审核';
   const acceptance=business?.source?(business.acceptanceError||business.userAcceptance==null?'验收状态未知':business.userAcceptance?.stale?'验收已过期':(({accepted:'已接受',changes_requested:'要求修改'})[business.userAcceptance?.latest?.decision]||'未验收')+(business.userAcceptance?.latest?.identityVerified===false?'（未认证人工意向）':'')):'验收状态未知';
   const message=business?.source?business.messageReview||'无消息审核记录':'消息审核状态未知';
-  return {registered,delivered,execution,review,acceptance,message,reason:record?.readError?'当前证据不可核实：'+record.readError:dispatchReason(outcome?.reason),
+  return {registered,delivered,execution,callback,summaryExcerpt:cb?.summaryExcerpt||null,review,acceptance,message,reason:record?.readError?'当前证据不可核实：'+record.readError:dispatchReason(outcome?.reason),
     unknown:command.status==='unknown'||!delivery.status||delivery.status==='unknown'||!outcome||outcome.outcome==='unknown',
     failed:command.status==='rejected'||['failed','rejected'].includes(delivery.status)||['failed','interrupted'].includes(outcome?.outcome),pendingReview:!business?.source||!business.review||business.review.approved!==true};
 }
@@ -139,9 +141,14 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
       h('div',{className:'atw-summary-grid atw-dispatch-dimensions'},
         h('div',null,h('strong',null,'① 指令登记'),h('p',null,dims.registered),h('p',{className:'atw-muted atw-help'},'来源：manager command')),
         h('div',null,h('strong',null,'② 宿主投递'),h('p',null,dims.delivered),h('p',{className:'atw-muted atw-help'},'来源：durable delivery；接收不代表完成')),
-        h('div',null,h('strong',null,'③ 会话执行证据'),h('p',null,dims.execution),h('p',{className:'atw-muted atw-help'},dims.reason),h('p',{className:'atw-muted atw-help'},'运行时推断 · 账本仍未核实')),
+        h('div',null,h('strong',null,'③ 会话执行证据'),h('p',null,dims.execution+(dims.callback?' · '+dims.callback:'')),h('p',{className:'atw-muted atw-help'},dims.reason),dims.summaryExcerpt?h('p',{className:'atw-muted atw-help'},'下游回复摘要：'+dims.summaryExcerpt):null,h('p',{className:'atw-muted atw-help'},'运行时推断 · 账本仍未核实')),
         h('div',null,h('strong',null,'④ 业务审核'),h('p',null,'技术审核（task.review）：'+dims.review),h('p',null,'人工验收（task.userAcceptance）：'+dims.acceptance),h('p',null,'消息审核（messages.reviewStatus）：'+dims.message),h('p',{className:'atw-muted atw-help'},record?.businessReview?.source||record?.businessReview?.reason||'尚未读取真实业务审核来源，不能推断验收通过'))),
-      h('h4',null,'已下发正文'),h('pre',{className:'atw-dispatch-body',style:{whiteSpace:'pre-wrap'}},typeof command.text==='string'?command.text:'正文未提供'),
+      h('h4',null,'已下发正文'),
+      typeof command.text==='string' && (command.text.length > 240 || command.text.split('\n').length > 4)
+        ? h(React.Fragment,null,
+            h('p',{className:'atw-muted',style:{margin:'4px 0 6px',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}},command.text.slice(0,220)+'…'),
+            h('details',{className:'atw-disclosure'},h('summary',null,`展开完整下发正文（${command.text.length} 字）`),h('pre',{className:'atw-dispatch-body',style:{whiteSpace:'pre-wrap'}},command.text)))
+        : h('pre',{className:'atw-dispatch-body',style:{whiteSpace:'pre-wrap'}},typeof command.text==='string'?command.text:'正文未提供'),
       record.replayed?h('p',{role:'status'},'已回放原回执，未重复投递'):null,
       record.notice?h('p',{role:'status'},record.notice):null,
       h('div',{className:'atw-row atw-actions'},!hideQueryActions?h('button',{type:'button',disabled:busy||!id,onClick:()=>query('task-dispatch-status')},'查询原请求状态'):null,!hideQueryActions?h('button',{type:'button',disabled:busy||!id,onClick:()=>query('task-dispatch-reconcile')},'按原请求查证'):null,h('button',{type:'button',disabled:!id,onClick:()=>copy(id)},'复制 operationId')),
@@ -159,7 +166,7 @@ export function createDispatchWorkbench(React,{api,collaborationApi,renderSessio
     const shown=rows.filter(c=>{const d=dispatchDimensions(records[workspaceId+':'+c.operationId]||{command:c});return filter==='all'||filter==='unknown'&&d.unknown||filter==='failed'&&d.failed||filter==='review'&&d.pendingReview;}).slice(0,recent?3:100);
     return h('section',{'aria-label':recent?'最近下发结局':'下发追踪'},h('h3',null,recent?'最近下发结局':'下发追踪'),!recent?h('label',null,'追踪筛选',h('select',{'aria-label':'下发追踪筛选',value:filter,onChange:e=>setFilter(e.target.value)},...Object.entries({all:'全部',unknown:'未核实',failed:'失败',review:'待审核'}).map(([value,label])=>h('option',{key:value,value},label)))):null,
       error?h('p',{role:'alert'},'追踪读取失败，保留上次数据：'+error):null,
-      ...shown.map(command=>{const id=command.operationId,record=records[workspaceId+':'+id]||{command},d=dispatchDimensions(record);return h('article',{key:id,className:'atw-session-row'},h('button',{type:'button','aria-expanded':expanded===id,onClick:()=>setExpanded(expanded===id?'':id)},'Command · '+id+' · '+d.registered+' / '+d.delivered+' / '+d.execution+' / '+d.review),h('details',{className:'atw-disclosure'},h('summary',null,'查看下发目标'),h('pre',{className:'atw-technical'},stringify(command.target))),h('p',null,(command.text||'').slice(0,120)+' · '+(command.createdAt||'时间未知')),expanded===id?h(DispatchModal,{title:'Command · '+id,onClose:()=>setExpanded('')},h(DispatchRecord,{record,onUpdate:next=>setRecords(old=>({...old,[workspaceId+':'+id]:next}))})):null);}),
+      ...shown.map(command=>{const id=command.operationId,record=records[workspaceId+':'+id]||{command},d=dispatchDimensions(record),targetLabel=roleName(command.deliveryTarget?.slot)||command.target?.kind||'目标';return h('article',{key:id,className:'atw-session-row'},h('button',{type:'button','aria-expanded':expanded===id,onClick:()=>setExpanded(expanded===id?'':id)},'Command · '+id+' · '+d.registered+' / '+d.delivered+' / '+d.execution+(d.callback?' / '+d.callback:'')+' / '+d.review),h('div',{className:'atw-row',style:{marginTop:4}},h('span',{className:'atw-mini-badge'},'目标：'+targetLabel),d.callback?h('span',{className:'atw-mini-badge atw-status-chip','data-state':d.callback==='结果已回传'?'ready':'unknown'},d.callback):null),d.summaryExcerpt?h('p',{className:'atw-muted',style:{margin:'4px 0 0',fontSize:12}},'回报摘要：'+d.summaryExcerpt.slice(0,140)+(d.summaryExcerpt.length>140?'…':'')):null,h('details',{className:'atw-disclosure'},h('summary',null,'查看下发目标'),h('pre',{className:'atw-technical'},stringify(command.target))),h('p',null,(command.text||'').slice(0,120)+' · '+(command.createdAt||'时间未知')),expanded===id?h(DispatchModal,{title:'Command · '+id,onClose:()=>setExpanded('')},h(DispatchRecord,{record,onUpdate:next=>setRecords(old=>({...old,[workspaceId+':'+id]:next}))})):null);}),
       !shown.length?h('p',{role:'status'},rows.length?'没有匹配的下发记录。':'尚无持久下发记录。'):null,rows.length>100&&!recent?h('p',null,'当前显示最近 100 条持久记录。'):null);
   }
 

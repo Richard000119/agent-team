@@ -24,6 +24,13 @@ import stat
 import sys
 from typing import Any
 
+for _stream in (sys.stdin, sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
 MAX_ARTIFACT_BYTES = 256 * 1024
 COMMANDS = frozenset({"create-project", "add-task", "block-task", "review-task", "finish-project"})
 

@@ -62,6 +62,11 @@ export function createCollabHandlers({ ctx, workspaceRoot, multi, contexts, life
         path: registryRow?.canonicalRoot ?? registryRow?.path ?? null,
         enabled, enabledAt, commanderKnown,
         projectCommander: commanderKnown ? slotRow(bindings.find(row => row.slot === 'project-commander' && row.workspaceId === id)) : null,
+        roleBindings: commanderKnown
+          ? bindings
+              .filter(row => typeof row.slot === 'string' && row.slot.startsWith('role:') && row.workspaceId === id && row.sessionId)
+              .map(row => ({ ...slotRow(row), slot: row.slot, role: row.slot.slice(5) }))
+          : [],
         overallCommander: commanderKnown ? slotRow(overallBinding) : null,
         overallStation: overallBinding?.workspaceId ?? null,
         overallState,
@@ -173,5 +178,27 @@ export function createCollabHandlers({ ctx, workspaceRoot, multi, contexts, life
     return { ok: true, workspaceId: body.workspaceId, rows, commanders }
   }
 
-  return { collabStatus, ensureWorkspacesOrCommanders }
+  async function disableWorkspaces(body) {
+    if (!multi()) throw fail('多工作区模式未开启', 400, 'MULTI_REQUIRED')
+    const requestedIds = Array.isArray(body.workspaceIds) ? body.workspaceIds.filter(id => typeof id === 'string' && id) : []
+    const targetIds = requestedIds.length ? requestedIds : ctx.workspaceRegistry.list().map(row => row.id)
+    const rows = []
+    for (const id of targetIds) {
+      const row = { workspaceId: id }
+      try {
+        const status = await lifecycle.request({ action: 'workspace-status', workspaceId: id })
+        if (status.workspace?.initialized !== true) {
+          rows.push({ ...row, status: 'disabled', kept: true, initialized: false })
+          continue
+        }
+        const disabled = await lifecycle.request({ action: 'workspace-disable', workspaceId: id, confirmed: true })
+        rows.push({ ...row, status: 'disabled', kept: false, initialized: disabled.workspace?.initialized === true, disabledAt: disabled.workspace?.disabledAt ?? null, notice: disabled.notice ?? null })
+      } catch (error) {
+        rows.push({ ...row, status: 'failed', code: error?.code ?? null, message: error?.message ?? String(error) })
+      }
+    }
+    return { ok: true, workspaceId: body.workspaceId, rows }
+  }
+
+  return { collabStatus, ensureWorkspacesOrCommanders, disableWorkspaces }
 }

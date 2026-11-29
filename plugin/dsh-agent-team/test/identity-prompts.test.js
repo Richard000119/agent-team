@@ -60,6 +60,23 @@ test('workspace identity template preserves submission, parallel, and unavailabl
   assert.match(text, /审核记录是交付的证据，不是额外 `requiredTaskId`/)
 })
 
+test('commander descriptors enforce top-level role sessions and describe automatic result relay', () => {
+  const project = identityText('project-commander', { workspaceTitle: 'demo', workspacePath: 'D:/demo', workspaceId: 'ws-1' })
+  assert.match(project, /session_root_inspect/)
+  assert.match(project, /session_root_ensure/)
+  assert.match(project, /session_root_bind/)
+  assert.match(project, /task_dispatch/)
+  assert.match(project, /不得用匿名子会话/)
+  assert.match(project, /\[\[DSH-AGENT-TEAM-RESULT\]\]/)
+  const overall = identityText('overall-commander')
+  assert.match(overall, /顶级角色会话/)
+  assert.match(overall, /\[\[DSH-AGENT-TEAM-RESULT\]\]/)
+  const role = identityText('role:analyst', { roleName: 'analyst', slug: 'demo', taskId: 'T-1' })
+  assert.ok(overall.length <= 450, `overall prompt too long: ${overall.length}`)
+  assert.ok(project.length <= 550, `project prompt too long: ${project.length}`)
+  assert.ok(role.length <= 400, `role prompt too long: ${role.length}`)
+})
+
 test('empty instructions still receive a descriptor', () => {
   const text = withIdentity('', { slot: 'overall-commander' })
   assert.ok(hasIdentity(text))

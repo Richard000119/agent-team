@@ -80,9 +80,12 @@ function mergeRecord(disk, local) {
   const secondary = primary === local ? disk : local
   const merged = {...secondary,...primary}
   for (const key of ['messageId','turn','deliveredAt','deliveredSeq','deliverySource','deliveryRpcId',
-    'claimedAt','claimedSeq','claimSource','settledAt','settledSeq']) {
+    'claimedAt','claimedSeq','claimSource','settledAt','settledSeq','callerSessionId','targetSlot']) {
     merged[key] = primary[key] ?? secondary[key] ?? null
   }
+  if (disk.callback?.status === 'delivered') merged.callback = disk.callback
+  else if (local.callback?.status === 'delivered') merged.callback = local.callback
+  else merged.callback = primary.callback ?? secondary.callback ?? null
   merged.deliveryRpcMatch = disk.deliveryRpcMatch === true || local.deliveryRpcMatch === true
   return merged
 }
@@ -371,6 +374,8 @@ function sanitizeRecord(raw) {
     workspaceId: raw.workspaceId,
     parentSessionId: typeof raw.parentSessionId === 'string' ? raw.parentSessionId : null,
     childSessionId: raw.childSessionId,
+    callerSessionId: typeof raw.callerSessionId === 'string' && raw.callerSessionId ? raw.callerSessionId : null,
+    targetSlot: typeof raw.targetSlot === 'string' && raw.targetSlot ? raw.targetSlot : null,
     textHash: typeof raw.textHash === 'string' ? raw.textHash : null,
     taskIdentity: raw.taskIdentity && typeof raw.taskIdentity==='object' ? raw.taskIdentity : null,
     state: STATE_VALUES.has(raw.state) ? raw.state : 'registered',
@@ -390,6 +395,13 @@ function sanitizeRecord(raw) {
     reasonKind: typeof raw.reasonKind === 'string' ? raw.reasonKind : null,
     reasonMapped: raw.reasonMapped === true,
     reasonDetail: raw.reasonDetail && typeof raw.reasonDetail === 'object' ? raw.reasonDetail : null,
+    callback: raw.callback && typeof raw.callback === 'object' && !Array.isArray(raw.callback) ? {
+      status: typeof raw.callback.status === 'string' ? raw.callback.status : 'unknown',
+      at: typeof raw.callback.at === 'string' ? raw.callback.at : null,
+      requestId: typeof raw.callback.requestId === 'string' ? raw.callback.requestId : null,
+      failureCode: typeof raw.callback.failureCode === 'string' ? raw.callback.failureCode : null,
+      summaryExcerpt: typeof raw.callback.summaryExcerpt === 'string' ? raw.callback.summaryExcerpt : null,
+    } : null,
   }
 }
 
@@ -398,7 +410,7 @@ function sanitizeRecord(raw) {
  * Writes are atomic (temp file + rename). A corrupt file degrades to an empty
  * table and records an error; it never throws through to the request path.
  */
-export function createCommandOutcomes({ root, clock = () => Date.now(), claimTimeoutMs = DEFAULT_CLAIM_TIMEOUT_MS, limit = MAX_RECORDS, fileName = 'outcomes.json' } = {}) {
+export function createCommandOutcomes({ root, clock = () => Date.now(), claimTimeoutMs = DEFAULT_CLAIM_TIMEOUT_MS, limit = MAX_RECORDS, fileName = 'outcomes.json', onSettled = null } = {}) {
   if (typeof root !== 'string' || !root) throw new Error('createCommandOutcomes requires a workspace root')
   const dir = join(root, '.agent-team-manager')
   const path = join(dir, fileName)
@@ -448,6 +460,7 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
   // (lost update) after invalidate/close.
   let closed = false
   let subscriptionDisposers = []
+  let onSettledHandler = typeof onSettled === 'function' ? onSettled : null
 
   function serialize() {
     return {
@@ -569,7 +582,19 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     if (input === null) return { changed: false, ignored: 'unhandled-channel' }
     const result = reduceEvent(state, input)
     state = { ...result.state, updatedAt: new Date(clock()).toISOString() }
-    if (result.changed) {persist(); /* handled by chain; durable callers use lastWrite */}
+    if (result.changed) {
+      persist() /* handled by chain; durable callers use lastWrite */
+      if (typeof onSettledHandler === 'function' && Array.isArray(result.applied)) {
+        for (const item of result.applied) {
+          if (item?.action !== 'settled') continue
+          const settledRecord = Object.values(state.records).find(r => r && r.requestId === item.requestId && r.state === 'settled')
+          if (!settledRecord || !settledRecord.callerSessionId || settledRecord.callerSessionId === settledRecord.childSessionId) continue
+          if (settledRecord.callback?.status === 'delivered') continue
+          const snapshot = { ...settledRecord }
+          Promise.resolve().then(() => onSettledHandler({ record: snapshot, table: api })).catch(error => recordError('onSettled', error))
+        }
+      }
+    }
     return { changed: result.changed, applied: result.applied ?? [], ignored: result.ignored ?? null }
   }
 
@@ -607,6 +632,8 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
       workspaceId: input.workspaceId,
       parentSessionId: typeof input.parentSessionId === 'string' ? input.parentSessionId : null,
       childSessionId: input.childSessionId,
+      callerSessionId: typeof input.callerSessionId === 'string' && input.callerSessionId ? input.callerSessionId : null,
+      targetSlot: typeof input.targetSlot === 'string' && input.targetSlot ? input.targetSlot : null,
       textHash: typeof input.textHash === 'string' ? input.textHash : null,
       taskIdentity: input.taskIdentity ?? null,
       state: 'registered',
@@ -626,6 +653,7 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
       reasonKind: null,
       reasonMapped: false,
       reasonDetail: null,
+      callback: null,
     }
     state.records = { ...state.records, [key]: record }
     if (Object.keys(state.records).length > limit) state.records = evict(state.records)
@@ -666,6 +694,8 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
       workspaceId: record.workspaceId,
       parentSessionId: record.parentSessionId,
       childSessionId: record.childSessionId,
+      callerSessionId: record.callerSessionId ?? null,
+      targetSlot: record.targetSlot ?? null,
       textHash: record.textHash,
       taskIdentity: record.taskIdentity,
       state: record.state,
@@ -675,6 +705,7 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
       reasonMapped: derived.mapped,
       turn: derived.turn,
       messageId: record.messageId,
+      callback: record.callback ?? null,
       subscriptionAvailable: subscriptionAvailable(),
       times: {
         registeredAt: record.registeredAt,
@@ -711,11 +742,36 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     }
   }
 
-  return {
+  function recordCallback({ workspaceId, requestId, status, callbackRequestId = null, failureCode = null, summaryExcerpt = null } = {}) {
+    if (closed || typeof workspaceId !== 'string' || typeof requestId !== 'string') return null
+    const key = keyOf(workspaceId, requestId)
+    const record = state.records[key]
+    if (!record) return null
+    if (record.callback?.status === 'delivered') return { ...record.callback }
+    const nextCallback = {
+      status: typeof status === 'string' && status ? status : 'unknown',
+      at: new Date(clock()).toISOString(),
+      requestId: typeof callbackRequestId === 'string' && callbackRequestId ? callbackRequestId : null,
+      failureCode: typeof failureCode === 'string' && failureCode ? failureCode : null,
+      summaryExcerpt: typeof summaryExcerpt === 'string' && summaryExcerpt ? summaryExcerpt.slice(0, 600) : null,
+    }
+    state.records = { ...state.records, [key]: { ...record, callback: nextCallback } }
+    state.updatedAt = new Date(clock()).toISOString()
+    persist()
+    return { ...nextCallback }
+  }
+
+  function setOnSettled(fn) {
+    onSettledHandler = typeof fn === 'function' ? fn : null
+  }
+
+  const api = {
     path,
     dir,
     register,
     registerDurable,
+    recordCallback,
+    setOnSettled,
     get,
     describe,
     list,
@@ -736,4 +792,5 @@ export function createCommandOutcomes({ root, clock = () => Date.now(), claimTim
     limit,
     fileName,
   }
+  return api
 }

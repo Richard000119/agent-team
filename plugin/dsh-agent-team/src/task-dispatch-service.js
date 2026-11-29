@@ -104,7 +104,10 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
     try {
       if(typeof outcomes.registerDurable!=='function')fail('STORAGE_UNAVAILABLE',503)
       await outcomes.registerDurable({workspaceId:input.workspaceId,requestId:input.operationId,commandId:command.id,
-        childSessionId:target.sessionId,parentSessionId:target.parentSessionId??null,textHash,taskIdentity})
+        childSessionId:target.sessionId,parentSessionId:target.parentSessionId??null,
+        callerSessionId:auth.kind==='session'&&typeof auth.sessionId==='string'?auth.sessionId:null,
+        targetSlot:typeof target.slot==='string'&&target.slot?target.slot:null,
+        textHash,taskIdentity})
       // Async persistence is a rebind/cancellation window: re-authorize the
       // original route immediately before touching the host.
       const fresh=await authorizeTarget(auth,context,input.target,{signal})
@@ -127,20 +130,34 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
       throw error
     }
     let result
-    // Identity travels with the FIRST instruction (idempotent marker): the resolved slot
-    // decides which descriptor the session reads before it reads the task. `role:<key>`
-    // targets get the role descriptor, not the commander one.
+    // Identity travels ONLY with the FIRST instruction delivered to a (sessionId, slot)
+    // pair. Subsequent dispatches to the same session & slot send the raw task body
+    // directly, saving tokens and keeping the conversation clean.
     const slotKey = typeof target.slot === 'string' && target.slot ? target.slot : identitySlotOf(input.target?.kind)
     const roleName = slotKey.startsWith('role:') ? slotKey.slice(5)
       : (typeof input.target?.role === 'string' ? input.target.role : null)
-    const deliveryText=withIdentity(input.text,{slot:slotKey,vars:{
-      workspaceId:input.workspaceId,
-      workspaceTitle:context?.title??context?.canonicalRoot??input.workspaceId,
-      workspacePath:context?.canonicalRoot??input.workspaceId,
-      roleName,
-      slug:taskIdentity?.legacySlug||null,
-      taskId:input.taskRef?.taskId??null,
-    }})
+    let identityAlreadyDelivered = false
+    try {
+      const priorCommands = typeof manager.commands === 'function' ? await manager.commands() : []
+      identityAlreadyDelivered = Array.isArray(priorCommands) && priorCommands.some(row => {
+        if (!row || row.id === command.id || row.status !== 'accepted') return false
+        if (row.deliveryTarget?.sessionId !== target.sessionId) return false
+        const priorSlot = typeof row.deliveryTarget?.slot === 'string' && row.deliveryTarget.slot
+          ? row.deliveryTarget.slot
+          : identitySlotOf(row.target?.kind)
+        return priorSlot === slotKey
+      })
+    } catch { /* best effort: fall back to attaching identity */ }
+    const deliveryText = identityAlreadyDelivered
+      ? input.text
+      : withIdentity(input.text,{slot:slotKey,vars:{
+          workspaceId:input.workspaceId,
+          workspaceTitle:context?.title??context?.canonicalRoot??input.workspaceId,
+          workspacePath:context?.canonicalRoot??input.workspaceId,
+          roleName,
+          slug:taskIdentity?.legacySlug||null,
+          taskId:input.taskRef?.taskId??null,
+        }})
     if(target.mechanism==='session-controller-prompt') {
       try{result=await delivery.deliver({requestId:input.operationId,sessionId:target.sessionId,text:deliveryText,signal,prepareDispatch})}
       catch(error){result={status:'unknown',accepted:false,failureCode:'DELIVERY_EXCEPTION',failureMessage:error.message}}

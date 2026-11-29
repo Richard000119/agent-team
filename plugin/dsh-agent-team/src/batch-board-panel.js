@@ -20,7 +20,7 @@ export function createBatchBoardPanel(React, {
   const plainText = value => (typeof value === 'string' ? value : '')
   const newRequestId = () => `ui-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
 
-  return function BatchBoard({ workspaceId, active, onOpenTask, onViewArtifact }) {
+  return function BatchBoard({ workspaceId, active, projects = [], onOpenTask, onOpenProject, onViewArtifact }) {
     const [batches, setBatches] = useState(null)
     const [batchId, setBatchId] = useState('')
     const [board, setBoard] = useState(null)
@@ -33,6 +33,20 @@ export function createBatchBoardPanel(React, {
     const button = (label, onClick, disabled = false, className = '', extra = {}) => h('button', { type: 'button', onClick, disabled, className, ...extra }, label)
     const empty = text => h('div', { className: 'atw-empty' }, text)
 
+    const projectSummaries = (Array.isArray(projects) ? projects : []).map(proj => {
+      const list = Array.isArray(proj?.tasks) ? proj.tasks : []
+      const done = list.filter(t => t.status === 'done' || t.status === 'completed').length
+      const inProgress = list.filter(t => t.status === 'in_progress').length
+      const review = list.filter(t => t.status === 'review').length
+      const blocked = list.filter(t => t.status === 'blocked').length
+      const pending = list.filter(t => t.status === 'pending').length
+      const unfinished = list.length - done
+      const pct = list.length ? Math.round((done / list.length) * 100) : 0
+      return { slug: proj.slug, goal: proj.goal || proj.title || proj.slug, total: list.length, done, inProgress, review, blocked, pending, unfinished, pct }
+    }).filter(p => p.total > 0)
+    const activeProjects = projectSummaries.filter(p => p.unfinished > 0)
+      .sort((a, b) => (b.inProgress - a.inProgress) || (b.blocked - a.blocked) || (b.review - a.review) || (b.unfinished - a.unfinished))
+
     useEffect(() => {
       if (active === false || !workspaceId) return
       const controller = new AbortController()
@@ -40,8 +54,10 @@ export function createBatchBoardPanel(React, {
       api({ workspaceId, action: 'batch-list' }, controller.signal).then(result => {
         if (controller.signal.aborted) return
         const rows = Array.isArray(result.batches) ? result.batches : []
-        setBatches(rows)
-        setBatchId(old => (rows.some(row => row?.batchId === old) ? old : (rows[0]?.batchId || '')))
+        // 进行中的批次优先排在前面，避免默认落到历史已关闭批次造成“误以为当前任务已完成”的错觉。
+        const ordered = [...rows].sort((a, b) => Number(a?.state === 'closed') - Number(b?.state === 'closed'))
+        setBatches(ordered)
+        setBatchId(old => (ordered.some(row => row?.batchId === old) ? old : (ordered[0]?.batchId || '')))
       }).catch(failure => {
         if (controller.signal.aborted) return
         setBatches([]); setBatchId(''); setError(failure.message || String(failure))
@@ -59,7 +75,7 @@ export function createBatchBoardPanel(React, {
       if (active === false || !workspaceId || !batchId) { setBoard(null); return }
       const controller = new AbortController()
       setLoading(true); setError('')
-      api({ workspaceId, action: 'batch-board', batchId }, controller.signal).then(result => {
+      api({ action: 'batch-board', batchId }, controller.signal).then(result => {
         if (!controller.signal.aborted) setBoard(result)
       }).catch(failure => {
         if (controller.signal.aborted) return
@@ -86,7 +102,7 @@ export function createBatchBoardPanel(React, {
     }
     const loadArtifacts = targetId => {
       if (artifacts[targetId]) { setArtifacts(old => ({ ...old, [targetId]: null })); return }
-      api({ workspaceId, action: 'batch-artifacts', batchId, targetId })
+      api({ action: 'batch-artifacts', batchId, targetId })
         .then(result => setArtifacts(old => ({ ...old, [targetId]: result })))
         .catch(failure => setError(failure.message || String(failure)))
     }
@@ -113,6 +129,28 @@ export function createBatchBoardPanel(React, {
             ...reports.map(item => h('div', { className: 'atw-row', key: item.reportId }, h('span', { className: 'atw-muted' }, `${item.reportPath} · 修订 ${item.reportRevision} · ${date(item.createdAt)}`), button('阅读回报', () => onViewArtifact(item.reportPath))))) : h('p', { className: 'atw-muted' }, '尚无回报记录'))
       }))
     }
+    const renderStepper = target => {
+      const delivery = target.delivery || {}
+      const dispatched = Boolean(target.dispatch?.status && !['pending'].includes(target.dispatch.status))
+      const accepted = Boolean(target.taskId || target.association)
+      const submitted = Boolean(delivery.submission)
+      const reviewed = delivery.review?.decision === 'approved'
+      const reported = Boolean(delivery.report)
+      const waived = Boolean(target.waiver)
+      const closed = board?.state === 'closed'
+      const steps = [
+        { key: 'dispatch', label: '派发', state: dispatched ? 'done' : 'pending' },
+        { key: 'accept', label: '接单', state: accepted ? 'done' : dispatched ? 'active' : 'pending' },
+        { key: 'submit', label: '提交', state: submitted ? 'done' : accepted ? 'active' : 'pending' },
+        { key: 'review', label: '审核', state: reviewed ? 'done' : delivery.review?.decision === 'changes_requested' ? 'warn' : submitted ? 'active' : 'pending' },
+        { key: 'report', label: waived ? '豁免' : '回报', state: (reported || waived) ? 'done' : reviewed ? 'active' : 'pending' },
+        { key: 'close', label: '关批', state: closed ? 'done' : (reported || waived) ? 'active' : 'pending' },
+      ]
+      return h('div', { className: 'atw-batch-stepper', 'aria-label': '目标执行进度' },
+        ...steps.map(step => h('span', { key: step.key, className: 'atw-batch-step', 'data-state': step.state },
+          h('i', { className: 'atw-batch-step-dot' }),
+          step.label)))
+    }
     const renderRow = target => {
       const delivery = target.delivery || {}
       const guide = target.guide || {}
@@ -122,11 +160,14 @@ export function createBatchBoardPanel(React, {
       const dispatchLabel = BATCH_DISPATCH_LABELS[target.dispatch?.status] || target.dispatch?.status || '未知'
       const deliveryLabel = BATCH_DELIVERY_LABELS[delivery.state] || delivery.state || '未知'
       const reasonLabel = target.unreportedReason ? ` · ${BATCH_REASON_LABELS[target.unreportedReason] || target.unreportedReason}` : ''
-      return h('article', { className: 'atw-member', key: target.targetId },
+      const linkedSlug = target.association?.taskRef?.legacySlug || delivery.submission?.taskRef?.legacySlug || ''
+      return h('article', { className: 'atw-member atw-batch-card', key: target.targetId },
         h('div', { className: 'atw-row' },
           h('strong', null, target.displayName || target.targetId),
           h('span', { className: 'atw-pill' }, target.targetId),
+          linkedSlug ? h('span', { className: 'atw-mini-badge' }, `项目 ${linkedSlug}`) : null,
           target.taskId ? button(`账本任务 ${target.taskId}`, () => onOpenTask(target.taskId), false, 'atw-primary') : h('span', { className: 'atw-muted' }, '未接单')),
+        renderStepper(target),
         h('p', { className: 'atw-muted' }, `派发：${dispatchLabel} · 交付：${deliveryLabel}${reasonLabel}`),
         target.commander ? null : h('p', { className: 'atw-muted' }, '项目指挥：未绑定（派发会被拒绝 ROLE_NOT_BOUND；先在目标工作区绑定项目指挥）'),
         delivery.submission ? h('p', { className: 'atw-muted' }, `提交 #${delivery.submission.seq ?? 1} · ${plainText(delivery.submission.summary) || '摘要缺失'} · 清单哈希 ${String(delivery.submission.manifestHash || '未提供').slice(0, 12)}`) : null,
@@ -193,7 +234,7 @@ export function createBatchBoardPanel(React, {
         : { targetId: row.targetId, waived: true })
       try {
         const result = await api({
-          workspaceId, action: 'batch-close', requestId: newRequestId(),
+          action: 'batch-close', requestId: newRequestId(),
           batchId: board.batchId, expectedRevision: board.revision, adopt,
         })
         setNotice(`批次已关闭：${result?.closedAt || ''}`)
@@ -220,6 +261,30 @@ export function createBatchBoardPanel(React, {
         h('p', { className: 'atw-muted' }, '每个目标都有已通过的回报或显式豁免，可以关批。关批会固定当前证据版本，之后只能对账与读取。'),
         h('div', { className: 'atw-row' }, button('关批并固定依据', closeBatch, false, 'atw-primary')))
     }
+    const renderActiveProjects = () => {
+      if (!activeProjects.length) return null
+      const selectedClosed = board?.state === 'closed'
+      return h('section', { className: 'atw-progress-panel', 'aria-label': '当前工作区进行中的任务分组' },
+        h('div', { className: 'atw-progress-head' },
+          h('h2', null, `本工作区进行中的任务分组（${activeProjects.length}）`),
+          h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, '实时账本'),
+          h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '直接派发到项目指挥的任务记录在任务分组账本中，不自动创建正式批次')),
+        selectedClosed ? h('div', { role: 'status', className: 'atw-banner atw-warning', style: { margin: 0 } },
+          `注意：下方选中的批次「${selected?.title || board.batchId}」属于已关闭的历史批次；本工作区仍有 ${activeProjects.length} 个未完成的任务分组正在推进，切勿将其误判为已完成。`) : null,
+        h('div', { className: 'atw-progress-rows' },
+          ...activeProjects.map(proj => h('div', { key: proj.slug, className: 'atw-progress-row' },
+            h('span', { className: `atw-cb ${proj.blocked ? 'err' : proj.inProgress ? 'ok' : 'info'}` }, `${proj.done}/${proj.total} (${proj.pct}%)`),
+            h('span', { className: 'atw-progress-row-title', title: `${proj.slug} · ${proj.goal}` }, `${proj.slug} · ${proj.goal}`),
+            h('span', { className: 'atw-progress-row-who' }, [
+              proj.inProgress ? `进行中 ${proj.inProgress}` : null,
+              proj.review ? `待审核 ${proj.review}` : null,
+              proj.blocked ? `阻塞 ${proj.blocked}` : null,
+              proj.pending ? `待开始 ${proj.pending}` : null,
+            ].filter(Boolean).join(' · ')),
+            h('div', { className: 'atw-progress-track', role: 'progressbar', 'aria-valuenow': proj.pct, 'aria-valuemin': 0, 'aria-valuemax': 100 },
+              h('div', { className: 'atw-progress-fill', style: { width: `${proj.pct}%` } })),
+            onOpenProject ? button('查看任务', () => onOpenProject(proj.slug), false, 'atw-link') : null))))
+    }
     const renderBody = () => {
       if (!Array.isArray(batches)) return empty('正在读取批次目录…')
       if (!batches.length) return empty(error ? '批次目录不可读取，请重试。' : '当前身份下没有可见批次；批次的创建与派发仍在指挥台完成。')
@@ -229,6 +294,7 @@ export function createBatchBoardPanel(React, {
     }
     return h(React.Fragment, null,
       h('p', { className: 'atw-muted atw-toolbar-note' }, '批次看板只读：派发、交付、审核与回报按账本汇总，界面不另算状态，也不代替你下发指令。范围：' + (board?.scope || selected?.scope || '按当前身份裁剪')),
+      renderActiveProjects(),
       renderSelector(),
       error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null,
       notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null,

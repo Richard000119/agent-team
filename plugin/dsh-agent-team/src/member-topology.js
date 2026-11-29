@@ -64,6 +64,16 @@ export function buildMemberTopology({rootId, members, projects, organization}) {
 }
 
 const ROLE_ACCENTS = ['role-0', 'role-1', 'role-2', 'role-3', 'role-4', 'role-5']
+const DEFAULT_ROLE_LABELS = {
+  analyst: '项目分析',
+  architect: '项目架构',
+  frontend: '前端开发',
+  backend: '后端开发',
+  test: '测试',
+  audit: '审计',
+  reviewer: '独立评审',
+  executor: '执行者',
+}
 
 /**
  * 构建「强身份约束」的 XMind 分支架构树（总指挥 → 项目指挥 → 角色/有身份成员）。
@@ -109,7 +119,7 @@ export function buildIdentifiedOrgTree({
     }
   }
 
-  function buildIdentifiedSubtree(wsId, rootSessionId, accentSeed = 0) {
+  function buildIdentifiedSubtree(wsId, rootSessionId, accentSeed = 0, roleBindings = []) {
     const agentSnap = agentsByWorkspace?.[wsId]
     const ov = overviewById.get(wsId)
     const ledgerProjects = Array.isArray(ov?.ledger?.projects) ? ov.ledger.projects : []
@@ -131,7 +141,12 @@ export function buildIdentifiedOrgTree({
           route: s.route || null,
         }))
     }
-    if (!rawMembers || !rawMembers.length) return []
+    rawMembers = Array.isArray(rawMembers) ? rawMembers : []
+
+    const roleLabelByKey = new Map(Object.entries(DEFAULT_ROLE_LABELS))
+    for (const role of organization?.profile?.roles || []) {
+      if (role?.key && role?.label) roleLabelByKey.set(role.key, role.label)
+    }
 
     const registeredIds = new Set()
     if (organization?.commander?.sessionId === rootSessionId) {
@@ -141,17 +156,20 @@ export function buildIdentifiedOrgTree({
       }
     }
 
-    const topology = buildMemberTopology({
-      rootId: rootSessionId,
-      members: rawMembers,
-      projects: ledgerProjects,
-      organization,
-    })
+    const topology = rawMembers.length
+      ? buildMemberTopology({
+          rootId: rootSessionId,
+          members: rawMembers,
+          projects: ledgerProjects,
+          organization,
+        })
+      : { teams: [], unattached: [] }
 
     // 未挂到当前指挥官的散落子会话按未核实统计，不混入架构树。
     stats.filteredAnonymous += topology.unattached.length
 
     let roleIndex = accentSeed
+    const seenSessionIds = new Set()
 
     function convertTeams(teams, parentPath) {
       const result = []
@@ -205,6 +223,7 @@ export function buildIdentifiedOrgTree({
 
     function convertMember(entry, roleLabel, teamName, accent, parentPath) {
       const m = entry.member
+      seenSessionIds.add(m.id)
       stats.members += 1
       if (m.activity === 'running') stats.running += 1
       const idSource = registeredIds.has(m.id) ? 'org' : 'ledger'
@@ -229,7 +248,111 @@ export function buildIdentifiedOrgTree({
       }
     }
 
-    return convertTeams(topology.teams, wsId)
+    const subagentNodes = convertTeams(topology.teams, wsId)
+
+    // 顶级角色执行会话（parentId 为 null，通过 roots role:* 绑定或组织角色绑定存在）：
+    // 它们不是指挥官的子会话，之前被 parentId===rootId 过滤掉了，这里统一挂载到对应项目指挥下。
+    const topLevelRoleEntries = new Map()
+    for (const binding of Array.isArray(roleBindings) ? roleBindings : []) {
+      const sid = binding?.sessionId
+      if (!sid || sid === rootSessionId || seenSessionIds.has(sid)) continue
+      const roleKey = binding.role || (typeof binding.slot === 'string' && binding.slot.startsWith('role:') ? binding.slot.slice(5) : null)
+      if (!roleKey) continue
+      topLevelRoleEntries.set(sid, {
+        sessionId: sid,
+        roleKey,
+        roleLabel: roleLabelByKey.get(roleKey) || roleKey,
+        identitySource: 'roots',
+        bindingId: binding.bindingId || null,
+        modelState: binding.modelState || null,
+      })
+    }
+    if (organization?.roles && typeof organization.roles === 'object') {
+      for (const [roleKey, entry] of Object.entries(organization.roles)) {
+        const sid = entry?.sessionId
+        if (!sid || sid === rootSessionId || seenSessionIds.has(sid) || topLevelRoleEntries.has(sid)) continue
+        topLevelRoleEntries.set(sid, {
+          sessionId: sid,
+          roleKey,
+          roleLabel: roleLabelByKey.get(roleKey) || roleKey,
+          identitySource: entry?.authority === 'roots' ? 'roots' : 'org',
+          bindingId: entry?.bindingId || null,
+          modelState: entry?.modelState || null,
+        })
+      }
+    }
+
+    // 账本中按真实 sessionId 指派的顶级执行会话（即使尚未在 collabRows.roleBindings 中出现）也纳入展示。
+    const ovSessionById = new Map((ov?.sessions || []).filter(s => s?.id).map(s => [s.id, s]))
+    const activeTasksBySession = new Map()
+    const anyTasksBySession = new Map()
+    for (const project of ledgerProjects) {
+      for (const task of project.tasks || []) {
+        const sid = task?.assignee
+        if (!sid || sid === rootSessionId) continue
+        const enriched = { ...task, project: project.slug }
+        const allList = anyTasksBySession.get(sid) || []
+        allList.push(enriched)
+        anyTasksBySession.set(sid, allList)
+        if (task.status === 'in_progress' || task.status === 'review') {
+          const list = activeTasksBySession.get(sid) || []
+          list.push(enriched)
+          activeTasksBySession.set(sid, list)
+        }
+      }
+    }
+    for (const [sid, taskList] of anyTasksBySession.entries()) {
+      if (seenSessionIds.has(sid) || topLevelRoleEntries.has(sid)) continue
+      const ovSession = ovSessionById.get(sid)
+      if (!ovSession || ovSession.parentId) continue
+      const roleKey = taskList[0]?.role || 'executor'
+      topLevelRoleEntries.set(sid, {
+        sessionId: sid,
+        roleKey,
+        roleLabel: roleLabelByKey.get(roleKey) || roleKey,
+        identitySource: 'ledger',
+        bindingId: null,
+        modelState: null,
+      })
+    }
+
+    const topLevelNodes = []
+    for (const roleEntry of topLevelRoleEntries.values()) {
+      seenSessionIds.add(roleEntry.sessionId)
+      const sessionInfo = findSession(wsId, roleEntry.sessionId)
+      const tasks = activeTasksBySession.get(roleEntry.sessionId) || []
+      const accent = ROLE_ACCENTS[roleIndex++ % ROLE_ACCENTS.length]
+      stats.members += 1
+      if (sessionInfo.activity === 'running') stats.running += 1
+      const cleanTitle = cleanSessionSubtitle(sessionInfo.title, roleEntry.sessionId, '')
+      const sourceLabel = roleEntry.identitySource === 'roots'
+        ? '顶级执行会话 · roots 绑定'
+        : roleEntry.identitySource === 'org'
+          ? '顶级执行会话 · 组织角色绑定'
+          : '顶级执行会话 · 账本任务身份'
+      topLevelNodes.push({
+        id: `member:${wsId}:${roleEntry.sessionId}`,
+        kind: 'member',
+        identity: roleEntry.roleLabel,
+        identitySource: roleEntry.identitySource,
+        title: cleanTitle || roleEntry.roleLabel,
+        subtitle: sourceLabel,
+        workspaceId: wsId,
+        sessionId: roleEntry.sessionId,
+        bindingId: roleEntry.bindingId,
+        activity: sessionInfo.activity,
+        modelState: roleEntry.modelState,
+        route: sessionInfo.route,
+        tasks,
+        lastEventTime: sessionInfo.lastEventTime,
+        lastText: sessionInfo.lastText,
+        raw: sessionInfo.raw,
+        accent,
+        children: [],
+      })
+    }
+
+    return [...topLevelNodes, ...subagentNodes]
   }
 
   const targetWorkspaces = scopeWorkspaceId
@@ -250,6 +373,8 @@ export function buildIdentifiedOrgTree({
   }
 
   const commanderNodes = []
+  let stationSharedWithProject = false
+  let stationDirectMembers = []
   for (const ws of targetWorkspaces) {
     const row = collabById.get(ws.id) || null
     const isEnabled = row?.enabled === true
@@ -266,10 +391,18 @@ export function buildIdentifiedOrgTree({
     const sessionInfo = findSession(ws.id, effectiveCmd.sessionId)
     const sharedWithOverall = Boolean(overallBound && projectCmd && projectCmd.sessionId === overallRow.overallCommander.sessionId)
     const stationOnly = Boolean(!projectCmd && fallbackStationCmd)
+    const children = buildIdentifiedSubtree(ws.id, effectiveCmd.sessionId, commanderNodes.length, row?.roleBindings || [])
+
+    // 全局视角下，总指挥已作为第一层根节点展示；同一总指挥会话不再重复出现在第二层。
+    if (!scopeWorkspaceId && overallBound && effectiveCmd.sessionId === overallRow.overallCommander.sessionId) {
+      if (sharedWithOverall) stationSharedWithProject = true
+      if (children.length) stationDirectMembers = [...stationDirectMembers, ...children]
+      continue
+    }
+
     stats.commanders += 1
     if (sessionInfo.activity === 'running') stats.running += 1
 
-    const children = buildIdentifiedSubtree(ws.id, effectiveCmd.sessionId, commanderNodes.length)
     commanderNodes.push({
       id: `commander:${ws.id}:${effectiveCmd.sessionId}`,
       kind: 'commander',
@@ -305,7 +438,7 @@ export function buildIdentifiedOrgTree({
     const stationNode = {
       id: `station:${stationWsId || 'global'}:${overallRow.overallCommander.sessionId}`,
       kind: 'station',
-      identity: '全局总指挥',
+      identity: stationSharedWithProject ? '全局总指挥（兼项目指挥）' : '全局总指挥',
       identitySource: 'roots',
       title: stationWs?.title || stationWsId || '指挥站',
       subtitle: cleanSessionSubtitle(stationSession.title, overallRow.overallCommander.sessionId, '全局统筹指挥站'),
@@ -322,7 +455,7 @@ export function buildIdentifiedOrgTree({
       lastText: stationSession.lastText,
       raw: stationSession.raw,
       accent: 'station',
-      children: commanderNodes,
+      children: [...commanderNodes, ...stationDirectMembers],
     }
     return {
       roots: [stationNode],

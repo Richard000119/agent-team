@@ -99,7 +99,7 @@ export function registerSessionLinkTools({tools,defineTool,lookup,registry,run})
           : key==='artifacts' ? {type:'array',items:{type:'object',additionalProperties:false,properties:{path:{type:'string',required:true},role:{type:'string'}}}}
           : key==='leftovers' ? {type:'array',items:{type:'string'}}
           : key==='roles' ? {type:'array',items:{type:'string'},required:true}
-          : ['confirmed','takeover'].includes(key) ? {type:'boolean'}
+          : ['confirmed','takeover','deliverIdentity'].includes(key) ? {type:'boolean'}
           : {type:['expectedRevision','limit','reportRevision'].includes(key)?'number':'string'}
         if (spec.required.includes(key)) parameters[key].required=true
       }

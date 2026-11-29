@@ -37,7 +37,7 @@ import {
 } from './project-identity.js'
 
 export const WORKSPACE_ACTIONS = Object.freeze([
-  'workspace-status', 'workspace-enable', 'workspace-migration-preview', 'workspace-migration-export', 'workspace-migration-apply',
+  'workspace-status', 'workspace-enable', 'workspace-disable', 'workspace-migration-preview', 'workspace-migration-export', 'workspace-migration-apply',
   'workspace-reset-plugin-state',
 ])
 
@@ -888,6 +888,40 @@ export function createWorkspaceLifecycle(deps = {}) {
     })
   }
 
+  // ---- workspace-disable (reversible: removes enable marker only; ledgers & history kept) ----
+
+  async function disable(body) {
+    if (body.confirmed !== true) fail('CONFIRM_REQUIRED', 400, '请显式确认关闭团队协作')
+    const workspaceId = text(body.workspaceId, 'workspaceId', 200)
+    const context = await contexts.resolveContext(workspaceId, 'workspace-status')
+    const root = context.canonicalRoot
+    return withResetRootLock(root, async () => {
+      const markerFile = markerPath(root)
+      if (!existsSync(markerFile)) {
+        const entry = await upsertIndex(context, null)
+        contexts.invalidate(context.workspaceId)
+        return {
+          ok: true, replayed: true,
+          workspace: { workspaceId: context.workspaceId, canonicalRoot: root, initialized: false, enabledAt: null },
+          index: entry,
+          notice: '该工作区当前未启用团队协作；幂等回放，无变更。',
+        }
+      }
+      const stat = lstatSync(markerFile)
+      if (stat.isSymbolicLink() || !stat.isFile()) fail('PATH_FORBIDDEN', 403, '启用标记文件不允许符号链接')
+      unlinkSync(markerFile)
+      const entry = await upsertIndex(context, null)
+      for (const key of [...previews.keys()]) if (key === workspaceId || key.startsWith(`${workspaceId}/`)) previews.delete(key)
+      contexts.invalidate(context.workspaceId)
+      return {
+        ok: true, replayed: false,
+        workspace: { workspaceId: context.workspaceId, canonicalRoot: root, initialized: false, enabledAt: null, disabledAt: iso() },
+        index: entry,
+        notice: '已关闭该工作区的团队协作；项目账本与历史数据原位保留，可随时重新启用。',
+      }
+    })
+  }
+
   // ---- workspace-migration-preview (dry-run; target root zero write) ----
 
   async function preview(body) {
@@ -1245,6 +1279,7 @@ export function createWorkspaceLifecycle(deps = {}) {
     assertRouteBody(body)
     if (action === 'workspace-status') return status(body)
     if (action === 'workspace-enable') return enable(body)
+    if (action === 'workspace-disable') return disable(body)
     if (action === 'workspace-migration-preview') return preview(body)
     if (action === 'workspace-migration-export') return exportManifest(body)
     if (action === 'workspace-reset-plugin-state') return resetPluginState(body)
