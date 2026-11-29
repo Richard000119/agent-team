@@ -1246,6 +1246,491 @@ function buildMemberTopology({rootId, members, projects, organization}) {
   return {teams, unattached: [...byId.values()].filter(member => !visited.has(member.id))}
 }
 
+const ROLE_ACCENTS = ['role-0', 'role-1', 'role-2', 'role-3', 'role-4', 'role-5']
+
+/**
+ * 构建「强身份约束」的 XMind 分支架构树（总指挥 → 项目指挥 → 角色/有身份成员）。
+ *
+ * 规则（不伪造、不推断）：
+ * 1. 只展示已启用协作且已绑定指挥身份的指挥站 / 工作区；未启用或未绑定的目录计数至 `stats.hiddenWorkspaces`。
+ * 2. 下属成员必须具备已核实角色身份（组织角色绑定或账本任务角色）；无身份匿名会话不进入架构树，计数至 `stats.filteredAnonymous`。
+ */
+function buildIdentifiedOrgTree({
+  workspaces = [],
+  collabRows = [],
+  overviewProjects = [],
+  agentsByWorkspace = {},
+  scopeWorkspaceId = null,
+} = {}) {
+  const wsList = Array.isArray(workspaces) ? workspaces : []
+  const collabById = new Map((Array.isArray(collabRows) ? collabRows : []).map(row => [row.workspaceId, row]))
+  const overviewById = new Map((Array.isArray(overviewProjects) ? overviewProjects : []).map(row => [row.id, row]))
+
+  const stats = {
+    stations: 0,
+    commanders: 0,
+    members: 0,
+    running: 0,
+    hiddenWorkspaces: 0,
+    filteredAnonymous: 0,
+  }
+
+  function findSession(wsId, sessionId) {
+    if (!sessionId) return null
+    const ov = overviewById.get(wsId)
+    const ovMatch = (ov?.sessions || []).find(s => s?.id === sessionId)
+    const agentSnap = agentsByWorkspace?.[wsId]
+    const rootMatch = agentSnap?.root?.id === sessionId ? agentSnap.root : null
+    const memberMatch = (agentSnap?.members || []).find(m => m?.id === sessionId)
+    return {
+      title: rootMatch?.title || ovMatch?.title || memberMatch?.label || '',
+      activity: rootMatch?.activity || ovMatch?.activity || memberMatch?.activity || 'unknown',
+      lastEventTime: rootMatch?.lastEventTime || ovMatch?.lastEventTime || memberMatch?.lastEventTime || null,
+      lastText: ovMatch?.lastText || memberMatch?.lastText || '',
+      route: memberMatch?.route || null,
+      raw: ovMatch || memberMatch || rootMatch || null,
+    }
+  }
+
+  function buildIdentifiedSubtree(wsId, rootSessionId, accentSeed = 0) {
+    const agentSnap = agentsByWorkspace?.[wsId]
+    const ov = overviewById.get(wsId)
+    const ledgerProjects = Array.isArray(ov?.ledger?.projects) ? ov.ledger.projects : []
+    const organization = agentSnap?.organization || null
+
+    // 优先采用 agents 接口返回的真实子成员列表；若尚未拉取则回退至 overview 中挂在 rootSessionId 下的真实子会话。
+    let rawMembers = Array.isArray(agentSnap?.members) ? agentSnap.members : null
+    if (!rawMembers && Array.isArray(ov?.sessions)) {
+      rawMembers = ov.sessions
+        .filter(s => s?.id && s.id !== rootSessionId && s.parentId)
+        .map(s => ({
+          id: s.id,
+          parentId: s.parentId,
+          label: s.title || '',
+          activity: s.activity || 'unknown',
+          lastEventTime: s.lastEventTime || null,
+          lastText: s.lastText || '',
+          mode: s.mode || null,
+          route: s.route || null,
+        }))
+    }
+    if (!rawMembers || !rawMembers.length) return []
+
+    const registeredIds = new Set()
+    if (organization?.commander?.sessionId === rootSessionId) {
+      for (const role of organization.profile?.roles || []) {
+        const sid = organization.roles?.[role.key]?.sessionId
+        if (sid) registeredIds.add(sid)
+      }
+    }
+
+    const topology = buildMemberTopology({
+      rootId: rootSessionId,
+      members: rawMembers,
+      projects: ledgerProjects,
+      organization,
+    })
+
+    // 未挂到当前指挥官的散落子会话按未核实统计，不混入架构树。
+    stats.filteredAnonymous += topology.unattached.length
+
+    let roleIndex = accentSeed
+
+    function convertTeams(teams, parentPath) {
+      const result = []
+      for (const teamBlock of teams) {
+        for (const group of teamBlock.groups) {
+          // 强身份约束：没有组织角色绑定且没有账本角色身份的成员，不绘制到成员拓扑树上。
+          if (!group.roleLabel) {
+            stats.filteredAnonymous += countEntries(group.entries)
+            continue
+          }
+          const accent = ROLE_ACCENTS[roleIndex++ % ROLE_ACCENTS.length]
+          if (group.entries.length === 1) {
+            const entry = group.entries[0]
+            result.push(convertMember(entry, group.roleLabel, teamBlock.team, accent, `${parentPath}/${group.key}`))
+          } else {
+            const groupPath = `${parentPath}/${group.key}`
+            const children = group.entries.map(entry =>
+              convertMember(entry, group.roleLabel, teamBlock.team, accent, groupPath))
+            result.push({
+              id: `role:${wsId}:${groupPath}`,
+              kind: 'role-group',
+              identity: group.roleLabel,
+              identitySource: group.entries.some(e => registeredIds.has(e.member.id)) ? 'org' : 'ledger',
+              title: `${group.roleLabel} · ${group.entries.length} 人`,
+              subtitle: [teamBlock.team ? `团队 ${teamBlock.team}` : null, `空闲 ${group.idle}/${group.entries.length}`].filter(Boolean).join(' · '),
+              workspaceId: wsId,
+              sessionId: null,
+              activity: group.entries.some(e => e.member.activity === 'running') ? 'running' : group.idle > 0 ? 'idle' : 'inactive',
+              modelState: null,
+              route: null,
+              tasks: [],
+              accent,
+              children,
+            })
+          }
+        }
+      }
+      return result
+    }
+
+    function countEntries(entries) {
+      let total = 0
+      for (const entry of entries) {
+        total += 1
+        for (const t of entry.teams || []) {
+          for (const g of t.groups || []) total += countEntries(g.entries || [])
+        }
+      }
+      return total
+    }
+
+    function convertMember(entry, roleLabel, teamName, accent, parentPath) {
+      const m = entry.member
+      stats.members += 1
+      if (m.activity === 'running') stats.running += 1
+      const idSource = registeredIds.has(m.id) ? 'org' : 'ledger'
+      return {
+        id: `member:${wsId}:${m.id}`,
+        kind: 'member',
+        identity: roleLabel,
+        identitySource: idSource,
+        title: m.label && m.label !== m.id ? m.label : roleLabel,
+        subtitle: [teamName ? `团队 ${teamName}` : null, idSource === 'org' ? '组织角色绑定' : '账本任务身份'].filter(Boolean).join(' · '),
+        workspaceId: wsId,
+        sessionId: m.id,
+        activity: m.activity || 'unknown',
+        modelState: null,
+        route: m.route || null,
+        tasks: Array.isArray(entry.tasks) ? entry.tasks : [],
+        lastEventTime: m.lastEventTime || null,
+        lastText: m.lastText || '',
+        raw: m,
+        accent,
+        children: convertTeams(entry.teams || [], `${parentPath}/${m.id}`),
+      }
+    }
+
+    return convertTeams(topology.teams, wsId)
+  }
+
+  const targetWorkspaces = scopeWorkspaceId
+    ? wsList.filter(ws => ws.id === scopeWorkspaceId)
+    : wsList
+
+  const overallRow = (Array.isArray(collabRows) ? collabRows : []).find(row => row?.overallCommander?.sessionId) || null
+  const overallState = (Array.isArray(collabRows) ? collabRows : []).find(row => row?.overallState)?.overallState || (overallRow ? 'ready' : 'unbound')
+  const overallBound = Boolean(overallRow?.overallCommander?.sessionId && overallState !== 'session-missing')
+  const stationWsId = (Array.isArray(collabRows) ? collabRows : []).find(row => row?.station === true)?.workspaceId || overallRow?.overallStation || overallRow?.workspaceId || null
+
+  const commanderNodes = []
+  for (const ws of targetWorkspaces) {
+    const row = collabById.get(ws.id) || null
+    const isEnabled = row?.enabled === true
+    const projectCmd = row?.projectCommander?.sessionId ? row.projectCommander : null
+    const isStation = Boolean(overallBound && ws.id === stationWsId)
+    const fallbackStationCmd = isStation && overallBound ? overallRow.overallCommander : null
+    const effectiveCmd = projectCmd || fallbackStationCmd
+
+    if (!isEnabled || !effectiveCmd) {
+      stats.hiddenWorkspaces += 1
+      continue
+    }
+
+    const sessionInfo = findSession(ws.id, effectiveCmd.sessionId)
+    const sharedWithOverall = Boolean(overallBound && projectCmd && projectCmd.sessionId === overallRow.overallCommander.sessionId)
+    const stationOnly = Boolean(!projectCmd && fallbackStationCmd)
+    stats.commanders += 1
+    if (sessionInfo.activity === 'running') stats.running += 1
+
+    const children = buildIdentifiedSubtree(ws.id, effectiveCmd.sessionId, commanderNodes.length)
+    commanderNodes.push({
+      id: `commander:${ws.id}:${effectiveCmd.sessionId}`,
+      kind: 'commander',
+      identity: stationOnly ? '指挥站 · 总指挥' : sharedWithOverall ? '项目指挥（兼总指挥）' : '项目指挥',
+      identitySource: 'roots',
+      title: ws.title || ws.id,
+      subtitle: sessionInfo.title && sessionInfo.title !== effectiveCmd.sessionId ? sessionInfo.title : (ws.path || ws.id),
+      workspaceId: ws.id,
+      workspacePath: ws.path || row?.path || '',
+      isStation,
+      sessionId: effectiveCmd.sessionId,
+      bindingId: effectiveCmd.bindingId || null,
+      activity: sessionInfo.activity,
+      modelState: effectiveCmd.modelState || null,
+      route: sessionInfo.route,
+      tasks: [],
+      lastEventTime: sessionInfo.lastEventTime,
+      lastText: sessionInfo.lastText,
+      raw: sessionInfo.raw,
+      accent: 'commander',
+      children,
+    })
+  }
+
+  // 全局视角且已绑定总指挥时，以「全局总指挥（指挥站）」作为 XMind 中央根节点展开各工作区指挥分支。
+  if (!scopeWorkspaceId && overallBound) {
+    stats.stations = 1
+    const stationWs = wsList.find(ws => ws.id === stationWsId)
+    const stationSession = findSession(stationWsId, overallRow.overallCommander.sessionId)
+    if (stationSession.activity === 'running' && !commanderNodes.some(n => n.sessionId === overallRow.overallCommander.sessionId)) {
+      stats.running += 1
+    }
+    const stationNode = {
+      id: `station:${stationWsId || 'global'}:${overallRow.overallCommander.sessionId}`,
+      kind: 'station',
+      identity: '全局总指挥',
+      identitySource: 'roots',
+      title: stationWs?.title || stationWsId || '指挥站',
+      subtitle: stationSession.title && stationSession.title !== overallRow.overallCommander.sessionId ? stationSession.title : '全局统筹指挥站',
+      workspaceId: stationWsId,
+      workspacePath: stationWs?.path || '',
+      isStation: true,
+      sessionId: overallRow.overallCommander.sessionId,
+      bindingId: overallRow.overallCommander.bindingId || null,
+      activity: stationSession.activity,
+      modelState: overallRow.overallCommander.modelState || null,
+      route: stationSession.route,
+      tasks: [],
+      lastEventTime: stationSession.lastEventTime,
+      lastText: stationSession.lastText,
+      raw: stationSession.raw,
+      accent: 'station',
+      children: commanderNodes,
+    }
+    return {
+      roots: [stationNode],
+      stats,
+      overallBound: true,
+      overallMissingNote: null,
+    }
+  }
+
+  return {
+    roots: commanderNodes,
+    stats,
+    overallBound,
+    overallMissingNote: overallState === 'session-missing'
+      ? '全局总指挥绑定的会话在本机不存在，当前仅展示已绑定项目指挥的工作区分支。'
+      : !overallBound
+        ? '尚未绑定全局总指挥；当前直接以各已绑定项目指挥的工作区作为顶层分支。'
+        : null,
+  }
+}
+
+/**
+ * XMind 风格水平分支架构图（强身份约束的成员拓扑面板）。
+ *
+ * 复用于顶层「成员拓扑」主视图与项目内「Agent 团队」视图：
+ * - 自左向右展开：中央指挥站（全局总指挥）→ 各工作区项目指挥 → 角色分支 / 有身份成员节点
+ * - 每个节点必须带已核实身份徽章（roots / 组织绑定 / 账本任务角色），匿名会话已在上游过滤并如实计数
+ * - 支持节点折叠/展开、缩放、全局/当前工作区切换与节点详情钻取
+ */
+function createTopologyPanel(React, { buildIdentifiedOrgTree, activityLabel, date }) {
+  const h = React.createElement
+  const { useState } = React
+
+  const SOURCE_LABEL = {
+    roots: 'roots 权威绑定',
+    org: '组织角色绑定',
+    ledger: '账本任务身份',
+  }
+
+  function countDescendants(node) {
+    let total = 0
+    for (const child of node.children || []) {
+      total += 1 + countDescendants(child)
+    }
+    return total
+  }
+
+  function routeText(route) {
+    if (!route || typeof route !== 'object') return ''
+    const provider = typeof route.provider === 'string' ? route.provider.trim() : ''
+    const model = typeof route.model === 'string' ? route.model.trim() : ''
+    if (!provider || !model) return ''
+    const effort = typeof route.reasoningEffort === 'string' && route.reasoningEffort.trim() ? ` · ${route.reasoningEffort.trim()}` : ''
+    return `${provider}/${model}${effort}`
+  }
+
+  function XMindBranchTree({
+    roots,
+    collapsedMap = {},
+    selectedId = '',
+    onToggle,
+    onSelect,
+  }) {
+    function renderNode(node, isRoot = false) {
+      const children = Array.isArray(node.children) ? node.children : []
+      const hasChildren = children.length > 0
+      const collapsed = Boolean(collapsedMap[node.id])
+      const expanded = hasChildren && !collapsed
+      const descCount = hasChildren ? countDescendants(node) : 0
+      const route = routeText(node.route)
+      const isSelected = selectedId && selectedId === node.id
+      const sourceText = SOURCE_LABEL[node.identitySource] || '已核实身份'
+
+      return h('div', {
+        key: node.id,
+        className: `atw-xmind-node${isRoot ? ' is-root' : ''}${expanded ? ' is-expanded' : ''}`,
+      },
+        h('div', { className: 'atw-xmind-card-wrap' },
+          h('button', {
+            type: 'button',
+            className: 'atw-xmind-card',
+            'data-kind': node.kind,
+            'data-accent': node.accent || node.kind,
+            'data-selected': isSelected ? 'true' : undefined,
+            'aria-pressed': isSelected,
+            title: `${node.identity} · ${sourceText}`,
+            onClick: () => onSelect?.(node),
+          },
+            h('div', { className: 'atw-xmind-card-top' },
+              h('span', { className: 'atw-xmind-identity', 'data-accent': node.accent || node.kind }, node.identity),
+              node.isStation && node.kind === 'commander' ? h('span', { className: 'atw-mini-badge' }, '指挥站') : null,
+              h('span', { className: 'atw-xmind-activity' },
+                h('i', { className: `atw-dot ${node.activity || 'unknown'}` }),
+                activityLabel(node.activity))),
+            h('div', { className: 'atw-xmind-title' }, node.title || node.identity),
+            node.subtitle ? h('div', { className: 'atw-xmind-sub', title: node.subtitle }, node.subtitle) : null,
+            (node.modelState || route || (node.tasks && node.tasks.length > 0)) ? h('div', { className: 'atw-xmind-meta' },
+              node.modelState ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': node.modelState === 'ready' ? 'ready' : 'unknown' }, node.modelState === 'ready' ? '模型就绪' : `模型 ${node.modelState}`) : null,
+              route ? h('span', { className: 'atw-mini-badge atw-xmind-route', title: route }, route) : null,
+              ...(node.tasks || []).slice(0, 2).map((task, idx) =>
+                h('span', { key: `${task.id || idx}`, className: 'atw-pill atw-xmind-task' }, `${task.id} · ${task.title || task.id}`)),
+              (node.tasks || []).length > 2 ? h('span', { className: 'atw-mini-badge' }, `+${node.tasks.length - 2} 项任务`) : null) : null),
+          hasChildren ? h('button', {
+            type: 'button',
+            className: 'atw-xmind-toggle',
+            'aria-label': collapsed ? `展开 ${node.title} 下级分支（${descCount} 个节点）` : `折叠 ${node.title} 下级分支`,
+            'aria-expanded': !collapsed,
+            onClick: event => { event.stopPropagation(); onToggle?.(node.id) },
+          }, collapsed ? `+${descCount}` : '−') : null),
+        expanded ? h('ul', { className: 'atw-xmind-children' },
+          ...children.map(child => h('li', { key: child.id, className: 'atw-xmind-branch' }, renderNode(child, false)))) : null)
+    }
+
+    return h('div', { className: 'atw-xmind-forest', role: 'tree', 'aria-label': 'XMind 成员分支架构图' },
+      ...roots.map(root => renderNode(root, true)))
+  }
+
+  function TopologyPage({
+    workspaceId,
+    workspaces = [],
+    collabRows = null,
+    collabLoading = false,
+    collabError = '',
+    overviewProjects = [],
+    agentsByWorkspace = {},
+    topologyLoading = false,
+    onRefresh,
+    onSelectWorkspace,
+    onEnterProject,
+    onOpenExec,
+    onOpenCommanders,
+    onOpenBatch,
+    onBind,
+  }) {
+    const [scopeMode, setScopeMode] = useState('global') // 'global' | 'workspace'
+    const [scale, setScale] = useState(1)
+    const [collapsedMap, setCollapsedMap] = useState({})
+    const [selectedNodeId, setSelectedNodeId] = useState('')
+
+    const scopeWsId = scopeMode === 'workspace' ? workspaceId : null
+    const tree = buildIdentifiedOrgTree({
+      workspaces,
+      collabRows: Array.isArray(collabRows) ? collabRows : [],
+      overviewProjects,
+      agentsByWorkspace,
+      scopeWorkspaceId: scopeWsId,
+    })
+
+    const allNodes = []
+    const walk = node => {
+      allNodes.push(node)
+      for (const child of node.children || []) walk(child)
+    }
+    tree.roots.forEach(walk)
+    const selectedNode = allNodes.find(n => n.id === selectedNodeId) || null
+
+    const toggleNode = id => setCollapsedMap(old => ({ ...old, [id]: !old[id] }))
+    const expandAll = () => setCollapsedMap({})
+    const collapseToCommanders = () => {
+      const next = {}
+      for (const node of allNodes) {
+        if (node.kind === 'commander' && node.children.length) next[node.id] = true
+      }
+      setCollapsedMap(next)
+    }
+    const zoomIn = () => setScale(v => Math.min(1.4, Math.round((v + 0.1) * 10) / 10))
+    const zoomOut = () => setScale(v => Math.max(0.65, Math.round((v - 0.1) * 10) / 10))
+    const resetZoom = () => setScale(1)
+
+    const ready = Array.isArray(collabRows)
+
+    return h('div', { className: 'atw-topology-page', 'aria-label': '成员拓扑视图' },
+      h('div', { className: 'atw-xmind-bar' },
+        h('div', { className: 'atw-xmind-bar-left' },
+          h('div', { className: 'atw-view-switch', role: 'group', 'aria-label': '拓扑范围' },
+            h('button', { type: 'button', 'aria-pressed': scopeMode === 'global', onClick: () => setScopeMode('global') }, '全局架构'),
+            h('button', { type: 'button', 'aria-pressed': scopeMode === 'workspace', disabled: !workspaceId, onClick: () => setScopeMode('workspace') }, '仅当前工作区')),
+          h('div', { className: 'atw-xmind-stats' },
+            tree.stats.stations ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, `总指挥 ${tree.stats.stations}`) : null,
+            h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': tree.stats.commanders ? 'ready' : 'inactive' }, `项目指挥 ${tree.stats.commanders}`),
+            h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': tree.stats.members ? 'ready' : 'inactive' }, `有身份成员 ${tree.stats.members}`),
+            h('span', { className: 'atw-mini-badge' }, `运行中 ${tree.stats.running}`),
+            tree.stats.filteredAnonymous > 0 ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'unknown', title: '成员拓扑仅展示已绑定角色或有账本身份的真实成员，匿名/未核实会话已自动过滤' }, `已过滤 ${tree.stats.filteredAnonymous} 个无身份会话`) : null,
+            tree.stats.hiddenWorkspaces > 0 ? h('button', { type: 'button', className: 'atw-link', style: { fontSize: 12 }, onClick: onOpenBatch }, `另有 ${tree.stats.hiddenWorkspaces} 个未启用/未绑定目录`) : null)),
+        h('div', { className: 'atw-xmind-bar-right' },
+          h('div', { className: 'atw-xmind-zoom', role: 'group', 'aria-label': '画布缩放' },
+            h('button', { type: 'button', 'aria-label': '缩小画布', onClick: zoomOut }, '−'),
+            h('span', { className: 'atw-muted' }, `${Math.round(scale * 100)}%`),
+            h('button', { type: 'button', 'aria-label': '放大画布', onClick: zoomIn }, '+'),
+            scale !== 1 ? h('button', { type: 'button', className: 'atw-link', onClick: resetZoom }, '重置') : null),
+          h('button', { type: 'button', onClick: expandAll }, '全部展开'),
+          h('button', { type: 'button', onClick: collapseToCommanders }, '仅看指挥层'),
+          h('button', { type: 'button', disabled: collabLoading || topologyLoading, onClick: onRefresh }, (collabLoading || topologyLoading) ? '读取中…' : '刷新拓扑'))),
+      collabError ? h('div', { role: 'alert', className: 'atw-banner atw-error', style: { margin: '0 0 8px' } }, `拓扑状态读取失败：${collabError}`) : null,
+      ready && tree.overallMissingNote && tree.roots.length > 0 ? h('p', { role: 'status', className: 'atw-muted', style: { margin: '0 0 6px' } },
+        tree.overallMissingNote, ' ',
+        h('button', { type: 'button', className: 'atw-link', onClick: onOpenCommanders }, '去设置全局总指挥')) : null,
+      h('div', { className: 'atw-xmind-canvas' },
+        !ready && collabLoading ? h('div', { className: 'atw-empty' }, '正在读取各指挥站与工作区的已核实身份拓扑…') :
+        !tree.roots.length ? h('div', { className: 'atw-empty atw-xmind-empty' },
+          h('h3', null, scopeMode === 'workspace' ? '当前工作区尚未绑定指挥身份' : '暂无已绑定身份的指挥站或工作区'),
+          h('p', { className: 'atw-muted' }, '成员拓扑只展示已启用协作并完成指挥/角色身份绑定的真实节点，不会虚构无身份成员。'),
+          h('div', { className: 'atw-row', style: { justifyContent: 'center', marginTop: 12 } },
+            h('button', { type: 'button', className: 'atw-primary', onClick: onBind }, '创建/绑定指挥'),
+            h('button', { type: 'button', onClick: onOpenCommanders }, '管理指挥官'),
+            h('button', { type: 'button', onClick: onOpenBatch }, '批量设置'))) :
+        h('div', { className: 'atw-xmind-stage', style: { zoom: scale } },
+          h(XMindBranchTree, {
+            roots: tree.roots,
+            collapsedMap,
+            selectedId: selectedNodeId,
+            onToggle: toggleNode,
+            onSelect: node => setSelectedNodeId(old => old === node.id ? '' : node.id),
+          }))),
+      selectedNode ? h('section', { className: 'atw-xmind-inspector', 'aria-label': '选中成员详情' },
+        h('div', { className: 'atw-row' },
+          h('span', { className: 'atw-xmind-identity', 'data-accent': selectedNode.accent || selectedNode.kind }, selectedNode.identity),
+          h('strong', null, selectedNode.title),
+          h('span', { className: 'atw-mini-badge' }, SOURCE_LABEL[selectedNode.identitySource] || '已核实身份'),
+          h('span', { className: 'atw-muted' }, `${activityLabel(selectedNode.activity)}${selectedNode.lastEventTime ? ` · 最近事件 ${date(selectedNode.lastEventTime)}` : ''}`),
+          h('span', { className: 'atw-spacer' }),
+          selectedNode.workspaceId && selectedNode.workspaceId !== workspaceId ? h('button', { type: 'button', onClick: () => onSelectWorkspace?.(selectedNode.workspaceId) }, '切到此工作区') : null,
+          selectedNode.workspaceId ? h('button', { type: 'button', className: 'atw-primary', onClick: () => onEnterProject?.(selectedNode.workspaceId, selectedNode.sessionId ? { sessionId: selectedNode.sessionId } : undefined) }, '进入任务看板') : null,
+          selectedNode.raw && selectedNode.sessionId ? h('button', { type: 'button', onClick: () => onOpenExec?.(selectedNode) }, '执行详情') : null,
+          h('button', { type: 'button', className: 'atw-link', onClick: () => setSelectedNodeId('') }, '收起')),
+        selectedNode.tasks?.length ? h('div', { className: 'atw-row', style: { marginTop: 6 } },
+          h('span', { className: 'atw-muted' }, '当前任务：'),
+          ...selectedNode.tasks.map((task, idx) => h('span', { key: `${task.id || idx}`, className: 'atw-pill' }, `${task.id} · ${task.title || task.id} (${task.project || '账本'})`))) : null) : null)
+  }
+
+  return { XMindBranchTree, TopologyPage }
+}
+
 /**
  * 纯函数：基于任务账本 `depends_on` 构造任务依赖树（兼容菱形 DAG、缺失依赖与循环依赖）。
  *
@@ -2755,7 +3240,56 @@ const COCKPIT_CSS = `
 .atw-prio.PX{color:var(--atw-muted);background:var(--atw-bg);border-color:var(--atw-line)}
 .atw-teamlist{display:flex;flex-direction:column;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
 .atw-topology{margin-block:12px}.atw-topology-list{list-style:none;margin:8px 0;padding-inline-start:12px;border-inline-start:1px solid var(--atw-line)}.atw-topology-list>li{margin-block:8px;min-width:0;overflow-wrap:anywhere}.atw-topology summary{cursor:pointer}.atw-topology-heading{margin-block:8px}.atw-topology .atw-member{margin-top:6px}
-.atw-view-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:8px;background:color-mix(in srgb,var(--atw-line) 24%,var(--atw-bg));border:1px solid var(--atw-line);flex-wrap:wrap}.atw-view-switch>button{min-height:26px;padding:2px 10px;font-size:12px;border-color:transparent;background:transparent;box-shadow:none;border-radius:6px;white-space:nowrap}.atw-view-switch>button[aria-pressed=true]{background:var(--atw-card);border-color:var(--atw-line);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08)}.atw-agents-switch-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.atw-task-tree-wrap{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}.atw-tree-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card)}.atw-tree-summary-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.atw-tree-list{list-style:none;margin:6px 0 0;padding-inline-start:20px;border-inline-start:2px solid var(--atw-line)}.atw-tree-list.atw-tree-roots{margin-top:0;padding-inline-start:0;border-inline-start:0}.atw-tree-item{position:relative;margin-block:8px;min-width:0}.atw-tree-list:not(.atw-tree-roots)>.atw-tree-item::before{content:"";position:absolute;left:-20px;top:18px;width:14px;border-top:2px solid var(--atw-line)}.atw-tree-row{display:flex;align-items:stretch;gap:6px;min-width:0}.atw-tree-toggle{width:24px;min-width:24px;min-height:28px;padding:0!important;flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;font-size:11px;border-radius:6px}.atw-tree-card{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 12px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card);transition:border-color 140ms,box-shadow 140ms}.atw-tree-card:hover{border-color:var(--atw-accent);box-shadow:0 2px 8px rgba(0,0,0,.05)}.atw-tree-card[data-ready=true]{border-color:color-mix(in srgb,#14a184 55%,var(--atw-line));background:color-mix(in srgb,#14a184 5%,var(--atw-card))}.atw-tree-card[data-status=blocked]{border-color:color-mix(in srgb,#dc7950 60%,var(--atw-line))}.atw-tree-card[data-dim=true]{opacity:.58}.atw-tree-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.atw-tree-title{font-weight:650;font-size:13px;overflow-wrap:anywhere;min-width:0}.atw-tree-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--atw-muted)}.atw-tree-ref{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px dashed var(--atw-line);border-radius:7px;background:var(--atw-bg);color:var(--atw-muted);font-size:12px;text-align:left}.atw-tree-ref:hover{border-color:var(--atw-accent);color:var(--atw-text)}
+.atw-view-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:8px;background:color-mix(in srgb,var(--atw-line) 24%,var(--atw-bg));border:1px solid var(--atw-line);flex-wrap:wrap}.atw-view-switch>button{min-height:26px;padding:2px 10px;font-size:12px;border-color:transparent;background:transparent;box-shadow:none;border-radius:6px;white-space:nowrap}.atw-view-switch>button[aria-pressed=true]{background:var(--atw-card);border-color:var(--atw-line);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.atw-top-mode-switch{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--atw-line) 26%,var(--atw-bg));border:1px solid var(--atw-line);flex:none}.atw-top-mode-switch>button{min-height:26px;padding:2px 11px;font-size:12.5px;font-weight:600;border-color:transparent;background:transparent;box-shadow:none;border-radius:6px;white-space:nowrap;color:var(--atw-muted)}.atw-top-mode-switch>button:hover{color:var(--atw-text)}.atw-top-mode-switch>button[aria-selected=true]{background:var(--atw-accent);color:var(--atw-accent-foreground);border-color:transparent;box-shadow:0 1px 3px color-mix(in srgb,var(--atw-accent) 35%,transparent)}
+.atw-topology-page{flex:1;min-height:0;min-width:0;padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.atw-xmind-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--atw-line);border-radius:10px;background:var(--atw-card)}
+.atw-xmind-bar-left,.atw-xmind-bar-right,.atw-xmind-stats,.atw-xmind-zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.atw-xmind-zoom>button{min-width:28px;min-height:26px;padding:0 6px;font-weight:700}
+.atw-xmind-canvas{--atw-xmind-line:color-mix(in srgb,var(--atw-accent) 35%,var(--atw-line));flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--atw-line);border-radius:12px;padding:30px 36px;background-color:var(--atw-bg);background-image:radial-gradient(color-mix(in srgb,var(--atw-line) 95%,transparent) 1px,transparent 1px);background-size:18px 18px}
+.atw-xmind-stage{display:inline-flex;min-width:100%;min-height:100%;align-items:center;justify-content:flex-start}
+.atw-xmind-forest{display:flex;flex-direction:column;gap:32px;align-items:flex-start;padding:8px}
+.atw-xmind-node{display:flex;align-items:center}
+.atw-xmind-card-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
+.atw-xmind-node.is-expanded>.atw-xmind-card-wrap::after{content:"";display:block;width:24px;height:2px;background:var(--atw-xmind-line);flex:none}
+.atw-xmind-children{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center}
+.atw-xmind-branch{position:relative;display:flex;align-items:center;padding:7px 0 7px 26px}
+.atw-xmind-branch:only-child::before{content:"";position:absolute;left:0;top:50%;width:26px;height:0;border-top:2px solid var(--atw-xmind-line)}
+.atw-xmind-branch:first-child:not(:only-child)::before{content:"";position:absolute;left:0;top:50%;width:26px;height:50%;border-top:2px solid var(--atw-xmind-line);border-left:2px solid var(--atw-xmind-line);border-top-left-radius:12px}
+.atw-xmind-branch:last-child:not(:only-child)::before{content:"";position:absolute;left:0;top:0;width:26px;height:50%;border-bottom:2px solid var(--atw-xmind-line);border-left:2px solid var(--atw-xmind-line);border-bottom-left-radius:12px}
+.atw-xmind-branch:not(:first-child):not(:last-child)::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;border-left:2px solid var(--atw-xmind-line)}
+.atw-xmind-branch:not(:first-child):not(:last-child)::after{content:"";position:absolute;left:0;top:50%;width:26px;height:0;border-top:2px solid var(--atw-xmind-line)}
+.atw-xmind-card{--atw-branch-color:#2563eb;display:flex;flex-direction:column;gap:5px;text-align:left;min-width:215px;max-width:290px;padding:11px 14px;border:1px solid var(--atw-line);border-left:4px solid var(--atw-branch-color);border-radius:11px;background:var(--atw-card);box-shadow:0 2px 8px rgba(0,0,0,.05);transition:border-color 140ms,box-shadow 140ms,transform 120ms}
+.atw-xmind-card:hover{border-color:var(--atw-branch-color);box-shadow:0 5px 16px rgba(0,0,0,.09);transform:translateY(-1px)}
+.atw-xmind-card[data-selected=true]{border-color:var(--atw-branch-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--atw-branch-color) 28%,transparent),0 6px 18px rgba(0,0,0,.1)}
+.atw-xmind-card[data-accent=station]{--atw-branch-color:#2563eb;background:color-mix(in srgb,#2563eb 7%,var(--atw-card));border-width:1.5px;border-left-width:5px;min-width:235px;padding:13px 16px}
+.atw-xmind-card[data-accent=commander]{--atw-branch-color:#0d9488;background:color-mix(in srgb,#0d9488 4%,var(--atw-card))}
+.atw-xmind-card[data-accent=role-0]{--atw-branch-color:#7c3aed}
+.atw-xmind-card[data-accent=role-1]{--atw-branch-color:#d97706}
+.atw-xmind-card[data-accent=role-2]{--atw-branch-color:#059669}
+.atw-xmind-card[data-accent=role-3]{--atw-branch-color:#db2777}
+.atw-xmind-card[data-accent=role-4]{--atw-branch-color:#0284c7}
+.atw-xmind-card[data-accent=role-5]{--atw-branch-color:#ea580c}
+.atw-xmind-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.atw-xmind-identity{--atw-branch-color:#2563eb;display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:var(--atw-branch-color);white-space:nowrap}
+.atw-xmind-identity[data-accent=station]{--atw-branch-color:#2563eb}
+.atw-xmind-identity[data-accent=commander]{--atw-branch-color:#0d9488}
+.atw-xmind-identity[data-accent=role-0]{--atw-branch-color:#7c3aed}
+.atw-xmind-identity[data-accent=role-1]{--atw-branch-color:#d97706}
+.atw-xmind-identity[data-accent=role-2]{--atw-branch-color:#059669}
+.atw-xmind-identity[data-accent=role-3]{--atw-branch-color:#db2777}
+.atw-xmind-identity[data-accent=role-4]{--atw-branch-color:#0284c7}
+.atw-xmind-identity[data-accent=role-5]{--atw-branch-color:#ea580c}
+.atw-xmind-activity{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--atw-muted);white-space:nowrap}
+.atw-xmind-title{font-size:13.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere;color:var(--atw-text)}
+.atw-xmind-sub{font-size:11.5px;color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:255px}
+.atw-xmind-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px}
+.atw-xmind-route{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atw-xmind-task{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atw-xmind-toggle{margin-left:-10px;z-index:2;min-width:22px;height:22px;min-height:22px;padding:0 5px!important;border-radius:999px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:var(--atw-card);border:1.5px solid var(--atw-xmind-line);color:var(--atw-text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.atw-xmind-toggle:hover{border-color:var(--atw-accent);color:var(--atw-accent-text)}
+.atw-xmind-empty{margin:auto;max-width:520px;background:var(--atw-card)}
+.atw-xmind-inspector{flex:none;padding:10px 14px;border:1px solid var(--atw-line);border-radius:10px;background:var(--atw-card);box-shadow:0 2px 8px rgba(0,0,0,.04)}.atw-agents-switch-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.atw-task-tree-wrap{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}.atw-tree-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card)}.atw-tree-summary-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.atw-tree-list{list-style:none;margin:6px 0 0;padding-inline-start:20px;border-inline-start:2px solid var(--atw-line)}.atw-tree-list.atw-tree-roots{margin-top:0;padding-inline-start:0;border-inline-start:0}.atw-tree-item{position:relative;margin-block:8px;min-width:0}.atw-tree-list:not(.atw-tree-roots)>.atw-tree-item::before{content:"";position:absolute;left:-20px;top:18px;width:14px;border-top:2px solid var(--atw-line)}.atw-tree-row{display:flex;align-items:stretch;gap:6px;min-width:0}.atw-tree-toggle{width:24px;min-width:24px;min-height:28px;padding:0!important;flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;font-size:11px;border-radius:6px}.atw-tree-card{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 12px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card);transition:border-color 140ms,box-shadow 140ms}.atw-tree-card:hover{border-color:var(--atw-accent);box-shadow:0 2px 8px rgba(0,0,0,.05)}.atw-tree-card[data-ready=true]{border-color:color-mix(in srgb,#14a184 55%,var(--atw-line));background:color-mix(in srgb,#14a184 5%,var(--atw-card))}.atw-tree-card[data-status=blocked]{border-color:color-mix(in srgb,#dc7950 60%,var(--atw-line))}.atw-tree-card[data-dim=true]{opacity:.58}.atw-tree-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.atw-tree-title{font-weight:650;font-size:13px;overflow-wrap:anywhere;min-width:0}.atw-tree-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--atw-muted)}.atw-tree-ref{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px dashed var(--atw-line);border-radius:7px;background:var(--atw-bg);color:var(--atw-muted);font-size:12px;text-align:left}.atw-tree-ref:hover{border-color:var(--atw-accent);color:var(--atw-text)}
 .atw-teamrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:3px 9px;align-items:center;width:100%;text-align:left;padding:7px 10px;background:none;border:0;border-bottom:1px solid var(--atw-line);border-radius:6px;transition:background-color 140ms}
 .atw-teamrow:hover{background:color-mix(in srgb,var(--atw-line) 25%,transparent)}
 .atw-teamrow .atw-dot{grid-column:1;grid-row:1/span 2}
@@ -2826,6 +3360,7 @@ function buildClient(React) {
   const {DraftAssistant,RolePromptForm}=createDraftWorkbench(React,{api,draftApi,createDraftEditor,reduceDraftEditor})
   const { TaskDispatch, DispatchRecord, DispatchTracking, DispatchModal } = createDispatchWorkbench(React,{api,collaborationApi,renderSessionPicker,DraftAssistant,recordDraftOperation})
   const {OrgBindings,ProjectCommanders}=createOrgBindingWorkbench(React,{api,collaborationApi})
+  const { TopologyPage } = createTopologyPanel(React, { buildIdentifiedOrgTree, activityLabel, date })
   // A single broken pane must never take the whole workbench down: the host turns an
   // uncaught render error into 「工作台加载失败」 and the operator loses every other panel.
   // Test harnesses build this bundle with a minimal React shim that has no Component base.
@@ -3091,7 +3626,7 @@ function buildClient(React) {
         resetResult?h('section',{'aria-label':'重置结果'},h('p',null,'备份路径：'+(resetResult.backupPath||'（无可移动项）')),h('p',null,'已清项数量：'+resetResult.moved+' 个'),resetResult.replayed?h('p',{role:'status'},'同一 requestId 幂等回放，未重复移动。'):null):null)),
       pendingIssue?h('p',{role:'alert'},pendingIssue):null,error?h('p',{role:'alert'},error):null,notice?h('p',{role:'status'},notice):null)
   }
-  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onBack }) {
+  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onTopology, onBack }) {
     const [data, setData] = useState(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
@@ -3252,7 +3787,9 @@ function buildClient(React) {
     const [collabError, setCollabError] = useState('')
     const [collabVersion, setCollabVersion] = useState(0)
     const [workspaceSearch, setWorkspaceSearch] = useState('')
-    const collabOpen = ['portfolio','commanders','batch'].includes(modal?.type)
+    const [topoAgents, setTopoAgents] = useState({})
+    const [topoLoading, setTopoLoading] = useState(false)
+    const collabOpen = page === 'topology' || ['portfolio','commanders','batch'].includes(modal?.type)
     const collabScope = JSON.stringify(options.map(row => row.id))
     const reloadCollab = () => { setCollab(null); setCollabError(''); setCollabVersion(v => v + 1) }
     useEffect(() => {
@@ -3267,6 +3804,34 @@ function buildClient(React) {
       return () => controller.abort()
     }, [collabOpen, collabScope, workspaceId, collabVersion, api])
     const collabRows = collab?.scope === collabScope && collab.workspaceId === workspaceId ? collab.rows : null
+    useEffect(() => {
+      if (page !== 'topology' || !Array.isArray(collabRows)) return
+      const targets = collabRows
+        .filter(row => row?.enabled === true && (row?.projectCommander?.sessionId || (row?.station && row?.overallCommander?.sessionId)))
+        .map(row => ({
+          wsId: row.workspaceId,
+          rootId: row.projectCommander?.sessionId || row.overallCommander?.sessionId,
+        }))
+      if (!targets.length) { setTopoAgents({}); setTopoLoading(false); return }
+      const controller = new AbortController()
+      setTopoLoading(true)
+      Promise.all(targets.map(async ({ wsId, rootId }) => {
+        const [agentsRes, orgRes] = await Promise.allSettled([
+          api({ workspaceId: wsId, action: 'agents', rootSessionId: rootId }, controller.signal),
+          api({ workspaceId: wsId, action: 'org' }, controller.signal),
+        ])
+        return [wsId, {
+          root: agentsRes.status === 'fulfilled' ? agentsRes.value?.root || null : null,
+          members: agentsRes.status === 'fulfilled' && Array.isArray(agentsRes.value?.agents) ? agentsRes.value.agents : null,
+          organization: orgRes.status === 'fulfilled' && !orgRes.value?.error ? orgRes.value?.org?.project || null : null,
+        }]
+      })).then(entries => {
+        if (!controller.signal.aborted) setTopoAgents(Object.fromEntries(entries))
+      }).finally(() => {
+        if (!controller.signal.aborted) setTopoLoading(false)
+      })
+      return () => controller.abort()
+    }, [page, collabRows, collabVersion])
     const collabRow = id => collabRows?.find(row => row.workspaceId === id)
     const collabLoading = !!workspaceId && !collabRows && !collabError
     const statusChip = (label,value,pending=false) => h('span',{className:'atw-mini-badge atw-status-chip', 'data-state':value === true?'ready':value === false?'inactive':'unknown'},`${label} · ${pending?'读取中':value === true?'已启用':value === false?'未启用':'未知'}`)
@@ -3455,10 +4020,13 @@ function buildClient(React) {
         h('p', { className: 'atw-muted' }, '只有明确提交才成为正式待决策事项；优先级留空则由结构化状态与规则生成，不从会话文本推断。'),
         h('button', { type: 'submit', className: 'atw-primary', disabled: busy || !writable || !options.length }, busy ? '提交中…' : '正式提交'))
     }
+    const topModeSwitch = h('div', { className: 'atw-top-mode-switch', role: 'tablist', 'aria-label': '工作台主视图切换' },
+      h('button', { type: 'button', role: 'tab', 'aria-selected': page === 'cockpit', onClick: onBack }, '首页'),
+      h('button', { type: 'button', role: 'tab', 'aria-selected': page === 'topology', onClick: () => { reloadCollab(); onTopology?.() } }, '成员拓扑'))
     const missionBar = () => page === 'archive'
-      ? h('div', { className: 'atw-mission' }, h('button', { type: 'button', className: 'atw-link', onClick: onBack }, '← 指挥舱'), h('span', { className: 'atw-muted' }, '复盘模式：只读追溯，不在此下达命令'),h('button',{type:'button',onClick:onDraft,disabled:!workspaceId},'AI草稿'), h('span', { className: 'atw-spacer' }), h('span', { className: 'atw-muted' }, `账本快照 · ${date(data?.observedAt)}`))
+      ? h('div', { className: 'atw-mission' }, topModeSwitch, h('button', { type: 'button', className: 'atw-link', onClick: onBack }, '← 指挥舱'), h('span', { className: 'atw-muted' }, '复盘模式：只读追溯，不在此下达命令'),h('button',{type:'button',onClick:onDraft,disabled:!workspaceId},'AI草稿'), h('span', { className: 'atw-spacer' }), h('span', { className: 'atw-muted' }, `账本快照 · ${date(data?.observedAt)}`))
       : h('header', { className: 'atw-mission' },
-        h('div',{className:'atw-mission-context'},h('button', { type: 'button', className: 'atw-mission-proj atw-clip','aria-label':'切换工作区','aria-haspopup':'dialog',title:title(workspaceId),onClick:openPortfolio }, `${workspaceId?title(workspaceId):'选择工作区'} ▾`),
+        h('div',{className:'atw-mission-context'},topModeSwitch,h('button', { type: 'button', className: 'atw-mission-proj atw-clip','aria-label':'切换工作区','aria-haspopup':'dialog',title:title(workspaceId),onClick:openPortfolio }, `${workspaceId?title(workspaceId):'选择工作区'} ▾`),
           workspaceId?h('button',{type:'button',className:'atw-link atw-status-link','aria-label':'工作区状态',onClick:()=>setModal({type:'workspace'})},statusChip('协作',collaborationEnabled,!context)):null,
           workspaceId?h('button',{type:'button',className:'atw-link atw-status-link','aria-label':'查看本区指挥身份',onClick:()=>setModal({type:'identity'})},commanderChip('项目指挥',projectCommander,Array.isArray(bindings),!context)):null,
           h('label',null,'任务分组 ',h('select',{'aria-label':'当前任务分组',value:currentMission?missionSlug:'',disabled:!missions.length,onChange:e=>onMission?.(e.target.value)},h('option',{value:''},missions.length?'全部分组':'尚无任务分组'),...missions.map(m=>h('option',{value:m.slug,key:m.slug},(m.title||m.metadata?.title||m.slug)+' · '+m.slug))))),
@@ -3546,6 +4114,28 @@ function buildClient(React) {
       modal?.type==='batch'?h(Modal,{title:'批量设置（指挥站与工作区）',width:'w1080',onClose:()=>setModal({type:modal.back||'portfolio'})},
         collabFeedback,h(SafePane,{onRetry:true},h(ProjectCommanders,{key:workspaceId,workspaceId,standalone:true,workspaceList:options,statusRows:collabRows,onChanged:()=>{reloadCollab();setShellVersion(v=>v+1);retryCatalog?.();refresh()}}))) : null,
       modal?.type === 'submit' ? h(Modal, { title: '正式提交事项', width: 'w640', busy,onClose: () => setModal(null) }, createForm()) : null)
+    if (page === 'topology') {
+      return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading || topoLoading }, h('style', null, MANAGER_CSS), missionBar(),
+        h('div', { className: 'atw-cockpit-notices', style: { padding: '0 16px' } }, banners),
+        h(SafePane, { onRetry: true }, h(TopologyPage, {
+          workspaceId,
+          workspaces: options,
+          collabRows,
+          collabLoading,
+          collabError,
+          overviewProjects: projects,
+          agentsByWorkspace: topoAgents,
+          topologyLoading: topoLoading,
+          onRefresh: () => { reloadCollab(); setShellVersion(v => v + 1); refresh() },
+          onSelectWorkspace: id => onWorkspace?.(id),
+          onEnterProject: (id, item) => onProject?.(id, item),
+          onOpenExec: node => setModal({ type: 'exec', row: { ...(node.raw || {}), id: node.sessionId, title: node.title, activity: node.activity, workspaceId: node.workspaceId, projectTitle: title(node.workspaceId) } }),
+          onOpenCommanders: openCommanders,
+          onOpenBatch: openBulk,
+          onBind: () => onBind?.(),
+        })),
+        modals)
+    }
     if (page === 'archive') {
       const match = value => String(value || '').toLowerCase().includes(archiveSearch.toLowerCase())
       const shownCommands = commands.filter(command => match(command.id) || match(command.operationId) || match(command.requestId) || match(command.text) || match(command.decisionId) || match(JSON.stringify(command.target)) || match(JSON.stringify(command.taskIdentity)))
@@ -4300,7 +4890,7 @@ function buildClient(React) {
     const hostWorkspaces = useStore(ctx.workspaces?.list)
     const [workspaces, setWorkspaces] = useState([])
     const [workspaceId, setWorkspaceId] = useState(() => preference().workspaceId || '')
-    const [mode, setMode] = useState(() => preference().mode === 'archive' ? 'archive' : preference().mode === 'project' ? 'project' : 'cockpit')
+    const [mode, setMode] = useState(() => ['archive', 'project', 'topology'].includes(preference().mode) ? preference().mode : 'cockpit')
     const [projectModal, setProjectModal] = useState(() => preference().mode === 'project')
     const [toolsOpen, setToolsOpen] = useState(false)
     const [guideRequest,setGuideRequest]=useState(0)
@@ -5061,14 +5651,17 @@ function buildClient(React) {
         !['observe', 'context', 'batches'].includes(tab) && project ? h('section', { className: 'atw-stats', 'aria-label': '任务分组统计' }, ...stats.map(([label, value]) => h('div', { className: 'atw-stat', key: label }, h('b', null, value), h('span', null, label)))) : null,
         h('div', { className: 'atw-tabs', role: 'tablist', 'aria-label': '内容视图' }, ...[[ 'observe', '项目概览' ], ['context', '项目背景'], ['tasks', '任务看板'], ['agents', 'Agent 团队'], ['batches', '批次看板'], ['events', `最近事件 · ${allEvents.length}`]].map(([key, label]) => h('button', { type: 'button', role: 'tab', id: `atw-tab-${key}`, 'aria-controls': `atw-panel-${key}`, 'aria-selected': tab === key, tabIndex: tab === key ? 0 : -1, key, className: 'atw-tab', onClick: () => setTab(key), onKeyDown: e => { const keys = ['observe', 'context', 'tasks', 'agents', 'batches', 'events']; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = keys[(keys.indexOf(key) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]; setTab(next); e.currentTarget.parentElement.querySelector(`#atw-tab-${next}`)?.focus() } } }, label))),
         h('div', { role: 'tabpanel', className:tab==='tasks'?'atw-task-panel':undefined, id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : tab === 'batches' ? (workspaceId ? h(SafePane, { onRetry: () => setTab('tasks') }, h(BatchBoard, { workspaceId, active: active !== false, onOpenTask: taskId => open('task', { taskId }), onViewArtifact: path => viewArtifact(path) })) : empty('选择工作区后可查看批次看板。')) : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard())))
+    const modalViewSwitch = () => h('div', { className: 'atw-top-mode-switch', role: 'group', 'aria-label': '工作台主视图切换' },
+      h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('cockpit') } }, '首页'),
+      h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('topology') } }, '成员拓扑'))
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
-      h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : 'cockpit', onBack: () => setMode('cockpit'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)} })),
+      h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : mode === 'topology' ? 'topology' : 'cockpit', onBack: () => setMode('cockpit'), onTopology: () => setMode('topology'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)} })),
       dispatchOpen?h(DispatchModal,{title:'下发任务',onClose:()=>setDispatchOpen(false)},h(TaskDispatch,{key:workspaceId,workspaceId,workspaces,active:active!==false,prefill:dispatchPrefill})):null,
       mode === 'project' && projectModal ? h('dialog', { className: 'atw-project-dialog dsh-agt', role:'dialog', 'aria-modal':true, 'aria-label': '任务看板与工作区钻取', tabIndex: -1, ref: projectModalRef, onKeyDown:projectModalFocus.onKeyDown }, h('section', { className: 'atw-modal w1440 atw-modal-workspace dsh-agt' },
-        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
+        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},modalViewSwitch(),button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
         h('div', { className: 'atw-modal-body atw-project-body' }, projectBody))) : null,
       h('div', { className: 'atw-modal-overlay', ref:toolsOverlayRef, style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080 atw-modal-workspace dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作', tabIndex: -1, ...toolsModalFocus },
-        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),button('操作指引',()=>{setToolsOpen(false);setProjectModal(false);setMode('cockpit');setGuideRequest(x=>x+1)}),closeControl(()=>setToolsOpen(false),busy)),
+        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),modalViewSwitch(),button('操作指引',()=>{setToolsOpen(false);setProjectModal(false);setMode('cockpit');setGuideRequest(x=>x+1)}),closeControl(()=>setToolsOpen(false),busy)),
         h('div',{className:'atw-modal-tools-tabs'},h('div',{className:'atw-tabs'},...toolTabs.map(([key,label])=>h('button',{type:'button',key,className:'atw-tab','aria-selected':toolsTab===key,onClick:()=>setToolsTab(key)},label)))),
         h('div', { className: 'atw-modal-body atw-tools-body', style: { display: 'flex', flexDirection: 'column' } },
           h('div', { className: 'atw-body', style: toolsTab === 'p0' ? undefined : { display: 'none' } }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && toolsOpen && toolsTab === 'p0' })),

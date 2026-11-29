@@ -167,9 +167,28 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
       case 'observe':
         return { ok: true, workspaceId: body.workspaceId, observedAt: new Date().toISOString(), sessions: [{ id: 'sess-alpha-cmd', title: 'Alpha 指挥', activity: 'idle', lastEventTime: new Date().toISOString() }] }
       case 'agents':
-        return { ok: true, root: { id: body.rootSessionId }, agents: [] }
+        return {
+          ok: true,
+          root: { id: body.rootSessionId, title: 'Alpha 指挥', activity: 'idle' },
+          agents: body.workspaceId === 'ws-alpha'
+            ? [
+                { id: 'sess-be-1', parentId: body.rootSessionId, label: '后端开发成员', activity: 'running', route: { provider: 'mock', model: 'm1' } },
+                { id: 'sess-anon-1', parentId: body.rootSessionId, label: '无身份匿名会话', activity: 'idle' },
+              ]
+            : [],
+        }
       case 'org':
-        return { ok: true, workspaceId: body.workspaceId, profile: { id: 'dev', label: '开发项目', roles: [{ key: 'backend', label: '后端开发', order: 1 }] }, bindings: {}, orgOperations: [] }
+        return {
+          ok: true,
+          workspaceId: body.workspaceId,
+          org: {
+            project: {
+              commander: { sessionId: 'sess-alpha-cmd' },
+              profile: { id: 'dev', label: '开发项目', roles: [{ key: 'backend', label: '后端开发', order: 1 }] },
+              roles: { backend: { sessionId: 'sess-be-1' } },
+            },
+          },
+        }
       case 'batch-list':
         return {
           ok: true,
@@ -338,6 +357,30 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   await page.waitForSelector('[aria-label="操作指引"]', { timeout: 5000 })
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('[aria-label="操作指引"]'), { timeout: 5000 })
+
+  // 4b. Top-level [首页 | 成员拓扑] switch: XMind branch diagram shows only identified members & hides unenabled workspaces.
+  await page.locator('.atw-mission .atw-top-mode-switch button', { hasText: '成员拓扑' }).click()
+  await page.waitForSelector('[aria-label="XMind 成员分支架构图"] .atw-xmind-card', { timeout: 5000 })
+  const topoCheck = await page.evaluate(() => ({
+    cards: [...document.querySelectorAll('.atw-xmind-card')].map(el => el.textContent?.trim() || ''),
+    pageText: document.querySelector('[aria-label="成员拓扑视图"]')?.textContent || '',
+  }))
+  assert.ok(topoCheck.cards.some(t => t.includes('项目指挥') && t.includes('Alpha 项目')), 'bound commander must appear in XMind tree')
+  assert.ok(topoCheck.cards.some(t => t.includes('后端开发') && t.includes('后端开发成员')), 'identified member must appear in XMind tree')
+  assert.ok(!topoCheck.cards.some(t => t.includes('无身份匿名会话')), 'anonymous session must be excluded from XMind member tree')
+  assert.ok(!topoCheck.cards.some(t => t.includes('Beta 项目')), 'unenabled workspace must be excluded from XMind member tree')
+  assert.ok(topoCheck.pageText.includes('已过滤 1 个无身份会话'), 'filtered anonymous count must be shown honestly')
+  // Collapse & expand branch via XMind toggle pill, and inspect a selected node.
+  const toggleBtn = page.locator('.atw-xmind-toggle').first()
+  await toggleBtn.click()
+  await page.waitForFunction(() => document.querySelectorAll('.atw-xmind-card').length === 1, { timeout: 5000 })
+  await toggleBtn.click()
+  await page.waitForFunction(() => document.querySelectorAll('.atw-xmind-card').length === 2, { timeout: 5000 })
+  await page.locator('.atw-xmind-card').first().click()
+  await page.waitForSelector('[aria-label="选中成员详情"]', { timeout: 5000 })
+  // Switch back to 首页 via top-level switcher.
+  await page.locator('.atw-mission .atw-top-mode-switch button', { hasText: '首页' }).click()
+  await page.waitForSelector('.atw-cockpit', { timeout: 5000 })
 
   // 5. Open Task Board / Project view: toggle between 状态看板 / 依赖树 / 成员拓扑图, then verify BatchBoard tab.
   await page.locator('.atw-mission-nav button', { hasText: '任务看板' }).click()

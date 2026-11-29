@@ -203,7 +203,7 @@ npm test                   :: node test/run-suite.mjs --all
 | AI 草稿 | `ai-draft-host/service/route.js` | 只调宿主已配置路由，拒绝 URL/凭据/目录参数 |
 | 账本与观察 | `project-identity.js`、`relation-store.js`、`loop-store.js`、`observe.js`、`evidence-index.js` | 任务身份、关系与循环、观察、产物证据索引 |
 | 模型分派 | `model-dispatch-adapter/api/store.js` | 显式模型预览 → 冻结 → 确认；超时/取消落到真实 `AbortSignal` |
-| 前端源码 | `client.js`、`task-tree.js`、`member-topology.js`、`batch-board-panel.js`、`p0-workbench-panel.js`、`model-dispatch-panel.js`、`draft-editor*.js`、`dispatch-form.js`、`org-binding-form.js`、`role-binding-form.js`、`session-picker.js` | 单屏指挥舱、任务依赖树、成员拓扑图与各独立面板/表单模块，由声明式清单打包器 `scripts/client-bundle.mjs` 打包 |
+| 前端源码 | `client.js`、`topology-panel.js`、`member-topology.js`、`task-tree.js`、`batch-board-panel.js`、`p0-workbench-panel.js`、`model-dispatch-panel.js`、`draft-editor*.js`、`dispatch-form.js`、`org-binding-form.js`、`role-binding-form.js`、`session-picker.js` | 单屏指挥舱、XMind 成员拓扑图、任务依赖树与各独立面板/表单模块，由声明式清单打包器 `scripts/client-bundle.mjs` 打包 |
 | Python 桥 | `bridge.py`、`p0-read.py`、`p0-store.py` | 三个兄弟脚本必须在同目录 |
 
 ### 7.3 数据落盘（均在目标工作区根下，本地不入库）

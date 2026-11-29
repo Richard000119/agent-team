@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {buildMemberTopology} from '../src/member-topology.js'
+import {buildMemberTopology, buildIdentifiedOrgTree} from '../src/member-topology.js'
 
 const rootId = 'commander'
 const member = (id, activity, parentId = rootId) => ({id, parentId, activity, label: 'Same title'})
@@ -52,4 +52,62 @@ test('uses scoped organization bindings and leaves conflicted or unsupported mem
   assert.equal(buildMemberTopology({rootId, members, projects, organization: {
     ...organization, commander: {sessionId: 'other-root'},
   }}).teams[0].groups[0].roleLabel, 'dev')
+})
+
+test('buildIdentifiedOrgTree builds station -> commanders -> identified members and filters out anonymous/unenabled entries', () => {
+  const workspaces = [
+    {id: 'ws-station', title: '总控指挥站', path: 'D:/station'},
+    {id: 'ws-app', title: '业务项目', path: 'D:/app'},
+    {id: 'ws-cold', title: '未启用目录', path: 'D:/cold'},
+  ]
+  const collabRows = [
+    {workspaceId: 'ws-station', enabled: true, station: true, commanderKnown: true, overallState: 'ready', overallCommander: {sessionId: 's-over', modelState: 'ready'}, projectCommander: {sessionId: 's-over', modelState: 'ready'}},
+    {workspaceId: 'ws-app', enabled: true, station: false, commanderKnown: true, overallState: 'ready', overallCommander: {sessionId: 's-over', modelState: 'ready'}, projectCommander: {sessionId: 's-app-cmd', modelState: 'ready'}},
+    {workspaceId: 'ws-cold', enabled: false, station: false, commanderKnown: true, projectCommander: null},
+  ]
+  const overviewProjects = [
+    {id: 'ws-station', sessions: [{id: 's-over', title: '总指挥会话', activity: 'running'}], ledger: {projects: []}},
+    {id: 'ws-app', sessions: [{id: 's-app-cmd', title: '业务项目指挥', activity: 'idle'}], ledger: {projects: [{slug: 'm1', tasks: [
+      {id: 'T-1', title: '接口实现', assignee: 'm-be-1', team: 'eng', role: 'backend', status: 'in_progress'},
+      {id: 'T-2', title: '联调测试', assignee: 'm-be-2', team: 'eng', role: 'backend', status: 'in_progress'},
+    ]}]}},
+  ]
+  const agentsByWorkspace = {
+    'ws-app': {
+      root: {id: 's-app-cmd', title: '业务项目指挥', activity: 'idle'},
+      organization: {
+        commander: {sessionId: 's-app-cmd'},
+        profile: {roles: [{key: 'architect', label: '项目架构'}]},
+        roles: {architect: {sessionId: 'm-arch'}},
+      },
+      members: [
+        {id: 'm-arch', parentId: 's-app-cmd', label: '架构师会话', activity: 'idle'},
+        {id: 'm-be-1', parentId: 's-app-cmd', label: '后端一', activity: 'running'},
+        {id: 'm-be-2', parentId: 's-app-cmd', label: '后端二', activity: 'idle'},
+        {id: 'm-anon', parentId: 's-app-cmd', label: '无身份匿名会话', activity: 'idle'},
+      ],
+    },
+  }
+
+  const tree = buildIdentifiedOrgTree({workspaces, collabRows, overviewProjects, agentsByWorkspace})
+  assert.equal(tree.overallBound, true)
+  assert.equal(tree.roots.length, 1)
+  assert.equal(tree.roots[0].kind, 'station')
+  assert.equal(tree.roots[0].identity, '全局总指挥')
+  assert.equal(tree.roots[0].children.length, 2)
+  assert.equal(tree.stats.hiddenWorkspaces, 1, 'unenabled workspace must be hidden and counted')
+  assert.equal(tree.stats.filteredAnonymous, 1, 'anonymous child session must be filtered and counted')
+  assert.equal(tree.stats.members, 3, 'only the 3 identified members enter the tree')
+
+  const appBranch = tree.roots[0].children.find(n => n.workspaceId === 'ws-app')
+  assert.ok(appBranch)
+  // 1 direct member (项目架构) + 1 role-group (backend · 2人)
+  assert.equal(appBranch.children.length, 2)
+  const archNode = appBranch.children.find(n => n.identity === '项目架构')
+  assert.equal(archNode.kind, 'member')
+  assert.equal(archNode.identitySource, 'org')
+  const beGroup = appBranch.children.find(n => n.kind === 'role-group')
+  assert.equal(beGroup.identity, 'backend')
+  assert.equal(beGroup.children.length, 2)
+  assert.ok(!JSON.stringify(tree.roots).includes('m-anon'), 'anonymous session must never appear in tree nodes')
 })

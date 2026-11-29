@@ -47,7 +47,13 @@ export const CLIENT_MODULES = Object.freeze([
     file: 'src/member-topology.js',
     importPath: './member-topology.js',
     label: 'member topology',
-    exports: ['buildMemberTopology'],
+    exports: ['buildMemberTopology', 'buildIdentifiedOrgTree'],
+  },
+  {
+    file: 'src/topology-panel.js',
+    importPath: './topology-panel.js',
+    label: 'topology panel',
+    exports: ['createTopologyPanel'],
   },
   {
     file: 'src/task-tree.js',
