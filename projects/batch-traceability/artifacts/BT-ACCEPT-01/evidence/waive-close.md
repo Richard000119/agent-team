@@ -66,6 +66,8 @@ MISSING principal-register, principal-revoke, task-submit, task-review, batch-re
 EXIT=3
 ```
 
+> 下面这段是**重启前的计划稿**，假设界面仍在 63364。实际执行按验收报告 §1 的时间线换了端口：`seed` 跑在 `http://127.0.0.1:63364`（rc.54），`preflight`/`run`/`verify` 跑在 `http://127.0.0.1:57944`（rc.59）。
+
 本构建已打成 `dsh-agent-team-0.7.0-rc.59.tgz` 并安装，世代提升为 `dsh-agent-team+0.7.0-rc.59+266b9badb20a`，`application: restart-required`。**重启 DSH 后**依次跑：
 
 ```
