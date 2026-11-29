@@ -12,10 +12,11 @@ const nodes=tree=>!tree||typeof tree!=='object'?[]:[tree,...(tree.children||[]).
 const text=tree=>Array.isArray(tree)?tree.map(text).join(''):tree&&typeof tree==='object'?text(tree.children||[]):String(tree??'')
 const find=(tree,predicate)=>{const node=nodes(tree).find(predicate);assert.ok(node,'expected control');return node}
 const button=(tree,label)=>find(tree,n=>n.type==='button'&&text(n)===label)
-async function harness(t,{tracker=false,hasGroup=false,dispatch,status,storage:providedStorage}={}){
+async function harness(t,{tracker=false,hasGroup=false,dispatch,status,storage:providedStorage,extraWorkspaces=[]}={}){
   let executing,module,panel,dispatchView
   const mounted=[],calls=[],operations=new Map(),bindings=[],remoteCalls=[]
   const ws={id:'ws',title:'Fixture',path:'D:/fixture',tracker}
+  const allWorkspaces=[ws,...extraWorkspaces]
   const storage=providedStorage||new Map([['dsh-agent-team.manager.v1',JSON.stringify({mode:'project',workspaceId:'ws'})]])
   const React={Fragment:'fragment',createElement:(type,props,...children)=>({type,props:props||{},children}),
     useState(initial){const r=executing,i=r.cursor++;if(!(i in r.slots))r.slots[i]=typeof initial==='function'?initial():initial;return[r.slots[i],value=>{r.slots[i]=typeof value==='function'?value(r.slots[i]):value}]},
@@ -29,13 +30,17 @@ async function harness(t,{tracker=false,hasGroup=false,dispatch,status,storage:p
     if(url.endsWith('/session-link')){
       if(!body)return response({capabilities:{roots:{inspect:true,create:true,bind:true},messages:{},model:{catalog:true}}},true)
       if(body.action==='model-catalog')return response({groups:[{id:'p',name:'Provider',models:[{id:'m',name:'Model',efforts:[]}]}]},true)
-      if(body.action==='session-root-inspect')return response(body.operationId?{operation:operations.get(body.operationId)}:{bindings:[...bindings],slotRevisions:{'overall-commander:*':bindings.find(b=>b.slot==='overall-commander')?.revision??0,'project-commander:ws':bindings.find(b=>b.slot==='project-commander')?.revision??0}},true)
-      if(body.action==='session-root-list')return response({workspaceId:'ws',sessions:[{sessionId:'root-1',title:'Root',modelState:'ready'}]},true)
-      if(body.action==='session-root-ensure'){const operation={state:'created',sessionId:body.mode==='existing'?body.sessionId:'created-root',modelState:'ready'};operations.set(body.operationId,operation);return response({operation,sessionId:operation.sessionId},true)}
+      if(body.action==='session-root-inspect'){
+        const slotRevisions={'overall-commander:*':bindings.find(b=>b.slot==='overall-commander')?.revision??0}
+        for(const item of allWorkspaces)slotRevisions[`project-commander:${item.id}`]=bindings.find(b=>b.slot==='project-commander'&&b.workspaceId===item.id)?.revision??0
+        return response(body.operationId?{operation:operations.get(body.operationId)}:{bindings:[...bindings],slotRevisions},true)
+      }
+      if(body.action==='session-root-list')return response({workspaceId:body.workspaceId||'ws',sessions:body.workspaceId==='ws'?[{sessionId:'root-1',title:'Root',modelState:'ready'}]:[]},true)
+      if(body.action==='session-root-ensure'){const operation={state:'created',sessionId:body.mode==='existing'?body.sessionId:'created-root-'+body.workspaceId,modelState:'ready'};operations.set(body.operationId,operation);return response({operation,sessionId:operation.sessionId},true)}
       if(body.action==='session-root-bind'){const binding={bindingId:'role',workspaceId:body.workspaceId,sessionId:body.sessionId,slot:body.slot,revision:body.expectedRevision+1,modelState:'ready'};bindings.push(binding);operations.set(body.operationId,{state:'created',binding});return response({binding},true)}
       throw Error('Unexpected session operation '+body.action)
     }
-    if(!body)return response({capabilities:['overview','execution-details'],features:{unifiedDispatch:true},taskDispatch:{enabled:true},workspaces:[ws],defaultWorkspaceId:'ws'})
+    if(!body)return response({capabilities:['overview','execution-details'],features:{unifiedDispatch:true},taskDispatch:{enabled:true},workspaces:allWorkspaces,defaultWorkspaceId:'ws'})
     if(body.action==='p0-read')return response({data:{binding:{workspaceKey:'fixture'},missions:[]}})
     if(body.action==='snapshot')return response({projects:hasGroup?[{slug:'group',metadata:{status:'active'},goal:'goal',tasks:[]}]:[],errors:[]})
     if(body.action==='observe')return response({sessions:[],observedAt:'now'})
@@ -56,6 +61,7 @@ async function harness(t,{tracker=false,hasGroup=false,dispatch,status,storage:p
     dispatchText(){return JSON.parse(storage.get('dsh-agent-team.task-dispatch.v1:ws'))?.payload.text},
     forceDispatch(){find(dispatchView.tree,n=>n.type==='form').props.onSubmit({preventDefault(){}});dispatchView.render()},
     async open(label){const entry=button(root.tree,label);assert.equal(entry.props.disabled,false);entry.props.onClick();await root.settle();const element=find(root.tree,n=>n.type?.name==='SessionCollaboration');assert.equal(element.props.active,true);const form=mount(element);await form.settle();return form},
+    async remountCollaboration(){await root.settle();const element=find(root.tree,n=>n.type?.name==='SessionCollaboration');assert.equal(element.props.active,true);const form=mount(element);await form.settle();return form},
     change(r,label,value){const node=find(r.tree,n=>n.props['aria-label']===label);assert.ok(!node.props.disabled,label);node.props.onChange({target:{value}});r.render()},
     check(r,label){const holder=find(r.tree,n=>n.type==='label'&&text(n).includes(label));find(holder,n=>n.type==='input'&&n.props.type==='checkbox').props.onChange({target:{checked:true}});r.render()},
     async submit(r,label){const node=button(r.tree,label);assert.ok(!node.props.disabled,label);find(r.tree,n=>n.type==='form'&&nodes(n).includes(node)).props.onSubmit({preventDefault(){}});await r.settle()}}
@@ -91,7 +97,27 @@ test('normal creation works with existing sessions and no ledger/group, defaults
   h.check(form,'已核对候选会话');await h.submit(form,'保存角色绑定')
   const create=h.calls.find(c=>c.body?.action==='session-root-ensure').body,bind=h.calls.find(c=>c.body?.action==='session-root-bind').body
   assert.equal(create.mode,'new');assert.equal(create.selection.provider,'p');assert.equal(create.selection.model,'m')
-  assert.equal(bind.slot,'project-commander');assert.equal(bind.sessionId,'created-root');assert.notEqual(bind.operationId,create.operationId)
+  assert.equal(bind.slot,'project-commander');assert.equal(bind.sessionId,'created-root-ws');assert.notEqual(bind.operationId,create.operationId)
+})
+
+test('switching target workspace while creating commander preserves role/mode and writes to new workspace',async t=>{
+  const h=await harness(t,{tracker:true,extraWorkspaces:[{id:'ws-2',title:'Second Workspace',path:'D:/second',tracker:true}]})
+  const form1=await h.open('新建普通会话并绑定角色…')
+  assert.equal(find(form1.tree,n=>n.props['aria-label']==='目标工作区').props.value,'ws')
+  h.change(form1,'绑定角色','overall-commander')
+  // Switch workspace right inside the commander creation form.
+  h.change(form1,'目标工作区','ws-2')
+  form1.unmount()
+  const form2=await h.remountCollaboration()
+  assert.equal(find(form2.tree,n=>n.props['aria-label']==='目标工作区').props.value,'ws-2')
+  assert.equal(find(form2.tree,n=>n.props['aria-label']==='绑定角色').props.value,'overall-commander')
+  assert.ok(button(form2.tree,'创建并选择明确模型'),'new session mode must be preserved after switching workspace')
+  h.change(form2,'提供商','p');h.change(form2,'模型','m');h.check(form2,'我明确选择此模型');await h.submit(form2,'创建并选择明确模型')
+  h.check(form2,'已核对候选会话');await h.submit(form2,'保存角色绑定')
+  const create=h.calls.find(c=>c.body?.action==='session-root-ensure').body
+  const bind=h.calls.find(c=>c.body?.action==='session-root-bind').body
+  assert.equal(create.workspaceId,'ws-2');assert.equal(create.mode,'new')
+  assert.equal(bind.workspaceId,'ws-2');assert.equal(bind.slot,'overall-commander');assert.equal(bind.sessionId,'created-root-ws-2')
 })
 
 test('delivered commander dispatch uses confirmed server contract and never the host prompt',async t=>{

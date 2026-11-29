@@ -61,7 +61,7 @@ export function bindingReceiptMatches({receipt,input,workspaceId,slot,candidate,
 }
 
 export function renderRoleBindingForm({
-  h,React,busy,workspaceId,workspaceLabel,capability,slot,setSlot,previous,expectedRevision,
+  h,React,busy,workspaceId,workspaceLabel,workspaceOptions=[],hiddenWorkspaceCount=0,workspaceDisabledNotice='',onSelectWorkspace=null,capability,slot,setSlot,previous,expectedRevision,
   mode,setMode,uncertain,rootWork,rootRows,sessionId,setSessionId,title,setTitle,catalogError,
   providerOptions,provider,chooseProvider,modelOptions,model,chooseModel,effortOptions,effort,
   setEffort,catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure,bindWork,
@@ -128,6 +128,18 @@ export function renderRoleBindingForm({
   const choose=card('选择角色与会话',
     busy?h('p',{role:'status',className:'atw-muted'},'上一个请求仍在进行，操作按钮已暂时禁用；如无响应，请先重新检测服务并查证原请求。'):null,
     h('p',{className:'atw-scope'},`当前工作区 · ${workspaceLabel(workspaceId)||'未选择'}`),
+    onSelectWorkspace&&workspaceOptions.length?h(React.Fragment,null,
+      h('label',{className:'atw-field'},h('span',null,'目标工作区'),
+        h('select',{'aria-label':'目标工作区',value:workspaceId||'',disabled:busy||workspaceOptions.length<=1,onChange:event=>{const nextId=event.target.value;if(nextId&&nextId!==workspaceId)onSelectWorkspace(nextId)}},
+          !workspaceId?h('option',{value:''},'请选择工作区'):null,
+          ...workspaceOptions.map(option=>h('option',{key:option.value,value:option.value},option.label)))),
+      workspaceDisabledNotice?h('p',{role:'status',className:'atw-banner atw-warning'},workspaceDisabledNotice):null,
+      h('p',{className:'atw-muted atw-help'},
+        workspaceOptions.length>1
+          ? `可直接更换要创建或绑定指挥的工作区；切换后将加载目标工作区的会话、模型与绑定状态${hiddenWorkspaceCount?`（已隐藏 ${hiddenWorkspaceCount} 个未启用协作目录，可在「批量设置」中启用）`:''}。`
+          : hiddenWorkspaceCount
+            ? `当前仅 1 个已启用协作的工作区；另有 ${hiddenWorkspaceCount} 个未启用目录，可在「批量设置」中启用后再切换。`
+            : '当前仅注册了 1 个工作区。')):null,
     h('label',{className:'atw-field'},h('span',null,'绑定角色'),h('select',{'aria-label':'绑定角色',value:slot,disabled:busy||!!uncertain(bindWork),onChange:event=>setSlot(event.target.value)},h('option',{value:'project-commander'},'项目指挥'),h('option',{value:'overall-commander'},'总指挥（可选，全局唯一）'))),
     h('p',{className:'atw-muted atw-help'},slot==='overall-commander'?'总指挥跨工作区唯一；接任会替换现任，且不能撤销已投递指令。':'项目指挥仅作用于当前工作区。'),
     h('p',{className:'atw-status-note'},previousDescription),

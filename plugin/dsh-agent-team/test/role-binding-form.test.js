@@ -228,3 +228,36 @@ test('completion page appears only for a fresh receipt matching the candidate',(
     assert.ok(titles(blocked).includes('选择角色与会话'))
   }
 })
+
+test('workspace selector in role binding step switches target workspace and surfaces hints',()=>{
+  const walk=(v,out=[])=>{if(!v||typeof v!=='object')return out;if(Array.isArray(v)){v.forEach(x=>walk(x,out));return out}out.push(v);walk(v.children,out);return out}
+  const picked=[]
+  const tree=formNodes({
+    workspaceId:'ws-a',
+    workspaceLabel:id=>id==='ws-a'?'Alpha':'Beta',
+    workspaceOptions:[{value:'ws-a',label:'Alpha'},{value:'ws-b',label:'Beta'}],
+    hiddenWorkspaceCount:2,
+    onSelectWorkspace:id=>picked.push(id),
+  })
+  const select=walk(tree).find(n=>n.type==='select'&&n.props['aria-label']==='目标工作区')
+  assert.ok(select,'target workspace select must render')
+  assert.equal(select.props.value,'ws-a')
+  assert.equal(select.props.disabled,false)
+  select.props.onChange({target:{value:'ws-a'}})
+  assert.deepEqual(picked,[])
+  select.props.onChange({target:{value:'ws-b'}})
+  assert.deepEqual(picked,['ws-b'])
+  assert.match(allText(tree),/已隐藏 2 个未启用协作目录/)
+
+  const singleTree=formNodes({
+    workspaceId:'ws-a',
+    workspaceOptions:[{value:'ws-a',label:'Alpha（未启用协作）'}],
+    hiddenWorkspaceCount:1,
+    workspaceDisabledNotice:'当前工作区尚未启用协作，需先启用。',
+    onSelectWorkspace:()=>{},
+  })
+  const singleSelect=walk(singleTree).find(n=>n.type==='select'&&n.props['aria-label']==='目标工作区')
+  assert.equal(singleSelect.props.disabled,true)
+  assert.match(allText(singleTree),/当前工作区尚未启用协作，需先启用。/)
+  assert.match(allText(singleTree),/另有 1 个未启用目录/)
+})

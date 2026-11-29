@@ -362,30 +362,30 @@ const COCKPIT_CSS = `
 .atw-xmind-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--atw-line);border-radius:10px;background:var(--atw-card)}
 .atw-xmind-bar-left,.atw-xmind-bar-right,.atw-xmind-stats,.atw-xmind-zoom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .atw-xmind-zoom>button{min-width:28px;min-height:26px;padding:0 6px;font-weight:700}
-.atw-xmind-canvas{--atw-xmind-line:color-mix(in srgb,var(--atw-accent) 35%,var(--atw-line));flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--atw-line);border-radius:12px;padding:30px 36px;background-color:var(--atw-bg);background-image:radial-gradient(color-mix(in srgb,var(--atw-line) 95%,transparent) 1px,transparent 1px);background-size:18px 18px}
-.atw-xmind-stage{display:inline-flex;min-width:100%;min-height:100%;align-items:center;justify-content:flex-start}
-.atw-xmind-forest{display:flex;flex-direction:column;gap:32px;align-items:flex-start;padding:8px}
-.atw-xmind-node{display:flex;align-items:center}
-.atw-xmind-card-wrap{position:relative;display:inline-flex;align-items:center;flex:none}
-.atw-xmind-node.is-expanded>.atw-xmind-card-wrap::after{content:"";display:block;width:24px;height:2px;background:var(--atw-xmind-line);flex:none}
-.atw-xmind-children{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center}
-.atw-xmind-branch{position:relative;display:flex;align-items:center;padding:7px 0 7px 26px}
-.atw-xmind-branch:only-child::before{content:"";position:absolute;left:0;top:50%;width:26px;height:0;border-top:2px solid var(--atw-xmind-line)}
-.atw-xmind-branch:first-child:not(:only-child)::before{content:"";position:absolute;left:0;top:50%;width:26px;height:50%;border-top:2px solid var(--atw-xmind-line);border-left:2px solid var(--atw-xmind-line);border-top-left-radius:12px}
-.atw-xmind-branch:last-child:not(:only-child)::before{content:"";position:absolute;left:0;top:0;width:26px;height:50%;border-bottom:2px solid var(--atw-xmind-line);border-left:2px solid var(--atw-xmind-line);border-bottom-left-radius:12px}
-.atw-xmind-branch:not(:first-child):not(:last-child)::before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;border-left:2px solid var(--atw-xmind-line)}
-.atw-xmind-branch:not(:first-child):not(:last-child)::after{content:"";position:absolute;left:0;top:50%;width:26px;height:0;border-top:2px solid var(--atw-xmind-line)}
-.atw-xmind-card{--atw-branch-color:#2563eb;display:flex;flex-direction:column;gap:5px;text-align:left;min-width:215px;max-width:290px;padding:11px 14px;border:1px solid var(--atw-line);border-left:4px solid var(--atw-branch-color);border-radius:11px;background:var(--atw-card);box-shadow:0 2px 8px rgba(0,0,0,.05);transition:border-color 140ms,box-shadow 140ms,transform 120ms}
-.atw-xmind-card:hover{border-color:var(--atw-branch-color);box-shadow:0 5px 16px rgba(0,0,0,.09);transform:translateY(-1px)}
-.atw-xmind-card[data-selected=true]{border-color:var(--atw-branch-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--atw-branch-color) 28%,transparent),0 6px 18px rgba(0,0,0,.1)}
-.atw-xmind-card[data-accent=station]{--atw-branch-color:#2563eb;background:color-mix(in srgb,#2563eb 7%,var(--atw-card));border-width:1.5px;border-left-width:5px;min-width:235px;padding:13px 16px}
-.atw-xmind-card[data-accent=commander]{--atw-branch-color:#0d9488;background:color-mix(in srgb,#0d9488 4%,var(--atw-card))}
-.atw-xmind-card[data-accent=role-0]{--atw-branch-color:#7c3aed}
-.atw-xmind-card[data-accent=role-1]{--atw-branch-color:#d97706}
-.atw-xmind-card[data-accent=role-2]{--atw-branch-color:#059669}
-.atw-xmind-card[data-accent=role-3]{--atw-branch-color:#db2777}
-.atw-xmind-card[data-accent=role-4]{--atw-branch-color:#0284c7}
-.atw-xmind-card[data-accent=role-5]{--atw-branch-color:#ea580c}
+.atw-xmind-canvas{--atw-xmind-line:color-mix(in srgb,var(--atw-accent) 38%,var(--atw-line));flex:1;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--atw-line);border-radius:12px;padding:32px 36px;background-color:var(--atw-bg);background-image:radial-gradient(color-mix(in srgb,var(--atw-line) 95%,transparent) 1px,transparent 1px);background-size:18px 18px}
+.atw-xmind-stage{display:inline-flex;min-width:100%;min-height:100%;align-items:flex-start;justify-content:center}
+.atw-xmind-forest{display:flex;flex-direction:row;gap:36px;align-items:flex-start;justify-content:center;padding:8px 12px 20px}
+.atw-xmind-node{display:flex;flex-direction:column;align-items:center}
+.atw-xmind-card-wrap{position:relative;display:inline-flex;flex-direction:column;align-items:center;flex:none}
+.atw-xmind-node.is-expanded>.atw-xmind-card-wrap::after{content:"";display:block;width:2px;height:22px;background:var(--atw-xmind-line);flex:none}
+.atw-xmind-children{list-style:none;margin:0;padding:0;display:flex;flex-direction:row;align-items:flex-start;justify-content:center}
+.atw-xmind-branch{position:relative;display:flex;flex-direction:column;align-items:center;padding:24px 12px 0}
+.atw-xmind-branch:only-child::before{content:"";position:absolute;left:calc(50% - 1px);top:0;width:2px;height:24px;background:var(--atw-xmind-line)}
+.atw-xmind-branch:first-child:not(:only-child)::before{content:"";position:absolute;left:calc(50% - 1px);right:0;top:0;height:24px;border-top:2px solid var(--atw-xmind-line);border-left:2px solid var(--atw-xmind-line);border-top-left-radius:12px;box-sizing:border-box}
+.atw-xmind-branch:last-child:not(:only-child)::before{content:"";position:absolute;left:0;width:calc(50% + 1px);top:0;height:24px;border-top:2px solid var(--atw-xmind-line);border-right:2px solid var(--atw-xmind-line);border-top-right-radius:12px;box-sizing:border-box}
+.atw-xmind-branch:not(:first-child):not(:last-child)::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-top:2px solid var(--atw-xmind-line)}
+.atw-xmind-branch:not(:first-child):not(:last-child)::after{content:"";position:absolute;left:calc(50% - 1px);top:0;width:2px;height:24px;background:var(--atw-xmind-line)}
+.atw .atw-xmind-card{--atw-branch-color:#2563eb;display:flex;flex-direction:column;gap:5px;text-align:left;min-width:215px;max-width:270px;min-height:0;padding:12px 14px;border:1px solid var(--atw-line);border-top:4px solid var(--atw-branch-color);border-radius:11px;background:var(--atw-card);box-shadow:0 2px 8px rgba(0,0,0,.05);transition:border-color 140ms,box-shadow 140ms,transform 120ms}
+.atw .atw-xmind-card:hover{border-color:var(--atw-branch-color);box-shadow:0 5px 16px rgba(0,0,0,.09);transform:translateY(-1px)}
+.atw .atw-xmind-card[data-selected=true]{border-color:var(--atw-branch-color);box-shadow:0 0 0 2px color-mix(in srgb,var(--atw-branch-color) 28%,transparent),0 6px 18px rgba(0,0,0,.1)}
+.atw .atw-xmind-card[data-accent=station]{--atw-branch-color:#2563eb;background:color-mix(in srgb,#2563eb 7%,var(--atw-card));border-width:1.5px;border-top-width:5px;border-top-color:#2563eb;min-width:248px;padding:13px 16px}
+.atw .atw-xmind-card[data-accent=commander]{--atw-branch-color:#0d9488;background:color-mix(in srgb,#0d9488 4%,var(--atw-card));border-top-color:#0d9488}
+.atw .atw-xmind-card[data-accent=role-0]{--atw-branch-color:#7c3aed}
+.atw .atw-xmind-card[data-accent=role-1]{--atw-branch-color:#d97706}
+.atw .atw-xmind-card[data-accent=role-2]{--atw-branch-color:#059669}
+.atw .atw-xmind-card[data-accent=role-3]{--atw-branch-color:#db2777}
+.atw .atw-xmind-card[data-accent=role-4]{--atw-branch-color:#0284c7}
+.atw .atw-xmind-card[data-accent=role-5]{--atw-branch-color:#ea580c}
 .atw-xmind-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .atw-xmind-identity{--atw-branch-color:#2563eb;display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:var(--atw-branch-color);white-space:nowrap}
 .atw-xmind-identity[data-accent=station]{--atw-branch-color:#2563eb}
@@ -402,8 +402,8 @@ const COCKPIT_CSS = `
 .atw-xmind-meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:2px}
 .atw-xmind-route{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .atw-xmind-task{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.atw-xmind-toggle{margin-left:-10px;z-index:2;min-width:22px;height:22px;min-height:22px;padding:0 5px!important;border-radius:999px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:var(--atw-card);border:1.5px solid var(--atw-xmind-line);color:var(--atw-text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.atw-xmind-toggle:hover{border-color:var(--atw-accent);color:var(--atw-accent-text)}
+.atw .atw-xmind-toggle{margin-top:-11px;z-index:2;min-width:22px;height:22px;min-height:22px;line-height:1;padding:0 5px!important;border-radius:999px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;background:var(--atw-card);border:1.5px solid var(--atw-xmind-line);color:var(--atw-text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.atw .atw-xmind-toggle:hover{border-color:var(--atw-accent);color:var(--atw-accent-text)}
 .atw-xmind-empty{margin:auto;max-width:520px;background:var(--atw-card)}
 .atw-xmind-inline{min-height:280px;max-height:520px;padding:22px 26px}
 .atw-xmind-inspector{flex:none;padding:10px 14px;border:1px solid var(--atw-line);border-radius:10px;background:var(--atw-card);box-shadow:0 2px 8px rgba(0,0,0,.04)}
@@ -785,7 +785,7 @@ export function buildClient(React) {
         resetResult?h('section',{'aria-label':'重置结果'},h('p',null,'备份路径：'+(resetResult.backupPath||'（无可移动项）')),h('p',null,'已清项数量：'+resetResult.moved+' 个'),resetResult.replayed?h('p',{role:'status'},'同一 requestId 幂等回放，未重复移动。'):null):null)),
       pendingIssue?h('p',{role:'alert'},pendingIssue):null,error?h('p',{role:'alert'},error):null,notice?h('p',{role:'status'},notice):null)
   }
-  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onTopology, onBack, hostSyncWorkspace = null, onSyncHostWorkspace, onDismissHostSync, onOpenHostChat }) {
+  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onBindWorkspace, bindingOpen = false, onCollabRows, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onTopology, onBack, hostSyncWorkspace = null, onSyncHostWorkspace, onDismissHostSync, onOpenHostChat }) {
     const [data, setData] = useState(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
@@ -948,7 +948,7 @@ export function buildClient(React) {
     const [workspaceSearch, setWorkspaceSearch] = useState('')
     const [topoAgents, setTopoAgents] = useState({})
     const [topoLoading, setTopoLoading] = useState(false)
-    const collabOpen = page === 'topology' || ['portfolio','commanders','batch'].includes(modal?.type)
+    const collabOpen = page === 'topology' || ['portfolio','commanders','batch'].includes(modal?.type) || (active && enabled && bindingOpen)
     const collabScope = JSON.stringify(options.map(row => row.id))
     const reloadCollab = () => { setCollab(null); setCollabError(''); setCollabVersion(v => v + 1) }
     useEffect(() => {
@@ -963,6 +963,9 @@ export function buildClient(React) {
       return () => controller.abort()
     }, [collabOpen, collabScope, workspaceId, collabVersion, api])
     const collabRows = collab?.scope === collabScope && collab.workspaceId === workspaceId ? collab.rows : null
+    useEffect(() => {
+      if (Array.isArray(collabRows)) onCollabRows?.(collabRows)
+    }, [collabRows])
     useEffect(() => {
       if (page !== 'topology' || !Array.isArray(collabRows)) return
       const targets = collabRows
@@ -1269,7 +1272,7 @@ export function buildClient(React) {
         h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局指挥官'),overallRow?h('p',{className:'atw-muted'},'指挥站：'+title(overallStationId)):h('p',{className:'atw-muted'},overallState==='session-missing'?'未设置：原绑定指向的会话在本机不存在或为空，已按未设置处理。/ 重新设置后会新建或选择一条真实会话。':'未设置：还没有绑定全局指挥官；绑定后该目录即成为指挥站。')),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading, overallNote),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
         h('div',{className:'atw-portfolio-toolbar'},h('h3',null,'工作区的项目指挥'),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
         collabFeedback,
-        ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander,station=row?.station===true;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,binding?h('p',{className:'atw-id atw-muted'},binding.modelState==='ready'?'模型就绪':'模型未确认'):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,
+        ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander,station=row?.station===true;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,binding?h('p',{className:'atw-id atw-muted'},binding.modelState==='ready'?'模型就绪':'模型未确认'):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading),row?.enabled===true&&onBindWorkspace?h('button',{type:'button',onClick:()=>{setModal(null);onBindWorkspace(option.id,binding?.sessionId||'')}},binding?'更换项目指挥':'创建项目指挥'):null)})) : null,
       modal?.type==='batch'?h(Modal,{title:'批量设置（指挥站与工作区）',width:'w1080',onClose:()=>setModal({type:modal.back||'portfolio'})},
         collabFeedback,h(SafePane,{onRetry:true},h(ProjectCommanders,{key:workspaceId,workspaceId,standalone:true,workspaceList:options,statusRows:collabRows,onChanged:()=>{reloadCollab();setShellVersion(v=>v+1);retryCatalog?.();refresh()}}))) : null,
       modal?.type === 'submit' ? h(Modal, { title: '正式提交事项', width: 'w640', busy,onClose: () => setModal(null) }, createForm()) : null)
@@ -1437,7 +1440,7 @@ export function buildClient(React) {
       h(DraftAssistant,{workspaceId,kind,contextKey:'standalone',value:text,onApply:edit,active,missionScope}))
   }
 
-  function SessionCollaboration({ ctx, workspaceId, workspaces, active, roots, selectedSession, onSelectSession, missionScope, roleEntry, onBindingsChange, onOpenConversation }) {
+  function SessionCollaboration({ ctx, workspaceId, workspaces, workspaceOptions = null, hiddenWorkspaceCount = 0, workspaceDisabledNotice = '', onSelectWorkspace = null, active, roots, selectedSession, onSelectSession, missionScope, roleEntry, onBindingsChange, onOpenConversation }) {
     const storageKey = `dsh-agent-team.collaboration.v1:${workspaceId}`
     // Bindings are globally unique. Keep one journal across workspace selectors
     // so choosing the same source in another view cannot bypass its uncertainty.
@@ -1978,8 +1981,12 @@ export function buildClient(React) {
       try { await onOpenConversation(sessionId); setOpenError('') }
       catch (error) { setOpenError(`打开对话失败：${error?.message ?? error}`) }
     }
+    const effectiveWorkspaceOptions = Array.isArray(workspaceOptions) && workspaceOptions.length
+      ? workspaceOptions
+      : array(workspaces).map(row => ({ value: row.id, label: row.title || row.path || row.id }))
     const roleForm = renderRoleBindingForm({
-      h,React,busy,workspaceId,workspaceLabel,capability,slot,setSlot:value=>{setSlot(value);setBindAck(false)},previous,expectedRevision,
+      h,React,busy,workspaceId,workspaceLabel,workspaceOptions:effectiveWorkspaceOptions,hiddenWorkspaceCount,workspaceDisabledNotice,
+      onSelectWorkspace:onSelectWorkspace?(nextId=>onSelectWorkspace(nextId,{slot,mode})):null,capability,slot,setSlot:value=>{setSlot(value);setBindAck(false)},previous,expectedRevision,
       mode,setMode,uncertain,rootWork,rootRows,sessionId,setSessionId,title,setTitle,catalogError,
       providerOptions,provider,chooseProvider,modelOptions,model,chooseModel,effortOptions,effort,
       setEffort:value=>{setEffort(value);setSelectionAck(false)},catalog,catalogGroups,selectionAck,setSelectionAck,canEnsure,onEnsure:ensureRoot,bindWork,
@@ -2066,6 +2073,7 @@ export function buildClient(React) {
         const [toolsTab, setToolsTab] = useState('p0')
     const [toolsPurpose,setToolsPurpose]=useState('tools')
     const [roleEntry, setRoleEntry] = useState(null)
+    const [knownCollabRows, setKnownCollabRows] = useState(null)
     const [capabilities, setCapabilities] = useState(null)
     const [catalogMeta,setCatalogMeta]=useState(null)
     const [catalogError, setCatalogError] = useState('')
@@ -2385,6 +2393,21 @@ export function buildClient(React) {
     function openRoleBinding(mode = 'existing', sessionId = '', slot = 'project-commander') {
       setRoleEntry({workspaceId,mode,sessionId,slot,entryId:requestId()})
       setDrawer(null);setToolsPurpose('binding'); setToolsOpen(true); setToolsTab('collaboration')
+    }
+    function openRoleBindingForWorkspace(targetWorkspaceId, sessionId = '', slot = 'project-commander') {
+      const nextId = targetWorkspaceId || workspaceId
+      if (nextId && nextId !== workspaceId) switchWorkspace(nextId)
+      setRoleEntry({workspaceId:nextId,mode:sessionId?'existing':'new',sessionId:sessionId||'',slot,entryId:requestId()})
+      setDrawer(null);setToolsPurpose('binding'); setToolsOpen(true); setToolsTab('collaboration')
+    }
+    function switchBindingWorkspace(nextId, preserve = {}) {
+      if (!nextId || nextId === workspaceId) return
+      switchWorkspace(nextId)
+      if (toolsOpen && toolsTab === 'collaboration') {
+        const nextSlot = preserve.slot || roleEntry?.slot || 'project-commander'
+        const nextMode = preserve.mode || roleEntry?.mode || 'existing'
+        setRoleEntry({workspaceId:nextId,mode:nextMode,sessionId:'',slot:nextSlot,entryId:requestId()})
+      }
     }
     function openCollaboration(){setToolsPurpose('collaboration');setToolsTab('collaboration');setToolsOpen(true)}
     function restoreCommander() {
@@ -2836,7 +2859,28 @@ export function buildClient(React) {
     }
     const drawerFocus=useModalFocus(!!drawer,()=>setDrawer(null),busy)
     const toolTabs = [['p0', 'P0 项目准备'], ['model', '模型分派'], ['collaboration', '会话协作']]
-    const managerProps = { guideRequest, active: active !== false&&mode!=='project', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities,catalogMeta,onBind:()=>openRoleBinding(roots.length?'existing':'new',rootId),onOverallBind:sessionId=>openRoleBinding(sessionId||roots.length?'existing':'new',sessionId,'overall-commander'),onCollaboration:openCollaboration,missionSlug:slug,onMission:setSlug,onMissions:setProjects, workspaces, onProject: enterProject, workspaceId, onWorkspace: switchWorkspace }
+    const collabStatusById = new Map(array(knownCollabRows).map(row => [row.workspaceId, row]))
+    const hasKnownCollabStatus = Array.isArray(knownCollabRows) && knownCollabRows.length > 0
+    const commanderWorkspaceRows = hasKnownCollabStatus
+      ? workspaces.filter(row => collabStatusById.get(row.id)?.enabled === true || row.id === workspaceId)
+      : workspaces
+    const hiddenUnenabledWorkspaceCount = hasKnownCollabStatus
+      ? workspaces.filter(row => collabStatusById.get(row.id)?.enabled === false && row.id !== workspaceId).length
+      : 0
+    const commanderWorkspaceOptions = commanderWorkspaceRows.map(row => {
+      const statusRow = collabStatusById.get(row.id)
+      const tags = [
+        statusRow?.station === true ? '指挥站' : null,
+        statusRow?.projectCommander ? '已有项目指挥' : null,
+        statusRow?.enabled === false ? '未启用协作' : null,
+      ].filter(Boolean)
+      const base = row.title || row.path || row.id
+      return { value: row.id, label: tags.length ? `${base}（${tags.join(' · ')}）` : base }
+    })
+    const selectedWorkspaceDisabledNotice = hasKnownCollabStatus && collabStatusById.get(workspaceId)?.enabled === false
+      ? '当前工作区尚未启用协作，创建或绑定指挥前需先在「批量设置」或「工作区状态」中启用，或直接切换至上方已启用协作的工作区。'
+      : ''
+    const managerProps = { guideRequest, active: active !== false&&mode!=='project', enabled: capabilities?.includes('overview'), writable: capabilities?.includes('overview') && capabilities?.includes('attention'), mismatch: capabilities !== null && !capabilities.includes('overview'), catalogError, retryCatalog: () => setCatalogVersion(x => x + 1), capabilities,catalogMeta,onBind:()=>openRoleBinding(roots.length?'existing':'new',rootId),onOverallBind:sessionId=>openRoleBinding(sessionId||roots.length?'existing':'new',sessionId,'overall-commander'),onBindWorkspace:(id,sid)=>openRoleBindingForWorkspace(id,sid,'project-commander'),bindingOpen:toolsOpen&&toolsPurpose==='binding',onCollabRows:setKnownCollabRows,onCollaboration:openCollaboration,missionSlug:slug,onMission:setSlug,onMissions:setProjects, workspaces, onProject: enterProject, workspaceId, onWorkspace: switchWorkspace }
     const [directoryEntries, setDirectoryEntries] = useState({})
     const directoryRequests = useRef(null)
     const directoryScope = JSON.stringify(workspaces.map(row => row.id).sort())
@@ -2964,7 +3008,7 @@ export function buildClient(React) {
         h('div', { className: 'atw-modal-body atw-tools-body', style: { display: 'flex', flexDirection: 'column' } },
           h('div', { className: 'atw-body', style: toolsTab === 'p0' ? undefined : { display: 'none' } }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && toolsOpen && toolsTab === 'p0' })),
           h('div', { className: 'atw-body', style: toolsTab === 'model' ? undefined : { display: 'none' } }, h(ModelDispatch, { workspaceId, rootSessionId: rootId, roots, boundRootSessionId, onPickRoot: pickRoot, ledgerTasks: tasks, enabled: !!workspaceId, active: active !== false && toolsOpen && toolsTab === 'model' })),
-          h('div', { className: 'atw-body', style: toolsTab === 'collaboration' ? undefined : { display: 'none' } }, h(SessionCollaboration, { key: workspaceId, ctx, workspaceId, workspaces, roots, roleEntry, onBindingsChange:setRootBindings, missionScope:draftScope, active: active !== false && toolsOpen && toolsTab === 'collaboration', onOpenConversation:openToolConversation }))))),
+          h('div', { className: 'atw-body', style: toolsTab === 'collaboration' ? undefined : { display: 'none' } }, h(SessionCollaboration, { key: workspaceId, ctx, workspaceId, workspaces, workspaceOptions: commanderWorkspaceOptions, hiddenWorkspaceCount: hiddenUnenabledWorkspaceCount, workspaceDisabledNotice: selectedWorkspaceDisabledNotice, onSelectWorkspace: switchBindingWorkspace, roots, roleEntry, onBindingsChange:setRootBindings, missionScope:draftScope, active: active !== false && toolsOpen && toolsTab === 'collaboration', onOpenConversation:openToolConversation }))))),
       h('p', { className: 'atw-foot' }, `${workspace?.path || '未选择工作区'} · 任务完成以账本及审核证据为准；此面板不是后台调度器。`), renderDrawer())
   }
   return {

@@ -111,3 +111,28 @@ test('buildIdentifiedOrgTree builds station -> commanders -> identified members 
   assert.equal(beGroup.children.length, 2)
   assert.ok(!JSON.stringify(tree.roots).includes('m-anon'), 'anonymous session must never appear in tree nodes')
 })
+
+test('buildIdentifiedOrgTree hides raw identity-descriptor marker from card subtitles', () => {
+  const tree = buildIdentifiedOrgTree({
+    workspaces: [{id: 'ws-station', title: 'agent-team', path: 'D:/agent-team'}],
+    collabRows: [{
+      workspaceId: 'ws-station',
+      enabled: true,
+      station: true,
+      commanderKnown: true,
+      overallState: 'ready',
+      overallCommander: {sessionId: 's-global', bindingId: 'b-g', modelState: 'ready'},
+      projectCommander: {sessionId: 's-proj', bindingId: 'b-p', modelState: 'ready'},
+    }],
+    overviewProjects: [{
+      id: 'ws-station',
+      sessions: [
+        {id: 's-global', title: '[[DSH-AGENT-TEAM-IDENTITY]] slot=overall-commander', activity: 'idle'},
+        {id: 's-proj', title: '[[DSH-AGENT-TEAM-IDENTITY]] slot=project-commander', activity: 'idle'},
+      ],
+      ledger: {projects: []},
+    }],
+  })
+  assert.equal(tree.roots[0].subtitle, '全局统筹指挥站')
+  assert.equal(tree.roots[0].children[0].subtitle, 'D:/agent-team')
+})

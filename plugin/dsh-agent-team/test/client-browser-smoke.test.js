@@ -87,6 +87,17 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
           },
         }
       }
+      if (action === 'session-root-list') {
+        return {
+          ok: true,
+          data: {
+            workspaceId: body.workspaceId,
+            sessions: body.workspaceId === 'ws-alpha'
+              ? [{ sessionId: 'sess-alpha-cmd', title: 'Alpha 指挥', modelState: 'ready', binding: { bindingId: 'b-1', slot: 'project-commander' } }]
+              : [],
+          },
+        }
+      }
       return { ok: true, data: {} }
     }
 
@@ -142,9 +153,9 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
             authorized: true,
             writable: true,
             initialized: body.workspaceId === 'ws-alpha',
-            capabilities: { sessionCreate: true, roleBind: true, ledgerRead: body.workspaceId === 'ws-alpha', ledgerWrite: body.workspaceId === 'ws-alpha', taskDispatch: true, aiDraft: false },
-            reasons: {},
           },
+          capabilities: { sessionCreate: true, roleBind: true, ledgerRead: body.workspaceId === 'ws-alpha', ledgerWrite: body.workspaceId === 'ws-alpha', taskDispatch: true, aiDraft: false },
+          reasons: {},
         }
       case 'snapshot':
         return {
@@ -255,6 +266,19 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
         defaultWorkspaceId: 'ws-alpha',
       }))
     }
+    if (req.method === 'GET' && urlPath === '/api/agent-team/session-link') {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify({
+        ok: true,
+        data: {
+          capabilities: {
+            roots: { available: true, inspect: true, create: true, bind: true },
+            messages: { available: true, send: true, reply: true, inspect: true, reconcile: true },
+            model: { catalog: true },
+          },
+        },
+      }))
+    }
     if (req.method === 'POST' && (urlPath === '/api/agent-team' || urlPath === '/api/agent-team/session-link')) {
       let raw = ''
       for await (const chunk of req) raw += chunk
@@ -358,15 +382,37 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('[aria-label="操作指引"]'), { timeout: 5000 })
 
+  // 4a. Open 创建/绑定指挥 and verify target workspace selector renders with enabled workspace options.
+  await page.locator('.atw-mission-actions button', { hasText: '创建/绑定指挥' }).click()
+  await page.waitForSelector('select[aria-label="目标工作区"]', { timeout: 5000 })
+  const bindWsOptions = await page.evaluate(() => [...document.querySelectorAll('select[aria-label="目标工作区"] option')].map(o => ({ value: o.value, text: o.textContent?.trim() || '' })))
+  assert.ok(bindWsOptions.some(o => o.value === 'ws-alpha' && o.text.includes('Alpha 项目')), 'target workspace selector must include enabled workspace')
+  assert.ok(!bindWsOptions.some(o => o.value === 'ws-beta'), 'target workspace selector must hide unenabled workspace when collab-status is known')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => {
+    const el = document.querySelector('[aria-label="创建/绑定指挥"]')
+    return !el || getComputedStyle(el.parentElement).display === 'none'
+  }, { timeout: 5000 })
+
   // 4b. Top-level [首页 | 成员拓扑] switch: XMind branch diagram shows only identified members & hides unenabled workspaces.
   await page.locator('.atw-mission .atw-top-mode-switch button', { hasText: '成员拓扑' }).click()
   await page.waitForSelector('[aria-label="XMind 成员分支架构图"] .atw-xmind-card', { timeout: 5000 })
-  const topoCheck = await page.evaluate(() => ({
-    cards: [...document.querySelectorAll('.atw-xmind-card')].map(el => el.textContent?.trim() || ''),
-    pageText: document.querySelector('[aria-label="成员拓扑视图"]')?.textContent || '',
-  }))
+  const topoCheck = await page.evaluate(() => {
+    const cmdEl = document.querySelector('.atw-xmind-card[data-kind="commander"]')
+    const memEl = document.querySelector('.atw-xmind-card[data-kind="member"]')
+    const cmdRect = cmdEl ? cmdEl.getBoundingClientRect() : null
+    const memRect = memEl ? memEl.getBoundingClientRect() : null
+    return {
+      cards: [...document.querySelectorAll('.atw-xmind-card')].map(el => el.textContent?.trim() || ''),
+      pageText: document.querySelector('[aria-label="成员拓扑视图"]')?.textContent || '',
+      cmdBottom: cmdRect ? cmdRect.bottom : null,
+      memTop: memRect ? memRect.top : null,
+    }
+  })
   assert.ok(topoCheck.cards.some(t => t.includes('项目指挥') && t.includes('Alpha 项目')), 'bound commander must appear in XMind tree')
   assert.ok(topoCheck.cards.some(t => t.includes('后端开发') && t.includes('后端开发成员')), 'identified member must appear in XMind tree')
+  assert.ok(topoCheck.cmdBottom !== null && topoCheck.memTop !== null && topoCheck.cmdBottom < topoCheck.memTop,
+    `top-down org chart must place execution role strictly below project commander (cmdBottom=${topoCheck.cmdBottom}, memTop=${topoCheck.memTop})`)
   assert.ok(!topoCheck.cards.some(t => t.includes('无身份匿名会话')), 'anonymous session must be excluded from XMind member tree')
   assert.ok(!topoCheck.cards.some(t => t.includes('Beta 项目')), 'unenabled workspace must be excluded from XMind member tree')
   assert.ok(topoCheck.pageText.includes('已过滤 1 个无身份会话'), 'filtered anonymous count must be shown honestly')

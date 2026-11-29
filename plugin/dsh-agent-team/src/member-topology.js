@@ -241,6 +241,14 @@ export function buildIdentifiedOrgTree({
   const overallBound = Boolean(overallRow?.overallCommander?.sessionId && overallState !== 'session-missing')
   const stationWsId = (Array.isArray(collabRows) ? collabRows : []).find(row => row?.station === true)?.workspaceId || overallRow?.overallStation || overallRow?.workspaceId || null
 
+  function cleanSessionSubtitle(rawTitle, sessionId, fallback) {
+    const text = typeof rawTitle === 'string' ? rawTitle.trim() : ''
+    if (!text || text === sessionId || text.startsWith('[[DSH-AGENT-TEAM-IDENTITY]]')) {
+      return fallback
+    }
+    return text
+  }
+
   const commanderNodes = []
   for (const ws of targetWorkspaces) {
     const row = collabById.get(ws.id) || null
@@ -268,7 +276,7 @@ export function buildIdentifiedOrgTree({
       identity: stationOnly ? '指挥站 · 总指挥' : sharedWithOverall ? '项目指挥（兼总指挥）' : '项目指挥',
       identitySource: 'roots',
       title: ws.title || ws.id,
-      subtitle: sessionInfo.title && sessionInfo.title !== effectiveCmd.sessionId ? sessionInfo.title : (ws.path || ws.id),
+      subtitle: cleanSessionSubtitle(sessionInfo.title, effectiveCmd.sessionId, ws.path || ws.id),
       workspaceId: ws.id,
       workspacePath: ws.path || row?.path || '',
       isStation,
@@ -300,7 +308,7 @@ export function buildIdentifiedOrgTree({
       identity: '全局总指挥',
       identitySource: 'roots',
       title: stationWs?.title || stationWsId || '指挥站',
-      subtitle: stationSession.title && stationSession.title !== overallRow.overallCommander.sessionId ? stationSession.title : '全局统筹指挥站',
+      subtitle: cleanSessionSubtitle(stationSession.title, overallRow.overallCommander.sessionId, '全局统筹指挥站'),
       workspaceId: stationWsId,
       workspacePath: stationWs?.path || '',
       isStation: true,
