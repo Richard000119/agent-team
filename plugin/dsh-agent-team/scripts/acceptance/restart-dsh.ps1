@@ -85,7 +85,8 @@ while (-not $base -and (Get-Date) -lt $deadline) {
     if ($port -lt 1024) { continue }
     try {
       $probe = Invoke-WebRequest -Uri "http://127.0.0.1:$port/" -UseBasicParsing -TimeoutSec 3
-      if ($probe.StatusCode -ge 200 -and $probe.StatusCode -lt 500) {
+      # 401 的监听是同进程的裸 API 端口，不是可用界面；只有 200 才算。
+      if ($probe.StatusCode -eq 200) {
         $base = "http://127.0.0.1:$port"
         break
       }

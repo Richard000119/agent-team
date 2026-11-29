@@ -304,9 +304,11 @@ if (phase === 'verify') {
     record('重启后仍能读取重启前的批次', old.status === 200 && oldTargets.length === seeded.targets.length,
       { batchId: seeded.batchId, status: old.status, count: oldTargets.length, revision: old.body?.batch?.revision })
     const oldRow = oldTargets.find(row => row.targetId === seeded.dispatched) ?? null
-    const oldAttempt = oldRow?.dispatch?.lastAttempt ?? oldRow?.dispatch?.link ?? null
+    // batch-get 的 dispatch 是尝试数组；batch-board 的 dispatch 才是带 lastAttempt 的对象。
+    const oldAttempts = Array.isArray(oldRow?.dispatch) ? oldRow.dispatch : []
+    const oldAttempt = oldAttempts.at(-1) ?? oldRow?.link ?? null
     record('重启前的真实投递回执仍在', Boolean(oldAttempt),
-      { targetId: seeded.dispatched, attempt: oldAttempt, expectedOperationId: seeded.operationId })
+      { targetId: seeded.dispatched, attempt: oldAttempt, attemptCount: oldAttempts.length, expectedOperationId: seeded.operationId })
     const list = await post({ action: 'batch-list' })
     const listed = (list.body?.batches ?? []).find(row => row.batchId === seeded.batchId) ?? null
     record('旧记录出现在批次目录里', list.status === 200 && Boolean(listed), listed ?? { status: list.status })
