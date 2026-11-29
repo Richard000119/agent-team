@@ -389,6 +389,11 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   const sidebarText = await page.locator('.atw-project-sidebar [aria-label="协作工作区"]').innerText()
   assert.ok(sidebarText.includes('Alpha 项目'), 'enabled workspace must appear in left 协作工作区 card')
   assert.ok(!sidebarText.includes('Beta 项目'), 'unenabled workspace must not appear in left 协作工作区')
+  // Collapse & restore Task Board sidebar to avoid double-sidebar crowding.
+  await page.locator('button[aria-label="切换任务看板侧栏"]').click()
+  await page.waitForFunction(() => !document.querySelector('.atw-project-sidebar'), { timeout: 5000 })
+  await page.locator('button[aria-label="切换任务看板侧栏"]').click()
+  await page.waitForSelector('.atw-project-sidebar', { timeout: 5000 })
   assert.ok(await page.locator('.atw-project-hero .atw-stats-inline').count() >= 1, 'compact hero KPI strip must render')
   await page.locator('.atw-view-switch button', { hasText: '依赖树' }).click()
   await page.waitForSelector('[aria-label="任务依赖树"] .atw-tree-card', { timeout: 5000 })

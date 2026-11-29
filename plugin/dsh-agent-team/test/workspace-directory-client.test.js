@@ -137,8 +137,21 @@ test('project refresh with unchanged binding revisions does not reload the direc
   assert.match(text(ui.directory()), /项目指挥会话 a/)
 })
 
+test('clicking a bound session row stays inside the workbench instead of jumping to native chat', async t => {
+  let jumped = 0
+  const ui = harness(t, {open() { jumped++ }})
+  await ui.settle()
+  assert.equal(ui.dialog.open, true)
+  const sessionRowBtn = nodes(ui.directory()).find(node => node.type === 'button' && text(node).includes('项目指挥'))
+  assert.ok(sessionRowBtn, 'expected bound session row button')
+  sessionRowBtn.props.onClick()
+  await ui.settle()
+  assert.equal(jumped, 0, 'clicking session row must not trigger host openSession jump')
+  assert.equal(ui.dialog.open, true, 'dialog must remain open in workbench')
+})
+
 for (const asyncFailure of [false, true]) {
-  test(`session jump reopens the native dialog after ${asyncFailure ? 'async' : 'sync'} failure`, async t => {
+  test(`explicit chat jump reopens the native dialog after ${asyncFailure ? 'async' : 'sync'} failure`, async t => {
     const ui = harness(t, {open(id, dialog) {
       assert.equal(id, 'session-a')
       assert.equal(dialog.open, false)
@@ -147,20 +160,24 @@ for (const asyncFailure of [false, true]) {
     }})
     await ui.settle()
     assert.equal(ui.dialog.open, true)
-    await nodes(ui.directory()).find(node => node.type === 'button' && text(node).includes('项目指挥')).props.onClick()
+    const jumpBtn = nodes(ui.directory()).find(node => node.type === 'button' && String(node.props['aria-label'] || '').includes('在宿主聊天窗口打开'))
+    assert.ok(jumpBtn, 'expected explicit ↗ jump button beside bound session')
+    await jumpBtn.props.onClick()
     await ui.settle()
     assert.equal(ui.dialog.open, true)
     assert.match(text(ui.tree), /打开会话失败：host refused/)
   })
 }
 
-test('successful session jump releases the native dialog and leaves host focus alone', async t => {
+test('explicit chat jump releases the native dialog and leaves host focus alone', async t => {
   const ui = harness(t, {open(id, dialog) {
     assert.equal(id, 'session-a')
     assert.equal(dialog.open, false)
   }})
   await ui.settle()
-  await nodes(ui.directory()).find(node => node.type === 'button' && text(node).includes('项目指挥')).props.onClick()
+  const jumpBtn = nodes(ui.directory()).find(node => node.type === 'button' && String(node.props['aria-label'] || '').includes('在宿主聊天窗口打开'))
+  assert.ok(jumpBtn, 'expected explicit ↗ jump button beside bound session')
+  await jumpBtn.props.onClick()
   await ui.settle()
   assert.equal(ui.dialog.open, false)
   assert.equal(ui.opener.focusCalls, 0)

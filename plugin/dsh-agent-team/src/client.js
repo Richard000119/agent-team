@@ -420,9 +420,14 @@ const COCKPIT_CSS = `
 .atw-sb-ws-btn[aria-current=true]{background:color-mix(in srgb,var(--atw-accent) 11%,transparent);color:var(--atw-accent-text)}
 .atw-sb-ws-btn>strong{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .atw-sb-sessions{display:flex;flex-direction:column;gap:3px;margin:2px 0 2px 10px;padding-left:8px;border-left:2px solid var(--atw-line)}
-.atw-sb-sess-btn{width:100%;display:flex;align-items:center;gap:6px;text-align:left;padding:4px 7px;min-height:26px;border:1px solid transparent;border-radius:6px;background:transparent;box-shadow:none;min-width:0}
+.atw-sb-sess-row{display:flex;align-items:center;gap:4px;min-width:0}
+.atw-sb-sess-btn{flex:1;display:flex;align-items:center;gap:6px;text-align:left;padding:4px 7px;min-height:26px;border:1px solid transparent;border-radius:6px;background:transparent;box-shadow:none;min-width:0}
 .atw-sb-sess-btn:hover:not(:disabled){background:color-mix(in srgb,var(--atw-line) 24%,transparent);border-color:var(--atw-line)}
 .atw-sb-sess-btn[aria-current=true]{background:color-mix(in srgb,var(--atw-accent) 10%,var(--atw-card));border-color:color-mix(in srgb,var(--atw-accent) 35%,var(--atw-line))}
+.atw-sb-jump-btn{flex:none;width:24px;min-width:24px;height:24px;min-height:24px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:12px;border-radius:5px;border:1px solid transparent;background:transparent;color:var(--atw-muted);box-shadow:none}
+.atw-sb-jump-btn:hover:not(:disabled){border-color:var(--atw-accent);color:var(--atw-accent-text);background:color-mix(in srgb,var(--atw-accent) 8%,var(--atw-card))}
+.atw-host-sync-bar{flex:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 16px;font-size:12.5px;border-bottom:1px solid var(--atw-line);background:color-mix(in srgb,var(--atw-accent) 6%,var(--atw-card))}
+.atw-host-sync-bar>button{min-height:24px;padding:1px 9px;font-size:12px}
 .atw-sb-role{flex:none;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;background:color-mix(in srgb,var(--atw-accent) 11%,var(--atw-card));color:var(--atw-accent-text);white-space:nowrap}
 .atw-sb-sess-title{font-size:12px;color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .atw-sb-mission-btn{width:100%;display:flex;flex-direction:column;gap:2px;text-align:left;padding:7px 9px;min-height:32px;border:1px solid transparent;border-radius:8px;background:var(--atw-card);box-shadow:none;overflow-wrap:anywhere}
@@ -780,7 +785,7 @@ export function buildClient(React) {
         resetResult?h('section',{'aria-label':'重置结果'},h('p',null,'备份路径：'+(resetResult.backupPath||'（无可移动项）')),h('p',null,'已清项数量：'+resetResult.moved+' 个'),resetResult.replayed?h('p',{role:'status'},'同一 requestId 幂等回放，未重复移动。'):null):null)),
       pendingIssue?h('p',{role:'alert'},pendingIssue):null,error?h('p',{role:'alert'},error):null,notice?h('p',{role:'status'},notice):null)
   }
-  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onTopology, onBack }) {
+  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onTopology, onBack, hostSyncWorkspace = null, onSyncHostWorkspace, onDismissHostSync, onOpenHostChat }) {
     const [data, setData] = useState(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
@@ -1268,8 +1273,14 @@ export function buildClient(React) {
       modal?.type==='batch'?h(Modal,{title:'批量设置（指挥站与工作区）',width:'w1080',onClose:()=>setModal({type:modal.back||'portfolio'})},
         collabFeedback,h(SafePane,{onRetry:true},h(ProjectCommanders,{key:workspaceId,workspaceId,standalone:true,workspaceList:options,statusRows:collabRows,onChanged:()=>{reloadCollab();setShellVersion(v=>v+1);retryCatalog?.();refresh()}}))) : null,
       modal?.type === 'submit' ? h(Modal, { title: '正式提交事项', width: 'w640', busy,onClose: () => setModal(null) }, createForm()) : null)
+    const hostSyncBar = hostSyncWorkspace && hostSyncWorkspace.id !== workspaceId
+      ? h('div', { className: 'atw-host-sync-bar', role: 'status', 'aria-label': '宿主工作区同步提示' },
+          h('span', null, `宿主当前对话位于「${hostSyncWorkspace.title || hostSyncWorkspace.id}」，工作台当前查看「${title(workspaceId)}」。`),
+          h('button', { type: 'button', className: 'atw-primary', onClick: () => onSyncHostWorkspace?.() }, '切换到此工作区'),
+          h('button', { type: 'button', className: 'atw-link', onClick: () => onDismissHostSync?.() }, '暂不切换'))
+      : null
     if (page === 'topology') {
-      return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading || topoLoading }, h('style', null, MANAGER_CSS), missionBar(),
+      return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading || topoLoading }, h('style', null, MANAGER_CSS), missionBar(), hostSyncBar,
         h('div', { className: 'atw-cockpit-notices', style: { padding: '0 16px' } }, banners),
         h(SafePane, { onRetry: true }, h(TopologyPage, {
           workspaceId,
@@ -1284,6 +1295,7 @@ export function buildClient(React) {
           onSelectWorkspace: id => onWorkspace?.(id),
           onEnterProject: (id, item) => onProject?.(id, item),
           onOpenExec: node => setModal({ type: 'exec', row: { ...(node.raw || {}), id: node.sessionId, title: node.title, activity: node.activity, workspaceId: node.workspaceId, projectTitle: title(node.workspaceId) } }),
+          onOpenChat: onOpenHostChat ? (sessionId => onOpenHostChat(sessionId)) : null,
           onOpenCommanders: openCommanders,
           onOpenBatch: openBulk,
           onBind: () => onBind?.(),
@@ -1294,7 +1306,7 @@ export function buildClient(React) {
       const match = value => String(value || '').toLowerCase().includes(archiveSearch.toLowerCase())
       const shownCommands = commands.filter(command => match(command.id) || match(command.operationId) || match(command.requestId) || match(command.text) || match(command.decisionId) || match(JSON.stringify(command.target)) || match(JSON.stringify(command.taskIdentity)))
       const shownResolved = resolved.filter(item => match(item.id) || match(item.title) || match(item.response))
-      return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading }, h('style', null, MANAGER_CSS), missionBar(),
+      return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading }, h('style', null, MANAGER_CSS), missionBar(), hostSyncBar,
         h('div', { className: 'atw-archive' }, banners,
           h('div', { className: 'atw-title' }, h('div', null, h('h2', null, '档案'), h('p', { className: 'atw-muted' }, '处理记录、决策与证据链 · 供复盘与追溯'))),
           h('div', { className: 'atw-row atw-archive-tools' }, h('input', { value: archiveSearch, placeholder: '搜索命令 / 决策 / 任务 ID', 'aria-label': '搜索档案', onChange: e => setArchiveSearch(e.target.value) }), h('span', { className: 'atw-mini-badge' }, `命令 ${commands.length}`), h('span', { className: 'atw-mini-badge' }, `决策 ${resolved.length}`)),
@@ -1309,7 +1321,7 @@ export function buildClient(React) {
           !shownResolved.length ? h('div', { className: 'atw-empty' }, resolved.length ? '没有匹配的决策记录。' : '尚无已解决事项；在指挥舱提交回复并解决正式事项后，处理意见会保留在这里。') : null),
         h('p', { className: 'atw-muted' }, '档案只读：追溯不改变任何状态。'), modals)
     }
-    return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading }, h('style', null, MANAGER_CSS), missionBar(),
+    return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading }, h('style', null, MANAGER_CSS), missionBar(), hostSyncBar,
       h('div', { className: 'atw-cockpit-wrap' }, h('div',{className:'atw-cockpit-notices'},banners),
         h('div', { className: 'atw-cockpit'+(!teamRows.length?' has-empty-team':'')+(!commands.length?' has-empty-outcomes':'') },
           h('section', { className: 'atw-zone atw-zone-queue', 'aria-label': '待你决定' },
@@ -2046,6 +2058,9 @@ export function buildClient(React) {
     const [workspaceId, setWorkspaceId] = useState(() => preference().workspaceId || '')
     const [mode, setMode] = useState(() => ['archive', 'project', 'topology'].includes(preference().mode) ? preference().mode : 'cockpit')
     const [projectModal, setProjectModal] = useState(() => preference().mode === 'project')
+    const [sidebarOpen, setSidebarOpen] = useState(true)
+    const [dismissedHostWsId, setDismissedHostWsId] = useState('')
+    const [hostDefaultWorkspace, setHostDefaultWorkspace] = useState(null)
     const [toolsOpen, setToolsOpen] = useState(false)
     const [guideRequest,setGuideRequest]=useState(0)
         const [toolsTab, setToolsTab] = useState('p0')
@@ -2173,6 +2188,32 @@ export function buildClient(React) {
         hostSessionOpening.current = false
       }
     }
+    const openHostChatDirect = async id => {
+      if (!id || !canOpenHostSession || hostSessionOpening.current) return
+      hostSessionOpening.current = true
+      try { await hostWorkspace.openSession(id) } catch (error) { if (mounted.current) setFormError(`打开会话失败：${error?.message ?? error}`) }
+      finally { hostSessionOpening.current = false }
+    }
+    const focusWorkbenchSession = (targetWsId, sessionId, targetTab = 'agents') => {
+      if (!sessionId) return
+      if (targetWsId && targetWsId !== workspaceId) switchWorkspace(targetWsId)
+      current.current.rootId = sessionId
+      setRootId(sessionId)
+      setExpandedSession(sessionId)
+      setTab(targetTab)
+    }
+    useEffect(() => {
+      if (active === false) return
+      let next = null
+      try { next = service?.defaultWorkspace?.() || null } catch { next = null }
+      setHostDefaultWorkspace(old => (old?.workspaceId === next?.workspaceId && old?.path === next?.path) ? old : next)
+    }, [active, service, workspaces, sessions, hostWorkspaces])
+    const hostMatchedWorkspace = hostDefaultWorkspace
+      ? workspaces.find(item => item.id === hostDefaultWorkspace.workspaceId || (hostDefaultWorkspace.path && normalizePath(item.path) === normalizePath(hostDefaultWorkspace.path))) || null
+      : null
+    const hostSyncWorkspace = hostMatchedWorkspace && workspaceId && hostMatchedWorkspace.id !== workspaceId && dismissedHostWsId !== hostMatchedWorkspace.id
+      ? hostMatchedWorkspace
+      : null
     const allEvents = array(project?.events).slice().reverse()
     useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; flight.current?.controller.abort() } }, [])
     useEffect(() => {
@@ -2856,17 +2897,30 @@ export function buildClient(React) {
         row.error ? h('div', { className: 'atw-row', style: { padding: '2px 7px' } }, h('span', { role: 'alert', style: { fontSize: 11.5 } }, row.error),
           button('重试', () => directoryRequests.current?.(row.id))) : null,
         array(row.sessions).length ? h('div', { className: 'atw-sb-sessions' },
-          ...array(row.sessions).map(session => h('button', {
-            key: session.sessionId, type: 'button', className: 'atw-sb-sess-btn',
-            title: `${slotName(session.binding.slot)} · ${sessionTitle(session)}`,
-            disabled: !canOpenHostSession || row.loading, 'aria-current': currentSession === session.sessionId,
-            onClick: () => openHostSession(session.sessionId)
-          }, h('strong', { className: 'atw-sb-role' }, slotName(session.binding.slot)), h('span', { className: 'atw-sb-sess-title' }, sessionTitle(session))))) : null)))
+          ...array(row.sessions).map(session => {
+            const roleText = slotName(session.binding.slot)
+            const labelText = sessionTitle(session)
+            const focused = row.id === workspaceId && (rootId === session.sessionId || expandedSession === session.sessionId)
+            return h('div', { key: session.sessionId, className: 'atw-sb-sess-row' },
+              h('button', {
+                type: 'button', className: 'atw-sb-sess-btn',
+                title: `在工作台内查看 ${roleText} · ${labelText}（不跳出工作台）`,
+                disabled: row.loading, 'aria-current': focused || currentSession === session.sessionId,
+                onClick: () => focusWorkbenchSession(row.id, session.sessionId, 'agents')
+              }, h('strong', { className: 'atw-sb-role' }, roleText), h('span', { className: 'atw-sb-sess-title' }, labelText)),
+              canOpenHostSession ? h('button', {
+                type: 'button', className: 'atw-sb-jump-btn',
+                'aria-label': `在宿主聊天窗口打开 ${roleText} · ${labelText}`,
+                title: '在 DSH 原生聊天窗口打开此对话',
+                disabled: row.loading,
+                onClick: () => openHostSession(session.sessionId),
+              }, '↗') : null)
+          })) : null)))
 
     const directorySessionIds = new Set(array(collaborationDirectory.find(row => row.id === workspaceId)?.sessions).map(session => session.sessionId))
     const extraWorkspaceSessions = workspaceSessionRows ? workspaceSessionRows.filter(row => !directorySessionIds.has(row.sessionId)) : null
     const projectBody = h(React.Fragment, null,
-      h('nav', { className: 'atw-sidebar atw-project-sidebar', 'aria-label': '项目与会话导航' },
+      sidebarOpen ? h('nav', { className: 'atw-sidebar atw-project-sidebar', 'aria-label': '项目与会话导航' },
         renderCollaborationDirectory(),
         h('section', { className: 'atw-sb-section', 'aria-label': '任务分组列表' },
           h('div', { className: 'atw-sb-head' },
@@ -2882,9 +2936,11 @@ export function buildClient(React) {
             h('div', { className: 'atw-sb-disclosure-body' },
               h('div', { className: 'atw-row', style: { justifyContent: 'flex-end' } }, button('刷新', () => setCatalogVersion(value => value + 1), busy)),
               workspaceSessionError ? h('p', { role: 'alert', className: 'atw-muted' }, `会话列表不可用：${workspaceSessionError}`) : null,
-              !canOpenHostSession ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '宿主未提供 openSession；会话可查看，暂不能从这里切换到对话。') : null,
-              extraWorkspaceSessions === null ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '正在读取宿主会话…') : extraWorkspaceSessions.map(row => h('button', { type: 'button', key: row.sessionId, className: 'atw-sb-mission-btn', disabled: !canOpenHostSession, 'aria-current': currentSession === row.sessionId, onClick: () => openHostSession(row.sessionId) }, h('strong', null, sessionIdentity(row)), h('span', { className: 'atw-sb-mission-meta' }, `${[currentSession === row.sessionId ? '当前会话' : null, sessionTitle(row)].filter(Boolean).join(' · ')}`))),
-              extraWorkspaceSessions?.length === 0 && !workspaceSessionError ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '此工作区暂无其他普通会话。') : null)))),
+              !canOpenHostSession ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '宿主未提供 openSession；会话可在工作台内查看，暂不能跳到对话窗口。') : null,
+              extraWorkspaceSessions === null ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '正在读取宿主会话…') : extraWorkspaceSessions.map(row => h('div', { key: row.sessionId, className: 'atw-sb-sess-row' },
+                h('button', { type: 'button', className: 'atw-sb-mission-btn', style: { flex: 1 }, 'aria-current': expandedSession === row.sessionId || currentSession === row.sessionId, onClick: () => focusWorkbenchSession(workspaceId, row.sessionId, 'observe') }, h('strong', null, sessionIdentity(row)), h('span', { className: 'atw-sb-mission-meta' }, `${[currentSession === row.sessionId ? '当前会话' : null, sessionTitle(row)].filter(Boolean).join(' · ')}`)),
+                canOpenHostSession ? h('button', { type: 'button', className: 'atw-sb-jump-btn', 'aria-label': `在宿主聊天窗口打开 ${sessionTitle(row)}`, title: '在 DSH 原生聊天窗口打开此对话', onClick: () => openHostSession(row.sessionId) }, '↗') : null)),
+              extraWorkspaceSessions?.length === 0 && !workspaceSessionError ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '此工作区暂无其他普通会话。') : null)))) : null,
       h('main', { className: 'atw-main', 'aria-busy': loading || busy }, !drawer && formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null, notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null, ...snapshotErrors.map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.slug || '任务分组'}：${asText(item.error || item)}`)),
         h('div', { className: 'atw-project-hero' },
           h('div', { className: 'atw-project-hero-id' },
@@ -2897,10 +2953,10 @@ export function buildClient(React) {
       h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('cockpit') } }, '首页'),
       h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('topology') } }, '成员拓扑'))
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
-      h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : mode === 'topology' ? 'topology' : 'cockpit', onBack: () => setMode('cockpit'), onTopology: () => setMode('topology'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)} })),
+      h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, hostSyncWorkspace, onSyncHostWorkspace: () => { if (hostSyncWorkspace) { switchWorkspace(hostSyncWorkspace.id); setDismissedHostWsId('') } }, onDismissHostSync: () => { if (hostSyncWorkspace) setDismissedHostWsId(hostSyncWorkspace.id) }, onOpenHostChat: canOpenHostSession ? openHostChatDirect : null, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : mode === 'topology' ? 'topology' : 'cockpit', onBack: () => setMode('cockpit'), onTopology: () => setMode('topology'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)} })),
       dispatchOpen?h(DispatchModal,{title:'下发任务',onClose:()=>setDispatchOpen(false)},h(TaskDispatch,{key:workspaceId,workspaceId,workspaces,active:active!==false,prefill:dispatchPrefill})):null,
       mode === 'project' && projectModal ? h('dialog', { className: 'atw-project-dialog dsh-agt', role:'dialog', 'aria-modal':true, 'aria-label': '任务看板与工作区钻取', tabIndex: -1, ref: projectModalRef, onKeyDown:projectModalFocus.onKeyDown }, h('section', { className: 'atw-modal w1440 atw-modal-workspace dsh-agt' },
-        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},modalViewSwitch(),button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
+        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},button(sidebarOpen?'收起侧栏':'展开侧栏',()=>setSidebarOpen(v=>!v),false,'',{'aria-pressed':sidebarOpen,'aria-label':'切换任务看板侧栏'}),modalViewSwitch(),button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
         h('div', { className: 'atw-modal-body atw-project-body' }, projectBody))) : null,
       h('div', { className: 'atw-modal-overlay', ref:toolsOverlayRef, style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080 atw-modal-workspace dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作', tabIndex: -1, ...toolsModalFocus },
         h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),modalViewSwitch(),button('操作指引',()=>{setToolsOpen(false);setProjectModal(false);setMode('cockpit');setGuideRequest(x=>x+1)}),closeControl(()=>setToolsOpen(false),busy)),
