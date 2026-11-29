@@ -5,9 +5,9 @@
 
 | 项 | 值 |
 |---|---|
-| 源码版本 | `0.7.0`（以 `plugin/dsh-agent-team/package.json` 为准；批次可追踪性已验收，见 `plugin/dsh-agent-team/CHANGELOG.md`） |
-| 当前装盘版本 | `0.7.0` 装盘并重启生效；`GET /api/agent-team` 应回 `0.7.0`，批次动作 18 个齐全 |
-| 发布状态 | 0.7.0 已发布；现场验收档案见 `projects/batch-traceability/artifacts/BT-ACCEPT-01/` |
+| 源码版本 | `0.7.3`（以 `plugin/dsh-agent-team/package.json` 为准；含组织写操作恢复、多工作区/存储/轮询加固与静态检查，见 `plugin/dsh-agent-team/CHANGELOG.md`） |
+| 现场装盘基线 | `0.7.0` 已装盘验收；`0.7.1`–`0.7.3` 变更按 [升级迁移回退](plugin/dsh-agent-team/docs/upgrade-rollback.md) 打包晋级 |
+| 验收档案 | 0.7.0 现场验收档案见 `projects/batch-traceability/artifacts/BT-ACCEPT-01/` |
 | 运行时真值 | `/api/agent-team` 的 `capabilities` 响应，而不是本文 |
 
 一句话说完边界：**它是让「人做决定、Agent 干活、证据可核」的指挥台，不是后台常驻调度器，也不是文件系统的安全隔离边界。**
@@ -22,7 +22,7 @@
 |---|---|---|
 | **团队指挥台**（DSH 工作台插件） | [`plugin/dsh-agent-team/`](plugin/dsh-agent-team/) | 本体。后端服务 + 单屏指挥舱前端，作为 DSH 的「工作台」加载 |
 | **任务账本 CLI** | [`agent_team.py`](agent_team.py)、[`team.cmd`](team.cmd)、[`protocols/`](protocols/)、[`teams/`](teams/) | 每轮项目账本的写入者：纯文件状态、角色提示词、项目级跨进程锁 |
-| **设计与审计资料** | 根目录各 `*.md`、[`output/workbench-design/`](output/workbench-design/)、[`projects/`](projects/) | 页面设计、缺陷清单、验收报告，以及各轮真实运行留下的项目账本 |
+| **设计与审计资料** | [`docs/archive/`](docs/archive/)、[`output/workbench-design/`](output/workbench-design/)、[`projects/`](projects/) | 历史页面设计、缺陷清单、验收报告，以及各轮真实运行留下的项目账本 |
 
 两者的关系不是「二选一」：指挥台的账本读写经 `src/bridge.py` 调用**目标工作区自己的** `agent_team.py`（新根启用时从 `templates/` 补缺，缺文件会明确报 `Workspace tracker missing`），而 CLI 是同一份协议的本地入口。所以「项目 = 一个 DSH 工作区、任务 = 可验收实体」这个概念，插件和 CLI 必须一致。
 
@@ -151,8 +151,9 @@ team.cmd finish-project todo-api --summary "全部任务通过独立审核"
 
 ```bat
 cd plugin\dsh-agent-team
-node scripts\build.mjs     :: 生成 lib/client.js（不要手改这个文件）
-npm test                   :: node --test test/*.test.js
+npm run lint               :: 静态检查（语法 / BOM / 重复键 / 未使用导入 / 架构守卫 / 模板一致性）
+node scripts\build.mjs     :: 生成 lib/client.js（不要手改这个文件，同时核验模板一致性）
+npm test                   :: node test/run-suite.mjs --all
 ```
 
 ---
@@ -191,7 +192,7 @@ npm test                   :: node --test test/*.test.js
 
 | 分组 | 代表模块 | 职责 |
 |---|---|---|
-| 存储底座 | `core.js`、`store-file-lock.js`、`manager-store.js` | 稳定错误码、跨进程文件锁（含 Windows EPERM 竞争）、原子写与 fsync |
+| 存储底座 | `core.js`、`store-file-lock.js`、`sqlite-helper.js`、`poll-scheduler.js`、`manager-store.js` | 稳定错误码、统一跨进程文件锁与原子写（含 Windows EPERM/EBUSY 重试与 token 释放校验）、统一 SQLite 连接与 PRAGMA/URI 编码、防重入后台轮询 |
 | 会话根 | `session-root-adapter/store/service.js`、`root-authority.js` | roots 权威、代际 generation、谁可以代表根会话写入 |
 | 会话协作 | `session-link-runtime/tools.js`、`session-delivery.js` | 把根会话/交付/命令消息装配成运行时，暴露联动工具 |
 | 命令消息 | `command-message-store/service.js` | 消息、回合、审核三段状态机（SQLite，含旧库就地迁移） |
@@ -222,11 +223,10 @@ npm test                   :: node --test test/*.test.js
 
 | 项 | 结果 |
 |---|---|
-| 插件 JS 用例 | 789 例：**787 通过 / 1 跳过 / 1 失败** |
-| 唯一失败 | `test/host.test.js` —— 已装 profile 里 `@deepseek-ai/schemastery` 是空目录（环境缺依赖），与代码无关 |
-| Python 桥用例 | `tests/test_plugin_bridge.py`（需自备 Python 环境） |
-| 客户端打包 | `node scripts/build.mjs` 连跑两次 SHA256 一致（`822e314b…`） |
-| 干净克隆 | 相对导入闭包可解析；抽样用例 32/32 通过 |
+| 插件 JS 用例 | `node test/run-suite.mjs --all`：1,238 例（**1,235 通过 / 3 跳过 / 0 失败**），R-5 真实工作区零写入守卫通过 |
+| 静态检查 | `npm run lint`：**0 问题**（覆盖语法、BOM、重复对象键、未用导入、架构守卫与模板一致性） |
+| 根目录 Python 用例 | `unittest discover -s tests`：**84/84 通过**（覆盖 `agent_team.py`、依赖图、`bridge.py`、半初始化目录防护） |
+| 客户端打包 | `node scripts/build.mjs` 输出 `lib/client.js` 与源码逐字节一致，同时核对 `templates/tracker/` 哈希 |
 
 仍缺的真实证据：同一候选包在真实 DSH 上的安装/加载、模型与跨区闭环、重启、原生 200% 缩放与系统弹层，须按[现场验收卡](plugin/dsh-agent-team/docs/host-acceptance.md)现场采证，自动化测试替代不了。
 
@@ -252,8 +252,8 @@ npm test                   :: node --test test/*.test.js
 | [AI 草稿](plugin/dsh-agent-team/docs/ai-drafts.md) | 能力边界、开关、上下文与审计路径 |
 | [升级迁移回退](plugin/dsh-agent-team/docs/upgrade-rollback.md) | 打包、安装、哈希核对与回滚 |
 | [真实 DSH 验收卡](plugin/dsh-agent-team/docs/host-acceptance.md) | 现场采证清单与证据口径 |
-| [团队指挥台缺陷清单](团队指挥台缺陷清单-0.6.0-cockpit.3.md) | 按代码行号与运行时数据取证的缺陷列表 |
-| [页面设计](团队指挥台页面设计.md)、[v0.5 改造方案](团队指挥台v0.5改造方案.md)、[agent 工作台](agent工作台.md) | 信息架构与设计依据 |
+| [团队指挥台缺陷清单](docs/archive/团队指挥台缺陷清单-0.6.0-cockpit.3.md) | 按代码行号与运行时数据取证的历史缺陷列表 |
+| [页面设计](docs/archive/团队指挥台页面设计.md)、[v0.5 改造方案](docs/archive/团队指挥台v0.5改造方案.md)、[agent 工作台](docs/archive/agent工作台.md) | 历史信息架构与设计依据（归档于 `docs/archive/`） |
 | [`output/workbench-design/`](output/workbench-design/) | v0.6 指挥舱原型、12 张截图与逐页校验 |
 | [`protocols/`](protocols/) | 角色与任务状态协议（Commander / Team Lead / Worker / Reviewer） |
 
@@ -266,14 +266,17 @@ agent_team.py               本地任务账本 CLI（文件状态 + 跨进程锁
 team.cmd                    上面那个 CLI 的 Windows 启动器
 protocols/                  角色与任务状态协议
 teams/teams.yaml            产品 / 工程 / 测试 三团队定义
+docs/archive/               历史设计稿、改造方案、使用说明与缺陷清单归档
+tests/                      根目录 Python 单测（archive/ 为历史热修脚本）
 projects/<slug>/            每轮真实运行的项目账本与产物
 
 plugin/dsh-agent-team/      DSH 工作台插件（指挥台本体）
   src/                      服务、存储、会话、下发、AI、前端模块
   lib/client.js             宿主加载的预构建客户端（由 scripts/build.mjs 生成）
+  scripts/                  常备构建/检查/验收脚本（archive/ 为历史阶段脚本）
   templates/tracker/        新空根启用用的脚手架
   docs/                     会话协作 / AI 草稿 / 升级回退 / 现场验收
-  test/                     789 例 JS 用例与夹具
+  test/                     全量 JS 用例与回归守卫
 
 output/workbench-design/    v0.6 指挥舱设计稿与截图
 tools/                      本地运维脚本
@@ -284,7 +287,7 @@ tools/                      本地运维脚本
 ## 12. 怎么读这个仓库
 
 - **想用起来**：先看第 5 节，再读[会话与下发](plugin/dsh-agent-team/docs/session-collaboration.md)。
-- **想判断可信度**：看第 4 节状态口径和第 8 节验证现状，再翻[缺陷清单](团队指挥台缺陷清单-0.6.0-cockpit.3.md)。
+- **想判断可信度**：看第 4 节状态口径和第 8 节验证现状，再翻[历史缺陷清单](docs/archive/团队指挥台缺陷清单-0.6.0-cockpit.3.md)。
 - **想改代码**：从 `plugin/dsh-agent-team/src/index.js` 的 `apply()` 进，路由、特征开关、依赖注入都在那里；前端从 `src/client.js` 的 `buildClient` 进。
 - **想发布**：按[升级迁移回退](plugin/dsh-agent-team/docs/upgrade-rollback.md)冻结候选 → 安装核对 → 现场验收 → 同包晋级。
 

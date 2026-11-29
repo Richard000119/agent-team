@@ -754,7 +754,30 @@ export function createOrgModel({ root, controlRoot=root, service, outcomes, disp
     // receipt never embeds static metadata. Fresh clones every call, so mutating
     // the response can never alter the model that is written back.
     result.templates = templateCatalog()
+    // Organization writes reserve an operation in the roots ledger. Unsettled ones are the
+    // reason a panel can look frozen, so the read view lists them with the slot they tried to
+    // write; the caller can reconcile (查证) or abandon (作废) each one.
+    result.orgOperations = await orgOperations()
     return result
+  }
+
+  const unsettledStates = new Set(['reserved','dispatching','unknown'])
+  async function orgOperations() {
+    let rows = []
+    try { rows = await authority.orgOperations() } catch { rows = [] }
+    return (Array.isArray(rows) ? rows : []).map(operation => ({
+      operationId: operation.operationId,
+      action: operation.action,
+      state: operation.state,
+      slot: operation.input?.slot ?? null,
+      workspaceId: operation.input?.workspaceId ?? null,
+      sessionId: operation.sessionId ?? operation.input?.sessionId ?? null,
+      expectedRevision: operation.input?.expectedRevision ?? null,
+      createdAt: operation.createdAt ?? null,
+      updatedAt: operation.updatedAt ?? null,
+      error: operation.error ?? null,
+      unsettled: unsettledStates.has(operation.state) && !operation.binding && !operation.revoked,
+    }))
   }
 
   function requireWrite(body) {
@@ -1111,6 +1134,28 @@ export function createOrgModel({ root, controlRoot=root, service, outcomes, disp
     return dispatchTask({...body,workspaceId:workspace.id},projectOf(data,workspace.id))
   }
 
+  // Recovery entries for organization writes. They never create a session and never change a
+  // binding: reconcile only reads the slot the write targeted and records the verdict,
+  // abandon only retires a local attempt that can never settle.
+  async function reconcileOperation(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
+    if (body.confirmed !== true) throw fail('查证会把结论写回操作记录，请明确确认（confirmed:true）后重试。',400,'CONFIRM_REQUIRED')
+    const operationId = text(body.operationId,'operationId',200)
+    const inspected = await authority.orgReconcile(operationId)
+    const operation = inspected?.operation ?? null
+    if (!operation) fail('OPERATION_NOT_FOUND',404)
+    return {ok:true,operationId,operation,reconciled:true}
+  }
+
+  async function abandonOperation(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
+    if (body.confirmed !== true) throw fail('作废是写操作，请明确确认（confirmed:true）后重试。',400,'CONFIRM_REQUIRED')
+    const operationId = text(body.operationId,'operationId',200)
+    const reason = typeof body.reason === 'string' && body.reason.trim() ? body.reason.trim().slice(0,500) : null
+    const result = await authority.orgAbandon(operationId)
+    return {ok:true,operationId,reason,...result}
+  }
+
   async function request(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail('请求必须为 JSON 对象')
     if (body.action === 'org') return view(body.workspaceId)
@@ -1118,6 +1163,8 @@ export function createOrgModel({ root, controlRoot=root, service, outcomes, disp
     if (body.action === 'org-unbind') return unbind(body)
     if (body.action === 'org-profile') return setProfile(body)
     if (body.action === 'org-dispatch') return dispatch(body)
+    if (body.action === 'org-reconcile') return reconcileOperation(body)
+    if (body.action === 'org-abandon') return abandonOperation(body)
     throw fail('不支持的组织操作。')
   }
 

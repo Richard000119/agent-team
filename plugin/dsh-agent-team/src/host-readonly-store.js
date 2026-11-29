@@ -39,11 +39,11 @@
 //
 // This module performs NO model call and NO write of any kind.
 
-import { DatabaseSync } from 'node:sqlite'
 import { existsSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { ALLOWED_DIR_RELATIVE, DEFAULT_DB_RELATIVE, storeFault } from './relation-store.js'
+import { openSqliteReadOnly } from './sqlite-helper.js'
 
 /** The loop store's own database file name, relative to the allowed data dir. */
 export const DEFAULT_LOOP_DB_RELATIVE = join(ALLOWED_DIR_RELATIVE, 'loop.sqlite3')
@@ -171,17 +171,12 @@ function openReadOnly(absPath, missingCode, label) {
   if (!stat || stat.size === 0) {
     throw storeFault(missingCode, 404, `${label} 是空文件：${absPath}；只读路径不会重建数据库`)
   }
-  // `mode=ro&immutable=1`:
-  //   mode=ro    -> the handle refuses every write
+  // `mode=ro&immutable=1` + `PRAGMA query_only=ON` via sqlite-helper:
+  //   mode=ro     -> the handle refuses every write
   //   immutable=1 -> SQLite treats the file as unchanging, so it never creates
-  //                 the -wal / -shm shadow files and never checkpoints.
-  const uri = `file:${absPath.replace(/\\/g, '/')}?mode=ro&immutable=1`
+  //                  the -wal / -shm shadow files and never checkpoints.
   try {
-    const handle = new DatabaseSync(uri)
-    // Confirm the handle really is read-only before any query runs. This is the
-    // assertion that makes "read-only" a property of the handle, not a promise.
-    handle.exec('PRAGMA query_only=ON;')
-    return handle
+    return openSqliteReadOnly(absPath)
   } catch (err) {
     throw storeFault('STORE_UNREADABLE', 503, `无法以只读方式打开 ${label}：${err.message}`, { path: absPath })
   }

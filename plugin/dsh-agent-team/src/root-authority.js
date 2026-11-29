@@ -65,7 +65,38 @@ export function createRootAuthority({controlRoot,registry,lookup,authorizeWorksp
     unbind:input=>use(true,(_store,roots)=>roots.unbindRoot({kind:'owner'},input)),
     orgWrite:(action,envelope,input)=>use(true,async(store,roots)=>{
       store.reserve({actor:'org-owner',operationId:input.operationId,action,fingerprint:rootFingerprint({action,envelope}),input:envelope})
-      return action==='org-bind'?roots.bindRoot({kind:'owner'},input):roots.unbindRoot({kind:'owner'},input)
+      // A throw here used to leave the operation on `reserved` forever: no binding, no
+      // verdict, and every panel that treats "unsettled" as blocking stayed frozen. The
+      // failure is a definite outcome (`rejected`), so record it before rethrowing.
+      let settled
+      try{
+        settled = action==='org-bind'?await roots.bindRoot({kind:'owner'},input):await roots.unbindRoot({kind:'owner'},input)
+      }catch(error){
+        try{
+          store.update('org-owner',input.operationId,{state:'rejected',
+            error:{code:String(error?.code??'ORG_WRITE_FAILED'),message:String(error?.message??error)}})
+        }catch{/* the reservation is already settled or was never created */ }
+        throw error
+      }
+      // The service settles the operation it reserves for itself (actor `owner`). This record is
+      // the organization-side receipt, so it needs its own verdict — otherwise every successful
+      // org write would look unsettled and block the panel.
+      try{
+        store.update('org-owner',input.operationId,{
+          state:'created',
+          ...(action==='org-bind'
+            ? {binding:settled?.binding??null,sessionId:settled?.binding?.sessionId??null}
+            : {revoked:settled?.revoked??null}),
+          error:null,
+        })
+      }catch{/* the reservation is already settled */ }
+      return settled
     }),
+    // Recovery for organization writes: `org-reconcile` reads the slot the write targeted and
+    // records what is actually there; `org-abandon` retires an attempt that can never settle.
+    // Neither creates a session nor touches an existing binding.
+    orgReconcile:operationId=>use(true,(_store,roots)=>roots.inspect({kind:'owner'},{operationId})),
+    orgAbandon:operationId=>use(true,(_store,roots)=>roots.abandonRoot({kind:'owner'},{operationId})),
+    orgOperations:()=>use(false,store=>store.listOperations('org-owner')),
   }
 }

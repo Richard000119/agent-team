@@ -2,9 +2,9 @@ import {createHash} from 'node:crypto'
 import {readFile,realpath,mkdir,writeFile,rename,stat,lstat} from 'node:fs/promises'
 import {randomUUID} from 'node:crypto'
 import {resolve,relative,join,isAbsolute} from 'node:path'
-import {DatabaseSync} from 'node:sqlite'
 import {draftError,createAiDraftHost} from './ai-draft-host.js'
 import {canonicalize,validatePayloadShape} from './p0-contract.js'
+import {openSqliteReadOnly,openSqliteWritable} from './sqlite-helper.js'
 
 export const DRAFT_KINDS=['task','role-prompt','command-message']
 export const DRAFT_SCHEMA_VERSION=1
@@ -132,7 +132,7 @@ export async function readAiDraftContext(context,request){
     let db
     try{
       const path=join(root,'.agent-team-workbench-p0/p0.sqlite3');if(await realpath(path)!==path)throw Error()
-      db=new DatabaseSync(path,{readOnly:true})
+      db=openSqliteReadOnly(path,{immutable:false})
       const binding=JSON.parse(db.prepare('select record_json from bindings order by rowid desc limit 1').get().record_json)
       const mission=db.prepare("select * from identities where workspace_key=? and entity_id=? and generation=? and kind='mission' and active=1").get(ref.workspaceKey,ref.missionId,ref.missionGeneration)
       const task=db.prepare("select * from identities where workspace_key=? and entity_id=? and generation=? and kind='task' and active=1").get(ref.workspaceKey,ref.taskEntityId,ref.taskGeneration)
@@ -170,9 +170,8 @@ function draftJournal(auditRoot,maxRecords){
       try{if((await lstat(dir)).isSymbolicLink()||await realpath(dir)!==dir)throw draftError('PATH_FORBIDDEN',403)}catch(e){if(e.code!=='ENOENT')throw e;if(!write)return null;await mkdir(dir,{recursive:true})}
       try{if((await lstat(file)).isSymbolicLink()||await realpath(file)!==file)throw draftError('PATH_FORBIDDEN',403)}catch(e){if(e.code!=='ENOENT')throw e;if(!write)return null}
       if(db){db.close();db=null}
-      const handle=new DatabaseSync(file,{readOnly:!write})
+      const handle=write?openSqliteWritable(file):openSqliteReadOnly(file,{immutable:false})
       try{
-        handle.exec('PRAGMA busy_timeout=5000')
         const version=handle.prepare('PRAGMA user_version').get().user_version
         if(version!==1&&(!write||version!==0))throw draftError('STORAGE_UNAVAILABLE')
         if(write)handle.exec('CREATE TABLE IF NOT EXISTS drafts (request_id TEXT PRIMARY KEY, workspace_id TEXT NOT NULL, fingerprint TEXT NOT NULL, state TEXT NOT NULL, result_json TEXT, error_json TEXT, error_status INTEGER, updated_at INTEGER NOT NULL); PRAGMA user_version=1')

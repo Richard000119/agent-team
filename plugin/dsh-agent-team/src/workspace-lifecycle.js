@@ -53,7 +53,6 @@ const pathKey = value => {
   return process.platform === 'win32' ? clean.toLowerCase() : clean
 }
 const fileSha256 = file => createHash('sha256').update(readFileSync(file)).digest('hex')
-const readOnlyUri = file => `file:${file.replace(/\\/g, '/')}?mode=ro&immutable=1`
 
 function readJsonFile(path) {
   let raw

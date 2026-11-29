@@ -2,9 +2,9 @@
 // line here; the plugin processes it through the SAME owner route the workbench panel uses,
 // so authorization, freezing and receipts stay in one place. The cursor makes the queue
 // append-only and crash-safe: a line is only consumed after its result is recorded.
-import { DatabaseSync } from 'node:sqlite'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { openSqliteReadOnly } from './sqlite-helper.js'
 
 export function queuePaths(root) {
   const dir = join(root, '.agent-team-model-dispatch')
@@ -19,7 +19,7 @@ export function appendCommand(root, entry) {
 
 export function readCommands(root) {
   const { queue, cursor } = queuePaths(root)
-  if (!existsSync(queue)) return { entries: [], offset: 0 }
+  if (!existsSync(queue)) return { entries: [], offset: 0, ends: [] }
   const text = readFileSync(queue, 'utf8')
   let offset = 0
   try { offset = JSON.parse(readFileSync(cursor, 'utf8')).offset ?? 0 } catch { /* first run */ }
@@ -28,12 +28,17 @@ export function readCommands(root) {
   const lines = rest.split('\n')
   if (!rest.endsWith('\n')) lines.pop()
   const entries = []
+  // `ends[i]` is the cursor offset right after entries[i]; the caller advances the cursor
+  // entry by entry so a crash or a slow tick never re-reads an already-recorded line.
+  const ends = []
+  let position = offset
   for (const line of lines) {
+    position += line.length + 1
     if (!line.trim()) continue
-    try { entries.push(JSON.parse(line)) } catch { /* malformed line stays unreadable but does not block the queue */ }
+    try { entries.push(JSON.parse(line)); ends.push(position) } catch { /* malformed line stays unreadable but does not block the queue */ }
   }
   const nextOffset = rest.endsWith('\n') ? offset + rest.length : offset + rest.lastIndexOf('\n') + 1
-  return { entries, offset: nextOffset }
+  return { entries, offset: nextOffset, ends }
 }
 
 export function advanceCursor(root, offset) {
@@ -55,7 +60,7 @@ export function resolveTaskRef(root, { slug, taskId }) {
   if (typeof slug !== 'string' || !slug || typeof taskId !== 'string' || !taskId) return { error: 'INVALID_ARGS' }
   const database = join(root, '.agent-team-workbench-p0', 'p0.sqlite3')
   if (!existsSync(database)) return { error: 'P0_ABSENT' }
-  const db = new DatabaseSync(database, { readOnly: true })
+  const db = openSqliteReadOnly(database, { immutable: false })
   try {
     const row = db.prepare('SELECT record_json FROM bindings ORDER BY rowid DESC LIMIT 1').get()
     if (!row) return { error: 'P0_NOT_REGISTERED' }

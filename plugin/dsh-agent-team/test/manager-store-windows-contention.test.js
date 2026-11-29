@@ -17,6 +17,7 @@ async function harness(errors,{liveHolder=false,persistent=false}={}) {
   const original=await fs.readFile(new URL('../src/manager-store.js',import.meta.url),'utf8')
   const source=original.replace("import { readFile,writeFile,mkdir,rename,rm,open } from 'node:fs/promises'",`const {readFile,writeFile,mkdir,rename,rm,open,Date,setTimeout}=globalThis[Symbol.for('manager-windows-test')]`)
     .replace("from './core.js'",`from '${new URL('../src/core.js',import.meta.url).href}'`)
+    .replace("from './store-file-lock.js'",`from '${new URL('../src/store-file-lock.js',import.meta.url).href}'`)
   assert.notEqual(source,original)
   const error=code=>Object.assign(new Error('injected '+code),{code,syscall:'open',path:lock})
   globalThis[key]={...fs,Date:Clock,setTimeout:(fn,ms)=>{now+=ms;queueMicrotask(fn)},open:async(path,flags)=>{

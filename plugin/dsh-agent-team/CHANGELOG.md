@@ -1,5 +1,14 @@
 # 变更记录 · dsh-agent-team
 
+## 0.7.3 — 2026-11-29
+
+- 组织写操作（`org-bind` / `org-unbind`）不再留下永远停在 `reserved` 的记录：失败当场落 `rejected`，成功把组织侧回执也结算为 `created`。
+- 新增 `org-reconcile`（查证：只读目标槽位，把结论写回记录）与 `org-abandon`（作废本地记录，宿主绑定不动、不新建会话），都需要 `confirmed:true`，并在 `OPERATION_CAPABILITY` 登记以支持多工作区模式。
+- 组织面板新增「未结算的组织写操作」列表，逐条给出查证与作废入口，并显示查证结论（`ORG_WRITE_UNVERIFIED` / `ORG_SLOT_CHANGED` / `ORG_UNBIND_UNVERIFIED`）。
+- 组织视图回传 `orgOperations`（含 `unsettled` 标记）。
+- 后台轮询与派发队列加固：抽离 `src/poll-scheduler.js`（`pollEvery` 防重入 + 同错误码去重告警）替换全部 `setInterval`；`worker-queue.js` 返回逐条结束偏移 `ends[]` 并逐条推进游标；修复多工作区下 `reportToCommander` 误读控制根库的问题并释放 `reportWorkStores` SQLite 句柄。
+- 存储底座统一：抽取 `src/sqlite-helper.js`（统一 `node:sqlite` 惰性加载、`pathToFileURL` 只读 URI 编码与 `busy_timeout=5000` / `synchronous=FULL` PRAGMA 模板，迁移 8 个存储模块）；统一 `manager-store.js` 复用加固后的 `src/store-file-lock.js`（Windows 瞬时错误重试、唯一 token、孤儿锁恢复、防忙等超时与公共 `writeAtomicFile`）。
+- 前端与工程护栏：移除 `src/client.js` 残留 BOM 与重复键 `ROLE_NOT_BOUND`，项目页轮询在 `document.hidden` 时暂停；新增 `npm run lint`（零依赖静态检查）、全量动作能力表契约测试与 `templates/tracker/` 哈希一致性校验；归档历史阶段脚本与根目录过程文档。
 ## 0.7.2（2026-11-29）
 
 修第二处样式问题：工作台导航（任务看板 / AI 草稿 / 档案 / 指挥官 / 工具 / 操作指南）的文字色用的是正文字灰

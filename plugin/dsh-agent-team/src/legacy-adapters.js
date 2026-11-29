@@ -21,10 +21,10 @@
 // This module is deliberately not imported by src/index.js (phase 2 does not wire it to the
 // host). It is a library plus tests only.
 
-import { DatabaseSync } from 'node:sqlite'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { basename, join, resolve, sep } from 'node:path'
+import { requireDatabaseSync, toSqliteFileUri } from './sqlite-helper.js'
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -234,9 +234,10 @@ export function createSqliteAdapter({ root, file, storeName }) {
     if (!existsSync(abs)) {
       throw legacyFault(CODE.STORE_ABSENT, 404, `${storeName} 不存在（${abs}）：只读适配器不会创建空库`, { storeName, path: abs })
     }
-    const uri = `file:${abs.replace(/\\/g, '/')}?mode=ro&immutable=1`
+    const uri = toSqliteFileUri(abs, { mode: 'ro', immutable: '1' })
     let db
     try {
+      const DatabaseSync = requireDatabaseSync()
       db = new DatabaseSync(uri, { readOnly: true })
       // The constructor accepts a corrupt file lazily; force one read so a broken database is
       // reported here as STORE_CORRUPT rather than surfacing later as a bare SQLite error.

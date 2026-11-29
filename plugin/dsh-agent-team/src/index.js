@@ -43,7 +43,7 @@ import { createReadOnlyStore } from './host-readonly-store.js'
 import { loadMappingDocument, DEFAULT_MAPPING_PATH } from './project-identity.js'
 import { createWorkspaceContextFactory } from './workspace-context.js'
 import { createWorkspaceLifecycle } from './workspace-lifecycle.js'
-import { identitySlotOf, identityText, withIdentity } from './identity-prompts.js'
+import { identityText, withIdentity } from './identity-prompts.js'
 import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
 import { join, resolve as resolvePath, relative as relativePath, dirname, sep } from 'node:path'
@@ -51,11 +51,12 @@ import { homedir } from 'node:os'
 import { realpath } from 'node:fs/promises'
 import { appendFileSync, mkdirSync, readFileSync, copyFileSync, writeFileSync, statSync, realpathSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { fail, text, readBody, samePath, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView, lastAssistantText } from './core.js'
+import { fail, text, readBody, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView, lastAssistantText } from './core.js'
 import { reportText } from './report-text.js'
 import { createDurableInspectAdapter } from './session-inspect-durable.js'
 import { describePythonResolution } from './python-resolver.js'
 import { withSessionInspect } from './session-inspect-compat.js'
+import { pollEvery as schedulePoll } from './poll-scheduler.js'
 
 export const name = 'dsh-agent-team'
 export const inject = ['connection', 'workspaceRegistry', 'sessions', 'sessionPersistence', 'subagents']
@@ -831,25 +832,19 @@ export function apply(ctx, config) {
   // Pointer receipts (B) batched into a 60 s digest (C): the commander receives one
   // short line per finished worker instead of a full transcript slice, and up to 10
   // lines are merged into a single message. Full detail stays in the ledger + report file.
-  let reportSweepStore = null
+  // Background polls: never overlap (a slow tick is skipped, not stacked) and never fail
+  // silently. Repeated failures with the same code are logged once until the poll recovers.
+  const pollEvery = (name, ms, task) => schedulePoll(name, ms, task, { logger: ctx.logger })
+  // Single-root sweep shares the route's handle (closed by the effect above); per-workspace
+  // sweep handles are cached here and closed when the plugin scope is disposed.
   const reportWorkStores = new Map()
-  const reportSweepBuffer = new Map()
+  ctx.effect?.(() => () => {
+    for (const store of reportWorkStores.values()) { try { store.close?.() } catch { /* already closed */ } }
+    reportWorkStores.clear()
+  })
   function dispatchStoreFor() {
-    if (!reportSweepStore) reportSweepStore = createDispatchStore({ root: workspaceRoot })
-    return reportSweepStore
-  }
-  function ledgerStatusOf(slug, taskId) {
-    try {
-      const file = join(workspaceRoot, 'projects', String(slug), 'tasks.json')
-      const snapshot = JSON.parse(readFileSync(file, 'utf8'))
-      const task = (snapshot.tasks ?? []).find(row => row && row.id === taskId)
-      return task?.status ?? 'unknown'
-    } catch { return 'unknown' }
-  }
-  function receiptLine(dispatch) {
-    // Upstream receipt is deliberately minimal: `<role>：ok`. Everything else lives in the
-    // ledger, the dispatch record and the report file, so the message costs a few tokens.
-    return (dispatch.role ? dispatch.role + '：' : '') + 'ok'
+    modelStore ??= createDispatchStore({ root: workspaceRoot })
+    return modelStore
   }
   // Receipts are written to a file by default ("quiet"). Injecting a message into the
   // commander session wakes its model, so push is opt-in via modelDispatch.notifyMode:
@@ -970,9 +965,9 @@ export function apply(ctx, config) {
     }
   }
   ctx.effect?.(() => {
-    const timer = setInterval(() => { sweepModelReports().catch(() => void 0) }, 15000)
-    const legacyTimer = setInterval(() => { sweepLegacyReports().catch(() => void 0) }, 15000)
-    return () => { clearInterval(timer); clearInterval(legacyTimer) }
+    const stopModel = pollEvery('model-report-sweep', 15000, sweepModelReports)
+    const stopLegacy = pollEvery('legacy-report-sweep', 15000, sweepLegacyReports)
+    return () => { stopModel(); stopLegacy() }
   })
   const modelDispatchRoute = {
     path:'/api/agent-team/model-dispatch',methods:['POST'],requestBody:'buffered',
@@ -1045,7 +1040,8 @@ export function apply(ctx, config) {
           try{const snapshot=await serviceOf(ctx,'sessionController').inspect(sessionId);events=snapshot?.events??[]}catch{return {delivered:false,reason:'INSPECT_UNAVAILABLE'}}
           const ended=[...events].reverse().find(event=>event?.type==='turn/end')
           if(!ended)return {delivered:false,reason:'STILL_RUNNING'}
-          const store=dispatchStoreFor()
+          // Read the SAME store the dispatch was written to (per-workspace under multiWorkspaceLedger).
+          const store=dispatchStore
           const dispatch=store.get(dispatchId)
           if(!dispatch)return {delivered:false,reason:'DISPATCH_NOT_FOUND'}
           const preview=store.get(dispatch.previewId)
@@ -1070,44 +1066,44 @@ export function apply(ctx, config) {
   // SAME owner route, so identity resolution, freezing, authorization and receipts are not
   // duplicated here. The cursor advances only after every line got a recorded result.
   async function processDispatchQueue() {
-    const { entries, offset } = readCommands(workspaceRoot)
+    const { entries, offset, ends } = readCommands(workspaceRoot)
     if (!entries.length) return
     const call = async body => {
       const response = await modelDispatchRoute.fetch(new Request('http://local/api/agent-team/model-dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
       return { status: response.status, body: await response.json() }
     }
     const defaults = config.modelDispatch ?? {}
-    for (const entry of entries) {
+    // Record one result, then move the cursor past exactly that line: a slow prepare/confirm
+    // or a crash mid-batch never makes a later tick re-dispatch an already-recorded entry.
+    const appendResultAt = (index, result) => { appendResult(workspaceRoot, result); advanceCursor(workspaceRoot, ends[index]) }
+    for (const [index, entry] of entries.entries()) {
       try {
-        if (entry.op !== 'dispatch-worker') { appendResult(workspaceRoot, { op: entry.op, ok: false, error: 'UNSUPPORTED_OP' }); continue }
+        if (entry.op !== 'dispatch-worker') { appendResultAt(index, { op: entry.op, ok: false, error: 'UNSUPPORTED_OP' }); continue }
         const resolved = resolveTaskRef(workspaceRoot, { slug: entry.slug, taskId: entry.taskId })
-        if (resolved.error) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: resolved.error, slug: entry.slug, taskId: entry.taskId }); continue }
+        if (resolved.error) { appendResultAt(index, { op: entry.op, ok: false, error: resolved.error, slug: entry.slug, taskId: entry.taskId }); continue }
         const workspaceId = resolved.taskRef.workspaceId
         const roots = createSessionRootStore({ root: workspaceRoot, readOnly: true })
         let binding
         try { binding = roots.listBindings().find(row => row.slot === 'project-commander' && row.scope === workspaceId) } finally { roots.close() }
-        if (!binding) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: 'COMMANDER_NOT_BOUND', workspaceId, slug: entry.slug, taskId: entry.taskId }); continue }
+        if (!binding) { appendResultAt(index, { op: entry.op, ok: false, error: 'COMMANDER_NOT_BOUND', workspaceId, slug: entry.slug, taskId: entry.taskId }); continue }
         const rootSessionId = binding.sessionId
         const source = await call({ action: 'task-source', workspaceId, rootSessionId, taskRef: resolved.taskRef })
-        if (source.status !== 200) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: source.body?.error?.code ?? 'TASK_SOURCE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
+        if (source.status !== 200) { appendResultAt(index, { op: entry.op, ok: false, error: source.body?.error?.code ?? 'TASK_SOURCE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
         const allowed = Array.isArray(defaults.allowedRoutes) ? defaults.allowedRoutes : []
         const selection = entry.model && entry.model.provider && entry.model.model ? entry.model : allowed[0]
-        if (!selection) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: 'ROUTE_NOT_ALLOWED', slug: entry.slug, taskId: entry.taskId }); continue }
+        if (!selection) { appendResultAt(index, { op: entry.op, ok: false, error: 'ROUTE_NOT_ALLOWED', slug: entry.slug, taskId: entry.taskId }); continue }
         const prepared = await call({ action: 'prepare', workspaceId, rootSessionId, taskRef: resolved.taskRef, role: entry.role ?? '', promptExtra: entry.promptExtra ?? '', expectedTaskVersionToken: source.body.data.taskVersionToken, choice: { mode: 'explicit', selection }, requestId: randomUUID() })
-        if (prepared.status !== 200) { appendResult(workspaceRoot, { op: entry.op, ok: false, error: prepared.body?.error?.code ?? 'PREPARE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
+        if (prepared.status !== 200) { appendResultAt(index, { op: entry.op, ok: false, error: prepared.body?.error?.code ?? 'PREPARE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
         const preview = prepared.body.data
         const confirmed = await call({ action: 'confirm', previewId: preview.previewId, previewHash: preview.previewHash, requestId: randomUUID(), confirmed: true })
-        appendResult(workspaceRoot, { op: entry.op, ok: confirmed.status === 200, dispatchId: confirmed.body?.data?.dispatchId ?? null, childId: confirmed.body?.data?.childId ?? null, role: entry.role ?? null, error: confirmed.status === 200 ? null : (confirmed.body?.error?.code ?? 'CONFIRM_FAILED'), slug: entry.slug, taskId: entry.taskId })
+        appendResultAt(index, { op: entry.op, ok: confirmed.status === 200, dispatchId: confirmed.body?.data?.dispatchId ?? null, childId: confirmed.body?.data?.childId ?? null, role: entry.role ?? null, error: confirmed.status === 200 ? null : (confirmed.body?.error?.code ?? 'CONFIRM_FAILED'), slug: entry.slug, taskId: entry.taskId })
       } catch (error) {
-        appendResult(workspaceRoot, { op: entry.op, ok: false, error: error?.code ?? 'QUEUE_FAILED', message: error?.message ?? String(error), slug: entry.slug ?? null, taskId: entry.taskId ?? null })
+        appendResultAt(index, { op: entry.op, ok: false, error: error?.code ?? 'QUEUE_FAILED', message: error?.message ?? String(error), slug: entry.slug ?? null, taskId: entry.taskId ?? null })
       }
     }
     advanceCursor(workspaceRoot, offset)
   }
-  ctx.effect?.(() => {
-    const timer = setInterval(() => { processDispatchQueue().catch(() => void 0) }, 10000)
-    return () => clearInterval(timer)
-  })
+  ctx.effect?.(() => pollEvery('dispatch-queue', 10000, processDispatchQueue))
   ctx.connection.fetch.register({
     path:'/api/agent-team',methods:['GET','POST'],requestBody:'buffered',
     async fetch(request) {
@@ -1368,7 +1364,7 @@ export function apply(ctx, config) {
         }
         // Organization surface: org.json is per-root organization information under
         // multiWorkspaceLedger (c7 #6); session authorization stays roots-based (011).
-        if (['org','org-bind','org-unbind','org-profile','org-dispatch'].includes(body.action)) {
+        if (['org','org-bind','org-unbind','org-profile','org-dispatch','org-reconcile','org-abandon'].includes(body.action)) {
           const model=multi()?orgFor(await contexts.resolveContext(body.workspaceId,body.action)):org
           return Response.json(await model.request(body),{headers})
         }

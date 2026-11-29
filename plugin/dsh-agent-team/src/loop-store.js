@@ -39,7 +39,6 @@
 // unique across missions (12 missions share one projectId today), so the task side of
 // every link is the composite key.
 
-import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'

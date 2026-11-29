@@ -25,10 +25,10 @@
 //      NOT silently redirect an existing message - a reply to an old message
 //      goes back to the session it actually came from.
 
-import {DatabaseSync} from 'node:sqlite'
 import {randomUUID, canonical, sha256, fail} from './model-dispatch-adapter.js'
 import {mkdirSync, realpathSync, lstatSync, existsSync} from 'node:fs'
 import {join} from 'node:path'
+import {openSqliteReadOnly, openSqliteWritable} from './sqlite-helper.js'
 
 /** The delivery half of the status. Never claims more than the host admitted. */
 export const DELIVERY = Object.freeze({
@@ -98,7 +98,7 @@ export function createCommandMessageStore({root, maxHop = 8, rateLimit = 30, clo
     if (existsSync(file) && lstatSync(file).isSymbolicLink()) fail('PATH_FORBIDDEN', 403)
   }
 
-  const db = readOnly ? new DatabaseSync(`file:${file.replace(/\\/g, '/')}?mode=ro&immutable=1`) : new DatabaseSync(file)
+  const db = readOnly ? openSqliteReadOnly(file) : openSqliteWritable(file, {journalMode: 'DELETE'})
   // Enclose every step after allocation, including initial PRAGMA/BEGIN and
   // post-migration statement preparation. A throwing factory cannot hand its
   // handle to the runtime's normal dispose path.
@@ -106,11 +106,9 @@ export function createCommandMessageStore({root, maxHop = 8, rateLimit = 30, clo
   if (readOnly) {
     // No migration on a read-only handle: a pre-v2 database is reported, not
     // silently upgraded (c3 §3.2). v2 is the current readable schema.
-    db.exec('PRAGMA query_only=ON;')
     const version = db.prepare('PRAGMA user_version').get().user_version
     if (version !== 2) fail('SCHEMA_UNSUPPORTED', 503)
   } else {
-  db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; PRAGMA journal_mode=DELETE;')
   db.exec('BEGIN IMMEDIATE')
   try {
   const version = db.prepare('PRAGMA user_version').get().user_version

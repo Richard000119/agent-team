@@ -39,6 +39,15 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     if (auth?.kind !== 'session') fail('IDENTITY_REQUIRED',403)
     return `session:${field(auth.sessionId,'SESSION_ID')}`
   }
+  // The operator console also settles operations another actor reserved: org-bind/org-unbind
+  // are reserved by `org-owner`, so an owner read may fall back to a lookup across actors.
+  // A session identity only ever reads the operations it reserved itself.
+  function readOperation(auth,operationId) {
+    const id = field(operationId,'OPERATION_ID')
+    const own = store.getOperation(identity(auth),id)
+    if (own || auth?.kind !== 'owner') return own
+    return store.findOperation(id)
+  }
   async function workspace(id,operation = 'session-root-inspect') {
     if (typeof authorizeWorkspace !== 'function') fail('WORKSPACE_AUTH_UNAVAILABLE',503)
     await authorizeWorkspace(id,operation)
@@ -209,7 +218,41 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
       action,input,...extra})
   }
   const result = (operation,replayed) => ({operation,sessionId:operation.sessionId ?? null,replayed})
+  // Organization writes reserve under the `org-owner` actor (root-authority.js:66) and are
+  // settled by the org model, not by this service. One that threw before the store wrote the
+  // binding used to stay `reserved` forever: nothing could commit it and `abandonRoot`
+  // refused every action it did not recognise. Reconciling reads the slot that the write
+  // targeted and says what is actually there — absence proves "not bound now", never
+  // "was never bound", which is why a missing binding lands on `unknown`.
+  function reconcileOrgWrite(op) {
+    const slot = op.input?.slot
+    const workspaceId = op.input?.workspaceId
+    if (typeof slot !== 'string' || typeof workspaceId !== 'string') return op
+    const scope = slot === 'overall-commander' ? '*' : workspaceId
+    const current = store.listBindings().find(binding => binding.slot === slot && binding.scope === scope) ?? null
+    const patch = value => store.update(op.actor,op.operationId,value,{expectedVersion:op.version ?? 0})
+    if (op.action === 'org-bind') {
+      if (current && current.sessionId === op.input?.sessionId) {
+        return patch({state:'created',binding:current,sessionId:current.sessionId,error:null})
+      }
+      return patch({state:'unknown',error:current
+        ? {code:'ORG_SLOT_CHANGED',message:`槽位「${slot}」现在绑定的是会话 ${current.sessionId}，与这次请求的 ${op.input?.sessionId} 不同；宿主写入了别的绑定，请重新读取后再决定。`}
+        : {code:'ORG_WRITE_UNVERIFIED',message:`槽位「${slot}」当前没有绑定，这次组织写入既可能没执行、也可能执行后被再次改写；查证只证明「现在没有」，确认可以放弃时可作废。`}})
+    }
+    if (op.action === 'org-unbind') {
+      const bindingId = op.input?.bindingId
+      const still = typeof bindingId === 'string' ? store.getBinding(bindingId) : null
+      if (!still) {
+        return patch({state:'created',revoked:{...(bindingId ? {bindingId} : {}),slot,workspaceId,revoked:true},error:null})
+      }
+      return patch({state:'unknown',error:{code:'ORG_UNBIND_UNVERIFIED',message:`绑定 ${bindingId} 仍然存在，撤销请求可能没执行；重新读取后再决定重试或作废。`}})
+    }
+    return op
+  }
   async function reconcile(op,call) {
+    if (['org-bind','org-unbind'].includes(op.action)) {
+      return ['reserved','dispatching','unknown'].includes(op.state) ? reconcileOrgWrite(op) : op
+    }
     // No host mutation on replay. Absence is not proof a timed-out create stopped.
     if (!['dispatching','unknown'].includes(op.state) || op.action !== 'ensure' || op.input.mode !== 'new') return op
     try {
@@ -394,7 +437,7 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
         }))
     }
     if (input.operationId !== undefined) {
-      const op = store.getOperation(identity(auth),field(input.operationId,'OPERATION_ID'))
+      const op = readOperation(auth,input.operationId)
       if (!op) fail('OPERATION_NOT_FOUND',404)
       await workspace(op.input.workspaceId)
       output.operation = await reconcile(op,call)
@@ -536,10 +579,13 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
   // returned operation, so the operator can still bind or delete it by hand.
   // A committed creation is never abandonable — that receipt must be bound or
   // have its model repaired, and destroying it would lose the only proof.
+  const unenforceableOrgMessage = op => ['org-bind','org-unbind'].includes(op.action)
+    ? '组织写操作结果无法核实，已作废本地记录；宿主上的绑定没有被改动，需要时请重新读取后再操作'
+    : null
   async function abandonRoot(auth,input,call = {}) {
     shape(input,['operationId','workspaceId'])
     identity(auth)
-    const op = store.getOperation(identity(auth),field(input.operationId,'OPERATION_ID'))
+    const op = readOperation(auth,input.operationId)
     if (!op) fail('OPERATION_NOT_FOUND',404)
     const workspaceId = op.input?.workspaceId ?? optional(input.workspaceId,'WORKSPACE_ID')
     if (!workspaceId) fail('INVALID_WORKSPACE_ID')
@@ -547,13 +593,19 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     call.signal?.throwIfAborted()
     if (op.state === 'created') fail('OPERATION_ALREADY_CREATED',409)
     if (op.binding) fail('OPERATION_ALREADY_BOUND',409)
+    if (op.revoked) fail('OPERATION_ALREADY_REVOKED',409)
     if (op.state === 'rejected') return {operation:op,abandoned:false}
     const unknownCreation = op.action === 'ensure' && op.input?.mode === 'new' && op.state === 'unknown'
     const uncommittedBinding = op.action === 'bind' && op.state === 'reserved'
-    if (!unknownCreation && !uncommittedBinding) fail('OPERATION_NOT_ABANDONABLE',409)
+    // Organization writes are reserved by root-authority.js and settled by the org model, so a
+    // failure between the two leaves no binding and no verdict. They are abandonable while
+    // unsettled, and the reason says the host binding was left alone.
+    const unsettledOrg = ['org-bind','org-unbind'].includes(op.action)
+      && ['reserved','dispatching','unknown'].includes(op.state)
+    if (!unknownCreation && !uncommittedBinding && !unsettledOrg) fail('OPERATION_NOT_ABANDONABLE',409)
     const operation = store.update(op.actor,op.operationId,{
       state:'rejected',
-      error:{code:'ABANDONED_BY_OPERATOR',message:'操作结果无法核实，已作废本地记录；宿主会话未被删除'},
+      error:{code:'ABANDONED_BY_OPERATOR',message:unenforceableOrgMessage(op)??'操作结果无法核实，已作废本地记录；宿主会话未被删除'},
       abandonedAt:new Date().toISOString(),
       // Recorded, not resolved: a session may exist, and the operator needs to know.
       mayHaveHostSession:typeof (op.sessionId ?? op.requestedSessionId) === 'string',

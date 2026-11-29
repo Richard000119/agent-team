@@ -1,18 +1,11 @@
-import { createRequire } from 'node:module'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { openSqliteWritable } from './sqlite-helper.js'
 
 // 契约 §2：批次存储是控制根下的独立 SQLite 文件。同库写入意图、业务对象与审计事件
 // 使用事务和唯一约束。
-//
-// node:sqlite 通过 createRequire 惰性加载：宿主若运行在更旧的 Node 上，这里只让批次
-// 动作返回 STORAGE_UNAVAILABLE，绝不在插件 import 阶段炸掉整个包。
-let DatabaseSync = null
-try {
-  ({ DatabaseSync } = createRequire(import.meta.url)('node:sqlite'))
-} catch {
-  DatabaseSync = null
-}
+// node:sqlite 由 sqlite-helper 惰性加载：宿主若运行在更旧的 Node 上，只让批次动作返回
+// STORAGE_UNAVAILABLE，绝不在插件 import 阶段炸掉整个包。
 
 export const BATCH_SCHEMA_VERSION = 1
 export const BATCH_STORE_KIND = 'batch-traceability'
@@ -353,13 +346,14 @@ export function createBatchStore({ controlRoot, file } = {}) {
 
   function open() {
     if (db) return db
-    if (!DatabaseSync) {
-      throw Object.assign(Error('批次存储不可用：当前运行时缺少 node:sqlite'), { code: 'STORAGE_UNAVAILABLE', status: 503 })
-    }
     mkdirSync(dirname(path), { recursive: true })
-    db = new DatabaseSync(path)
-    db.exec('PRAGMA journal_mode = WAL')
-    db.exec('PRAGMA foreign_keys = ON')
+    db = openSqliteWritable(path, {
+      busyTimeout: 5000,
+      journalMode: 'WAL',
+      synchronous: 'FULL',
+      foreignKeys: true,
+      unavailableMessage: '批次存储不可用：当前运行时缺少 node:sqlite',
+    })
     for (const statement of SCHEMA) db.exec(statement)
     // 旧库升级：principals 在 rc.55 之前没有 session_id 列（只增列，不改既有数据）。
     // 索引必须排在 ALTER 之后，否则旧形状的库一打开就 no such column（B-5）。

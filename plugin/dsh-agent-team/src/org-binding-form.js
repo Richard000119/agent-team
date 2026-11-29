@@ -158,6 +158,26 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
     useEffect(()=>{alive.current=true;return()=>{alive.current=false;epoch.current++}},[]);
     useEffect(()=>{const ticket=++epoch.current;if(!active||!open)return;setAck(false);setError('');try{setJournal(restore(workspaceId));setJournalError('')}catch(error){setJournalError(error.message)}inspect(ticket).catch(error=>{if(valid(ticket))setError(failure(error))});return()=>{epoch.current++;setFresh(false)}},[workspaceId,active,open]);
     const preview=orgBindingPreview(snapshot,workspaceId,draft.kind),legacy=snapshot?.org?.legacyBindings?.[draft.kind==='overall-commander'?'overallCommander':'commander'];
+    // Organization writes are reserved by the host authority and settled by the org model. A
+    // crash between the two leaves a record with no binding and no verdict; before this panel
+    // offered a way out, such a row simply blocked every later action forever.
+    const unsettledOps=(snapshot?.org?.orgOperations||[]).filter(row=>row.unsettled);
+    async function settleOrg(row,action){
+      if(flight.current)return;
+      flight.current=true;setBusy(true);setError('');const ticket=epoch.current;
+      try{
+        const body={action,workspaceId,operationId:row.operationId,confirmed:true};
+        if(action==='org-abandon')body.reason='界面收口无法核实的组织写操作';
+        const result=await api(body);
+        if(!valid(ticket))return;
+        if(action==='org-reconcile'){
+          const state=result.operation?.state??'unknown',message=result.operation?.error?.message;
+          setNotice('已查证 '+row.operationId+'：'+state+(message?'——'+message:'')+(state==='unknown'?'（确认可以放弃时可作废本地记录）':''));
+        }else setNotice('已作废 '+row.operationId+' 的本地记录；宿主上的绑定没有改动');
+        await inspect(ticket);
+      }catch(error){if(valid(ticket))setError(failure(error))}
+      finally{flight.current=false;if(alive.current)setBusy(false)}
+    }
     async function send(work,ticket){
       try{
         const result=await api(work.payload);
@@ -216,6 +236,15 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
         h('button',{className:'atw-primary',type:'submit',disabled:busy||!ack||!fresh||!!journal&&!journal.completed||!!journalError||draft.mode==='bind'&&(!draft.sessionId||preview.revision===null)||draft.mode==='unbind'&&(!current||preview.revision===null)||draft.mode==='legacy'&&!legacy},'提交组织变更')),
       h('h3',null,'遗留信息待确认'),h('details',{className:'atw-disclosure'},h('summary',null,'查看遗留绑定原文'),h('pre',{className:'atw-technical'},encode(snapshot?.org?.legacyBindings||{}))),h('details',{className:'atw-disclosure'},h('summary',null,'组织投影和历史原文（只读）'),h('pre',{className:'atw-technical'},encode(snapshot?.org||{}))),
       journal?h('div',null,h('p',{className:'atw-id'},'原组织请求：'+journal.payload.requestId),journal.operationId?h('p',{className:'atw-id'},'原 operationId：'+journal.operationId):null,h('details',{className:'atw-disclosure'},h('summary',null,'原组织请求详情'),h('pre',{className:'atw-technical'},encode(journal.payload))),!journal.completed?h('button',{type:'button',disabled:busy||!!journal.rejected,onClick:recover},journal.operationId?'查证并补记原组织请求':'按原请求幂等重试'):null,journal.completed||journal.rejected?h('button',{type:'button',disabled:busy,onClick:correct},'重新核对并返回编辑'):null):null,
+      unsettledOps.length?h('div',{className:'atw-form-section'},
+        h('h3',null,'未结算的组织写操作（'+unsettledOps.length+'）'),
+        h('p',{className:'atw-muted'},'这些记录停在半途：既没有绑定，也没有结论，会一直挡着后续动作。查证只读取目标槽位并把结论写回记录；作废只改本地记录，宿主上的绑定不动，也不会新建会话。'),
+        unsettledOps.map(row=>h('div',{key:row.operationId,className:'atw-row'},
+          h('span',{className:'atw-id'},(row.action==='org-bind'?'绑定':'撤销')+' · '+(row.slot||'未记录槽位')+' · '+row.state),
+          h('span',{className:'atw-muted'},row.createdAt?new Date(row.createdAt).toLocaleString():''),
+          row.error?.message?h('p',{className:'atw-muted'},row.error.message):null,
+          h('button',{type:'button',disabled:busy,onClick:()=>settleOrg(row,'org-reconcile')},'查证'),
+          h('button',{type:'button',disabled:busy,onClick:()=>settleOrg(row,'org-abandon')},'作废本地记录')))):null,
       !fresh?h('p',{role:'status'},'组织快照尚未重新核实；停止新写入。'):null,error?h('p',{role:'alert'},error):null,journalError?h('p',{role:'alert'},journalError):null,notice?h('p',{role:'status'},notice):null):null);
   }
   return {OrgBindings,ProjectCommanders};

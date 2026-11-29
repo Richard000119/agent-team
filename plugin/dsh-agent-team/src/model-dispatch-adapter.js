@@ -1,6 +1,6 @@
 import {createHash,randomUUID} from 'node:crypto'
-import {readFile,realpath} from 'node:fs/promises'
-import {join,resolve} from 'node:path'
+import {realpath} from 'node:fs/promises'
+import {join} from 'node:path'
 import {spawn} from 'node:child_process'
 import {createRootAuthority} from './root-authority.js'
 

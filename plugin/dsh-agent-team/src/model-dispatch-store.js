@@ -1,7 +1,7 @@
-import {DatabaseSync} from 'node:sqlite'
 import {randomUUID,canonical,sha256,fail} from './model-dispatch-adapter.js'
 import {mkdirSync,realpathSync,lstatSync,existsSync} from 'node:fs'
 import {join} from 'node:path'
+import {openSqliteReadOnly,openSqliteWritable} from './sqlite-helper.js'
 export function taskOccupancyKey(ref) {
  const keys=['workspaceKey','missionId','missionGeneration','taskEntityId','taskGeneration']
  if(!ref||keys.some(k=>typeof ref[k]!=='string'||!ref[k]))fail('TASK_BINDING_UNAVAILABLE',409)
@@ -19,9 +19,8 @@ export function createDispatchStore({root,readOnly=false}) {
   if(existsSync(directory)&&lstatSync(directory).isSymbolicLink())fail('PATH_FORBIDDEN',403)
   if(existsSync(file)&&lstatSync(file).isSymbolicLink())fail('PATH_FORBIDDEN',403)
   if(!existsSync(file))return {readOnly:true,absent:true,reason:'STORE_ABSENT',close(){},get:()=>null,recover:refused,prepare:refused,reserve:refused,update:refused}
-  const roDb=new DatabaseSync(`file:${file.replace(/\\/g,'/')}?mode=ro&immutable=1`)
+  const roDb=openSqliteReadOnly(file)
   try{
-   roDb.exec('PRAGMA query_only=ON;')
    const v=roDb.prepare('PRAGMA user_version').get().user_version
    if(v!==2)fail('SCHEMA_UNSUPPORTED',503)
    return {readOnly:true,absent:false,close(){roDb.close()},
@@ -33,10 +32,9 @@ export function createDispatchStore({root,readOnly=false}) {
  mkdirSync(directory,{recursive:true})
  if(lstatSync(directory).isSymbolicLink())fail('PATH_FORBIDDEN',403)
  if(existsSync(file)&&lstatSync(file).isSymbolicLink())fail('PATH_FORBIDDEN',403)
- const db=new DatabaseSync(file)
+ const db=openSqliteWritable(file)
  function transaction(fn){db.exec('BEGIN IMMEDIATE');try{const r=fn();db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}
  try{
-  db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL;')
   // Serialize schema validation and only initialize an empty database. Reopening
   // an initialized store must not rewrite the schema or change the journal mode.
   transaction(()=>{

@@ -1,15 +1,14 @@
-import {DatabaseSync} from 'node:sqlite'
 import {randomUUID, createHash} from 'node:crypto'
 import {realpathSync, mkdirSync, lstatSync, existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {canonicalize} from './p0-contract.js'
 import {rootError} from './session-root-adapter.js'
+import {openSqliteReadOnly, openSqliteWritable} from './sqlite-helper.js'
 
 export const rootFingerprint = value => createHash('sha256').update(canonicalize(value)).digest('hex')
 const fail = (code, status = 409) => { throw rootError(code, status) }
 const parse = row => row ? JSON.parse(row.value) : null
 const readOnlyRefused = () => fail('STORAGE_UNAVAILABLE', 503)
-const readOnlyUri = file => `file:${file.replace(/\\/g, '/')}?mode=ro&immutable=1`
 
 // WB-NEXT-005 (c1 §2.6): `readOnly:true` opens the EXISTING database through a
 // read-only URI (mode=ro&immutable=1, no WAL shadow files) and NEVER mkdirs or
@@ -33,15 +32,13 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
     if (lstatSync(directory).isSymbolicLink()) fail('PATH_FORBIDDEN', 403)
     if (existsSync(file) && lstatSync(file).isSymbolicLink()) fail('PATH_FORBIDDEN', 403)
   }
-  const db = readOnly ? new DatabaseSync(readOnlyUri(file)) : new DatabaseSync(file)
+  const db = readOnly ? openSqliteReadOnly(file) : openSqliteWritable(file, {journalMode: 'DELETE'})
   try {
     if (readOnly) {
-      db.exec('PRAGMA query_only=ON;')
       const version = db.prepare('PRAGMA user_version').get().user_version
       if (![0,1,2].includes(version)) fail('SCHEMA_UNSUPPORTED', 503)
       if (!version && db.prepare("SELECT name FROM sqlite_master WHERE type='table'").get()) fail('SCHEMA_UNSUPPORTED', 503)
     } else {
-    db.exec('PRAGMA busy_timeout=5000; PRAGMA synchronous=FULL; PRAGMA journal_mode=DELETE;')
     db.exec('BEGIN IMMEDIATE')
     const version = db.prepare('PRAGMA user_version').get().user_version
     if (![0,1,2].includes(version)) fail('SCHEMA_UNSUPPORTED', 503)
@@ -68,6 +65,10 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
     catch (error) { db.exec('ROLLBACK'); throw error }
   }
   const getOperation = (actor, id) => parse(db.prepare('SELECT value FROM operations WHERE actor=? AND operation_id=?').get(actor,id))
+  // The operator console has to settle operations another actor reserved (org-* belongs to
+  // `org-owner`), so it needs a lookup that is not scoped to one actor. Session identities
+  // keep using getOperation and never reach across actors.
+  const findOperation = id => parse(db.prepare('SELECT value FROM operations WHERE operation_id=? ORDER BY rowid DESC LIMIT 1').get(id))
   const getBinding = id => parse(db.prepare('SELECT value FROM bindings WHERE binding_id=?').get(id))
   const bySession = id => parse(db.prepare('SELECT value FROM bindings WHERE session_id=?').get(id))
   const hasRevisions = !!db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='slot_revisions'").get()
@@ -199,7 +200,11 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
     return revisions
   }
   const listBindings = () => db.prepare('SELECT value FROM bindings ORDER BY slot,scope').all().map(parse)
-  return {file, readOnly, absent: false, reserve, claim, update, bind, unbind, getOperation, getBinding, bySession, modelStateFor, slotRevisions, listBindings,
+  // Newest first, so a recovery panel shows the attempt the operator just made.
+  const listOperations = (actor = null) => (actor
+    ? db.prepare('SELECT value FROM operations WHERE actor=? ORDER BY rowid DESC').all(actor)
+    : db.prepare('SELECT value FROM operations ORDER BY rowid DESC').all()).map(parse)
+  return {file, readOnly, absent: false, reserve, claim, update, bind, unbind, getOperation, findOperation, getBinding, bySession, modelStateFor, slotRevisions, listBindings, listOperations,
     close() { db.close() }}
 }
 
@@ -208,7 +213,7 @@ export function createSessionRootStore({root, readOnly = false} = {}) {
 export function createLazySessionRootStore({root}) {
   let writable,closed=false
   const writeMethods=['reserve','claim','update','bind','unbind']
-  const readMethods=['getOperation','getBinding','bySession','modelStateFor','slotRevisions','listBindings']
+  const readMethods=['getOperation','findOperation','getBinding','bySession','modelStateFor','slotRevisions','listBindings','listOperations']
   const access={close(){closed=true;writable?.close();writable=undefined}}
   for(const method of writeMethods)access[method]=(...args)=>{
     if(closed)readOnlyRefused()

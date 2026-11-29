@@ -66,6 +66,9 @@ export const OPERATION_CAPABILITY = Object.freeze({
   'session-root-ensure': 'sessionCreate', 'session-root-bind': 'roleBind',
   'command-message-send': 'roleBind', 'command-message-reply': 'roleBind', 'command-message-review': 'roleBind',
   'org-bind': 'roleBind', 'org-unbind': 'roleBind', 'org-profile': 'ledgerWrite', 'org-dispatch': 'taskDispatch',
+  // 0.7.3 recovery entries for organization writes: same gate as session-root-abandon /
+  // command-message-reconcile (they settle a roots-ledger binding operation, never create one).
+  'org-reconcile': 'roleBind', 'org-abandon': 'roleBind',
   'p0-bind': 'ledgerWrite', 'p0-draft-save': 'ledgerWrite', 'p0-reference-freeze': 'ledgerWrite',
   'p0-plan-confirm': 'ledgerWrite', 'p0-plan-cancel': 'ledgerWrite',
   'ai-draft-generate': 'aiDraft', 'ai-draft-status': 'aiDraft', 'ai-draft-cancel': 'aiDraft',

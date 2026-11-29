@@ -6,7 +6,7 @@ import { sessionPickerReason, sessionPickerErrorText, renderSessionPicker } from
 import { createDispatchWorkbench } from './dispatch-form.js'
 import { createOrgBindingWorkbench, workbenchApiError } from './org-binding-form.js'
 import { applyBatchDraftResult, batchDraftKey, batchDraftParse, batchDraftState, batchDraftTemplate, nextBatchDraft } from './batch-draft.js'
-﻿/* Dependency-free desktop workbench client. React is supplied by the host. */
+/* Dependency-free desktop workbench client. React is supplied by the host. */
 const API = '/api/agent-team'
 // The model dispatch contract has its own exact route. It is never reached through
 // the legacy command / agent-message / context-save surface.
@@ -25,7 +25,6 @@ const SESSION_LINK_API = '/api/agent-team/session-link'
 const MODEL_ERROR_CODES = ['CHOICE_REQUIRED', 'INVALID_ACTION', 'UNKNOWN_FIELD', 'MISSING_FIELD', 'REQUEST_ID_REQUIRED', 'CONFIRM_REQUIRED', 'OWNER_REQUIRED', 'ROUTE_NOT_ALLOWED', 'PREVIEW_NOT_FOUND', 'DISPATCH_NOT_FOUND', 'SOURCE_OR_TEMPLATE_CHANGED', 'PREVIEW_HASH_MISMATCH', 'REQUEST_ID_CONFLICT', 'PENDING_DISPATCH_EXISTS', 'DISPATCH_DISABLED', 'BACKEND_UNAVAILABLE', 'DISPATCH_UNAVAILABLE', 'MODEL_SERVICES_UNAVAILABLE', 'TASK_BINDING_UNAVAILABLE']
 const MODEL_ERROR_TEXT = {
   BINDING_STALE: '指挥绑定已变化，旧预览已停用；请重新准备并人工确认。',
-  ROLE_NOT_BOUND: '当前会话已无指挥身份；请重新核对绑定。',
   ROOT_REQUIRED: '请选择真实普通根会话。',
   WORKSPACE_FORBIDDEN: '当前会话无权操作此工作区。',
   MANAGEMENT_FORBIDDEN: '当前身份无权分派。',
@@ -3054,8 +3053,17 @@ function BatchBoard({ workspaceId, active, onOpenTask, onViewArtifact }) {
     }, [workspaceId, rootId, active, mode, refresh])
     useEffect(() => {
       if (active === false || mode !== 'project' || !projectAuto) return
-      const interval = setInterval(refresh, 5000)
-      return () => clearInterval(interval)
+      // Same policy as the Manager poll: a hidden page does not keep spawning snapshot
+      // (Python) / observe / agents requests; coming back refreshes once, then resumes.
+      let interval
+      const start = () => {
+        clearInterval(interval)
+        if (globalThis.document?.hidden) return
+        interval = setInterval(refresh, 5000)
+      }
+      const onVisibility = () => { if (!globalThis.document?.hidden) refresh(); start() }
+      start(); globalThis.document?.addEventListener?.('visibilitychange', onVisibility)
+      return () => { clearInterval(interval); globalThis.document?.removeEventListener?.('visibilitychange', onVisibility) }
     }, [active, mode, projectAuto, refresh])
     useEffect(() => {
       if (active === false || mode !== 'project' || !workspaceId) return

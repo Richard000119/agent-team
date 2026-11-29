@@ -79,3 +79,24 @@ test('resolveTaskRef refuses unknown mission/task and an absent P0 store', t => 
   assert.equal(resolveTaskRef(root, { slug: 'demo', taskId: 'NOPE' }).error, 'TASK_NOT_FOUND')
   assert.equal(resolveTaskRef(root, { slug: '', taskId: 'T-1' }).error, 'INVALID_ARGS')
 })
+
+test('per-entry end offsets let the caller advance past exactly one recorded line', t => {
+  const root = workspace(t)
+  appendCommand(root, { op: 'dispatch-worker', slug: 'demo', taskId: 'T-1' })
+  appendFileSync(join(root, '.agent-team-model-dispatch', 'queue.jsonl'), '{not json}\n')
+  appendCommand(root, { op: 'dispatch-worker', slug: 'demo', taskId: 'T-2' })
+  const read = readCommands(root)
+  assert.equal(read.entries.length, 2)
+  assert.equal(read.ends.length, 2)
+  assert.ok(read.ends[0] < read.ends[1] && read.ends[1] === read.offset)
+  // A slow/crashed batch after recording only the first entry resumes at the second.
+  advanceCursor(root, read.ends[0])
+  const resumed = readCommands(root)
+  assert.deepEqual(resumed.entries.map(entry => entry.taskId), ['T-2'])
+  assert.equal(resumed.ends[0], read.ends[1])
+})
+
+test('absent queue returns consistent empty shape including ends[]', t => {
+  const root = workspace(t)
+  assert.deepEqual(readCommands(root), { entries: [], offset: 0, ends: [] })
+})
