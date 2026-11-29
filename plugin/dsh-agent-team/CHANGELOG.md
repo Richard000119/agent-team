@@ -1,0 +1,40 @@
+# 变更记录 · dsh-agent-team
+
+## 0.7.0（2026-11-29）
+
+批次可追踪性从设计走到现场可用：一条原始下发能查到每个目标的任务、指定产物版本、审核与回报，目标没结项时显示原因与下一步。
+
+### 新增
+
+- **批次（batch）动作族**，18 个动作全部由 `/api/agent-team` 提供，`batch-api` 对每个动作做精确字段校验：
+  - 建批与派发：`batch-create`、`batch-dispatch-target`、`batch-reconcile`、`batch-attach-dispatch`；
+  - 接单：`batch-accept-target`、`batch-accept-reconcile`，接单要求目标工作区当前的项目指挥（会话主体 + 槽位 + 绑定三元组），控制台 owner 一律拒绝；
+  - 交付链：`task-submit`、`task-review`、`batch-report-target`，审核按主体键判独立性，同一主体审自己返回 `SELF_REVIEW_FORBIDDEN`；
+  - 收口：`batch-waive-target`（显式豁免，记录理由/范围/主体/时间，保留未结算查证项）、`batch-close`（逐目标必须采纳当前回报或显式豁免，同一事务校验 revision 与目标快照，写 `close_decision` 与 `basisHash`）；
+  - 只读：`batch-get`、`batch-list`、`batch-board`、`batch-artifacts`、`batch-summary`。
+- **共享看板与产物索引（P1）**：项目页新增「批次看板」标签，按批次列出目标、派发回执、账本任务、提交版本与清单哈希、审核结论与独立性依据、回报、未回报原因；每行给出角色化的下一步提示（`guideFor`：项目指挥 / 执行者 / 独立审核者）与可复制模板；产物索引可展开每个提交的 manifest、冻结位置与审核记录。
+- **多行下发草稿**：`src/batch-draft.js` 提供分段解析（`### 目标编号` 分段），按原格式保留正文（含 CRLF、行尾空格、段内空行），解析失败保留原稿并只显示一条错误；草稿按工作区 + 批次存 localStorage。
+- **关批依据可回看**：`batch-close` 写入的 `close_decision` 现在同时出现在 `batch-board` 与 `batch-get`（此前 `batch-get` 缺该列），关批后可回看每目标采纳的回报或豁免、依据哈希。
+
+### 现场修复（2026-11-29 排查后）
+
+- **总指挥作用域**：`overall-commander` 的作用域是 `*`，此前只在它登记的那一行出现。现在每个工作区行都能看到总指挥状态；「指挥站」标记只看绑定所在行。
+- **没有真实会话就不算已设置**：绑定记录存在还不够，要 `sessions.get` 或会话持久化能看到 header 才算已设置；否则按未设置处理并给出 `overallState`（`unbound` / `session-missing` / `ready`），界面标题改「全局指挥官」并说明未设置原因。现场那条指向 1 字节空壳会话的幽灵绑定已解除。
+- **未绑定项目指挥的提示**：`guideFor` 增加「目标工作区还没有项目指挥：先绑定再下发」，不再提示一条一定会被 `ROLE_NOT_BOUND` 拒绝的派发；看板行同时显示实时指挥（会话、绑定、代数）或「未绑定」。
+- **只有下发没有回执**：6 条卡在 `dispatching` 的 `pc-ensure-*` 与 1 条 unknown 已用同一 operationId 重放 `session-root-ensure` 查证后作废（9/9 结算），证据 `projects/batch-traceability/artifacts/BT-ACCEPT-01/evidence/stuck-ops-settle.json`。
+
+### 验收
+
+- 现场验收（BT-ACCEPT-01）四条标准经四轮独立审核通过：两条真实链路（`fe58bc6f` 接单→提交→独立审核→回报→关批 9/9；`7296359b` 自审 409 + 关批只读守卫 12/12）、重启重建 7/7、全量套件 1195 例（1192 通过、3 跳过、0 失败）。
+- 账本：`%LOCALAPPDATA%\dsh-agent-team\.agent-team-manager\batch-traceability\batches.sqlite3`；验收档案 `projects/batch-traceability/artifacts/BT-ACCEPT-01/`。
+
+### 已知边界
+
+- **投递未知**（`unknown`）没有产出现场样本：`batch-reconcile` 与 `ATTEMPT_UNSETTLED` 关批守卫只有单测覆盖。
+- **独立性**：现场审核是 `owner-peer`（`distinct` 为真、`verified` 为假），还没走到 `host-live-share` 三元组核验。
+- **冻结产物落点**：按 `canonicalRoot` 落在工作区根的 `artifacts/<task-id>/submissions/<submission-id>/deliverables/`，与契约 §6 的 `evidence/`、`review/` 子目录仍有偏差。
+- **前端无自动化**：批次看板的行为由 API 层用例与构建产物逐字节一致断言覆盖，没有浏览器端用例。
+
+## 0.6.x 及更早
+
+详见 `docs/` 下各阶段契约与 `projects/*/reports/` 的阶段报告。

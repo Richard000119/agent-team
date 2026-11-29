@@ -5,9 +5,9 @@
 
 | 项 | 值 |
 |---|---|
-| 源码版本 | `0.7.0-rc.32`（以 `plugin/dsh-agent-team/package.json` 为准，重新验收中） |
-| 当前装盘版本 | `0.7.0-rc.20` 已于 2026-11-27 17:04 装入 web profile（63 个文件与 tgz 逐字节一致）；**待重启宿主加载** |
-| 发布状态 | 未发布；冻结、现场验收、晋级按 016–018 推进 |
+| 源码版本 | `0.7.0`（以 `plugin/dsh-agent-team/package.json` 为准；批次可追踪性已验收，见 `plugin/dsh-agent-team/CHANGELOG.md`） |
+| 当前装盘版本 | `0.7.0` 装盘并重启生效；`GET /api/agent-team` 应回 `0.7.0`，批次动作 18 个齐全 |
+| 发布状态 | 0.7.0 已发布；现场验收档案见 `projects/batch-traceability/artifacts/BT-ACCEPT-01/` |
 | 运行时真值 | `/api/agent-team` 的 `capabilities` 响应，而不是本文 |
 
 一句话说完边界：**它是让「人做决定、Agent 干活、证据可核」的指挥台，不是后台常驻调度器，也不是文件系统的安全隔离边界。**
