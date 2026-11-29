@@ -1246,6 +1246,158 @@ function buildMemberTopology({rootId, members, projects, organization}) {
   return {teams, unattached: [...byId.values()].filter(member => !visited.has(member.id))}
 }
 
+/**
+ * 纯函数：基于任务账本 `depends_on` 构造任务依赖树（兼容菱形 DAG、缺失依赖与循环依赖）。
+ *
+ * 所有状态均严格来自账本字段（`status` / `depends_on`），不推断、不改写任何业务状态。
+ * - 菱形多父节点：首次出现处展开完整子树，其余上游下渲染轻量引用节点（`ref: true`），避免指数级重复。
+ * - 循环依赖或自环：检测并隔离到 `cycles`，不陷入死循环，也不静默丢弃任务。
+ */
+function buildTaskDependencyTree(tasks, { match } = {}) {
+  const list = Array.isArray(tasks) ? tasks.filter(task => task && typeof task.id === 'string' && task.id) : []
+  const byId = new Map()
+  for (const task of list) {
+    if (!byId.has(task.id)) byId.set(task.id, task)
+  }
+
+  const dependents = new Map()
+  const metaById = new Map()
+  for (const task of byId.values()) dependents.set(task.id, [])
+
+  for (const task of byId.values()) {
+    const rawDeps = Array.isArray(task.depends_on) ? task.depends_on : []
+    const seen = new Set()
+    const knownDeps = []
+    const missingDeps = []
+    let selfDep = false
+    for (const dep of rawDeps) {
+      if (typeof dep !== 'string' || !dep || seen.has(dep)) continue
+      seen.add(dep)
+      if (dep === task.id) {
+        selfDep = true
+        continue
+      }
+      if (byId.has(dep)) {
+        knownDeps.push(dep)
+        dependents.get(dep).push(task.id)
+      } else {
+        missingDeps.push(dep)
+      }
+    }
+    const waitingDeps = knownDeps.filter(depId => byId.get(depId).status !== 'completed')
+    const blockedByFailed = knownDeps.some(depId => ['blocked', 'cancelled'].includes(byId.get(depId).status))
+    const blockedByUpstream = waitingDeps.length > 0 || missingDeps.length > 0 || selfDep
+    const ready = task.status === 'pending' && !blockedByUpstream
+    const matched = typeof match === 'function' ? Boolean(match(task)) : true
+    metaById.set(task.id, {
+      task,
+      id: task.id,
+      knownDeps,
+      missingDeps,
+      waitingDeps,
+      blockedByUpstream,
+      blockedByFailed,
+      selfDep,
+      ready,
+      matched,
+      downstreamCount: 0,
+    })
+  }
+
+  for (const [id, childrenIds] of dependents.entries()) {
+    metaById.get(id).downstreamCount = childrenIds.length
+  }
+
+  const expanded = new Map() // id -> primaryParentId (null for roots)
+  const expandedNodes = new Map() // id -> full node (for ref subtreeMatched lookup)
+  let maxDepth = 0
+
+  function buildNode(id, depth, parentId, ancestors) {
+    if (depth > maxDepth) maxDepth = depth
+    const meta = metaById.get(id)
+    if (expanded.has(id)) {
+      const target = expandedNodes.get(id)
+      return {
+        ...meta,
+        depth,
+        ref: true,
+        cycleRef: ancestors.has(id),
+        primaryParentId: expanded.get(id),
+        subtreeMatched: target ? target.subtreeMatched : meta.matched,
+        children: [],
+      }
+    }
+    expanded.set(id, parentId)
+    const nextAncestors = new Set(ancestors)
+    nextAncestors.add(id)
+    const node = {
+      ...meta,
+      depth,
+      ref: false,
+      cycleRef: false,
+      primaryParentId: parentId,
+      subtreeMatched: meta.matched,
+      children: [],
+    }
+    expandedNodes.set(id, node)
+    const childIds = dependents.get(id) || []
+    for (const childId of childIds) {
+      const childNode = buildNode(childId, depth + 1, id, nextAncestors)
+      node.children.push(childNode)
+      if (childNode.subtreeMatched) node.subtreeMatched = true
+    }
+    return node
+  }
+
+  const rootIds = [...byId.values()]
+    .filter(task => metaById.get(task.id).knownDeps.length === 0)
+    .map(task => task.id)
+
+  const roots = rootIds.map(id => buildNode(id, 0, null, new Set()))
+
+  // Any node not reached from roots belongs to (or depends on) a cycle.
+  const cycles = []
+  const cycleIds = []
+  for (const id of byId.keys()) {
+    if (expanded.has(id)) continue
+    cycleIds.push(id)
+    cycles.push(buildNode(id, 0, null, new Set()))
+  }
+
+  // Re-propagate subtreeMatched for reference nodes created before their target finished.
+  function syncRefMatches(node) {
+    if (node.ref) {
+      const target = expandedNodes.get(node.id)
+      if (target) node.subtreeMatched = target.subtreeMatched
+      return node.subtreeMatched
+    }
+    let any = node.matched
+    for (const child of node.children) {
+      if (syncRefMatches(child)) any = true
+    }
+    node.subtreeMatched = any
+    return any
+  }
+  roots.forEach(syncRefMatches)
+  cycles.forEach(syncRefMatches)
+
+  const allMetas = [...metaById.values()]
+  const summary = {
+    total: allMetas.length,
+    roots: roots.length,
+    ready: allMetas.filter(m => m.ready).length,
+    blocked: allMetas.filter(m => m.task.status === 'blocked' || m.blockedByFailed || m.missingDeps.length > 0).length,
+    completed: allMetas.filter(m => m.task.status === 'completed').length,
+    inProgress: allMetas.filter(m => m.task.status === 'in_progress').length,
+    review: allMetas.filter(m => m.task.status === 'review').length,
+    cycleCount: new Set([...cycleIds, ...allMetas.filter(m => m.selfDep).map(m => m.id)]).size,
+    cycleIds: [...new Set([...cycleIds, ...allMetas.filter(m => m.selfDep).map(m => m.id)])],
+    maxDepth: allMetas.length ? maxDepth + 1 : 0,
+  }
+
+  return { roots, cycles, summary }
+}
+
 // 批次下发草稿：多行原格式保留 + 解析失败保稿（BT-P1-01 AC-2）。
 //
 // 草稿是操作者手写或粘贴的多行文本，按「### 目标编号」分段。这里只做两件事：
@@ -2603,6 +2755,7 @@ const COCKPIT_CSS = `
 .atw-prio.PX{color:var(--atw-muted);background:var(--atw-bg);border-color:var(--atw-line)}
 .atw-teamlist{display:flex;flex-direction:column;overflow:auto;flex:1;min-height:0;overscroll-behavior:contain}
 .atw-topology{margin-block:12px}.atw-topology-list{list-style:none;margin:8px 0;padding-inline-start:12px;border-inline-start:1px solid var(--atw-line)}.atw-topology-list>li{margin-block:8px;min-width:0;overflow-wrap:anywhere}.atw-topology summary{cursor:pointer}.atw-topology-heading{margin-block:8px}.atw-topology .atw-member{margin-top:6px}
+.atw-view-switch{display:inline-flex;align-items:center;gap:3px;padding:3px;border-radius:8px;background:color-mix(in srgb,var(--atw-line) 24%,var(--atw-bg));border:1px solid var(--atw-line);flex-wrap:wrap}.atw-view-switch>button{min-height:26px;padding:2px 10px;font-size:12px;border-color:transparent;background:transparent;box-shadow:none;border-radius:6px;white-space:nowrap}.atw-view-switch>button[aria-pressed=true]{background:var(--atw-card);border-color:var(--atw-line);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08)}.atw-agents-switch-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}.atw-task-tree-wrap{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}.atw-tree-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card)}.atw-tree-summary-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.atw-tree-list{list-style:none;margin:6px 0 0;padding-inline-start:20px;border-inline-start:2px solid var(--atw-line)}.atw-tree-list.atw-tree-roots{margin-top:0;padding-inline-start:0;border-inline-start:0}.atw-tree-item{position:relative;margin-block:8px;min-width:0}.atw-tree-list:not(.atw-tree-roots)>.atw-tree-item::before{content:"";position:absolute;left:-20px;top:18px;width:14px;border-top:2px solid var(--atw-line)}.atw-tree-row{display:flex;align-items:stretch;gap:6px;min-width:0}.atw-tree-toggle{width:24px;min-width:24px;min-height:28px;padding:0!important;flex:none;align-self:center;display:inline-flex;align-items:center;justify-content:center;font-size:11px;border-radius:6px}.atw-tree-card{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;text-align:left;padding:10px 12px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card);transition:border-color 140ms,box-shadow 140ms}.atw-tree-card:hover{border-color:var(--atw-accent);box-shadow:0 2px 8px rgba(0,0,0,.05)}.atw-tree-card[data-ready=true]{border-color:color-mix(in srgb,#14a184 55%,var(--atw-line));background:color-mix(in srgb,#14a184 5%,var(--atw-card))}.atw-tree-card[data-status=blocked]{border-color:color-mix(in srgb,#dc7950 60%,var(--atw-line))}.atw-tree-card[data-dim=true]{opacity:.58}.atw-tree-card-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}.atw-tree-title{font-weight:650;font-size:13px;overflow-wrap:anywhere;min-width:0}.atw-tree-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--atw-muted)}.atw-tree-ref{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px dashed var(--atw-line);border-radius:7px;background:var(--atw-bg);color:var(--atw-muted);font-size:12px;text-align:left}.atw-tree-ref:hover{border-color:var(--atw-accent);color:var(--atw-text)}
 .atw-teamrow{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:3px 9px;align-items:center;width:100%;text-align:left;padding:7px 10px;background:none;border:0;border-bottom:1px solid var(--atw-line);border-radius:6px;transition:background-color 140ms}
 .atw-teamrow:hover{background:color-mix(in srgb,var(--atw-line) 25%,transparent)}
 .atw-teamrow .atw-dot{grid-column:1;grid-row:1/span 2}
@@ -4162,6 +4315,8 @@ function buildClient(React) {
     const [snapshotErrors, setSnapshotErrors] = useState([])
     const [slug, setSlug] = useState('')
     const [tab, setTab] = useState('observe')
+    const [taskView, setTaskView] = useState('kanban')
+    const [collapsedTreeIds, setCollapsedTreeIds] = useState({})
     const [observeData, setObserveData] = useState(null)
     const [observeError, setObserveError] = useState('')
     const [expandedSession, setExpandedSession] = useState('')
@@ -4542,10 +4697,90 @@ function buildClient(React) {
       // fourth branch here; it was unreachable, so no test could pin it,
       // and a mutation to it survived the suite.
       const decisionLabel=task=>task.userAcceptance?.latest?.decision==='changes_requested'?'（修改后待复验）':task.userAcceptance?.stale?'（验收过时）':'（审核已通过）'
+      const hasFilter = Boolean(team || search.trim())
+      const taskMatches = task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.summary}`.toLowerCase().includes(search.toLowerCase())
+      const stateLabel = status => STATES.find(item => item[0] === status)?.[1] || status || '未知'
+      const renderWorkViewSwitcher = activeView => h('div', { className: 'atw-view-switch', role: 'group', 'aria-label': '任务与拓扑视图切换' },
+        h('button', { type: 'button', 'aria-pressed': activeView === 'kanban', onClick: () => { setTaskView('kanban'); if (tab !== 'tasks') setTab('tasks') } }, '状态看板'),
+        h('button', { type: 'button', 'aria-pressed': activeView === 'tree', onClick: () => { setTaskView('tree'); if (tab !== 'tasks') setTab('tasks') } }, '依赖树'),
+        h('button', { type: 'button', 'aria-pressed': activeView === 'topology', onClick: () => { if (tab !== 'agents') setTab('agents') } }, '成员拓扑图'))
+      function renderTaskTree() {
+        const tree = buildTaskDependencyTree(tasks, { match: hasFilter ? taskMatches : null })
+        const parentIds = []
+        const collectParents = node => {
+          if (!node.ref && node.children.length) parentIds.push(node.id)
+          node.children.forEach(collectParents)
+        }
+        tree.roots.forEach(collectParents)
+        tree.cycles.forEach(collectParents)
+        const toggleNode = id => setCollapsedTreeIds(old => ({ ...old, [id]: !old[id] }))
+        const expandAll = () => setCollapsedTreeIds({})
+        const collapseAll = () => setCollapsedTreeIds(Object.fromEntries(parentIds.map(id => [id, true])))
+        function renderNode(node, pathKey) {
+          if (hasFilter && !node.subtreeMatched) return null
+          const key = `${pathKey}/${node.id}${node.ref ? ':ref' : ''}`
+          if (node.ref) {
+            return h('li', { key, className: 'atw-tree-item' },
+              h('button', { type: 'button', className: 'atw-tree-ref', onClick: () => open('task', { taskId: node.id }) },
+                `${node.cycleRef ? '↻ 循环指向' : '↳ 已在上方展开'}：${node.id} · ${node.task.title}`,
+                node.primaryParentId && !node.cycleRef ? h('span', { className: 'atw-mini-badge' }, `主上游 ${node.primaryParentId}`) : null))
+          }
+          const visibleChildren = node.children.filter(child => !hasFilter || child.subtreeMatched)
+          const collapsed = Boolean(collapsedTreeIds[node.id])
+          return h('li', { key, className: 'atw-tree-item' },
+            h('div', { className: 'atw-tree-row' },
+              visibleChildren.length ? h('button', {
+                type: 'button', className: 'atw-tree-toggle',
+                'aria-label': collapsed ? `展开 ${node.id} 下游任务` : `折叠 ${node.id} 下游任务`,
+                'aria-expanded': !collapsed,
+                onClick: () => toggleNode(node.id),
+              }, collapsed ? '▸' : '▾') : null,
+              h('button', {
+                type: 'button', className: 'atw-tree-card',
+                'data-status': node.task.status,
+                'data-ready': node.ready ? 'true' : undefined,
+                'data-dim': hasFilter && !node.matched ? 'true' : undefined,
+                onClick: () => open('task', { taskId: node.id }),
+              },
+                h('div', { className: 'atw-tree-card-head' },
+                  h('i', { className: `atw-dot ${node.task.status}` }),
+                  h('span', { className: 'atw-id atw-muted' }, node.id),
+                  h('span', { className: 'atw-tree-title' }, node.task.title),
+                  h('span', { className: 'atw-mini-badge' }, stateLabel(node.task.status)),
+                  node.ready ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, '可开工') : null,
+                  node.blockedByFailed ? h('span', { className: 'atw-mini-badge atw-danger' }, '上游阻塞') : null,
+                  node.missingDeps.length ? h('span', { className: 'atw-mini-badge atw-danger' }, `缺失依赖 ${node.missingDeps.join(', ')}`) : null),
+                h('div', { className: 'atw-tree-meta' },
+                  h('span', { className: 'atw-pill' }, node.task.team),
+                  h('span', null, node.task.role),
+                  node.task.assignee ? h('span', null, `执行者 ${node.task.assignee}`) : null,
+                  node.knownDeps.length > 1 ? h('span', null, `全部前置：${node.knownDeps.join(', ')}`) : null,
+                  node.downstreamCount ? h('span', null, `下游 ${node.downstreamCount}`) : null))),
+            visibleChildren.length && !collapsed ? h('ul', { className: 'atw-tree-list' }, ...visibleChildren.map(child => renderNode(child, key))) : null)
+        }
+        const rootElements = tree.roots.map(node => renderNode(node, 'root')).filter(Boolean)
+        const cycleElements = tree.cycles.map(node => renderNode(node, 'cycle')).filter(Boolean)
+        return h('section', { className: 'atw-task-tree-wrap', 'aria-label': '任务依赖树' },
+          h('div', { className: 'atw-tree-summary' },
+            h('div', { className: 'atw-tree-summary-badges' },
+              h('span', { className: 'atw-mini-badge' }, `总计 ${tree.summary.total}`),
+              h('span', { className: 'atw-mini-badge' }, `根任务 ${tree.summary.roots}`),
+              h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': tree.summary.ready ? 'ready' : 'inactive' }, `可开工 ${tree.summary.ready}`),
+              h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': tree.summary.blocked ? 'unknown' : 'inactive' }, `阻塞/缺依赖 ${tree.summary.blocked}`),
+              h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': tree.summary.completed ? 'ready' : 'inactive' }, `已完成 ${tree.summary.completed}`),
+              tree.summary.cycleCount ? h('span', { className: 'atw-mini-badge atw-danger' }, `循环依赖 ${tree.summary.cycleCount}`) : null),
+            parentIds.length ? h('div', { className: 'atw-row' },
+              h('button', { type: 'button', className: 'atw-link', onClick: expandAll }, '全部展开'),
+              h('button', { type: 'button', className: 'atw-link', onClick: collapseAll }, '全部折叠')) : null),
+          tree.cycles.length ? h('p', { role: 'alert', className: 'atw-banner atw-warning' }, `检测到循环依赖，已单独列出避免遗漏：${tree.summary.cycleIds.join(', ')}`) : null,
+          !rootElements.length && !cycleElements.length ? empty('当前筛选条件下没有匹配的任务。') : null,
+          rootElements.length ? h('ul', { className: 'atw-tree-list atw-tree-roots' }, ...rootElements) : null,
+          cycleElements.length ? h('div', null, h('h4', { className: 'atw-topology-heading' }, '循环依赖任务'), h('ul', { className: 'atw-tree-list atw-tree-roots' }, ...cycleElements)) : null)
+      }
       return h(React.Fragment, null,
         h('div',{className:'atw-banner'},acceptanceError?h('strong',null,'待决定项：无法统计（验收记录不可读取）'):h('strong',null,`待你决定：${userDecisionTasks.length} 项`),h('p',{className:'atw-muted'},acceptanceError?'本项目的验收状态未知，因此不列出待决定项——列出也无法判断哪一项真的需要你决定。':shownDecisionTasks.map(task=>`${task.id} ${task.title}${decisionLabel(task)}`).join(' · ') || '当前没有待决定任务。'),!acceptanceError&&hiddenDecisionCount>0?h('p',{className:'atw-muted'},`另有 ${hiddenDecisionCount} 项待决定未列出，可在任务看板中查找。`):null,!capabilities?.includes('task-acceptance')?h('p',{role:'alert'},'当前后端不支持验收记录；请安装对应候选版本后再操作。此页不会伪装已保存。'):null,acceptanceError?h('p',{role:'status',className:'atw-muted'},`本项目的验收记录不可读取（已停用，未伪造记录）：${acceptanceError}`):null,button('查看交付并验收',()=>{const first=orderedDecisionTasks[0]||tasks[0];if(first)open('task',{taskId:first.id})},!tasks.length,'atw-primary')),
-        h('div', { className: 'atw-filters' }, h('input', { 'aria-label': '搜索任务', placeholder: '搜索编号、标题、角色、摘要…', value: search, onChange: e => setSearch(e.target.value) }), h('select', { 'aria-label': '团队筛选', value: team, onChange: e => setTeam(e.target.value) }, h('option', { value: '' }, '全部团队'), ...[...new Set(tasks.map(task => task.team))].sort().map(value => h('option', { key: value, value }, value))), button('+ 新增任务', () => open('task-form'), !project || !workspace?.tracker, 'atw-primary')),
-        !tasks.length ? empty('还没有任务。新增任务后，由你明确发送执行指令给 Commander。') : null,
+        h('div', { className: 'atw-filters' }, renderWorkViewSwitcher(taskView), h('input', { 'aria-label': '搜索任务', placeholder: '搜索编号、标题、角色、摘要…', value: search, onChange: e => setSearch(e.target.value) }), h('select', { 'aria-label': '团队筛选', value: team, onChange: e => setTeam(e.target.value) }, h('option', { value: '' }, '全部团队'), ...[...new Set(tasks.map(task => task.team))].sort().map(value => h('option', { key: value, value }, value))), button('+ 新增任务', () => open('task-form'), !project || !workspace?.tracker, 'atw-primary')),
+        !tasks.length ? empty('还没有任务。新增任务后，由你明确发送执行指令给 Commander。') : taskView === 'tree' ? renderTaskTree() :
         h('div', { className: 'atw-board' }, ...STATES.map(([status, label]) => {
           const rows = selectedTasks.filter(task => task.status === status)
           return h('section', { key: status, className: 'atw-column', 'aria-label': label }, h('div', { className: 'atw-column-title' }, h('i', { className: `atw-dot ${status}` }), label, h('span', { className: 'atw-muted' }, rows.length)), ...rows.map(task => h('button', { key: task.id, className: 'atw-card', type: 'button', onClick: () => open('task', { taskId: task.id }) }, h('span', { className: 'atw-id atw-muted' }, task.id), h('h3', null, task.title), h('div', { className: 'atw-row' }, h('span', { className: 'atw-pill' }, task.team), h('span', { className: 'atw-muted' }, task.role)), array(task.depends_on).length ? h('p', { className: 'atw-muted', style: { marginTop: 8 } }, `依赖 ${task.depends_on.join(', ')}`) : null)), !rows.length ? h('p', { className: 'atw-muted', style: { textAlign: 'center', padding: 14 } }, '暂无任务') : null)
@@ -4610,6 +4845,12 @@ function buildClient(React) {
       const agentSnapshot = agentData?.root?.id === rootId ? agentData : null
       const members = array(agentSnapshot?.agents)
       return h(React.Fragment, null,
+        h('div', { className: 'atw-agents-switch-bar' },
+          h('div', { className: 'atw-view-switch', role: 'group', 'aria-label': '任务与拓扑视图切换' },
+            h('button', { type: 'button', 'aria-pressed': false, onClick: () => { setTaskView('kanban'); setTab('tasks') } }, '状态看板'),
+            h('button', { type: 'button', 'aria-pressed': false, onClick: () => { setTaskView('tree'); setTab('tasks') } }, '依赖树'),
+            h('button', { type: 'button', 'aria-pressed': true, onClick: () => {} }, '成员拓扑图')),
+          h('span', { className: 'atw-muted' }, '在状态看板、任务依赖树与真实成员拓扑图之间切换')),
         h('div', { className: 'atw-row' }, h('strong', null, 'Commander 根会话'), h('select', { value: rootId, 'aria-label': '选择 Commander 根会话', disabled: busy, onChange: e => { current.current.rootId = e.target.value; setRootId(e.target.value) }, style: { flex: 1, minWidth: 180 } }, h('option', { value: '' }, '选择此工作区的根会话'), ...roots.map(row => h('option', { key: row.id, value: row.id }, `${rootLabel(row)}${owned(row.id) ? ' · 本工作台' : ''}`))), button('新建普通会话并绑定角色…', () => openRoleBinding('new'), !workspaceId)),
         h('p', { className: 'atw-muted atw-toolbar-note' }, '仅显示 cwd 匹配当前工作区的根会话。既有会话保持原生 owner；创建不会自动执行项目。inactive 仅表示当前不运行，不等于任务完成。'),
         !workspace?.tracker ? h('p', { className: 'atw-banner atw-muted' }, '此项目未启用任务账本。可新建普通会话并绑定角色；任务账本操作需先启用账本。') : null,

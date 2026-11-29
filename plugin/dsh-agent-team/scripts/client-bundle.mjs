@@ -50,6 +50,12 @@ export const CLIENT_MODULES = Object.freeze([
     exports: ['buildMemberTopology'],
   },
   {
+    file: 'src/task-tree.js',
+    importPath: './task-tree.js',
+    label: 'task tree',
+    exports: ['buildTaskDependencyTree'],
+  },
+  {
     file: 'src/batch-draft.js',
     importPath: './batch-draft.js',
     label: 'batch draft',

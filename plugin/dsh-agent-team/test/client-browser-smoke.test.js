@@ -155,7 +155,10 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
                 slug: 'demo-mission',
                 metadata: { slug: 'demo-mission', goal: '完成浏览器冒烟验证' },
                 goal: '完成浏览器冒烟验证',
-                tasks: [{ id: 'T-1', title: '首个测试任务', team: 'engineering', role: 'developer', status: 'in_progress', acceptance: ['测试通过'], depends_on: [] }],
+                tasks: [
+                  { id: 'T-1', title: '首个测试任务', team: 'engineering', role: 'developer', status: 'completed', acceptance: ['测试通过'], depends_on: [] },
+                  { id: 'T-2', title: '下游就绪任务', team: 'engineering', role: 'developer', status: 'pending', acceptance: ['依赖完成'], depends_on: ['T-1'] },
+                ],
                 events: [],
               }]
             : [],
@@ -336,9 +339,20 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('[aria-label="操作指引"]'), { timeout: 5000 })
 
-  // 5. Open Task Board / Project view and switch to BatchBoard tab, verifying mocked batch renders.
+  // 5. Open Task Board / Project view: toggle between 状态看板 / 依赖树 / 成员拓扑图, then verify BatchBoard tab.
   await page.locator('.atw-mission-nav button', { hasText: '任务看板' }).click()
-  await page.waitForFunction(() => document.body.innerText.includes('首个测试任务') || document.body.innerText.includes('批次看板'), { timeout: 8000 })
+  await page.waitForSelector('.atw-board', { timeout: 8000 })
+  await page.locator('.atw-view-switch button', { hasText: '依赖树' }).click()
+  await page.waitForSelector('[aria-label="任务依赖树"] .atw-tree-card', { timeout: 5000 })
+  const treeText = await page.locator('[aria-label="任务依赖树"]').innerText()
+  assert.ok(treeText.includes('T-1') && treeText.includes('T-2') && treeText.includes('可开工'), 'dependency tree must render parent/child tasks and ready badge')
+
+  // Switch directly from 依赖树 → 成员拓扑图 → 状态看板.
+  await page.locator('.atw-view-switch button', { hasText: '成员拓扑图' }).click()
+  await page.waitForFunction(() => document.body.innerText.includes('Commander 根会话'), { timeout: 5000 })
+  await page.locator('.atw-agents-switch-bar .atw-view-switch button', { hasText: '状态看板' }).click()
+  await page.waitForSelector('.atw-board', { timeout: 5000 })
+
   const batchTab = page.locator('button', { hasText: '批次看板' }).first()
   if (await batchTab.count()) {
     await batchTab.click()

@@ -60,6 +60,8 @@ try {
     'src/batch-board-panel.js',
     'src/p0-workbench-panel.js',
     'src/model-dispatch-panel.js',
+    'src/member-topology.js',
+    'src/task-tree.js',
     'src/task-dispatch-auth.js',
     'src/workspace-lifecycle.js',
     'src/bridge.py',
