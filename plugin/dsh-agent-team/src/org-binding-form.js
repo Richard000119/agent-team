@@ -25,12 +25,13 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
   // unless the operator explicitly asks to replace them.
   function ProjectCommanders({workspaceId,disabled,standalone=false,workspaceList=null,statusRows=null,onChanged}) {
     const [opened,setOpen]=useState(standalone),[catalog,setCatalog]=useState(null),[provider,setProvider]=useState(''),[model,setModel]=useState(''),[effort,setEffort]=useState(''),[busy,setBusy]=useState(false),[rows,setRows]=useState([]),[error,setError]=useState('');
+    const [filter,setFilter]=useState('all'),[query,setQuery]=useState('');
     // Scope selection. The server treats an empty workspaceIds list as "all", so the UI
     // always sends an explicit list and refuses to write when nothing is selected.
     const status=(Array.isArray(statusRows)?statusRows:[]);
     const scope=(Array.isArray(workspaceList)?workspaceList:[]).map(row=>{
       const live=status.find(item=>item.workspaceId===row.id)||null;
-      return {id:row.id,label:row.title||row.path||row.id,
+      return {id:row.id,label:row.title||row.path||row.id,path:row.path||live?.path||'',
         initialized:live?.enabled,
         // 指挥站 = 全局总指挥绑定落在的那个注册目录（术语见 client.js 的说明）。
         station:live?.overallCommander?true:live?.commanderKnown===true?false:null,
@@ -48,6 +49,18 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
     const allEnabled=chosenRows.length>0&&notEnabled.length===0;
     const toggleScope=id=>setScopePick(chosen.includes(id)?chosen.filter(item=>item!==id):[...chosen,id]);
     const setAll=on=>setScopePick(on?scope.map(row=>row.id):[]);
+    const pickBy=predicate=>setScopePick(scope.filter(predicate).map(row=>row.id));
+    const enabledCount=scope.filter(row=>row.initialized===true).length;
+    const disabledCount=scope.filter(row=>row.initialized===false).length;
+    const boundCount=scope.filter(row=>row.commander===true).length;
+    const needle=query.trim().toLocaleLowerCase();
+    const filteredScope=scope.filter(row=>{
+      if(filter==='disabled'&&row.initialized!==false)return false;
+      if(filter==='enabled'&&row.initialized!==true)return false;
+      if(filter==='unbound'&&row.commander!==false)return false;
+      if(!needle)return true;
+      return [row.label,row.path,row.id].some(value=>String(value||'').toLocaleLowerCase().includes(needle));
+    });
     const open=opened;
     useEffect(()=>{
       if(!open||catalog)return;let live=true;
@@ -96,39 +109,69 @@ export function createOrgBindingWorkbench(React,{api,collaborationApi}) {
       return `${workspace} · 项目指挥 · ${outcome}${row.status==='failed'&&row.message?' · '+row.message:identityLine(row)}`;
     });
     const enableLines=enableRows.map(row=>`${row.workspaceId} · ${row.status==='enabled'?(row.kept?'已启用（保留）':'已启用'):row.status==='blocked'?'阻断 '+(row.code||''):'失败 '+(row.code||'')} · ${row.enabledAt||row.message||''}`);
-    const body=h('section',{className:'atw-form-section','aria-label':'批量项目指挥官'},
-      h('p',{className:'atw-muted'},'选中指挥站或工作区 → 启用协作 / 创建项目指挥。总指挥所在的那个目录是指挥站，其余是工作区；单行失败不影响其它行。'),
-      scope.length?h('div',{className:'atw-field',style:{display:'block'}},null,
-        h('div',{className:'atw-row atw-muted',style:{gap:'12px'}},`启用范围 · 已选 ${chosen.length}/${scope.length} 个目录（指挥站 + 工作区）`,
-          h('span',{style:{display:'inline-flex',gap:'12px',marginLeft:'4px'}},
+    const filterTabs=[
+      ['all',`全部 ${scope.length}`],
+      ['disabled',`未启用 ${disabledCount}`],
+      ['enabled',`已启用 ${enabledCount}`],
+      ['unbound',`无指挥 ${scope.filter(row=>row.commander===false).length}`],
+    ];
+    const body=h('section',{className:'atw-form-section atw-bulk-wrap','aria-label':'批量项目指挥官'},
+      h('div',{className:'atw-bulk-intro'},
+        h('p',{className:'atw-muted'},'此处展示全部注册目录（含未启用协作目录）。先勾选目标，再按步骤启用协作或配置项目指挥；单行失败不影响其它行。'),
+        scope.length?h('div',{className:'atw-bulk-stats'},
+          h('span',{className:'atw-mini-badge atw-status-chip','data-state':'ready'},`已启用 ${enabledCount}`),
+          h('span',{className:'atw-mini-badge atw-status-chip','data-state':'inactive'},`未启用 ${disabledCount}`),
+          h('span',{className:'atw-mini-badge atw-status-chip','data-state':boundCount?'ready':'inactive'},`已绑指挥 ${boundCount}`)):null),
+      scope.length?h('div',{className:'atw-bulk-card'},
+        h('div',{className:'atw-bulk-card-head'},
+          h('h4',null,'1. 选择指挥站 / 工作区'),
+          h('div',{className:'atw-bulk-quick-actions'},
             h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(true)},'全选'),
-            h('button',{type:'button',className:'atw-link',disabled:busy,onClick:()=>setAll(false)},'清空'))),
-        // 每一行是「勾选 + 目录名 + 徽标」的两行结构。原来把 3~4 个 nowrap 徽标和目录名
-        // 塞进一行 flex 且没有 flex-wrap，在 240px 网格里只会横向溢出 —— 这就是
-        // 批量设置的布局偏差。改用网格：勾选框固定列，目录名与徽标各占一行且可换行。
-        h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,260px),1fr))',gap:'8px 16px',marginTop:'8px'}},...scope.map(row=>h('label',{key:row.id,title:row.label,style:{display:'grid',gridTemplateColumns:'auto minmax(0,1fr)',alignItems:'start',columnGap:'8px',rowGap:'4px',minWidth:0,padding:'2px 0'}},
-          h('input',{type:'checkbox',style:{marginTop:2},checked:chosen.includes(row.id),disabled:busy,onChange:()=>toggleScope(row.id)}),
-          h('span',{style:{minWidth:0,overflowWrap:'anywhere',fontWeight:500}},row.label),
-          h('span',{className:'atw-row',style:{gridColumn:'2',gap:'4px',minWidth:0}},
-            h('span',{className:'atw-mini-badge'},row.station?'指挥站':'工作区'),
-            h('span',{className:'atw-mini-badge'},row.initialized===true?'协作 已启用':row.initialized===false?'协作 未启用':'协作 未知'),
-            h('span',{className:'atw-mini-badge'},row.commander===true?(row.modelState==='ready'?'项目指挥 已绑定':'项目指挥 已绑定（模型未确认）'):row.commander===false?'项目指挥 无':'项目指挥 未知')))))) : null,
-      none?h('p',{className:'atw-muted'},'勾选要操作的指挥站或工作区后继续。'):null,
-      // 未启用协作的目录不能创建项目指挥：先点“启用协作”，按钮会变成可用。
-      notEnabled.length?h('p',{role:'status'},'以下目录尚未启用协作，需先启用才能创建项目指挥：'+notEnabled.map(row=>row.label).join('、')):null,
-      catalog===null?h('p',{role:'status'},error?'模型列表读取失败：'+error:'正在读取模型列表…'):
-      // 三个模型字段放进自适应网格：窄屏自动换行，不再挤成一行长短不齐。
-      h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:'12px',alignItems:'end'}},
-        h('label',{className:'atw-field'},'模型提供方',h('select',{'aria-label':'批量模型提供方',value:provider,disabled:busy,onChange:event=>{const next=groups.find(row=>row.id===event.target.value),first=next?.models?.[0];setProvider(event.target.value);setModel(first?.id||'');setEffort(first?.defaultEffort||'')}},...groups.map(row=>h('option',{key:row.id,value:row.id},row.name||row.id)))),
-        h('label',{className:'atw-field'},'模型',h('select',{'aria-label':'批量模型',value:model,disabled:busy,onChange:event=>{setModel(event.target.value);setEffort((models.find(row=>row.id===event.target.value)?.defaultEffort)||'')}},...models.map(row=>h('option',{key:row.id,value:row.id},row.name||row.id)))),
-        efforts.length?h('label',{className:'atw-field'},'推理力度',h('select',{'aria-label':'批量推理力度',value:effort,disabled:busy,onChange:event=>setEffort(event.target.value)},h('option',{value:''},'默认'),...efforts.map(item=>h('option',{key:item.id,value:item.id},item.name||item.id)))):null),
-      h('p',{className:'atw-muted'},'创建项目指挥会新建一个会话，并把身份说明作为它的第一条消息投递过去。'),
-      h('div',{className:'atw-row atw-actions'},
-        h('button',{type:'button',disabled:busy||disabled||none,onClick:runWorkspaces},busy?'正在启用…':`启用选中的 ${chosen.length} 个目录协作`),
-        h('button',{type:'button',className:'atw-primary',disabled:busy||disabled||none||!provider||!model||!allEnabled,title:allEnabled?'':'先启用所选目录的协作，再创建项目指挥',onClick:run},busy?'正在创建…':`为选中的 ${chosen.length} 个目录创建项目指挥`)),
-      enableLines.length?h('pre',{className:'atw-technical'},enableLines.join('\n')):null,
-      lines.length?h('pre',{className:'atw-technical'},lines.join('\n')):null,
-      error?h('p',{role:'alert'},error):null);
+            h('button',{type:'button',className:'atw-link',disabled:busy||!disabledCount,onClick:()=>pickBy(row=>row.initialized===false)},'选未启用'),
+            h('button',{type:'button',className:'atw-link',disabled:busy||!enabledCount,onClick:()=>pickBy(row=>row.initialized===true)},'选已启用'),
+            h('button',{type:'button',className:'atw-link',disabled:busy||!chosen.length,onClick:()=>setAll(false)},'清空'))),
+        h('div',{className:'atw-bulk-toolbar'},
+          h('input',{type:'search','aria-label':'搜索批量设置目录',placeholder:'按目录名或路径筛选…',value:query,onChange:event=>setQuery(event.target.value)}),
+          h('div',{className:'atw-bulk-filters',role:'group','aria-label':'按协作状态筛选'},
+            ...filterTabs.map(([key,label])=>h('button',{type:'button',key,'aria-pressed':filter===key,onClick:()=>setFilter(key)},label)))),
+        h('div',{className:'atw-bulk-quick atw-muted'},
+          h('span',null,`启用范围 · 已选 ${chosen.length}/${scope.length} 个目录（指挥站 + 工作区）`),
+          filteredScope.length!==scope.length?h('span',null,`当前筛选显示 ${filteredScope.length} 项`):null),
+        filteredScope.length?h('div',{className:'atw-bulk-grid'},...filteredScope.map(row=>{
+          const selected=chosen.includes(row.id);
+          const showPath=row.path&&row.path!==row.label;
+          return h('label',{key:row.id,title:row.path||row.label,className:'atw-bulk-item','data-selected':selected?'true':undefined},
+            h('input',{type:'checkbox',style:{marginTop:2},checked:selected,disabled:busy,onChange:()=>toggleScope(row.id)}),
+            h('span',{className:'atw-bulk-item-head'},
+              h('span',{className:'atw-bulk-item-title'},row.label),
+              h('span',{className:'atw-mini-badge atw-status-chip','data-state':row.station?'ready':'inactive'},row.station?'指挥站':'工作区')),
+            showPath?h('span',{className:'atw-bulk-item-path',title:row.path},row.path):null,
+            h('span',{className:'atw-bulk-item-badges'},
+              h('span',{className:'atw-mini-badge atw-status-chip','data-state':row.initialized===true?'ready':row.initialized===false?'inactive':'unknown'},row.initialized===true?'协作 已启用':row.initialized===false?'协作 未启用':'协作 未知'),
+              h('span',{className:'atw-mini-badge atw-status-chip','data-state':row.commander===true?(row.modelState==='ready'?'ready':'unknown'):row.commander===false?'inactive':'unknown'},row.commander===true?(row.modelState==='ready'?'项目指挥 已绑定':'项目指挥 已绑定（模型未确认）'):row.commander===false?'项目指挥 无':'项目指挥 未知')));
+        })):h('p',{className:'atw-empty'},'当前筛选条件下没有匹配的目录。')) : null,
+      h('div',{className:'atw-bulk-ops'},
+        h('div',{className:'atw-bulk-panel'},
+          h('h4',null,'2. 启用目录协作'),
+          h('p',{className:'atw-muted'},'为未启用的目录写入协作标记与任务账本脚手架；已启用的目录自动跳过保留，启用后即可在切换列表展示。'),
+          none?h('p',{className:'atw-muted'},'勾选要操作的指挥站或工作区后继续。'):null,
+          h('div',{className:'atw-bulk-panel-foot'},
+            h('button',{type:'button',disabled:busy||disabled||none,onClick:runWorkspaces},busy?'正在启用…':`启用选中的 ${chosen.length} 个目录协作`))),
+        h('div',{className:'atw-bulk-panel'},
+          h('h4',null,'3. 配置模型并批量分配项目指挥'),
+          h('p',{className:'atw-muted'},'创建项目指挥会新建一个会话，并把身份说明作为它的第一条消息投递过去。'),
+          // 未启用协作的目录不能创建项目指挥：先点“启用协作”，按钮会变成可用。
+          notEnabled.length?h('p',{role:'status',className:'atw-bulk-notice'},'以下目录尚未启用协作，需先启用才能创建项目指挥：'+notEnabled.map(row=>row.label).join('、')):null,
+          catalog===null?h('p',{role:'status',className:'atw-muted'},error?'模型列表读取失败：'+error:'正在读取模型列表…'):
+          h('div',{className:'atw-bulk-models'},
+            h('label',{className:'atw-field'},h('span',null,'模型提供方'),h('select',{'aria-label':'批量模型提供方',value:provider,disabled:busy,onChange:event=>{const next=groups.find(row=>row.id===event.target.value),first=next?.models?.[0];setProvider(event.target.value);setModel(first?.id||'');setEffort(first?.defaultEffort||'')}},...groups.map(row=>h('option',{key:row.id,value:row.id},row.name||row.id)))),
+            h('label',{className:'atw-field'},h('span',null,'模型'),h('select',{'aria-label':'批量模型',value:model,disabled:busy,onChange:event=>{setModel(event.target.value);setEffort((models.find(row=>row.id===event.target.value)?.defaultEffort)||'')}},...models.map(row=>h('option',{key:row.id,value:row.id},row.name||row.id)))),
+            efforts.length?h('label',{className:'atw-field'},h('span',null,'推理力度'),h('select',{'aria-label':'批量推理力度',value:effort,disabled:busy,onChange:event=>setEffort(event.target.value)},h('option',{value:''},'默认'),...efforts.map(item=>h('option',{key:item.id,value:item.id},item.name||item.id)))):null),
+          h('div',{className:'atw-bulk-panel-foot'},
+            h('button',{type:'button',className:'atw-primary',disabled:busy||disabled||none||!provider||!model||!allEnabled,title:allEnabled?'':'先启用所选目录的协作，再创建项目指挥',onClick:run},busy?'正在创建…':`为选中的 ${chosen.length} 个目录创建项目指挥`)))),
+      enableLines.length?h('div',{className:'atw-bulk-card'},h('h4',null,'协作启用结果'),h('pre',{className:'atw-technical'},enableLines.join('\n'))):null,
+      lines.length?h('div',{className:'atw-bulk-card'},h('h4',null,'项目指挥结果'),h('pre',{className:'atw-technical'},lines.join('\n'))):null,
+      error?h('p',{role:'alert',className:'atw-banner atw-error'},error):null);
     if(standalone)return body;
     return h('details',{className:'atw-disclosure',onToggle:event=>setOpen(event.currentTarget.open)},
       h('summary',null,'批量启用协作与创建项目指挥（指挥站 + 工作区）'),

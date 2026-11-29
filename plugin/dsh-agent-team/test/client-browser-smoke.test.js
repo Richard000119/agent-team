@@ -299,6 +299,31 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   await page.keyboard.press('Escape')
   await page.waitForFunction(() => !document.querySelector('dialog[open]'), { timeout: 5000 })
 
+  // 2b. Open Workspace Switcher ("切换指挥站 / 工作区"): only enabled directories appear; unenabled appear in "批量设置".
+  await page.locator('button[aria-label="切换工作区"]').click()
+  await page.waitForSelector('.atw-pcell', { timeout: 5000 })
+  const switcherCheck = await page.evaluate(() => ({
+    cells: [...document.querySelectorAll('.atw-pcell')].map(el => el.textContent?.trim() || ''),
+    foot: document.querySelector('.atw-modal-foot')?.textContent?.trim() || '',
+  }))
+  assert.ok(switcherCheck.cells.some(t => t.includes('Alpha 项目')), 'enabled workspace must appear in switcher')
+  assert.ok(!switcherCheck.cells.some(t => t.includes('Beta 项目')), 'unenabled workspace must be hidden in switcher')
+  assert.match(switcherCheck.foot, /已隐藏 1 个未启用目录/, 'switcher footer should report hidden unenabled count')
+
+  // Open "批量设置" from switcher: both enabled and unenabled directories appear with new card grid & filters.
+  await page.locator('.atw-portfolio-toolbar button', { hasText: '批量设置' }).click()
+  await page.waitForSelector('.atw-bulk-grid .atw-bulk-item', { timeout: 5000 })
+  const bulkAll = await page.evaluate(() => [...document.querySelectorAll('.atw-bulk-item')].map(el => el.textContent?.trim() || ''))
+  assert.ok(bulkAll.some(t => t.includes('Alpha 项目')) && bulkAll.some(t => t.includes('Beta 项目')), 'batch setup must list both enabled and unenabled workspaces')
+  await page.locator('.atw-bulk-filters button', { hasText: '未启用' }).click()
+  await page.waitForFunction(() => document.querySelectorAll('.atw-bulk-item').length === 1, { timeout: 5000 })
+  const bulkDisabled = await page.evaluate(() => [...document.querySelectorAll('.atw-bulk-item')].map(el => el.textContent?.trim() || ''))
+  assert.ok(bulkDisabled.length === 1 && bulkDisabled[0].includes('Beta 项目'), '未启用 filter should isolate unenabled workspace')
+  await page.keyboard.press('Escape')
+  await page.waitForSelector('.atw-pcell', { timeout: 5000 })
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('[aria-label="切换指挥站 / 工作区"]'), { timeout: 5000 })
+
   // 3. Navigate to Archive view and return via `← 指挥舱`.
   await page.locator('.atw-mission-nav button', { hasText: '档案' }).click()
   await page.waitForSelector('button:has-text("← 指挥舱")', { timeout: 5000 })

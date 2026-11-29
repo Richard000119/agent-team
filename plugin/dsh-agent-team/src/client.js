@@ -390,6 +390,7 @@ const COCKPIT_CSS = `
 .atw-pcell{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:1px solid var(--atw-line);border-radius:8px;padding:11px 12px;background:var(--atw-card);min-width:0}
 .atw-pcell[aria-current]{border-color:var(--atw-accent);background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}
 .atw-portfolio-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}.atw-portfolio-toolbar>input{flex:1 1 230px}.atw-portfolio-toolbar>h3{flex:1}.atw-commander-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid var(--atw-line);overflow-wrap:anywhere}.atw-commander-line>div{flex:1 1 190px;min-width:0}.atw-commander-line+.atw-portfolio-toolbar{margin-top:16px}.atw-status-chip{color:var(--atw-muted)}.atw-status-chip[data-state=ready]{color:var(--atw-accent-text);border-color:color-mix(in srgb,var(--atw-accent) 40%,var(--atw-line));background:color-mix(in srgb,var(--atw-accent) 9%,var(--atw-card))}.atw-status-chip[data-state=inactive]{color:var(--atw-muted);border-color:var(--atw-line);background:color-mix(in srgb,var(--atw-muted) 7%,var(--atw-card))}.atw-status-chip[data-state=unknown]{border-style:dashed;color:var(--atw-muted)}.atw-status-link .atw-status-chip{display:inline-block}.atw-pcell .atw-row{max-width:100%;flex-wrap:wrap}.atw-pcell>span{max-width:100%}
+.atw-bulk-wrap{display:flex;flex-direction:column;gap:14px;min-width:0;margin-bottom:0}.atw-bulk-intro{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.atw-bulk-stats{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.atw-bulk-card{border:1px solid var(--atw-line);border-radius:10px;padding:14px 16px;background:var(--atw-card);display:flex;flex-direction:column;gap:12px;min-width:0}.atw-bulk-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.atw-bulk-card-head h4{margin:0;font-size:13.5px;font-weight:700}.atw-bulk-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.atw-bulk-toolbar>input{flex:1 1 200px;min-width:150px}.atw-bulk-filters{display:inline-flex;gap:4px;flex-wrap:wrap;padding:3px;border-radius:8px;background:color-mix(in srgb,var(--atw-line) 24%,var(--atw-bg));border:1px solid var(--atw-line)}.atw-bulk-filters>button{min-height:26px;padding:2px 9px;font-size:12px;border-color:transparent;background:transparent;box-shadow:none;border-radius:6px}.atw-bulk-filters>button[aria-pressed=true]{background:var(--atw-card);border-color:var(--atw-line);font-weight:650;box-shadow:0 1px 2px rgba(0,0,0,.08)}.atw-bulk-quick{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px}.atw-bulk-quick-actions{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}.atw-bulk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:10px;max-height:290px;overflow:auto;padding:2px;overscroll-behavior:contain}.atw-bulk-item{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:10px;row-gap:5px;min-width:0;padding:10px 12px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-bg);cursor:pointer;transition:border-color 140ms,background-color 140ms,box-shadow 140ms}.atw-bulk-item:hover{border-color:color-mix(in srgb,var(--atw-accent) 45%,var(--atw-line));background:var(--atw-card)}.atw-bulk-item[data-selected=true]{border-color:var(--atw-accent);background:color-mix(in srgb,var(--atw-accent) 7%,var(--atw-card));box-shadow:0 1px 4px color-mix(in srgb,var(--atw-accent) 14%,transparent)}.atw-bulk-item-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}.atw-bulk-item-title{font-weight:650;font-size:13px;overflow-wrap:anywhere;min-width:0}.atw-bulk-item-path{grid-column:2;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.atw-bulk-item-badges{grid-column:2;display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0}.atw-bulk-ops{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.4fr);gap:12px;align-items:stretch}.atw-bulk-panel{border:1px solid var(--atw-line);border-radius:10px;padding:14px 16px;background:var(--atw-card);display:flex;flex-direction:column;gap:10px;min-width:0}.atw-bulk-panel h4{margin:0;font-size:13.5px;font-weight:700}.atw-bulk-panel-foot{margin-top:auto;padding-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.atw-bulk-models{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}.atw-bulk-models .atw-field{margin-bottom:0;gap:4px}.atw-bulk-notice{margin:0;padding:8px 10px;border-radius:7px;font-size:12.5px;background:color-mix(in srgb,#d3a13f 12%,var(--atw-bg));border:1px solid color-mix(in srgb,#d3a13f 45%,var(--atw-line));color:var(--atw-text)}@media(max-width:820px){.atw-bulk-ops{grid-template-columns:1fr}}
 .atw-archive{flex:1;min-height:0;overflow:auto;padding:16px 22px}
 .atw-archive-tools{margin-bottom:14px}
 .atw-archive-tools input{flex:0 0 320px}
@@ -1079,7 +1080,16 @@ export function buildClient(React) {
       mutationError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, mutationError) : null,
       notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null)
     const workspaceQuery = workspaceSearch.trim().toLocaleLowerCase()
-    const visibleWorkspaces = options.filter(row => [row.title,row.path,row.id].some(value => String(value ?? '').toLocaleLowerCase().includes(workspaceQuery)))
+    const portfolioReady = Array.isArray(collabRows)
+    // 切换指挥站/工作区时仅展示已启用协作的目录；未启用目录统一在「批量设置」中查看与启用。
+    const enabledWorkspaces = portfolioReady
+      ? options.filter(row => collabRow(row.id)?.enabled === true)
+      : []
+    const hiddenUnenabledCount = portfolioReady
+      ? options.filter(row => collabRow(row.id)?.enabled !== true).length
+      : 0
+    const visibleWorkspaces = enabledWorkspaces
+      .filter(row => [row.title,row.path,row.id].some(value => String(value ?? '').toLocaleLowerCase().includes(workspaceQuery)))
       .sort((a,b) => Number(b.id===workspaceId)-Number(a.id===workspaceId))
     const collabFeedback = collabError
       ? h('p',{role:'alert',className:'atw-banner atw-error'},`状态读取失败：${collabError}`)
@@ -1112,24 +1122,26 @@ export function buildClient(React) {
       // 其余承载项目指挥的注册目录叫「工作区」。两者都是宿主注册目录，区别只有一点：
       // 全局总指挥的绑定落在哪一个，哪一个就是指挥站。界面上必须用这两个词，
       // 不能把指挥站笼统说成“工作区”。
-      modal?.type === 'portfolio' ? h(Modal, { title: '切换指挥站 / 工作区', width: 'w880', onClose: () => setModal(null), foot: `${visibleWorkspaces.length} / ${options.length} 个注册目录（1 个指挥站 + 其余工作区）` },
-        h('div',{className:'atw-portfolio-toolbar'},h('input',{type:'search','aria-label':'搜索指挥站或工作区',placeholder:'搜索名称、目录或 ID',value:workspaceSearch,onChange:e=>setWorkspaceSearch(e.target.value)}),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
+      modal?.type === 'portfolio' ? h(Modal, { title: '切换指挥站 / 工作区', width: 'w880', onClose: () => setModal(null), foot: !portfolioReady ? `正在核验 ${options.length} 个注册目录的协作状态…` : `${visibleWorkspaces.length} / ${enabledWorkspaces.length} 个已启用协作目录${hiddenUnenabledCount ? `（已隐藏 ${hiddenUnenabledCount} 个未启用目录，可在「批量设置」中管理）` : ''}` },
+        h('div',{className:'atw-portfolio-toolbar'},h('input',{type:'search','aria-label':'搜索指挥站或工作区',placeholder:'搜索已启用协作的名称、目录或 ID',value:workspaceSearch,onChange:e=>setWorkspaceSearch(e.target.value)}),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
         collabFeedback,
-        !visibleWorkspaces.length?h('p',{className:'atw-empty'},options.length?'没有匹配的指挥站或工作区。':'暂无注册目录。'):null,
-        h('div',{className:'atw-pgrid'},...visibleWorkspaces.map(option=>{
+        portfolioReady && !visibleWorkspaces.length ? h('div',{className:'atw-empty'},
+          h('p',null,enabledWorkspaces.length ? '没有匹配的已启用指挥站或工作区。' : options.length ? `当前没有已启用协作的目录（共有 ${options.length} 个未启用注册目录）。` : '暂无注册目录。'),
+          !enabledWorkspaces.length && options.length ? h('button',{type:'button',className:'atw-primary',style:{marginTop:10},disabled:!workspaceId,onClick:openBulk},'打开批量设置启用协作') : null) : null,
+        portfolioReady && visibleWorkspaces.length ? h('div',{className:'atw-pgrid'},...visibleWorkspaces.map(option=>{
           const row=collabRow(option.id),selected=option.id===workspaceId,path=option.path||row?.path||option.id,station=row?.station===true
           return h('button',{type:'button',key:option.id,className:'atw-pcell','aria-current':selected||undefined,onClick:()=>{if(!selected)onWorkspace(option.id);setModal(null)}},
             h('span',{className:'atw-row'},h('strong',{className:'atw-clip'},option.title||option.id),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,selected?h('span',{className:'atw-mini-badge'},'当前'):null),
             h('span',{className:'atw-id atw-muted atw-clip',title:path},path),
             h('span',{className:'atw-row'},statusChip('协作',row?.enabled,collabLoading),station?commanderChip('总指挥/指挥站',row?.overallCommander,row?.commanderKnown,collabLoading):null,commanderChip('项目指挥',row?.projectCommander,row?.commanderKnown,collabLoading)))
-        }))) : null,
+        })) : null) : null,
       modal?.type==='commanders'?h(Modal,{title:'指挥站与工作区的指挥',width:'w880',onClose:()=>setModal(null)},
         h('p',{className:'atw-muted'},'总指挥只有一个，它所在的那个注册目录就是「指挥站」；其余注册目录是「工作区」，每个工作区由自己的项目指挥负责。'),
         h('div',{className:'atw-commander-line'},h('div',null,h('h3',null,'全局指挥官'),overallRow?h('p',{className:'atw-muted'},'指挥站：'+title(overallStationId)):h('p',{className:'atw-muted'},overallState==='session-missing'?'未设置：原绑定指向的会话在本机不存在或为空，已按未设置处理。/ 重新设置后会新建或选择一条真实会话。':'未设置：还没有绑定全局指挥官；绑定后该目录即成为指挥站。')),commanderChip('全局总指挥',overallRow?.overallCommander,overallKnown,collabLoading, overallNote),h('button',{type:'button',disabled:!canBind,onClick:()=>{setModal(null);onOverallBind?.(overallCommander?.workspaceId===workspaceId?overallCommander.sessionId:'')}},'设置全局总指挥')),
         h('div',{className:'atw-portfolio-toolbar'},h('h3',null,'工作区的项目指挥'),reloadButton,h('button',{type:'button',disabled:!workspaceId,onClick:openBulk},'批量设置')),
         collabFeedback,
         ...options.map(option=>{const row=collabRow(option.id),binding=row?.projectCommander,station=row?.station===true;return h('div',{className:'atw-commander-line',key:option.id},h('div',null,h('strong',null,title(option.id)),station?h('span',{className:'atw-mini-badge'},'指挥站'):null,binding?h('p',{className:'atw-id atw-muted'},binding.modelState==='ready'?'模型就绪':'模型未确认'):null),commanderChip('项目指挥',binding,row?.commanderKnown,collabLoading))})) : null,
-      modal?.type==='batch'?h(Modal,{title:'批量设置（指挥站与工作区）',width:'w880',onClose:()=>setModal({type:modal.back||'portfolio'})},
+      modal?.type==='batch'?h(Modal,{title:'批量设置（指挥站与工作区）',width:'w1080',onClose:()=>setModal({type:modal.back||'portfolio'})},
         collabFeedback,h(SafePane,{onRetry:true},h(ProjectCommanders,{key:workspaceId,workspaceId,standalone:true,workspaceList:options,statusRows:collabRows,onChanged:()=>{reloadCollab();setShellVersion(v=>v+1);retryCatalog?.();refresh()}}))) : null,
       modal?.type === 'submit' ? h(Modal, { title: '正式提交事项', width: 'w640', busy,onClose: () => setModal(null) }, createForm()) : null)
     if (page === 'archive') {

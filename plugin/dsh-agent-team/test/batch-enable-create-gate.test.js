@@ -119,6 +119,18 @@ test('creating is exactly one action and always delivers the identity descriptor
   assert.equal(ui.calls.some(call => call.withCommanders === true), false, 'the merged enable+create path must be gone')
 })
 
+test('quick select and status filter isolate unenabled workspaces in batch setup', async t => {
+  const ui = await harness(t, { statusRows: enabledStatus })
+  await ui.click('选未启用')
+  assert.equal(!!buttonByText(ui.tree, '启用选中的 1 个目录协作').props.disabled, false)
+  assert.equal(!!buttonByText(ui.tree, '创建项目指挥').props.disabled, true)
+  assert.match(text(ui.tree), /以下目录尚未启用协作，需先启用才能创建项目指挥：未启用工作区/)
+  await ui.click('未启用 1')
+  const items = flatten(ui.tree).filter(n => n.type === 'label' && n.props?.className === 'atw-bulk-item')
+  assert.equal(items.length, 1)
+  assert.match(text(items[0]), /未启用工作区/)
+})
+
 test('enable keeps the scope and never asks for a model', async t => {
   const ui = await harness(t, { statusRows: enabledStatus })
   await ui.checkRow('未启用工作区')

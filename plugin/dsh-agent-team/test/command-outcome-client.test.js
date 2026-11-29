@@ -228,23 +228,37 @@ async function managerHarness(t, options = {}) {
   }
 }
 
-test('workspace switcher searches registered workspaces and keeps failed binding reads unknown', async t => {
+test('workspace switcher hides unenabled directories, searches enabled ones, and keeps failed binding reads unknown', async t => {
   const switched=[], configured=[]
   const ui=await managerHarness(t,{
     commands:[],workspaceId:WORKSPACE,onWorkspace:id=>switched.push(id),onOverallBind:id=>configured.push(id),
-    workspaces:[{id:'ws-other',title:'第二工作区',path:'D:/other'},{id:WORKSPACE,title:'当前工作区',path:'D:/current'}],
-    collabRows:[{workspaceId:WORKSPACE,enabled:true,commanderKnown:false},{workspaceId:'ws-other',enabled:false,commanderKnown:true}],
+    workspaces:[
+      {id:'ws-other',title:'第二工作区',path:'D:/other'},
+      {id:'ws-cold',title:'未启用目录',path:'D:/cold'},
+      {id:WORKSPACE,title:'当前工作区',path:'D:/current'},
+    ],
+    collabRows:[
+      {workspaceId:WORKSPACE,enabled:true,commanderKnown:false},
+      {workspaceId:'ws-other',enabled:true,commanderKnown:true,projectCommander:null},
+      {workspaceId:'ws-cold',enabled:false,commanderKnown:true,projectCommander:null},
+    ],
   })
   const cards=()=>flatten(ui.tree).filter(node=>classNames(node).includes('atw-pcell'))
   await ui.click('当前工作区 ▾')
+  assert.equal(cards().length,2,'unenabled directory must not appear in workspace switcher')
   assert.match(text(cards()[0]),/当前.*协作 · 已启用.*项目指挥 · 未知/)
-  assert.match(text(cards()[1]),/协作 · 未启用.*项目指挥 · 未绑定/)
+  assert.match(text(cards()[1]),/第二工作区.*协作 · 已启用.*项目指挥 · 未绑定/)
+  const portfolioModal=flatten(ui.tree).find(node=>node.props?.title==='切换指挥站 / 工作区')
+  assert.match(String(portfolioModal?.props?.foot||''),/已隐藏 1 个未启用目录/)
   cards()[0].props.onClick();await ui.flush();assert.deepEqual(switched,[])
   await ui.click('当前工作区 ▾')
   const search=flatten(ui.tree).find(node=>node.props?.['aria-label']==='搜索指挥站或工作区')
   search.props.onChange({target:{value:'D:/other'}});await ui.flush()
   assert.equal(cards().length,1)
   cards()[0].props.onClick();await ui.flush();assert.deepEqual(switched,['ws-other'])
+  await ui.click('当前工作区 ▾')
+  await ui.click('批量设置')
+  assert.ok(flatten(ui.tree).some(node=>node.props?.title==='批量设置（指挥站与工作区）'))
   await ui.click('指挥官')
   assert.match(ui.bodyText(),/全局总指挥 · 未知/)
   await ui.click('设置全局总指挥')
