@@ -1,5 +1,14 @@
 # 变更记录 · dsh-agent-team
 
+## 0.7.4 — 2026-11-29
+
+- 全工作台主视图切换：在首页、成员拓扑、档案、任务看板与工具弹窗顶栏均提供统一的 `[首页 | 成员拓扑]` 切换入口。
+- 强身份 XMind 成员拓扑图：新增 `src/topology-panel.js` 与 `buildIdentifiedOrgTree`，以点阵画布与水平圆角曲线分支展示「全局总指挥 → 工作区项目指挥 → 角色分组 / 有身份成员」，自动过滤匿名无身份会话与未启用/未绑定目录并如实计数，支持折叠展开、画布缩放与节点钻取；任务看板内「Agent 团队 / 成员拓扑图」同步统一为 XMind 样式。
+- 任务看板与依赖树升级：新增 `src/task-tree.js` 并在任务看板提供「状态看板 / 依赖树 / 成员拓扑图」切换（支持可开工/上游阻塞/缺失依赖/菱形 DAG 引用/循环依赖检测）；重构任务看板左侧「协作工作区」为分组卡片并支持侧栏一键收起/展开，右侧合并紧凑 Hero 与内联统计条。
+- 切换与批量设置优化：「切换指挥站 / 工作区」仅展示已启用协作的目录；「批量设置」展示全部注册目录并重构为卡片网格、状态筛选条、快捷勾选与分步操作面板。
+- 会话聚焦与宿主同步：点击任务看板侧栏会话默认留在工作台内聚焦观察，右侧独立提供 `↗` 按钮显式跳转原生聊天窗口；从 DSH 原生侧栏切回工作台时若工作区不一致提供一键同步轻提示。
+- 性能与模块化：新增 `src/bridge-runner.js`（racy-safe 快照缓存 + 统一并发闸门）、声明式 `scripts/client-bundle.mjs` 与无头 Edge Playwright 端到端冒烟测试；拆出 `background-sweeps.js`、`collab-handlers.js`、`batch-read-models.js`、`org-profiles.js`、`batch-board-panel.js`、`p0-workbench-panel.js`、`model-dispatch-panel.js`。
+
 ## 0.7.3 — 2026-11-29
 
 - 组织写操作（`org-bind` / `org-unbind`）不再留下永远停在 `reserved` 的记录：失败当场落 `rejected`，成功把组织侧回执也结算为 `created`。

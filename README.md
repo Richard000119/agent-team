@@ -5,8 +5,8 @@
 
 | 项 | 值 |
 |---|---|
-| 源码版本 | `0.7.3`（以 `plugin/dsh-agent-team/package.json` 为准；含组织写操作恢复、多工作区/存储/轮询加固与静态检查，见 `plugin/dsh-agent-team/CHANGELOG.md`） |
-| 现场装盘基线 | `0.7.0` 已装盘验收；`0.7.1`–`0.7.3` 变更按 [升级迁移回退](plugin/dsh-agent-team/docs/upgrade-rollback.md) 打包晋级 |
+| 源码版本 | `0.7.4`（以 `plugin/dsh-agent-team/package.json` 为准；含 XMind 成员拓扑、任务依赖树、任务看板/批量设置重排与存储/桥接加固，见 `plugin/dsh-agent-team/CHANGELOG.md`） |
+| 现场装盘基线 | `0.7.0` 已装盘验收；`0.7.1`–`0.7.4` 变更按 [升级迁移回退](plugin/dsh-agent-team/docs/upgrade-rollback.md) 打包晋级 |
 | 验收档案 | 0.7.0 现场验收档案见 `projects/batch-traceability/artifacts/BT-ACCEPT-01/` |
 | 运行时真值 | `/api/agent-team` 的 `capabilities` 响应，而不是本文 |
 
