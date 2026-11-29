@@ -1,0 +1,326 @@
+// Real headless browser E2E smoke test for the delivered `lib/client.js` bundle.
+// Mounts `lib/client.js` inside a minimal host HTML shell via playwright-core + local HTTP
+// mock API (zero host mutation, zero workspace writes) and verifies real DOM rendering,
+// computed CSS styles, navigation, BatchBoard rendering, and keyboard modal dismissal.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { existsSync, readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { chromium } from 'playwright-core'
+
+const PLUGIN = resolve(fileURLToPath(new URL('..', import.meta.url)))
+
+function findBrowserExecutable() {
+  const candidates = [
+    process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'ms-playwright', 'chromium-1255', 'chrome-win64', 'chrome.exe') : null,
+    process.env['ProgramFiles(x86)'] ? join(process.env['ProgramFiles(x86)'], 'Microsoft', 'Edge', 'Application', 'msedge.exe') : null,
+    process.env.ProgramFiles ? join(process.env.ProgramFiles, 'Microsoft', 'Edge', 'Application', 'msedge.exe') : null,
+    process.env.ProgramFiles ? join(process.env.ProgramFiles, 'Google', 'Chrome', 'Application', 'chrome.exe') : null,
+    process.env.LOCALAPPDATA ? join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe') : null,
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/usr/bin/google-chrome',
+  ].filter(Boolean)
+  return candidates.find(path => existsSync(path)) ?? null
+}
+
+function createMockWorkbenchServer() {
+  const reactJs = readFileSync(join(PLUGIN, 'node_modules', 'react', 'umd', 'react.development.js'), 'utf8')
+  const reactDomJs = readFileSync(join(PLUGIN, 'node_modules', 'react-dom', 'umd', 'react-dom.development.js'), 'utf8')
+  const clientBundleJs = readFileSync(join(PLUGIN, 'lib', 'client.js'), 'utf8')
+  const version = JSON.parse(readFileSync(join(PLUGIN, 'package.json'), 'utf8')).version
+
+  const workspaces = [
+    { id: 'ws-alpha', title: 'Alpha 项目', path: 'D:/mock/alpha', tracker: true, initialized: true },
+    { id: 'ws-beta', title: 'Beta 项目', path: 'D:/mock/beta', tracker: false, initialized: false },
+  ]
+  const batchId = 'batch-smoke-001'
+  const apiCalls = []
+
+  const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>DSH Agent Team Smoke</title>
+<style>html,body,#root{margin:0;height:100%;font-family:system-ui,sans-serif;background:#fff;color:#111}</style>
+<script src="/vendor/react.js"></script>
+<script src="/vendor/react-dom.js"></script>
+<script>
+window.__loadedModule = null
+window.__ModuleLoader__ = { load: mod => { window.__loadedModule = mod } }
+</script>
+<script src="/lib/client.js"></script>
+</head><body><div id="root"></div>
+<script>
+const mod = window.__loadedModule
+if (!mod || typeof mod.factory !== 'function') throw new Error('client bundle failed to register')
+const plugin = mod.factory(name => {
+  if (name === 'react') return window.React
+  throw new Error('Unexpected require: ' + name)
+})
+let Panel = null
+const ctx = {
+  desktopWorkbenches: { register: (_entry, comp) => { Panel = comp; return () => {} } },
+  effect: fn => fn(),
+}
+plugin.apply(ctx)
+if (!Panel) throw new Error('workbench panel was not registered')
+const root = window.ReactDOM.createRoot(document.getElementById('root'))
+root.render(window.React.createElement(Panel, { active: true, service: {}, entry: { id: 'team' } }))
+</script></body></html>`
+
+  function handleApiPost(urlPath, body) {
+    const action = body?.action
+    apiCalls.push({ urlPath, action, workspaceId: body?.workspaceId ?? null })
+
+    if (urlPath === '/api/agent-team/session-link') {
+      if (action === 'model-catalog') {
+        return { ok: true, data: { groups: [{ id: 'mock', name: 'Mock', models: [{ id: 'm1', name: 'Model 1' }] }] } }
+      }
+      if (action === 'session-root-inspect') {
+        return {
+          ok: true,
+          data: {
+            bindings: [
+              { bindingId: 'b-1', slot: 'project-commander', scope: 'ws-alpha', workspaceId: 'ws-alpha', sessionId: 'sess-alpha-cmd', revision: 1, modelState: 'ready' },
+            ],
+            slotRevisions: { 'overall-commander:*': 0, 'project-commander:ws-alpha': 1 },
+          },
+        }
+      }
+      return { ok: true, data: {} }
+    }
+
+    switch (action) {
+      case 'overview':
+        return {
+          ok: true,
+          version,
+          observedAt: new Date().toISOString(),
+          projects: [
+            {
+              id: 'ws-alpha',
+              title: 'Alpha 项目',
+              path: 'D:/mock/alpha',
+              tracker: true,
+              observedAt: new Date().toISOString(),
+              sessions: [{ id: 'sess-alpha-cmd', title: 'Alpha 指挥', activity: 'idle', lastEventTime: new Date().toISOString() }],
+              attention: [],
+              ledger: { projects: [{ slug: 'demo-mission', tasks: [{ id: 'T-1', title: '首个测试任务', team: 'engineering', role: 'developer', status: 'in_progress' }] }] },
+            },
+            {
+              id: 'ws-beta',
+              title: 'Beta 项目',
+              path: 'D:/mock/beta',
+              tracker: false,
+              observedAt: new Date().toISOString(),
+              sessions: [],
+              attention: [],
+              ledger: { projects: [] },
+            },
+          ],
+          attention: [
+            { id: 'att-1', workspaceId: 'ws-alpha', source: 'manual', kind: 'decision', status: 'open', title: '确认发布窗口', detail: '请确认 0.7.3 发布时间' },
+          ],
+          commands: [],
+          errors: [],
+        }
+      case 'collab-status':
+        return {
+          ok: true,
+          workspaceId: body.workspaceId,
+          rows: [
+            { workspaceId: 'ws-alpha', title: 'Alpha 项目', path: 'D:/mock/alpha', enabled: true, commanderKnown: true, projectCommander: { sessionId: 'sess-alpha-cmd', bindingId: 'b-1', revision: 1, modelState: 'ready' }, overallCommander: null, overallStation: null, overallState: 'unbound', station: false },
+            { workspaceId: 'ws-beta', title: 'Beta 项目', path: 'D:/mock/beta', enabled: false, commanderKnown: true, projectCommander: null, overallCommander: null, overallStation: null, overallState: 'unbound', station: false },
+          ],
+        }
+      case 'workspace-status':
+        return {
+          ok: true,
+          workspace: {
+            workspaceId: body.workspaceId,
+            registered: true,
+            authorized: true,
+            writable: true,
+            initialized: body.workspaceId === 'ws-alpha',
+            capabilities: { sessionCreate: true, roleBind: true, ledgerRead: body.workspaceId === 'ws-alpha', ledgerWrite: body.workspaceId === 'ws-alpha', taskDispatch: true, aiDraft: false },
+            reasons: {},
+          },
+        }
+      case 'snapshot':
+        return {
+          ok: true,
+          initialized: body.workspaceId === 'ws-alpha',
+          projects: body.workspaceId === 'ws-alpha'
+            ? [{
+                slug: 'demo-mission',
+                metadata: { slug: 'demo-mission', goal: '完成浏览器冒烟验证' },
+                goal: '完成浏览器冒烟验证',
+                tasks: [{ id: 'T-1', title: '首个测试任务', team: 'engineering', role: 'developer', status: 'in_progress', acceptance: ['测试通过'], depends_on: [] }],
+                events: [],
+              }]
+            : [],
+          errors: [],
+        }
+      case 'observe':
+        return { ok: true, workspaceId: body.workspaceId, observedAt: new Date().toISOString(), sessions: [{ id: 'sess-alpha-cmd', title: 'Alpha 指挥', activity: 'idle', lastEventTime: new Date().toISOString() }] }
+      case 'agents':
+        return { ok: true, root: { id: body.rootSessionId }, agents: [] }
+      case 'org':
+        return { ok: true, workspaceId: body.workspaceId, profile: { id: 'dev', label: '开发项目', roles: [{ key: 'backend', label: '后端开发', order: 1 }] }, bindings: {}, orgOperations: [] }
+      case 'batch-list':
+        return {
+          ok: true,
+          batches: [{ batchId, title: '冒烟测试批次', state: 'open', revision: 1, targetCount: 1, createdAt: new Date().toISOString() }],
+        }
+      case 'batch-board':
+        return {
+          ok: true,
+          batch: { batchId, title: '冒烟测试批次', state: 'open', revision: 1, createdAt: new Date().toISOString() },
+          rows: [{
+            targetId: 't-alpha',
+            workspaceId: 'ws-alpha',
+            displayName: 'Alpha 项目',
+            state: 'dispatched',
+            commander: { bound: true, sessionId: 'sess-alpha-cmd', bindingId: 'b-1', revision: 1 },
+            latestAttempt: { attemptNo: 1, status: 'dispatched', operationId: 'op-1' },
+            task: { taskId: 'T-1', status: 'in_progress' },
+            unreportedReason: 'AWAITING_SUBMISSION',
+            guideFor: { projectCommander: '请等待执行成员提交交付物' },
+          }],
+        }
+      case 'batch-artifacts':
+        return { ok: true, submissions: [] }
+      case 'context':
+        return { ok: true, context: { goal: 'Smoke goal', decisions: [] } }
+      case 'command-outcome':
+        return { ok: true, commands: [], records: [], subscription: { available: true }, errors: [] }
+      default:
+        return { ok: true }
+    }
+  }
+
+  const server = http.createServer(async (req, res) => {
+    const urlPath = (req.url || '/').split('?')[0]
+    if (req.method === 'GET' && urlPath === '/') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+      return res.end(html)
+    }
+    if (req.method === 'GET' && urlPath === '/vendor/react.js') {
+      res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' })
+      return res.end(reactJs)
+    }
+    if (req.method === 'GET' && urlPath === '/vendor/react-dom.js') {
+      res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' })
+      return res.end(reactDomJs)
+    }
+    if (req.method === 'GET' && urlPath === '/lib/client.js') {
+      res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' })
+      return res.end(clientBundleJs)
+    }
+    if (req.method === 'GET' && urlPath === '/api/agent-team') {
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify({
+        ok: true,
+        version,
+        capabilities: ['task-acceptance', 'observe', 'overview', 'attention', 'management-actions', 'project-context', 'execution-details', 'p0-contract-v1', 'command-outcome', 'org-model', 'org-dispatch', 'task-dispatch-status', 'task-dispatch-reconcile', 'batch-create', 'batch-dispatch-target', 'batch-get', 'batch-reconcile', 'batch-attach-dispatch'],
+        features: { multiWorkspaceLedger: true, unifiedCommandEntry: true, unifiedDispatch: false, aiDraft: false },
+        taskDispatch: { enabled: false, status: true, reconcile: true, reason: 'DISPATCH_DISABLED' },
+        batch: { actions: ['batch-list', 'batch-board', 'batch-artifacts', 'batch-get', 'batch-create'], objectLevelAuthorization: true, recoveryByOperationId: true },
+        sessionLink: { contractVersion: 1, roots: { available: true, inspect: true, create: true, bind: true }, messages: { available: true, send: true, reply: true, inspect: true, reconcile: true }, model: { catalog: true } },
+        p0: { contractVersion: 1, actions: [] },
+        aiDraft: { enabled: false, available: false, reason: 'AI_DRAFT_DISABLED' },
+        workspaces,
+        defaultWorkspaceId: 'ws-alpha',
+      }))
+    }
+    if (req.method === 'POST' && (urlPath === '/api/agent-team' || urlPath === '/api/agent-team/session-link')) {
+      let raw = ''
+      for await (const chunk of req) raw += chunk
+      const parsed = raw ? JSON.parse(raw) : {}
+      const payload = handleApiPost(urlPath, parsed)
+      res.writeHead(200, { 'content-type': 'application/json' })
+      return res.end(JSON.stringify(payload))
+    }
+    res.writeHead(404)
+    res.end('not found')
+  })
+
+  return { server, apiCalls }
+}
+
+const executablePath = findBrowserExecutable()
+
+test('delivered lib/client.js mounts in headless Chromium/Edge with zero page errors and working navigation', {
+  skip: !executablePath ? 'No local Chromium/Edge binary available for Playwright smoke test' : false,
+  timeout: 30000,
+}, async t => {
+  const { server, apiCalls } = createMockWorkbenchServer()
+  await new Promise(resolveListen => server.listen(0, '127.0.0.1', resolveListen))
+  t.after(() => new Promise(resolveClose => server.close(() => resolveClose())))
+  const { port } = server.address()
+
+  const browser = await chromium.launch({ executablePath, headless: true })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } })
+  page.setDefaultTimeout(4000)
+  const pageErrors = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+
+  await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' })
+  await page.waitForFunction(() => document.body.innerText.includes('待你决定') && document.body.innerText.includes('Alpha 项目'), { timeout: 10000 })
+  assert.equal(pageErrors.length, 0, `unexpected browser page errors: ${pageErrors.join(' | ')}`)
+
+  // 1. Verify cockpit navigation links render with accent link color (0.7.2 regression guard in real DOM).
+  const navCheck = await page.evaluate(() => {
+    const links = [...document.querySelectorAll('.atw-mission-nav button')]
+    return {
+      count: links.length,
+      labels: links.map(el => el.textContent?.trim()),
+      colors: links.map(el => getComputedStyle(el).color),
+    }
+  })
+  assert.ok(navCheck.count >= 5, `expected mission nav items, got ${navCheck.count}`)
+  assert.ok(navCheck.labels.some(l => l?.includes('档案')))
+  for (const color of navCheck.colors) {
+    assert.notEqual(color, 'rgb(97, 102, 107)', 'mission nav must not regress to body muted gray #61666b')
+  }
+
+  // 2. Open Commanders modal and verify inactive status chip has styled muted color (0.7.1 regression guard in real DOM).
+  await page.locator('.atw-mission-nav button', { hasText: '指挥官' }).click()
+  await page.waitForSelector('.atw-status-chip[data-state="inactive"]', { timeout: 5000 })
+  const inactiveChip = await page.evaluate(() => {
+    const chip = document.querySelector('.atw-status-chip[data-state="inactive"]')
+    if (!chip) return null
+    const st = getComputedStyle(chip)
+    return { text: chip.textContent?.trim(), color: st.color, bg: st.backgroundColor }
+  })
+  assert.ok(inactiveChip, 'expected at least one inactive status chip on Commanders modal (e.g. unbound overall commander)')
+  assert.notEqual(inactiveChip.color, 'rgb(17, 17, 17)', 'inactive chip must not inherit solid black text')
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'), { timeout: 5000 })
+
+  // 3. Navigate to Archive view and return via `← 指挥舱`.
+  await page.locator('.atw-mission-nav button', { hasText: '档案' }).click()
+  await page.waitForSelector('button:has-text("← 指挥舱")', { timeout: 5000 })
+  await page.locator('button', { hasText: '← 指挥舱' }).click()
+  await page.waitForSelector('.atw-mission-nav button', { timeout: 5000 })
+
+  // 4. Open Operation Guide modal and dismiss with Escape key.
+  await page.locator('.atw-mission-nav button', { hasText: '操作指南' }).click()
+  await page.waitForSelector('[aria-label="操作指引"]', { timeout: 5000 })
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !document.querySelector('[aria-label="操作指引"]'), { timeout: 5000 })
+
+  // 5. Open Task Board / Project view and switch to BatchBoard tab, verifying mocked batch renders.
+  await page.locator('.atw-mission-nav button', { hasText: '任务看板' }).click()
+  await page.waitForFunction(() => document.body.innerText.includes('首个测试任务') || document.body.innerText.includes('批次看板'), { timeout: 8000 })
+  const batchTab = page.locator('button', { hasText: '批次看板' }).first()
+  if (await batchTab.count()) {
+    await batchTab.click()
+    await page.waitForFunction(() => document.body.innerText.includes('冒烟测试批次'), { timeout: 8000 })
+  }
+
+  assert.equal(pageErrors.length, 0, `unexpected browser page errors: ${pageErrors.join(' | ')}`)
+  assert.ok(apiCalls.some(c => c.action === 'overview'), 'cockpit must call overview API')
+  assert.ok(apiCalls.some(c => c.action === 'collab-status'), 'commanders view must call collab-status API')
+})

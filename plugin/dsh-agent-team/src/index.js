@@ -14,8 +14,6 @@ import {createBatchService} from './batch-service.js'
 import {createBatchApi} from './batch-api.js'
 import {mountPrincipalProbe} from './batch-principal-probe.js'
 import {createRootAuthority} from './root-authority.js'
-import {appendResult,advanceCursor,readCommands,resolveTaskRef} from './worker-queue.js'
-import {createSessionRootStore} from './session-root-store.js'
 import {createSessionDelivery} from './session-delivery.js'
 import { createHash } from 'node:crypto'
 import { attentionStore } from './attention.js'
@@ -43,20 +41,20 @@ import { createReadOnlyStore } from './host-readonly-store.js'
 import { loadMappingDocument, DEFAULT_MAPPING_PATH } from './project-identity.js'
 import { createWorkspaceContextFactory } from './workspace-context.js'
 import { createWorkspaceLifecycle } from './workspace-lifecycle.js'
-import { identityText, withIdentity } from './identity-prompts.js'
+import { withIdentity } from './identity-prompts.js'
 import Schema from '@deepseek-ai/schemastery'
 import { fileURLToPath } from 'node:url'
 import { join, resolve as resolvePath, relative as relativePath, dirname, sep } from 'node:path'
 import { homedir } from 'node:os'
 import { realpath } from 'node:fs/promises'
-import { appendFileSync, mkdirSync, readFileSync, copyFileSync, writeFileSync, statSync, realpathSync } from 'node:fs'
-import { randomUUID } from 'node:crypto'
-import { fail, text, readBody, sameRealPath, resolveWorkspace, resolveAnyWorkspace, runBridge, sessionView, lastAssistantText } from './core.js'
+import { mkdirSync, readFileSync, copyFileSync, writeFileSync, statSync, realpathSync } from 'node:fs'
+import { fail, text, readBody, sameRealPath, resolveWorkspace, resolveAnyWorkspace, sessionView, lastAssistantText } from './core.js'
+import { createBridgeRunner } from './bridge-runner.js'
 import { reportText } from './report-text.js'
-import { createDurableInspectAdapter } from './session-inspect-durable.js'
 import { describePythonResolution } from './python-resolver.js'
 import { withSessionInspect } from './session-inspect-compat.js'
-import { pollEvery as schedulePoll } from './poll-scheduler.js'
+import { createBackgroundSweeps } from './background-sweeps.js'
+import { createCollabHandlers } from './collab-handlers.js'
 
 export const name = 'dsh-agent-team'
 export const inject = ['connection', 'workspaceRegistry', 'sessions', 'sessionPersistence', 'subagents']
@@ -153,7 +151,7 @@ export function apply(ctx, config) {
   if (!python || (config.python && source !== 'config' && source !== 'config-path')) {
     ctx.logger?.warn?.('dsh-agent-team: Python resolution selected %s (%s)', python || '<none>', source)
   }
-  let calls = 0
+  const bridgeRunner = createBridgeRunner({ python, bridge, maxConcurrent: 4 })
   let taskDispatcher
   const version=JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).version
   const sessionLink=createSessionLinkRuntime({lookup:key=>serviceOf(ctx,key),registry:ctx.workspaceRegistry,root:workspaceRoot,
@@ -371,7 +369,7 @@ export function apply(ctx, config) {
       }
       signal?.throwIfAborted()
       try {
-        const result=await runBridge(python,bridge,context.canonicalRoot,{action:'batch-resolve-task',workspaceId,mode,selection,creationId})
+        const result=await bridgeRunner.run(context.canonicalRoot,{action:'batch-resolve-task',workspaceId,mode,selection,creationId})
         return result.taskRef
       } catch(error) {
         if(error.status===400)throw fail('任务引用或创建结果需要核实',409,'TASK_BINDING_UNAVAILABLE')
@@ -418,13 +416,13 @@ export function apply(ctx, config) {
     recordSubmission:async({workspaceId,taskRef,entry,signal})=>{
       const context=await contexts.resolveContext(workspaceId,'batch-task-submit')
       signal?.throwIfAborted()
-      const result=await runBridge(python,bridge,context.canonicalRoot,{action:'batch-task-submit',taskRef,entry})
+      const result=await bridgeRunner.run(context.canonicalRoot,{action:'batch-task-submit',taskRef,entry})
       return result?.record??null
     },
     recordReview:async({workspaceId,taskRef,entry,signal})=>{
       const context=await contexts.resolveContext(workspaceId,'batch-task-review')
       signal?.throwIfAborted()
-      const result=await runBridge(python,bridge,context.canonicalRoot,{action:'batch-task-review',taskRef,entry})
+      const result=await bridgeRunner.run(context.canonicalRoot,{action:'batch-task-review',taskRef,entry})
       return result?.record??null
     },
     readEvidenceFile:async({workspaceId,path,signal})=>{
@@ -520,7 +518,7 @@ export function apply(ctx, config) {
       }else{
         try { items=await store.list() } catch(error){storeError=error.message}
       }
-      const result=await managementOverview({workspaces,observe:w=>observeWorkspace(ctx,w),readLedger:w=>runBridge(python,bridge,w.path,{action:'snapshot'}),items,version})
+      const result=await managementOverview({workspaces,observe:w=>observeWorkspace(ctx,w),readLedger:w=>bridgeRunner.run(w.path,{action:'snapshot'}),items,version})
       if(storeError){
         result.attention.unshift({id:'data:attention-store',kind:'data',source:'observation',status:'open',title:'管理事项记录读取失败',detail:storeError,priority:'P1',reason:'管理数据不可用',suggestedAction:'检查管理事项存储并重新观察',evidence:{source:'management-store'}})
         result.errors.push({error:storeError})
@@ -826,149 +824,11 @@ export function apply(ctx, config) {
       return aiDraftRoute.handle(request)
     }
   })
-  // Report sweep: every finished worker delivers one summary to its project commander.
-  // Pull-only reporting (status query) left finished workers unreported whenever nobody
-  // clicked the button, which is exactly what the operator observed.
-  // Pointer receipts (B) batched into a 60 s digest (C): the commander receives one
-  // short line per finished worker instead of a full transcript slice, and up to 10
-  // lines are merged into a single message. Full detail stays in the ledger + report file.
-  // Background polls: never overlap (a slow tick is skipped, not stacked) and never fail
-  // silently. Repeated failures with the same code are logged once until the poll recovers.
-  const pollEvery = (name, ms, task) => schedulePoll(name, ms, task, { logger: ctx.logger })
-  // Single-root sweep shares the route's handle (closed by the effect above); per-workspace
-  // sweep handles are cached here and closed when the plugin scope is disposed.
-  const reportWorkStores = new Map()
-  ctx.effect?.(() => () => {
-    for (const store of reportWorkStores.values()) { try { store.close?.() } catch { /* already closed */ } }
-    reportWorkStores.clear()
-  })
   function dispatchStoreFor() {
     modelStore ??= createDispatchStore({ root: workspaceRoot })
     return modelStore
   }
-  // Receipts are written to a file by default ("quiet"). Injecting a message into the
-  // commander session wakes its model, so push is opt-in via modelDispatch.notifyMode:
-  //   quiet    - nothing is pushed (file only)
-  //   failures - failures are pushed, successes stay in the file  (default)
-  //   push     - every receipt is pushed as before
-  function receiptFile() {
-    const dir = join(workspaceRoot, '.agent-team-model-dispatch')
-    mkdirSync(dir, { recursive: true })
-    return join(dir, 'receipts.jsonl')
-  }
-  function appendReceipt(record) {
-    appendFileSync(receiptFile(), JSON.stringify({ ...record, at: new Date().toISOString() }) + '\n', 'utf8')
-  }
-  async function sweepModelReports() {
-    const mode = String(config.modelDispatch?.notifyMode ?? 'failures')
-    const reportBody = config.modelDispatch?.reportBody !== false
-    let stores
-    if (typeof multi === 'function' && multi()) {
-      let scopes = []
-      try {
-        const roots = createSessionRootStore({ root: workspaceRoot, readOnly: true })
-        try { scopes = [...new Set(roots.listBindings().filter(row => row.slot === 'project-commander').map(row => row.scope))] } finally { roots.close() }
-      } catch { scopes = [] }
-      stores = []
-      for (const scope of scopes) {
-        try {
-          const base = ctx.workspaceRegistry.get(scope)?.path ?? workspaceRoot
-          let store = reportWorkStores.get(base)
-          if (!store) { store = createDispatchStore({ root: base }); reportWorkStores.set(base, store) }
-          stores.push(store)
-        } catch { /* a broken workspace must not stop the others */ }
-      }
-    } else {
-      stores = [dispatchStoreFor()]
-    }
-    const controller = serviceOf(ctx, 'sessionController')
-    for (const store of stores) {
-      if (typeof store.listKind !== 'function') continue
-      for (const dispatch of store.listKind('dispatch')) {
-        if (!dispatch || dispatch.reportDeliveredAt) continue
-        const preview = store.get(dispatch.previewId)
-        const commanderSessionId = preview?.binding?.rootSessionId ?? null
-        if (dispatch.status === 'failed') {
-          const line = '[FAIL] ' + String(preview?.taskRef?.taskId ?? dispatch.taskId ?? '?') + ' ' + String(dispatch.errorCode ?? 'FAILED')
-          try { appendReceipt({ kind: 'fail', receipt: line, dispatchId: dispatch.dispatchId, role: dispatch.role ?? null }) } catch { /* file best effort */ }
-          try { store.update(dispatch.dispatchId, { reportDeliveredAt: Date.now(), receipt: line }) } catch { continue }
-          if ((mode === 'failures' || mode === 'push') && commanderSessionId) {
-            try { await createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver({ requestId: 'fail-' + dispatch.dispatchId, sessionId: commanderSessionId, text: line }) } catch { /* delivery best effort */ }
-          }
-          continue
-        }
-        if (dispatch.status !== 'accepted' || !dispatch.childId) continue
-        let events = []
-        try { events = (await controller.inspect(dispatch.childId))?.events ?? [] } catch { continue }
-        if (![...events].reverse().some(event => event?.type === 'turn/end')) continue
-        const line = (dispatch.role ? dispatch.role + '：' : '') + 'ok'
-        const body = lastAssistantText(events, 4000)
-        try { appendReceipt({ kind: 'ok', receipt: line, dispatchId: dispatch.dispatchId, role: dispatch.role ?? null, task: preview?.taskRef?.taskId ?? null, reportChars: body.length }) } catch { /* file best effort */ }
-        try { store.update(dispatch.dispatchId, { reportDeliveredAt: Date.now(), receipt: line, reportChars: body.length }) } catch { continue }
-        if (mode === 'push' && commanderSessionId) {
-          try { await createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver({ requestId: 'ack-' + dispatch.dispatchId, sessionId: commanderSessionId, text: line }) } catch { /* delivery best effort */ }
-        }
-        // The report is pushed on its own schedule: `notifyMode` governs the terse receipt,
-        // while `reportBody` governs whether the commander receives the finished content.
-        if (reportBody !== false && commanderSessionId) {
-          try {
-            await createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver({ requestId: 'report-' + dispatch.dispatchId, sessionId: commanderSessionId, text: reportText(dispatch, preview, body) })
-            try { store.update(dispatch.dispatchId, { reportBodyDeliveredAt: Date.now() }) } catch { /* record best effort */ }
-          } catch { /* delivery best effort */ }
-        }
-      }
-    }
-  }
-  // Legacy facades (org-dispatch / management-dispatch / agent-message) never create a
-  // model-dispatch row, so the sweep above cannot report their child's answer back. The
-  // outcome registry does record every dispatched command's parent and child session, so
-  // the same report is derived from there — one report per request, written down so a
-  // restart does not repeat it.
-  const durableInspect = createDurableInspectAdapter({ lookup: name => serviceOf(ctx, name) })
-  const legacyReportPath = join(workspaceRoot, '.agent-team-model-dispatch', 'legacy-reports.jsonl')
-  const legacyReported = new Set()
-  try {
-    for (const line of readFileSync(legacyReportPath, 'utf8').split(/\r?\n/)) {
-      if (line.trim()) { try { legacyReported.add(JSON.parse(line).key) } catch { /* torn line */ } }
-    }
-  } catch { /* first run */ }
-  async function sweepLegacyReports() {
-    if (config.modelDispatch?.reportBody === false) return
-    let ids = []
-    try { ids = (ctx.workspaceRegistry?.list?.() ?? []).map(row => row.id).filter(id => typeof id === 'string') } catch { return }
-    for (const id of ids) {
-      let outcomes
-      try { outcomes = (await contexts.resolveContext(id, 'command-outcome'))?.stores?.outcomes } catch { continue }
-      if (typeof outcomes?.list !== 'function') continue
-      let rows = []
-      try { rows = outcomes.list({ workspaceId: id, limit: 20 }) } catch { continue }
-      for (const record of rows) {
-        if (!record?.parentSessionId || !record?.childSessionId) continue
-        if (record.state !== 'settled') continue
-        const key = id + ':' + record.requestId
-        if (legacyReported.has(key)) continue
-        let events = []
-        try { events = (await durableInspect.inspect(record.childSessionId, {}))?.events ?? [] } catch { continue }
-        if (![...events].reverse().some(event => event?.type === 'turn/end')) continue
-        const body = lastAssistantText(events, 4000)
-        const taskId = record.taskIdentity?.taskId || record.requestId
-        legacyReported.add(key)
-        try {
-          await createSessionDelivery({ lookup: name => serviceOf(ctx, name) }).deliver({
-            requestId: 'legacy-report-' + record.requestId,
-            sessionId: record.parentSessionId,
-            text: reportText({ taskId, role: null, target: { kind: 'auto' }, childId: record.childSessionId }, null, body),
-          })
-          try { mkdirSync(join(workspaceRoot, '.agent-team-model-dispatch'), { recursive: true }); appendFileSync(legacyReportPath, JSON.stringify({ key, requestId: record.requestId, workspaceId: id, at: Date.now() }) + '\n') } catch { /* marker best effort */ }
-        } catch { legacyReported.delete(key) }
-      }
-    }
-  }
-  ctx.effect?.(() => {
-    const stopModel = pollEvery('model-report-sweep', 15000, sweepModelReports)
-    const stopLegacy = pollEvery('legacy-report-sweep', 15000, sweepLegacyReports)
-    return () => { stopModel(); stopLegacy() }
-  })
+  const collabHandlers = createCollabHandlers({ ctx, workspaceRoot, multi, contexts, lifecycle, serviceOf })
   const modelDispatchRoute = {
     path:'/api/agent-team/model-dispatch',methods:['POST'],requestBody:'buffered',
     async fetch(request){
@@ -1062,48 +922,24 @@ export function apply(ctx, config) {
   }
   ctx.connection.fetch.register(modelDispatchRoute)
 
-  // Commander queue: a bound commander appends a dispatch request; the plugin drives the
-  // SAME owner route, so identity resolution, freezing, authorization and receipts are not
-  // duplicated here. The cursor advances only after every line got a recorded result.
-  async function processDispatchQueue() {
-    const { entries, offset, ends } = readCommands(workspaceRoot)
-    if (!entries.length) return
-    const call = async body => {
-      const response = await modelDispatchRoute.fetch(new Request('http://local/api/agent-team/model-dispatch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }))
+  const backgroundSweeps = createBackgroundSweeps({
+    ctx,
+    config,
+    workspaceRoot,
+    multi,
+    contexts,
+    serviceOf,
+    dispatchStoreFor,
+    callModelDispatch: async body => {
+      const response = await modelDispatchRoute.fetch(new Request('http://local/api/agent-team/model-dispatch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }))
       return { status: response.status, body: await response.json() }
-    }
-    const defaults = config.modelDispatch ?? {}
-    // Record one result, then move the cursor past exactly that line: a slow prepare/confirm
-    // or a crash mid-batch never makes a later tick re-dispatch an already-recorded entry.
-    const appendResultAt = (index, result) => { appendResult(workspaceRoot, result); advanceCursor(workspaceRoot, ends[index]) }
-    for (const [index, entry] of entries.entries()) {
-      try {
-        if (entry.op !== 'dispatch-worker') { appendResultAt(index, { op: entry.op, ok: false, error: 'UNSUPPORTED_OP' }); continue }
-        const resolved = resolveTaskRef(workspaceRoot, { slug: entry.slug, taskId: entry.taskId })
-        if (resolved.error) { appendResultAt(index, { op: entry.op, ok: false, error: resolved.error, slug: entry.slug, taskId: entry.taskId }); continue }
-        const workspaceId = resolved.taskRef.workspaceId
-        const roots = createSessionRootStore({ root: workspaceRoot, readOnly: true })
-        let binding
-        try { binding = roots.listBindings().find(row => row.slot === 'project-commander' && row.scope === workspaceId) } finally { roots.close() }
-        if (!binding) { appendResultAt(index, { op: entry.op, ok: false, error: 'COMMANDER_NOT_BOUND', workspaceId, slug: entry.slug, taskId: entry.taskId }); continue }
-        const rootSessionId = binding.sessionId
-        const source = await call({ action: 'task-source', workspaceId, rootSessionId, taskRef: resolved.taskRef })
-        if (source.status !== 200) { appendResultAt(index, { op: entry.op, ok: false, error: source.body?.error?.code ?? 'TASK_SOURCE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
-        const allowed = Array.isArray(defaults.allowedRoutes) ? defaults.allowedRoutes : []
-        const selection = entry.model && entry.model.provider && entry.model.model ? entry.model : allowed[0]
-        if (!selection) { appendResultAt(index, { op: entry.op, ok: false, error: 'ROUTE_NOT_ALLOWED', slug: entry.slug, taskId: entry.taskId }); continue }
-        const prepared = await call({ action: 'prepare', workspaceId, rootSessionId, taskRef: resolved.taskRef, role: entry.role ?? '', promptExtra: entry.promptExtra ?? '', expectedTaskVersionToken: source.body.data.taskVersionToken, choice: { mode: 'explicit', selection }, requestId: randomUUID() })
-        if (prepared.status !== 200) { appendResultAt(index, { op: entry.op, ok: false, error: prepared.body?.error?.code ?? 'PREPARE_FAILED', slug: entry.slug, taskId: entry.taskId }); continue }
-        const preview = prepared.body.data
-        const confirmed = await call({ action: 'confirm', previewId: preview.previewId, previewHash: preview.previewHash, requestId: randomUUID(), confirmed: true })
-        appendResultAt(index, { op: entry.op, ok: confirmed.status === 200, dispatchId: confirmed.body?.data?.dispatchId ?? null, childId: confirmed.body?.data?.childId ?? null, role: entry.role ?? null, error: confirmed.status === 200 ? null : (confirmed.body?.error?.code ?? 'CONFIRM_FAILED'), slug: entry.slug, taskId: entry.taskId })
-      } catch (error) {
-        appendResultAt(index, { op: entry.op, ok: false, error: error?.code ?? 'QUEUE_FAILED', message: error?.message ?? String(error), slug: entry.slug ?? null, taskId: entry.taskId ?? null })
-      }
-    }
-    advanceCursor(workspaceRoot, offset)
-  }
-  ctx.effect?.(() => pollEvery('dispatch-queue', 10000, processDispatchQueue))
+    },
+  })
+  ctx.effect?.(() => backgroundSweeps.start())
   ctx.connection.fetch.register({
     path:'/api/agent-team',methods:['GET','POST'],requestBody:'buffered',
     async fetch(request) {
@@ -1183,165 +1019,10 @@ export function apply(ctx, config) {
         // default flag they stay tracker-scoped; under multiWorkspaceLedger they
         // resolve the per-root hostReadonly + mapping (c2 §1.2A, c7 #8/#9).
         if (body.action === 'collab-status') {
-          // One read that answers "is this workspace collaborating, and does it already have
-          // a commander?" for the whole portfolio. bindings live in a single control-root
-          // store, so every workspace's slots come from one inspect instead of N reads.
-          const authority = createRootAuthority({controlRoot:workspaceRoot,registry:ctx.workspaceRegistry,lookup:key=>serviceOf(ctx,key),authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)})
-          const ids = [...new Set(Array.isArray(body.workspaceIds)
-            ? body.workspaceIds.filter(id=>typeof id==='string'&&id)
-            : ctx.workspaceRegistry.list().map(row=>row.id))]
-          const bindings = await authority.inspect(registered.id).then(result => result.bindings).catch(() => null)
-          const slotRow = row => row ? {sessionId:row.sessionId,bindingId:row.bindingId??null,revision:row.revision??null,modelState:row.modelState??null,workspaceId:row.workspaceId??null} : null
-          const sessionPresent = async sessionId => {
-            if (typeof sessionId !== 'string' || !sessionId) return false
-            try { if (ctx.sessions?.get?.(sessionId)) return true } catch { /* not registered live */ }
-            try { const stat = await ctx.sessionPersistence?.stat?.(sessionId); return Boolean(stat?.header) } catch { return false }
-          }
-          // 总指挥的作用域是 `*`：它对所有工作区生效，不能只在它登记时所在的那一行出现。
-          const recordedOverall = Array.isArray(bindings) ? bindings.find(row=>row.slot==='overall-commander') : null
-          const overallReal = recordedOverall ? await sessionPresent(recordedOverall.sessionId) : false
-          const overallBinding = overallReal ? recordedOverall : null
-          // unbound：从未设置；session-missing：有绑定记录但会话在本机不存在；
-          // ready：绑定与会话都能核实。三种情况在界面上必须能区分。
-          const overallState = !recordedOverall ? 'unbound' : (overallReal ? 'ready' : 'session-missing')
-          const rows = await Promise.all(ids.map(async id => {
-            const registryRow = ctx.workspaceRegistry.get(id)
-            let enabled = null, enabledAt = null, authorized = false
-            try {
-              const {workspace} = await lifecycle.request({action:'workspace-status',workspaceId:id})
-              authorized = workspace?.authorized === true
-              if (authorized && !workspace.markerError && typeof workspace.initialized === 'boolean') {
-                enabled = workspace.initialized
-                enabledAt = enabled ? workspace.enabledAt ?? null : null
-              }
-            } catch { /* unreadable status is unknown */ }
-            const commanderKnown = authorized && Array.isArray(bindings)
-            return {
-              workspaceId:id,
-              title:registryRow?.title ?? null,
-              path:registryRow?.canonicalRoot ?? registryRow?.path ?? null,
-              enabled, enabledAt, commanderKnown,
-              projectCommander:commanderKnown ? slotRow(bindings.find(row=>row.slot==='project-commander'&&row.workspaceId===id)) : null,
-              overallCommander:commanderKnown ? slotRow(overallBinding) : null,
-              // 指挥站在哪一行、以及其它工作区是否也能看见总指挥，要分开表达。
-              overallStation:overallBinding?.workspaceId ?? null,
-              overallState,
-              station:Boolean(overallBinding && overallBinding.workspaceId === id),
-            }
-          }))
-          return Response.json({ok:true,workspaceId:body.workspaceId,rows},{headers})
+          return Response.json(await collabHandlers.collabStatus(body, registered), { headers })
         }
         if (body.action === 'project-commanders-ensure' || body.action === 'workspaces-ensure') {
-          if (!multi()) throw fail('多工作区模式未开启', 400, 'MULTI_REQUIRED')
-          const requestedIds = Array.isArray(body.workspaceIds) ? body.workspaceIds.filter(id=>typeof id==='string'&&id) : []
-          const targetIds = requestedIds.length ? requestedIds : ctx.workspaceRegistry.list().map(row=>row.id)
-          // Provision one project commander per workspace from a single gesture. Each
-          // workspace gets its own explicit model pin. Operation ids are derived from the
-          // workspace id *and* the requested selection, so repeating the same gesture replays
-          // idempotently while choosing a different model is a new operation instead of an
-          // IDEMPOTENCY_CONFLICT against the earlier one.
-          const COMMANDER_CODE_TEXT = {
-            IDEMPOTENCY_CONFLICT: '该工作区已用不同参数创建过项目指挥；同一参数重复点击是幂等回放，换模型请重新选择后再提交。',
-            MODEL_REQUIRED: '该指挥会话的模型尚未就绪，请先在「角色绑定」里确认模型。',
-            ROLE_NOT_BOUND: '该工作区还没有项目指挥绑定。',
-            ENSURE_FAILED: '项目指挥会话未创建成功。',
-            SESSION_NOT_FOUND: '会话刚创建时宿主还没把它写到磁盘，校验读不到；稍等几秒重试一次。若持续出现，请重启 DSH 后再试。',
-            MODEL_SELECTION_UNKNOWN: '会话日志里还没看到这次模型选择，稍后重试即可。',
-            CREATE_ID_CHANGED: '宿主给回了另一个会话 ID（目标会话已存在或被占用），已停止以免覆盖它。',
-          }
-          const ensureProjectCommanders = async ({ selection, workspaceIds, replace = false, title = '项目指挥', deliverIdentity = false }) => {
-            if (!selection || typeof selection.provider !== 'string' || typeof selection.model !== 'string') throw fail('INVALID_FIELD', 400, 'INVALID_FIELD')
-            // Salted per attempt generation: an operation id whose create+verify already
-            // ended `unknown` must not be replayed forever, otherwise one transient
-            // SESSION_NOT_FOUND would poison the same parameter set permanently.
-            const digest = createHash('sha256').update([selection.provider, selection.model, selection.reasoningEffort ?? '', title, 'v2'].join('|')).digest('hex').slice(0, 10)
-            const authority = createRootAuthority({controlRoot:workspaceRoot,registry:ctx.workspaceRegistry,lookup:key=>serviceOf(ctx,key),authorizeWorkspace:(id,action)=>contexts.resolveContext(id,action)})
-            const ids = Array.isArray(workspaceIds) ? workspaceIds.filter(id=>typeof id==='string'&&id) : targetIds
-            // A newly bound commander starts as a blank session: binding grants authority but
-            // tells the session nothing about it. When asked, the same gesture delivers the
-            // project-commander descriptor as the session's first message, so the identity a
-            // human sees in the workbench is also the identity the session was told about.
-            const deliverIdentityText = async (id, sessionId) => {
-              if (deliverIdentity !== true || !sessionId) return null
-              try {
-                const record = ctx.workspaceRegistry.get(id) ?? {}
-                const text = identityText('project-commander', {
-                  workspaceId: id,
-                  workspaceTitle: record.title ?? record.name ?? id,
-                  workspacePath: record.path ?? id,
-                })
-                const outcome = await createSessionDelivery({lookup:key=>serviceOf(ctx,key)}).deliver({requestId:'pc-identity-'+id+'-'+digest, sessionId, text})
-                return {status:outcome.status, ...(outcome.failureCode ? {code:outcome.failureCode} : {})}
-              } catch (error) {
-                return {status:'failed', code:String(error?.code ?? error?.message ?? error)}
-              }
-            }
-            const rows = []
-            for (const id of ids) {
-              const row = {workspaceId:id}
-              try {
-                const snapshot = await authority.inspect(id)
-                const existing = (snapshot.bindings??[]).find(binding=>binding.slot==='project-commander'&&binding.workspaceId===id)??null
-                if (existing && replace !== true) {
-                  rows.push({...row,status:'kept',sessionId:existing.sessionId,bindingId:existing.bindingId,revision:existing.revision,modelState:existing.modelState??null,identity:await deliverIdentityText(id,existing.sessionId)})
-                  continue
-                }
-                const revision = Number.isSafeInteger(snapshot.slotRevisions?.['project-commander:'+id]) ? snapshot.slotRevisions['project-commander:'+id] : 0
-                let sessionId = existing?.sessionId ?? null, modelState = existing?.modelState ?? null
-                if (!sessionId) {
-                  const ensured = await authority.ensure({operationId:'pc-ensure-'+id+'-'+digest,workspaceId:id,mode:'new',modelPolicy:'explicit',selection,title})
-                  if (!ensured?.sessionId || !['created','dispatching'].includes(ensured.operation?.state)) throw Object.assign(new Error(ensured?.operation?.error?.message||'项目指挥官会话未创建'),{code:ensured?.operation?.error?.code||'ENSURE_FAILED'})
-                  sessionId = ensured.sessionId
-                  modelState = ensured.operation?.modelState ?? null
-                }
-                const bound = await authority.bind({operationId:'pc-bind-'+id+'-'+digest,workspaceId:id,slot:'project-commander',sessionId,expectedRevision:revision})
-                rows.push({...row,status:'bound',sessionId,bindingId:bound?.binding?.bindingId??null,revision:bound?.binding?.revision??null,modelState,identity:await deliverIdentityText(id,sessionId)})
-              } catch (error) {
-                const code=error?.code??null
-                rows.push({...row,status:'failed',code,message:COMMANDER_CODE_TEXT[code]??error?.message??String(error)})
-              }
-            }
-            return rows
-          }
-          if (body.action === 'project-commanders-ensure') {
-            const rows = await ensureProjectCommanders({selection:body.selection,workspaceIds:body.workspaceIds,replace:body.replace===true,title:body.title??'项目指挥',deliverIdentity:body.deliverIdentity===true})
-            return Response.json({ok:true,workspaceId:body.workspaceId,rows},{headers})
-          }
-          // Batch enable: preview → enable per workspace, independent rows, no cross-row
-          // rollback. A workspace that is already enabled is `kept`, and a preview that
-          // reports a path violation is `blocked` — enabling it would write to a forbidden
-          // root, so it is never attempted.
-          const rows = []
-          for (const id of targetIds) {
-            const row = {workspaceId:id}
-            try {
-              const status = await lifecycle.request({action:'workspace-status',workspaceId:id})
-              if (status.workspace?.initialized === true) {
-                rows.push({...row,status:'enabled',kept:true,initialized:true,enabledAt:status.workspace.enabledAt??null,requestId:status.workspace.requestId??null})
-                continue
-              }
-              const preview = await lifecycle.request({action:'workspace-migration-preview',workspaceId:id,migrationId:'batch-'+id})
-              const blockers = (preview.conflicts??[]).filter(conflict=>['PATH_FORBIDDEN','PATH_UNAVAILABLE'].includes(conflict.kind))
-              if (blockers.length) {
-                rows.push({...row,status:'blocked',code:blockers[0].kind,message:blockers.map(conflict=>conflict.message).filter(Boolean).join('；')||'预检存在阻断冲突',conflicts:blockers})
-                continue
-              }
-              const registration = preview.identityRegistration ?? null
-              const identityDecision = registration?.fingerprint
-                ? {fingerprint:registration.fingerprint,newProjectSlugs:(registration.candidates??[]).map(candidate=>candidate.legacySlug).filter(slug=>typeof slug==='string'&&slug)}
-                : null
-              const enabled = await lifecycle.request({action:'workspace-enable',workspaceId:id,requestId:'batch-enable-'+id,confirmed:true,...(identityDecision?{identityDecision}:{})})
-              rows.push({...row,status:'enabled',kept:false,initialized:enabled.workspace?.initialized===true,enabledAt:enabled.workspace?.enabledAt??null,requestId:enabled.workspace?.requestId??null,import:enabled.import??null,notice:enabled.notice??null})
-            } catch (error) {
-              rows.push({...row,status:'failed',code:error?.code??null,message:error?.message??String(error)})
-            }
-          }
-          let commanders = null
-          if (body.withCommanders === true) {
-            const ready = rows.filter(row=>row.status==='enabled').map(row=>row.workspaceId)
-            commanders = ready.length ? await ensureProjectCommanders({selection:body.selection,workspaceIds:ready,replace:body.replace===true,title:body.title??'项目指挥',deliverIdentity:body.deliverIdentity===true}) : []
-          }
-          return Response.json({ok:true,workspaceId:body.workspaceId,rows,commanders},{headers})
+          return Response.json(await collabHandlers.ensureWorkspacesOrCommanders(body), { headers })
         }
         if (body.action === 'relation-read' || body.action === 'loop-read') {
           try {
@@ -1391,7 +1072,7 @@ export function apply(ctx, config) {
           // multiWorkspaceLedger the context factory routes by canonical root.
           const ws = await routeStores(body,'task-acceptance')
           const workspace = ws.workspace
-          const snapshot = await runBridge(python,bridge,workspace.path,{action:'snapshot'})
+          const snapshot = await bridgeRunner.run(workspace.path,{action:'snapshot'})
           const project = snapshot.projects?.find(row=>row.slug===body.slug)
           const task = project?.tasks?.find(row=>row.id===body.taskId)
           if(!task)throw fail('任务不存在或账本不可读',404,'TASK_NOT_FOUND')
@@ -1473,31 +1154,27 @@ export function apply(ctx, config) {
         if (body.action === 'command-outcome') return Response.json(await commandOutcome(body,workspace,ws.stores),{headers})
         if (body.action === 'agent-message' || body.action === 'agent-interrupt') return Response.json(await control(body,workspace),{headers})
         if (!['snapshot','command','artifact'].includes(body.action)) throw fail('不支持的操作')
-        if (calls>=4) throw fail('工作区请求较多，请稍后再试',429)
-        calls++
-        try {
-          const result = await runBridge(python,bridge,workspace.path,{action:body.action,argv:body.argv,slug:body.slug,path:body.path})
-          if(body.action==='snapshot' && result.projects){
-            for(const project of result.projects){
-              try {
-                const records=await ws.stores.manager.taskAcceptances(workspace.id,project.slug)
-                const evidence=await readEvidenceIndex({workspacePath:workspace.path,slug:project.slug})
-                project.tasks=project.tasks.map(task=>({...task,userAcceptance:taskAcceptanceView(task,records,evidence.tasks.find(row=>row.id===task.id))}))
-              }catch(error){
-                // The projection failed. The tasks must NOT be left without a
-                // userAcceptance field: the client reads "approved but no
-                // acceptance record" as "pending your decision", so a missing
-                // field would make an UNKNOWN state look like an approved one.
-                // Write the field explicitly as null so the client can tell
-                // "not projected" apart from "not accepted yet".
-                project.acceptanceError=error.message
-                project.tasks=(project.tasks||[]).map(task=>({...task,userAcceptance:null}))
-              }
+        const result = await bridgeRunner.run(workspace.path,{action:body.action,argv:body.argv,slug:body.slug,path:body.path})
+        if(body.action==='snapshot' && result.projects){
+          for(const project of result.projects){
+            try {
+              const records=await ws.stores.manager.taskAcceptances(workspace.id,project.slug)
+              const evidence=await readEvidenceIndex({workspacePath:workspace.path,slug:project.slug})
+              project.tasks=project.tasks.map(task=>({...task,userAcceptance:taskAcceptanceView(task,records,evidence.tasks.find(row=>row.id===task.id))}))
+            }catch(error){
+              // The projection failed. The tasks must NOT be left without a
+              // userAcceptance field: the client reads "approved but no
+              // acceptance record" as "pending your decision", so a missing
+              // field would make an UNKNOWN state look like an approved one.
+              // Write the field explicitly as null so the client can tell
+              // "not projected" apart from "not accepted yet".
+              project.acceptanceError=error.message
+              project.tasks=(project.tasks||[]).map(task=>({...task,userAcceptance:null}))
             }
           }
-          if(body.action==='snapshot'&&multi())result.initialized=ws.context?.initialized===true
-          return Response.json(result,{headers})
-        } finally {calls--}
+        }
+        if(body.action==='snapshot'&&multi())result.initialized=ws.context?.initialized===true
+        return Response.json(result,{headers})
       } catch(error) {
         ctx.logger?.warn?.('team request failed: %s',error.message)
         // c6 G8: preserve the real code+status; never flatten a refusal to 200.

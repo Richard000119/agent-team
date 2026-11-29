@@ -481,7 +481,7 @@ test('MIG-01: upgrade keeps old identities/acceptances/messages; roots stays the
       assert.throws(() => roots.bind('fixture', 'op-3', { slot: 'project-commander', workspaceId: 'ws-a', sessionId: 'root-old', expectedRevision: 0, modelState: 'ready' }), e => e.code === 'SESSION_ALREADY_BOUND')
     } finally { roots.close() }
   } finally {
-    await rm(rootA, { recursive: true, force: true })
+    await rm(rootA, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 })
   }
 })
 
