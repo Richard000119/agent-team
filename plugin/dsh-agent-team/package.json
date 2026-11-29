@@ -1,6 +1,6 @@
 {
   "name": "dsh-agent-team",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "团队指挥台：管理工作区项目、任务、真实 Agent 状态与执行指令。",
   "author": "Local",
   "license": "MIT",
