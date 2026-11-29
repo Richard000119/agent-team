@@ -24,3 +24,11 @@
 
 - 4 条 `org-*` 卡单（actor `org-owner`）：`org-model.js` 只暴露 org-bind/org-unbind/org-profile/org-dispatch，没有 reconcile/abandon 入口。
 - 6 个没有项目指挥的工作区未补绑：补绑会真的创建会话，等操作者决定。
+
+## 重启后核对结果（2026-11-29 12:00，端口 60029）
+
+- GET /api/agent-team → `version 0.7.0`，`capabilities` 数组 19 项；`field-acceptance --phase preflight` → 载入动作 **18 个；缺失 0 个**。
+- `verify-overall-guard.mjs` → **8/8 PASS**（全局指挥官 `unbound`、每行都带状态、目标行带指挥、无指挥不误导下发、`batch-get` 带 `closeDecision`）。
+- 日志：`evidence/release-0.7.0-live.log`。
+- 结论：0.7.0 已装盘并生效，发布完成。
+
