@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T00:15:04+08:00",
+  "updated_at": "2026-11-29T08:38:04+08:00",
   "tasks": [
     {
       "id": "BT-P0-2",
@@ -241,8 +241,8 @@
       "title": "P1 共享看板、产物索引与角色提示（排期第 12–13 天）",
       "team": "engineering",
       "role": "developer",
-      "assignee": null,
-      "status": "pending",
+      "assignee": "codex-p1-developer",
+      "status": "completed",
       "depends_on": [
         "BT-P0-4"
       ],
@@ -254,12 +254,29 @@
         "代码落在阶段分支 codex/p1-board-index，基线包含 P0-4 合并提交",
         "npm test 全绿"
       ],
-      "artifacts": [],
-      "summary": "",
-      "review": null,
-      "review_history": [],
+      "artifacts": [
+        "artifacts/BT-P1-01/submissions/s1/deliverables/delivery.md",
+        "artifacts/BT-P1-01/submissions/s1/evidence/full-suite.log",
+        "artifacts/BT-P1-01/submissions/s1/evidence/clean-worktree-suite.log",
+        "artifacts/BT-P1-01/submissions/s1/evidence/git-facts.txt"
+      ],
+      "summary": "P1 完成并提交 2e25af3（分支 codex/p1-board-index，13 文件 +1779/-74）。后端新增 batch-list、guideFor 角色提示、batch-board 增 taskId/guide、batch-artifacts 扩为 taskRef/guide；前端新增批次看板标签页（行内打开账本任务、展开产物与审核、阅读回报、多行草稿保稿）。测试新增 43 用例。主检出全量 1178/1175 pass/0 fail/3 skip exit 0；提交后干净 worktree 复核同样 exit 0（首跑 9 失败系 node_modules 未跟踪导致 @deepseek-ai/schemastery 无法解析，接回后转绿）。",
+      "review": {
+        "approved": true,
+        "reviewer": "p1-independent-reviewer",
+        "feedback": "五条验收逐条实测通过。1 从项目行可开任务与产物审核：service 1371 的 taskId 取自 association.result.taskRef，client 1300 渲染账本任务按钮接 open(task,taskId)，1307 与 1284 阅读回报接 viewArtifact，1314 展开 batch-artifacts 含清单与审核记录，标签页 3468 经 SafePane 接线。2 多行草稿：batch-draft 13 行 HEADER 带 CRLF 兼容，88 到 92 只裁段首尾空行，111 到 115 失败保原文且单条错误，UI 1347 只渲染一处错误。3 派生状态：guideFor 1242 为唯一推断点，前端仅 1188 到 1191 标签映射，无第二套状态机。4 git branch 为 codex/p1-board-index，merge-base is-ancestor 2c8730b 2e25af3 退出 0，之间 3 个提交。5 定向 node --test 五个文件实测 61 tests 61 pass 0 fail 0 skip exit 0 耗时 2462ms；全量 node test/run-suite.mjs --all 即 npm test 的等价命令，实测 1178 tests 1175 pass 0 fail 3 skipped 环境门控 exit 0 耗时 54774ms，跑前跑后 mappings.json 均不在脏列表无需 revert 也无 T2-06 假失败。夹带判断：提交内 src/client.js 加 237 减 35，其中 P1 相关加 185，指挥台介入卡片视觉加 52 减 32，lib client 加 357 全部为 bundle 投影，实测 clientBundle 输出与 lib/client.js 逐字节相同 493568 字节，CSS 与标记同批自洽，已披露且全量无回归，判定可接受不构成打回。限制与顺延：O1 打开任务与阅读回报依赖当前项目快照与 slug，全批视角看别的工作区行会落到任务已不可用；O2 guideFor 与标签表中 dispatching failed 为永不命中的死分支；O3 待决定计数在前端聚合；O4 reserved 已到达未接单 接单意图未落定 三个 guide 分支缺用例；O5 审核记录按任务书写在 evidence 而契约 6 的规范位置是 review。详见 evidence/review-record.md。结论 approved。",
+        "at": "2026-11-29T01:51:33+08:00"
+      },
+      "review_history": [
+        {
+          "approved": true,
+          "reviewer": "p1-independent-reviewer",
+          "feedback": "五条验收逐条实测通过。1 从项目行可开任务与产物审核：service 1371 的 taskId 取自 association.result.taskRef，client 1300 渲染账本任务按钮接 open(task,taskId)，1307 与 1284 阅读回报接 viewArtifact，1314 展开 batch-artifacts 含清单与审核记录，标签页 3468 经 SafePane 接线。2 多行草稿：batch-draft 13 行 HEADER 带 CRLF 兼容，88 到 92 只裁段首尾空行，111 到 115 失败保原文且单条错误，UI 1347 只渲染一处错误。3 派生状态：guideFor 1242 为唯一推断点，前端仅 1188 到 1191 标签映射，无第二套状态机。4 git branch 为 codex/p1-board-index，merge-base is-ancestor 2c8730b 2e25af3 退出 0，之间 3 个提交。5 定向 node --test 五个文件实测 61 tests 61 pass 0 fail 0 skip exit 0 耗时 2462ms；全量 node test/run-suite.mjs --all 即 npm test 的等价命令，实测 1178 tests 1175 pass 0 fail 3 skipped 环境门控 exit 0 耗时 54774ms，跑前跑后 mappings.json 均不在脏列表无需 revert 也无 T2-06 假失败。夹带判断：提交内 src/client.js 加 237 减 35，其中 P1 相关加 185，指挥台介入卡片视觉加 52 减 32，lib client 加 357 全部为 bundle 投影，实测 clientBundle 输出与 lib/client.js 逐字节相同 493568 字节，CSS 与标记同批自洽，已披露且全量无回归，判定可接受不构成打回。限制与顺延：O1 打开任务与阅读回报依赖当前项目快照与 slug，全批视角看别的工作区行会落到任务已不可用；O2 guideFor 与标签表中 dispatching failed 为永不命中的死分支；O3 待决定计数在前端聚合；O4 reserved 已到达未接单 接单意图未落定 三个 guide 分支缺用例；O5 审核记录按任务书写在 evidence 而契约 6 的规范位置是 review。详见 evidence/review-record.md。结论 approved。",
+          "at": "2026-11-29T01:51:33+08:00"
+        }
+      ],
       "created_at": "2026-11-28T16:26:58+08:00",
-      "updated_at": "2026-11-28T16:26:58+08:00",
+      "updated_at": "2026-11-29T01:51:33+08:00",
       "blocked_by_cleared": "BT-P0-4 approved 2026-11-29T01:02:09+08:00"
     },
     {
@@ -267,8 +284,8 @@
       "title": "真实 DSH 现场验收与缓冲（排期第 14–15 天）",
       "team": "qa",
       "role": "test_engineer",
-      "assignee": null,
-      "status": "pending",
+      "assignee": "field-acceptance",
+      "status": "in_progress",
       "depends_on": [
         "BT-P1-01"
       ],
@@ -279,12 +296,24 @@
         "核对实际回执、重启恢复与旧记录查询",
         "所有符合项目预期并可用一个真实任务展示验收"
       ],
-      "artifacts": [],
-      "summary": "",
+      "artifacts": [
+        "artifacts/BT-ACCEPT-01/acceptance-report.md",
+        "artifacts/BT-ACCEPT-01/evidence/field-run.json",
+        "artifacts/BT-ACCEPT-01/evidence/restart-20261129-022342.log",
+        "artifacts/BT-ACCEPT-01/evidence/restart-done.json"
+      ],
+      "summary": "真实宿主 rc.59 验收：seed/preflight/run/verify 全通过（run 12/12、verify 7/7）；重启前批次 9e28255c 与派发回执 operationId 04af7d8d 在重启后仍可读，旧记录出现在 batch-list；豁免与关批守卫按契约 409 拒绝；完整接单闭环受身份约束（需绑定会话）。",
       "review": null,
-      "review_history": [],
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "acceptance-reviewer",
+          "feedback": "changes_requested：AC①/② 部分满足（真实账本 associations/submissions/reviews/reports/principals 为空表）；AC③ 引证需换成 preflight-rc54 与重启后 18 动作；AC④ 未满足须交发布方裁决。已按意见出第 2 版报告与检查点口径。",
+          "at": "2026-11-29T08:38:01+08:00"
+        }
+      ],
       "created_at": "2026-11-28T16:27:09+08:00",
-      "updated_at": "2026-11-28T16:27:09+08:00"
+      "updated_at": "2026-11-29T08:38:04+08:00"
     },
     {
       "id": "BT-BASE-001",

@@ -1,0 +1,3 @@
+﻿[02:21:18] restart-dsh.ps1 start (delay=10 wait=180 skipAcceptance=False)
+[02:21:18] 等待 10 秒，让前台会话把当前轮收尾…
+[02:21:28] 停止 DSH Desktop（7 个进程，pid 7892,23660,37492,40560,47320,47420,48056)

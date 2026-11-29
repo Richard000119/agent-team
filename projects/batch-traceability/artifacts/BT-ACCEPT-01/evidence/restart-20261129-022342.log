@@ -1,0 +1,28 @@
+﻿[02:23:42] restart-dsh.ps1 start (delay=20 wait=240 skipAcceptance=False) self=25256 parent=50708
+[02:23:42] 等待 20 秒，让前台会话把当前轮收尾…
+[02:24:02] 停止 DSH Desktop（6 个进程，pid 37492,37968,40560,44520,47320,48056）
+[02:24:06] 停止后仍在运行：无
+[02:24:06] 启动 C:\Users\Administrator\AppData\Local\Programs\DSH Desktop\DSH Desktop.exe
+[02:24:16] 界面端口：http://127.0.0.1:43127（新进程起于 02:24:06，可用端口：51195,43127）
+[02:24:16] phase preflight（第 1 次）
+[02:24:16]   host http://127.0.0.1:43127 -> 401 version=null
+[02:24:16]   杞藉叆鍔ㄤ綔 0 涓紱缂哄け 18 涓?MISSING batch-create, batch-dispatch-target, batch-get, batch-reconcile, batch-attach-dispatch, batch-accept-target, batch-accept-reconcile, principal-register, principal-revoke, task-submit, task-review, batch-report-target, batch-summary, batch-board, batch-artifacts, batch-list, batch-waive-target, batch-close
+[02:24:16]   FAIL  preflight: 瀹夸富宸茶鏈粨搴撹兘鍔? {"version":null,"missing":["batch-create","batch-dispatch-target","batch-get","batch-reconcile","batch-attach-dispatch","batch-accept-target","batch-accept-reconcile","principal-register","principal-revoke","task-submit","task-review","batch-report-target","batch-summary","batch-board","batch-artifacts","batch-list","batch-waive-target","batch-close"]}
+[02:24:21] phase preflight（第 2 次）
+[02:24:22]   host http://127.0.0.1:43127 -> 401 version=null
+[02:24:22]   杞藉叆鍔ㄤ綔 0 涓紱缂哄け 18 涓?MISSING batch-create, batch-dispatch-target, batch-get, batch-reconcile, batch-attach-dispatch, batch-accept-target, batch-accept-reconcile, principal-register, principal-revoke, task-submit, task-review, batch-report-target, batch-summary, batch-board, batch-artifacts, batch-list, batch-waive-target, batch-close
+[02:24:22]   FAIL  preflight: 瀹夸富宸茶鏈粨搴撹兘鍔? {"version":null,"missing":["batch-create","batch-dispatch-target","batch-get","batch-reconcile","batch-attach-dispatch","batch-accept-target","batch-accept-reconcile","principal-register","principal-revoke","task-submit","task-review","batch-report-target","batch-summary","batch-board","batch-artifacts","batch-list","batch-waive-target","batch-close"]}
+[02:24:27] phase preflight（第 3 次）
+[02:24:27]   host http://127.0.0.1:43127 -> 401 version=null
+[02:24:27]   杞藉叆鍔ㄤ綔 0 涓紱缂哄け 18 涓?MISSING batch-create, batch-dispatch-target, batch-get, batch-reconcile, batch-attach-dispatch, batch-accept-target, batch-accept-reconcile, principal-register, principal-revoke, task-submit, task-review, batch-report-target, batch-summary, batch-board, batch-artifacts, batch-list, batch-waive-target, batch-close
+[02:24:27]   FAIL  preflight: 瀹夸富宸茶鏈粨搴撹兘鍔? {"version":null,"missing":["batch-create","batch-dispatch-target","batch-get","batch-reconcile","batch-attach-dispatch","batch-accept-target","batch-accept-reconcile","principal-register","principal-revoke","task-submit","task-review","batch-report-target","batch-summary","batch-board","batch-artifacts","batch-list","batch-waive-target","batch-close"]}
+[02:24:32] phase preflight（第 4 次）
+[02:24:32]   host http://127.0.0.1:43127 -> 401 version=null
+[02:24:32]   杞藉叆鍔ㄤ綔 0 涓紱缂哄け 18 涓?MISSING batch-create, batch-dispatch-target, batch-get, batch-reconcile, batch-attach-dispatch, batch-accept-target, batch-accept-reconcile, principal-register, principal-revoke, task-submit, task-review, batch-report-target, batch-summary, batch-board, batch-artifacts, batch-list, batch-waive-target, batch-close
+[02:24:32]   FAIL  preflight: 瀹夸富宸茶鏈粨搴撹兘鍔? {"version":null,"missing":["batch-create","batch-dispatch-target","batch-get","batch-reconcile","batch-attach-dispatch","batch-accept-target","batch-accept-reconcile","principal-register","principal-revoke","task-submit","task-review","batch-report-target","batch-summary","batch-board","batch-artifacts","batch-list","batch-waive-target","batch-close"]}
+[02:24:37] phase preflight（第 5 次）
+[02:24:37]   host http://127.0.0.1:43127 -> 401 version=null
+[02:24:37]   杞藉叆鍔ㄤ綔 0 涓紱缂哄け 18 涓?MISSING batch-create, batch-dispatch-target, batch-get, batch-reconcile, batch-attach-dispatch, batch-accept-target, batch-accept-reconcile, principal-register, principal-revoke, task-submit, task-review, batch-report-target, batch-summary, batch-board, batch-artifacts, batch-list, batch-waive-target, batch-close
+[02:24:37]   FAIL  preflight: 瀹夸富宸茶鏈粨搴撹兘鍔? {"version":null,"missing":["batch-create","batch-dispatch-target","batch-get","batch-reconcile","batch-attach-dispatch","batch-accept-target","batch-accept-reconcile","principal-register","principal-revoke","task-submit","task-review","batch-report-target","batch-summary","batch-board","batch-artifacts","batch-list","batch-waive-target","batch-close"]}
+[02:24:42] phase preflight exit=3
+[02:24:42] 前置检查未通过：宿主仍是旧世代或动作缺失，验收不继续

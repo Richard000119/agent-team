@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-23T23:27:59+08:00",
+  "updated_at": "2026-11-29T09:17:32+08:00",
   "tasks": [
     {
       "id": "WB-ACCEPT-001",
@@ -76,6 +76,62 @@
       ],
       "created_at": "2026-11-23T18:43:59+08:00",
       "updated_at": "2026-11-23T23:27:59+08:00"
+    },
+    {
+      "id": "ACC-FIELD-01",
+      "title": "批次可追踪性现场验收任务",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [],
+      "description": "由批次 fe58bc6f 的真实下发接单创建，用于验证接单→提交→独立审核→回报→关批。",
+      "acceptance_criteria": [
+        "现场验收链路：从批次记录能定位任务、产物版本、审核与回报"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-29T09:17:07+08:00",
+      "updated_at": "2026-11-29T09:17:32+08:00",
+      "batch_creation_id": "6ea30baf1cf61a76616e57a9a9b746ea0205993cc3601c4cb1be74458edd993d",
+      "batch_submissions": [
+        {
+          "submissionId": "55cfed9f-c3bc-4471-8ef1-6603b45b7f7c",
+          "summary": "交付：ACC-FIELD-01 现场验收链路说明（接单回执、派发操作、关注点与限制）。",
+          "manifest": [
+            {
+              "path": "artifacts/ACC-FIELD-01/submissions/55cfed9f-c3bc-4471-8ef1-6603b45b7f7c/deliverables/projects/workbench-acceptance/artifacts/ACC-FIELD-01/field-delivery.md",
+              "role": "deliverable",
+              "sha256": "40d7b56de868ee7f7319b323876b4dcdc4009bd1aa12009afb3fe3fd5b78ad10",
+              "size": 1341
+            }
+          ],
+          "manifestHash": "ac553dcffc817c085831d2fe31f6ba1603003fc4a7ed1d658ee22451e1a9ac4e",
+          "principal": {
+            "key": "field-acceptance-exec",
+            "source": "owner-registration",
+            "verified": false
+          },
+          "recordedAt": "2026-11-29T09:17:26+08:00"
+        }
+      ],
+      "batch_reviews": [
+        {
+          "reviewId": "7d1d34ad-c6e2-4e58-8d4d-788d749ed9af",
+          "submissionId": "55cfed9f-c3bc-4471-8ef1-6603b45b7f7c",
+          "decision": "approved",
+          "feedback": "交付说明与批次记录一致：派发回执、任务引用与限制都写清了。通过。",
+          "manifestHash": "ac553dcffc817c085831d2fe31f6ba1603003fc4a7ed1d658ee22451e1a9ac4e",
+          "principal": {
+            "key": "owner:owner",
+            "source": "owner-peer",
+            "verified": false
+          },
+          "recordedAt": "2026-11-29T09:17:32+08:00"
+        }
+      ]
     }
   ]
 }

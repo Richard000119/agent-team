@@ -1,0 +1,1640 @@
+﻿[R-5 baseline] 2026-11-29T01:19:54.272Z  fingerprint taken by the RUNNER, 5996 files
+[R-5 baseline] 2026-11-29T01:19:54.267Z  5996 files (captured by the runner)
+✔ __r5_baseline__ 真实工作区基线已在套件启动前采集 (8.854ms)
+[AUDIT] auditWrite called: R-12 probe: repository subpath -> D:\06_personal\agent-team\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: R-12 probe: deep repository subpath -> D:\06_personal\agent-team\plugin\dsh-agent-team\src\index.js
+[AUDIT] auditWrite called: R-12 probe: repository root -> D:\06_personal\agent-team
+[AUDIT] auditWrite called: R-12 probe: outside the repository -> C:\Users\Administrator\AppData\Local\Temp\team-r12-kFreF5\ok.txt
+[AUDIT] auditWrite called: R-12 probe: sibling with shared prefix -> D:\06_personal\agent-team-r12-sibling
+✔ R-12: auditWrite rejects a write into a repository SUBPATH (1.9579ms)
+✔ R-12: auditWrite rejects a deeply nested repository subpath (0.7157ms)
+✔ R-12: auditWrite rejects the repository root itself (0.5607ms)
+✔ R-12: auditWrite ALLOWS a write outside the repository (1.2235ms)
+✔ R-12: a sibling directory sharing the repository prefix is NOT inside the repository (0.6505ms)
+✔ R-12: the guard expression uses the platform separator (1.4202ms)
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-a\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-a\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-a\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-a\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-b\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-b\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-b\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-b\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-c project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-c\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-c tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-c\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-c goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-c\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-c events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-c\events.jsonl
+[AUDIT] auditWrite called: 1 字节变异体篡改 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t201-F0ps88\projects\zz-fixture-tmp-a\tasks.json
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a project.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b project.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-b\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-b\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-b\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-b\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a project.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2010-t201b-hCDTfE\projects\zz-fixture-tmp-a\events.jsonl
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a project.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-a\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-a\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-a\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-a\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b project.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-b\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-b\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-b\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-LdnZGB\projects\zz-fixture-tmp-b\events.jsonl
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a project.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-a\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-a\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-a\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-a events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-a\events.jsonl
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b project.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-b\project.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-b\tasks.json
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-b\goal.md
+[AUDIT] auditWrite called: seed zz-fixture-tmp-b events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2011-t201c-ctrl-7lNdUp\projects\zz-fixture-tmp-b\events.jsonl
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: seed alpha project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\alpha\project.json
+[AUDIT] auditWrite called: seed alpha tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\alpha\tasks.json
+[AUDIT] auditWrite called: seed alpha goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\alpha\goal.md
+[AUDIT] auditWrite called: seed alpha events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\alpha\events.jsonl
+[AUDIT] auditWrite called: seed beta project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\beta\project.json
+[AUDIT] auditWrite called: seed beta tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\beta\tasks.json
+[AUDIT] auditWrite called: seed beta goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\beta\goal.md
+[AUDIT] auditWrite called: seed beta events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\beta\events.jsonl
+[AUDIT] auditWrite called: seed gamma project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\gamma\project.json
+[AUDIT] auditWrite called: seed gamma tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\gamma\tasks.json
+[AUDIT] auditWrite called: seed gamma goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\gamma\goal.md
+[AUDIT] auditWrite called: seed gamma events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\gamma\events.jsonl
+[AUDIT] auditWrite called: seed delta project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\delta\project.json
+[AUDIT] auditWrite called: seed delta tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\delta\tasks.json
+[AUDIT] auditWrite called: seed delta goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\delta\goal.md
+[AUDIT] auditWrite called: seed delta events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t202-eUZ5mr\projects\delta\events.jsonl
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t203-FwOuQK\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t203-FwOuQK\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t203-FwOuQK\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t203-FwOuQK\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t203-FwOuQK\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t204-iRUmqa\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t204-iRUmqa\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t204-iRUmqa\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t204-iRUmqa\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t204-iRUmqa\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t205-kM5Gv2\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t205-kM5Gv2\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t205-kM5Gv2\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t205-kM5Gv2\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t205-kM5Gv2\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t206-Gt17AQ\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t206-Gt17AQ\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t206-Gt17AQ\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t206-Gt17AQ\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t207-TIVJup\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t207-TIVJup\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t207-TIVJup\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t207-TIVJup\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t207-TIVJup\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t208-m033VR\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t208-m033VR\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t208-m033VR\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t208-m033VR\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t208-m033VR\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t209-ojI3AE\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t209-ojI3AE\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t209-ojI3AE\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t209-ojI3AE\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t209-ojI3AE\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t210-OjkQvP\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t210-OjkQvP\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t210-OjkQvP\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t210-OjkQvP\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t210-OjkQvP\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t211-FgaSZJ\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t211-FgaSZJ\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t211-FgaSZJ\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t211-FgaSZJ\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t211-FgaSZJ\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t212-IzEun3\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t212-IzEun3\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t212-IzEun3\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t212-IzEun3\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t212-IzEun3\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t212-IzEun3\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213-yjQ7vC\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213-yjQ7vC\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213-yjQ7vC\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213-yjQ7vC\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213-yjQ7vC\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213-yjQ7vC\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213b-tyIjh4\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213b-tyIjh4\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213b-tyIjh4\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213b-tyIjh4\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213b-tyIjh4\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t213b-tyIjh4\projects\workbench-v10\data\relations.sqlite3
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t214-Ce0qc9\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-t214-Ce0qc9\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-t214-Ce0qc9\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-t214-Ce0qc9\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: relation-store 库文件 -> C:\Users\Administrator\AppData\Local\Temp\p2005-t214-Ce0qc9\projects\workbench-v10\data\relations.sqlite3
+✔ T2-01 旧账本零破坏：逐文件 sha256 比对差异数=0，1 字节篡改必被检出 (209.75ms)
+✔ T2-01-B 变异体：删除基线内的旧账本文件必须判负；删除非基线文件不得假红 (96.8423ms)
+✔ T2-01-C 变异体：基线内文件在快照时即缺失必须判负（测前已被删的形态） (74.311ms)
+✔ T2-02 迁移预览完整：临时根内无遗漏、无重复、越界输入被拒绝 (78.8718ms)
+✔ T2-03 重复请求不产生重复指派：表行数=1 且两次响应体深度相等 (93.0937ms)
+✔ T2-04 重复请求不产生重复尝试：表行数=1、attemptId 相同、响应体深度相等 (92.0003ms)
+✔ T2-05 并发修改：一个 200 + 一个 409，currentRevision 非空，最终行=胜者 (95.1323ms)
+✔ T2-06 项目≠工作区：真实映射绑定宿主工作区（P4 D-1 rebind 后），未知工作区仍拒绝猜测；多工作区处理能力由临时映射验证〔未在真实宿主验收〕 (14.9689ms)
+✔ T2-07 非 tracker 工作区不绕过写入边界：403 + 原因码，账本无变化〔未在真实宿主验收〕 (81.471ms)
+✔ T2-08 计划已修改：产生新 PlanVersion，旧 Attempt 的 planVersionId 不变 (202.5584ms)
+✔ T2-09 更换执行者：新 Assignment，旧 Assignment 变 superseded 且仍在表，Attempt 数不变 (135.2289ms)
+✔ T2-10 更换项目指挥官：组织历史只增不减，Attempt/Submission 行数差=0 (122.8374ms)
+✔ T2-11 会话已删除：历史引用保留，投递返回 4xx + 原因码 (124.0686ms)
+✔ T2-12 重启后四类记录可恢复：重启前后 ID 集合相等〔未在真实宿主验收〕 (144.8734ms)
+✔ T2-13 损坏库不被静默覆盖：降级报错 + 自动备份 + 备份失败拒绝写入(409) (147.1635ms)
+✔ T2-14 幂等键冲突：同 requestId 不同载荷 -> 409，且不产生任何新记录 (162.9851ms)
+✔ host adapter consumes only completed text and passes resolved config into the live call (5.4948ms)
+✔ model collector refuses missing/non-stop finish and duplicate completion (1.2593ms)
+✔ all three schemas generate only validated, side-effect-free proposals (145.0516ms)
+✔ malformed schema, fabricated roles, and unselected references are rejected or removed (89.047ms)
+✔ command draft preserves raw and escaped model line breaks while still validating the schema (99.6718ms)
+✔ explicit context rejects secret paths, traversal, symlinks, and accepts a bounded selected file (9.4743ms)
+✔ durable idempotency returns completed result and prevents replay after restart (59.0748ms)
+✔ cancelled or timed out inference never publishes a late result (124.1622ms)
+✔ route validates contract and scopes status by workspace while retaining error status (124.4426ms)
+✔ concurrent identical requests share one model call (92.914ms)
+✔ explicit cancellation signals the real model seam and cannot publish late success (73.2435ms)
+✔ new revision cancels a previous request while preserving the original editor revision (148.5491ms)
+✔ capability probe requires an actual default model and does not persist files (1.3443ms)
+✔ model exceptions are sanitized in response status and persisted errors (112.5348ms)
+✔ recovered pending reservation is unknown and cannot be cancelled or regenerated by a new instance (68.807ms)
+✔ frozen dependency injection seams remain usable without a fake host model implementation (77.8761ms)
+✔ entry registers the real draft route, advertises default model, and accepts registered non-tracker workspaces (221.3369ms)
+✔ stable task references use real identity generations and discard fabricated dependency candidates (166.5931ms)
+✔ model collector handles multiple blocks, ignores reasoning, duplicate ends, and late deltas (0.4535ms)
+✔ invalid JSON and all malformed proposal kinds are recoverable schema failures (400.7604ms)
+✔ default model failures never fall back or disclose raw catalog errors (0.4295ms)
+✔ bounded concurrency and disabled feature return stable errors before model calls (82.661ms)
+✔ R2: every generate boundary returns an isolated clone for initial, concurrent, replay, and status results (79.6239ms)
+✔ R2: deterministic close at the durable-reservation boundary prevents inference and settles its owned reservation (61.2323ms)
+✔ R2: close waits for preparation and a held authorization cannot reopen the journal after close (1.2523ms)
+✔ actual bundle generates preview, adopts explicitly, undo restores human text and never sends business operation (52.2096ms)
+✔ 013 context selector uses only real stable P0 references and sends only the checked task/source (14.0247ms)
+✔ field differences map locally, retain task IDs, and preserve chosen message target (0.8619ms)
+✔ editable message candidate rejects fabricated refs, adopts valid edits, and old apply cannot bypass invalid JSON (8.0795ms)
+✔ editable task candidate cannot introduce unselected dependency identity or malformed acceptance (8.1053ms)
+✔ failed reference refresh invalidates prior preview and clears all selected references before another generation (6.8838ms)
+✔ P0 selection requires a unique live ledger join and refuses drifted or foreign snapshot (0.3026ms)
+✔ draft-operation association waits for a genuine target ID and checks durable local readback (0.3536ms)
+✔ manual parent editing after preview rejects old apply and preserves human text (6.1287ms)
+✔ late response after parent edit or binding change never replaces human draft (5.7013ms)
+✔ explicit cancellation calls original request cancel and leaves manual text (5.5609ms)
+✔ uncertain generation only queries the same request and does not repeat generate (6.5692ms)
+✔ missing capability leaves manual editor and disables generation; role must select known profile (6.7249ms)
+✔ actual model route and expected outcome are visible before adopting (3.9245ms)
+✔ preview and adoption show the actual response route after the capability route becomes stale (5.1421ms)
+✔ status recovery also displays the recovered result route instead of the older capability route (4.4377ms)
+✔ discard, close and unmount invalidate previously captured apply callbacks (15.2422ms)
+✔ manual editing after adoption makes an old undo callback powerless (5.2461ms)
+✔ workspace and stable mission identity changes cancel late results without reissuing generation (15.871ms)
+✔ project role list is read for the selected workspace and failed reads never synthesize roles (9.5671ms)
+✔ selected role changes invalidate pending results and the new request carries that role (5.2442ms)
+✔ known schema failure preserves text and enables a fresh generation (5.8007ms)
+✔ mismatched response scope is rejected rather than offered for adoption (5.9982ms)
+✔ task adoption uses the structured response and undo restores the complete original form (6.0823ms)
+✔ restart unknown status preserves the original request and only a new explicit click regenerates (8.6809ms)
+✔ 013 real P0 manual selected values reach model exactly; audit stores only locator/hash metadata and business bytes stay unchanged (803.426ms)
+✔ 013 actual P0 saved draft preview hash differs from payload hash; full and background locators ingest real payload/revision without changing P0 semantics (1466.3306ms)
+✔ 013 mixed selected batch fails atomically with accurate safe index; fields survive route, status, replay and restart (710.0968ms)
+✔ 013 bad/absolute/sensitive refs and malformed task selection give bounded per-item reasons without body/path echoes (707.5113ms)
+✔ 013 actual P0 stale draft refuses before model/audit with exact selected locator index (1267.1038ms)
+✔ 013 real getter response with wrong identity/revision/source hash is refused rather than silently omitting selected draft (1853.479ms)
+✔ delivered task drawer adopts real structured fields, preserves manual id and only saves on explicit submit (69.2933ms)
+✔ permanent draft entry offers three kinds and role adoption only updates local editable text (9.8232ms)
+✔ real collaboration editor invalidates draft when source or target binding revision changes (34.425ms)
+✔ independent: status and cancel for an unknown request are pure reads (9.6391ms)
+✔ independent: real route refuses other-workspace status and cancellation without disclosing the result (108.5194ms)
+✔ independent: request property order does not change idempotency and replay values cannot poison stored results (71.4248ms)
+✔ independent: expired result bodies preserve the durable fingerprint and never regenerate after reopen (145.966ms)
+✔ independent: two instances racing one request reserve only one inference (175.9183ms)
+✔ independent: failed provider result remains sanitized and cannot be retried by replay after reopen (71.4566ms)
+✔ independent: workspace authorization is rechecked before cached replay and status (80.1957ms)
+✔ independent: a request already cancelled by its caller never reaches inference or publishes a result (54.1355ms)
+✔ independent: host collector enforces output limits and ignores data after the terminal finish (0.6968ms)
+✔ mainline: registered workspace B sends only its explicitly selected context (78.2933ms)
+✔ mainline: mission scope must match the registered project and mission (3.252ms)
+✔ roots revoke persists monotonic CAS across restart, replay cannot revoke replacement (186.9158ms)
+✔ v1 roots read is zero-write; first writable open backfills slot revision (120.247ms)
+✔ R2 GREEN: unbound rejects and real globally bound passes both adapter gates; allowlists remain extra restrictions (86.2549ms)
+✔ prepare/current roots revision pinned: takeover rejects confirm and status, activation remains zero (192.1367ms)
+✔ actual HTTP management/message refuse unbound with zero prompt even when unified switch is off (244.3634ms)
+✔ org roots CAS bind/view/unbind/rebind, legacy never authorizes, read is zero-write (483.5ms)
+✔ org corrupt profile does not block roots commander; role lookup still fails closed and bytes remain (216.6724ms)
+✔ model HTTP outer gate preserves ROLE_NOT_BOUND, globally bound catalog allowed (169.9679ms)
+✔ org roots authority commits despite history failure and original request repairs without rebinding (238.4316ms)
+✔ same request ID in distinct roots has independent org operation namespace (297.7247ms)
+✔ org roles use current roots plus real topology; profiles grant no roots and legacy cleanup is explicit (200.589ms)
+✔ org commander does not fall back to overall, global overall slot CAS persists across workspaces (251.3203ms)
+✔ model API second error boundary preserves root errors and same-session revision change invalidates preview (140.4202ms)
+✔ model ready gate and wrong workspace binding fail before host, preserving prior restrictions (98.3479ms)
+✔ catalog reads a cold bound root via durable inspection; member dispatch still requires live parent (55.7399ms)
+✔ store ready never replaces host model evidence and absent context authority fails closed (83.3468ms)
+✔ actual org entry rejects unknown model, forged or archived roots and never prompts (144.3885ms)
+✔ guide: 未派发目标指向 batch-dispatch-target，模板带批次与目标 (147.0384ms)
+✔ guide: 已接单未提交 -> 执行者 task-submit，模板含任务号与放置路径 (137.5206ms)
+✔ guide: 已提交 -> 独立审核 task-review，模板写明不能自审 (119.6631ms)
+✔ guide: 要求修改 -> 执行者重做并提交新版本 (147.874ms)
+✔ guide: 审核通过未回报 -> 项目指挥 batch-report-target (181.525ms)
+✔ guide: 已回报 -> 下一步关批（汇总可先核对） (205.0249ms)
+✔ guide: 投递结果未知时先查证，不换 requestId 重投 (135.0357ms)
+✔ guide: 批次关闭后只给读取提示，不给写动作 (133.9089ms)
+✔ batch-list: owner 看到全部批次与目标计数 (146.3741ms)
+✔ batch-list: 项目指挥只看到自己的工作区，可按工作区过滤 (158.6383ms)
+✔ batch-list: 无批次时返回空目录而不是错误 (149.3426ms)
+✔ batch-list: 非法 workspaceId 返回 INVALID_FIELD (2.8962ms)
+✔ batch-artifacts: 同时返回接单任务号与当前操作提示 (193.7342ms)
+✔ batch-board 返回空批次的全局看板 (127.6981ms)
+✔ batch-board 有目标关联但无提交时显示 review_pending (156.5449ms)
+✔ batch-board 有提交审核回报的完整看板 (196.046ms)
+✔ batch-board 多目标混合状态 (150.381ms)
+✔ batch-board 对不可见目标不返回数据（项目指挥范围） (146.1189ms)
+✔ batch-board 不存在的批次返回 404 (132.8507ms)
+✔ batch-artifacts 返回指定目标的所有提交产物清单 (155.4601ms)
+✔ batch-artifacts 按 submissionId 过滤 (200.899ms)
+✔ batch-artifacts 包含审核与回报信息 (211.2685ms)
+✔ batch-artifacts 不可见目标返回 403 (85.8927ms)
+✔ batch-artifacts 目标不存在返回 404 (89.7911ms)
+✔ batch-board 缺少 batchId 返回 INVALID_FIELD (4.4769ms)
+✔ batch-artifacts 缺少 targetId 返回 INVALID_FIELD (4.0985ms)
+✔ batch-create 多行标题按原格式保留 (71.2067ms)
+✔ task-submit 多行摘要按原格式保留 (119.0758ms)
+✔ contract: frozen Dispatch field names still exist in the implementation (1.4745ms)
+✔ contract: taskIdentity keys equal the implementation default object (0.4056ms)
+✔ contract: dispatchStatus vocabulary covers every real delivery status (0.3425ms)
+✔ contract: the tracker really creates the two documented project directories (0.3765ms)
+✔ bridge 把批次提交登记进任务账本，同一提交标识重放不重复写入 (1074.8271ms)
+✔ bridge 登记审核结论，并拒绝不再解析的任务引用 (1066.1366ms)
+✔ task-review 同一会话换成指挥槽位仍判自审 (148.9633ms)
+✔ task-review owner 提交不能被控制台或指挥槽位自行复核 (118.4374ms)
+✔ 一个会话只能绑定一个受信主体 (113.019ms)
+✔ 未绑定会话与保留前缀都不能造出可审核主体 (93.8389ms)
+✔ 回报与未回报状态按提交版本隔离，不继承上一版回报 (128.3927ms)
+✔ 目标绑定的项目指挥必须先登记主体才能交付，且不能自己复核 (134.94ms)
+✔ principal-register 登记受信主体，重复登记递增修订号且来源标为登记 (121.1698ms)
+✔ task-submit 冻结证据清单、登记提交版本并写入任务账本 (114.4621ms)
+✔ task-submit 目标未关联任务时拒绝，且不冻结证据 (85.0147ms)
+✔ task-review 同一主体换会话仍判自审 (94.2873ms)
+✔ task-review 审核旧提交版本被拒，并给出当前版本 (99.3487ms)
+✔ 退回后重提可复审，通过时标注独立性依据为登记未核验 (177.3877ms)
+✔ task-review 对已通过的提交版本再次通过被拒 (149.3333ms)
+✔ principal-revoke 撤销后执行人不能再提交 (149.5015ms)
+✔ 登记范围外的工作区拒绝执行 (131.2894ms)
+✔ batch-report-target 未通过审核不能回报 (133.6745ms)
+✔ batch-report-target 幂等重放、同版本异内容冲突、更正生成新修订 (192.173ms)
+✔ batch-summary 固定采纳版本并逐目标列出未回报原因 (202.5291ms)
+✔ tracker 写入失败时提交保留批次侧记录并标为待恢复 (194.671ms)
+✔ 未注入交付端口时不外露交付动作 (3.7281ms)
+✔ 模板按「### 目标编号」分段，能解析回同一批目标 (1.7371ms)
+✔ 模板跳过空编号，字符串目标也可用 (0.136ms)
+✔ 模板接受自定义正文并逐字保留缩进与空行 (0.1488ms)
+✔ 解析逐字节保留分段正文：\r\n、行尾空格、段内空行都不动 (0.1982ms)
+✔ 段首段尾的空行被裁掉，段内空行保留 (0.1362ms)
+✔ 空草稿与纯空白草稿给出同一条提示 (0.1103ms)
+✔ 缺编号的标题按行号报错 (0.103ms)
+✔ 标题前的散行按行号报错 (0.1151ms)
+✔ 重复目标、越界目标、空正文分别报错 (0.1496ms)
+✔ 没有分段的草稿单独报错 (0.1373ms)
+✔ 解析失败时草稿原文不动，只多一条错误 (0.1309ms)
+✔ 解析成功清掉错误并记住分段 (0.1074ms)
+✔ 编辑只换原文并清提示，不提前改写内容 (0.1873ms)
+✔ 解析成功后再失败：错误只有一条，原文仍是最后一次输入 (0.1623ms)
+✔ 存储键按工作区与批次区分，且稳定可重复 (0.195ms)
+✔ an un-enabled directory keeps 启用 available but 创建 disabled, and names it (3.7891ms)
+✔ once the directory is enabled the same button becomes usable (0.889ms)
+✔ creating is exactly one action and always delivers the identity descriptor (3.0448ms)
+✔ enable keeps the scope and never asks for a model (0.701ms)
+✔ principal requires the host actor and binds capabilities to the exact target (2.4112ms)
+﹣ released Cordis Gateway passes only the peer principal into the registered probe (0.1223ms) # set AGENT_TEAM_TYPERT_TEST_ROOT to an isolated installation of the production Typert SDK
+✔ batch-create 记录真实目标快照与项目指挥绑定 (141.4485ms)
+✔ batch-create 同一 requestId 与同一指纹重放返回原批次 (115.8106ms)
+✔ batch-create 同一 requestId 指纹冲突时拒绝，且不泄露原操作内容 (134.0561ms)
+✔ batch-dispatch-target 成功派发并登记 attempt 与 operationId (123.0416ms)
+✔ 同一 requestId 重放派发返回原尝试且不产生第二次投递 (118.5998ms)
+✔ 同一 requestId 换正文触发请求 ID 冲突，且真实前置已经登记 (125.183ms)
+✔ 同一目标的未结算投递尝试阻止第二次投递 (151.4857ms)
+✔ 预期修订号不一致时拒绝并回告当前修订号 (152.3585ms)
+✔ 目标项目指挥绑定变更后要求按新绑定重新确认 (143.1076ms)
+✔ 没有项目指挥绑定的目标被明确拒绝 (158.2471ms)
+✔ 中断后按原 operationId 查证补齐状态，且不产生第二次投递 (164.5093ms)
+✔ Command 已登记但宿主结果未知时只查证、不新发、保留 unknown (195.0695ms)
+✔ 批次已预留但 Command 未登记时保留原 operationId，且不据此新发 (202.4712ms)
+✔ 越权查询被拒：部分可见调用方看不到其它目标的正文、错误、数量与汇总 (193.7485ms)
+✔ 越权查证被拒且不泄露不可见目标是否存在 (151.2136ms)
+✔ 历史补关联只记引用，不触发派发 (182.0074ms)
+✔ 历史补关联拒绝归属不符、已有冲突尝试与已归其他批次 (208.728ms)
+✔ 未知动作与非法字段被拒绝 (0.6756ms)
+✔ 接单中断保留原意图，重开数据库沿原创建标识恢复 (1669.6539ms)
+✔ 接单工具只把宿主执行上下文解析出的会话传给服务 (4.1921ms)
+✔ 查证仅补记可核实结果，显式接管沿用原创建标识并记录两代绑定 (1330.6641ms)
+✔ 旧库缺 session_id 时也能打开，并补齐列与索引 (255.7916ms)
+✔ 批次存储路径符合契约 §6 的文件放置 (4.5148ms)
+✔ 存储打开后建立契约 §2 的全部实体表 (157.8468ms)
+✔ Target 唯一键为 (batchId,targetId) (143.4762ms)
+✔ Operation 唯一键为 (action,requestId) (186.9288ms)
+✔ Dispatch attempt 唯一键为 (batchId,targetId,attemptNo)，且每条 Command 最多属于一个批次目标 (216.1542ms)
+✔ 每目标只允许一个未结算投递尝试（契约 §5.2） (205.6405ms)
+✔ 写事务失败时意图、业务对象与审计事件一起回滚 (155.2118ms)
+✔ batch-waive-target：记录理由/范围/主体/时间并递增 revision (177.2152ms)
+✔ batch-waive-target：同一 requestId 重放返回原豁免，改内容报冲突 (194.4337ms)
+✔ batch-waive-target：执行者无权豁免 (205.3281ms)
+✔ batch-waive-target：已回报的目标不需要豁免 (222.1092ms)
+✔ batch-close：缺回报且未豁免时拒绝并列出原因 (159.352ms)
+✔ batch-close：项目指挥（非全批）不能关批 (176.1545ms)
+✔ batch-close：revision 过期时拒绝 (160.6981ms)
+✔ batch-close：一目标回报、一目标豁免后关批并固定依据 (214.4282ms)
+✔ batch-close：采纳的回报必须是当前已通过的回报 (146.4854ms)
+✔ batch-close：未结算投递只有在显式豁免后才可关批 (209.2722ms)
+✔ batch-close 后只允许对账、汇总与读取 (150.5592ms)
+✔ API 校验：batch-waive-target / batch-close 的字段与取值 (195.1414ms)
+✔ ensureRoot accepts a session the host created but has not persisted yet (206.6905ms)
+✔ a session the host never unblocks still fails the bind, not silently passes (176.3465ms)
+✔ delivered client registers a workbench and renders its initial empty state (29.8785ms)
+✔ a cold session falls back to the persisted header when live inspect fails (1.4914ms)
+✔ a live session keeps its own events and unions the durable model evidence (0.3596ms)
+✔ a live session with no readable durable log still answers with its own events (0.1897ms)
+✔ a genuinely missing session preserves the original live error (0.4634ms)
+✔ a failing persistence store does not mask the live error (0.2333ms)
+✔ without a live controller the agent registry answers first (0.1388ms)
+✔ a session unknown everywhere still raises SESSION_NOT_FOUND (0.2079ms)
+✔ corrupt SQLite constructor preserves bytes and releases its handle before process exit (84.0571ms)
+✔ early PRAGMA failure closes exactly once and rethrows the original exception (3.6447ms)
+✔ BEGIN before transaction failure closes exactly once and rethrows the original exception (1.8337ms)
+✔ schema version read failure closes exactly once and rethrows the original exception (2.0157ms)
+✔ schema write failure closes exactly once and rethrows the original exception (4.1112ms)
+✔ legacy audit prepare failure closes exactly once and rethrows the original exception (3.0484ms)
+✔ post-commit message statement prepare failure closes exactly once and rethrows the original exception (35.2889ms)
+✔ rollback error does not mask construction failure or prevent close (5.6741ms)
+✔ v1 failed/DELIVERY_ABORTED: reopen preserves original receipt and reconciles only matching positive evidence (313.6515ms)
+✔ v1 failed/DELIVERY_REJECTED: reopen preserves original receipt and reconciles only matching positive evidence (291.7028ms)
+✔ v1 failed/DELIVERY_NOT_ACCEPTED: reopen preserves original receipt and reconciles only matching positive evidence (239.3766ms)
+✔ v1 failed/null: reopen preserves original receipt and reconciles only matching positive evidence (268.0492ms)
+✔ v1 failed/SESSION_CONTROLLER_UNAVAILABLE: reopen preserves original receipt and reconciles only matching positive evidence (254.8135ms)
+✔ already-upgraded v2 failed rows also receive conservative state and one durable audit snapshot (274.4167ms)
+✔ two OS processes reserve same request concurrently: one durable message, one admission (269.0883ms)
+✔ cross-process frequency transaction admits only one distinct request at limit=1 (263.5822ms)
+✔ reserved-crash: restart/replay never executes again; reconcile requires evidence (179.9732ms)
+✔ admitted-crash: restart/replay never executes again; reconcile requires evidence (189.2216ms)
+✔ v1 persists source/target/revision and uses stable message ID with real AbortSignal (120.7547ms)
+✔ final synchronous gate catches a binding revocation after preparation (79.8395ms)
+✔ final synchronous gate catches b binding revocation after preparation (78.6977ms)
+✔ final preparation catches a model withdrawal in scheduling window (78.2509ms)
+✔ final preparation catches b model withdrawal in scheduling window (79.3734ms)
+✔ missing final roots support fails closed and reply shares final preparation (143.0719ms)
+✔ legacy single-object API rejects body identity even with legacy resolvers (19.5357ms)
+✔ forged identity fields are refused for a legitimate source (21.5339ms)
+✔ owner on behalf is explicit and owner without source selection fails (41.7916ms)
+✔ fresh source failures reject unbound/subagent/archived/outside workspace (17.0855ms)
+✔ direction matrix denies project-to-project and source mismatch (16.2873ms)
+✔ unknown or inconsistent role slots fail closed instead of bypassing direction policy (15.5403ms)
+✔ same key/body replays, changed body/target/revision/conversation/kind conflicts (45.1039ms)
+✔ same key replying to another original conflicts even if body is identical (96.9787ms)
+✔ only original recipient can reply; self and third party cannot inject (54.5552ms)
+✔ reply persists before return delivery and does not overwrite manual review (76.2838ms)
+✔ rebound original sender never redirects reply; reply remains even when fresh check rejects (56.5285ms)
+✔ fresh validation immediately before dispatch catches rebind after reservation (31.9096ms)
+✔ source revision changes after reservation are rejected before host invocation (35.1971ms)
+✔ exception is durable unknown and replay never retries (52.5929ms)
+✔ unconfirmed result is durable unknown and replay never retries (43.6988ms)
+✔ timeout is durable unknown and replay never retries (78.7985ms)
+✔ host admission followed by local write failure stays unknown and never resends (44.6097ms)
+✔ write failure including recovery leaves durable dispatching and explicit unknown error (92.1069ms)
+✔ concurrent identical service sends elect one host call (99.4959ms)
+✔ reconcile only positive matching admission evidence, retains seq, never executes (62.67ms)
+✔ inspect visibility and manual review remain scoped to participants/sender (46.8168ms)
+✔ same sender session rebound at a new revision cannot review its historical endpoint (51.2293ms)
+✔ body limit, model readiness and self delivery fail before host (21.4666ms)
+✔ hop and rate limits are persisted; replay does not consume a slot (103.5212ms)
+✔ reservation/dispatching and attempt are committed before host; another connection can write during host wait (126.7196ms)
+✔ v1 SQLite migrates transactionally, preserving bytes/route/review and requiring unknown recovery (169.2205ms)
+✔ accepted evidence cannot be overwritten by a late unknown receipt (62.8291ms)
+✔ workspace switcher searches registered workspaces and keeps failed binding reads unknown (62.3833ms)
+✔ 1 the records page shows a distinct runtime verdict badge and evidence beside the unverified ledger row (8.4017ms)
+✔ 2 a failed outcome read degrades to the ledger view and never invents success (5.1462ms)
+✔ 3 every documented verdict keeps its own label and colour, and none defaults to 成功 (6.0483ms)
+✔ 4 an available subscription shows the real reason code without the unavailable banner (3.9006ms)
+✔ 5 rows join by requestId when the response row carries no commandId, and a missing record stays unobserved (3.6386ms)
+✔ 6 the Agent team shows each member's own route and never substitutes the parent model (11.5715ms)
+✔ 7 the per-item command block on the decisions page shows the same verdict badges (7.1077ms)
+✔ 8 one unreadable workspace degrades only its own rows and never invents success (5.2964ms)
+✔ 9 the delivered bundle is exactly generated from the workspace source (3.9277ms)
+✔ seven TurnEndReason kinds map to an explicit verdict and never silently succeed (2.1632ms)
+✔ spliced -> claimed -> turn/end closes the chain to succeeded with evidence (1.614ms)
+✔ claimed is matched by message id when the claim payload carries no rpcId (0.3546ms)
+✔ a message with neither rpcId nor a known message id is never attributed (0.8352ms)
+✔ a command registered after delivery never correlates: live-only edges are unforgeable (0.3064ms)
+✔ accepted-but-unclaimed stays unknown and times out to claim-timeout, never success (0.276ms)
+✔ a turn/end for a different turn or a different session is ignored (0.6291ms)
+✔ every reason kind driven through the real chain lands on its verdict (0.8652ms)
+✔ contradictory rpcId or messageId never supplies a live claim or terminal attribution (0.3736ms)
+✔ subagent/end and command/done never settle a claimed command (0.4143ms)
+✔ redelivering the same events changes nothing and does not inflate counters (0.218ms)
+✔ same requestId registered twice is one record and one count (21.0107ms)
+✔ outcomes survive a restart with their evidence and derived verdict (57.8005ms)
+✔ a corrupt store file degrades to an empty table and records the error (23.3341ms)
+✔ the table is bounded: oldest settled records evicted first (49.822ms)
+✔ no ctx.on means every outcome is unknown with a stated reason (16.0363ms)
+✔ a throwing ctx.on is caught and reported, not propagated (0.8698ms)
+✔ apply() installs both live subscriptions before any request and advertises the surface (97.8108ms)
+✔ management dispatch registers before delivery: events fired inside prompt() still attribute (228.4393ms)
+✔ an unclaimed dispatch reports unknown through the endpoint and never success (215.6646ms)
+✔ command-outcome is read-only, workspace-authorized and lists recent rows newest first (302.7998ms)
+✔ without ctx.on dispatch fails the subscription capability gate while outcome reads remain unknown (113.2246ms)
+✔ agents expose their own model route and never inherit the parent route (159.1912ms)
+✔ commander chain: existing root enters shared form, explicit overall gate binds and identity refreshes (58.0344ms)
+✔ normal creation works with existing sessions and no ledger/group, defaults project and requires separate bind (11.3498ms)
+✔ delivered commander dispatch uses confirmed server contract and never the host prompt (28.6652ms)
+✔ unsupported server dispatch fails closed and preserves editable text and target (8.4984ms)
+✔ network-unknown dispatch persists original ID across repeat click and remount, then only queries status (14.2338ms)
+✔ unknown dispatch receipt and unavailable status never unlock a fresh dispatch (12.1914ms)
+✔ cockpit is the default surface and archive is the only secondary page (42.9265ms)
+✔ only registered configured workspace is authorized (11.2922ms)
+✔ body validation bounds and rejects malformed or nonobject requests (24.9974ms)
+✔ activity uses session evidence and distinguishes idle from inactive (0.4346ms)
+✔ a path spelled the Windows 8.3 way is still the same directory (41.8274ms)
+✔ POSIX-shaped paths are compared by their canonical form (1.9771ms)
+✔ a path that is not a string is refused rather than coerced (0.26ms)
+✔ a task the operator already asked to change is labelled as awaiting re-verification (0.8733ms)
+✔ a task whose delivery changed after acceptance is labelled as stale (0.3292ms)
+✔ a task with a fresh technical review is labelled as awaiting the operator (0.3115ms)
+✔ the operator has been asked to change something, so that label wins over the stale one (0.2405ms)
+✔ the label function has exactly three branches and no catch-all (0.466ms)
+✔ the default adapter reads the durable log, so a bound commander is model-ready (92.5291ms)
+✔ a session with no selection in either source still reports model-required (62.4979ms)
+▶ three real target kinds use shared picker and exact fresh payload, with optional task reference
+  ✔ commander (37.3032ms)
+  ✔ session (6.3439ms)
+  ✔ member (5.3459ms)
+✔ three real target kinds use shared picker and exact fresh payload, with optional task reference (50.4267ms)
+✔ feature default false blocks the new dispatch but still mounts an editable no-group flow (5.3115ms)
+✔ busy guard defeats duplicate submit and a matching terminal receipt alone enables explicit next request (6.508ms)
+✔ unknown journal survives remount, queries only original ID, and not-found never permits resend (7.1209ms)
+✔ journal write failure and corrupt journal stop before business POST (3.8253ms)
+✔ target revision refresh aborts confirmation before POST and retains manual body (5.4488ms)
+▶ mismatched receipt and transport failure retain original journal instead of inventing a terminal result
+  ✔ {"mismatchReceipt":true} (4.4502ms)
+  ✔ {"fail":true} (4.7362ms)
+✔ mismatched receipt and transport failure retain original journal instead of inventing a terminal result (9.8913ms)
+✔ four dimensions keep turn success distinct from business acceptance and preserve unknown reasons (0.3733ms)
+✔ HTTP contract fixtures keep durable acceptance and turn end separate from explicit business decisions (0.5596ms)
+✔ 011 acceptance-source error withdraws previous acceptance while preserving independently read CLI review (0.2103ms)
+✔ business review joins workspace/mission/task generations and reads real ledger review and user acceptance (0.2914ms)
+✔ current task prefill selects only a matching registered mission/task option (3.7115ms)
+✔ explicit BINDING_STALE rejection plus original-ID not-found enables correction while network not-found stays locked (8.4343ms)
+✔ overview refresh key rereads outcome even when the durable command is unchanged (5.2325ms)
+✔ Command detail query updates without a parent callback and legacy requestId tracking shares the same query path (6.7725ms)
+✔ real task options require stable registered identity and never fabricate slug-based IDs (0.1557ms)
+✔ confirmation freezes workspace and authoritative target role independently of conflicting session titles (4.2224ms)
+✔ historical dispatch source and target come from command evidence rather than the current workspace (2.0149ms)
+▶ session and member targets display identity while technical details and payload keep exact routing
+  ✔ session (2.9766ms)
+  ✔ member (3.7633ms)
+✔ session and member targets display identity while technical details and payload keep exact routing (7.1589ms)
+✔ editable identity requirements stay in the draft body and do not override the selected binding (3.6229ms)
+✔ actual dispatch bundle equals generated source and rejects added imports/exports outside the bounded allowlist (206.3397ms)
+✔ a durable model selection satisfies the dispatch model gate (7.3426ms)
+✔ silence in both sources still refuses the dispatch (3.2353ms)
+✔ a workspace may dispatch to the station overseer even though it lives elsewhere (242.0516ms)
+✔ another workspace's PROJECT commander stays refused across directories (231.1063ms)
+✔ the overseer exception still requires an exact binding revision (145.7521ms)
+✔ a forged overseer binding id is refused (114.1402ms)
+✔ dispatch defaults to auto routing and needs no manual target pick (23.5082ms)
+✔ a workspace with only the global overseer falls back to it instead of a dead auto default (2.9809ms)
+✔ the form names its directory: 指挥站 where the overseer lives, 工作区 elsewhere (2.5454ms)
+✔ a workspace lists the station overseer as a cross-directory target (4.077ms)
+✔ the 下发给总指挥 entry preselects the overseer from any workspace (2.0502ms)
+✔ a remembered target is restored only when it still resolves (1.9854ms)
+✔ a remembered target that no longer resolves is ignored, never forced (1.1885ms)
+✔ the editable task template is inserted into the body and persisted as a draft (2.4434ms)
+✔ selected P0 task/file choices travel through actual HTTP, enter model context and sanitized audit only when chosen (177.0774ms)
+✔ selected manual background enters actual model input and audit retains metadata without body (150.2778ms)
+✔ unreadable and sensitive candidates explain refusal and missing HTTP source identifies the exact selection (94.0401ms)
+✔ actual route returns machine rejection and preserves the exact old identity scope without model call (106.9814ms)
+✔ same selected request ID is idempotent and a changed body conflicts through HTTP (95.8009ms)
+✔ a generated draft stays a preview until adopted, and adoption can be undone (1.3248ms)
+✔ manual editing during generation protects the new message against every old callback (0.2095ms)
+✔ manual editing after adoption cannot be overwritten by adoption undo (0.1905ms)
+✔ only the newest request can provide a preview when results arrive out of order (0.1374ms)
+✔ a response must match request, context and revision independently (0.1557ms)
+✔ cancelled request IDs cannot be reused to revive an old response (0.1168ms)
+✔ leaving and returning to a context never admits responses from its previous visit (0.6819ms)
+✔ discard and generation failure preserve manual content and allow a fresh request (0.6705ms)
+✔ each adoption can be undone, but changing context clears all adoption history (2.16ms)
+✔ preview and failure metadata are copied rather than retained by reference (0.4111ms)
+✔ malformed drafts cannot corrupt the editable text or be adopted (0.3428ms)
+✔ duplicate or empty request IDs are no-ops and do not clear an active request or preview (0.1903ms)
+✔ reducers accept frozen state and do not mutate prior snapshots (0.2773ms)
+✔ construction rejects missing context and non-string text instead of silently losing user content (0.542ms)
+✔ a readable but empty P0 store counts as an empty authority, not as unavailable (38.8673ms)
+✔ reset state (empty mapping + empty P0) mints the first backfill instead of stopping (60.8048ms)
+✔ an absent P0 store is also an empty authority (5.1796ms)
+✔ identity rows without a binding still stop: a binding may have been lost (52.709ms)
+✔ an unreadable P0 store still stops instead of minting a second identity (6.2458ms)
+✔ a non-empty mapping over an empty P0 offers explicit candidates that the decision can confirm (55.6803ms)
+✔ enable form is offered while the workspace is not enabled (4.976ms)
+✔ an enabled workspace never re-offers the enable form, and the retained journal is only reported (3.5403ms)
+✔ a pending request stays recoverable while the workspace is still not enabled (2.9827ms)
+✔ 正常产物：size、sha256、mtime 与手动实算一致，且不修改产物 (13.0629ms)
+✔ 缺失声明标 missing，且不影响同任务其他产物 (11.6797ms)
+✔ 绝对路径、父级越界与符号链接逃逸判 invalid-path (8.6153ms)
+✔ 超过 8 MiB 标 too-large 且 sha256=null，边界值仍计算 (62.6346ms)
+✔ artifacts 为空数组标 no-declared-artifacts，不计入缺失 (5.6876ms)
+✔ readEvidenceIndex 读取项目账本，并拒绝越界 slug 与未知项目 (10.8739ms)
+✔ POST evidence 路由：tracker 工作区返回证据，非 tracker 明确拒绝 (111.635ms)
+✔ v0.5 回归锁：evidence 缺席（undefined/null）时 delivery 与旧实现完全一致 (2.5093ms)
+✔ 全部产物 ok 且有声明 → observed，reason 回溯 evidence-index 与计数 (17.3223ms)
+✔ 一个缺失 + 一个 ok → attention，reason 写明 missing 计数 (19.1592ms)
+✔ 全部任务未声明产物 → unknown；未声明不等同缺失 (5.8833ms)
+✔ 产物声明格式无效（artifacts 非数组）不计缺失，reason 明确披露 (5.6106ms)
+✔ too-large 按 ok-but-unverified 计入 observed，并在 reason 披露未做哈希校验 (6.9899ms)
+✔ unreadable → attention，且不被当成 missing (0.4424ms)
+✔ 越界（invalid-path）→ attention (13.3859ms)
+✔ overview 为 tracker 项目按 slug 读取证据并接入 delivery (8.5212ms)
+✔ 证据不可得（项目不存在 / 账本不完整）→ overview 不失败，delivery 明确为不可得且不伪造 0 (4.1317ms)
+✔ 非 tracker 工作区不读证据索引（无额外 IO）；部分项目失败仍报具体缺陷 (11.8954ms)
+✔ pinned historical mission IDs migrate to P0 authority with an audit trail (3.7292ms)
+✔ conversion rejects missing approval, identity drift, ambiguous P0 and ledger drift (1.1989ms)
+✔ recovery CLI never reports an apply when required evidence is missing (68.6707ms)
+✔ isolated apply writes journal and rollback restores empty P0 without touching ledgers (343.0141ms)
+✔ isolated interrupted apply preserves journal and explicitly rolls back P0 (356.8818ms)
+✔ isolated apply refuses SQLite sidecar and mismatched authorization hash (313.8749ms)
+✔ undeclared service access throws exactly like cordis (harness sanity) (77.6657ms)
+✔ model-dispatch catalog answers 200 through the inject guard (157.2905ms)
+✔ model-dispatch keeps the explicit owner gate (244.3693ms)
+﹣ p0-read reaches the real store and reports the registered binding (0.1609ms) # set WORKBENCH_WORKSPACE_ID to run against this installation
+✔ empty allowlists permit registered, roots-bound workspace catalog (122.0847ms)
+✔ empty allowlists do not authorize an unbound live root (75.7393ms)
+﹣ installed host smoke requires the plugin to be installed in the profile (0.5872ms) # legacy installed-package smoke: explicitly set TEAM_TEST_INSTALLED_HOST=1; not rc2 H evidence
+✔ real SQLite BEGIN IMMEDIATE rejects a subprocess writer until callback completes (166.9934ms)
+✔ reader sees committed WAL, not immutable main-file snapshot; reader cannot mutate (52.5779ms)
+✔ callback rejection releases both owned locks and permits retry (116.5331ms)
+✔ same-root instances exclude each other; unknown stale lock is never cleaned (60.0713ms)
+✔ absent p0 is never created, including absent storage directory (10.2567ms)
+✔ invalid database and invalid path fail closed without callback and release file lock (35.3627ms)
+✔ symlink root and symlink p0 path fail closed (32.4198ms)
+✔ an existing SQLite writer makes acquisition fail closed, without running callback (30.4882ms)
+✔ slot mapping keeps auto/commander on the project commander descriptor (0.8509ms)
+✔ unknown variables render as an explicit placeholder, never invented (0.3532ms)
+✔ injection is idempotent and preserves the original instruction (0.274ms)
+✔ role descriptors carry the execution contract (0.1796ms)
+✔ commander descriptors coordinate and report limits without promising a wake-up service (0.134ms)
+✔ workspace identity template preserves submission, parallel, and unavailable-runtime boundaries (6.0305ms)
+✔ empty instructions still receive a descriptor (0.2123ms)
+✔ batch enable records initialized:true in the global index (190.4549ms)
+✔ an existing index is corrected on the replay path too (143.836ms)
+✔ 适配器表层只读：readOnly=true、深度冻结、暴露任何写方法即被 assertReadOnly 拒绝 (94.7977ms)
+✔ 任何写入入口一律抛 READ_ONLY(405) 且不产生文件 (138.6134ms)
+✔ SQLite 适配器只接受 SELECT：DDL/DML 语句被拒绝 (93.3766ms)
+✔ 只读路径不写盘：完整扫描前后每个存储文件 sha256 与字节数逐字节不变 (122.0327ms)
+✔ store 缺位不创建空库/空文件：只读适配器对不存在的路径返回 STORE_ABSENT (4.1642ms)
+✔ p0.sqlite3 与 dispatch.sqlite3 以只读 URI 打开、写入被拒、库文件 sha256 不变 (87.9264ms)
+✔ SQLite 损坏文件被识别为 STORE_CORRUPT，且不被覆盖 (50.3268ms)
+✔ 路径越界被拒绝（不读取工作区之外的文件） (101.8261ms)
+✔ workspaceId -> projectId 走映射表；无映射返回 unknown + 原因码，绝不按 slug 猜测 (98.0502ms)
+✔ 真实 mappings.json 形状：workspaceId 为 null 时不冒充任何 projectId (0.3962ms)
+✔ decisions.json 孤儿判定：全量空、无写入方，证据可复核 (75.253ms)
+✔ decisions.json 反向用例：有项目真的有条目时 nonEmpty 必须如实统计（不得永远报 0） (108.1336ms)
+✔ inventory 覆盖 7 份旧存储，逐份给出定位/写入方/权威/数据量，缺位者带原因码 (149.5823ms)
+✔ 契约常量与 V09-03 编号一致 (0.1036ms)
+✔ 可重复运行：同一临时根目录连续三轮只读扫描，结果与指纹完全一致 (98.5955ms)
+✔ T3-12: 四套状态机的枚举与合法边互不自相矛盾，Task.status 不在本服务枚举内 (2.364ms)
+✔ T3-01: 单任务链路 Assignment→Attempt→CommandLink→Submission→Review 全部唯一可解析且逐跳对齐 (215.5001ms)
+✔ T3-02: 同 requestId 同载荷重复投递 → Attempt/command link 各 1 条、适配器 prompt 调用 1 次；异载荷 409 且计数不变 (183.842ms)
+✔ T3-03: 替身接收后丢回执 → commandStatus=unknown+非空原因码、Attempt≠ended、重开后 prompt 次数仍为 1 (184.6838ms)
+✔ T3-03b: 通道抛错 ≠ 未发送 → 记 unknown/DELIVERY_OUTCOME_UNCERTAIN，不得记 failed (148.0926ms)
+✔ T3-04: 无验证证据 / 产物不可读时 approved 被拒；新增 approved Review=0、Submission≠accepted、原因码非空串 (163.1266ms)
+✔ T3-05: 审核旧提交 S1 不得改动新提交 S2 的 status/revision/内容 hash (205.307ms)
+✔ T3-06: 退回 → 新 Submission(supersedesId=旧)；需再执行 → 新 Attempt(previousAttemptId=旧)；旧行与旧 hash 不变 (137.8048ms)
+✔ T3-06b: 同 mission 不同 task 的提交不得被声明为返工 → 409 且 0 状态变化（旧行仍为 submitted） (133.8805ms)
+✔ D-1: 未登记的 planVersionId 被拒（409 PLAN_REFERENCE_NOT_FOUND）且 0 Attempt 入库、0 投递 (81.829ms)
+✔ D-1: 跨 mission 的 planVersionId 被拒（409 REFERENCE_SCOPE_MISMATCH）且 0 Attempt 入库 (80.4485ms)
+✔ D-1: 未确认（draft）的计划版本被拒（409 PLAN_NOT_CONFIRMED）且 0 Attempt 入库 (79.0889ms)
+✔ D-1: 声明「已确认」但没有声明证据 / 没有未宿主验证原因码时，登记本身被拒 (30.1065ms)
+✔ D-1: attempt 声明的 planRevision / planContentHash 与登记不一致 → 409 且 0 Attempt 入库 (80.4812ms)
+✔ T3-07: 回执 accepted 时 Submission 未批准；Attempt ended 但 Review approved=0；四态快照可分别断言 (140.98ms)
+✔ T3-08: 中断但无终止事件 → Attempt unknown+原因码、Task 原值不变、未生成 Review；明确归因取消 → cancelled (137.2378ms)
+✔ T3-09: 人工关联含 source=manual/declaredBy/declaredAt/原始引用；读取恢复值相同；不存在 runtimeVerified=true 伪装 (644.2856ms)
+✔ T3-10: 只有白名单/父模型/selection 时 actualModel=null+原因码；缺 route 有 modelRouteUnknownReason；恢复后不丢原因 (82.3383ms)
+✔ T3-11: 门禁拒绝时适配器 prompt 调用数=0、库 0 新执行 (100.3887ms)
+✔ T3-12: 重建服务后四表业务字段/原因/关联可复算相同；PRAGMA + payload 键全覆盖；无 orphan (215.7786ms)
+✔ T3-12: CAS 错 revision → 409 且携带 currentRevision、0 变更 (82.0458ms)
+✔ T3-12: 旧账本零破坏 —— 整个闭环跑完，projects/ 下 4 类账本文件逐字节不变 (154.7632ms)
+✔ 原因码配对：空串 / 未登记的值都不得冒充原因码 (0.4649ms)
+✔ 变异体对照：D-1 守门与正常路径调用同一个函数——把守门拆掉，变异体必须变红（否则守门没生效） (72.5381ms)
+✔ t5-D2: rework 的 taskId 校验 · rerun:false + 错误 taskId → 409，原提交状态不变，0 行新增 (138.5258ms)
+✔ t5-D2: rework 的 taskId 校验 · rerun:true + 错误 taskId → 409 且未创建新 Attempt，0 行新增 (154.0628ms)
+✔ t5-D2 顺序约束：rerun:true 的 taskId 校验必须由 rework 自己拦下（不得依赖内层 attempt 守门兜底） (143.8788ms)
+✔ t5-D2: 正确的 taskId → 正常放行（证明不是一律拒绝）· 两个分支都放行 (170.209ms)
+✔ t5-D2 变异体对照：rework 的守门与正常路径共用同一个函数——把 taskId 校验去掉，变异体必须变红 (166.3965ms)
+✔ the acceptance view reports the LAST record for the task as the latest one (1.0397ms)
+✔ the acceptance history contains ONLY the records of that task (0.1999ms)
+✔ a record for another task is not the latest one of this task (0.196ms)
+✔ a record made against an older delivery is stale (0.1588ms)
+✔ the submission key changes when the delivery bytes change (0.1927ms)
+✔ the submission key changes when the declared artifacts change (0.111ms)
+✔ the submission key is stable for the same task and evidence (0.0982ms)
+✔ the submission key is bound to the SUBMITTED FACTS, not to the task identity (0.1351ms)
+✔ priority is rule based, manual legal overrides survive, no automatic P0 (0.908ms)
+✔ health preserves unknown dimensions and derives only visible ledger/observation facts (0.5218ms)
+✔ execution uses own actual calls, correlates results and never guesses phases from prose (0.7639ms)
+✔ parallel calls remain calling until every actual call completes; own turns reset pending state (0.185ms)
+✔ overview decorates every attention and resolved item, limits recent, exposes health and execution (1.0205ms)
+✔ existing observation cache invalidates on seq/status without host mutation (0.4632ms)
+✔ explicit decisions persist, resolve once, and remain scoped to workspace (32.2407ms)
+✔ overview keeps explicit decisions separate from tool suggestions and isolates failed projects (1.7472ms)
+✔ manager refuses incompatible backend and does not poll a hidden page (35.4057ms)
+✔ the same requestId can be used for two different acceptances (H-1) (52.2055ms)
+✔ the same requestId with a different payload in the SAME task is still refused (H-1, idempotency kept) (25.8894ms)
+✔ the same requestId with the SAME payload is idempotent (H-1, retry does not duplicate) (24.1988ms)
+✔ concurrent writers in separate processes do not lose records (M-2) (2746.8951ms)
+✔ a failed acceptance projection sets acceptanceError on the project (B8) (428.742ms)
+✔ a live lock holder is respected: the waiter refuses rather than barging in (20092.0128ms)
+✔ a dead holder's lock is broken: the store does not stay locked forever (88.9007ms)
+✔ the lock is released after a successful write (86.3965ms)
+✔ Windows lock transient EPERM waits then commits exactly once (25.4947ms)
+✔ Windows persistent EPERM is bounded and preserves original error (17.5135ms)
+✔ Windows EPERM followed by EEXIST never steals live holder (319.3302ms)
+✔ Windows lock transient EBUSY waits then commits exactly once (17.4789ms)
+✔ Windows persistent EBUSY is bounded and preserves original error (11.2285ms)
+✔ Windows EBUSY followed by EEXIST never steals live holder (299.4902ms)
+✔ Windows lock transient EACCES waits then commits exactly once (13.9246ms)
+✔ Windows persistent EACCES is bounded and preserves original error (12.4922ms)
+✔ Windows EACCES followed by EEXIST never steals live holder (295.792ms)
+✔ management context and commands remain independent, scoped and durable (70.3553ms)
+✔ groups siblings by verified team and role and counts only observed idle (2.0349ms)
+✔ uses scoped organization bindings and leaves conflicted or unsupported membership unverified (0.5394ms)
+✔ 1 initial state: empty selection, confirm disabled, inherit-unavailable wording visible (32.608ms)
+✔ 2 catalog 503 DISPATCH_DISABLED shows code, no force-enable entry, no groups (3.1671ms)
+✔ 3 catalog ready: provider grouping, effort only with efforts, route change clears effort (3.9522ms)
+✔ 4 prepare body has exactly the whitelisted fields and a 7-key taskRef from p0-read (4.5587ms)
+✔ 5 frozen preview shows the full prompt text and every frozen identifier (3.5985ms)
+✔ 6 confirm stays disabled until the checkbox is ticked, then sends its OWN request id (6.1107ms)
+✔ 7 accepted shows child id, no host request evidence, unknown supplier and never verified (4.0273ms)
+✔ 8 unknown prepare keeps the exact request id and body for a byte-identical retry (3.2673ms)
+✔ 9 unknown confirm keeps the dispatch handle and only queries status (4.8498ms)
+✔ 10 the two 409 codes are handled conservatively (7.3745ms)
+✔ 11 403 and 503 show a safe reason with no bypass entry (3.4267ms)
+✔ 12 control calls are zero and only the two allowed routes are used (3.3554ms)
+✔ 13 the delivered bundle is exactly generated from the workspace source (3.7472ms)
+✔ P0 input recovery is unaffected: the model view never rewrites P0 draft state (3.2229ms)
+✔ an unregistered task identity disables dispatch safely without inventing a taskRef (2.1699ms)
+✔ R1-A the p0-read body carries workspaceId (the real p0-api requires it) (1.7557ms)
+✔ R1-B confirm uses its own request id, and a retried confirm keeps the same id and body (3.7951ms)
+✔ R1-C an unresolved operation survives a remount and is restored, not dropped (4.8096ms)
+✔ R1-C2 an unresolved operation blocks changing the model, the task and the mission (4.2702ms)
+✔ R1-C3 the unresolved handle is persisted with only identifiers, never the frozen prompt (3.4442ms)
+✔ R1-C4 a stored handle for a different subject is never trusted for this subject (2.7146ms)
+✔ R1-D a preview bound to another task or root is invalidated and cannot be confirmed (3.712ms)
+✔ R1-E an unregistered first mission does not block a later registered mission (2.2131ms)
+✔ R1-E2 the mission selector is present when several missions exist and switches the task set (2.0436ms)
+✔ R1-F a double click on confirm produces exactly one request (3.4693ms)
+✔ R1-F2 the root session is shown with its id and the page explains how to change it (1.7326ms)
+✔ R3-A after a prepare 409 one click refreshes the source and re-prepares successfully (4.4569ms)
+▶ 011 roots errors retire the old preview and require fresh prepare plus human confirmation
+  ✔ BINDING_STALE (6.3881ms)
+  ✔ ROLE_NOT_BOUND (4.508ms)
+  ✔ WORKSPACE_FORBIDDEN (4.5875ms)
+  ✔ MANAGEMENT_FORBIDDEN (6.4505ms)
+✔ 011 roots errors retire the old preview and require fresh prepare plus human confirmation (22.6397ms)
+✔ R3-B after a confirm 409 one click refreshes the source and re-prepares successfully (4.4372ms)
+✔ R3-C after a binding change one click refreshes the source and re-prepares successfully (4.3483ms)
+✔ R3-D the re-prepare uses a fresh request id and never replays the rejected one (3.7481ms)
+✔ R3-E a failed source read sends no prepare at all (4.0536ms)
+✔ R3-F a refresh whose subject vanished sends no prepare and asks for a re-selection (4.046ms)
+✔ frozen source rejects drift, request spoofing and concurrent confirmation creates once (66.4002ms)
+[dsh-agent-team] model dispatch failed dispatchId=3f4e58d8-c7c8-40c8-a535-484e56b10347 code=DISPATCH_TIMEOUT message=dispatch timeout
+[dsh-agent-team] model dispatch failed dispatchId=bdc03ff2-9bba-4e53-ac3d-0e57a94c42e4 code=ACTIVATION_FAILED message=uncertain
+✔ timeout persists unknown through restart and wrong child header never verifies (81.4039ms)
+✔ template/full text/normalized route drift and missing choice fail with zero creation (33.6097ms)
+✔ P1 task occupancy blocks second preview; P2 authorized recovery ignores broken creation dependencies (101.2755ms)
+✔ official exact-route candidate default disabled, dependency gates and Request Response negatives (654.0538ms)
+✔ exact route authorized fake freezes trusted CLI prompt and normalized agentOptions (1107.8547ms)
+✔ M2-R1 old reserved immutable recovery versus unreserved preview requires reprepare (168.758ms)
+✔ dispatch forwards the caller label into startActivation (1.1666ms)
+✔ dispatch never sends an undefined label (0.2973ms)
+[dsh-agent-team] model dispatch failed dispatchId=d4b66deb-600a-4658-88fa-afcf6094d02f code=PARENT_NOT_LIVE message=host refused
+[dsh-agent-team] model dispatch failed dispatchId=c442db2a-a85b-4d44-8269-eed46be9dd51 code=PARENT_NOT_LIVE message=host refused
+[dsh-agent-team] model dispatch failed dispatchId=b40785f3-24c6-46e3-ba3f-fb7a52e98490 code=PARENT_NOT_LIVE message=host refused
+[dsh-agent-team] model dispatch failed dispatchId=80c08b96-2172-418c-a9f5-ef086383850a code=PARENT_NOT_LIVE message=host refused
+[dsh-agent-team] model dispatch failed dispatchId=80d4552a-e749-4a30-9458-9298f67f2e00 code=PARENT_NOT_LIVE message=host refused
+[dsh-agent-team] model dispatch failed dispatchId=77bccf2c-3249-469c-9e84-4a83cbad9b8a code=PARENT_NOT_LIVE message=host refused
+✔ a failed confirm records the host code instead of unknown (50.1249ms)
+✔ status proves the child absent and releases the task for a fresh confirm (90.4967ms)
+✔ an explicit cancel releases the occupancy (84.0262ms)
+✔ listKind exposes dispatch records for the report sweep (55.6588ms)
+✔ the chosen role is frozen into the preview and forwarded to the worker (73.207ms)
+✔ omitting the role keeps the dispatch valid and records no role (39.149ms)
+✔ a role that is not a plain short string is rejected (20.7775ms)
+[dsh-agent-team] model dispatch failed dispatchId=811fca89-bd78-4a19-989b-f43f61116412 code=DELIVERY_REJECTED message=DELIVERY_REJECTED
+✔ confirm creates a top-level worker session and records it as the child (50.649ms)
+✔ a worker creation failure is recorded with its code and stays retryable (39.2293ms)
+[dsh-agent-team] model dispatch failed dispatchId=ec19e197-b6e0-4063-ab24-2e3720ae59ae code=ACTIVATION_FAILED message=caller cancelled
+✔ the API forwards a real AbortSignal to the adapter, and the host signal gate accepts it (42.6016ms)
+✔ without a signal the host gate throws TypeError - the defect this fix removes (0.6888ms)
+✔ an already-aborted signal cancels before the child session is created (44.4323ms)
+✔ durable unique reservation and request fingerprint survive reopening (45.943ms)
+✔ independent processes reserve one child; killed reserved process never recreates (232.5477ms)
+✔ process kills before reserve, after reserve and fake host acceptance preserve conservative unknown (355.9093ms)
+✔ P1 different previews across processes share persistent identity occupancy (143.9565ms)
+✔ schema1 unknown and accepted ledger rejected read-only with unchanged bytes (91.7193ms)
+✔ makePrompt appends the supplement and hashes the final body (2.5058ms)
+✔ blank supplement changes nothing (0.753ms)
+✔ the supplement is forwarded once during prepare and frozen into the preview (50.7866ms)
+✔ an oversized supplement is rejected before any preview exists (17.1239ms)
+[dsh-agent-team] model dispatch failed dispatchId=af009b53-9bc1-4bac-93c0-107f88f1fcf5 code=DISPATCH_TIMEOUT message=dispatch timeout
+✔ a dispatch timeout aborts the signal the adapter received (116.641ms)
+✔ a caller abort during a hanging dispatch also aborts the adapter signal (63.4603ms)
+✔ an already-aborted caller signal aborts before the adapter is invoked (41.5975ms)
+✔ a dispatch that completes normally is unaffected and reports accepted (57.388ms)
+✔ explicit-only no inherited route, intersection and full UTF8 prompt (2.5933ms)
+✔ canonical-v1 numeric bounds, full task token and trusted locked CLI source (978.927ms)
+✔ mapping changes inside real CLI lock are rejected without binding revision change (1398.8806ms)
+✔ normalized effort freezes into exact agentOptions and catalog strips secret fields (0.6029ms)
+✔ source sampler waits for actual CLI project lock before reading (761.9391ms)
+✔ public Host context requires live parent registry membership backend depth and policy binding (62.5383ms)
+✔ M2-R1 independent five-section canonical byte oracle preserves exact Windows and UNC paths (117.9708ms)
+✔ an inactive panel never puts the task board into the top layer (34.8752ms)
+✔ a dialog without a box leaves the top layer instead of leaving a backdrop behind (7.0755ms)
+✔ a visible panel still opens the task board (8.8158ms)
+✔ observation counts own visible messages and tools, preserves recent activity (2.2947ms)
+✔ unchanged loaded sessions reuse observation while running status invalidates cache (0.6723ms)
+✔ workspace observation never loads cold sessions and excludes unrelated ids (0.4694ms)
+✔ normalizes main/session-link HTTP contract envelopes and never guesses an absent revision (5.2028ms)
+✔ real HTTP CAS bind/unbind/rebind reads monotonic revision and explicit binding identity (391.2781ms)
+✔ overall commander uses the global slot revision, not the project slot (161.6741ms)
+✔ legacy history stays separate from current roots; explicit cleanup never revokes roots (173.1578ms)
+✔ takeover detected in fresh preflight stops POST, clears candidate/ack and retains the human draft (124.0618ms)
+✔ server CAS rejection preserves original journal; fresh correction requires reselect and confirmation (175.3802ms)
+✔ actual history failure inspects original operation then repairs with the identical request, without rebinding (193.1441ms)
+✔ uncertain response only retries exact persisted payload; mismatched operation cannot trigger repair (236.0798ms)
+✔ duplicate submit, journal failure, corrupt storage, and missing revision all stop unsafe new writes (397.4698ms)
+✔ late response after panel hiding cannot replace the next workspace view (70.7902ms)
+✔ org commander resolves roots, registers before prompt, preserves exact hash and legacy org receipts (221.5657ms)
+✔ org role uses current roots commander and real host lineage (164.947ms)
+✔ org-only authority refuses without roots (org persisted=false) (74.8629ms)
+✔ org-only authority refuses without roots (org persisted=true) (71.0339ms)
+✔ roots commander can dispatch with no legacy org document (159.9518ms)
+✔ child in legacy commander slot remains read-only undeliverable and grants no authority (80.307ms)
+✔ missing controller rejects delivery without success receipt (163.4089ms)
+✔ missing registered commander session refuses before prompt (121.6811ms)
+✔ unbound/foreign role and unknown role never deliver (133.0844ms)
+✔ org confirmed and complete input remain mandatory (102.5631ms)
+✔ org replay survives restart; body/target conflict never redelivers (265.7637ms)
+✔ org host exception is durable unknown; retry never delivers again (164.7271ms)
+✔ failed durable outcome registration prevents org host call (136.3209ms)
+✔ corrupt org profile refuses role addressing while roots commander works without rewriting legacy data (170.9686ms)
+✔ org facade explicitly delegates or refuses when shared service is absent (70.0363ms)
+✔ the dev template is the default and its six roles bind and read back (387.2124ms)
+✔ rejects an unknown workspace and a session outside the workspace (43.9421ms)
+✔ rejects a child as commander, a non-child as role, and a role before any commander (119.7991ms)
+✔ rejects one session occupying two roles of the same project (102.6909ms)
+✔ rebind records history and unbind clears the slot (117.7287ms)
+✔ rebinding the project commander clears the roles of the previous commander (155.5754ms)
+✔ switching to marketing changes the slots and unbinds removed roles with history (199.1713ms)
+✔ custom profiles validate key, label, count and duplicate rules (17.9004ms)
+✔ binding a role key outside the current profile is rejected with 409 (114.893ms)
+✔ a v1 org.json migrates to v2 exactly once and only when written (98.2082ms)
+✔ an unselected project profile reads as dev with source default, not a user choice (89.1013ms)
+✔ requestId replay returns the same result and a different payload conflicts (116.2266ms)
+✔ damaged org.json degrades to an empty model with an error instead of throwing (20.2727ms)
+✔ the read action never writes org.json (77.5386ms)
+✔ the org model reaches host services only through the inject-safe getter (132.2058ms)
+✔ switching to a custom template keeps a binding whose key survives (97.4512ms)
+✔ a migrated v1 file refuses its old receipts with 409 while a new requestId works (82.6632ms)
+✔ a version-less file whose project has a profile keeps the custom profile and its bindings through a write (93.4511ms)
+✔ a write over a corrupt file backs the original up, reports it, and recovers an empty model (116.4936ms)
+✔ unbackable org history remains untouched and exposes committed roots operation for original-ID repair (45.1902ms)
+✔ org-unbind refuses an unpersisted project and an unknown role with 409 while a genuine no-op stays idempotent (98.4093ms)
+✔ the org response carries a read-only template catalog that is never written back (73.2833ms)
+✔ 013 real org-profile HTTP saves full prompt and provenance, reopens, and leaves roots/tasks/messages/models untouched (260.3ms)
+✔ 013 old omitted map and explicit empty map preserve prompts; retired prompts remain history and never auto restore (114.3548ms)
+✔ 013 legacy file without extensions reads empty maps; old no-map replay remains byte-equivalent (97.7261ms)
+✔ 013 prompt and provenance enter fingerprint, and operation ID binds only explicit real save (97.0107ms)
+✔ 013 strict role prompt validation refuses malformed, orphan, excessive and unknown provenance fields atomically (78.6761ms)
+✔ factory disposal waits for outcome disk drain, including a root already invalidated (34.8606ms)
+✔ S1: invalidate/close remove fan-out listeners; a stale table never overwrites the reopened snapshot (153.9531ms)
+✔ S1 (route level): migration-apply invalidates the root; later events settle in the new table without lost updates (478.1314ms)
+✔ direct workspace reader preserves bytes, unknown fields, history order, manual seven fields and event tail (883.4681ms)
+✔ same slug roots are independent; created_at and observed missing/reappearance conflict (1872.9814ms)
+✔ HTTP contract eleven actions: real store refs, complete Chinese payload, confirm, cancel, idempotency, export (5542.9662ms)
+✔ R1 malformed export JSON or server schema fails closed without raw content (419.9499ms)
+✔ HTTP strict keys, UTF16 caps, foreign scopes, default authority and diagnostic redaction (1901.3922ms)
+✔ React substitute: restore all fields, edit arbitrary Task rows, full server preview, export and zero control (100.2659ms)
+✔ React substitute: 409 and network ambiguity preserve input, exact retry and server DAG errors (8.2078ms)
+✔ React substitute: fixture-only authority confirmation/freezing and edit invalidation, never host execution (9.8068ms)
+✔ BACK shared fixture: real isolated store snapshot/4-task frozen preview consumed without local synthesis (53.1934ms)
+✔ F1 dirty draft survives missing mission, activation and late snapshot; original envelope remains (6.2787ms)
+✔ F1 unknown request retains original identity/body through empty, replacement generation and reactivation (6.2224ms)
+✔ delivered bundle is exactly generated from workspace source (2.9092ms)
+✔ canonical-v1 golden bytes match Python including codepoint ordering and JSON escaping (114.8065ms)
+✔ complete four-task fixture validates; every field participates in preview hash (66.788ms)
+{"entry":"file:///D:/06_personal/agent-team/plugin/dsh-agent-team/src/index.js","sha256":"b69169cc69bbaca6e4d8c5148c9d2b13115db8cb5fd45cca437c2cc0f7fc5fc1","dependency":"test-only Schema stub","controlCalls":0}
+✔ workspace index + test-only Schema stub: authorized routing, production authority gate, zero control, legacy context (892.9566ms)
+✔ copy requires reconciliation, fork changes UUID and move requires absent old root (2045.6624ms)
+✔ unknown schema and truncated isolated database are preserved, never rebuilt (1298.6005ms)
+✔ confirmation survives precommit killed mutation; postcommit confirmation is recovered exactly once (2646.5881ms)
+✔ persistent CAS across independent Node→Python processes; third process reads single version (1413.6659ms)
+✔ full preview/confirm/idempotency/cancel/history/source invalidation and legacy business zero writes (4045.3273ms)
+✔ production authority unavailable, injected actor cannot be self-reported; strict shape guards (1299.4413ms)
+✔ actual Python process kill at BEGIN/pre-COMMIT/post-COMMIT recovers integrity and exactly-once request (2265.5972ms)
+✔ readback failure yields unknown but original request recovers; IO/FULL rollback; busy lock; backup restore (9752.0267ms)
+✔ bulk pane renders {id,name} efforts without passing objects as children (2.9216ms)
+✔ uuidv5 确定性与不透明性 (1.8351ms)
+✔ 身份派生与路径、slug、workspaceId 脱钩（V09-02 §1.1/§1.3、方案 §五.2） (0.6815ms)
+✔ workspaceId 缺失时写 unknown + 原因码，不用目录名冒充（V09-02 §1.2） (0.3128ms)
+✔ 逐目录枚举：项目清单来自磁盘而不是硬编码名单 (19.8157ms)
+✔ 反填：预览行数=实测项目数，ID 集合去重后数量不变，且使用 p0 已登记的身份 (39.4027ms)
+✔ 幂等：二次执行不新增行，既有身份逐字不变 (57.8127ms)
+✔ 迁移不写任何旧账本文件（T2-01 的模块级证据） (23.3958ms)
+✔ 拒绝写旧账本与工作区外路径 (2.1558ms)
+✔ 损坏的映射文件不被静默覆盖：报错、备份后再写（T2-13 语义） (10.6931ms)
+✔ 不变量校验能发现重复/悬空/越界状态与缺失原因码 (0.6189ms)
+✔ 停止规则：身份丢失/不可读来源/失活身份一律不自动生成（V09-02 §7-10） (0.2875ms)
+✔ p0 不可读/失活/时间戳冲突时停止（不静默改号） (0.2342ms)
+✔ 采纳 p0 身份：大小写不敏感匹配 locator，legacySlug 保留目录名原文 (0.1468ms)
+✔ 预览行数等于项目目录数，含需人工处理项也逐行给出 (0.2959ms)
+✔ computeStats 与 findProjectBySlug 供下游适配器使用 (0.2307ms)
+✔ observeProjectDir 只读，且 slug 漂移与非法 status 会被记录 (5.2648ms)
+✔ existing mapping rejects p0 inactive without deleting/rekeying (22.4653ms)
+✔ existing mapping rejects p0 duplicate locator active + inactive without deleting/rekeying (23.6269ms)
+✔ existing mapping rejects p0 generation without deleting/rekeying (25.1294ms)
+✔ existing mapping rejects p0 entity reference without deleting/rekeying (25.086ms)
+✔ existing mapping rejects p0 moved locator without deleting/rekeying (22.2195ms)
+✔ plan-to-commit p0 logical injection refuses stale write (19.5041ms)
+✔ plan-to-commit p0 DB bytes refuses stale write (24.1195ms)
+✔ plan-to-commit p0 WAL creation refuses stale write (29.2991ms)
+✔ plan-to-commit p0 rollback journal creation refuses stale write (25.6775ms)
+✔ WAL already present and changed after plan is rejected by synchronous commit too (25.4488ms)
+✔ sync commit fails closed without logical revalidation and async lock encloses re-read/write (24.9701ms)
+✔ authority file drift during planning rejects mixed snapshot (5.9158ms)
+✔ fresh root without projects previews read-only without mkdir (1.571ms)
+✔ registration candidates are only identity ambiguity, never a p0 conflict STOP (24.99ms)
+✔ a configured path that exists is used verbatim (1.2897ms)
+✔ a stale configured path falls back to the bundled runtime (0.2568ms)
+✔ an empty configured value resolves from the environment (0.2269ms)
+✔ a usable DSH_PYTHON command takes precedence over the bundled runtime (0.1947ms)
+✔ unusable configured and PATH commands are skipped (0.8361ms)
+✔ resolvePython keeps the empty string when no candidate exists at all (0.1762ms)
+✔ missing Python returns unresolved after exhausting PATH (0.1199ms)
+✔ candidates put DSH_PYTHON first and the bundled runtime second (0.1877ms)
+✔ candidates do not emit empty path fragments (0.1813ms)
+✔ RC2 WAL: lifecycle preview sees committed WAL with zero target/control writes, then enable succeeds (211.3844ms)
+✔ RC2 WAL: external committed changes invalidate explicit preview registration (304.074ms)
+✔ RC2 WAL: changes during a copied snapshot read reject and clean temporary files (84.4387ms)
+✔ RC2 WAL proof: last close checkpoint permits lost-response restart (committed proof) (237.4529ms)
+✔ RC2 WAL proof: last close checkpoint permits lost-response restart (prepared proof) (201.378ms)
+✔ RC2 WAL proof: restarted recovery rejects active drift after checkpoint (217.8368ms)
+✔ RC2 WAL proof: restarted recovery rejects generation drift after checkpoint (203.9107ms)
+✔ RC2 WAL proof: restarted recovery rejects entity drift after checkpoint (208.5445ms)
+✔ RC2 WAL proof: restarted recovery rejects binding drift after checkpoint (202.1469ms)
+✔ RC2 WAL proof: restarted recovery rejects mapping drift after checkpoint (188.943ms)
+✔ RC2 WAL proof: restarted recovery rejects ledger drift after checkpoint (188.3268ms)
+✔ RC2 WAL proof: registration preflight accepts physical checkpoint (193.2714ms)
+✔ RC2 WAL proof: registration preflight rejects logical active drift (165.4724ms)
+✔ RC2 WAL proof: registration preflight rejects logical generation drift (158.6141ms)
+✔ RC2 WAL proof: registration preflight rejects logical binding drift (166.4622ms)
+✔ RC2 WAL proof: registration preflight rejects logical ledger drift (190.8028ms)
+✔ real component performs read-only preview and requires every explicit identity choice (9.4028ms)
+✔ interruption and remount recover exact request ID and payload only after valid preview (2.7189ms)
+✔ legacy pending is retained and never silently upgraded or replaced (2.5062ms)
+✔ preview drift preserves visible choices but revokes authority; failure also blocks (2.7616ms)
+✔ empty candidates still bind fingerprint and malformed or wrong-scope previews never authorize (2.3351ms)
+✔ checkpoint recovery permits only exact original payload after committed mapping changes preview (4.2227ms)
+✔ legacy intent can end only after server proof and explicit action; new preview is required (1.3808ms)
+✔ changed fingerprint blocks saved request instead of mutating original authorization (1.2388ms)
+✔ a saved identity decision stays abandonable after the preview drifted (1.8059ms)
+✔ a replayable committed request is never offered for abandonment (2.0304ms)
+✔ verified absence lets a legacy local intent end without mutating its request (2.5543ms)
+✔ a proven committed legacy request replays only its saved payload (1.6953ms)
+✔ compact preview preserves full candidate reasons in expandable details (2.2001ms)
+✔ consecutive candidate checks stay authorized inside one preview; only a new preview revokes them (1.6804ms)
+✔ reset form needs both controls and clears the local intent, preview and choices (1.8659ms)
+✔ preview lists one pending reason per legacySlug and folds the rest behind one count (1.2301ms)
+✔ a failed reset keeps the local intent and shows the server message (1.0503ms)
+✔ 独立库：默认路径在 data/ 下，绝不使用 p0.sqlite3 / dispatch.sqlite3，旧账本名一律拒绝 (7.9838ms)
+✔ WAL 实际生效（实测 journal_mode，不是声明） (53.4411ms)
+✔ 四张表 + mission_task + requestId 唯一索引 + revision/createdAt/updatedAt/source/dataVersion 列齐备 (58.6454ms)
+✔ 约束1：两个不同 mission 下同名 taskId 可各自独立建 Assignment/Attempt，互不冲突 (139.9448ms)
+✔ 约束2：missionId 必须来自 P2-002 映射，凭空身份被拒绝（mapping 由 project-identity 派生） (3.4399ms)
+✔ 创建与读取：四类对象往返一致，字段齐全（source/dataVersion/revision/createdAt） (84.8474ms)
+✔ modelRoute 缺 provider/model 时必须附 unknownReason（UNKNOWN_REASON_REQUIRED） (115.1601ms)
+✔ 引用方向：父对象不存在或状态非法时拒绝，且不产生半条记录 (99.2557ms)
+✔ T2-03/T2-04：同一 requestId + 同载荷只产生 1 条记录，第二次返回首次结果 (80.7019ms)
+✔ T2-14：同一 requestId 不同载荷 -> 409 且不产生任何新记录 (82.8339ms)
+✔ T2-05：update 必须带 expectedRevision；落后一方得到 409 + currentRevision，数据保持胜者版本 (123.6156ms)
+✔ T2-08：改计划后新 Attempt 引用新 planVersionId，旧 Attempt 仍指向旧版本（版本数=2） (126.4308ms)
+✔ T2-09：换人 -> 新 Assignment，旧 Assignment 置 superseded 且仍在表，旧 Attempt 的 assignmentId 不变 (114.5858ms)
+✔ T3-06：退回 -> 新 Submission（supersedesId 指向旧的），旧行保留并置 superseded (145.956ms)
+✔ T2-13：新库文件损坏 -> 读取降级报错（不静默重建），写入前备份 *.corrupt-<时间戳> 后恢复 (144.5059ms)
+✔ T2-13：备份失败 -> 拒绝写入（409），损坏文件原样保留 (92.5564ms)
+✔ T2-13：连接已打开期间文件被外部损坏，下一次读写降级为 STORE_CORRUPT 而不是返回脏数据 (86.4996ms)
+✔ 可重复运行：同一临时根目录反复建库/写库结果确定，测试结束可清理 (125.8751ms)
+✔ 不写旧账本：整个链路执行后 projects/<slug>/ 下 4 个账本文件的 sha256 与字节数不变 (101.3815ms)
+✔ schema/契约常量自洽：状态词表与 V09-02 §1.6~§1.9 一致 (0.1904ms)
+✔ D-1：未登记的 planVersionId 被拒（409 PLAN_REFERENCE_NOT_FOUND）且 0 Attempt 入库 (70.9091ms)
+✔ D-1：跨 mission 的 planVersionId 被拒（409 REFERENCE_SCOPE_MISMATCH）且 0 Attempt 入库 (59.3416ms)
+✔ D-1：未确认（draft）的计划版本被拒（409 PLAN_NOT_CONFIRMED）且 0 Attempt 入库 (62.6562ms)
+✔ 跨 task 返工漏检：同 mission 不同 task 的提交不得互相 supersede（409 + 0 状态变化） (129.5346ms)
+✔ D-1 判别力：D1-A 未登记 → 409 PLAN_REFERENCE_NOT_FOUND + 0 行入库 (70.3664ms)
+✔ D-1 判别力：D1-B 跨 mission 引用 → 409 REFERENCE_SCOPE_MISMATCH + 0 行入库 (73.2111ms)
+✔ D-1 判别力：D1-C 未确认 → 409 PLAN_NOT_CONFIRMED + 0 行入库 (74.7522ms)
+✔ D-1 判别力：D1-D revision 不符 → 409 PLAN_REVISION_MISMATCH + 0 行入库 (73.4841ms)
+✔ D-1 判别力：D1-E contentHash 不符 → 409 PLAN_CONTENT_HASH_MISMATCH + 0 行入库 (63.4067ms)
+✔ D-1 判别力：同一入口先拒后放 —— 登记后同一载荷必须成功，证明守门有判别力 (91.7607ms)
+✔ D-1 判别力：跨 mission 引用即使 plan id 已在本 mission 登记也必须被拒 (80.3892ms)
+✔ t5-D1: hostVerified:true + 编造证据 → 被拒，且 0 行落库（无论证据写成什么） (42.4006ms)
+✔ t5-D1: 同内容但不声明 hostVerified → 放行且未知原因码必须保留 (50.3261ms)
+✔ t5-D1: 不声明 hostVerified 且不带原因码 → 仍被拒（守门不是靠 hostVerified 才生效） (33.4971ms)
+✔ t5-D1 变异体对照：守门与正常路径共用同一入口 —— 放行路径仍能登记（证明不是一律拒绝） (53.1584ms)
+✔ forwards the child body verbatim inside a labelled envelope (1.169ms)
+✔ never invents a conclusion when the child left no readable text (0.2644ms)
+✔ truncates long bodies with an explicit marker instead of silently cutting (0.3796ms)
+✔ auto targets are reported as 项目指挥官 without a role string (0.1775ms)
+✔ lastAssistantText reads the last assistant message, text parts only (0.2645ms)
+✔ lastAssistantText keeps the tail when the limit is smaller than the message (0.0973ms)
+✔ role preview uses the exact slot key without guessing from candidate or incumbent revision (0.9599ms)
+✔ unknown operations remain blocked while created model-required permits binding (0.1511ms)
+✔ created new candidates remain protected through failed/unknown binding and same-session repair (0.2225ms)
+✔ completion receipt requires a fresh matching binding snapshot (0.1977ms)
+✔ fixed client bundle loads the role helper with no unresolved imports (60.5997ms)
+✔ bundle helper rejects extra exports and imports outside its explicit allowlist (210.8119ms)
+✔ rc3 an unknown ensure offers an operator abandon that unblocks the new-session button (1.7908ms)
+✔ rc3 abandon is absent once the creation is committed and disabled without an operation id (0.5273ms)
+✔ rc3 an uncertain bind offers its own abandon and a settled one does not (0.645ms)
+✔ rc3 blocked actions explain themselves instead of only greying out (0.7387ms)
+✔ ordinary capability gates stay beside their step action and do not create a recovery card (0.7288ms)
+✔ rc3 existing mode asks for the session id and a busy request says so (0.2703ms)
+✔ rc3 a rejected record shows the requested id so the session stays reachable (0.1505ms)
+✔ abandoned creation offers the original id for explicit verification (0.7157ms)
+✔ binding flow renders one actual step and keeps recovery outside it (0.3463ms)
+✔ completion page appears only for a fresh receipt matching the candidate (0.7698ms)
+✔ operation errors belong only to their action section and remain live alerts (1.798ms)
+✔ settled diagnostics collapse while uncertain recovery and model repair stay expanded (1.1238ms)
+✔ primary verification stays outside disclosures and confirmations still gate binding (1.063ms)
+✔ a project commander mints role identity in its own workspace only (203.0104ms)
+✔ a project commander dispatches to a role session and the role reads its own descriptor (291.5494ms)
+✔ a role session may not dispatch; only commanders issue work (141.1345ms)
+✔ a project commander addresses its own role and the role answers back (75.2843ms)
+✔ role slots never address another role nor cross a workspace (14.0407ms)
+✔ a role binding with an unconfirmed model is refused before the host (14.5474ms)
+✔ normal manual role form saves all sections through actual org-profile HTTP without any model or roots call (1833.9943ms)
+✔ adoption remains local and strict provenance only gets real save request ID on explicit role save (1166.79ms)
+✔ lost actual role save receipt retains exact payload and queries through byte-identical original ID replay (1335.6229ms)
+✔ fresh role change blocks write and workspace switch cannot leave old role fields writable (1941.8337ms)
+✔ known invalid role prompt rejection permits explicit reread/correction while preserving the local form (2438.198ms)
+✔ authority adapter exposes the whole host surface the root service calls (0.8857ms)
+✔ authority adapter reports availability as false when the controller is absent (0.4063ms)
+✔ inspect still degrades to the persisted log and keeps its diagnostics (0.6314ms)
+✔ a stale unknown record is uncertain before the rewrite and resolved after it (0.7807ms)
+✔ the rewrite preserves the ids needed to trace or bind the host session by hand (0.8123ms)
+✔ a record with no operation object at all is also resolved (0.2845ms)
+✔ the real inspect and abandon handlers both use the rewrite (2.3877ms)
+✔ a title comes from the session projection when the header has none (19.4536ms)
+✔ an empty registry hint falls back to the sessions catalogue (48.5114ms)
+✔ a bound session is listed even when the registry hint omits it (44.5371ms)
+✔ cold sessions are included through the persisted header (14.8011ms)
+✔ sessions from another directory are still excluded (15.6783ms)
+✔ entry discovers durable bindings with no ledger and leaves source explicitly unselected (23.7679ms)
+✔ rc2 explicit rejection is not presented as unknown creation (5.1462ms)
+✔ rc2 created session with unresolved model explains bind-only state (5.2182ms)
+✔ ROLE-01/03 another workspace defaults to project commander and global takeover uses the inspected slot (6.0292ms)
+✔ ROLE-03 missing slot snapshot cannot be guessed as revision zero from empty bindings (3.6ms)
+✔ ROLE-02/04 created model-required receipt survives bind failure and retry never recreates (7.9949ms)
+✔ existing only validates preserve; new requires explicit provider/model and side-effect acknowledgement (5.7907ms)
+✔ explicit bind is separate, carries CAS revision and its own stable operation ID (6.7326ms)
+✔ owner send pins target revision, blocks double click and renders independent states (6.3538ms)
+✔ unknown offers reconciliation only; it never auto resends and reply is explicitly associated (9.2466ms)
+✔ pending message journal stays visible across sections and section changes never send (6.2662ms)
+✔ unknown transport retains root operation across reload and query never repeats ensure (5.8173ms)
+✔ late message response cannot populate another explicitly selected source (5.5718ms)
+✔ late root result cannot overwrite the newly selected workspace (4.9965ms)
+✔ binding refresh invalidates changed source and stale target cannot send (5.2951ms)
+✔ missing create/tools does not block existing roots or independently available message reads (3.9677ms)
+✔ failed message read after unknown send keeps the uncertain draft blocked (5.6652ms)
+✔ explicit message rejection preserves editable draft and reports the typed error (4.6218ms)
+✔ model selection failure retains the created ID and displays model-required and original error (4.9667ms)
+✔ changing explicit model invalidates prior side-effect acknowledgement (2.9883ms)
+✔ CAS rejection refreshes binding revision and needs a new explicit bind acknowledgement (4.8331ms)
+✔ late message read from old source cannot overwrite the new source inbox (4.8184ms)
+✔ capability detection errors have a working read-only retry (2.9656ms)
+✔ legacy message without actor is labelled unknown rather than authenticated tool identity (4.4554ms)
+✔ two deliberate identical successful submissions have distinct IDs and two deliveries; in-flight double clicks stay one (7.0651ms)
+✔ two deliberate identical successful replies have distinct IDs and preserve the same reply association (6.4329ms)
+✔ receipt lost after commit persists full identity before POST, remount only reads the original request and retires after proof (9.6881ms)
+✔ unknown receipt remains durable across source and workspace changes, including selecting the same source elsewhere (11.4629ms)
+✔ missing receipt beyond inspect window remains unresolved on remount with no fresh-ID dispatch (7.8964ms)
+✔ persistent journal write failure stops before POST and reports recovery action (7.2352ms)
+✔ accepted receipt with failed local retirement stays blocked until read proof can safely clear the handle (4.9661ms)
+✔ corrupt persisted message handles are retained and disable new sends rather than guessing no request exists (3.8196ms)
+✔ a second deliberate identical root creation follows successful binding; double click stays one (5.0596ms)
+✔ unknown root creation restores its persistent ID and only queries before another deliberate new creation (9.2037ms)
+✔ root operation journal write failure prevents untracked creation before POST (2.9566ms)
+✔ created candidate and original receipt survive failed bind, forced resubmission and refresh (6.9605ms)
+✔ unknown binding survives remount and only original-ID inspection unlocks a second creation (6.9951ms)
+✔ model repair can verify only the retained candidate and preserves the original creation receipt (7.6069ms)
+✔ model UI unknown existing model can bind while messaging remains unavailable (6.1845ms)
+✔ model UI recheck has no selection side effect and explicit repair never ensures or creates again (5.261ms)
+✔ model UI unknown repair persists original request and repeated click or remount never replays selection (8.2148ms)
+✔ model UI repair journal is durable before POST and storage failure prevents untracked repair (5.8659ms)
+✔ model UI lost repair receipt retains durable payload and only original-ID checks recover (5.2842ms)
+✔ model UI catalog works in an authorized workspace with no bound sessions (2.836ms)
+✔ model UI late check and repair responses cannot overwrite a switched workspace (8.4789ms)
+✔ tools live in one wide modal with three tabs and the cockpit is the default surface (4.4131ms)
+✔ provider select offers only catalog groups and resets the model below it (5.103ms)
+✔ model carries its declared default effort and a model without efforts hides the effort select (3.0075ms)
+✔ catalog failure blocks creation instead of silently falling back to typing (2.383ms)
+✔ cockpit container adapts only the content grid without changing the host shell (2.505ms)
+✔ a bound session hands off to the panel conversation opener through uiWorkspace (2.6215ms)
+✔ the role-binding completion action also uses the panel conversation handoff (4.5787ms)
+✔ opening is blocked with a clear reason when the host has no openSession (2.4077ms)
+✔ a failing openSession surfaces an error instead of swallowing it (2.6412ms)
+✔ an async host refusal is surfaced by the conversation handoff (2.7512ms)
+✔ styles are injected into document head so a dropped root cannot erase them (4.6804ms)
+✔ message selectors group a large roster and search known names without losing explicit selection (7.6983ms)
+✔ recipient search filters presentation only and preserves the chosen endpoint and draft on refresh (8.5458ms)
+✔ search displays forbidden recipients disabled and source changes reset recipient selection (17.2211ms)
+✔ a refreshed recipient revision requires explicit reselection and uses the new revision (6.1477ms)
+✔ search Enter cancels implicit form submission without sending a prepared message (5.9298ms)
+✔ search preserves composition and navigation keys and leaves select keyboard handling native (5.4315ms)
+✔ workspace return clears target but restores only the explicitly selected source draft (8.1965ms)
+✔ target changes preserve manual text while source revision changes cannot restore the old draft (6.0975ms)
+✔ reply drafts restore by original message without replacing the source ordinary message draft (9.6006ms)
+✔ root-list names enrich cross-workspace picker without extending returned binding authority (5.7425ms)
+✔ known unavailable root listing disables candidates and failed inspect cannot send using old snapshot (3.9734ms)
+✔ ID copy writes only the full selected ID and announces success; clipboard failure is actionable (8.1315ms)
+✔ service redetection after ensure owns its failure region (3.5061ms)
+✔ service redetection after bind owns its failure region (4.4074ms)
+✔ late ensure failure cannot replace service redetection error (4.5722ms)
+✔ pre-abort and unavailable host are rejected without prompt (0.9528ms)
+✔ abort after prompt starts resolves unknown even if host ignores signal (0.4395ms)
+✔ late accepted after timeout does not change returned unknown (11.7726ms)
+✔ cold inspect admission matches session and rpcId; turn/end cannot imply acceptance (0.7092ms)
+✔ a host that already exposes inspect is returned unchanged (0.8623ms)
+✔ the wrapper adds inspect and keeps the other methods bound to the original receiver (0.7743ms)
+✔ inspect composes a header from list and flat events from events (0.7874ms)
+✔ composed events are enough evidence for the model-state contract (0.383ms)
+✔ a session with no selection event reports model-required rather than a guessed default (0.2969ms)
+✔ projections supply the header when list has no matching row (0.5301ms)
+✔ the live agent session is the last header source (0.5412ms)
+✔ with no source at all the header stays absent instead of being invented (0.1657ms)
+✔ a failing source is skipped without failing the read (0.4712ms)
+✔ page is used when the host still publishes the deprecated reader only (0.3595ms)
+✔ an empty or non-string session id yields an empty read instead of a host call (0.1479ms)
+✔ the same host object always maps to the same wrapper (0.0985ms)
+✔ asHeader prefers a nested header and never rewrites its fields (0.0801ms)
+✔ asEvents accepts both wrapped records and bare events, and drops unknown shapes (0.0982ms)
+✔ a cwd-bearing source outranks an earlier summary without cwd (0.2349ms)
+✔ a summary that publishes only sessionId is still returned so the root check can decide (0.2327ms)
+✔ a host that answers no source reports the gap instead of an empty header (0.1117ms)
+✔ actual entry registers 16 real host-shaped tools, split capabilities, no probe writes or calls (100.5872ms)
+✔ ordinary A tool sends to B; B replies through tool; HTTP observes same persistent records (233.2534ms)
+✔ enabled workspaces support owner binding/discovery/new creation and actual root tools (201.2245ms)
+✔ HTTP rejects wrong version, unknown action, identity injection; owner message is explicitly on behalf (176.3476ms)
+✔ tool identity rejects missing Agent, unregistered/child/mismatched/live-impostor sources and body identities (127.0097ms)
+✔ wrong reply endpoint and stale revision do not reach prompt; send/reply admission stays unknown execution (198.2883ms)
+✔ command-message-review HTTP and main bridge route to sender-only durable review; recipients, third parties and stale sources refuse (303.9537ms)
+✔ message review rejects a sender rebound to the same session, archive, and model-required; unbind action revokes (226.0825ms)
+✔ unknown admission is reconciled via HTTP/tool cold evidence without resending or inventing execution (232.4675ms)
+✔ missing tools/current-directory/controller disables only relevant capability and old route stays loaded (204.3682ms)
+✔ missing optional helper and partial registration fail closed without production shim (1.1041ms)
+✔ missing model services keep inspect/bind available but deny new creation and delivery (146.2432ms)
+✔ message store initialization failure does not disable root discovery or old plugin routes (159.8004ms)
+✔ disposal cancels wait, unregisters tools, closes database handles and refuses new actions (227.2061ms)
+✔ candidate manifest matches reported version and declares tools optional (65.2935ms)
+✔ rc2 HTTP and actual root tools cannot bypass missing workspace marker (72.5516ms)
+✔ rc2 owner can catalog without commander and repair original created session through HTTP only (178.383ms)
+✔ message final schedule HTTP refuses sa model withdrawal with zero prompts (187.2888ms)
+✔ message final schedule HTTP refuses sa binding withdrawal after model inspection (223.9416ms)
+✔ message final schedule HTTP refuses sb model withdrawal with zero prompts (193.2482ms)
+✔ message final schedule HTTP refuses sb binding withdrawal after model inspection (227.1859ms)
+✔ message final schedule tool refuses sa model withdrawal with zero prompts (192.9156ms)
+✔ message final schedule tool refuses sa binding withdrawal after model inspection (234.675ms)
+✔ message final schedule tool refuses sb model withdrawal with zero prompts (207.4895ms)
+✔ message final schedule tool refuses sb binding withdrawal after model inspection (235.9648ms)
+✔ rc2 HTTP/tool delivery re-inspect trusted models and reject unknown while binding is allowed (200.0257ms)
+✔ root constructor invalid-bytes preserves bytes and releases the database handle (13.1412ms)
+✔ root constructor unsupported-schema preserves bytes and releases the database handle (16.2197ms)
+✔ direction and model reasons follow service codes with binding > direction > model priority (0.9119ms)
+✔ known service failures remain explanatory and cannot authorize a row (0.1594ms)
+✔ unfamiliar service failure remains disabled with the returned reason instead of granting eligibility (0.4996ms)
+✔ stale choice coexists with refreshed endpoint without selecting the new revision implicitly (0.2588ms)
+✔ search by role/name/workspace/model preserves selected endpoint while all forbidden rows stay disabled (2.0885ms)
+✔ renderer owns native search/select, blocks forged option selection and exposes full ID copy callbacks (1.0856ms)
+✔ actual built artifact is byte identical and loads the extracted picker without unresolved ESM (34.1812ms)
+✔ bundle denies unknown exports and imports in the picker module (155.0654ms)
+✔ missing host services fail closed and never use a fallback transport (1.1325ms)
+✔ aborted before call never enters create, inspect or model selection (0.3608ms)
+✔ creation timeout ends waiting but does not claim to cancel host creation (27.9544ms)
+✔ abort after entering host is unknown and inspect receives a genuine signal (0.661ms)
+✔ rc2 model evidence mirrors pending and last-used projection; invalid latest intent is not historic ready (0.317ms)
+✔ ROLE-03 inspect scopes revisions and cross-workspace overall takeover uses the global revision (107.7203ms)
+✔ ROLE-03 concurrent service takeovers elect one and owner route preserves currentRevision (129.7135ms)
+✔ ROLE-03 project session inspect does not leak another scope or the overall revision (101.1451ms)
+✔ existing nonblank session is inspected and bound without creating or selecting a model (68.9227ms)
+✔ new creates requested ID once, explicitly selects model, persists side effect and replays (59.3902ms)
+✔ host minted replacement is unknown, never bound or created again (57.714ms)
+✔ late host receipt is cold-reconciled without selecting or re-creating (103.6253ms)
+✔ recovery recognizes matching durable selection, but a wrong preset stays unknown (124.2166ms)
+✔ workspace attachment partial failure preserves session ID and stays unknown (57.0613ms)
+✔ model failure keeps created ID, replay never selects again; existing repair needs durable selection (197.7666ms)
+✔ binding CAS, replay snapshots, role/session uniqueness and global overall slot (108.6429ms)
+✔ owner bootstraps optional overall; only existing overall can manage projects (216.6181ms)
+✔ rejects impersonation fields, missing identity and invalid model policy before mutation (16.7279ms)
+✔ existing missing, wrong directory, archived, subagent and parentSession never create (270.2014ms)
+✔ fresh resolve checks membership, archive and header; scoped reads reject another project (88.5088ms)
+✔ rc4 a registry that withholds sessionIds is silence, not a membership denial (54.3292ms)
+✔ concurrent ensure calls elect one host dispatcher and allow conservative read during admission (102.9101ms)
+✔ positive host receipt followed by local write failure is recovered without duplicate create (58.7504ms)
+✔ overall authority is checked again in the binding transaction (87.6482ms)
+✔ empty inspect lists persisted visible bindings without client-side IDs (136.3481ms)
+✔ binding during model selection is blocked until the durable selection receipt arrives (93.8409ms)
+✔ delayed reconcile cannot downgrade a newer durable model success receipt (99.2236ms)
+✔ first overall binding self-bootstraps for a root session in its own workspace (45.8165ms)
+✔ bootstrap never lets a session bind someone else, a project slot, or across workspaces (27.111ms)
+✔ bootstrap is unavailable once any binding exists, including for the overall slot (56.1983ms)
+✔ bootstrap rejects subagent, parented, archived and foreign-cwd callers (28.7115ms)
+✔ owner binding is unaffected by the bootstrap gate (78.878ms)
+✔ list returns only ordinary root sessions of the named workspace (29.0291ms)
+✔ list marks existing bindings and never lists another workspace (50.812ms)
+✔ list requires an identity and a registered workspace (21.9812ms)
+✔ catalog normalizes host groups and never exposes raw input (27.0259ms)
+✔ catalog reports a stable failure when the host has no catalog (28.0657ms)
+✔ a registry record without an id is accepted under the requested key (23.7137ms)
+✔ a registry record whose id contradicts the key is still rejected (20.0165ms)
+✔ a workspace path that cannot be resolved names the underlying failure (18.8704ms)
+✔ a business rejection keeps its own code instead of being re-wrapped (22.3584ms)
+✔ rc2 unknown model binds but neither source nor target delivery can use cached ready (101.8456ms)
+✔ rc2 original created session can be checked and explicitly repaired without recreate (105.3262ms)
+✔ rc2 real workspace marker gate blocks ensure existing and bind before mutation (29.5629ms)
+✔ rc2 existing uses roleBind without model creation services; inspect denial never falls back (116.5058ms)
+✔ rc3 an unknown operation is abandonable and stops blocking a new attempt (87.1565ms)
+✔ rc3 abandon refuses a committed creation and leaves the receipt intact (82.9047ms)
+✔ rc3 abandon needs an existing operation and never touches the host (18.6765ms)
+✔ abandon reports a conflict when the operation changes during authorization (62.7327ms)
+✔ rc4 a selection is confirmed from the session log when the host echoes nothing (64.3134ms)
+✔ rc4 a selection the session log never published is still refused, with a readable reason (4199.5823ms)
+✔ rc4 total silence about the selection is refused and names both sources (4174.0602ms)
+✔ ROLE-03 absent read-only store reports explicit empty slots without creating storage (3.9749ms)
+✔ durable reservation, actor namespace, conflict and dispatch compare-and-swap (79.0958ms)
+✔ independent processes initialize and reserve once; only one dispatch claimant (148.3531ms)
+✔ separate processes race binding CAS; failed transaction leaves no binding snapshot (160.9436ms)
+✔ killed dispatch claimant leaves durable ID and cannot be reclaimed (96.9224ms)
+✔ unsupported schema fails without changing persistent bytes (21.5731ms)
+✔ store rejects redirected directory junction before opening a database (1.7601ms)
+✔ operation version CAS rejects stale observations while unknown can still converge (76.418ms)
+✔ apply injects all five exact styles with real newline boundaries and reuses its head node (49.2294ms)
+✔ the decision banner reports how many pending items are not listed (35.0514ms)
+✔ the entry button opens the item that most needs a decision first (19.4004ms)
+✔ the banner lists the pending items in decision priority (5.746ms)
+✔ the label of a pending item agrees with its priority (8.0953ms)
+✔ a task that was accepted and whose delivery later changed is still pending a decision (5.2389ms)
+✔ a task that was already accepted and whose delivery has not changed is NOT pending a decision (5.0287ms)
+✔ a task whose technical review was rejected is not pending your decision (7.1083ms)
+✔ the banner never hides a pending item without saying so (4.7757ms)
+✔ an acceptance record in a malformed ARRAY shape is not a pending decision (V-1) (35.1622ms)
+✔ an acceptance record in a malformed STRING shape is not a pending decision (V-1) (6.18ms)
+✔ a decision value the workbench does not recognise is never presented as approved (V-2) (27.9817ms)
+✔ a task whose review passed but whose decision value is unknown is not labelled as approved (V-2) (4.3805ms)
+✔ the two known decision values keep their own labels (regression guard for V-2) (6.1227ms)
+✔ a failed projection does not claim an unknown acceptance state is approved (39.1868ms)
+✔ a failed projection empties the pending list the entry button would open (18.9906ms)
+✔ a submission is refused when the acceptance state is unknown (8.3125ms)
+✔ a task whose acceptance field is missing entirely is excluded too (4.8454ms)
+✔ the drawer carries its own alert element for the failure reason (4.7614ms)
+✔ the banner and the drawer each carry the raw reason themselves (5.6391ms)
+✔ a task with an unprojected acceptance state is excluded even without a project error (3.9201ms)
+✔ the backend failure reason reaches the board banner (4.2386ms)
+✔ the backend failure reason reaches the task drawer (5.1636ms)
+✔ a failed project projection blocks the acceptance controls (4.0639ms)
+✔ a failed projection blocks the control even when everything else is satisfied (4.8793ms)
+✔ the drawer states the technical review verdict truthfully (8.7415ms)
+✔ a healthy project enables the control once the confirmation is given (4.4342ms)
+✔ a failed project projection blocks the acceptance control and says why (5.7365ms)
+✔ an unfaulted project explains the ordinary confirmation gate instead (4.0428ms)
+✔ the evidence-strength limit is always stated to the user (5.1527ms)
+✔ a failed project projection is announced in the drawer, not silently swallowed (5.5367ms)
+✔ a healthy project shows no unreadable-record warning at all (4.5692ms)
+✔ the banner and the drawer report the same failure consistently (4.7754ms)
+✔ the banner states the fault is project-scoped, not per task (5.7802ms)
+✔ the acceptance route refuses a workspace that is not the tracker workspace (101.5307ms)
+✔ the acceptance route rejects a task that does not exist (225.4216ms)
+✔ the acceptance route refuses a decision whose submission fingerprint does not match (229.0235ms)
+✔ the acceptance route refuses a decision without the explicit confirmation (351.109ms)
+✔ the acceptance route refuses a decision when the acceptance record cannot be read (403.9702ms)
+✔ the acceptance route refuses a decision when the evidence index cannot be read (393.5325ms)
+✔ the acceptance route refuses a decision when a declared artifact cannot be read (421.8417ms)
+✔ the snapshot is not empty when the workspace is spelled the Windows 8.3 way (56.3518ms)
+✔ a recorded acceptance carries its provenance (identityVerified is false, the source is explicit) (409.6174ms)
+✔ user acceptance is recorded explicitly, independently and durably (27.5307ms)
+✔ the same requestId replays idempotently but refuses a different payload (28.4953ms)
+✔ acceptance is bound to the submitted facts and detects a changed submission (0.7259ms)
+✔ acceptance notes are bounded and non-string notes are ignored (16.3551ms)
+✔ the acceptance record never touches the tracker ledger (22.5646ms)
+✔ actual apply owner route durably writes hash/identity/outcome before ordinary prompt, replay and conflict (164.9392ms)
+✔ owner ordinary unbound sessions require current host model evidence, not deployment defaults (125.8823ms)
+✔ default unifiedDispatch flag disables new delivery but status remains advertised; no host call (89.139ms)
+✔ manager reserve and durable outcome failure each prevent prompt with queryable rejection (180.8447ms)
+✔ management durable-write red probe is fixed without requiring the new flag (149.5702ms)
+✔ concurrent identical operations prompt once; different task/body/target conflict after durable reservation (144.041ms)
+✔ unknown host result and restart query/replay/reconcile use only original rpc id (221.782ms)
+✔ commander revision and real member lineage are checked before host; synchronous claim attributes (175.5496ms)
+✔ session tool uses execution identity, same durable service and rejects JSON identity injection (241.2918ms)
+✔ cross-root same-name workspaces isolate durable operation IDs and status (151.6589ms)
+✔ org.json-only red probe refuses role authority; roots-backed org dispatch uses manager/outcomes and leaves legacy receipts untouched (180.0454ms)
+✔ agent-message legacy path is durable across replay; interrupt never registers a command (178.9409ms)
+✔ invalid fields, uninitialized root, unbound member and absent subscriptions refuse before prompt (129.9338ms)
+✔ rc2 owner manages and dispatches to selected B while legacy ledger flag is off (144.6262ms)
+✔ existing overview commands enumerates durable history after restart without a local operation journal (312.0111ms)
+✔ receipt persistence failure returns unknown, retains original reservation and never redelivers (155.3412ms)
+✔ tool abort before dispatch causes no host call; abort after admission remains unknown and no replay (233.5619ms)
+✔ member delivery timeout aborts wait and ignores a late accepted receipt without redelivery (131.8181ms)
+✔ missing or forged TaskRef and malformed optional identity refuse before host (286.9007ms)
+✔ tool project scope cannot cross workspaces; overall commander can dispatch to registered B (340.4326ms)
+✔ model-required source denies tool writes while original-ID status stays readable (183.104ms)
+✔ binding takeover during durable registration is rechecked before host dispatch (169.152ms)
+✔ model withdrawal in final host inspection rejects prepared unbound and bound ordinary delivery (258.4178ms)
+✔ real member entry awaits final model inspection and rejects withdrawal before host (148.3532ms)
+✔ final awaited preparation keeps synchronous gate at host edge (ordinary) (101.0629ms)
+✔ final awaited preparation keeps synchronous gate at host edge (member) (112.3519ms)
+✔ session delivery retains synchronous beforeDispatch compatibility without microtask gap (0.4083ms)
+✔ ordinary delivery abort during async preparation never calls host after late resolution (0.7249ms)
+✔ reservation race applies record read authorization before returning another callers receipt (112.4769ms)
+✔ a registered ordinary session without cwd can be listed, bound and used for dispatch (155.8637ms)
+✔ two instances preserve same-stage delivery evidence when an old snapshot flushes another command (88.9738ms)
+✔ durable outcome errors are visible and a repaired retry obtains a real disk acknowledgement (17.4569ms)
+✔ two instances fail closed on contradictory message evidence instead of overwriting disk (51.9903ms)
+✔ rejected identity conflict restores disk authority and allows unrelated durable registration (24.0928ms)
+✔ actual apply in two processes shares durable idempotency and does not lose independent outcomes (893.4271ms)
+✔ process death after host admission leaves an unknown reservation that is never redelivered (404.1662ms)
+✔ actual HTTP verifies a real CLI TaskRef and refuses forged generation/project/slug before host (1155.9009ms)
+✔ operation guide has five steps, navigation only and a natural dialog with accessible close (26.2665ms)
+✔ task prefill remains role neutral and preserves task context for member recipients (2.6979ms)
+✔ commands are append-only and a line without newline stays unconsumed (28.7379ms)
+✔ results are appended separately from the queue (8.349ms)
+✔ resolveTaskRef builds the identity tuple from the registered P0 store (45.5165ms)
+✔ resolveTaskRef refuses unknown mission/task and an absent P0 store (43.8607ms)
+✔ CTX-01: two registered roots with same slug/taskId keep manager/attention/outcomes/dispatch isolated (187.3245ms)
+✔ CTX-01: P0 bindings register per root with independent workspaceKey (907.0795ms)
+✔ CTX-02: forged ID, ID mismatch and arbitrary path are refused with no bypass write (11.5837ms)
+✔ CTX-03: case-equivalent and 8.3 spellings merge to one canonical root and shared stores (58.4826ms)
+✔ CTX-03: symlinked store directory is PATH_FORBIDDEN; missing path keeps the fs code (3.8194ms)
+✔ pure reads on an uninitialized root create no directory, database or WAL (5.4476ms)
+✔ read-only sqlite handles refuse writes; the writable open still creates storage (19.914ms)
+✔ capabilities matrix, 18 reason keys and the R1 special probe (19.1688ms)
+✔ rc2 session ensure and bind share initialized gate independently of multi-ledger flag (12.8649ms)
+✔ mapping identity is read per root and never fabricated on a missing mapping (11.715ms)
+✔ directory shows a ready workspace while others load or fail, and retries only the failed workspace (44.3393ms)
+✔ project refresh with unchanged binding revisions does not reload the directory (9.5285ms)
+✔ session jump reopens the native dialog after sync failure (8.7448ms)
+✔ session jump reopens the native dialog after async failure (7.1735ms)
+✔ successful session jump releases the native dialog and leaves host focus alone (5.7613ms)
+✔ collaboration session handoff hides the overlay before calling the host (4.3424ms)
+✔ collaboration handoff restores the overlay after sync host failure (5.8547ms)
+✔ collaboration handoff restores the overlay after async host failure (3.6181ms)
+✔ collaboration handoff does not reopen the modal after the panel becomes inactive (4.1698ms)
+✔ MIG roots schema 1: version-aware export is read-only and preserves restore guards (97.1102ms)
+✔ MIG roots schema 2: version-aware export is read-only and preserves restore guards (91.645ms)
+✔ MIG roots schema 999: version-aware export is read-only and preserves restore guards (54.6849ms)
+✔ portable install enables a registered workspace with an independent control root (292.7584ms)
+✔ rc2: real lifecycle routes require explicit slug decisions, reject drift, and resume registration (1252.8236ms)
+✔ INIT-01: pure reads create nothing; enable builds one structure and replays idempotently (711.1284ms)
+✔ INIT-01: a failed enable is checkpointed and retryable; root A is never polluted; empty python falls back (286.2166ms)
+✔ MIG-01: upgrade keeps old identities/acceptances/messages; roots stays the single global authority (764.9287ms)
+✔ MIG-01: the org-absent fixture migrates without fabricating org.json (491.5642ms)
+✔ MIG-02: failed apply is locatable by checkpoint; old snapshots never overwrite new writes (isolated drill) (823.5627ms)
+✔ CTX-03 (006): equivalent roots merge in the index; symlinks and fs failures keep real codes (168.0377ms)
+✔ AUTH-01 (006): enable creates no second role authority; write gates are server-side (588.0413ms)
+✔ rc2 recovery: committed mapping survives lost response/restart, exact replay only, external drift refuses (605.761ms)
+✔ rc2 recovery: rc1 failed before identity is explicitly abandonable without deleting server history (57.3283ms)
+✔ legacy local intent absent from server can end only while identity authority is untouched (9.9476ms)
+✔ legacy local intent can end with a readable empty p0 database, but not with hidden rows (97.6637ms)
+✔ completed legacy request without identityDecision offers exact original replay (57.2168ms)
+✔ proof lock: released p0 generation/active changes reject original enable marker replay (894.0217ms)
+✔ proof lock: same-request lifecycle instances exclude checkpoint writers and preserve prepared recovery (933.4338ms)
+✔ global index failure is rebuildable from the registry and local markers (94.3047ms)
+✔ rc2 recovery: a failed attempt that carried an identityDecision is abandonable before commit (49.9832ms)
+✔ rc2 reset (A): identity authority moves into the backup, task files stay byte-identical (595.622ms)
+✔ rc2 reset: no plugin state means zero writes (no directory is initialised) (76.9128ms)
+✔ rc2 reset shares the identity-commit lock with enable (79.5183ms)
+✔ rc2 reset: a partial failure leaves a RESET_PARTIAL receipt and never reports success (105.2837ms)
+✔ collab-status distinguishes no binding from unreadable authority and a damaged enable marker (185.0888ms)
+✔ CTX-01: context/attention/snapshot/management-dispatch route by root with same slug/taskId (651.722ms)
+✔ CTX-02: forged ID and directory-override fields are refused server-side (446.8051ms)
+✔ CTX-03: route reports path-policy and fs failures with real codes (76.6404ms)
+✔ uninitialized root: snapshot is an empty zero-write read; writes are gated (75.0913ms)
+✔ default flag keeps single-root behaviour (no initialized field, tracker-only writes) (255.3605ms)
+✔ acceptance rejection carries a structured code while preserving message/status (284.8885ms)
+✔ runBridge reports PYTHON_UNAVAILABLE (503) when python is missing, not a raw 500 (17.1431ms)
+[PROBE] cross-process writeAudit.length at guard time = 149
+[P2-005] 写入审计: [{"path":"D:\\06_personal\\agent-team\\projects\\workbench-v10\\tasks.json","what":"R-12 probe: repository subpath","insideRepo":true,"outcome":"refused"},{"path":"D:\\06_personal\\agent-team\\plugin\\dsh-agent-team\\src\\index.js","what":"R-12 probe: deep repository subpath","insideRepo":true,"outcome":"refused"},{"path":"D:\\06_personal\\agent-team","what":"R-12 probe: repository root","insideRepo":true,"outcome":"refused"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\team-r12-kFreF5\\ok.txt","what":"R-12 probe: outside the repository","insideRepo":false,"outcome":"accepted"},{"path":"D:\\06_personal\\agent-team-r12-sibling","what":"R-12 probe: sibling with shared prefix","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-a\\project.json","what":"seed zz-fixture-tmp-a project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-a\\tasks.json","what":"seed zz-fixture-tmp-a tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-a\\goal.md","what":"seed zz-fixture-tmp-a goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-a\\events.jsonl","what":"seed zz-fixture-tmp-a events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-b\\project.json","what":"seed zz-fixture-tmp-b project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-b\\tasks.json","what":"seed zz-fixture-tmp-b tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-b\\goal.md","what":"seed zz-fixture-tmp-b goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-b\\events.jsonl","what":"seed zz-fixture-tmp-b events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-c\\project.json","what":"seed zz-fixture-tmp-c project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-c\\tasks.json","what":"seed zz-fixture-tmp-c tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-c\\goal.md","what":"seed zz-fixture-tmp-c goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-c\\events.jsonl","what":"seed zz-fixture-tmp-c events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t201-F0ps88\\projects\\zz-fixture-tmp-a\\tasks.json","what":"1 字节变异体篡改","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\project.json","what":"seed zz-fixture-tmp-a project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\tasks.json","what":"seed zz-fixture-tmp-a tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\goal.md","what":"seed zz-fixture-tmp-a goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\events.jsonl","what":"seed zz-fixture-tmp-a events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-b\\project.json","what":"seed zz-fixture-tmp-b project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-b\\tasks.json","what":"seed zz-fixture-tmp-b tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-b\\goal.md","what":"seed zz-fixture-tmp-b goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-b\\events.jsonl","what":"seed zz-fixture-tmp-b events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\project.json","what":"seed zz-fixture-tmp-a project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\tasks.json","what":"seed zz-fixture-tmp-a tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\goal.md","what":"seed zz-fixture-tmp-a goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2010-t201b-hCDTfE\\projects\\zz-fixture-tmp-a\\events.jsonl","what":"seed zz-fixture-tmp-a events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-a\\project.json","what":"seed zz-fixture-tmp-a project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-a\\tasks.json","what":"seed zz-fixture-tmp-a tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-a\\goal.md","what":"seed zz-fixture-tmp-a goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-a\\events.jsonl","what":"seed zz-fixture-tmp-a events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-b\\project.json","what":"seed zz-fixture-tmp-b project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-b\\tasks.json","what":"seed zz-fixture-tmp-b tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-b\\goal.md","what":"seed zz-fixture-tmp-b goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-LdnZGB\\projects\\zz-fixture-tmp-b\\events.jsonl","what":"seed zz-fixture-tmp-b events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-a\\project.json","what":"seed zz-fixture-tmp-a project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-a\\tasks.json","what":"seed zz-fixture-tmp-a tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-a\\goal.md","what":"seed zz-fixture-tmp-a goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-a\\events.jsonl","what":"seed zz-fixture-tmp-a events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-b\\project.json","what":"seed zz-fixture-tmp-b project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-b\\tasks.json","what":"seed zz-fixture-tmp-b tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-b\\goal.md","what":"seed zz-fixture-tmp-b goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2011-t201c-ctrl-7lNdUp\\projects\\zz-fixture-tmp-b\\events.jsonl","what":"seed zz-fixture-tmp-b events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\alpha\\project.json","what":"seed alpha project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\alpha\\tasks.json","what":"seed alpha tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\alpha\\goal.md","what":"seed alpha goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\alpha\\events.jsonl","what":"seed alpha events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\beta\\project.json","what":"seed beta project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\beta\\tasks.json","what":"seed beta tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\beta\\goal.md","what":"seed beta goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\beta\\events.jsonl","what":"seed beta events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\gamma\\project.json","what":"seed gamma project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\gamma\\tasks.json","what":"seed gamma tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\gamma\\goal.md","what":"seed gamma goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\gamma\\events.jsonl","what":"seed gamma events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\delta\\project.json","what":"seed delta project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\delta\\tasks.json","what":"seed delta tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\delta\\goal.md","what":"seed delta goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t202-eUZ5mr\\projects\\delta\\events.jsonl","what":"seed delta events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t203-FwOuQK\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t203-FwOuQK\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t203-FwOuQK\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t203-FwOuQK\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t203-FwOuQK\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t204-iRUmqa\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t204-iRUmqa\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t204-iRUmqa\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t204-iRUmqa\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t204-iRUmqa\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t205-kM5Gv2\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t205-kM5Gv2\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t205-kM5Gv2\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t205-kM5Gv2\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t205-kM5Gv2\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t206-Gt17AQ\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t206-Gt17AQ\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t206-Gt17AQ\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t206-Gt17AQ\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t208-m033VR\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t208-m033VR\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t208-m033VR\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t208-m033VR\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t208-m033VR\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t209-ojI3AE\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t209-ojI3AE\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t209-ojI3AE\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t209-ojI3AE\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t209-ojI3AE\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t210-OjkQvP\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t210-OjkQvP\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t210-OjkQvP\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t210-OjkQvP\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t210-OjkQvP\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t211-FgaSZJ\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t211-FgaSZJ\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t211-FgaSZJ\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t211-FgaSZJ\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t211-FgaSZJ\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t212-IzEun3\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t212-IzEun3\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t212-IzEun3\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t212-IzEun3\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t212-IzEun3\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t212-IzEun3\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213-yjQ7vC\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213-yjQ7vC\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213-yjQ7vC\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213-yjQ7vC\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213-yjQ7vC\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213-yjQ7vC\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213b-tyIjh4\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213b-tyIjh4\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213b-tyIjh4\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213b-tyIjh4\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213b-tyIjh4\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t213b-tyIjh4\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t214-Ce0qc9\\projects\\workbench-v10\\project.json","what":"临时根 storage project.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t214-Ce0qc9\\projects\\workbench-v10\\tasks.json","what":"临时根 storage tasks.json","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t214-Ce0qc9\\projects\\workbench-v10\\goal.md","what":"临时根 storage goal.md","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t214-Ce0qc9\\projects\\workbench-v10\\events.jsonl","what":"临时根 storage events.jsonl","insideRepo":false,"outcome":"accepted"},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t214-Ce0qc9\\projects\\workbench-v10\\data\\relations.sqlite3","what":"relation-store 库文件","insideRepo":false,"outcome":"accepted"}]
+[AUDIT] auditWrite called: 临时根 storage project.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-evidence-eijnZm\projects\workbench-v10\project.json
+[AUDIT] auditWrite called: 临时根 storage tasks.json -> C:\Users\Administrator\AppData\Local\Temp\p2005-evidence-eijnZm\projects\workbench-v10\tasks.json
+[AUDIT] auditWrite called: 临时根 storage goal.md -> C:\Users\Administrator\AppData\Local\Temp\p2005-evidence-eijnZm\projects\workbench-v10\goal.md
+[AUDIT] auditWrite called: 临时根 storage events.jsonl -> C:\Users\Administrator\AppData\Local\Temp\p2005-evidence-eijnZm\projects\workbench-v10\events.jsonl
+[AUDIT] auditWrite called: 证据清单落盘（临时根） -> C:\Users\Administrator\AppData\Local\Temp\p2005-evidence-eijnZm\p2-005-evidence.txt
+[P2-005] 证据清单已生成（临时根，未写入真实工作区）
+[P2-005-RAW-EVIDENCE-BEGIN]
+## T2-01
+  迁移执行位置 = "临时根（真实工作区未写入）"
+  临时根 seed 的业务项目数 = 3
+  临时根 预览行数（含 storage slug） = 4
+  临时根 纳入比对的文件数 = 16
+  临时根 sha256 差异数 = 0
+  临时根 mappings.json sha256 = "82f8e799d5ec3ddcaada151199d54ae34378321195bf1b1130970ff09f30f468"
+  临时根 迁移后 project 行数 = 1
+  临时根 迁移后 mission 行数 = 4
+  变异体 文件 = "projects/zz-fixture-tmp-a/tasks.json"
+  变异体 篡改前 sha256 = "f3ae8537dcb5075567d59b5b9c4d16e8f0254db1ab19ee4337a3eacb08ead26b"
+  变异体 篡改后 sha256 = "36002051ab38c4bbbeace0e8859b364afd24167a1cb4375cc781cd90ac860af6"
+  变异体 文件字节数 = 80
+  变异体 sha256 差异数 = 1
+  变异体 差异文件 = ["projects/zz-fixture-tmp-a/tasks.json"]
+  变异体 差异类型 = ["content-changed"]
+  真实工作区 只读快照 纳入项目目录数 = 19
+  真实工作区 只读快照 纳入文件数（程序枚举） = 76
+  真实工作区 文件数上界（目录数 × 账本文件数） = 76
+  真实工作区 只读快照 总字节数 = 890046
+  真实工作区 独立即时复核文件数 = 76
+  基线集合 来源 = "projects/workbench-v10/reports/baseline-hashes.txt"
+  基线集合 label = "p2005r1-after"
+  基线集合 createdAt = "2026-11-23T11:09:15.800Z"
+  基线集合 文件数（权威旧账本文件总数） = 48
+  真实工作区 复核时消失的文件总数 = 0
+  真实工作区 基线缺失数（快照时即缺席，破坏，必须为 0） = 0
+  真实工作区 基线缺失明细 = []
+  真实工作区 复核时 基线成员丢失数（破坏，必须为 0） = 0
+  真实工作区 复核时 基线成员丢失明细 = []
+  真实工作区 复核时 非基线文件并发消失数（并发噪音） = 0
+  真实工作区 复核时 非基线文件并发消失明细 = []
+  真实工作区 非基线并发删除绝对上限（阈值，只约束并发噪音） = 16
+  真实工作区 本用例是否写入 = false
+  快照一致性守卫 尝试次数 = 1
+  快照一致性守卫 不稳定事件 = []
+  快照一致性守卫 是否得到稳定快照 = true
+  真实工作区 孤儿文件数（不属于任何已枚举目录） = 0
+## T2-01-B
+  临时根 造出的账本文件总数 = 12
+  临时根 基线集合 文件数 = 4
+  临时根 非基线文件数 = 8
+  反向实验1 删除基线内文件 = "projects/zz-fixture-tmp-a/tasks.json"
+  反向实验1 是否判负 = true
+  反向实验1 错误消息 = "旧账本基线内的文件被删除（破坏，必须判负）：[\n  \"projects/zz-fixture-tmp-a/tasks.json\"\n]"
+  反向实验2 快照文件数 = 12
+  反向实验2 删除非基线文件 = "projects/zz-fixture-tmp-b/tasks.json"
+  反向实验2 是否判负 = false
+  反向实验2 错误消息 = null
+  反向实验3 快照文件数 = 28
+  反向实验3 造出的非基线项目目录数 = 17
+  反向实验3 上限 = 16
+  反向实验3 是否判负 = true
+  反向实验3 错误消息 = "非基线文件并发消失数 17 超过上限 16，快照窗口内环境剧烈变动：[\"projects/zz-fixture-tmp-noise-0/tasks.json\",\"projects/zz-fixture-tmp-noise-1/tasks.json\",\"projects/zz-fixture-tmp-noise-10/tasks.json\",\"projects/zz-fixture-tmp-noise-11/tasks.json\",\"projects/zz-fixture-tmp-noise-12/tasks.json\",\"projects/zz-fixture-tmp-noise-13/tasks.json\",\"projects/zz-fixture-tmp-noise-14/tasks.json\",\"projects/zz-fixture-tmp-noise-15/tasks.json\",\"projects/zz-fixture-tmp-noise-16/tasks.json\",\"projects/zz-fixture-tmp-noise-2/tasks.json\",\"projects/zz-fixture-tmp-noise-3/tasks.json\",\"projects/zz-fixture-tmp-noise-4/tasks.json\",\"projects/zz-fixture-tmp-noise-5/tasks.json\",\"projects/zz-fixture-tmp-noise-6/tasks.json\",\"projects/zz-fixture-tmp-noise-7/tasks.json\",\"projects/zz-fixture-tmp-noise-8/tasks.json\",\"projects/zz-fixture-tmp-noise-9/tasks.json\"]"
+## T2-01-C
+  临时根 首次快照 文件数 = 12
+  临时根 基线集合 文件数 = 4
+  受害文件 = "projects/zz-fixture-tmp-a/tasks.json"
+  受害文件是否出现在损坏后的快照里 = false
+  损坏后快照 文件数 = 11
+  是否判负 = true
+  错误消息 = "旧账本基线内的文件缺失（破坏，必须判负）：[\n  \"projects/zz-fixture-tmp-a/tasks.json\"\n]"
+  基线缺失清单 = ["projects/zz-fixture-tmp-a/tasks.json"]
+  对照 基线文件数 = 4
+  对照 删除非基线文件 = "projects/zz-fixture-tmp-b/tasks.json"
+  对照 是否判负 = false
+  对照 错误消息 = null
+## T2-02
+  夹具位置 = "临时根（不依赖真实工作区项目数）"
+  夹具项目数（seed 的业务项目） = 4
+  预览行数（含 storage slug） = 5
+  映射 project 行数 = 1
+  映射 mission 行数 = 5
+  projectId 去重数 = 1
+  missionId 去重数 = 5
+  (projectId,legacySlug) 去重数 = 5
+  slug 集合 = ["alpha","beta","delta","gamma","workbench-v10"]
+  不同项目产出的不同 missionId 数 = 5
+  missionId 含 slug 的行数 = 0
+  判别力验证 泄漏用 slug = "cafe"
+  判别力验证 泄漏用 missionId = "0000cafe-0000-4000-8000-000000000000"
+  判别力验证 坏映射 validateMapping.ok = false
+  判别力验证 违规码 = "IDENTITY_LEAKS_SLUG"
+  判别力验证 违规详情 = "missionId=0000cafe-0000-4000-8000-000000000000 含 legacySlug \"cafe\""
+  判别力验证 重复 id validateMapping.ok = false
+  判别力验证 重复 id 违规码 = "MAPPING_DUPLICATE_MISSION"
+  判别力验证 重复 id 违规详情 = "mappings.json missionId 重复: 40d118b4-525b-53d8-9a41-f298fd61cbfe"
+  迁移产物 validateMapping.ok = true
+  迁移产物 违规数 = 0
+## T2-03
+  第一次 created = true
+  第二次 created = false
+  第二次 idempotent = true
+  assignment 表行数 = 1
+  按 mission+task 过滤行数 = 1
+  assignmentId 集合 = ["bf001c4f-2eed-4f0c-bf91-05ea45ed3841","bf001c4f-2eed-4f0c-bf91-05ea45ed3841"]
+  两次响应体深度相等 = true
+  getByRequestId 回查 id = "bf001c4f-2eed-4f0c-bf91-05ea45ed3841"
+## T2-04
+  第一次 created = true
+  第二次 created = false
+  attempt 表行数 = 1
+  按 mission+task 过滤行数 = 1
+  attemptId 集合 = ["7d8cae85-a0f2-49c1-bb70-a366481dc481","7d8cae85-a0f2-49c1-bb70-a366481dc481"]
+  两次响应体深度相等 = true
+## T2-05
+  初始 revision = 1
+  胜者 HTTP 状态 = 200
+  胜者 revision = 2
+  落后者错误码 = "REVISION_CONFLICT"
+  落后者 HTTP 状态 = 409
+  落后者 currentRevision = 2
+  最终行 note = "writer-A-wins"
+  最终行 revision = 2
+  最终行 assignment 表行数 = 1
+  缺 expectedRevision 错误码 = "EXPECTED_REVISION_REQUIRED"
+  缺 expectedRevision HTTP 状态 = 400
+## T2-06
+  A 真实映射 路径 = "projects/workbench-v10/mappings.json"
+  A 真实映射 projects 行数 = 2
+  A 真实映射 汇总 workspaceIds 总数 = 1
+  A 真实映射 knownWorkspaces() 长度 = 1
+  A 真实映射 workspaceEnvironment.workspaceId = "24730db3-5382-4239-b570-8ab946ad1bd5"
+  A 真实映射 workspaceIdUnknownReason = null
+  A 真实映射 任意 workspaceId 查询结果 = {"status":"unknown","reasonCode":"WORKSPACE_NOT_IN_MAPPING","detail":null}
+  B 临时映射 workspaceIds 长度 = 2
+  B 临时映射 knownWorkspaces() = ["ws-primary","ws-secondary"]
+  B 临时映射 ws-primary -> projectId = "7b492e39-5d0d-525f-84d4-c855a4353c1e"
+  B 临时映射 ws-secondary -> projectId = "7b492e39-5d0d-525f-84d4-c855a4353c1e"
+  B 临时映射 两个工作区解析到同一 projectId = true
+  B 临时映射 projectId 与 missionId 不同 = true
+  B 临时映射 适配器指纹前后一致 = true
+  B 临时映射 未登记工作区结果 = {"status":"unknown","reasonCode":"WORKSPACE_NOT_IN_MAPPING","detail":"映射表 workspaceEnvironment.workspaceIdUnknownReason=WORKSPACE_ID_NOT_HOST_PROVIDED"}
+## T2-07
+  未在真实宿主验收 = true
+  add-task HTTP 状态 = 403
+  add-task 原因码 = "WORKSPACE_NOT_AUTHORIZED"
+  finish-project HTTP 状态 = 403
+  finish-project 原因码 = "WORKSPACE_NOT_AUTHORIZED"
+  目标目录 mtime 前 = 1795915195187.259
+  目标目录 mtime 后 = 1795915195187.259
+  mtime 未变 = true
+  tasks.json sha256 前 = "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  tasks.json sha256 后 = "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+  assignment 表行数（403 后） = 0
+  授权工作区 HTTP 状态 = 200
+  旧存储指纹条目数 = 6
+  旧存储指纹（403 前后） = [{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\.agent-team-manager\\management.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\.agent-team-manager\\attention.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\.agent-team-manager\\outcomes.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\.agent-team-manager\\org.json","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\.agent-team-workbench-p0\\p0.sqlite3","exists":false,"bytes":null,"sha256":null},{"path":"C:\\Users\\Administrator\\AppData\\Local\\Temp\\p2005-t207-TIVJup\\.agent-team-model-dispatch\\dispatch.sqlite3","exists":false,"bytes":null,"sha256":null}]
+  只读扫描后指纹不变 = true
+## T2-08
+  Attempt 行数 = 2
+  planVersionId 集合 = ["plan-v1","plan-v2"]
+  版本数 = 2
+  旧 Attempt 的 planVersionId = "plan-v1"
+  旧 Attempt 的 revision = 1
+  新 Attempt 的 planVersionId = "plan-v2"
+## T2-09
+  Assignment 行数 = 2
+  Attempt 行数 前 = 1
+  Attempt 行数 后 = 1
+  旧 Assignment 状态 = "superseded"
+  旧 Assignment 仍在表 = true
+  新 Assignment executorRef = "session-B"
+  旧 Assignment executorRef = "session-A"
+  旧 Attempt 的 assignmentId = "b66ff145-5fb7-45c7-91a6-ac5ce69fd372"
+  旧 Attempt 的 assignmentId 未变 = true
+  就地改 executorRef 错误码 = "FIELD_IMMUTABLE"
+  就地改 executorRef HTTP 状态 = 400
+## T2-10
+  未在真实宿主验收（org-model 需宿主会话服务） = true
+  组织历史长度 初始 = 0
+  组织历史长度 首次绑定后 = 1
+  组织历史长度 换指挥官后 = 2
+  历史条数只增不减 = true
+  Attempt 行数 前 = 1
+  Attempt 行数 后 = 1
+  Attempt 行数差 = 0
+  Submission 行数 前 = 1
+  Submission 行数 后 = 1
+  Submission 行数差 = 0
+  旧 Attempt 的 assignmentId = "c920580e-d508-43f2-8f30-749353a7d082"
+  旧 Submission 的 attemptId = "b1da7dc5-a835-4efc-884c-125a41158803"
+## T2-11
+  Attempt 记录存在 = true
+  sessionRef = {"kind":"session","sessionId":"session-A"}
+  sessionRef 未置空 = true
+  投递 HTTP 状态 = 409
+  投递 原因码 = "SESSION_UNAVAILABLE"
+  投递消息 = "会话已删除或不可用；保留历史引用，但不允许投递。"
+## T2-12
+  未在真实宿主验收 = true
+  assignment 重启前 ID 集合 = ["71bb0fdd-f527-473f-b64e-80853f2b6060"]
+  assignment 重启后 ID 集合 = ["71bb0fdd-f527-473f-b64e-80853f2b6060"]
+  assignment 集合相等 = true
+  未在真实宿主验收 = true
+  attempt 重启前 ID 集合 = ["143832be-c4f4-4d20-a8d0-f4d8aaafe658"]
+  attempt 重启后 ID 集合 = ["143832be-c4f4-4d20-a8d0-f4d8aaafe658"]
+  attempt 集合相等 = true
+  未在真实宿主验收 = true
+  submission 重启前 ID 集合 = ["34457cfa-4010-4769-8120-810133d81f63"]
+  submission 重启后 ID 集合 = ["34457cfa-4010-4769-8120-810133d81f63"]
+  submission 集合相等 = true
+  未在真实宿主验收 = true
+  review 重启前 ID 集合 = ["4974802b-a636-4447-a5dc-8299d512394c"]
+  review 重启后 ID 集合 = ["4974802b-a636-4447-a5dc-8299d512394c"]
+  review 集合相等 = true
+  assignmentId 重启后不变 = true
+  attemptId 重启后不变 = true
+  submissionId 重启后不变 = true
+  reviewId 重启后不变 = true
+## T2-13
+  损坏后 probe.ok = false
+  损坏后 probe.code = "STORE_CORRUPT"
+  损坏后 counts() 错误码 = "STORE_CORRUPT"
+  损坏后 counts() HTTP 状态 = 503
+  损坏字节数 = 40
+  备份文件名 = ["relations.sqlite3.corrupt-2026-11-23T18-00-00-000Z"]
+  recoverCorrupt 返回字节数 = 40
+  recoverCorrupt.recovered = true
+  备份字节数 = 40
+  备份内容与损坏原文件逐字节相等 = true
+  恢复后 probe.ok = true
+  备份失败 错误码 = "STORE_CORRUPT_BACKUP_FAILED"
+  备份失败 HTTP 状态 = 409
+  备份失败后原文件字节不变 = true
+  备份失败后原文件字节数 = 45
+## T2-14
+  第一次 created = true
+  冲突错误码 = "REQUEST_ID_CONFLICT"
+  冲突 HTTP 状态 = 409
+  assignment 表行数 前 = 1
+  assignment 表行数 后 = 1
+  assignmentId 集合 = ["43d7139b-f6b2-418d-956c-6a8e2b149b81"]
+  行数差 = 0
+  assignment 冲突错误码 = "REQUEST_ID_CONFLICT"
+  assignment 冲突 HTTP 状态 = 409
+  attempt 冲突错误码 = "REQUEST_ID_CONFLICT"
+  attempt 冲突 HTTP 状态 = 409
+  submission 冲突错误码 = "REQUEST_ID_CONFLICT"
+  submission 冲突 HTTP 状态 = 409
+  review 冲突错误码 = "REQUEST_ID_CONFLICT"
+  review 冲突 HTTP 状态 = 409
+  四类最终行数 = {"assignment":2,"attempt":1,"submission":1,"review":1,"missionTask":2,"planReference":2}
+## __evidence__
+  证据落盘位置 = "临时根（真实工作区未写入）"
+## __r5_guard__
+  本套件写入次数（全部路径，跨进程） = 149
+  本套件写入落在真实工作区内的次数 = 0
+  本套件被守卫拒绝的写入尝试次数（未落盘） = 3
+  落在真实工作区内的写入明细 = []
+  真实工作区 读取的账本文件数 = 76
+  落在临时根内的写入次数 = 146
+  R-12 兄弟目录探针写入次数（不落盘） = 1
+  真实工作区 全树指纹 套件前文件数 = 5996
+  真实工作区 全树指纹 套件后文件数 = 5996
+  全树指纹 内容变化的文件数 = 1
+  全树指纹 新增的文件数 = 0
+  全树指纹 消失的文件数 = 0
+  全树指纹 变化明细 = ["projects\\batch-traceability\\artifacts\\BT-ACCEPT-01\\evidence\\suite-after-chain.log"]
+  全树差异中可归因于本套件的项数 = 0
+  全树差异中不可归因于本套件的项数 = 1
+  全树差异 不可归因明细 = ["projects\\batch-traceability\\artifacts\\BT-ACCEPT-01\\evidence\\suite-after-chain.log"]
+  套件可能写入的仓库路径前缀 = ["projects/workbench-v09","projects/workbench-v09/tasks.json","projects/workbench-v10","projects/workbench-v10/mappings.json","projects/workbench-v10/reports","projects/workbench-v10/reports/baseline-hashes.txt","projects/workbench-v10/reports/p2-005-evidence.txt","projects/workbench-v10/reports/x.txt"]
+  不可归因变化中落在套件可写范围内的项数 = 0
+  不可归因变化中落在套件可写范围内的明细 = []
+[P2-005-RAW-EVIDENCE-END]
+✔ __r5_guard__ 真实工作区零写入：写入审计 + 全树指纹双口径复核 (4783.9212ms)
+✔ __evidence__ 汇总全部用例的实测证据 (30.0871ms)
+ℹ tests 1190
+ℹ suites 0
+ℹ pass 1187
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 3
+ℹ todo 0
+ℹ duration_ms 54493.4341

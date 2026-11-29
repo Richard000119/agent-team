@@ -352,5 +352,136 @@
       }
     }
   ],
-  "verifiedAt": "2026-11-29T00:34:08.944Z"
+  "verifiedAt": "2026-11-29T00:34:08.944Z",
+  "phaseRuns": [],
+  "chain": {
+    "at": "2026-11-29T01:17:59.503Z",
+    "base": "127.0.0.1:57944",
+    "batchId": "fe58bc6f-73b9-4ccf-a029-13ea4a679099",
+    "title": "现场验收链路 2026-11-29T01-17-04-368Z",
+    "state": "closed",
+    "revision": 9,
+    "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+    "checkpoints": [
+      {
+        "name": "建批（源 95fc8c0e → 目标 92ab26c6）",
+        "ok": true,
+        "detail": "现场验收链路 2026-11-29T01-17-04-368Z"
+      },
+      {
+        "name": "真实下发回执 accepted",
+        "ok": true,
+        "detail": {
+          "attemptNo": 1,
+          "operationId": "d2f77a66-f2d0-4064-b0ca-c731721b2b88",
+          "status": "accepted",
+          "commandId": "388e6809-59a2-4db3-b439-d59308d64172",
+          "errorCode": null,
+          "reservedAt": "2026-11-29T01:17:04.410Z",
+          "updatedAt": "2026-11-29T01:17:04.821Z"
+        }
+      },
+      {
+        "name": "接单创建账本任务",
+        "ok": true,
+        "detail": {
+          "taskId": "ACC-FIELD-01",
+          "taskRef": null
+        }
+      },
+      {
+        "name": "提交冻结交付版本",
+        "ok": true,
+        "detail": {
+          "submissionId": "55cfed9f-c3bc-4471-8ef1-6603b45b7f7c",
+          "manifestHash": "ac553dcffc817c085831d2fe31f6ba1603003fc4a7ed1d658ee22451e1a9ac4e",
+          "location": "artifacts/ACC-FIELD-01/submissions/55cfed9f-c3bc-4471-8ef1-6603b45b7f7c"
+        }
+      },
+      {
+        "name": "独立审核通过",
+        "ok": true,
+        "detail": {
+          "reviewId": "7d1d34ad-c6e2-4e58-8d4d-788d749ed9af",
+          "decision": "approved",
+          "feedback": "交付说明与批次记录一致：派发回执、任务引用与限制都写清了。通过。",
+          "principalKey": "owner:owner",
+          "identitySource": "owner-peer",
+          "independenceVerified": false,
+          "createdAt": "2026-11-29T01:17:32.031Z"
+        }
+      },
+      {
+        "name": "回报记录可读",
+        "ok": true,
+        "detail": {
+          "reportId": "27835785-e768-4730-9e4b-8534fbcd82c7",
+          "reportRevision": 1,
+          "reportPath": "projects/workbench-acceptance/artifacts/ACC-FIELD-01/report-1.md",
+          "reportHash": "6e759148b95c79a8efd89bd703e68e0e2dc1901ac1f87784b2f0baf75abe9a02",
+          "createdAt": "2026-11-29T01:17:38.416Z"
+        }
+      },
+      {
+        "name": "关批依据固定",
+        "ok": true,
+        "detail": {
+          "closedAt": "2026-11-29T01:17:41.468Z",
+          "subject": "owner",
+          "note": "现场验收链路：单目标采纳回报后关批",
+          "targets": [
+            {
+              "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+              "kind": "report",
+              "reportId": "27835785-e768-4730-9e4b-8534fbcd82c7",
+              "reportRevision": 1,
+              "reportHash": "6e759148b95c79a8efd89bd703e68e0e2dc1901ac1f87784b2f0baf75abe9a02",
+              "reportPath": "projects/workbench-acceptance/artifacts/ACC-FIELD-01/report-1.md",
+              "submissionId": "55cfed9f-c3bc-4471-8ef1-6603b45b7f7c",
+              "reviewId": "7d1d34ad-c6e2-4e58-8d4d-788d749ed9af",
+              "independenceBasis": {
+                "identitySource": "owner-peer",
+                "verified": false
+              },
+              "pendingOperationId": null
+            }
+          ],
+          "basisHash": "723d320b3263d922ca034f6cd3e212b2f2fa7fc3362bc933c1a1a44c91464847"
+        }
+      },
+      {
+        "name": "关批后只允许读取/对账/汇总",
+        "ok": true,
+        "detail": {
+          "path": "C:\\Users\\Administrator\\AppData\\Local\\dsh-agent-team\\.agent-team-manager\\batch-traceability\\reports\\fe58bc6f-73b9-4ccf-a029-13ea4a679099\\summary.md",
+          "sha256": "ab87d69ce82045d42ef2caa39865751948269d92902ed6311a59d4e57c76a0bd",
+          "targetCount": 1,
+          "unreported": []
+        }
+      },
+      {
+        "name": "旧记录仍能列出",
+        "ok": true,
+        "detail": [
+          {
+            "batchId": "fe58bc6f-73b9-4ccf-a029-13ea4a679099",
+            "state": "closed",
+            "revision": 9
+          },
+          {
+            "batchId": "c5db14d8-70cd-4b3c-a486-1b4d6c41d3df",
+            "state": "open",
+            "revision": 5
+          },
+          {
+            "batchId": "9e28255c-3b58-482c-93fb-a199f25f4e75",
+            "state": "open",
+            "revision": 3
+          }
+        ]
+      }
+    ],
+    "passed": 9,
+    "total": 9
+  }
 }

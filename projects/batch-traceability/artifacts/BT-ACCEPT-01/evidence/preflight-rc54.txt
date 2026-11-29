@@ -1,0 +1,4 @@
+﻿host http://127.0.0.1:63364 -> 200 version=0.7.0-rc.54
+载入动作 7 个；缺失 11 个
+MISSING principal-register, principal-revoke, task-submit, task-review, batch-report-target, batch-summary, batch-board, batch-artifacts, batch-list, batch-waive-target, batch-close
+FAIL  preflight: 宿主已装本仓库能力  {"version":"0.7.0-rc.54","missing":["principal-register","principal-revoke","task-submit","task-review","batch-report-target","batch-summary","batch-board","batch-artifacts","batch-list","batch-waive-target","batch-close"]}

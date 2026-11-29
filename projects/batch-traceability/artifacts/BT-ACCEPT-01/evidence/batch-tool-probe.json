@@ -1,0 +1,79 @@
+﻿{
+    "capturedBy":  "project-commander session (lead, session-6b0abaac-fcf8-4753-be63-51646edfce05)",
+    "capturedAt":  "2026-11-29T08:30:20+08:00",
+    "purpose":  "确认批次链路在真实宿主上可追溯：批次服务层探针",
+    "workspaceRoot":  "D:/06_personal/agent-team",
+    "batchStorePath":  "D:/06_personal/agent-team/.agent-team-manager/batch-traceability/batches.sqlite3",
+    "batchStoreExists":  false,
+    "probes":  [
+                   {
+                       "tool":  "batch_accept_target",
+                       "args":  {
+                                    "batchId":  "probe-nonexistent-batch-20261129T0028Z",
+                                    "targetId":  "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+                                    "expectedRevision":  0,
+                                    "requestId":  "probe-accept-20261129T0028Z"
+                                },
+                       "result":  {
+                                      "ok":  false,
+                                      "error":  {
+                                                    "code":  "INVALID_FIELD",
+                                                    "message":  "INVALID_FIELD"
+                                                },
+                                      "status":  400
+                                  }
+                   },
+                   {
+                       "tool":  "batch_accept_target",
+                       "args":  {
+                                    "batchId":  "probe-nonexistent-batch-20261129",
+                                    "targetId":  "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+                                    "expectedRevision":  1,
+                                    "requestId":  "7f3c1a90-2f5e-4b1c-9d31-2b7c8f0e4a55"
+                                },
+                       "result":  {
+                                      "ok":  false,
+                                      "error":  {
+                                                    "code":  "INVALID_FIELD",
+                                                    "message":  "INVALID_FIELD"
+                                                },
+                                      "status":  400
+                                  }
+                   },
+                   {
+                       "tool":  "batch_accept_target",
+                       "args":  {
+                                    "batchId":  "11111111-2222-4333-8444-555555555555",
+                                    "targetId":  "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+                                    "expectedRevision":  1,
+                                    "requestId":  "66666666-7777-4888-9999-aaaaaaaaaaaa"
+                                },
+                       "result":  {
+                                      "ok":  false,
+                                      "error":  {
+                                                    "code":  "INVALID_FIELD",
+                                                    "message":  "INVALID_FIELD"
+                                                },
+                                      "status":  400
+                                  }
+                   },
+                   {
+                       "tool":  "batch_accept_target",
+                       "args":  {
+                                    "batchId":  "11111111-2222-4333-8444-555555555555",
+                                    "targetId":  "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+                                    "expectedRevision":  0,
+                                    "requestId":  "66666666-7777-4888-9999-bbbbbbbbbbbb"
+                                },
+                       "result":  {
+                                      "ok":  false,
+                                      "error":  {
+                                                    "code":  "INVALID_FIELD",
+                                                    "message":  "INVALID_FIELD"
+                                                },
+                                      "status":  400
+                                  }
+                   }
+               ],
+    "conclusion":  "批次服务层在本机不可建立可用对象：控制根下无 batches.sqlite3（createBatch 属 owner 管理面，未暴露为模型工具），四次接单探针在 batchId 形态与 expectedRevision 0/1 下均返回 INVALID_FIELD/400。因此批次(batch)/目标(target)/回报(report)三层不可达，可追溯链路只能覆盖 Command 投递 → 会话领取 → tracker 任务 → 提交/审核产物四层。"
+}
