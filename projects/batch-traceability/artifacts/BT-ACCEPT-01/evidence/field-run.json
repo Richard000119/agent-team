@@ -1,0 +1,356 @@
+{
+  "at": "2026-11-29T00:28:08.453Z",
+  "base": "http://127.0.0.1:57944",
+  "version": "0.7.0-rc.59",
+  "sourceWorkspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+  "preRestart": {
+    "batchId": "9e28255c-3b58-482c-93fb-a199f25f4e75",
+    "targets": [
+      "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+      "133ca73e-09ce-442f-acf8-eb5e104757a8",
+      "77e604b3-b03d-4284-b04d-54e0e1c08b44"
+    ],
+    "dispatched": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+    "operationId": null,
+    "attemptLog": [
+      {
+        "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+        "status": 200,
+        "code": null
+      }
+    ],
+    "version": "0.7.0-rc.54",
+    "actionCount": 7,
+    "backfilledFrom": "evidence/preflight-rc54.txt（2026-11-29 02:18 同一宿主：7 个动作、缺 11）"
+  },
+  "checkpoints": [
+    {
+      "name": "三个候选目标工作区",
+      "ok": true,
+      "detail": [
+        {
+          "id": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+          "title": "agent-team"
+        },
+        {
+          "id": "133ca73e-09ce-442f-acf8-eb5e104757a8",
+          "title": "DSH-rc4-acceptance-7de326d8"
+        },
+        {
+          "id": "77e604b3-b03d-4284-b04d-54e0e1c08b44",
+          "title": "projects"
+        }
+      ]
+    },
+    {
+      "name": "重启前建批次",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "batchId": "9e28255c-3b58-482c-93fb-a199f25f4e75"
+      }
+    },
+    {
+      "name": "重启前留下真实投递回执",
+      "ok": true,
+      "detail": {
+        "dispatchedTarget": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+        "operationId": null,
+        "attempts": [
+          {
+            "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+            "status": 200,
+            "code": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "preflight: 宿主已装本仓库能力",
+      "ok": true,
+      "detail": {
+        "version": "0.7.0-rc.59",
+        "missing": []
+      }
+    },
+    {
+      "name": "三个候选目标工作区",
+      "ok": true,
+      "detail": [
+        {
+          "id": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+          "title": "agent-team",
+          "commander": true
+        },
+        {
+          "id": "133ca73e-09ce-442f-acf8-eb5e104757a8",
+          "title": "DSH-rc4-acceptance-7de326d8",
+          "commander": false
+        },
+        {
+          "id": "77e604b3-b03d-4284-b04d-54e0e1c08b44",
+          "title": "projects",
+          "commander": false
+        }
+      ]
+    },
+    {
+      "name": "batch-create 建三目标批次",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "batchId": "c5db14d8-70cd-4b3c-a486-1b4d6c41d3df"
+      }
+    },
+    {
+      "name": "batch-dispatch-target 真实回执",
+      "ok": true,
+      "detail": {
+        "dispatchedTarget": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+        "operationId": null,
+        "attempts": [
+          {
+            "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+            "title": "agent-team",
+            "status": 200,
+            "code": null
+          }
+        ],
+        "lastCode": null
+      }
+    },
+    {
+      "name": "batch-board 三目标可见",
+      "ok": true,
+      "detail": {
+        "count": 3,
+        "scope": "owner"
+      }
+    },
+    {
+      "name": "已派发目标的状态来自权威来源",
+      "ok": true,
+      "detail": {
+        "status": "accepted",
+        "attemptCount": 1,
+        "lastAttempt": {
+          "attemptNo": 1,
+          "operationId": "05979aac-618b-4330-a0c1-ec704611038b",
+          "status": "accepted",
+          "commandId": "974b124f-1957-413f-8ed7-642224e57c78",
+          "errorCode": null,
+          "reservedAt": "2026-11-29T00:28:08.466Z",
+          "updatedAt": "2026-11-29T00:28:08.832Z"
+        },
+        "link": null
+      }
+    },
+    {
+      "name": "未下发目标显示待派发提示",
+      "ok": true,
+      "detail": {
+        "targetId": "133ca73e-09ce-442f-acf8-eb5e104757a8",
+        "action": "batch-dispatch-target",
+        "status": "pending"
+      }
+    },
+    {
+      "name": "batch-waive-target 记录豁免",
+      "ok": true,
+      "detail": {
+        "targetId": "77e604b3-b03d-4284-b04d-54e0e1c08b44",
+        "status": 200,
+        "waiver": {
+          "batchId": "c5db14d8-70cd-4b3c-a486-1b4d6c41d3df",
+          "targetId": "77e604b3-b03d-4284-b04d-54e0e1c08b44",
+          "reason": "现场验收：该目标本轮不派发，显式豁免以核对关批守卫与提示",
+          "scope": "target",
+          "subject": "owner",
+          "pendingOperationId": null,
+          "createdAt": "2026-11-29T00:28:08.844Z"
+        }
+      }
+    },
+    {
+      "name": "豁免在看板上可见且有下一步提示",
+      "ok": true,
+      "detail": {
+        "waiver": {
+          "reason": "现场验收：该目标本轮不派发，显式豁免以核对关批守卫与提示",
+          "scope": "target",
+          "subject": "owner",
+          "pendingOperationId": null,
+          "createdAt": "2026-11-29T00:28:08.844Z"
+        },
+        "action": "batch-close"
+      }
+    },
+    {
+      "name": "关批守卫：未回报目标被拒绝并给出原因",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "code": "CLOSE_UNSETTLED",
+        "message": "目标 133ca73e-09ce-442f-acf8-eb5e104757a8（NO_SUBMISSION）、92ab26c6-5281-4d56-9cb8-3247acdde1db（NO_SUBMISSION） 还没有回报或豁免"
+      }
+    },
+    {
+      "name": "独立审核守卫：自审被拒",
+      "ok": true,
+      "detail": {
+        "status": 404,
+        "code": "SUBMISSION_NOT_FOUND"
+      }
+    },
+    {
+      "name": "旧记录查询：目录与明细一致",
+      "ok": true,
+      "detail": {
+        "inList": true,
+        "state": "open",
+        "revision": 4
+      }
+    }
+  ],
+  "passed": 15,
+  "total": 15,
+  "batchId": "c5db14d8-70cd-4b3c-a486-1b4d6c41d3df",
+  "targets": {
+    "dispatched": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+    "waived": "77e604b3-b03d-4284-b04d-54e0e1c08b44",
+    "all": [
+      "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+      "133ca73e-09ce-442f-acf8-eb5e104757a8",
+      "77e604b3-b03d-4284-b04d-54e0e1c08b44"
+    ]
+  },
+  "operationId": null,
+  "attemptLog": [
+    {
+      "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+      "title": "agent-team",
+      "status": 200,
+      "code": null
+    }
+  ],
+  "board": [
+    {
+      "targetId": "133ca73e-09ce-442f-acf8-eb5e104757a8",
+      "dispatch": "pending",
+      "delivery": "pending",
+      "waiver": false,
+      "guide": "batch-dispatch-target"
+    },
+    {
+      "targetId": "77e604b3-b03d-4284-b04d-54e0e1c08b44",
+      "dispatch": "pending",
+      "delivery": "pending",
+      "waiver": false,
+      "guide": "batch-dispatch-target"
+    },
+    {
+      "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+      "dispatch": "accepted",
+      "delivery": "pending",
+      "waiver": false,
+      "guide": "batch-accept-target"
+    }
+  ],
+  "verifyCheckpoints": [
+    {
+      "name": "重启后仍能读取重启前的批次",
+      "ok": true,
+      "detail": {
+        "batchId": "9e28255c-3b58-482c-93fb-a199f25f4e75",
+        "status": 200,
+        "count": 3,
+        "revision": 3
+      }
+    },
+    {
+      "name": "重启前的真实投递回执仍在",
+      "ok": true,
+      "detail": {
+        "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+        "attempt": {
+          "batchId": "9e28255c-3b58-482c-93fb-a199f25f4e75",
+          "targetId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+          "attemptNo": 1,
+          "workspaceId": "92ab26c6-5281-4d56-9cb8-3247acdde1db",
+          "operationId": "04af7d8d-ed19-4334-b2cb-b14c2568687b",
+          "status": "accepted",
+          "commandId": "fdab1bec-97ba-46a5-bc49-28f591e0b47c",
+          "errorCode": null,
+          "errorMessage": null,
+          "reservedAt": "2026-11-28T18:23:00.295Z",
+          "updatedAt": "2026-11-28T18:23:00.605Z"
+        },
+        "attemptCount": 1,
+        "expectedOperationId": null
+      }
+    },
+    {
+      "name": "旧记录出现在批次目录里",
+      "ok": true,
+      "detail": {
+        "batchId": "9e28255c-3b58-482c-93fb-a199f25f4e75",
+        "title": "重启前留底 2026-11-28T18:23:00.284Z",
+        "state": "open",
+        "revision": 3,
+        "sourceWorkspaceId": "95fc8c0e-60ab-4edc-8b66-ac265ac27e9a",
+        "createdAt": "2026-11-28T18:23:00.288Z",
+        "closedAt": null,
+        "targetCount": 3,
+        "visibleTargetCount": 3
+      }
+    },
+    {
+      "name": "重启后仍能读取原批次",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "count": 3,
+        "revision": 4
+      }
+    },
+    {
+      "name": "重启后豁免仍可查",
+      "ok": true,
+      "detail": {
+        "reason": "现场验收：该目标本轮不派发，显式豁免以核对关批守卫与提示",
+        "scope": "target",
+        "subject": "owner",
+        "pendingOperationId": null,
+        "createdAt": "2026-11-29T00:28:08.844Z"
+      }
+    },
+    {
+      "name": "重启后派发回执仍可查",
+      "ok": true,
+      "detail": {
+        "attemptNo": 1,
+        "operationId": "05979aac-618b-4330-a0c1-ec704611038b",
+        "status": "accepted",
+        "commandId": "974b124f-1957-413f-8ed7-642224e57c78",
+        "errorCode": null,
+        "reservedAt": "2026-11-29T00:28:08.466Z",
+        "updatedAt": "2026-11-29T00:28:08.832Z"
+      }
+    },
+    {
+      "name": "重启后宿主动作集扩到本仓库交付的全集",
+      "ok": true,
+      "detail": {
+        "before": {
+          "version": "0.7.0-rc.54",
+          "actions": 7
+        },
+        "after": {
+          "version": "0.7.0-rc.59",
+          "actions": 18
+        }
+      }
+    }
+  ],
+  "verifiedAt": "2026-11-29T00:34:08.944Z"
+}

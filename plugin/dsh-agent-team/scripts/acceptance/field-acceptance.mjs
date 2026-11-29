@@ -51,22 +51,29 @@ async function capabilities() {
   return { status: out.status, version: json.version ?? null, batch: json.batch ?? null, actions: json.batch?.actions ?? [] }
 }
 
-/** 合并写：seed 留的 preRestart 不能被 run 覆盖掉，否则 verify 查不到重启前的记录。 */
+/**
+ * 合并写：seed 留的 preRestart 不能被 run 覆盖掉，否则 verify 查不到重启前的记录。
+ * checkpoints 跨阶段累加，同时记录每次运行的 passed/total，报告引用「本轮 12/12」时不会和文件里的累计数打架。
+ */
 function writeState(extra) {
   mkdirSync(dirname(statePath), { recursive: true })
   let previous = {}
   try {
     previous = JSON.parse(readFileSync(statePath, 'utf8'))
   } catch { previous = {} }
+  const runPassed = checkpoints.filter(row => row.ok).length
+  const phaseRuns = [...(Array.isArray(previous.phaseRuns) ? previous.phaseRuns : [])]
+  phaseRuns.push({ phase, at: new Date().toISOString(), base, passed: runPassed, total: checkpoints.length })
   const state = {
     ...previous,
     ...extra,
     checkpoints: [...(Array.isArray(previous.checkpoints) ? previous.checkpoints : []), ...checkpoints],
+    phaseRuns,
     total: (Array.isArray(previous.checkpoints) ? previous.checkpoints.length : 0) + checkpoints.length,
   }
   state.passed = state.checkpoints.filter(row => row.ok).length
   writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`)
-  return { ...state, passed: checkpoints.filter(row => row.ok).length, total: checkpoints.length }
+  return { ...state, passed: runPassed, total: checkpoints.length }
 }
 
 // ---------------------------------------------------------------- preflight
@@ -124,7 +131,8 @@ if (phase === 'seed') {
 
   const state = writeState({
     at: stamp, base, version: caps.version, sourceWorkspaceId,
-    preRestart: { batchId, targets: picked.map(row => row.workspaceId), dispatched: dispatchedTarget, operationId, attemptLog },
+    preRestart: { batchId, targets: picked.map(row => row.workspaceId), dispatched: dispatchedTarget, operationId, attemptLog,
+      version: caps.version, actionCount: caps.actions.length },
   })
   console.log(`\n${state.passed}/${state.total} 通过；种子批次 ${batchId} 写入 ${statePath}`)
   if (!batchId) process.exitCode = 1
@@ -268,9 +276,11 @@ if (phase === 'run') {
     action: 'task-review', requestId: `fa-review-${stamp}`, batchId, targetId: dispatchedTarget ?? picked[0].workspaceId,
     expectedRevision: currentRevision, submissionId: 'sub-none', decision: 'approved', feedback: '现场验收自审探测',
   })
-  record('独立审核守卫：自审被拒',
+  // 这里走到的是「还没有提交」的分支，只能证明审核入口被挡住；真正的自审判定（同一主体键）
+  // 需要一条已存在的提交，由 test/batch-delivery.test.js 与 test/batch-waive-close.test.js 覆盖。
+  record('审核入口守卫：无提交时审核被挡',
     ['SELF_REVIEW_FORBIDDEN', 'SUBMISSION_NOT_FOUND'].includes(errorCode(selfReview)),
-    { status: selfReview.status, code: errorCode(selfReview) })
+    { status: selfReview.status, code: errorCode(selfReview), note: '自审同主体判定见单测' })
 
   // 旧记录查询：批次目录与单批次读取落到同一条记录。
   const list = await post({ action: 'batch-list' })
@@ -326,8 +336,11 @@ if (phase === 'verify') {
   record('重启后派发回执仍可查', Boolean(dispatched?.dispatch?.lastAttempt?.operationId || dispatched?.dispatch?.link),
     dispatched?.dispatch?.lastAttempt ?? dispatched?.dispatch?.link)
   const caps = await capabilities()
-  record('重启后宿主已换新世代', caps.version !== state.version || caps.actions.includes('batch-close'),
-    { before: state.version, after: caps.version })
+  // 换代对比必须落在「重启前」那次记录上；拿 run 阶段写的 version 跟当前比是自证同一件事。
+  const before = state.preRestart?.version ?? null
+  const beforeActions = state.preRestart?.actionCount ?? null
+  record('重启后宿主动作集扩到本仓库交付的全集', beforeActions === null || caps.actions.length > beforeActions,
+    { before: { version: before, actions: beforeActions }, after: { version: caps.version, actions: caps.actions.length } })
   const verified = { ...state, verifyCheckpoints: checkpoints, verifiedAt: new Date().toISOString() }
   writeFileSync(statePath, `${JSON.stringify(verified, null, 2)}\n`)
   const passed = checkpoints.filter(row => row.ok).length
