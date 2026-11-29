@@ -42,7 +42,34 @@ try {
   console.log('hash mismatches:', differ.length ? differ.join(', ') : '(none)')
   const pkg = JSON.parse(readFileSync(join(extractedRoot, 'package.json'), 'utf8'))
   console.log('package name/ver:', pkg.name + '@' + pkg.version)
-  const mustShip = ['lib/client.js', 'src/index.js', 'src/client.js', 'src/org-binding-form.js', 'src/dispatch-form.js', 'src/task-dispatch-auth.js', 'src/workspace-lifecycle.js', 'cordis.patch.yml', 'templates/tracker/agent_team.py']
+  const mustShip = [
+    'lib/client.js',
+    'src/index.js',
+    'src/client.js',
+    'src/sqlite-helper.js',
+    'src/poll-scheduler.js',
+    'src/bridge-runner.js',
+    'src/background-sweeps.js',
+    'src/collab-handlers.js',
+    'src/batch-service.js',
+    'src/batch-read-models.js',
+    'src/org-model.js',
+    'src/org-profiles.js',
+    'src/org-binding-form.js',
+    'src/dispatch-form.js',
+    'src/batch-board-panel.js',
+    'src/p0-workbench-panel.js',
+    'src/model-dispatch-panel.js',
+    'src/task-dispatch-auth.js',
+    'src/workspace-lifecycle.js',
+    'src/bridge.py',
+    'src/p0-read.py',
+    'src/p0-store.py',
+    'cordis.patch.yml',
+    'templates/tracker/agent_team.py',
+    'templates/tracker/teams/teams.yaml',
+    'docs/upgrade-rollback.md',
+  ]
   const absent = mustShip.filter(rel => !files.some(file => relative(extractedRoot, file).replaceAll('\\', '/') === rel))
   console.log('required files  :', absent.length ? 'MISSING ' + absent.join(', ') : 'all present')
   if (missing.length || differ.length || absent.length) process.exitCode = 1

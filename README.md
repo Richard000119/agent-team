@@ -198,7 +198,8 @@ npm test                   :: node test/run-suite.mjs --all
 | 命令消息 | `command-message-store/service.js` | 消息、回合、审核三段状态机（SQLite，含旧库就地迁移） |
 | 任务下发 | `task-dispatch-auth/service.js` | 授权对象、幂等 operationId、unknown 只查不重发 |
 | 工作区 | `workspace-context.js`、`workspace-lifecycle.js` | 按根惰性打开存储、能力与原因码；启用/迁移/回滚 |
-| 组织 | `org-model.js` | 项目模板角色与真实会话绑定 |
+| 组织 | `org-model.js`、`org-profiles.js` | 项目模板角色、提示词校验与 v1→v2 规范化、真实会话绑定与派发 |
+| 批次协作 | `batch-service.js`、`batch-read-models.js`、`batch-store.js` | 多目标批次创建/派发/接单/审核/回报/豁免/关批，及只读看板、产物索引、操作指引与汇总 |
 | AI 草稿 | `ai-draft-host/service/route.js` | 只调宿主已配置路由，拒绝 URL/凭据/目录参数 |
 | 账本与观察 | `project-identity.js`、`relation-store.js`、`loop-store.js`、`observe.js`、`evidence-index.js` | 任务身份、关系与循环、观察、产物证据索引 |
 | 模型分派 | `model-dispatch-adapter/api/store.js` | 显式模型预览 → 冻结 → 确认；超时/取消落到真实 `AbortSignal` |
