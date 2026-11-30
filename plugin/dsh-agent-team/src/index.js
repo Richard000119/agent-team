@@ -233,6 +233,15 @@ export function apply(ctx, config) {
       const excerpt = await extractSessionReply(record.childSessionId)
       const slotLabel = record.targetSlot || '执行会话'
       const outcomeText = OUTCOME_LABEL[record.outcome] || record.outcome || '结局未知'
+      const errCode = record.reasonDetail?.error?.code ? String(record.reasonDetail.error.code) : null
+      const errMsg = record.reasonDetail?.error?.message ? String(record.reasonDetail.error.message).slice(0, 240) : null
+      const recoveryHint = record.outcome === 'truncated' || record.reasonKind === 'max-tokens'
+        ? '建议动作：目标会话触发 max-tokens 上下文截断，请勿继续在原长会话追问；请新建/换绑会话并附精简摘要后承接。'
+        : errCode === 'RATE_LIMIT' || /rate_limit|429/i.test(errMsg || '')
+          ? '建议动作：目标会话触发模型配额限流（429/RATE_LIMIT），请暂停盲目重试，待配额恢复或切换备用模型后再派工。'
+          : record.outcome === 'failed'
+            ? '建议动作：目标回合异常失败，请先核查账本与产物状态后再决定重试或换会话。'
+            : null
       const lines = [
         `[[DSH-AGENT-TEAM-RESULT]] requestId=${record.requestId}`,
         '下游执行会话回合已结束，以下是自动回传的执行结果：',
@@ -240,6 +249,8 @@ export function apply(ctx, config) {
         `- 工作区：${record.workspaceId}`,
         `- 原指令 ID：${record.requestId}${record.commandId ? `（commandId：${record.commandId}）` : ''}`,
         `- 回合结局：${outcomeText}（reason=${record.reasonKind ?? 'unknown'}, turn=${record.turn ?? '未知'}）`,
+        ...(errCode || errMsg ? [`- 错误详情：${[errCode, errMsg].filter(Boolean).join(' — ')}`] : []),
+        ...(recoveryHint ? [`- ${recoveryHint}`] : []),
         '- 下游最终回复摘要：',
         excerpt || '（未捕获到助手文本回复，请检查账本与会话事件）',
         '',
@@ -1033,6 +1044,7 @@ export function apply(ctx, config) {
     serviceOf,
     dispatchStoreFor,
     bridgeRunner,
+    onRetryCallback: relayCommandResult,
     callModelDispatch: async body => {
       const response = await modelDispatchRoute.fetch(new Request('http://local/api/agent-team/model-dispatch', {
         method: 'POST',

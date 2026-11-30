@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
 import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
-import { fail, lastAssistantText, sameRealPath } from './core.js'
+import { fail, lastAssistantText, recentAssistantText, sameRealPath } from './core.js'
 import { createDispatchStore } from './model-dispatch-store.js'
 import { pollEvery } from './poll-scheduler.js'
 import { reportText } from './report-text.js'
@@ -15,6 +15,8 @@ import { createAutoDecisionEngine } from './auto-decision.js'
 import { advanceCursor, appendResult, readCommands, resolveTaskRef } from './worker-queue.js'
 
 const MAX_LEGACY_REPORTED = 2000
+const CALLBACK_RECOVERY_WINDOW_MS = 2 * 60 * 60 * 1000
+const CUSTOM_REVIEW_SLOT_RE = /^role:.*(?:reviewer|audit|审核|复核|审计)/i
 
 /**
  * Background report sweeps and commander dispatch-queue processor.
@@ -32,6 +34,7 @@ export function createBackgroundSweeps({
   dispatchStoreFor,
   callModelDispatch,
   bridgeRunner = null,
+  onRetryCallback = null,
 }) {
   const reportWorkStores = new Map()
   const durableInspect = createDurableInspectAdapter({ lookup: name => serviceOf(ctx, name) })
@@ -96,23 +99,38 @@ export function createBackgroundSweeps({
     return { workspaceId: row.id, root: await realpath(row.path) }
   }
 
-  async function resolveDecisionTarget(workspaceId, canonicalRoot, auditRoleKey = 'audit') {
+  async function resolveDecisionTarget(workspaceId, canonicalRoot, auditRoleKey = 'audit', { excludeSessionId = null } = {}) {
+    const excluded = typeof excludeSessionId === 'string' && excludeSessionId.trim() ? excludeSessionId.trim() : null
+    const accept = candidate => candidate?.sessionId && (!excluded || candidate.sessionId !== excluded)
     const projectOrg = readOrgProjectSafe(canonicalRoot, workspaceId)
     const orgRoles = projectOrg?.roles && typeof projectOrg.roles === 'object' ? projectOrg.roles : {}
-    for (const key of [auditRoleKey, 'audit', 'reviewer', 'qa']) {
+    for (const key of [auditRoleKey, 'audit', 'reviewer']) {
       const slot = key ? orgRoles[key] : null
-      if (slot?.sessionId) return { sessionId: slot.sessionId, source: `org:${key}`, label: `组织角色 ${key}` }
+      if (accept(slot)) return { sessionId: slot.sessionId, source: `org:${key}`, label: `组织角色 ${key}` }
     }
     const bindings = listRootBindingsSafe()
-    for (const slotName of [`role:${auditRoleKey}`, 'role:audit', 'role:reviewer', 'role:qa']) {
-      const row = bindings.find(item => item.slot === slotName && item.scope === workspaceId)
-      if (row?.sessionId) return { sessionId: row.sessionId, source: slotName, label: `角色 ${slotName.slice(5)}` }
+    const scopedBindings = bindings.filter(item => item && item.scope === workspaceId && item.sessionId)
+    for (const slotName of [`role:${auditRoleKey}`, 'role:audit', 'role:reviewer']) {
+      const row = scopedBindings.find(item => item.slot === slotName)
+      if (accept(row)) return { sessionId: row.sessionId, source: slotName, label: `角色 ${slotName.slice(5)}` }
     }
-    const commander = bindings.find(item => item.slot === 'project-commander' && item.scope === workspaceId)
-    if (commander?.sessionId) return { sessionId: commander.sessionId, source: 'project-commander', label: '项目指挥（代审）' }
-    if (projectOrg?.commander?.sessionId) return { sessionId: projectOrg.commander.sessionId, source: 'org:commander', label: '项目指挥（代审）' }
+    // Support custom per-workspace reviewer/audit slots (e.g. role:attachment-reviewer, role:复核工程师),
+    // preferring the most recently updated binding while still blocking self-review.
+    const customReviewers = scopedBindings
+      .filter(item => typeof item.slot === 'string' && CUSTOM_REVIEW_SLOT_RE.test(item.slot) && accept(item))
+      .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+    if (customReviewers.length) {
+      const top = customReviewers[0]
+      return { sessionId: top.sessionId, source: top.slot, label: `角色 ${top.slot.slice(5)}` }
+    }
+    if (accept(orgRoles.qa)) return { sessionId: orgRoles.qa.sessionId, source: 'org:qa', label: '组织角色 qa' }
+    const qaBinding = scopedBindings.find(item => item.slot === 'role:qa')
+    if (accept(qaBinding)) return { sessionId: qaBinding.sessionId, source: 'role:qa', label: '角色 qa' }
+    const commander = scopedBindings.find(item => item.slot === 'project-commander')
+    if (accept(commander)) return { sessionId: commander.sessionId, source: 'project-commander', label: '项目指挥（代审）' }
+    if (accept(projectOrg?.commander)) return { sessionId: projectOrg.commander.sessionId, source: 'org:commander', label: '项目指挥（代审）' }
     const overall = bindings.find(item => item.slot === 'overall-commander')
-    if (overall?.sessionId) return { sessionId: overall.sessionId, source: 'overall-commander', label: '总指挥（代审）' }
+    if (accept(overall)) return { sessionId: overall.sessionId, source: 'overall-commander', label: '总指挥（代审）' }
     return null
   }
 
@@ -141,7 +159,7 @@ export function createBackgroundSweeps({
     resolveCommanderTarget,
     inspectSession: async sessionId => {
       const snap = await durableInspect.inspect(sessionId, {})
-      return lastAssistantText(snap?.events ?? [], 6000)
+      return recentAssistantText(snap?.events ?? [], 18000, 8)
     },
     deliver: {
       available: () => typeof serviceOf(ctx, 'sessionController')?.prompt === 'function',
@@ -281,8 +299,21 @@ export function createBackgroundSweeps({
       let rows = []
       try { rows = outcomes.list({ workspaceId: id, limit: 20 }) } catch { continue }
       for (const record of rows) {
-        if (!record?.parentSessionId || !record?.childSessionId) continue
-        if (record.state !== 'settled') continue
+        if (!record?.childSessionId || record.state !== 'settled') continue
+        // Recover missed or transiently failed callerSessionId callbacks (e.g. after host restart)
+        // within a bounded recency window so historical records are never replayed.
+        if (
+          typeof onRetryCallback === 'function'
+          && record.callerSessionId
+          && record.callerSessionId !== record.childSessionId
+          && record.callback?.status !== 'delivered'
+        ) {
+          const settledMs = Date.parse(record.settledAt || '')
+          if (Number.isFinite(settledMs) && (Date.now() - settledMs) <= CALLBACK_RECOVERY_WINDOW_MS) {
+            try { await onRetryCallback({ record, table: outcomes }) } catch { /* retried on next sweep */ }
+          }
+        }
+        if (!record.parentSessionId) continue
         const key = id + ':' + record.requestId
         if (legacyReported.has(key)) continue
         let events = []

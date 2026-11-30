@@ -4,9 +4,12 @@ import { isAbsolute, join, relative, sep } from 'node:path'
 import { withStoreFileLock, writeAtomicFile } from './store-file-lock.js'
 
 const MAX_HISTORY = 100
+const MAX_DISPATCHED = 200
 const MAX_REPORT_BYTES = 64 * 1024
 const MAX_CANDIDATE_FILES = 16
 const DEFAULT_MAX_REWORK = 2
+const DEFAULT_MAX_CONCURRENT_AUDITS_PER_SESSION = 1
+const DEFAULT_AUDIT_TIMEOUT_MINUTES = 20
 const DEFAULT_REVIEWER = 'auto-decision-agent'
 const DEFAULT_AUDIT_ROLE = 'audit'
 
@@ -16,6 +19,8 @@ export const DEFAULT_POLICY = Object.freeze({
   autoRejectAndRework: true,
   autoWakeDownstream: true,
   maxAutoRework: DEFAULT_MAX_REWORK,
+  maxConcurrentAuditsPerSession: DEFAULT_MAX_CONCURRENT_AUDITS_PER_SESSION,
+  auditTimeoutMinutes: DEFAULT_AUDIT_TIMEOUT_MINUTES,
   reviewerName: DEFAULT_REVIEWER,
   auditRoleKey: DEFAULT_AUDIT_ROLE,
 })
@@ -89,6 +94,14 @@ function normalizeState(raw) {
     maxAutoRework: Number.isInteger(raw.maxAutoRework) && raw.maxAutoRework >= 0 && raw.maxAutoRework <= 5
       ? raw.maxAutoRework
       : DEFAULT_MAX_REWORK,
+    maxConcurrentAuditsPerSession: Number.isInteger(raw.maxConcurrentAuditsPerSession)
+      && raw.maxConcurrentAuditsPerSession >= 1 && raw.maxConcurrentAuditsPerSession <= 3
+      ? raw.maxConcurrentAuditsPerSession
+      : DEFAULT_MAX_CONCURRENT_AUDITS_PER_SESSION,
+    auditTimeoutMinutes: Number.isInteger(raw.auditTimeoutMinutes)
+      && raw.auditTimeoutMinutes >= 1 && raw.auditTimeoutMinutes <= 240
+      ? raw.auditTimeoutMinutes
+      : DEFAULT_AUDIT_TIMEOUT_MINUTES,
     reviewerName: typeof raw.reviewerName === 'string' && raw.reviewerName.trim()
       ? raw.reviewerName.trim().slice(0, 64)
       : DEFAULT_REVIEWER,
@@ -355,23 +368,25 @@ export function parseAuditVerdict(text, { slug, taskId }) {
 export function buildAuditPrompt({ workspaceId, workspacePath, slug, task }) {
   const criteria = Array.isArray(task.acceptance_criteria) ? task.acceptance_criteria : []
   const artifacts = Array.isArray(task.artifacts) ? task.artifacts : []
+  const summaryText = String(task.summary || '（无）').slice(0, 800)
   return [
-    `[自动决策角色独立核验任务] 请作为独立决策/审计角色，基于真实文件证据核验以下待审任务，严禁未经核实盲目放行。`,
+    `[自动决策角色独立核验任务] 请作为独立决策/审计角色，基于真实文件证据抽检核验以下待审任务，严禁未经核实盲目放行。`,
     `工作区：${workspaceId}（${workspacePath}）`,
     `任务分组：${slug} | 任务编号：${task.id} | 标题：${task.title}`,
     `执行者（assignee）：${task.assignee || '未知'}`,
-    `提交摘要：${task.summary || '（无）'}`,
+    `提交摘要：${summaryText}`,
     `验收标准：`,
     ...(criteria.length ? criteria.map((c, idx) => `  ${idx + 1}. ${c}`) : ['  （未填写明确条款，请核对产物完整性与实现真实性）']),
     `声明产物（位于 projects/${slug}/ 下）：`,
     ...(artifacts.length ? artifacts.map(a => `  - ${a}`) : ['  （无产物 — 必须判 REJECT）']),
     ``,
-    `请真实读取上述产物（及必要的相关源码/测试），然后仅在回复末尾输出如下标准裁决块（系统将自动解析并执行账本结单或自动返工）：`,
+    `审核纪律：仅在核心验收未满足、实质结论错误或缺少关键产物/证据时判 REJECT；纯格式、编号或措辞瑕疵直接判 APPROVE 并在 REASON 中标注非阻塞备注，不重做全量取证。`,
+    `请真实读取上述产物（及必要的关键源码/测试），然后仅在回复末尾输出如下标准裁决块（系统将自动解析并执行账本结单或自动返工）：`,
     `[AUTO-DECISION-VERDICT]`,
     `TASK: ${slug}/${task.id}`,
     `VERDICT: APPROVE 或 REJECT 或 HOLD`,
     `RISK: LOW 或 MEDIUM 或 HIGH`,
-    `REASON: 一句话说明真实核验依据、通过证据、或具体需要修改的缺陷`,
+    `REASON: 一句话说明真实核验依据、通过证据、或具体需要修改的实质缺陷`,
     `[/AUTO-DECISION-VERDICT]`,
   ].join('\n')
 }
@@ -431,10 +446,25 @@ export function createAutoDecisionEngine({
     }
   }
 
+  function pruneDispatched(dispatched) {
+    const entries = Object.entries(dispatched && typeof dispatched === 'object' ? dispatched : {})
+    if (entries.length <= MAX_DISPATCHED) return dispatched
+    const rank = row => (row?.status === 'dispatched' ? 1 : 0)
+    const sorted = entries.sort((a, b) => {
+      const dr = rank(a[1]) - rank(b[1])
+      if (dr !== 0) return dr
+      const ta = String(a[1]?.decidedAt || a[1]?.dispatchedAt || '')
+      const tb = String(b[1]?.decidedAt || b[1]?.dispatchedAt || '')
+      return ta.localeCompare(tb)
+    })
+    return Object.fromEntries(sorted.slice(-MAX_DISPATCHED))
+  }
+
   async function writeState(canonicalRoot, state) {
     const dir = join(canonicalRoot, '.agent-team-manager')
     await mkdir(dir, { recursive: true })
     state.history = Array.isArray(state.history) ? state.history.slice(-MAX_HISTORY) : []
+    state.dispatched = pruneDispatched(state.dispatched)
     await writeAtomicFile(stateFileFor(canonicalRoot), JSON.stringify(state, null, 2) + '\n')
   }
 
@@ -514,6 +544,8 @@ export function createAutoDecisionEngine({
         autoRejectAndRework: state.autoRejectAndRework,
         autoWakeDownstream: state.autoWakeDownstream,
         maxAutoRework: state.maxAutoRework,
+        maxConcurrentAuditsPerSession: state.maxConcurrentAuditsPerSession,
+        auditTimeoutMinutes: state.auditTimeoutMinutes,
         reviewerName: state.reviewerName,
         auditRoleKey: state.auditRoleKey,
       },
@@ -539,6 +571,12 @@ export function createAutoDecisionEngine({
       if (Number.isInteger(patch.maxAutoRework) && patch.maxAutoRework >= 0 && patch.maxAutoRework <= 5) {
         state.maxAutoRework = patch.maxAutoRework
       }
+      if (Number.isInteger(patch.maxConcurrentAuditsPerSession) && patch.maxConcurrentAuditsPerSession >= 1 && patch.maxConcurrentAuditsPerSession <= 3) {
+        state.maxConcurrentAuditsPerSession = patch.maxConcurrentAuditsPerSession
+      }
+      if (Number.isInteger(patch.auditTimeoutMinutes) && patch.auditTimeoutMinutes >= 1 && patch.auditTimeoutMinutes <= 240) {
+        state.auditTimeoutMinutes = patch.auditTimeoutMinutes
+      }
       if (typeof patch.reviewerName === 'string' && patch.reviewerName.trim()) {
         state.reviewerName = patch.reviewerName.trim().slice(0, 64)
       }
@@ -563,6 +601,8 @@ export function createAutoDecisionEngine({
         autoRejectAndRework: updated.autoRejectAndRework,
         autoWakeDownstream: updated.autoWakeDownstream,
         maxAutoRework: updated.maxAutoRework,
+        maxConcurrentAuditsPerSession: updated.maxConcurrentAuditsPerSession,
+        auditTimeoutMinutes: updated.auditTimeoutMinutes,
         reviewerName: updated.reviewerName,
         auditRoleKey: updated.auditRoleKey,
       },
@@ -587,8 +627,21 @@ export function createAutoDecisionEngine({
 
       const evaluated = await evaluateWorkspaceReviewTasks(scope, state)
       const targets = evaluated.filter(item => (!filterSlug || item.slug === filterSlug) && (!filterTaskId || item.task.id === filterTaskId))
-      const decisionTarget = await resolveDecisionTarget(workspaceId, scope.root, state.auditRoleKey).catch(() => null)
       const commanderTarget = await resolveCommanderTarget(workspaceId, scope.root).catch(() => null)
+      const activeReviewKeys = new Set(evaluated.map(item => item.dispatchKey))
+      const auditTimeoutMs = (state.auditTimeoutMinutes || DEFAULT_AUDIT_TIMEOUT_MINUTES) * 60 * 1000
+      const maxConcurrentPerSession = state.maxConcurrentAuditsPerSession || DEFAULT_MAX_CONCURRENT_AUDITS_PER_SESSION
+      const inFlightBySession = new Map()
+      for (const [key, rec] of Object.entries(state.dispatched || {})) {
+        if (!activeReviewKeys.has(key) || rec?.status !== 'dispatched' || !rec.sessionId) continue
+        inFlightBySession.set(rec.sessionId, (inFlightBySession.get(rec.sessionId) || 0) + 1)
+      }
+      const releaseInFlight = sessionId => {
+        if (!sessionId) return
+        const next = Math.max(0, (inFlightBySession.get(sessionId) || 0) - 1)
+        if (next === 0) inFlightBySession.delete(sessionId)
+        else inFlightBySession.set(sessionId, next)
+      }
 
       const summary = { approved: 0, rejected: 0, dispatched: 0, escalated: 0, skipped: 0, reworked: 0, woken: 0 }
       const actions = []
@@ -725,10 +778,29 @@ export function createAutoDecisionEngine({
             try { replyText = await inspectSession(existing.sessionId) } catch { replyText = '' }
             const parsed = parseAuditVerdict(replyText, { slug: item.slug, taskId: item.task.id })
             if (!parsed) {
+              const dispatchedMs = Date.parse(existing.dispatchedAt || '')
+              if (Number.isFinite(dispatchedMs) && (Date.now() - dispatchedMs) >= auditTimeoutMs) {
+                const reason = `审核会话 ${existing.sessionId} 超过 ${state.auditTimeoutMinutes} 分钟未输出结构化裁决，已自动超时升级人工处理（避免永久挂起）`
+                state.dispatched[item.dispatchKey] = { ...existing, status: 'escalated', verdict: 'HOLD', decidedAt: new Date().toISOString(), feedback: reason }
+                releaseInFlight(existing.sessionId)
+                summary.escalated += 1
+                const entry = { action: 'audit-timeout-escalate', slug: item.slug, taskId: item.task.id, sessionId: existing.sessionId, reason }
+                pushHistory(state, entry)
+                actions.push(entry)
+                if (commanderTarget?.sessionId && commanderTarget.sessionId !== existing.sessionId && deliver?.available?.()) {
+                  await deliver.deliver({
+                    requestId: `auto-audit-timeout-${digest([workspaceId, item.dispatchKey]).slice(0, 16)}`,
+                    sessionId: commanderTarget.sessionId,
+                    text: `[审核超时告警] 任务 ${item.slug}/${item.task.id} 派审已超过 ${state.auditTimeoutMinutes} 分钟无裁决（目标会话：${existing.sessionId}），请检查会话是否触发限流/截断或改派其他独立审核会话。`,
+                  }).catch(() => null)
+                }
+                continue
+              }
               summary.skipped += 1
               actions.push({ action: 'awaiting-audit', slug: item.slug, taskId: item.task.id, sessionId: existing.sessionId, reason: '决策角色核验进行中，等待结构化裁决输出' })
               continue
             }
+            releaseInFlight(existing.sessionId)
             if (parsed.verdict === 'APPROVE' && parsed.risk !== 'HIGH' && state.autoApproveOnAuditPass) {
               await executeApprove(item, `${parsed.reason}（风险：${parsed.risk}）`, '决策角色自动核验通过')
             } else if (parsed.verdict === 'REJECT' && state.autoRejectAndRework) {
@@ -746,36 +818,55 @@ export function createAutoDecisionEngine({
             continue
           }
 
-          // Not yet dispatched: dispatch to bound decision/audit session
-          if (!decisionTarget?.sessionId || !deliver?.available?.()) {
+          // Not yet dispatched: resolve an independent (non-self) decision/audit session
+          const excludeSessionId = typeof item.task.assignee === 'string' && item.task.assignee.trim() ? item.task.assignee.trim() : null
+          const taskDecisionTarget = await resolveDecisionTarget(workspaceId, scope.root, state.auditRoleKey, { excludeSessionId }).catch(() => null)
+          if (!taskDecisionTarget?.sessionId || (excludeSessionId && taskDecisionTarget.sessionId === excludeSessionId) || !deliver?.available?.()) {
             summary.escalated += 1
             actions.push({
               action: 'no-decision-session',
               slug: item.slug,
               taskId: item.task.id,
-              reason: !decisionTarget?.sessionId
-                ? `未绑定决策/审计角色（${state.auditRoleKey}）或项目指挥会话，暂无法自动派审`
-                : '当前宿主会话投递服务不可用，暂无法自动派审',
+              reason: !deliver?.available?.()
+                ? '当前宿主会话投递服务不可用，暂无法自动派审'
+                : (excludeSessionId && taskDecisionTarget?.sessionId === excludeSessionId)
+                  ? `候选审核会话 ${taskDecisionTarget.sessionId} 与任务提交者相同，已拦截自审并升级人工处理`
+                  : `未绑定独立于提交者的决策/审计角色（${state.auditRoleKey}），暂无法自动派审`,
             })
             continue
           }
 
-          const requestId = `auto-audit-${digest([workspaceId, item.dispatchKey, decisionTarget.sessionId]).slice(0, 16)}`
+          // Prevent flooding a single audit session with concurrent prompts (avoids turn queuing & reply clobbering)
+          const busyCount = inFlightBySession.get(taskDecisionTarget.sessionId) || 0
+          if (busyCount >= maxConcurrentPerSession) {
+            summary.skipped += 1
+            actions.push({
+              action: 'audit-session-busy',
+              slug: item.slug,
+              taskId: item.task.id,
+              sessionId: taskDecisionTarget.sessionId,
+              reason: `审核会话 ${taskDecisionTarget.label || taskDecisionTarget.sessionId} 已有 ${busyCount}/${maxConcurrentPerSession} 个在途审核，顺延下一周期派发防并发拥塞`,
+            })
+            continue
+          }
+
+          const requestId = `auto-audit-${digest([workspaceId, item.dispatchKey, taskDecisionTarget.sessionId]).slice(0, 16)}`
           const prompt = buildAuditPrompt({ workspaceId, workspacePath: scope.root, slug: item.slug, task: item.task })
-          const outcome = await deliver.deliver({ requestId, sessionId: decisionTarget.sessionId, text: prompt })
+          const outcome = await deliver.deliver({ requestId, sessionId: taskDecisionTarget.sessionId, text: prompt })
           if (outcome?.status === 'accepted') {
+            inFlightBySession.set(taskDecisionTarget.sessionId, busyCount + 1)
             state.dispatched[item.dispatchKey] = {
               status: 'dispatched',
-              sessionId: decisionTarget.sessionId,
-              roleLabel: decisionTarget.label || state.auditRoleKey,
+              sessionId: taskDecisionTarget.sessionId,
+              roleLabel: taskDecisionTarget.label || state.auditRoleKey,
               requestId,
               verdict: null,
               dispatchedAt: new Date().toISOString(),
               decidedAt: null,
-              feedback: `已派发给 ${decisionTarget.label || decisionTarget.sessionId} 独立核验`,
+              feedback: `已派发给 ${taskDecisionTarget.label || taskDecisionTarget.sessionId} 独立核验`,
             }
             summary.dispatched += 1
-            const entry = { action: 'dispatch-audit', slug: item.slug, taskId: item.task.id, sessionId: decisionTarget.sessionId, reason: `已自动派发给 ${decisionTarget.label || decisionTarget.sessionId} 独立核验` }
+            const entry = { action: 'dispatch-audit', slug: item.slug, taskId: item.task.id, sessionId: taskDecisionTarget.sessionId, reason: `已自动派发给 ${taskDecisionTarget.label || taskDecisionTarget.sessionId} 独立核验` }
             pushHistory(state, entry)
             actions.push(entry)
           } else {

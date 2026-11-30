@@ -608,12 +608,17 @@ def cmd_list_tasks(args: argparse.Namespace) -> None:
 def cmd_status(args: argparse.Namespace) -> None:
     project = project_dir(args.slug)
     meta = load_json(project / "project.json"); tasks = get_tasks(project)
+    by_id = {t["id"]: t for t in tasks}
     counts = {s: sum(t["status"] == s for t in tasks) for s in sorted(VALID_STATUSES)}; done = counts["completed"]
     pct = round(done * 100 / len(tasks)) if tasks else 0
     print(f"{meta['slug']} | {meta['status']} | {pct}% ({done}/{len(tasks)} tasks)\n{meta['goal']}")
     print(" | ".join(f"{s}: {n}" for s, n in counts.items() if n))
     for t in tasks:
         if t["status"] in ("blocked", "review", "in_progress"): print(f"- {t['id']} [{t['status']}] {t['title']}")
+        elif t["status"] == "pending":
+            review_deps = [d for d in t["depends_on"] if d in by_id and by_id[d]["status"] == "review"]
+            if review_deps:
+                print(f"- {t['id']} [waiting-review-dep] {t['title']}（等待审核解锁: {', '.join(review_deps)}）")
 
 
 def _task_with_deps(tasks: list[dict[str, Any]], task_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
@@ -627,7 +632,10 @@ def cmd_start(args: argparse.Namespace) -> None:
     if not args.assignee: raise ValueError("assignee 不能为空")
     if task["status"] not in ("pending", "blocked"): raise ValueError(f"不能从 {task['status']} 状态启动任务")
     unfinished = [d for d in task["depends_on"] if by_id[d]["status"] != "completed"]
-    if unfinished: raise ValueError(f"依赖尚未完成: {', '.join(unfinished)}")
+    if unfinished:
+        details = ", ".join(f"{d}[{by_id[d]['status']}]" for d in unfinished)
+        hint = "；存在待审前置任务，请先执行 review-task --approve 放行" if any(by_id[d]["status"] == "review" for d in unfinished) else ""
+        raise ValueError(f"依赖尚未完成: {details}{hint}")
     task["status"] = "in_progress"; task["assignee"] = args.assignee
     task["review"] = None; task.pop("block_reason", None); task["updated_at"] = now(); save_tasks(project, tasks)
     event(project, "task.started", task["id"], {"assignee": args.assignee})
@@ -720,6 +728,168 @@ def cmd_finish(args: argparse.Namespace) -> None:
     print(f"项目已完成，最终报告：{os.path.relpath(report, ROOT)}")
 
 
+def _parse_iso(ts: Any) -> float | None:
+    if not isinstance(ts, str) or not ts.strip():
+        return None
+    try:
+        return datetime.fromisoformat(ts.replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+
+
+def _fmt_duration(sec: float | None) -> str:
+    if sec is None:
+        return "未知"
+    s = max(0, int(round(sec)))
+    if s < 60:
+        return f"{s}s"
+    m, rem = divmod(s, 60)
+    if m < 60:
+        return f"{m}m{rem:02d}s"
+    h, m = divmod(m, 60)
+    return f"{h}h{m:02d}m"
+
+
+def cmd_metrics(args: argparse.Namespace) -> None:
+    project = project_dir(args.slug)
+    meta = load_json(project / "project.json")
+    tasks = get_tasks(project)
+    by_id = {t["id"]: t for t in tasks}
+    events_path = project / "events.jsonl"
+    per_task_events: dict[str, list[dict[str, Any]]] = {}
+    if events_path.is_file():
+        for raw in events_path.read_text(encoding="utf-8", errors="replace").splitlines():
+            raw = raw.strip()
+            if not raw:
+                continue
+            try:
+                ev = json.loads(raw)
+            except ValueError:
+                continue
+            tid = ev.get("task_id")
+            if isinstance(tid, str) and tid:
+                per_task_events.setdefault(tid, []).append(ev)
+
+    claim_secs: list[float] = []
+    exec_secs: list[float] = []
+    review_wait_secs: list[float] = []
+    rework_secs: list[float] = []
+    oversized_artifacts: list[dict[str, Any]] = []
+    rework_count = 0
+    task_rows: list[dict[str, Any]] = []
+    waiting_review_deps: list[dict[str, Any]] = []
+
+    for t in tasks:
+        tid = t["id"]
+        evs = per_task_events.get(tid, [])
+        created_ts = _parse_iso(t.get("created_at"))
+        first_start: float | None = None
+        last_start: float | None = None
+        last_submit: float | None = None
+        last_reject: float | None = None
+        t_claim: float | None = None
+        t_exec: float | None = None
+        t_review: float | None = None
+        t_rework: float | None = None
+        t_rejects = 0
+        for ev in evs:
+            et = ev.get("type")
+            ts = _parse_iso(ev.get("at"))
+            if ts is None:
+                continue
+            if et == "task.created" and created_ts is None:
+                created_ts = ts
+            elif et == "task.started":
+                if first_start is None:
+                    first_start = ts
+                    if created_ts is not None and ts >= created_ts:
+                        t_claim = ts - created_ts
+                        claim_secs.append(t_claim)
+                last_start = ts
+            elif et == "task.submitted":
+                if last_start is not None and ts >= last_start:
+                    t_exec = ts - last_start
+                    exec_secs.append(t_exec)
+                if last_reject is not None and ts >= last_reject:
+                    t_rework = ts - last_reject
+                    rework_secs.append(t_rework)
+                last_submit = ts
+            elif et == "task.reviewed":
+                if last_submit is not None and ts >= last_submit:
+                    t_review = ts - last_submit
+                    review_wait_secs.append(t_review)
+                detail = ev.get("detail") if isinstance(ev.get("detail"), dict) else {}
+                if detail.get("approved") is False:
+                    rework_count += 1
+                    t_rejects += 1
+                    last_reject = ts
+
+        for rel in t.get("artifacts", []):
+            try:
+                ap = artifact_path(project, rel)
+                size = ap.stat().st_size
+                if ap.suffix.lower() in {".md", ".txt", ".log", ".json", ".csv"} and size > 32 * 1024:
+                    oversized_artifacts.append({"task_id": tid, "path": rel, "bytes": size})
+            except Exception:
+                pass
+
+        if t["status"] == "pending":
+            rdeps = [d for d in t["depends_on"] if d in by_id and by_id[d]["status"] == "review"]
+            if rdeps:
+                waiting_review_deps.append({"task_id": tid, "waiting_on": rdeps})
+
+        task_rows.append({
+            "id": tid,
+            "status": t["status"],
+            "claim_sec": round(t_claim, 1) if t_claim is not None else None,
+            "exec_sec": round(t_exec, 1) if t_exec is not None else None,
+            "review_wait_sec": round(t_review, 1) if t_review is not None else None,
+            "rework_sec": round(t_rework, 1) if t_rework is not None else None,
+            "rejections": t_rejects,
+        })
+
+    avg = lambda vals: round(sum(vals) / len(vals), 1) if vals else None
+    report = {
+        "slug": meta["slug"],
+        "project_status": meta["status"],
+        "counts": {s: sum(t["status"] == s for t in tasks) for s in sorted(VALID_STATUSES)},
+        "review_queue": [t["id"] for t in tasks if t["status"] == "review"],
+        "waiting_review_deps": waiting_review_deps,
+        "rework_count": rework_count,
+        "avg_sec": {
+            "claim": avg(claim_secs),
+            "exec": avg(exec_secs),
+            "review_wait": avg(review_wait_secs),
+            "rework": avg(rework_secs),
+        },
+        "oversized_artifacts": oversized_artifacts,
+        "tasks": task_rows,
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return
+    print(f"{meta['slug']} 效率与瓶颈体检（{meta['status']}）")
+    print(
+        f"均耗时：领取 {_fmt_duration(report['avg_sec']['claim'])} | "
+        f"执行 {_fmt_duration(report['avg_sec']['exec'])} | "
+        f"等审 {_fmt_duration(report['avg_sec']['review_wait'])} | "
+        f"返工 {_fmt_duration(report['avg_sec']['rework'])}"
+    )
+    print(f"待独立审核：{len(report['review_queue'])}（{', '.join(report['review_queue']) or '无'}） | 累计打回返工：{rework_count} 次")
+    if waiting_review_deps:
+        for row in waiting_review_deps:
+            print(f"[卡点] {row['task_id']} 等待审核解锁: {', '.join(row['waiting_on'])}")
+    if oversized_artifacts:
+        for row in oversized_artifacts:
+            print(f"[产物过长] {row['task_id']} {row['path']} ({row['bytes'] // 1024} KB > 32 KB)")
+    for row in task_rows:
+        print(
+            f"- {row['id']} [{row['status']}] 领取={_fmt_duration(row['claim_sec'])} "
+            f"执行={_fmt_duration(row['exec_sec'])} 等审={_fmt_duration(row['review_wait_sec'])} "
+            f"打回={row['rejections']}"
+        )
+
+
 def cmd_prompt(args: argparse.Namespace) -> None:
     project = project_dir(args.slug)
     tasks = get_tasks(project)
@@ -727,9 +897,9 @@ def cmd_prompt(args: argparse.Namespace) -> None:
     team = args.team or (task["team"] if task else None)
     common = f"工作区根目录：{ROOT}\n项目目录：{project}\n项目目标文件：{project / 'goal.md'}\n任务状态文件：{project / 'tasks.json'}\n"
     if args.role == "commander":
-        text = f"""你是 Commander（项目指挥官），负责项目拆解、角色配置、派工、授权范围内决策、阻塞升级和证据汇总；不得亲自实现、研究、撰写或测试已委派的专业子任务，也不得代替独立 Reviewer 批准交付。
+        text = f"""你是 Commander（项目指挥官），负责项目拆解、角色配置、派工、授权范围内决策、阻塞升级和证据汇总；不得亲自实现、研究、撰写或测试已委派的专业子任务，不得代做长篇侦察文档，也不得代替独立 Reviewer 批准交付。
 
-{common}按需要分别指定执行者、独立 Reviewer 和决策责任人；小任务可简化，但执行者不能审批自己的提交。缺少执行或审核资源时记录阻塞，不得自己接手。每份派工明确验收、证据、文件所有权、依赖、评审者、决策升级条件及并行范围。并行须显式授权独立范围、文件边界、并发上限，并遵守当前宿主一层深度限制。Team Lead 负责协调和 delegation brief，不自动取得专业审批权。前置任务未完成不得派发依赖任务。
+{common}按需要分别指定执行者、独立 Reviewer 和决策责任人，优先复用固定岗位角色（analyst/dev/qa/reviewer）而非每轮临时建绑；小任务可简化，但执行者不能审批自己的提交。缺少执行或审核资源时记录阻塞，不得自己接手。每份派工正文精简（默认≤1200 字），明确验收、证据、文件所有权、依赖、评审者、决策升级条件及并行范围。无写冲突任务勿强绑 depends_on；并行须显式授权独立范围、文件边界、并发上限，并遵守当前宿主一层深度限制。Team Lead 负责协调和 delegation brief，不自动取得专业审批权。前置任务未完成（未通过独立审核变为 completed）不得派发依赖任务。
 
 只在收到新消息或真实账本事件时继续，不进行循环 status 轮询；检查账本和独立 Reviewer 证据，但不替代审核。核实派发回执后输出精简 DISPATCHED 摘要（登记/投递/等待数量、角色、账本入口），然后结束当前回合。派发成功不等于任务成功。当前 CLI/插件未提供批次事件自动唤醒；不得声称后台自动推进或提醒。只在收到新事件时可用 `.\\team.cmd status {args.slug}` 查证状态。项目完成须有必要任务、独立审核和 QA 证据，再执行 `.\\team.cmd finish-project {args.slug} --summary "最终摘要"`。
 
@@ -756,7 +926,7 @@ def cmd_prompt(args: argparse.Namespace) -> None:
 {common}任务：{task['title']}
 团队：{task['team']}
 
-读取验收标准、提交摘要、当前产物版本及实际验证证据，逐项判断并给可执行反馈。审核绑定当前提交；产物变化后须重新审核。通过或退回由 `.\\team.cmd review-task {args.slug} {task['id']} --approve|--reject --reviewer <独立审查员> --feedback "证据与决定"` 记录。审核报告精简，详细证据留在 review artifact。"""
+读取验收标准、提交摘要、当前产物版本及实际验证证据，抽检核验关键结论并给可执行反馈。审核绑定当前提交；产物变化后须重新审核。仅在核心验收未满足、实质结论错误或缺少关键产物/证据时判退回；纯格式、编号或措辞瑕疵记为非阻塞备注直接通过，不重做全量取证。通过或退回由 `.\\team.cmd review-task {args.slug} {task['id']} --approve|--reject --reviewer <独立审查员> --feedback "证据与决定"` 记录。审核报告精简，详细证据留在 review artifact。"""
     else:
         if not task:
             raise ValueError(f"{args.role} 必须传 --task")
@@ -769,7 +939,7 @@ def cmd_prompt(args: argparse.Namespace) -> None:
 验收标准：
 {criteria}
 
-将产物写在 `{project / 'artifacts'}` 下。启动：`.\\team.cmd start-task {args.slug} {task['id']} --assignee <唯一稳定角色/会话标签>`；提交：`.\\team.cmd complete-task {args.slug} {task['id']} --summary "结果摘要" --artifact <产物相对路径> --needs-review`。
+将产物写在 `{project / 'artifacts'}` 下（分析/核查类产物默认精简≤300 行，只写结论与必要证据指针，禁止生成冗余索引）。启动：`.\\team.cmd start-task {args.slug} {task['id']} --assignee <唯一稳定角色/会话标签>`；提交：`.\\team.cmd complete-task {args.slug} {task['id']} --summary "结果摘要" --artifact <产物相对路径> --needs-review`。
 
 默认不派生子会话。只有派工明确 parallel.allowed=true 时才并行列明的独立部分，遵守文件边界、并发上限和宿主深度；当前一层限制下不得创建孙 Agent。不可并行则串行完成或申请 Commander 拆成同级任务。合理重试须幂等或先查证并留证。完成后给项目指挥精简 REPORT（结论、证据、阻塞/决策、下一步；默认 6 行/600 字内），详尽日志留在产物。"""
     print(text)
@@ -783,6 +953,7 @@ def build_parser() -> argparse.ArgumentParser:
     q = sub.add_parser("seed-demo"); q.add_argument("slug"); q.set_defaults(func=cmd_seed_demo)
     q = sub.add_parser("list-tasks"); q.add_argument("slug"); q.set_defaults(func=cmd_list_tasks)
     q = sub.add_parser("status"); q.add_argument("slug"); q.set_defaults(func=cmd_status)
+    q = sub.add_parser("metrics"); q.add_argument("slug"); q.add_argument("--json", action="store_true"); q.set_defaults(func=cmd_metrics)
     q = sub.add_parser("ready"); q.add_argument("slug"); q.add_argument("--team"); q.set_defaults(func=cmd_ready)
     q = sub.add_parser("start-task"); q.add_argument("slug"); q.add_argument("task_id"); q.add_argument("--assignee", required=True); q.set_defaults(func=cmd_start)
     q = sub.add_parser("block-task"); q.add_argument("slug"); q.add_argument("task_id"); q.add_argument("--reason", required=True); q.set_defaults(func=cmd_block)

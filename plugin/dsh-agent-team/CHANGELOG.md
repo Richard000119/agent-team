@@ -1,5 +1,18 @@
 # 变更记录 · dsh-agent-team
 
+## 0.7.17 — 2026-11-30
+
+- **流程瘦身与角色边界收紧**（`src/identity-prompts.js`、`templates/prompts/identity-descriptors.md`、`templates/tracker/agent_team.py`）：
+  - 明确禁止总指挥/项目指挥代做源码与环境侦察或撰写长篇交接文档，约束单次派工正文 ≤ 1,200 字、只读分析产物 ≤ 300 行，要求派发后立即结束当前回合。
+  - 优先复用固定岗位（`role:analyst/dev/qa/reviewer/audit`），禁止同任务反复新建重绑；无写冲突任务勿强绑 `depends_on`，声明依赖时必须等上游审核通过（`completed`）后再派下游。
+  - 确立分级审核纪律：仅核心验收未满足、实质结论错误或缺少关键产物/证据时退回，纯格式/编号/措辞问题记非阻塞备注直接放行。
+- **自动决策引擎与回传链路防隐患加固**（`src/auto-decision.js`、`src/background-sweeps.js`、`src/core.js`、`src/index.js`）：
+  - `resolveDecisionTarget` 新增自定义审核槽位识别（`role:*(reviewer|audit|审核|复核|审计)`）及基于 `excludeSessionId` 的硬防自审守卫。
+  - 新增 `recentAssistantText(events, 18000, 8)` 防止多轮交错回复覆盖早先 `[AUTO-DECISION-VERDICT]` 裁决。
+  - 新增单会话在途审核并发上限（`maxConcurrentAuditsPerSession`，默认 `1`）、审核超时自动升级止损（`auditTimeoutMinutes`，默认 `20` 分钟）与 `state.dispatched` 200 条有界裁剪。
+  - `[[DSH-AGENT-TEAM-RESULT]]` 自动回传附带错误码与 `max-tokens` / `429 RATE_LIMIT` 止损建议；后台巡检补齐 2 小时内 `callerSessionId` 丢失/失败回调的自动补发兜底。
+- **账本 CLI 阻塞诊断与效率体检**（`templates/tracker/agent_team.py`）：`start-task` / `status` 直接标出 `[waiting-review-dep]` 审核依赖卡点；新增 `metrics <slug> [--json]` 统计领取/执行/等审/返工耗时、待审队列及超大文本产物告警。
+
 ## 0.7.16 — 2026-11-30
 
 - 新增 **全自动决策闭环引擎（`src/auto-decision.js`）** 与后端接口（`auto-decision-status` / `auto-decision-config` / `auto-decision-run`）及 12 秒后台自动巡检（`src/background-sweeps.js`）：

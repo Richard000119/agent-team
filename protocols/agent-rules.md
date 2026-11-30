@@ -20,7 +20,11 @@
 7. Never claim tests, tool calls, or artifacts that were not actually produced.
 8. Escalate missing inputs, cross-team conflicts, destructive actions, and repeated failure to Commander.
 9. Keep prompts scoped to the task. Do not copy unrelated project context into worker prompts.
-10. Commander coordinates, resolves authorized project decisions, and summarizes evidence; do not implement or test delegated specialist tasks. Declare project completion only after all required tasks and independent reviews are recorded in the ledger and QA evidence is checked.
+10. Commander coordinates, resolves authorized project decisions, and summarizes evidence; do not implement or test delegated specialist tasks, and do not perform redundant code/environment reconnaissance on behalf of workers. Declare project completion only after all required tasks and independent reviews are recorded in the ledger and QA evidence is checked.
+11. Keep dispatches and artifacts concise: dispatch prompts should stay within ~1,200 characters (referencing paths instead of pasting raw dumps), and read-only analysis/review artifacts should stay concise (≤300 lines unless explicitly requested). Avoid redundant multi-tier re-verification of facts already recorded with commit/line evidence.
+12. Reuse persistent workspace role slots (`analyst`, `dev`, `qa`, `reviewer`, `audit`) instead of inventing one-off per-task role names. Do not declare `depends_on` between tasks that have no write conflict and can run in parallel; when `depends_on` is declared, complete independent review (`completed`) before dispatching the downstream worker so `start-task` cannot deadlock.
+13. Reject only on substantive defects (unmet acceptance criteria, factual/functional errors, missing artifacts or unverified claims). Record purely formatting, wording, or minor documentation nits as non-blocking notes and approve.
+14. On `max-tokens` truncation, rotate to a fresh session with a concise handoff rather than continuing the bloated conversation; on `RATE_LIMIT` (429), pause retries and switch models or escalate instead of looping.
 
 ## DSH delegation contract
 

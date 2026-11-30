@@ -8,6 +8,7 @@ import {
   parseAuditVerdict,
   createAutoDecisionEngine,
 } from '../src/auto-decision.js'
+import { recentAssistantText } from '../src/core.js'
 
 function makeTempWorkspace() {
   const dir = mkdtempSync(join(tmpdir(), 'auto-decision-test-'))
@@ -199,4 +200,72 @@ test('createAutoDecisionEngine executes full autonomous approve, reject+rework, 
   } finally {
     rmSync(ws, { recursive: true, force: true })
   }
+})
+
+test('auto-decision enforces per-session concurrency cap, blocks self-review, and escalates timed-out audits', async () => {
+  const ws = makeTempWorkspace()
+  try {
+    writeFileSync(join(ws, 'projects', 'demo', 'artifacts', 'a.md'), '# A\n', 'utf8')
+    const deliveries = []
+    const tasks = [
+      { id: 'T-SELF', title: 'Self-review attempt', status: 'review', assignee: 'sess-same', artifacts: ['artifacts/a.md'], updated_at: '2026-11-30T01:00:00Z', depends_on: [] },
+      { id: 'T-Q1', title: 'Queued 1', status: 'review', assignee: 'sess-dev-1', artifacts: ['artifacts/a.md'], updated_at: '2026-11-30T01:00:00Z', depends_on: [] },
+      { id: 'T-Q2', title: 'Queued 2', status: 'review', assignee: 'sess-dev-2', artifacts: ['artifacts/a.md'], updated_at: '2026-11-30T01:00:00Z', depends_on: [] },
+    ]
+    const engine = createAutoDecisionEngine({
+      scopes: async () => [{ workspaceId: 'ws-1', root: ws }],
+      resolveScope: async workspaceId => ({ workspaceId, root: ws }),
+      readLedger: async () => ({ ok: true, projects: [{ slug: 'demo', tasks }] }),
+      readEvidence: async () => ({ tasks: [] }),
+      runCommand: async () => ({ ok: true }),
+      resolveDecisionTarget: async (_wsId, _root, _roleKey, opts = {}) => {
+        if (opts.excludeSessionId === 'sess-same') return { sessionId: 'sess-same', source: 'fallback', label: '同一会话' }
+        return { sessionId: 'sess-audit', source: 'role:custom-reviewer', label: '角色 custom-reviewer' }
+      },
+      resolveCommanderTarget: async () => ({ sessionId: 'sess-cmd', source: 'project-commander', label: '项目指挥' }),
+      inspectSession: async () => 'still thinking without verdict',
+      deliver: {
+        available: () => true,
+        deliver: async payload => { deliveries.push(payload); return { status: 'accepted' } },
+      },
+    })
+
+    await engine.configure('ws-1', { enabled: true, maxConcurrentAuditsPerSession: 1, auditTimeoutMinutes: 1 })
+    const c1 = await engine.sweepAll()
+    // T-SELF blocked from self-review (escalated); T-Q1 dispatched; T-Q2 deferred due to concurrency cap=1
+    assert.equal(c1[0].summary.escalated, 1)
+    assert.equal(c1[0].summary.dispatched, 1)
+    assert.equal(c1[0].summary.skipped, 1)
+    assert.ok(c1[0].actions.some(a => a.taskId === 'T-SELF' && a.action === 'no-decision-session'))
+    assert.ok(c1[0].actions.some(a => a.taskId === 'T-Q1' && a.action === 'dispatch-audit'))
+    assert.ok(c1[0].actions.some(a => a.taskId === 'T-Q2' && a.action === 'audit-session-busy'))
+    assert.equal(deliveries.filter(d => d.sessionId === 'sess-audit').length, 1)
+
+    // Backdate T-Q1's dispatchedAt to trigger timeout escalation, which should free the slot for T-Q2
+    const stateFile = join(ws, '.agent-team-manager', 'auto-decision.json')
+    const { readFileSync } = await import('node:fs')
+    const raw = JSON.parse(readFileSync(stateFile, 'utf8'))
+    for (const rec of Object.values(raw.dispatched)) {
+      if (rec.status === 'dispatched') rec.dispatchedAt = new Date(Date.now() - 5 * 60 * 1000).toISOString()
+    }
+    writeFileSync(stateFile, JSON.stringify(raw, null, 2), 'utf8')
+
+    const c2 = await engine.sweepAll()
+    assert.ok(c2[0].actions.some(a => a.taskId === 'T-Q1' && a.action === 'audit-timeout-escalate'))
+    assert.ok(c2[0].actions.some(a => a.taskId === 'T-Q2' && a.action === 'dispatch-audit'))
+    assert.ok(deliveries.some(d => d.sessionId === 'sess-cmd' && d.text.includes('审核超时告警')))
+  } finally {
+    rmSync(ws, { recursive: true, force: true })
+  }
+})
+
+test('recentAssistantText preserves verdicts across interleaved assistant messages', () => {
+  const events = [
+    { type: 'assistant/message', data: { content: '[AUTO-DECISION-VERDICT]\nTASK: demo/T-1\nVERDICT: APPROVE\nRISK: LOW\nREASON: First ok\n[/AUTO-DECISION-VERDICT]' } },
+    { type: 'assistant/message', data: { content: 'Acknowledged next task T-2, inspecting now...' } },
+  ]
+  const combined = recentAssistantText(events, 18000, 8)
+  const parsed = parseAuditVerdict(combined, { slug: 'demo', taskId: 'T-1' })
+  assert.equal(parsed?.verdict, 'APPROVE')
+  assert.equal(parsed?.risk, 'LOW')
 })

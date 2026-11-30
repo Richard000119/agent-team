@@ -128,18 +128,33 @@ export function runBridge(python, bridge, workspace, payload) {
 // The last thing the assistant said in a session, from either a live snapshot or a
 // persisted event list. Commanders report with this text, so it must be the same
 // extraction the workbench shows; nothing here may invent content.
+function extractAssistantMessageText(event) {
+  if (event?.type !== 'assistant/message') return ''
+  const content = event.data?.content ?? event.data?.message?.content
+  return typeof content === 'string' ? content : Array.isArray(content)
+    ? content.filter(part => part && part.type === 'text' && typeof part.text === 'string').map(part => part.text).join('\n')
+    : ''
+}
 export function lastAssistantText(events, limit = 2000) {
   const list = Array.isArray(events) ? events : []
   for (let i = list.length - 1; i >= 0; i -= 1) {
-    const event = list[i]
-    if (event?.type !== 'assistant/message') continue
-    const content = event.data?.content ?? event.data?.message?.content
-    const messageText = typeof content === 'string' ? content : Array.isArray(content)
-      ? content.filter(part => part && part.type === 'text' && typeof part.text === 'string').map(part => part.text).join('\n')
-      : ''
+    const messageText = extractAssistantMessageText(list[i])
     if (messageText.trim()) return messageText.trimEnd().slice(-Math.max(1, limit))
   }
   return ''
+}
+// Collect the last several assistant replies in chronological order so structured
+// verdict parsers are not blinded when an audit session handles interleaved turns.
+export function recentAssistantText(events, limit = 18000, maxMessages = 8) {
+  const list = Array.isArray(events) ? events : []
+  const picked = []
+  for (let i = list.length - 1; i >= 0 && picked.length < Math.max(1, maxMessages); i -= 1) {
+    const messageText = extractAssistantMessageText(list[i]).trim()
+    if (messageText) picked.push(messageText)
+  }
+  if (!picked.length) return ''
+  const joined = picked.reverse().join('\n\n---\n\n')
+  return joined.length > Math.max(1, limit) ? joined.slice(-Math.max(1, limit)) : joined
 }
 export function sessionView(session) {
   if (!session) return { activity:'inactive', lastText:'', lastEventTime:null }

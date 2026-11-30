@@ -254,6 +254,27 @@ raise SystemExit(m.main())
                     self.assertTrue(excl_path.is_file())
             self.assertFalse(excl_path.exists())
 
+    def test_status_start_and_metrics_surface_review_dep_deadlock_and_bloat(self):
+        self.add("A")
+        self.add("B", deps="A", role="test_engineer", team_name="qa")
+        self.start("A")
+        (self.project / "artifacts" / "big.md").write_text("x" * (35 * 1024), encoding="utf-8")
+        (self.project / "artifacts" / "report.docx").write_bytes(b"0" * (40 * 1024))
+        self.cli("complete-task", "demo", "A", "--summary", "done", "--artifact", "artifacts/big.md", "--artifact", "artifacts/report.docx")
+
+        err = self.start("B", code=2)
+        self.assertIn("A[review]", err)
+        self.assertIn("review-task --approve", err)
+
+        st = self.cli("status", "demo")
+        self.assertIn("[waiting-review-dep]", st)
+        self.assertIn("等待审核解锁: A", st)
+
+        metrics_json = json.loads(self.cli("metrics", "demo", "--json"))
+        self.assertEqual(metrics_json["review_queue"], ["A"])
+        self.assertEqual(metrics_json["waiting_review_deps"], [{"task_id": "B", "waiting_on": ["A"]}])
+        self.assertEqual([row["path"] for row in metrics_json["oversized_artifacts"]], ["artifacts/big.md"])
+
 
 if __name__ == "__main__":
     unittest.main()
