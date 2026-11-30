@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { join } from 'node:path'
-import { lastAssistantText } from './core.js'
+import { fail, lastAssistantText, sameRealPath } from './core.js'
 import { createDispatchStore } from './model-dispatch-store.js'
 import { pollEvery } from './poll-scheduler.js'
 import { reportText } from './report-text.js'
@@ -9,6 +10,8 @@ import { createSessionDelivery } from './session-delivery.js'
 import { createDurableInspectAdapter } from './session-inspect-durable.js'
 import { createLedgerSyncWake } from './ledger-sync-wake.js'
 import { createSessionRootStore } from './session-root-store.js'
+import { readEvidenceIndex } from './evidence-index.js'
+import { createAutoDecisionEngine } from './auto-decision.js'
 import { advanceCursor, appendResult, readCommands, resolveTaskRef } from './worker-queue.js'
 
 const MAX_LEGACY_REPORTED = 2000
@@ -28,11 +31,123 @@ export function createBackgroundSweeps({
   serviceOf,
   dispatchStoreFor,
   callModelDispatch,
+  bridgeRunner = null,
 }) {
   const reportWorkStores = new Map()
   const durableInspect = createDurableInspectAdapter({ lookup: name => serviceOf(ctx, name) })
   const legacyReportPath = join(workspaceRoot, '.agent-team-model-dispatch', 'legacy-reports.jsonl')
   const legacyReported = new Set()
+
+  function readOrgProjectSafe(canonicalRoot, workspaceId) {
+    try {
+      const raw = JSON.parse(readFileSync(join(canonicalRoot, '.agent-team-manager', 'org.json'), 'utf8'))
+      return raw?.projects?.[workspaceId] ?? null
+    } catch {
+      return null
+    }
+  }
+
+  function listRootBindingsSafe() {
+    let roots = null
+    try {
+      roots = createSessionRootStore({ root: workspaceRoot, readOnly: true })
+      return roots.listBindings()
+    } catch {
+      return []
+    } finally {
+      try { roots?.close() } catch { /* ignore */ }
+    }
+  }
+
+  async function resolveAutoScopes() {
+    const list = ctx.workspaceRegistry?.list?.() ?? []
+    const scopes = []
+    if (typeof multi === 'function' && multi()) {
+      for (const row of list) {
+        try {
+          const context = await contexts.resolveContext(row.id, 'workspace-status')
+          if (context.initialized && context.writable && context.capabilities.ledgerWrite) {
+            scopes.push({ root: context.canonicalRoot, workspaceId: row.id })
+          }
+        } catch { /* isolate unavailable workspaces */ }
+      }
+      return scopes
+    }
+    for (const row of list) {
+      try {
+        if (await sameRealPath(row.path, workspaceRoot)) {
+          scopes.push({ root: await realpath(row.path), workspaceId: row.id })
+        }
+      } catch { /* ignore */ }
+    }
+    return scopes
+  }
+
+  async function resolveAutoScope(workspaceId, operation) {
+    if (typeof multi === 'function' && multi()) {
+      const context = await contexts.resolveContext(workspaceId, operation)
+      return { workspaceId: context.workspaceId, root: context.canonicalRoot }
+    }
+    const row = ctx.workspaceRegistry?.get?.(workspaceId)
+    if (!row) throw fail('未知工作区', 403, 'WORKSPACE_FORBIDDEN')
+    if (!(await sameRealPath(row.path, workspaceRoot))) {
+      throw fail('当前未启用多工作区账本，仅支持主工作区自动决策', 403, 'WORKSPACE_FORBIDDEN')
+    }
+    return { workspaceId: row.id, root: await realpath(row.path) }
+  }
+
+  async function resolveDecisionTarget(workspaceId, canonicalRoot, auditRoleKey = 'audit') {
+    const projectOrg = readOrgProjectSafe(canonicalRoot, workspaceId)
+    const orgRoles = projectOrg?.roles && typeof projectOrg.roles === 'object' ? projectOrg.roles : {}
+    for (const key of [auditRoleKey, 'audit', 'reviewer', 'qa']) {
+      const slot = key ? orgRoles[key] : null
+      if (slot?.sessionId) return { sessionId: slot.sessionId, source: `org:${key}`, label: `组织角色 ${key}` }
+    }
+    const bindings = listRootBindingsSafe()
+    for (const slotName of [`role:${auditRoleKey}`, 'role:audit', 'role:reviewer', 'role:qa']) {
+      const row = bindings.find(item => item.slot === slotName && item.scope === workspaceId)
+      if (row?.sessionId) return { sessionId: row.sessionId, source: slotName, label: `角色 ${slotName.slice(5)}` }
+    }
+    const commander = bindings.find(item => item.slot === 'project-commander' && item.scope === workspaceId)
+    if (commander?.sessionId) return { sessionId: commander.sessionId, source: 'project-commander', label: '项目指挥（代审）' }
+    if (projectOrg?.commander?.sessionId) return { sessionId: projectOrg.commander.sessionId, source: 'org:commander', label: '项目指挥（代审）' }
+    const overall = bindings.find(item => item.slot === 'overall-commander')
+    if (overall?.sessionId) return { sessionId: overall.sessionId, source: 'overall-commander', label: '总指挥（代审）' }
+    return null
+  }
+
+  async function resolveCommanderTarget(workspaceId, canonicalRoot) {
+    const bindings = listRootBindingsSafe()
+    const commander = bindings.find(item => item.slot === 'project-commander' && item.scope === workspaceId)
+    if (commander?.sessionId) return { sessionId: commander.sessionId, source: 'project-commander', label: '项目指挥' }
+    const projectOrg = readOrgProjectSafe(canonicalRoot, workspaceId)
+    if (projectOrg?.commander?.sessionId) return { sessionId: projectOrg.commander.sessionId, source: 'org:commander', label: '项目指挥' }
+    return null
+  }
+
+  const autoDecision = createAutoDecisionEngine({
+    scopes: resolveAutoScopes,
+    resolveScope: resolveAutoScope,
+    readLedger: async scope => {
+      if (!bridgeRunner) throw fail('账本桥接器不可用', 503, 'BRIDGE_UNAVAILABLE')
+      return bridgeRunner.run(scope.root, { action: 'snapshot' })
+    },
+    readEvidence: readEvidenceIndex,
+    runCommand: async (root, argv) => {
+      if (!bridgeRunner) throw fail('账本桥接器不可用', 503, 'BRIDGE_UNAVAILABLE')
+      return bridgeRunner.run(root, { action: 'command', argv })
+    },
+    resolveDecisionTarget,
+    resolveCommanderTarget,
+    inspectSession: async sessionId => {
+      const snap = await durableInspect.inspect(sessionId, {})
+      return lastAssistantText(snap?.events ?? [], 6000)
+    },
+    deliver: {
+      available: () => typeof serviceOf(ctx, 'sessionController')?.prompt === 'function',
+      deliver: input => createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver(input),
+    },
+  })
   const ledgerSyncWake = createLedgerSyncWake({
     enabled: config.ledgerSync?.enabled === true,
     wake: config.ledgerSync?.wake === true,
@@ -234,12 +349,14 @@ export function createBackgroundSweeps({
     const stopModel = pollEvery('model-report-sweep', 15000, sweepModelReports, { logger: ctx.logger })
     const stopLegacy = pollEvery('legacy-report-sweep', 15000, sweepLegacyReports, { logger: ctx.logger })
     const stopQueue = pollEvery('dispatch-queue', 10000, processDispatchQueue, { logger: ctx.logger })
+    const stopAutoDecision = pollEvery('auto-decision-sweep', 12000, autoDecision.sweepAll, { logger: ctx.logger })
     return () => {
       stopLedger()
       ledgerSyncWake.setRunning(false)
       stopModel()
       stopLegacy()
       stopQueue()
+      stopAutoDecision()
       for (const store of reportWorkStores.values()) {
         try { store.close?.() } catch { /* already closed */ }
       }
@@ -247,5 +364,5 @@ export function createBackgroundSweeps({
     }
   }
 
-  return { sweepModelReports, sweepLegacyReports, processDispatchQueue, ledgerSyncWake, start }
+  return { sweepModelReports, sweepLegacyReports, processDispatchQueue, ledgerSyncWake, autoDecision, start }
 }

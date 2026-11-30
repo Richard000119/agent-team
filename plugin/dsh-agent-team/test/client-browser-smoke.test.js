@@ -39,6 +39,7 @@ function createMockWorkbenchServer() {
   ]
   const batchId = 'batch-smoke-001'
   const apiCalls = []
+  let autoDecisionEnabled = false
 
   const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>DSH Agent Team Smoke</title>
 <style>html,body,#root{margin:0;height:100%;font-family:system-ui,sans-serif;background:#fff;color:#111}</style>
@@ -254,6 +255,23 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
         return { ok: true, commands: [], records: [], subscription: { available: true }, errors: [] }
       case 'command':
         return { ok: true, output: 'ok' }
+      case 'auto-decision-status':
+        return {
+          ok: true,
+          workspaceId: body.workspaceId,
+          policy: { enabled: autoDecisionEnabled, autoApproveOnAuditPass: true, autoRejectAndRework: true, autoWakeDownstream: true, maxAutoRework: 2, reviewerName: 'auto-decision-agent', auditRoleKey: 'audit' },
+          decisionTarget: { sessionId: 'sess-alpha-cmd', source: 'project-commander', label: '项目指挥（代审）' },
+          commanderTarget: { sessionId: 'sess-alpha-cmd', source: 'project-commander', label: '项目指挥' },
+          reviewTasks: [{ slug: 'demo-mission', taskId: 'T-REV', title: '待审核交付任务', preflight: { verdict: 'ready_approve', label: '🟢 可通过', tone: 'ok', reason: '产物齐备且审核报告已确认通过' } }],
+          lastSweepAt: new Date().toISOString(),
+          lastSummary: { approved: 1, rejected: 0, dispatched: 0, escalated: 0, skipped: 0 },
+          history: [{ at: new Date().toISOString(), action: 'auto-approve', slug: 'demo-mission', taskId: 'T-REV', reason: '预检通过' }],
+        }
+      case 'auto-decision-config':
+        autoDecisionEnabled = body.policy?.enabled === true
+        return { ok: true, workspaceId: body.workspaceId, policy: { enabled: autoDecisionEnabled, autoApproveOnAuditPass: true, autoRejectAndRework: true, autoWakeDownstream: true, maxAutoRework: 2 } }
+      case 'auto-decision-run':
+        return { ok: true, workspaceId: body.workspaceId, skipped: false, summary: { approved: 1, rejected: 0, dispatched: 0, escalated: 0, skipped: 0, reworked: 0, woken: 1 }, actions: [] }
       default:
         return { ok: true }
     }
@@ -431,7 +449,14 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   await page.locator('[aria-label="批量切换模型"] button[aria-label="关闭"]').click()
   await page.waitForFunction(() => !document.querySelector('[aria-label="批量切换模型"]'), { timeout: 5000 })
 
-  // 4b2. Verify inline ledger review-task approve flow inside QuickActionCenter.
+  // 4b2. Verify inline ledger review-task approve flow inside QuickActionCenter + full autonomous decision toggle/run.
+  await page.locator('[aria-label="全自动决策闭环控制"] button', { hasText: '开启全自动决策' }).click()
+  await page.waitForFunction(() => document.body.innerText.includes('已开启全自动决策闭环'), { timeout: 5000 })
+  assert.ok(apiCalls.some(c => c.action === 'auto-decision-config' && c.workspaceId === 'ws-alpha'), 'toggle must call auto-decision-config')
+  await page.locator('[aria-label="全自动决策闭环控制"] button', { hasText: '⚡ 立即巡检并结单' }).click()
+  await page.waitForFunction(() => document.body.innerText.includes('自动决策巡检完成：自动通过 1'), { timeout: 5000 })
+  assert.ok(apiCalls.some(c => c.action === 'auto-decision-run' && c.workspaceId === 'ws-alpha'), 'run button must call auto-decision-run')
+
   await page.locator('[aria-label="快捷处置分类"] button', { hasText: '待审核' }).click()
   await page.locator('[aria-label="快捷处置与任务拉起中心"] button', { hasText: '账本审核结单' }).click()
   await page.locator('[aria-label="快捷处置与任务拉起中心"] input[aria-label="审核意见"]').fill('核验产物完整，通过结单')

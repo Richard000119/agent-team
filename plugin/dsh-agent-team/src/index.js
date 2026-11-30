@@ -1032,6 +1032,7 @@ export function apply(ctx, config) {
     contexts,
     serviceOf,
     dispatchStoreFor,
+    bridgeRunner,
     callModelDispatch: async body => {
       const response = await modelDispatchRoute.fetch(new Request('http://local/api/agent-team/model-dispatch', {
         method: 'POST',
@@ -1049,7 +1050,7 @@ export function apply(ctx, config) {
         if (request.method==='GET') {
           const workspaces = await workspacesList()
           const aiDraftCapability=await aiDraft.probe()
-          return Response.json({ok:true,version,capabilities:[...capabilities,'task-dispatch-status','task-dispatch-reconcile',...(flags.unifiedDispatch?['task-dispatch']:[]),'batch-create','batch-dispatch-target','batch-get','batch-reconcile','batch-attach-dispatch'],features:{...flags},taskDispatch:{enabled:flags.unifiedDispatch===true,status:true,reconcile:true,reason:flags.unifiedDispatch?null:'DISPATCH_DISABLED'},batch:{actions:batchApi.capabilities.actions,objectLevelAuthorization:true,recoveryByOperationId:true},ledgerSync:backgroundSweeps.ledgerSyncWake.capabilities(),sessionLink:sessionLink.capabilities(),p0:p0.capabilities,aiDraft:aiDraftCapability,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
+          return Response.json({ok:true,version,capabilities:[...capabilities,'auto-decision','task-dispatch-status','task-dispatch-reconcile',...(flags.unifiedDispatch?['task-dispatch']:[]),'batch-create','batch-dispatch-target','batch-get','batch-reconcile','batch-attach-dispatch'],features:{...flags},taskDispatch:{enabled:flags.unifiedDispatch===true,status:true,reconcile:true,reason:flags.unifiedDispatch?null:'DISPATCH_DISABLED'},batch:{actions:batchApi.capabilities.actions,objectLevelAuthorization:true,recoveryByOperationId:true},ledgerSync:backgroundSweeps.ledgerSyncWake.capabilities(),sessionLink:sessionLink.capabilities(),p0:p0.capabilities,aiDraft:aiDraftCapability,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
         }
         let body
         try { body = await readBody(request) } catch(error) {
@@ -1154,6 +1155,19 @@ export function apply(ctx, config) {
         // resolve the per-root hostReadonly + mapping (c2 §1.2A, c7 #8/#9).
         if (body.action === 'collab-status') {
           return Response.json(await collabHandlers.collabStatus(body, registered), { headers })
+        }
+        if (body.action === 'auto-decision-status') {
+          return Response.json(await backgroundSweeps.autoDecision.status(registered.id), { headers })
+        }
+        if (body.action === 'auto-decision-config') {
+          return Response.json(await backgroundSweeps.autoDecision.configure(registered.id, body.policy ?? body), { headers })
+        }
+        if (body.action === 'auto-decision-run') {
+          return Response.json(await backgroundSweeps.autoDecision.runCycle(registered.id, {
+            force: body.force !== false,
+            slug: typeof body.slug === 'string' && body.slug.trim() ? body.slug.trim() : null,
+            taskId: typeof body.taskId === 'string' && body.taskId.trim() ? body.taskId.trim() : null,
+          }), { headers })
         }
         if (body.action === 'project-commanders-ensure' || body.action === 'workspaces-ensure') {
           return Response.json(await collabHandlers.ensureWorkspacesOrCommanders(body), { headers })

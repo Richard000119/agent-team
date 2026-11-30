@@ -1103,6 +1103,9 @@ export function buildClient(React) {
     const outcomeReader = useRef(null)
     const [form, setForm] = useState({ workspaceId: '', kind: 'decision', title: '', detail: '' })
     const [chainReview, setChainReview] = useState({ reviewer: 'owner', feedback: '', confirm: false })
+    const [autoDecision, setAutoDecision] = useState(null)
+    const [autoDecisionBusy, setAutoDecisionBusy] = useState(false)
+    const [autoDecisionRev, setAutoDecisionRev] = useState(0)
     const [mutationError, setMutationError] = useState('')
     const [busy, setBusy] = useState(false)
     const [notice, setNotice] = useState('')
@@ -1202,6 +1205,16 @@ export function buildClient(React) {
         if(!cancelled&&!controller.signal.aborted){setShell(result);if(result.missionsFresh)onMissions?.(result.missions)}
       };read();return()=>{cancelled=true;controller.abort()}
     },[active,workspaceId,data,shellVersion,capabilities,workspaces])
+    useEffect(() => {
+      if (!active || !enabled || !workspaceId) { setAutoDecision(null); return }
+      const controller = new AbortController()
+      api({ workspaceId, action: 'auto-decision-status' }, controller.signal).then(res => {
+        if (!controller.signal.aborted && alive.current && res?.ok) setAutoDecision(res)
+      }).catch(() => {
+        if (!controller.signal.aborted && alive.current) setAutoDecision(null)
+      })
+      return () => controller.abort()
+    }, [active, enabled, workspaceId, lastSuccess, autoDecisionRev])
     // Runtime outcomes are read whenever Command rows can render (cockpit
     // outcome strip, chain modal, archive). `data` identity changes once per
     // overview refresh, so this follows the existing rhythm exactly.
@@ -1733,6 +1746,45 @@ export function buildClient(React) {
             })) : h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12.5 } }, taskCounts.done === taskCounts.total ? '当前工作区所有已登记任务均已完成。' : `当前无进行中/待审核/阻塞任务，尚有 ${taskCounts.pending} 项待开始任务。`),
           activeTasks.length > 5 ? h('button', { type: 'button', className: 'atw-link', style: { alignSelf: 'flex-start' }, onClick: () => setProgressExpanded(v => !v) }, progressExpanded ? '收起为前 5 项' : `展开全部 ${activeTasks.length} 项推进中任务`) : null)
       : null
+    async function toggleAutoDecision(nextEnabled) {
+      if (!workspaceId || autoDecisionBusy) return
+      setAutoDecisionBusy(true); setMutationError('')
+      try {
+        await api({ workspaceId, action: 'auto-decision-config', policy: { enabled: Boolean(nextEnabled) } })
+        setAutoDecisionRev(v => v + 1)
+        if (nextEnabled) {
+          await api({ workspaceId, action: 'auto-decision-run', force: true }).catch(() => null)
+          refresh()
+          setAutoDecisionRev(v => v + 1)
+        }
+      } finally {
+        if (alive.current) setAutoDecisionBusy(false)
+      }
+    }
+    async function updateAutoDecisionPolicy(patch) {
+      if (!workspaceId || autoDecisionBusy) return
+      setAutoDecisionBusy(true); setMutationError('')
+      try {
+        await api({ workspaceId, action: 'auto-decision-config', policy: patch })
+        setAutoDecisionRev(v => v + 1)
+      } finally {
+        if (alive.current) setAutoDecisionBusy(false)
+      }
+    }
+    async function runAutoDecision(opts = {}) {
+      if (!workspaceId || autoDecisionBusy) return null
+      setAutoDecisionBusy(true); setMutationError(''); setNotice('')
+      try {
+        const res = await api({ workspaceId, action: 'auto-decision-run', force: true, ...(opts?.slug ? { slug: opts.slug } : {}), ...(opts?.taskId ? { taskId: opts.taskId } : {}) })
+        refresh()
+        setAutoDecisionRev(v => v + 1)
+        const s = res?.summary || {}
+        setNotice(`自动决策巡检完成：通过 ${s.approved || 0} · 退回返工 ${s.rejected || 0} · 派审 ${s.dispatched || 0} · 升级人工 ${s.escalated || 0}。`)
+        return res
+      } finally {
+        if (alive.current) setAutoDecisionBusy(false)
+      }
+    }
     async function quickBlockTask({ workspaceId: targetWsId, slug: targetSlug, taskId, reason }) {
       await api({ workspaceId: targetWsId, action: 'command', argv: ['block-task', targetSlug, taskId, '--reason', reason] })
       refresh()
@@ -1748,6 +1800,11 @@ export function buildClient(React) {
           workspaces: options,
           projects,
           bindings: array(bindings),
+          autoDecision,
+          autoDecisionBusy,
+          onToggleAutoDecision: toggleAutoDecision,
+          onUpdateAutoDecisionPolicy: updateAutoDecisionPolicy,
+          onRunAutoDecision: runAutoDecision,
           busy: busy || loading,
           onResumeTask: payload => onResumeTask?.(payload),
           onBlockTask: quickBlockTask,
@@ -1760,13 +1817,13 @@ export function buildClient(React) {
         progressOverview,
         h('div', { className: 'atw-cockpit'+(!teamRows.length?' has-empty-team':'')+(!commands.length?' has-empty-outcomes':'') },
           h('section', { className: 'atw-zone atw-zone-queue', 'aria-label': '待你决定' },
-            h('div', { className: 'atw-zone-head' }, h('h2', null, '待你决定'), h('span', { className: 'atw-cb info' }, '全局 '+totalCount), h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '按优先级与更新时间排序'), h('span', { className: 'atw-spacer' }), h('button', { type: 'button', onClick: () => setModal({ type: 'submit' }) }, '＋ 正式提交')),
+            h('div', { className: 'atw-zone-head' }, h('h2', null, '待你决定'), h('span', { className: 'atw-cb info' }, '全局 '+totalCount), h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '按优先级与更新时间排序'), h('span', { className: 'atw-spacer' }), workspaceId ? h('button', { type: 'button', disabled: busy || autoDecisionBusy, onClick: () => runAutoDecision({}) }, autoDecisionBusy ? '巡检中…' : '🤖 全自动巡检') : null, h('button', { type: 'button', onClick: () => setModal({ type: 'submit' }) }, '＋ 正式提交')),
             h('div', { className: 'atw-qlist' },
               ...(expandedQueue?queueItems:queueItems.slice(0,5)).map(item => h('article', { key: attentionKey(item), className: 'atw-qcard' },
                 prioBadge(item),
-                h('div', { className: 'atw-qttl' }, item.title || '未命名事项'),
+                h('div', { className: 'atw-qttl' }, item.title || '未命名事项', item.preflight ? h('span', { className: `atw-cb ${item.preflight.tone === 'warn' ? 'info' : item.preflight.tone}`, style: { marginLeft: 8, fontSize: 11 }, title: item.preflight.reason }, item.preflight.label) : null),
                 h('div', { className: 'atw-qmeta' }, `工作区 · ${title(item.workspaceId)} · ${sourceLabel[item.source] || item.source || '未知来源'} · ${date(item.createdAt || item.updatedAt)}`),
-                h('div', { className: 'atw-qwhy' }, `介入原因：${asText(item.reason) || '未提供'}。建议：`, h('strong', null, asText(item.suggestedAction) || '未提供')),
+                h('div', { className: 'atw-qwhy' }, item.preflight ? `预检结论：${item.preflight.reason}` : `介入原因：${asText(item.reason) || '未提供'}。建议：`, item.preflight ? null : h('strong', null, asText(item.suggestedAction) || '未提供')),
                 h('div', { className: 'atw-qrel' }, downstream(item).length ? `下游 ${downstream(item).map(command => `${command.id} ${{ submitted: '已提交', accepted: '已接收', failed: '投递失败' }[command.status] || command.status}`).join(' · ')}` : '下游命令：无'),
                 h('div', { className: 'atw-qgo' }, h('button', { type: 'button', className: 'atw-primary', onClick: () => setModal({ type: 'chain', item }) }, kindAction[item.kind] || '处理'), h('button', { type: 'button', className: 'atw-link', onClick: () => setModal({ type: 'chain', item }) }, '证据')))),
               suggestions.length ? h('div', { className: 'atw-qsep' }, '建议关注 · 不计入上方计数') : null,

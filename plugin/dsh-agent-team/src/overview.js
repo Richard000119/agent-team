@@ -1,5 +1,6 @@
 import { decorateAttention, projectHealth } from './management.js'
 import { readEvidenceIndex } from './evidence-index.js'
+import { evaluateTaskPreflight } from './auto-decision.js'
 
 const COUNT_KEYS=['total','ok','missing','invalidPath','unreadable','tooLarge']
 const TASK_KEYS=['total','declared','covered','complete','noDeclared','invalidDeclaration']
@@ -93,6 +94,28 @@ export async function managementOverview({workspaces,observe,readLedger,items,ve
   // themselves (they are reported, not retried).
   let evidence
   if(workspace.tracker)evidence=await collectEvidence({workspace,ledger,readEvidence})
+  if(workspace.tracker && Array.isArray(ledger?.projects)){
+   const taskByKey=new Map()
+   const reviewCountBySlug=new Map()
+   for(const group of ledger.projects){
+    const slug=group?.slug
+    if(!slug || !Array.isArray(group.tasks))continue
+    let revCnt=0
+    for(const task of group.tasks){
+     if(task?.status==='review'){revCnt+=1;taskByKey.set(`${slug}:${task.id}`,task)}
+    }
+    reviewCountBySlug.set(slug,revCnt)
+   }
+   for(const item of attention){
+    if(item.source!=='ledger' || item.kind!=='review' || !item.slug || !item.taskId)continue
+    const task=taskByKey.get(`${item.slug}:${item.taskId}`)
+    if(!task)continue
+    const taskEvidence=evidence?.tasks?.find(row=>row.slug===item.slug && row.id===item.taskId) ?? null
+    try{
+     item.preflight=await evaluateTaskPreflight({workspacePath:workspace.path,slug:item.slug,task,taskEvidence,slugTaskCount:reviewCountBySlug.get(item.slug)||1})
+    }catch{ /* best effort read-only preflight */ }
+   }
+  }
   const latest=observed?.sessions?.filter(row=>row.lastText).sort((a,b)=>(Number(b.lastEventTime)||0)-(Number(a.lastEventTime)||0))[0]
   const project={...workspace,summary:observed?.summary ?? null,lastText:latest?.lastText || '',lastEventTime:latest?.lastEventTime ?? null,sessions:observed?.sessions?.map(({id,title,activity,loaded,lastText,lastEventTime,metrics,parentId,execution,recent})=>({id,title,activity,loaded,lastText,lastEventTime,metrics,parentId,execution,recent:(recent ?? []).slice(-12)})) ?? null,attention:attention.map(decorateAttention),errors:observed?.errors ?? [],partial:observed?.partial ?? observed?.coverage==='partial',...(!observed?{error:'本次观察失败，运行状态未知'}:{})}
   project.health=projectHealth(project,ledger,evidence)

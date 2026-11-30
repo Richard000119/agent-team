@@ -3364,6 +3364,11 @@ function createRecoveryCenterPanel(React, {
     workspaces = [],
     projects = [],
     bindings = [],
+    autoDecision = null,
+    autoDecisionBusy = false,
+    onToggleAutoDecision,
+    onUpdateAutoDecisionPolicy,
+    onRunAutoDecision,
     onResumeTask,
     onBlockTask,
     onReviewTask,
@@ -3381,6 +3386,7 @@ function createRecoveryCenterPanel(React, {
     const [reviewerName, setReviewerName] = useState('owner')
     const [reviewFeedback, setReviewFeedback] = useState('')
     const [reviewConfirm, setReviewConfirm] = useState(false)
+    const [showAutoPanel, setShowAutoPanel] = useState(false)
     const [actionBusyKey, setActionBusyKey] = useState('')
     const [feedback, setFeedback] = useState(null)
 
@@ -3390,6 +3396,59 @@ function createRecoveryCenterPanel(React, {
       bindings,
       scopeWorkspaceId: scope === 'current' ? workspaceId : '',
     })
+
+    // Map preflight diagnostics from autoDecision status and overview attention items
+    const preflightByKey = new Map()
+    for (const proj of array(projects)) {
+      for (const att of array(proj?.attention)) {
+        if (att?.source === 'ledger' && att?.kind === 'review' && att?.slug && att?.taskId && att?.preflight) {
+          preflightByKey.set(`${proj.id}:${att.slug}:${att.taskId}`, { preflight: att.preflight, dispatchStatus: null, dispatchReason: null })
+        }
+      }
+    }
+    if (autoDecision?.workspaceId && Array.isArray(autoDecision.reviewTasks)) {
+      for (const row of autoDecision.reviewTasks) {
+        if (row?.slug && row?.taskId) {
+          preflightByKey.set(`${autoDecision.workspaceId}:${row.slug}:${row.taskId}`, {
+            preflight: row.preflight || null,
+            dispatchStatus: row.dispatchStatus || null,
+            dispatchVerdict: row.dispatchVerdict || null,
+            dispatchReason: row.dispatchReason || null,
+          })
+        }
+      }
+    }
+
+    async function handleRunAuto(opts = {}) {
+      if (!onRunAutoDecision || autoDecisionBusy) return
+      setFeedback(null)
+      try {
+        const res = await onRunAutoDecision(opts)
+        const s = res?.summary || {}
+        setFeedback({
+          ok: true,
+          text: `自动决策巡检完成：自动通过 ${s.approved || 0} · 退回返工 ${s.rejected || 0}${s.reworked ? `（已派返工 ${s.reworked}）` : ''} · 派决策角色核验 ${s.dispatched || 0} · 升级人工 ${s.escalated || 0}${s.woken ? ` · 唤醒下游 ${s.woken}` : ''}`,
+        })
+      } catch (error) {
+        setFeedback({ ok: false, text: `自动决策巡检失败：${uiFailure(error)}` })
+      }
+    }
+
+    async function handleToggleAuto(nextEnabled) {
+      if (!onToggleAutoDecision || autoDecisionBusy) return
+      setFeedback(null)
+      try {
+        await onToggleAutoDecision(nextEnabled)
+        setFeedback({
+          ok: true,
+          text: nextEnabled
+            ? '已开启全自动决策闭环：后台每 12 秒自动预检产物、派发决策角色核验、自动通过/退回返工并唤醒下游；真机验证/高风险/超次返工项仍会升级给你拍板。'
+            : '已暂停全自动决策闭环（你仍可随时点击「立即自动巡检」手动触发一次）。',
+        })
+      } catch (error) {
+        setFeedback({ ok: false, text: `切换全自动决策失败：${uiFailure(error)}` })
+      }
+    }
 
     const attentionItems = items.filter(item => item.category === 'attention')
     const reviewItems = items.filter(item => item.category === 'review')
@@ -3474,16 +3533,88 @@ function createRecoveryCenterPanel(React, {
       ['ready', '待拉起', readyItems.length],
     ]
 
+    const autoPolicy = autoDecision?.policy || null
+    const autoEnabled = autoPolicy?.enabled === true
+    const autoBar = onToggleAutoDecision ? h('div', {
+      className: 'atw-auto-decision-bar',
+      'aria-label': '全自动决策闭环控制',
+      style: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        margin: '8px 0 4px',
+        padding: '9px 12px',
+        borderRadius: 8,
+        border: `1px solid ${autoEnabled ? 'color-mix(in srgb, var(--atw-ok, #16a34a) 38%, var(--atw-line))' : 'var(--atw-line)'}`,
+        background: autoEnabled ? 'color-mix(in srgb, var(--atw-ok, #16a34a) 6%, var(--atw-card))' : 'var(--atw-bg)',
+      },
+    },
+      h('div', { className: 'atw-row', style: { justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 } },
+        h('div', { className: 'atw-row', style: { flexWrap: 'wrap', gap: 6 } },
+          h('strong', { style: { fontSize: 12.5 } }, '🤖 全自动决策闭环'),
+          h('span', { className: `atw-cb ${autoEnabled ? 'ok' : 'info'}` }, autoEnabled ? '已开启（12s 后台巡检）' : '未开启'),
+          autoDecision?.decisionTarget
+            ? h('span', { className: 'atw-mini-badge', title: autoDecision.decisionTarget.sessionId }, `决策角色：${autoDecision.decisionTarget.label}`)
+            : h('span', { className: 'atw-mini-badge' }, '决策角色：未绑定（请先绑定审计/项目指挥会话）'),
+          autoDecision?.lastSummary
+            ? h('span', { className: 'atw-muted', style: { fontSize: 11.5 } },
+                `上次巡检：过 ${autoDecision.lastSummary.approved || 0} / 退 ${autoDecision.lastSummary.rejected || 0} / 派审 ${autoDecision.lastSummary.dispatched || 0} / 升人 ${autoDecision.lastSummary.escalated || 0}`)
+            : null),
+        h('div', { className: 'atw-row', style: { gap: 6 } },
+          h('button', {
+            type: 'button',
+            className: autoEnabled ? '' : 'atw-primary',
+            disabled: busy || autoDecisionBusy || !workspaceId,
+            onClick: () => handleToggleAuto(!autoEnabled),
+          }, autoDecisionBusy ? '处理中…' : autoEnabled ? '暂停全自动' : '开启全自动决策'),
+          onRunAutoDecision ? h('button', {
+            type: 'button',
+            disabled: busy || autoDecisionBusy || !workspaceId,
+            onClick: () => handleRunAuto({}),
+          }, '⚡ 立即巡检并结单') : null,
+          h('button', {
+            type: 'button',
+            className: 'atw-link',
+            onClick: () => setShowAutoPanel(v => !v),
+          }, showAutoPanel ? '收起策略与日志' : '策略与日志'))),
+      showAutoPanel && autoPolicy ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 6, borderTop: '1px dashed var(--atw-line)' } },
+        h('div', { className: 'atw-row', style: { flexWrap: 'wrap', gap: 12, fontSize: 12 } },
+          h('label', { className: 'atw-row' },
+            h('input', { type: 'checkbox', checked: autoPolicy.autoApproveOnAuditPass !== false, disabled: autoDecisionBusy, onChange: e => onUpdateAutoDecisionPolicy?.({ autoApproveOnAuditPass: e.target.checked }) }),
+            '预检/决策角色通过后自动结单（--approve）'),
+          h('label', { className: 'atw-row' },
+            h('input', { type: 'checkbox', checked: autoPolicy.autoRejectAndRework !== false, disabled: autoDecisionBusy, onChange: e => onUpdateAutoDecisionPolicy?.({ autoRejectAndRework: e.target.checked }) }),
+            '缺产物/退回时自动 --reject 并派发返工'),
+          h('label', { className: 'atw-row' },
+            h('input', { type: 'checkbox', checked: autoPolicy.autoWakeDownstream !== false, disabled: autoDecisionBusy, onChange: e => onUpdateAutoDecisionPolicy?.({ autoWakeDownstream: e.target.checked }) }),
+            '通过后自动唤醒下游就绪任务'),
+          h('label', { className: 'atw-row' },
+            '最大自动返工次数',
+            h('select', {
+              'aria-label': '最大自动返工次数',
+              value: String(autoPolicy.maxAutoRework ?? 2),
+              disabled: autoDecisionBusy,
+              onChange: e => onUpdateAutoDecisionPolicy?.({ maxAutoRework: Number(e.target.value) }),
+            }, ...[0, 1, 2, 3, 4, 5].map(n => h('option', { key: n, value: String(n) }, `${n} 次`))))),
+        h('div', { style: { fontSize: 11.5 } },
+          h('strong', { className: 'atw-muted' }, `最近自动决策日志（${array(autoDecision?.history).length}）`),
+          !array(autoDecision?.history).length
+            ? h('p', { className: 'atw-muted', style: { margin: '4px 0 0' } }, '尚无自动决策记录。')
+            : h('ul', { style: { margin: '4px 0 0', paddingLeft: 16, display: 'flex', flexDirection: 'column', gap: 3 } },
+                ...array(autoDecision.history).slice(0, 6).map((row, idx) => h('li', { key: `${row.at || idx}-${idx}`, className: 'atw-muted' },
+                  `${row.at ? date(row.at) + ' · ' : ''}[${row.action}] ${row.slug ? row.slug + '/' : ''}${row.taskId || ''} ${row.reason || ''}`))))) : null) : null
+
     return h('section', { className: 'atw-recovery-panel', 'aria-label': '快捷处置与任务拉起中心' },
       h('div', { className: 'atw-recovery-head' },
         h('div', { className: 'atw-row' },
           h('h2', null, '快捷处置与任务拉起'),
-          h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '一屏解决阻塞、停滞续跑与 Plan 额度换模型')),
+          h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '一屏解决阻塞、全自动决策结单与 Plan 额度换模型')),
         h('div', { className: 'atw-row' },
           h('div', { className: 'atw-view-switch', role: 'group', 'aria-label': '处置范围' },
             h('button', { type: 'button', 'aria-pressed': scope === 'all', onClick: () => setScope('all') }, '全部工作区'),
             h('button', { type: 'button', 'aria-pressed': scope === 'current', disabled: !workspaceId, onClick: () => setScope('current') }, '仅当前工作区')),
           h('button', { type: 'button', className: 'atw-primary', disabled: busy, onClick: () => onOpenBatchModelSwitch?.() }, '⚡ 批量换模型'))),
+      autoBar,
       h('div', { className: 'atw-recovery-tabs', role: 'tablist', 'aria-label': '快捷处置分类' },
         ...tabs.map(([key, label, count]) => h('button', {
           key,
@@ -3501,14 +3632,19 @@ function createRecoveryCenterPanel(React, {
                 : resolvedTab === 'in_progress' ? '当前没有进行中的未完结任务。'
                   : '当前没有依赖就绪的待拉起任务。')
         : h('div', { className: 'atw-recovery-grid' },
-            ...visibleItems.slice(0, 12).map(item => h('article', { key: item.key, className: 'atw-recovery-card', 'data-tone': item.badgeTone },
+            ...visibleItems.slice(0, 12).map(item => {
+              const diag = item.kind === 'review' && item.task ? preflightByKey.get(`${item.workspaceId}:${item.slug}:${item.task.id}`) : null
+              const pf = diag?.preflight || null
+              return h('article', { key: item.key, className: 'atw-recovery-card', 'data-tone': pf?.tone || item.badgeTone },
               h('div', { className: 'atw-row', style: { justifyContent: 'space-between' } },
                 h('div', { className: 'atw-row' },
                   h('span', { className: `atw-cb ${item.badgeTone === 'warn' ? 'info' : item.badgeTone}` }, item.badge),
+                  pf ? h('span', { className: `atw-cb ${pf.tone === 'warn' ? 'info' : pf.tone}`, title: pf.reason }, pf.label) : null,
+                  diag?.dispatchStatus === 'dispatched' ? h('span', { className: 'atw-mini-badge' }, '决策角色核验中…') : null,
                   h('strong', { className: 'atw-recovery-title', title: item.title }, item.title)),
                 h('span', { className: 'atw-muted', style: { fontSize: 11.5 } },
                   `${item.workspace?.title || item.workspaceId}${item.slug ? ' / ' + item.slug : ''}${item.updatedAt ? ' · ' + date(item.updatedAt) : ''}`)),
-              h('p', { className: 'atw-recovery-reason', title: item.reason }, item.reason),
+              h('p', { className: 'atw-recovery-reason', title: pf?.reason || item.reason }, pf?.reason || item.reason),
               blockingKey === item.key ? h('div', { className: 'atw-recovery-inline-form' },
                 h('input', {
                   type: 'text',
@@ -3533,11 +3669,17 @@ function createRecoveryCenterPanel(React, {
                   h('button', { type: 'button', className: 'atw-danger', disabled: actionBusyKey === item.key || !reviewConfirm || !reviewFeedback.trim(), onClick: () => confirmReview(item, false) }, '退回返工'),
                   h('button', { type: 'button', disabled: actionBusyKey === item.key, onClick: () => { setReviewingKey(''); setReviewConfirm(false) } }, '取消'))) : null,
               h('div', { className: 'atw-recovery-actions' },
-                item.kind === 'review' && item.task && onReviewTask && reviewingKey !== item.key ? h('button', {
+                item.kind === 'review' && item.task && onRunAutoDecision && item.workspaceId === workspaceId ? h('button', {
                   type: 'button',
                   className: 'atw-primary',
+                  disabled: busy || autoDecisionBusy,
+                  onClick: () => handleRunAuto({ slug: item.slug, taskId: item.task.id }),
+                }, '🤖 自动核验裁决') : null,
+                item.kind === 'review' && item.task && onReviewTask && reviewingKey !== item.key ? h('button', {
+                  type: 'button',
+                  className: onRunAutoDecision && item.workspaceId === workspaceId ? '' : 'atw-primary',
                   disabled: busy,
-                  onClick: () => { setReviewingKey(item.key); setReviewFeedback(''); setReviewConfirm(false); setBlockingKey('') },
+                  onClick: () => { setReviewingKey(item.key); setReviewFeedback(pf?.reason || ''); setReviewConfirm(false); setBlockingKey('') },
                 }, '账本审核结单') : null,
                 item.task ? h('button', {
                   type: 'button',
@@ -3582,7 +3724,8 @@ function createRecoveryCenterPanel(React, {
                   className: 'atw-link',
                   title: '在 DSH 原生聊天窗口打开此对话',
                   onClick: () => onOpenChat(item.sessionId),
-                }, '↗ 原生对话') : null)))))
+                }, '↗ 原生对话') : null))
+            })))
   }
 
   function BatchModelSwitchModal({
@@ -4950,6 +5093,9 @@ function buildClient(React) {
     const outcomeReader = useRef(null)
     const [form, setForm] = useState({ workspaceId: '', kind: 'decision', title: '', detail: '' })
     const [chainReview, setChainReview] = useState({ reviewer: 'owner', feedback: '', confirm: false })
+    const [autoDecision, setAutoDecision] = useState(null)
+    const [autoDecisionBusy, setAutoDecisionBusy] = useState(false)
+    const [autoDecisionRev, setAutoDecisionRev] = useState(0)
     const [mutationError, setMutationError] = useState('')
     const [busy, setBusy] = useState(false)
     const [notice, setNotice] = useState('')
@@ -5049,6 +5195,16 @@ function buildClient(React) {
         if(!cancelled&&!controller.signal.aborted){setShell(result);if(result.missionsFresh)onMissions?.(result.missions)}
       };read();return()=>{cancelled=true;controller.abort()}
     },[active,workspaceId,data,shellVersion,capabilities,workspaces])
+    useEffect(() => {
+      if (!active || !enabled || !workspaceId) { setAutoDecision(null); return }
+      const controller = new AbortController()
+      api({ workspaceId, action: 'auto-decision-status' }, controller.signal).then(res => {
+        if (!controller.signal.aborted && alive.current && res?.ok) setAutoDecision(res)
+      }).catch(() => {
+        if (!controller.signal.aborted && alive.current) setAutoDecision(null)
+      })
+      return () => controller.abort()
+    }, [active, enabled, workspaceId, lastSuccess, autoDecisionRev])
     // Runtime outcomes are read whenever Command rows can render (cockpit
     // outcome strip, chain modal, archive). `data` identity changes once per
     // overview refresh, so this follows the existing rhythm exactly.
@@ -5580,6 +5736,45 @@ function buildClient(React) {
             })) : h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12.5 } }, taskCounts.done === taskCounts.total ? '当前工作区所有已登记任务均已完成。' : `当前无进行中/待审核/阻塞任务，尚有 ${taskCounts.pending} 项待开始任务。`),
           activeTasks.length > 5 ? h('button', { type: 'button', className: 'atw-link', style: { alignSelf: 'flex-start' }, onClick: () => setProgressExpanded(v => !v) }, progressExpanded ? '收起为前 5 项' : `展开全部 ${activeTasks.length} 项推进中任务`) : null)
       : null
+    async function toggleAutoDecision(nextEnabled) {
+      if (!workspaceId || autoDecisionBusy) return
+      setAutoDecisionBusy(true); setMutationError('')
+      try {
+        await api({ workspaceId, action: 'auto-decision-config', policy: { enabled: Boolean(nextEnabled) } })
+        setAutoDecisionRev(v => v + 1)
+        if (nextEnabled) {
+          await api({ workspaceId, action: 'auto-decision-run', force: true }).catch(() => null)
+          refresh()
+          setAutoDecisionRev(v => v + 1)
+        }
+      } finally {
+        if (alive.current) setAutoDecisionBusy(false)
+      }
+    }
+    async function updateAutoDecisionPolicy(patch) {
+      if (!workspaceId || autoDecisionBusy) return
+      setAutoDecisionBusy(true); setMutationError('')
+      try {
+        await api({ workspaceId, action: 'auto-decision-config', policy: patch })
+        setAutoDecisionRev(v => v + 1)
+      } finally {
+        if (alive.current) setAutoDecisionBusy(false)
+      }
+    }
+    async function runAutoDecision(opts = {}) {
+      if (!workspaceId || autoDecisionBusy) return null
+      setAutoDecisionBusy(true); setMutationError(''); setNotice('')
+      try {
+        const res = await api({ workspaceId, action: 'auto-decision-run', force: true, ...(opts?.slug ? { slug: opts.slug } : {}), ...(opts?.taskId ? { taskId: opts.taskId } : {}) })
+        refresh()
+        setAutoDecisionRev(v => v + 1)
+        const s = res?.summary || {}
+        setNotice(`自动决策巡检完成：通过 ${s.approved || 0} · 退回返工 ${s.rejected || 0} · 派审 ${s.dispatched || 0} · 升级人工 ${s.escalated || 0}。`)
+        return res
+      } finally {
+        if (alive.current) setAutoDecisionBusy(false)
+      }
+    }
     async function quickBlockTask({ workspaceId: targetWsId, slug: targetSlug, taskId, reason }) {
       await api({ workspaceId: targetWsId, action: 'command', argv: ['block-task', targetSlug, taskId, '--reason', reason] })
       refresh()
@@ -5595,6 +5790,11 @@ function buildClient(React) {
           workspaces: options,
           projects,
           bindings: array(bindings),
+          autoDecision,
+          autoDecisionBusy,
+          onToggleAutoDecision: toggleAutoDecision,
+          onUpdateAutoDecisionPolicy: updateAutoDecisionPolicy,
+          onRunAutoDecision: runAutoDecision,
           busy: busy || loading,
           onResumeTask: payload => onResumeTask?.(payload),
           onBlockTask: quickBlockTask,
@@ -5607,13 +5807,13 @@ function buildClient(React) {
         progressOverview,
         h('div', { className: 'atw-cockpit'+(!teamRows.length?' has-empty-team':'')+(!commands.length?' has-empty-outcomes':'') },
           h('section', { className: 'atw-zone atw-zone-queue', 'aria-label': '待你决定' },
-            h('div', { className: 'atw-zone-head' }, h('h2', null, '待你决定'), h('span', { className: 'atw-cb info' }, '全局 '+totalCount), h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '按优先级与更新时间排序'), h('span', { className: 'atw-spacer' }), h('button', { type: 'button', onClick: () => setModal({ type: 'submit' }) }, '＋ 正式提交')),
+            h('div', { className: 'atw-zone-head' }, h('h2', null, '待你决定'), h('span', { className: 'atw-cb info' }, '全局 '+totalCount), h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '按优先级与更新时间排序'), h('span', { className: 'atw-spacer' }), workspaceId ? h('button', { type: 'button', disabled: busy || autoDecisionBusy, onClick: () => runAutoDecision({}) }, autoDecisionBusy ? '巡检中…' : '🤖 全自动巡检') : null, h('button', { type: 'button', onClick: () => setModal({ type: 'submit' }) }, '＋ 正式提交')),
             h('div', { className: 'atw-qlist' },
               ...(expandedQueue?queueItems:queueItems.slice(0,5)).map(item => h('article', { key: attentionKey(item), className: 'atw-qcard' },
                 prioBadge(item),
-                h('div', { className: 'atw-qttl' }, item.title || '未命名事项'),
+                h('div', { className: 'atw-qttl' }, item.title || '未命名事项', item.preflight ? h('span', { className: `atw-cb ${item.preflight.tone === 'warn' ? 'info' : item.preflight.tone}`, style: { marginLeft: 8, fontSize: 11 }, title: item.preflight.reason }, item.preflight.label) : null),
                 h('div', { className: 'atw-qmeta' }, `工作区 · ${title(item.workspaceId)} · ${sourceLabel[item.source] || item.source || '未知来源'} · ${date(item.createdAt || item.updatedAt)}`),
-                h('div', { className: 'atw-qwhy' }, `介入原因：${asText(item.reason) || '未提供'}。建议：`, h('strong', null, asText(item.suggestedAction) || '未提供')),
+                h('div', { className: 'atw-qwhy' }, item.preflight ? `预检结论：${item.preflight.reason}` : `介入原因：${asText(item.reason) || '未提供'}。建议：`, item.preflight ? null : h('strong', null, asText(item.suggestedAction) || '未提供')),
                 h('div', { className: 'atw-qrel' }, downstream(item).length ? `下游 ${downstream(item).map(command => `${command.id} ${{ submitted: '已提交', accepted: '已接收', failed: '投递失败' }[command.status] || command.status}`).join(' · ')}` : '下游命令：无'),
                 h('div', { className: 'atw-qgo' }, h('button', { type: 'button', className: 'atw-primary', onClick: () => setModal({ type: 'chain', item }) }, kindAction[item.kind] || '处理'), h('button', { type: 'button', className: 'atw-link', onClick: () => setModal({ type: 'chain', item }) }, '证据')))),
               suggestions.length ? h('div', { className: 'atw-qsep' }, '建议关注 · 不计入上方计数') : null,

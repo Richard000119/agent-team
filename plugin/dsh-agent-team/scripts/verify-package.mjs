@@ -50,6 +50,7 @@ try {
     'src/poll-scheduler.js',
     'src/bridge-runner.js',
     'src/background-sweeps.js',
+    'src/auto-decision.js',
     'src/ledger-sync-wake.js',
     'src/collab-handlers.js',
     'src/batch-service.js',
