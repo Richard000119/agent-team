@@ -3452,7 +3452,7 @@ export function buildClient(React) {
       ? h(DispatchModal, { title: '下发任务', onClose: () => setDispatchOpen(false) }, h(TaskDispatch, { key: workspaceId, workspaceId, workspaces, active: active !== false, prefill: dispatchPrefill }))
       : null
     const batchModelModalNode = modelSwitchModal
-      ? h(BatchModelSwitchModal, {
+      ? h(SafePane, { onRetry: () => setModelSwitchModal(null) }, h(BatchModelSwitchModal, {
           open: true,
           workspaceId,
           workspaces,
@@ -3461,7 +3461,7 @@ export function buildClient(React) {
           onClose: () => setModelSwitchModal(null),
           onCompleted: () => { setCatalogVersion(v => v + 1); refresh() },
           onResumeAfterSwitch: payload => handleResumeTask(payload),
-        })
+        }))
       : null
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
       h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, hostSyncWorkspace, onSyncHostWorkspace: () => { if (hostSyncWorkspace) { switchWorkspace(hostSyncWorkspace.id); setDismissedHostWsId('') } }, onDismissHostSync: () => { if (hostSyncWorkspace) setDismissedHostWsId(hostSyncWorkspace.id) }, onOpenHostChat: canOpenHostSession ? openHostChatDirect : null, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : mode === 'topology' ? 'topology' : 'cockpit', onBack: () => setMode('cockpit'), onTopology: () => setMode('topology'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)}, onResumeTask: handleResumeTask, onQuickModelSwitch: target => openModelSwitch(target), onOpenBatchModelSwitch: () => openModelSwitch(null) })),

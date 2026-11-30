@@ -74,7 +74,21 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
 
     if (urlPath === '/api/agent-team/session-link') {
       if (action === 'model-catalog') {
-        return { ok: true, data: { groups: [{ id: 'mock', name: 'Mock', models: [{ id: 'm1', name: 'Model 1' }] }] } }
+        return {
+          ok: true,
+          data: {
+            groups: [{
+              id: 'mock',
+              name: 'Mock',
+              models: [{
+                id: 'm1',
+                name: 'Model 1',
+                defaultEffort: 'medium',
+                efforts: [{ id: 'low', name: '低' }, { id: 'medium', name: '中' }, { id: 'high', name: '高' }],
+              }],
+            }],
+          },
+        }
       }
       if (action === 'session-root-inspect') {
         return {

@@ -3540,19 +3540,20 @@ function createRecoveryCenterPanel(React, {
     const [running, setRunning] = useState(false)
     const [results, setResults] = useState([])
     const alive = useRef(true)
+    const userTouchedSelection = useRef(false)
 
-    const wsTitle = id => workspaces.find(w => w.id === id)?.title || id || '未命名工作区'
+    const wsTitle = id => String(workspaces.find(w => w.id === id)?.title || id || '未命名工作区')
 
     // Build selectable targets: all bound sessions + optional single unbound target if passed in
     const boundTargets = array(bindings)
-      .filter(row => row && row.sessionId && row.workspaceId)
+      .filter(row => row && typeof row.sessionId === 'string' && row.sessionId && typeof row.workspaceId === 'string' && row.workspaceId)
       .map(row => ({
         key: `${row.workspaceId}::${row.sessionId}`,
         workspaceId: row.workspaceId,
         sessionId: row.sessionId,
-        slot: row.slot || 'role',
+        slot: String(row.slot || 'role'),
         label: `${wsTitle(row.workspaceId)} · ${slotName(row.slot)}`,
-        modelState: row.modelState || 'unknown',
+        modelState: String(row.modelState || 'unknown'),
       }))
 
     const allTargets = [...boundTargets]
@@ -3561,16 +3562,17 @@ function createRecoveryCenterPanel(React, {
       if (!allTargets.some(t => t.key === k)) {
         allTargets.unshift({
           key: k,
-          workspaceId: initialTarget.workspaceId,
-          sessionId: initialTarget.sessionId,
+          workspaceId: String(initialTarget.workspaceId),
+          sessionId: String(initialTarget.sessionId),
           slot: 'session',
-          label: `${wsTitle(initialTarget.workspaceId)} · ${initialTarget.label || initialTarget.sessionId}`,
+          label: `${wsTitle(initialTarget.workspaceId)} · ${String(initialTarget.label || initialTarget.sessionId)}`,
           modelState: 'unknown',
         })
       }
     }
 
     const visibleTargets = filterWs ? allTargets.filter(t => t.workspaceId === filterWs) : allTargets
+    const targetKeysSignature = allTargets.map(t => t.key).join('|')
 
     useEffect(() => {
       alive.current = true
@@ -3581,6 +3583,7 @@ function createRecoveryCenterPanel(React, {
       if (!open) return
       setResults([])
       setAck(false)
+      userTouchedSelection.current = false
       if (initialTarget?.sessionId && initialTarget?.workspaceId) {
         setFilterWs(initialTarget.workspaceId)
         setSelectedKeys(new Set([`${initialTarget.workspaceId}::${initialTarget.sessionId}`]))
@@ -3595,11 +3598,15 @@ function createRecoveryCenterPanel(React, {
       collaborationApi({ action: 'model-catalog', workspaceId: catalogWs }).then(data => {
         if (!alive.current) return
         setCatalog(data)
-        const groups = array(data?.groups)
+        const groups = array(data?.groups).filter(g => g && typeof g.id === 'string')
         const firstGroup = groups.find(g => array(g.models).length > 0)
         if (firstGroup) {
+          const firstModel = array(firstGroup.models).find(m => m && typeof m.id === 'string')
           setProvider(old => old || firstGroup.id || '')
-          setModel(old => old || firstGroup.models[0]?.id || '')
+          setModel(old => old || firstModel?.id || '')
+          if (typeof firstModel?.defaultEffort === 'string') {
+            setReasoningEffort(old => old || firstModel.defaultEffort)
+          }
         }
       }).catch(err => {
         if (alive.current) setCatalogError(uiFailure(err))
@@ -3608,30 +3615,54 @@ function createRecoveryCenterPanel(React, {
       })
     }, [open, initialTarget?.sessionId, initialTarget?.workspaceId])
 
+    // When bindings arrive asynchronously after modal opens in batch mode, auto-select them unless user already modified selection.
+    useEffect(() => {
+      if (!open || initialTarget?.sessionId || userTouchedSelection.current) return
+      if (allTargets.length > 0) setSelectedKeys(new Set(allTargets.map(t => t.key)))
+    }, [open, targetKeysSignature, initialTarget?.sessionId])
+
     if (!open) return null
 
-    const groups = array(catalog?.groups)
+    const groups = array(catalog?.groups).filter(g => g && typeof g.id === 'string')
     const activeGroup = groups.find(g => g.id === provider) || groups[0] || null
-    const models = array(activeGroup?.models)
+    const models = array(activeGroup?.models).filter(m => m && typeof m.id === 'string')
     const activeModel = models.find(m => m.id === model) || models[0] || null
-    const efforts = array(activeModel?.reasoningEfforts || activeModel?.efforts)
+    // Host model-catalog reports efforts as `{ id, name }` objects (not plain strings);
+    // normalize every entry so an object is never rendered directly as a React child (#31).
+    const rawEfforts = array(activeModel?.efforts ?? activeModel?.reasoning?.efforts ?? activeModel?.reasoningEfforts)
+    const efforts = rawEfforts
+      .map(item => typeof item === 'string'
+        ? { id: item, name: item }
+        : (item && typeof item === 'object' && typeof item.id === 'string'
+            ? { id: item.id, name: typeof item.name === 'string' && item.name ? item.name : item.id }
+            : null))
+      .filter(Boolean)
 
-    const toggleKey = key => setSelectedKeys(old => {
-      const next = new Set(old)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
-    const selectAllVisible = () => setSelectedKeys(old => {
-      const next = new Set(old)
-      for (const row of visibleTargets) next.add(row.key)
-      return next
-    })
-    const clearVisible = () => setSelectedKeys(old => {
-      const next = new Set(old)
-      for (const row of visibleTargets) next.delete(row.key)
-      return next
-    })
+    const toggleKey = key => {
+      userTouchedSelection.current = true
+      setSelectedKeys(old => {
+        const next = new Set(old)
+        if (next.has(key)) next.delete(key)
+        else next.add(key)
+        return next
+      })
+    }
+    const selectAllVisible = () => {
+      userTouchedSelection.current = true
+      setSelectedKeys(old => {
+        const next = new Set(old)
+        for (const row of visibleTargets) next.add(row.key)
+        return next
+      })
+    }
+    const clearVisible = () => {
+      userTouchedSelection.current = true
+      setSelectedKeys(old => {
+        const next = new Set(old)
+        for (const row of visibleTargets) next.delete(row.key)
+        return next
+      })
+    }
 
     const chosenTargets = allTargets.filter(t => selectedKeys.has(t.key))
     const canSubmit = !running && ack && chosenTargets.length > 0 && Boolean(activeGroup?.id && activeModel?.id)
@@ -3693,15 +3724,20 @@ function createRecoveryCenterPanel(React, {
                     setModel(nextGroup?.models?.[0]?.id || '')
                     setReasoningEffort('')
                   },
-                }, ...groups.map(g => h('option', { key: g.id, value: g.id }, g.name || g.id)))),
+                }, ...groups.map(g => h('option', { key: g.id, value: g.id }, String(g.name || g.id))))),
               h('label', { className: 'atw-field' },
                 h('span', null, '目标模型'),
                 h('select', {
                   'aria-label': '目标模型',
                   value: activeModel?.id || '',
                   disabled: running || loadingCatalog || !models.length,
-                  onChange: e => { setModel(e.target.value); setReasoningEffort('') },
-                }, ...models.map(m => h('option', { key: m.id, value: m.id }, m.name || m.id)))),
+                  onChange: e => {
+                    const nextModelId = e.target.value
+                    setModel(nextModelId)
+                    const picked = models.find(m => m.id === nextModelId)
+                    setReasoningEffort(typeof picked?.defaultEffort === 'string' ? picked.defaultEffort : '')
+                  },
+                }, ...models.map(m => h('option', { key: m.id, value: m.id }, String(m.name || m.id))))),
               efforts.length ? h('label', { className: 'atw-field' },
                 h('span', null, '推理强度（可选）'),
                 h('select', {
@@ -3709,7 +3745,7 @@ function createRecoveryCenterPanel(React, {
                   value: reasoningEffort,
                   disabled: running,
                   onChange: e => setReasoningEffort(e.target.value),
-                }, h('option', { value: '' }, '默认'), ...efforts.map(e => h('option', { key: e, value: e }, e)))) : null),
+                }, h('option', { value: '' }, '默认'), ...efforts.map(e => h('option', { key: e.id, value: e.id }, e.name)))) : null),
             h('div', { className: 'atw-row', style: { marginTop: 10, justifyContent: 'space-between' } },
               h('div', { className: 'atw-row' },
                 h('strong', null, `选择要切换模型的会话（已选 ${chosenTargets.length}/${allTargets.length}）`),
@@ -7196,7 +7232,7 @@ function buildClient(React) {
       ? h(DispatchModal, { title: '下发任务', onClose: () => setDispatchOpen(false) }, h(TaskDispatch, { key: workspaceId, workspaceId, workspaces, active: active !== false, prefill: dispatchPrefill }))
       : null
     const batchModelModalNode = modelSwitchModal
-      ? h(BatchModelSwitchModal, {
+      ? h(SafePane, { onRetry: () => setModelSwitchModal(null) }, h(BatchModelSwitchModal, {
           open: true,
           workspaceId,
           workspaces,
@@ -7205,7 +7241,7 @@ function buildClient(React) {
           onClose: () => setModelSwitchModal(null),
           onCompleted: () => { setCatalogVersion(v => v + 1); refresh() },
           onResumeAfterSwitch: payload => handleResumeTask(payload),
-        })
+        }))
       : null
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
       h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, hostSyncWorkspace, onSyncHostWorkspace: () => { if (hostSyncWorkspace) { switchWorkspace(hostSyncWorkspace.id); setDismissedHostWsId('') } }, onDismissHostSync: () => { if (hostSyncWorkspace) setDismissedHostWsId(hostSyncWorkspace.id) }, onOpenHostChat: canOpenHostSession ? openHostChatDirect : null, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : mode === 'topology' ? 'topology' : 'cockpit', onBack: () => setMode('cockpit'), onTopology: () => setMode('topology'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)}, onResumeTask: handleResumeTask, onQuickModelSwitch: target => openModelSwitch(target), onOpenBatchModelSwitch: () => openModelSwitch(null) })),
