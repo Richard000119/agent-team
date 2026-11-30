@@ -223,6 +223,7 @@ export function createRecoveryCenterPanel(React, {
     bindings = [],
     onResumeTask,
     onBlockTask,
+    onReviewTask,
     onOpenTask,
     onQuickModelSwitch,
     onOpenBatchModelSwitch,
@@ -233,6 +234,10 @@ export function createRecoveryCenterPanel(React, {
     const [activeTab, setActiveTab] = useState('auto') // 'auto' | 'attention' | 'review' | 'in_progress' | 'ready'
     const [blockingKey, setBlockingKey] = useState('')
     const [blockReason, setBlockReason] = useState('原会话中断或停滞，标为阻塞以便重新派发续跑')
+    const [reviewingKey, setReviewingKey] = useState('')
+    const [reviewerName, setReviewerName] = useState('owner')
+    const [reviewFeedback, setReviewFeedback] = useState('')
+    const [reviewConfirm, setReviewConfirm] = useState(false)
     const [actionBusyKey, setActionBusyKey] = useState('')
     const [feedback, setFeedback] = useState(null)
 
@@ -271,6 +276,49 @@ export function createRecoveryCenterPanel(React, {
         setFeedback({ ok: true, text: `已将 ${item.task.id} 标为阻塞；现在可以直接点击「一键拉起续跑」派给新会话接手。` })
       } catch (error) {
         setFeedback({ ok: false, text: `标记阻塞失败：${uiFailure(error)}` })
+      } finally {
+        setActionBusyKey('')
+      }
+    }
+
+    async function confirmReview(item, approve) {
+      if (!onReviewTask || !item.task || actionBusyKey) return
+      const reviewer = reviewerName.trim() || 'owner'
+      const text = reviewFeedback.trim()
+      if (!text) {
+        setFeedback({ ok: false, text: '请先填写审核意见（说明通过依据或退回修改点）。' })
+        return
+      }
+      if (!reviewConfirm) {
+        setFeedback({ ok: false, text: '请先勾选确认已核对交付产物与验收标准。' })
+        return
+      }
+      if (item.task.assignee && item.task.assignee === reviewer) {
+        setFeedback({ ok: false, text: `审核人不能与执行者（${item.task.assignee}）相同，请更换审核人标识。` })
+        return
+      }
+      setActionBusyKey(item.key)
+      setFeedback(null)
+      try {
+        await onReviewTask({
+          workspaceId: item.workspaceId,
+          slug: item.slug,
+          taskId: item.task.id,
+          reviewer,
+          approve,
+          feedback: text,
+        })
+        setReviewingKey('')
+        setReviewFeedback('')
+        setReviewConfirm(false)
+        setFeedback({
+          ok: true,
+          text: approve
+            ? `已审核通过 ${item.task.id}，账本状态已更新为 completed。`
+            : `已退回 ${item.task.id}，账本状态已更新为 blocked（返工）。`,
+        })
+      } catch (error) {
+        setFeedback({ ok: false, text: `写入账本审核失败：${uiFailure(error)}` })
       } finally {
         setActionBusyKey('')
       }
@@ -328,10 +376,29 @@ export function createRecoveryCenterPanel(React, {
                 }),
                 h('button', { type: 'button', className: 'atw-danger', disabled: actionBusyKey === item.key, onClick: () => confirmBlock(item) }, actionBusyKey === item.key ? '处理中…' : '确认标为阻塞'),
                 h('button', { type: 'button', disabled: actionBusyKey === item.key, onClick: () => setBlockingKey('') }, '取消')) : null,
+              reviewingKey === item.key && item.task ? h('div', { className: 'atw-recovery-inline-form', style: { flexDirection: 'column', alignItems: 'stretch', padding: '8px', border: '1px solid var(--atw-line)', borderRadius: 7, background: 'var(--atw-card)' } },
+                h('p', { className: 'atw-muted', style: { fontSize: 11.5, margin: 0 } },
+                  `声明产物（${array(item.task.artifacts).length}）：${array(item.task.artifacts).length ? array(item.task.artifacts).join(', ') : '无（缺少产物将无法通过审核）'}`),
+                h('div', { className: 'atw-row' },
+                  h('input', { type: 'text', 'aria-label': '审核人标识', placeholder: '审核人（如 owner）', value: reviewerName, disabled: actionBusyKey === item.key, onChange: e => setReviewerName(e.target.value), style: { maxWidth: 160 } }),
+                  h('input', { type: 'text', 'aria-label': '审核意见', placeholder: '填写通过依据或退回原因（必填）', value: reviewFeedback, disabled: actionBusyKey === item.key, onChange: e => setReviewFeedback(e.target.value), style: { flex: 1 } })),
+                h('label', { className: 'atw-row', style: { fontSize: 12 } },
+                  h('input', { type: 'checkbox', checked: reviewConfirm, disabled: actionBusyKey === item.key, onChange: e => setReviewConfirm(e.target.checked) }),
+                  '已核对交付产物与验收标准，确认写入任务账本（review-task）'),
+                h('div', { className: 'atw-row' },
+                  h('button', { type: 'button', className: 'atw-primary', disabled: actionBusyKey === item.key || !reviewConfirm || !reviewFeedback.trim(), onClick: () => confirmReview(item, true) }, actionBusyKey === item.key ? '提交中…' : '审核通过（结单）'),
+                  h('button', { type: 'button', className: 'atw-danger', disabled: actionBusyKey === item.key || !reviewConfirm || !reviewFeedback.trim(), onClick: () => confirmReview(item, false) }, '退回返工'),
+                  h('button', { type: 'button', disabled: actionBusyKey === item.key, onClick: () => { setReviewingKey(''); setReviewConfirm(false) } }, '取消'))) : null,
               h('div', { className: 'atw-recovery-actions' },
-                item.task ? h('button', {
+                item.kind === 'review' && item.task && onReviewTask && reviewingKey !== item.key ? h('button', {
                   type: 'button',
                   className: 'atw-primary',
+                  disabled: busy,
+                  onClick: () => { setReviewingKey(item.key); setReviewFeedback(''); setReviewConfirm(false); setBlockingKey('') },
+                }, '账本审核结单') : null,
+                item.task ? h('button', {
+                  type: 'button',
+                  className: item.kind === 'review' ? '' : 'atw-primary',
                   disabled: busy,
                   onClick: () => onResumeTask?.({
                     workspaceId: item.workspaceId,

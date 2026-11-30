@@ -3366,6 +3366,7 @@ function createRecoveryCenterPanel(React, {
     bindings = [],
     onResumeTask,
     onBlockTask,
+    onReviewTask,
     onOpenTask,
     onQuickModelSwitch,
     onOpenBatchModelSwitch,
@@ -3376,6 +3377,10 @@ function createRecoveryCenterPanel(React, {
     const [activeTab, setActiveTab] = useState('auto') // 'auto' | 'attention' | 'review' | 'in_progress' | 'ready'
     const [blockingKey, setBlockingKey] = useState('')
     const [blockReason, setBlockReason] = useState('原会话中断或停滞，标为阻塞以便重新派发续跑')
+    const [reviewingKey, setReviewingKey] = useState('')
+    const [reviewerName, setReviewerName] = useState('owner')
+    const [reviewFeedback, setReviewFeedback] = useState('')
+    const [reviewConfirm, setReviewConfirm] = useState(false)
     const [actionBusyKey, setActionBusyKey] = useState('')
     const [feedback, setFeedback] = useState(null)
 
@@ -3414,6 +3419,49 @@ function createRecoveryCenterPanel(React, {
         setFeedback({ ok: true, text: `已将 ${item.task.id} 标为阻塞；现在可以直接点击「一键拉起续跑」派给新会话接手。` })
       } catch (error) {
         setFeedback({ ok: false, text: `标记阻塞失败：${uiFailure(error)}` })
+      } finally {
+        setActionBusyKey('')
+      }
+    }
+
+    async function confirmReview(item, approve) {
+      if (!onReviewTask || !item.task || actionBusyKey) return
+      const reviewer = reviewerName.trim() || 'owner'
+      const text = reviewFeedback.trim()
+      if (!text) {
+        setFeedback({ ok: false, text: '请先填写审核意见（说明通过依据或退回修改点）。' })
+        return
+      }
+      if (!reviewConfirm) {
+        setFeedback({ ok: false, text: '请先勾选确认已核对交付产物与验收标准。' })
+        return
+      }
+      if (item.task.assignee && item.task.assignee === reviewer) {
+        setFeedback({ ok: false, text: `审核人不能与执行者（${item.task.assignee}）相同，请更换审核人标识。` })
+        return
+      }
+      setActionBusyKey(item.key)
+      setFeedback(null)
+      try {
+        await onReviewTask({
+          workspaceId: item.workspaceId,
+          slug: item.slug,
+          taskId: item.task.id,
+          reviewer,
+          approve,
+          feedback: text,
+        })
+        setReviewingKey('')
+        setReviewFeedback('')
+        setReviewConfirm(false)
+        setFeedback({
+          ok: true,
+          text: approve
+            ? `已审核通过 ${item.task.id}，账本状态已更新为 completed。`
+            : `已退回 ${item.task.id}，账本状态已更新为 blocked（返工）。`,
+        })
+      } catch (error) {
+        setFeedback({ ok: false, text: `写入账本审核失败：${uiFailure(error)}` })
       } finally {
         setActionBusyKey('')
       }
@@ -3471,10 +3519,29 @@ function createRecoveryCenterPanel(React, {
                 }),
                 h('button', { type: 'button', className: 'atw-danger', disabled: actionBusyKey === item.key, onClick: () => confirmBlock(item) }, actionBusyKey === item.key ? '处理中…' : '确认标为阻塞'),
                 h('button', { type: 'button', disabled: actionBusyKey === item.key, onClick: () => setBlockingKey('') }, '取消')) : null,
+              reviewingKey === item.key && item.task ? h('div', { className: 'atw-recovery-inline-form', style: { flexDirection: 'column', alignItems: 'stretch', padding: '8px', border: '1px solid var(--atw-line)', borderRadius: 7, background: 'var(--atw-card)' } },
+                h('p', { className: 'atw-muted', style: { fontSize: 11.5, margin: 0 } },
+                  `声明产物（${array(item.task.artifacts).length}）：${array(item.task.artifacts).length ? array(item.task.artifacts).join(', ') : '无（缺少产物将无法通过审核）'}`),
+                h('div', { className: 'atw-row' },
+                  h('input', { type: 'text', 'aria-label': '审核人标识', placeholder: '审核人（如 owner）', value: reviewerName, disabled: actionBusyKey === item.key, onChange: e => setReviewerName(e.target.value), style: { maxWidth: 160 } }),
+                  h('input', { type: 'text', 'aria-label': '审核意见', placeholder: '填写通过依据或退回原因（必填）', value: reviewFeedback, disabled: actionBusyKey === item.key, onChange: e => setReviewFeedback(e.target.value), style: { flex: 1 } })),
+                h('label', { className: 'atw-row', style: { fontSize: 12 } },
+                  h('input', { type: 'checkbox', checked: reviewConfirm, disabled: actionBusyKey === item.key, onChange: e => setReviewConfirm(e.target.checked) }),
+                  '已核对交付产物与验收标准，确认写入任务账本（review-task）'),
+                h('div', { className: 'atw-row' },
+                  h('button', { type: 'button', className: 'atw-primary', disabled: actionBusyKey === item.key || !reviewConfirm || !reviewFeedback.trim(), onClick: () => confirmReview(item, true) }, actionBusyKey === item.key ? '提交中…' : '审核通过（结单）'),
+                  h('button', { type: 'button', className: 'atw-danger', disabled: actionBusyKey === item.key || !reviewConfirm || !reviewFeedback.trim(), onClick: () => confirmReview(item, false) }, '退回返工'),
+                  h('button', { type: 'button', disabled: actionBusyKey === item.key, onClick: () => { setReviewingKey(''); setReviewConfirm(false) } }, '取消'))) : null,
               h('div', { className: 'atw-recovery-actions' },
-                item.task ? h('button', {
+                item.kind === 'review' && item.task && onReviewTask && reviewingKey !== item.key ? h('button', {
                   type: 'button',
                   className: 'atw-primary',
+                  disabled: busy,
+                  onClick: () => { setReviewingKey(item.key); setReviewFeedback(''); setReviewConfirm(false); setBlockingKey('') },
+                }, '账本审核结单') : null,
+                item.task ? h('button', {
+                  type: 'button',
+                  className: item.kind === 'review' ? '' : 'atw-primary',
                   disabled: busy,
                   onClick: () => onResumeTask?.({
                     workspaceId: item.workspaceId,
@@ -4882,6 +4949,7 @@ function buildClient(React) {
     const outcomeFlight = useRef(null)
     const outcomeReader = useRef(null)
     const [form, setForm] = useState({ workspaceId: '', kind: 'decision', title: '', detail: '' })
+    const [chainReview, setChainReview] = useState({ reviewer: 'owner', feedback: '', confirm: false })
     const [mutationError, setMutationError] = useState('')
     const [busy, setBusy] = useState(false)
     const [notice, setNotice] = useState('')
@@ -5177,6 +5245,26 @@ function buildClient(React) {
     const itemView = item => {
       const key = attentionKey(item)
       const explicit = item.source === 'explicit'
+      const ledgerReviewable = item.source === 'ledger' && item.kind === 'review' && Boolean(item.slug && item.taskId)
+      const submitChainReview = async approve => {
+        if (busy || !ledgerReviewable) return
+        const reviewer = (chainReview.reviewer || '').trim() || 'owner'
+        const fb = (chainReview.feedback || '').trim()
+        if (!fb) { setMutationError('请先填写审核意见（说明通过依据或退回修改点）。'); return }
+        if (!chainReview.confirm) { setMutationError('请先勾选确认已核对交付产物与验收标准。'); return }
+        setBusy(true); setMutationError(''); setNotice('')
+        try {
+          await api({ workspaceId: item.workspaceId, action: 'command', argv: ['review-task', item.slug, item.taskId, '--reviewer', reviewer, approve ? '--approve' : '--reject', '--feedback', fb] })
+          if (alive.current) {
+            setChainReview({ reviewer, feedback: '', confirm: false })
+            setModal(null)
+            setNotice(approve ? `已审核通过 ${item.taskId}，账本状态已更新为 completed。` : `已退回 ${item.taskId}，账本状态已更新为 blocked。`)
+            flight.current?.abort(); flight.current = null; refresh()
+          }
+        } catch (err) {
+          if (alive.current) setMutationError(`写入账本审核失败：${uiFailure(err)}`)
+        } finally { if (alive.current) setBusy(false) }
+      }
       return h('article', { key, className: 'atw-attention-item' },
         h('div', { className: 'atw-chain-hero' },
           h('h3', { className: 'atw-chain-title' }, prioBadge(item), ' ', item.title || '未命名事项'),
@@ -5202,10 +5290,20 @@ function buildClient(React) {
               editResponse(key,'')
             })
           } }, h('label', { className: 'atw-field' }, h('span', null, '回复 / 处理意见'), h('textarea', { value: responses[key] || '', required: true, maxLength: 12000, disabled: busy || !writable, onChange: e => editResponse(key,e.target.value) })), h('button', { type: 'submit', className: 'atw-primary', disabled: busy || !writable }, '提交回复并解决')))
+        : ledgerReviewable ? h('div', { className: 'atw-chain-action' },
+            h('h4', null, '账本技术审核结单（review-task）'),
+            h('p', { className: 'atw-muted', style: { marginBottom: 8 } }, '提交「审核通过」会将任务账本状态从 review 更新为 completed 并从「待你决定」移除；提交「退回返工」会将状态置为 blocked。建议先点下方「进入任务分组核验原文」查看产物。'),
+            mutationError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, mutationError) : null,
+            h('label', { className: 'atw-field' }, h('span', null, '审核人标识（不得与执行者同名）'), h('input', { type: 'text', value: chainReview.reviewer, disabled: busy, maxLength: 120, onChange: e => setChainReview(old => ({ ...old, reviewer: e.target.value })) })),
+            h('label', { className: 'atw-field' }, h('span', null, '审核意见（必填）'), h('textarea', { value: chainReview.feedback, disabled: busy, maxLength: 4000, placeholder: '写明验收通过的证据核对结论，或退回返工的具体修改要求…', onChange: e => setChainReview(old => ({ ...old, feedback: e.target.value })) })),
+            h('label', { className: 'atw-row', style: { marginBottom: 10 } }, h('input', { type: 'checkbox', checked: chainReview.confirm, disabled: busy, onChange: e => setChainReview(old => ({ ...old, confirm: e.target.checked })) }), '我已核对交付产物与验收标准，确认写入任务账本'),
+            h('div', { className: 'atw-row' },
+              h('button', { type: 'button', className: 'atw-primary', disabled: busy || !chainReview.confirm || !chainReview.feedback.trim(), onClick: () => submitChainReview(true) }, busy ? '提交中…' : '审核通过（结单）'),
+              h('button', { type: 'button', className: 'atw-danger', disabled: busy || !chainReview.confirm || !chainReview.feedback.trim(), onClick: () => submitChainReview(false) }, '退回返工')))
         : h('div', { className: 'atw-chain-note' }, h('p', { className: 'atw-muted' }, item.source === 'ledger' ? '请在项目任务账本中处理；此处不会改变账本状态。' : '观察信息供核查，不作为正式待决策事项。')),
         h('div', { className: 'atw-chain-evidence' },
           managementForm(item),
-          h('button', { type: 'button', disabled: busy || !canEnter(item.workspaceId), style: { marginTop: 8 }, onClick: () => onProject(item.workspaceId, item) }, item.source === 'ledger' ? '进入任务分组处理' : '查看工作区')))
+          h('button', { type: 'button', disabled: busy || !canEnter(item.workspaceId), style: { marginTop: 8 }, onClick: () => { setModal(null); onProject(item.workspaceId, item) } }, item.source === 'ledger' ? '进入任务分组核验原文' : '查看工作区')))
     }
     const queueItems = formal.slice().sort((a, b) => priorityRank(a) - priorityRank(b) || String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || '')))
     const suggestions = attention.filter(item => item.kind === 'suggestion')
@@ -5486,6 +5584,10 @@ function buildClient(React) {
       await api({ workspaceId: targetWsId, action: 'command', argv: ['block-task', targetSlug, taskId, '--reason', reason] })
       refresh()
     }
+    async function quickReviewTask({ workspaceId: targetWsId, slug: targetSlug, taskId, reviewer, approve, feedback }) {
+      await api({ workspaceId: targetWsId, action: 'command', argv: ['review-task', targetSlug, taskId, '--reviewer', reviewer, approve ? '--approve' : '--reject', '--feedback', feedback] })
+      refresh()
+    }
     return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading }, h('style', null, MANAGER_CSS), missionBar(), hostSyncBar,
       h('div', { className: 'atw-cockpit-wrap' }, h('div',{className:'atw-cockpit-notices'},banners),
         h(QuickActionCenter, {
@@ -5496,6 +5598,7 @@ function buildClient(React) {
           busy: busy || loading,
           onResumeTask: payload => onResumeTask?.(payload),
           onBlockTask: quickBlockTask,
+          onReviewTask: quickReviewTask,
           onOpenTask: (wsId, item) => onProject?.(wsId, item),
           onQuickModelSwitch: target => onQuickModelSwitch?.(target),
           onOpenBatchModelSwitch: () => onOpenBatchModelSwitch?.(),
@@ -6281,6 +6384,7 @@ function buildClient(React) {
     const [modelSwitchModal, setModelSwitchModal] = useState(null)
     const [drawerBlockOpen, setDrawerBlockOpen] = useState(false)
     const [drawerBlockReason, setDrawerBlockReason] = useState('原会话中断或停滞，标为阻塞以便重新派发续跑')
+    const [drawerReview, setDrawerReview] = useState({ reviewer: 'owner', feedback: '', confirm: false })
     const [ledgerTarget, setLedgerTarget] = useState(null)
     const [form, setForm] = useState({})
     const taskAdoption=useRef(null)
@@ -7030,8 +7134,32 @@ function buildClient(React) {
         const task = tasks.find(item => item.id === drawer.taskId)
         title = task ? `${task.id} · 任务详情` : '任务已不可用'
         const canBlockDrawerTask = Boolean(task && workspace?.tracker && ['in_progress', 'pending', 'review'].includes(task.status))
+        const canLedgerReview = Boolean(task && workspace?.tracker && task.status === 'review')
+        const sameReviewerAsAssignee = Boolean(task?.assignee && (drawerReview.reviewer || '').trim() === task.assignee)
         const switchSessionId = task?.assignee && array(rootBindings).some(b => b.sessionId === task.assignee) ? task.assignee : boundRootSessionId
-        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('任务目标', h('p', null, task.description || task.title || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('独立技术审核结论（账本记录）', h(React.Fragment,null,h('p',null,task.review ? `${task.review.approved ? '通过' : '要求修改'} · 审核者：${task.review.reviewer || '未提供'} · ${date(task.review.at)}` : '尚未审核'),h('p',{style:{whiteSpace:'pre-wrap'}},task.review?.feedback || '暂无审核意见'),h('details',null,h('summary',null,'审核原始记录与历史'),h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))))), section('交付物 / 可读原文', array(task.artifacts).length ? h('div', { className: 'atw-row' }, ...task.artifacts.map(path => button(`阅读原文：${path}`, () => viewArtifact(path), false, '', { key: path }))) : h('p', null, '暂无产物')), h('details',null,h('summary',null,'提交 / 审核原始账本'),button('读取任务账本原文',()=>viewArtifact('tasks.json'))), renderTaskAcceptance(task),
+        const submitDrawerReview = approve => {
+          if (!canLedgerReview) return
+          const reviewer = (drawerReview.reviewer || '').trim() || 'owner'
+          const fb = (drawerReview.feedback || '').trim()
+          if (!fb) { setFormError('请填写审核意见（通过依据或退回修改要求）。'); return }
+          if (!drawerReview.confirm) { setFormError('请先勾选确认已核对交付产物与验收标准。'); return }
+          if (task.assignee && task.assignee === reviewer) { setFormError(`审核人不能与执行者（${task.assignee}）相同。`); return }
+          run(() => command(['review-task', project.slug, task.id, '--reviewer', reviewer, approve ? '--approve' : '--reject', '--feedback', fb]), () => {
+            setDrawerReview(old => ({ ...old, feedback: '', confirm: false }))
+            setNotice(approve ? `已审核通过 ${task.id}，账本状态已更新为 completed。` : `已退回 ${task.id}，账本状态已更新为 blocked。`)
+          })
+        }
+        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('任务目标', h('p', null, task.description || task.title || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('独立技术审核结论（账本记录）', h(React.Fragment,null,h('p',null,task.review ? `${task.review.approved ? '通过' : '要求修改'} · 审核者：${task.review.reviewer || '未提供'} · ${date(task.review.at)}` : '尚未审核'),h('p',{style:{whiteSpace:'pre-wrap'}},task.review?.feedback || '暂无审核意见'),h('details',null,h('summary',null,'审核原始记录与历史'),h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))),
+          canLedgerReview ? h('div', { className: 'atw-chain-action', style: { marginTop: 10 } },
+            h('h4', null, '写入账本审核结论（review-task）'),
+            h('p', { className: 'atw-muted', style: { marginBottom: 8 } }, '审核通过会将账本状态置为 completed 并移出首页「待你决定」；退回返工会置为 blocked。'),
+            h('label', { className: 'atw-field' }, h('span', null, '审核人标识（不得与执行者同名）'), h('input', { type: 'text', value: drawerReview.reviewer, disabled: busy, maxLength: 120, onChange: e => setDrawerReview(old => ({ ...old, reviewer: e.target.value })) })),
+            sameReviewerAsAssignee ? h('p', { role: 'alert', className: 'atw-danger', style: { fontSize: 12 } }, `审核人不能与执行者（${task.assignee}）相同。`) : null,
+            h('label', { className: 'atw-field' }, h('span', null, '审核意见（必填）'), h('textarea', { value: drawerReview.feedback, disabled: busy, maxLength: 4000, placeholder: '写明通过依据或退回修改要求…', onChange: e => setDrawerReview(old => ({ ...old, feedback: e.target.value })) })),
+            h('label', { className: 'atw-row', style: { marginBottom: 10 } }, h('input', { type: 'checkbox', checked: drawerReview.confirm, disabled: busy, onChange: e => setDrawerReview(old => ({ ...old, confirm: e.target.checked })) }), '我已核对下方交付原文与验收标准，确认写入任务账本'),
+            h('div', { className: 'atw-row' },
+              button('审核通过（结单）', () => submitDrawerReview(true), !drawerReview.confirm || !drawerReview.feedback.trim() || sameReviewerAsAssignee, 'atw-primary'),
+              button('退回返工', () => submitDrawerReview(false), !drawerReview.confirm || !drawerReview.feedback.trim() || sameReviewerAsAssignee, 'atw-danger'))) : null)), section('交付物 / 可读原文', array(task.artifacts).length ? h('div', { className: 'atw-row' }, ...array(task.artifacts).map(path => button(`阅读原文：${path}`, () => viewArtifact(path), false, '', { key: path }))) : h('p', null, '暂无产物')), h('details',null,h('summary',null,'提交 / 审核原始账本'),button('读取任务账本原文',()=>viewArtifact('tasks.json'))), renderTaskAcceptance(task),
           drawerBlockOpen && canBlockDrawerTask ? h('div', { className: 'atw-banner', style: { marginTop: 12 } },
             h('label', { className: 'atw-field' }, h('span', null, '阻塞 / 转交原因'), h('input', { type: 'text', value: drawerBlockReason, disabled: busy, onChange: e => setDrawerBlockReason(e.target.value) })),
             h('div', { className: 'atw-row' },

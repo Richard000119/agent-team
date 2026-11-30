@@ -133,7 +133,15 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
               observedAt: new Date().toISOString(),
               sessions: [{ id: 'sess-alpha-cmd', title: 'Alpha 指挥', activity: 'idle', lastEventTime: new Date().toISOString() }],
               attention: [],
-              ledger: { projects: [{ slug: 'demo-mission', tasks: [{ id: 'T-1', title: '首个测试任务', team: 'engineering', role: 'developer', status: 'in_progress' }] }] },
+              ledger: {
+                projects: [{
+                  slug: 'demo-mission',
+                  tasks: [
+                    { id: 'T-1', title: '首个测试任务', team: 'engineering', role: 'developer', status: 'in_progress' },
+                    { id: 'T-REV', title: '待审核交付任务', team: 'engineering', role: 'developer', status: 'review', assignee: 'worker-1', artifacts: ['artifacts/report.md'] },
+                  ],
+                }],
+              },
             },
             {
               id: 'ws-beta',
@@ -244,6 +252,8 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
         return { ok: true, context: { goal: 'Smoke goal', decisions: [] } }
       case 'command-outcome':
         return { ok: true, commands: [], records: [], subscription: { available: true }, errors: [] }
+      case 'command':
+        return { ok: true, output: 'ok' }
       default:
         return { ok: true }
     }
@@ -420,6 +430,15 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
   await page.waitForFunction(() => document.body.innerText.includes('执行结果：成功 1 / 1'), { timeout: 5000 })
   await page.locator('[aria-label="批量切换模型"] button[aria-label="关闭"]').click()
   await page.waitForFunction(() => !document.querySelector('[aria-label="批量切换模型"]'), { timeout: 5000 })
+
+  // 4b2. Verify inline ledger review-task approve flow inside QuickActionCenter.
+  await page.locator('[aria-label="快捷处置分类"] button', { hasText: '待审核' }).click()
+  await page.locator('[aria-label="快捷处置与任务拉起中心"] button', { hasText: '账本审核结单' }).click()
+  await page.locator('[aria-label="快捷处置与任务拉起中心"] input[aria-label="审核意见"]').fill('核验产物完整，通过结单')
+  await page.locator('[aria-label="快捷处置与任务拉起中心"] input[type="checkbox"]').check()
+  await page.locator('[aria-label="快捷处置与任务拉起中心"] button', { hasText: '审核通过（结单）' }).click()
+  await page.waitForFunction(() => document.body.innerText.includes('已审核通过 T-REV，账本状态已更新为 completed'), { timeout: 5000 })
+  assert.ok(apiCalls.some(c => c.action === 'command' && c.workspaceId === 'ws-alpha'), 'review-task approve must call command API')
 
   // 4c. Top-level 4-view [首页 | 任务看板 | 成员拓扑 | 档案] switch: XMind branch diagram shows only identified members & hides unenabled workspaces.
   await page.locator('.atw-mission .atw-top-mode-switch button', { hasText: '成员拓扑' }).click()
