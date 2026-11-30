@@ -98,6 +98,9 @@ root.render(window.React.createElement(Panel, { active: true, service: {}, entry
           },
         }
       }
+      if (action === 'session-root-model-repair') {
+        return { ok: true, data: { sessionId: body.sessionId, selection: body.selection, modelState: 'ready' } }
+      }
       return { ok: true, data: {} }
     }
 
@@ -394,7 +397,17 @@ test('delivered lib/client.js mounts in headless Chromium/Edge with zero page er
     return !el || getComputedStyle(el.parentElement).display === 'none'
   }, { timeout: 5000 })
 
-  // 4b. Top-level [首页 | 成员拓扑] switch: XMind branch diagram shows only identified members & hides unenabled workspaces.
+  // 4b. Verify QuickActionCenter and Batch Model Switch modal work directly from Cockpit.
+  await page.waitForSelector('[aria-label="快捷处置与任务拉起中心"]', { timeout: 5000 })
+  await page.locator('[aria-label="快捷处置与任务拉起中心"] button', { hasText: '批量换模型' }).click()
+  await page.waitForSelector('[aria-label="批量切换模型"]', { timeout: 5000 })
+  await page.locator('[aria-label="批量切换模型"] input[type="checkbox"]').last().check()
+  await page.locator('[aria-label="批量切换模型"] button[type="submit"]').click()
+  await page.waitForFunction(() => document.body.innerText.includes('执行结果：成功 1 / 1'), { timeout: 5000 })
+  await page.locator('[aria-label="批量切换模型"] button[aria-label="关闭"]').click()
+  await page.waitForFunction(() => !document.querySelector('[aria-label="批量切换模型"]'), { timeout: 5000 })
+
+  // 4c. Top-level 4-view [首页 | 任务看板 | 成员拓扑 | 档案] switch: XMind branch diagram shows only identified members & hides unenabled workspaces.
   await page.locator('.atw-mission .atw-top-mode-switch button', { hasText: '成员拓扑' }).click()
   await page.waitForSelector('[aria-label="XMind 成员分支架构图"] .atw-xmind-card', { timeout: 5000 })
   const topoCheck = await page.evaluate(() => {

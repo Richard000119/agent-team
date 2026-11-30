@@ -85,6 +85,12 @@ export const CLIENT_MODULES = Object.freeze([
     label: 'model dispatch panel',
     exports: ['createModelDispatchPanel'],
   },
+  {
+    file: 'src/recovery-center-panel.js',
+    importPath: './recovery-center-panel.js',
+    label: 'recovery center panel',
+    exports: ['createRecoveryCenterPanel'],
+  },
 ])
 
 export const CLIENT_MODULE_FILES = Object.freeze([

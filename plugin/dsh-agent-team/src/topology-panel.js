@@ -111,6 +111,8 @@ export function createTopologyPanel(React, { buildIdentifiedOrgTree, activityLab
     onOpenCommanders,
     onOpenBatch,
     onBind,
+    onQuickModelSwitch,
+    onBatchModelSwitch,
   }) {
     const [scopeMode, setScopeMode] = useState('global') // 'global' | 'workspace'
     const [scale, setScale] = useState(1)
@@ -170,6 +172,7 @@ export function createTopologyPanel(React, { buildIdentifiedOrgTree, activityLab
             scale !== 1 ? h('button', { type: 'button', className: 'atw-link', onClick: resetZoom }, '重置') : null),
           h('button', { type: 'button', onClick: expandAll }, '全部展开'),
           h('button', { type: 'button', onClick: collapseToCommanders }, '仅看指挥层'),
+          onBatchModelSwitch ? h('button', { type: 'button', className: 'atw-primary', onClick: onBatchModelSwitch }, '⚡ 批量换模型') : null,
           h('button', { type: 'button', disabled: collabLoading || topologyLoading, onClick: onRefresh }, (collabLoading || topologyLoading) ? '读取中…' : '刷新拓扑'))),
       collabError ? h('div', { role: 'alert', className: 'atw-banner atw-error', style: { margin: '0 0 8px' } }, `拓扑状态读取失败：${collabError}`) : null,
       ready && tree.overallMissingNote && tree.roots.length > 0 ? h('p', { role: 'status', className: 'atw-muted', style: { margin: '0 0 6px' } },
@@ -201,6 +204,7 @@ export function createTopologyPanel(React, { buildIdentifiedOrgTree, activityLab
           h('span', { className: 'atw-spacer' }),
           selectedNode.workspaceId && selectedNode.workspaceId !== workspaceId ? h('button', { type: 'button', onClick: () => onSelectWorkspace?.(selectedNode.workspaceId) }, '切到此工作区') : null,
           selectedNode.workspaceId ? h('button', { type: 'button', className: 'atw-primary', onClick: () => onEnterProject?.(selectedNode.workspaceId, selectedNode.sessionId ? { sessionId: selectedNode.sessionId } : undefined) }, '进入任务看板') : null,
+          onQuickModelSwitch && selectedNode.workspaceId && selectedNode.sessionId ? h('button', { type: 'button', onClick: () => onQuickModelSwitch({ workspaceId: selectedNode.workspaceId, sessionId: selectedNode.sessionId, label: `${selectedNode.identity} · ${selectedNode.title}` }) }, '快捷换模型') : null,
           selectedNode.raw && selectedNode.sessionId ? h('button', { type: 'button', onClick: () => onOpenExec?.(selectedNode) }, '执行详情') : null,
           onOpenChat && selectedNode.sessionId ? h('button', { type: 'button', onClick: () => onOpenChat(selectedNode.sessionId) }, '↗ 去聊天窗口') : null,
           h('button', { type: 'button', className: 'atw-link', onClick: () => setSelectedNodeId('') }, '收起')),

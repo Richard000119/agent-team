@@ -1806,6 +1806,8 @@ function createTopologyPanel(React, { buildIdentifiedOrgTree, activityLabel, dat
     onOpenCommanders,
     onOpenBatch,
     onBind,
+    onQuickModelSwitch,
+    onBatchModelSwitch,
   }) {
     const [scopeMode, setScopeMode] = useState('global') // 'global' | 'workspace'
     const [scale, setScale] = useState(1)
@@ -1865,6 +1867,7 @@ function createTopologyPanel(React, { buildIdentifiedOrgTree, activityLabel, dat
             scale !== 1 ? h('button', { type: 'button', className: 'atw-link', onClick: resetZoom }, '重置') : null),
           h('button', { type: 'button', onClick: expandAll }, '全部展开'),
           h('button', { type: 'button', onClick: collapseToCommanders }, '仅看指挥层'),
+          onBatchModelSwitch ? h('button', { type: 'button', className: 'atw-primary', onClick: onBatchModelSwitch }, '⚡ 批量换模型') : null,
           h('button', { type: 'button', disabled: collabLoading || topologyLoading, onClick: onRefresh }, (collabLoading || topologyLoading) ? '读取中…' : '刷新拓扑'))),
       collabError ? h('div', { role: 'alert', className: 'atw-banner atw-error', style: { margin: '0 0 8px' } }, `拓扑状态读取失败：${collabError}`) : null,
       ready && tree.overallMissingNote && tree.roots.length > 0 ? h('p', { role: 'status', className: 'atw-muted', style: { margin: '0 0 6px' } },
@@ -1896,6 +1899,7 @@ function createTopologyPanel(React, { buildIdentifiedOrgTree, activityLabel, dat
           h('span', { className: 'atw-spacer' }),
           selectedNode.workspaceId && selectedNode.workspaceId !== workspaceId ? h('button', { type: 'button', onClick: () => onSelectWorkspace?.(selectedNode.workspaceId) }, '切到此工作区') : null,
           selectedNode.workspaceId ? h('button', { type: 'button', className: 'atw-primary', onClick: () => onEnterProject?.(selectedNode.workspaceId, selectedNode.sessionId ? { sessionId: selectedNode.sessionId } : undefined) }, '进入任务看板') : null,
+          onQuickModelSwitch && selectedNode.workspaceId && selectedNode.sessionId ? h('button', { type: 'button', onClick: () => onQuickModelSwitch({ workspaceId: selectedNode.workspaceId, sessionId: selectedNode.sessionId, label: `${selectedNode.identity} · ${selectedNode.title}` }) }, '快捷换模型') : null,
           selectedNode.raw && selectedNode.sessionId ? h('button', { type: 'button', onClick: () => onOpenExec?.(selectedNode) }, '执行详情') : null,
           onOpenChat && selectedNode.sessionId ? h('button', { type: 'button', onClick: () => onOpenChat(selectedNode.sessionId) }, '↗ 去聊天窗口') : null,
           h('button', { type: 'button', className: 'atw-link', onClick: () => setSelectedNodeId('') }, '收起')),
@@ -3137,6 +3141,621 @@ function createModelDispatchPanel(React, {
   }
 }
 
+/**
+ * 快捷处置中心（QuickActionCenter）与快捷/批量换模型（BatchModelSwitchModal）。
+ *
+ * 设计目标：
+ * - 一屏聚合跨工作区/当前工作区的未完结与异常项：阻塞（blocked）、停滞/执行中（in_progress）、
+ *   待审核（review）、依赖就绪待拉起（pending）以及模型/额度/回合异常会话。
+ * - 每张卡片提供就地微操作：一键拉起续跑（按状态预填角色中立提示词）、标为阻塞以便转交（block-task）、
+ *   快捷换模型（session-root-model-repair）、查看任务详情与直达原生聊天窗口。
+ * - 批量换模型支持 Plan/额度用尽时一键将多个已绑定指挥或角色会话切换到有额度的新模型，复用既有
+ *   `model-catalog` + `session-root-model-repair` 契约，不绕过人工确认与宿主权限。
+ */
+function createRecoveryCenterPanel(React, {
+  collaborationApi,
+  array,
+  date,
+  requestId,
+  slotName,
+  sessionName,
+  activityLabel,
+  uiFailure,
+  decisionDigest,
+}) {
+  const h = React.createElement
+  const { useState, useEffect, useRef } = React
+
+  const STALL_MS = 15 * 60 * 1000
+  const QUOTA_PATTERN = /(quota|rate\s*limit|insufficient|credit|balance|429|max[-_\s]?tokens|token\s*limit|limit\s*exceeded|plan\s*limit|额度|限流|配额|余额不足|超限|用尽)/i
+
+  function buildResumeInstruction(task, workspace, kind) {
+    const base = [
+      '请先核对当前工作区任务账本（projects/' + (task._projectSlug || 'unknown') + '/tasks.json）及已有产物，不重复已通过的工作。此正文不授予或更改任何指挥角色；按已确认的身份、目标和权限处理。',
+      '工作区：' + (workspace?.path || workspace?.title || task._workspaceId || '未知'),
+      '项目分组：' + (task._projectSlug || '未知'),
+      '任务 ' + task.id + '：' + (task.title || task.id),
+      '当前账本状态：' + (task.status || '未知') + ' · 团队：' + (task.team || '未指定') + ' · 角色：' + (task.role || '未指定'),
+    ]
+    if (task.description) base.push('任务目标：' + task.description)
+    const criteria = array(task.acceptance_criteria)
+    if (criteria.length) base.push('验收标准：' + criteria.join('；'))
+    const deps = array(task.depends_on)
+    if (deps.length) base.push('依赖：' + deps.join(', '))
+    if (task.block_reason) base.push('阻塞原因：' + task.block_reason)
+    if (task.review?.feedback) base.push('上次审核意见（' + (task.review.approved ? '通过' : '退回') + '）：' + task.review.feedback)
+    if (array(task.artifacts).length) base.push('已有产物：' + array(task.artifacts).join(', '))
+
+    if (kind === 'blocked') {
+      base.push('续跑要求：请针对上述阻塞原因/审核意见完成修复或解阻后，执行 start-task 重新开工，完成后提交 complete-task 并安排独立审核。')
+    } else if (kind === 'review') {
+      base.push('审核要求：该任务已提交待审，请安排与执行者（' + (task.assignee || '未知') + '）不同的独立审核会话核验产物与验收标准，并执行 review-task 留下结论。')
+    } else if (kind === 'in_progress') {
+      base.push('续跑要求：该任务停留在 in_progress（原执行者：' + (task.assignee || '未知') + '）。请先核对原会话是否已停止；若原会话可继续则基于已有产物续跑并提交 complete-task，若原会话失效请先 block-task 再转交新角色会话续跑。')
+    } else {
+      base.push('拉起要求：上游依赖均已完成，请派发给对应已绑定角色会话执行 start-task，按验收标准交付产物并提交 complete-task。')
+    }
+    return base.join('\n')
+  }
+
+  function extractRecoveryItems({
+    projects = [],
+    workspaces = [],
+    bindings = [],
+    scopeWorkspaceId = '',
+    nowMs = Date.now(),
+  }) {
+    const wsById = new Map(array(workspaces).map(w => [w.id, w]))
+    const bindingBySession = new Map(array(bindings).filter(b => b?.sessionId).map(b => [b.sessionId, b]))
+    const scopedProjects = scopeWorkspaceId
+      ? array(projects).filter(p => p && p.id === scopeWorkspaceId)
+      : array(projects).filter(Boolean)
+
+    const items = []
+
+    for (const proj of scopedProjects) {
+      const ws = wsById.get(proj.id) || { id: proj.id, title: proj.title || proj.id, path: proj.path || '' }
+      const sessions = array(proj.sessions)
+      const sessionById = new Map(sessions.map(s => [s.id, s]))
+
+      // 1. Ledger tasks (blocked, in_progress, review, ready pending)
+      for (const group of array(proj.ledger?.projects)) {
+        const groupTasks = array(group?.tasks)
+        const byId = new Map(groupTasks.map(t => [t.id, t]))
+        for (const task of groupTasks) {
+          if (!task || task.status === 'completed' || task.status === 'done' || task.status === 'cancelled') continue
+          const enriched = { ...task, _projectSlug: group.slug, _workspaceId: proj.id, _workspaceTitle: ws.title || proj.id }
+          const matchedSession = task.assignee ? sessionById.get(task.assignee) : null
+          const matchedBinding = task.assignee ? bindingBySession.get(task.assignee) : null
+          const lastAt = Date.parse(matchedSession?.lastEventTime || task.updated_at || '')
+          const ageMs = Number.isFinite(lastAt) ? nowMs - lastAt : 0
+
+          if (task.status === 'blocked') {
+            const isRework = task.review && task.review.approved === false
+            items.push({
+              key: `task:${proj.id}:${group.slug}:${task.id}`,
+              category: 'attention',
+              kind: 'blocked',
+              priority: 0,
+              badge: isRework ? '退回返工' : '已阻塞',
+              badgeTone: 'err',
+              workspaceId: proj.id,
+              workspace: ws,
+              slug: group.slug,
+              task: enriched,
+              sessionId: matchedSession?.id || matchedBinding?.sessionId || null,
+              hasBoundSession: Boolean(matchedBinding),
+              title: `${task.id} · ${task.title || task.id}`,
+              reason: task.block_reason || task.review?.feedback || '任务处于阻塞状态，等待处理后重新拉起',
+              updatedAt: task.updated_at || null,
+            })
+          } else if (task.status === 'in_progress') {
+            const stalled = !matchedSession || matchedSession.activity !== 'running' || ageMs > STALL_MS
+            items.push({
+              key: `task:${proj.id}:${group.slug}:${task.id}`,
+              category: stalled ? 'attention' : 'in_progress',
+              alsoInProgress: true,
+              kind: 'in_progress',
+              priority: stalled ? 1 : 3,
+              badge: stalled ? '停滞进行中' : '执行中',
+              badgeTone: stalled ? 'warn' : 'ok',
+              workspaceId: proj.id,
+              workspace: ws,
+              slug: group.slug,
+              task: enriched,
+              sessionId: matchedSession?.id || matchedBinding?.sessionId || null,
+              sessionActivity: matchedSession?.activity || 'inactive',
+              hasBoundSession: Boolean(matchedBinding),
+              title: `${task.id} · ${task.title || task.id}`,
+              reason: stalled
+                ? `执行会话当前为「${activityLabel(matchedSession?.activity || 'inactive')}」${task.assignee ? `（${task.assignee}）` : ''}，可向原会话续跑或标为阻塞后转交`
+                : `执行中（${matchedBinding ? slotName(matchedBinding.slot) : (task.assignee || '已认领')}）`,
+              updatedAt: matchedSession?.lastEventTime || task.updated_at || null,
+            })
+          } else if (task.status === 'review') {
+            items.push({
+              key: `task:${proj.id}:${group.slug}:${task.id}`,
+              category: 'review',
+              kind: 'review',
+              priority: 2,
+              badge: '待审核',
+              badgeTone: 'info',
+              workspaceId: proj.id,
+              workspace: ws,
+              slug: group.slug,
+              task: enriched,
+              sessionId: matchedSession?.id || matchedBinding?.sessionId || null,
+              hasBoundSession: Boolean(matchedBinding),
+              title: `${task.id} · ${task.title || task.id}`,
+              reason: task.summary || '已提交交付物，等待独立审核人核验并 review-task',
+              updatedAt: task.updated_at || null,
+            })
+          } else if (task.status === 'pending') {
+            const deps = array(task.depends_on)
+            const allDepsDone = deps.every(depId => {
+              const dep = byId.get(depId)
+              return dep && (dep.status === 'completed' || dep.status === 'done')
+            })
+            if (allDepsDone) {
+              items.push({
+                key: `task:${proj.id}:${group.slug}:${task.id}`,
+                category: 'ready',
+                kind: 'pending',
+                priority: 4,
+                badge: '依赖就绪',
+                badgeTone: 'ok',
+                workspaceId: proj.id,
+                workspace: ws,
+                slug: group.slug,
+                task: enriched,
+                sessionId: null,
+                hasBoundSession: false,
+                title: `${task.id} · ${task.title || task.id}`,
+                reason: deps.length ? `上游依赖（${deps.join(', ')}）均已完成，可直接拉起派发` : '无前置依赖，可直接拉起派发',
+                updatedAt: task.updated_at || null,
+              })
+            }
+          }
+        }
+      }
+
+      // 2. Sessions with quota / model / error issues (especially bound sessions)
+      for (const sess of sessions) {
+        if (!sess?.id) continue
+        const bound = bindingBySession.get(sess.id) || null
+        const recent = array(sess.recent)
+        const failedEvent = [...recent].reverse().find(evt => evt && evt.type === 'tool/result' && evt.error && !/^(?:Error:\s*)?tool call aborted$/i.test(String(evt.text || '').trim()))
+        const digest = decisionDigest ? decisionDigest(sess.lastText, 160) : { summary: sess.lastText || '', blocker: '' }
+        const combined = [failedEvent?.text, sess.lastText, digest.blocker].filter(Boolean).join('\n')
+        const isQuota = QUOTA_PATTERN.test(combined)
+        const modelNotReady = Boolean(bound && bound.modelState && bound.modelState !== 'ready')
+        if (!isQuota && !modelNotReady && !failedEvent) continue
+        items.push({
+          key: `session:${proj.id}:${sess.id}`,
+          category: 'attention',
+          kind: 'session_fault',
+          priority: isQuota || modelNotReady ? 0 : 2,
+          badge: isQuota ? '疑似额度/限流' : modelNotReady ? '模型未就绪' : '工具报错',
+          badgeTone: 'err',
+          workspaceId: proj.id,
+          workspace: ws,
+          slug: null,
+          task: null,
+          sessionId: sess.id,
+          binding: bound,
+          hasBoundSession: Boolean(bound),
+          title: sessionName({ ...sess, binding: bound }),
+          reason: isQuota
+            ? '检测到模型额度/限流或上限提示：建议立即切换备用模型后继续任务'
+            : modelNotReady
+              ? `会话绑定模型状态为 ${bound.modelState}，请重新确认或切换模型`
+              : String(failedEvent?.text || digest.blocker || '最近工具调用返回错误').slice(0, 180),
+          updatedAt: sess.lastEventTime || null,
+        })
+      }
+    }
+
+    items.sort((a, b) => a.priority - b.priority || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')))
+    return items
+  }
+
+  function QuickActionCenter({
+    workspaceId,
+    workspaces = [],
+    projects = [],
+    bindings = [],
+    onResumeTask,
+    onBlockTask,
+    onOpenTask,
+    onQuickModelSwitch,
+    onOpenBatchModelSwitch,
+    onOpenChat,
+    busy = false,
+  }) {
+    const [scope, setScope] = useState('all') // 'all' | 'current'
+    const [activeTab, setActiveTab] = useState('auto') // 'auto' | 'attention' | 'review' | 'in_progress' | 'ready'
+    const [blockingKey, setBlockingKey] = useState('')
+    const [blockReason, setBlockReason] = useState('原会话中断或停滞，标为阻塞以便重新派发续跑')
+    const [actionBusyKey, setActionBusyKey] = useState('')
+    const [feedback, setFeedback] = useState(null)
+
+    const items = extractRecoveryItems({
+      projects,
+      workspaces,
+      bindings,
+      scopeWorkspaceId: scope === 'current' ? workspaceId : '',
+    })
+
+    const attentionItems = items.filter(item => item.category === 'attention')
+    const reviewItems = items.filter(item => item.category === 'review')
+    const inProgressItems = items.filter(item => item.kind === 'in_progress')
+    const readyItems = items.filter(item => item.category === 'ready')
+
+    const resolvedTab = activeTab !== 'auto'
+      ? activeTab
+      : attentionItems.length ? 'attention'
+        : reviewItems.length ? 'review'
+          : inProgressItems.length ? 'in_progress'
+            : 'ready'
+
+    const visibleItems = resolvedTab === 'attention' ? attentionItems
+      : resolvedTab === 'review' ? reviewItems
+        : resolvedTab === 'in_progress' ? inProgressItems
+          : readyItems
+
+    async function confirmBlock(item) {
+      if (!onBlockTask || !item.task || actionBusyKey) return
+      const reason = blockReason.trim() || '原会话中断或停滞，标为阻塞以便重新派发续跑'
+      setActionBusyKey(item.key)
+      setFeedback(null)
+      try {
+        await onBlockTask({ workspaceId: item.workspaceId, slug: item.slug, taskId: item.task.id, reason })
+        setBlockingKey('')
+        setFeedback({ ok: true, text: `已将 ${item.task.id} 标为阻塞；现在可以直接点击「一键拉起续跑」派给新会话接手。` })
+      } catch (error) {
+        setFeedback({ ok: false, text: `标记阻塞失败：${uiFailure(error)}` })
+      } finally {
+        setActionBusyKey('')
+      }
+    }
+
+    const tabs = [
+      ['attention', '需介入', attentionItems.length],
+      ['review', '待审核', reviewItems.length],
+      ['in_progress', '进行中', inProgressItems.length],
+      ['ready', '待拉起', readyItems.length],
+    ]
+
+    return h('section', { className: 'atw-recovery-panel', 'aria-label': '快捷处置与任务拉起中心' },
+      h('div', { className: 'atw-recovery-head' },
+        h('div', { className: 'atw-row' },
+          h('h2', null, '快捷处置与任务拉起'),
+          h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '一屏解决阻塞、停滞续跑与 Plan 额度换模型')),
+        h('div', { className: 'atw-row' },
+          h('div', { className: 'atw-view-switch', role: 'group', 'aria-label': '处置范围' },
+            h('button', { type: 'button', 'aria-pressed': scope === 'all', onClick: () => setScope('all') }, '全部工作区'),
+            h('button', { type: 'button', 'aria-pressed': scope === 'current', disabled: !workspaceId, onClick: () => setScope('current') }, '仅当前工作区')),
+          h('button', { type: 'button', className: 'atw-primary', disabled: busy, onClick: () => onOpenBatchModelSwitch?.() }, '⚡ 批量换模型'))),
+      h('div', { className: 'atw-recovery-tabs', role: 'tablist', 'aria-label': '快捷处置分类' },
+        ...tabs.map(([key, label, count]) => h('button', {
+          key,
+          type: 'button',
+          role: 'tab',
+          className: 'atw-tab',
+          'aria-selected': resolvedTab === key,
+          onClick: () => setActiveTab(key),
+        }, `${label} · ${count}`))),
+      feedback ? h('div', { role: feedback.ok ? 'status' : 'alert', className: `atw-banner ${feedback.ok ? '' : 'atw-error'}`, style: { margin: '8px 0 0' } }, feedback.text) : null,
+      !visibleItems.length
+        ? h('div', { className: 'atw-recovery-empty' },
+            resolvedTab === 'attention' ? '当前没有阻塞、停滞或额度报错项，整体运行平稳。'
+              : resolvedTab === 'review' ? '当前没有等待独立审核的任务。'
+                : resolvedTab === 'in_progress' ? '当前没有进行中的未完结任务。'
+                  : '当前没有依赖就绪的待拉起任务。')
+        : h('div', { className: 'atw-recovery-grid' },
+            ...visibleItems.slice(0, 12).map(item => h('article', { key: item.key, className: 'atw-recovery-card', 'data-tone': item.badgeTone },
+              h('div', { className: 'atw-row', style: { justifyContent: 'space-between' } },
+                h('div', { className: 'atw-row' },
+                  h('span', { className: `atw-cb ${item.badgeTone === 'warn' ? 'info' : item.badgeTone}` }, item.badge),
+                  h('strong', { className: 'atw-recovery-title', title: item.title }, item.title)),
+                h('span', { className: 'atw-muted', style: { fontSize: 11.5 } },
+                  `${item.workspace?.title || item.workspaceId}${item.slug ? ' / ' + item.slug : ''}${item.updatedAt ? ' · ' + date(item.updatedAt) : ''}`)),
+              h('p', { className: 'atw-recovery-reason', title: item.reason }, item.reason),
+              blockingKey === item.key ? h('div', { className: 'atw-recovery-inline-form' },
+                h('input', {
+                  type: 'text',
+                  'aria-label': '阻塞转交原因',
+                  value: blockReason,
+                  onChange: e => setBlockReason(e.target.value),
+                  disabled: actionBusyKey === item.key,
+                }),
+                h('button', { type: 'button', className: 'atw-danger', disabled: actionBusyKey === item.key, onClick: () => confirmBlock(item) }, actionBusyKey === item.key ? '处理中…' : '确认标为阻塞'),
+                h('button', { type: 'button', disabled: actionBusyKey === item.key, onClick: () => setBlockingKey('') }, '取消')) : null,
+              h('div', { className: 'atw-recovery-actions' },
+                item.task ? h('button', {
+                  type: 'button',
+                  className: 'atw-primary',
+                  disabled: busy,
+                  onClick: () => onResumeTask?.({
+                    workspaceId: item.workspaceId,
+                    slug: item.slug,
+                    task: item.task,
+                    text: buildResumeInstruction(item.task, item.workspace, item.kind),
+                  }),
+                }, item.kind === 'review' ? '派发独立审核' : item.kind === 'pending' ? '一键拉起任务' : '一键拉起续跑') : null,
+                item.kind === 'in_progress' && item.task && onBlockTask && blockingKey !== item.key ? h('button', {
+                  type: 'button',
+                  disabled: busy,
+                  title: '当原会话已失效时，先标为 blocked 解除占用，即可重新 start-task 转交新会话',
+                  onClick: () => { setBlockingKey(item.key); setBlockReason('原会话中断或停滞，标为阻塞以便重新派发续跑') },
+                }, '标为阻塞转交') : null,
+                item.sessionId ? h('button', {
+                  type: 'button',
+                  disabled: busy,
+                  title: 'Plan 额度用尽或模型报错时，直接切换此会话的模型',
+                  onClick: () => onQuickModelSwitch?.({
+                    workspaceId: item.workspaceId,
+                    sessionId: item.sessionId,
+                    label: item.title,
+                    resumeContext: item.task ? {
+                      workspaceId: item.workspaceId,
+                      slug: item.slug,
+                      task: item.task,
+                      text: buildResumeInstruction(item.task, item.workspace, item.kind),
+                    } : null,
+                  }),
+                }, '快捷换模型') : null,
+                item.task ? h('button', {
+                  type: 'button',
+                  className: 'atw-link',
+                  onClick: () => onOpenTask?.(item.workspaceId, { source: 'ledger', slug: item.slug, taskId: item.task.id }),
+                }, '任务详情') : null,
+                item.sessionId && onOpenChat ? h('button', {
+                  type: 'button',
+                  className: 'atw-link',
+                  title: '在 DSH 原生聊天窗口打开此对话',
+                  onClick: () => onOpenChat(item.sessionId),
+                }, '↗ 原生对话') : null)))))
+  }
+
+  function BatchModelSwitchModal({
+    open,
+    workspaceId,
+    workspaces = [],
+    bindings = [],
+    initialTarget = null, // { workspaceId, sessionId, label, resumeContext }
+    onClose,
+    onCompleted,
+    onResumeAfterSwitch,
+  }) {
+    const [catalog, setCatalog] = useState(null)
+    const [catalogError, setCatalogError] = useState('')
+    const [loadingCatalog, setLoadingCatalog] = useState(false)
+    const [filterWs, setFilterWs] = useState('')
+    const [selectedKeys, setSelectedKeys] = useState(() => new Set())
+    const [provider, setProvider] = useState('')
+    const [model, setModel] = useState('')
+    const [reasoningEffort, setReasoningEffort] = useState('')
+    const [ack, setAck] = useState(false)
+    const [running, setRunning] = useState(false)
+    const [results, setResults] = useState([])
+    const alive = useRef(true)
+
+    const wsTitle = id => workspaces.find(w => w.id === id)?.title || id || '未命名工作区'
+
+    // Build selectable targets: all bound sessions + optional single unbound target if passed in
+    const boundTargets = array(bindings)
+      .filter(row => row && row.sessionId && row.workspaceId)
+      .map(row => ({
+        key: `${row.workspaceId}::${row.sessionId}`,
+        workspaceId: row.workspaceId,
+        sessionId: row.sessionId,
+        slot: row.slot || 'role',
+        label: `${wsTitle(row.workspaceId)} · ${slotName(row.slot)}`,
+        modelState: row.modelState || 'unknown',
+      }))
+
+    const allTargets = [...boundTargets]
+    if (initialTarget?.sessionId && initialTarget?.workspaceId) {
+      const k = `${initialTarget.workspaceId}::${initialTarget.sessionId}`
+      if (!allTargets.some(t => t.key === k)) {
+        allTargets.unshift({
+          key: k,
+          workspaceId: initialTarget.workspaceId,
+          sessionId: initialTarget.sessionId,
+          slot: 'session',
+          label: `${wsTitle(initialTarget.workspaceId)} · ${initialTarget.label || initialTarget.sessionId}`,
+          modelState: 'unknown',
+        })
+      }
+    }
+
+    const visibleTargets = filterWs ? allTargets.filter(t => t.workspaceId === filterWs) : allTargets
+
+    useEffect(() => {
+      alive.current = true
+      return () => { alive.current = false }
+    }, [])
+
+    useEffect(() => {
+      if (!open) return
+      setResults([])
+      setAck(false)
+      if (initialTarget?.sessionId && initialTarget?.workspaceId) {
+        setFilterWs(initialTarget.workspaceId)
+        setSelectedKeys(new Set([`${initialTarget.workspaceId}::${initialTarget.sessionId}`]))
+      } else {
+        setFilterWs('')
+        setSelectedKeys(new Set(allTargets.map(t => t.key)))
+      }
+      const catalogWs = initialTarget?.workspaceId || workspaceId || workspaces[0]?.id || ''
+      if (!catalogWs) return
+      setLoadingCatalog(true)
+      setCatalogError('')
+      collaborationApi({ action: 'model-catalog', workspaceId: catalogWs }).then(data => {
+        if (!alive.current) return
+        setCatalog(data)
+        const groups = array(data?.groups)
+        const firstGroup = groups.find(g => array(g.models).length > 0)
+        if (firstGroup) {
+          setProvider(old => old || firstGroup.id || '')
+          setModel(old => old || firstGroup.models[0]?.id || '')
+        }
+      }).catch(err => {
+        if (alive.current) setCatalogError(uiFailure(err))
+      }).finally(() => {
+        if (alive.current) setLoadingCatalog(false)
+      })
+    }, [open, initialTarget?.sessionId, initialTarget?.workspaceId])
+
+    if (!open) return null
+
+    const groups = array(catalog?.groups)
+    const activeGroup = groups.find(g => g.id === provider) || groups[0] || null
+    const models = array(activeGroup?.models)
+    const activeModel = models.find(m => m.id === model) || models[0] || null
+    const efforts = array(activeModel?.reasoningEfforts || activeModel?.efforts)
+
+    const toggleKey = key => setSelectedKeys(old => {
+      const next = new Set(old)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+    const selectAllVisible = () => setSelectedKeys(old => {
+      const next = new Set(old)
+      for (const row of visibleTargets) next.add(row.key)
+      return next
+    })
+    const clearVisible = () => setSelectedKeys(old => {
+      const next = new Set(old)
+      for (const row of visibleTargets) next.delete(row.key)
+      return next
+    })
+
+    const chosenTargets = allTargets.filter(t => selectedKeys.has(t.key))
+    const canSubmit = !running && ack && chosenTargets.length > 0 && Boolean(activeGroup?.id && activeModel?.id)
+
+    async function applySwitch(event) {
+      event.preventDefault()
+      if (!canSubmit) return
+      setRunning(true)
+      const selection = {
+        provider: activeGroup.id,
+        model: activeModel.id,
+        ...(reasoningEffort ? { reasoningEffort } : {}),
+      }
+      const nextResults = []
+      for (const target of chosenTargets) {
+        try {
+          await collaborationApi({
+            action: 'session-root-model-repair',
+            workspaceId: target.workspaceId,
+            sessionId: target.sessionId,
+            operationId: requestId(),
+            selection,
+          })
+          nextResults.push({ ...target, ok: true, message: `已切换至 ${selection.provider}/${selection.model}` })
+        } catch (error) {
+          nextResults.push({ ...target, ok: false, message: uiFailure(error) })
+        }
+        if (alive.current) setResults([...nextResults])
+      }
+      if (alive.current) {
+        setRunning(false)
+        onCompleted?.(nextResults)
+      }
+    }
+
+    const succeededCount = results.filter(r => r.ok).length
+
+    return h('div', { className: 'atw-modal-overlay', style: { zIndex: 90 } },
+      h('section', { className: 'atw-modal w880 dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': initialTarget ? '快捷换模型' : '批量切换模型' },
+        h('div', { className: 'atw-modal-head' },
+          h('div', { className: 'atw-modal-heading' },
+            h('h3', null, initialTarget ? '快捷换模型（Plan 额度应急切换）' : '批量切换模型（Plan 额度应急切换）'),
+            h('p', null, '不丢任务账本与产物；切换完成后可直接续跑原任务。')),
+          h('button', { type: 'button', 'aria-label': '关闭', disabled: running, onClick: onClose }, '关闭')),
+        h('div', { className: 'atw-modal-body' },
+          h('form', { onSubmit: applySwitch, className: 'atw-batch-model-form' },
+            catalogError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, `无法读取宿主模型目录：${catalogError}`) : null,
+            h('div', { className: 'atw-form-grid' },
+              h('label', { className: 'atw-field' },
+                h('span', null, '目标 Provider'),
+                h('select', {
+                  'aria-label': '目标 Provider',
+                  value: activeGroup?.id || '',
+                  disabled: running || loadingCatalog || !groups.length,
+                  onChange: e => {
+                    const nextId = e.target.value
+                    setProvider(nextId)
+                    const nextGroup = groups.find(g => g.id === nextId)
+                    setModel(nextGroup?.models?.[0]?.id || '')
+                    setReasoningEffort('')
+                  },
+                }, ...groups.map(g => h('option', { key: g.id, value: g.id }, g.name || g.id)))),
+              h('label', { className: 'atw-field' },
+                h('span', null, '目标模型'),
+                h('select', {
+                  'aria-label': '目标模型',
+                  value: activeModel?.id || '',
+                  disabled: running || loadingCatalog || !models.length,
+                  onChange: e => { setModel(e.target.value); setReasoningEffort('') },
+                }, ...models.map(m => h('option', { key: m.id, value: m.id }, m.name || m.id)))),
+              efforts.length ? h('label', { className: 'atw-field' },
+                h('span', null, '推理强度（可选）'),
+                h('select', {
+                  'aria-label': '推理强度',
+                  value: reasoningEffort,
+                  disabled: running,
+                  onChange: e => setReasoningEffort(e.target.value),
+                }, h('option', { value: '' }, '默认'), ...efforts.map(e => h('option', { key: e, value: e }, e)))) : null),
+            h('div', { className: 'atw-row', style: { marginTop: 10, justifyContent: 'space-between' } },
+              h('div', { className: 'atw-row' },
+                h('strong', null, `选择要切换模型的会话（已选 ${chosenTargets.length}/${allTargets.length}）`),
+                h('select', {
+                  'aria-label': '按工作区筛选会话',
+                  value: filterWs,
+                  disabled: running,
+                  onChange: e => setFilterWs(e.target.value),
+                }, h('option', { value: '' }, '全部工作区'), ...workspaces.map(w => h('option', { key: w.id, value: w.id }, w.title || w.id)))),
+              h('div', { className: 'atw-row' },
+                h('button', { type: 'button', disabled: running, onClick: selectAllVisible }, '全选当前'),
+                h('button', { type: 'button', disabled: running, onClick: clearVisible }, '清空当前'))),
+            !visibleTargets.length
+              ? h('p', { className: 'atw-muted' }, '当前范围内没有已绑定角色会话；请先在工作区绑定项目指挥或角色会话。')
+              : h('div', { className: 'atw-batch-model-list' },
+                  ...visibleTargets.map(target => h('label', { key: target.key, className: 'atw-batch-model-row' },
+                    h('input', {
+                      type: 'checkbox',
+                      checked: selectedKeys.has(target.key),
+                      disabled: running,
+                      onChange: () => toggleKey(target.key),
+                    }),
+                    h('strong', null, target.label),
+                    h('span', { className: 'atw-id atw-muted' }, target.sessionId),
+                    h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': target.modelState === 'ready' ? 'ready' : 'unknown' }, target.modelState === 'ready' ? '模型就绪' : target.modelState)))),
+            h('label', { className: 'atw-row atw-toolbar-note', style: { marginTop: 10 } },
+              h('input', { type: 'checkbox', checked: ack, disabled: running, onChange: e => setAck(e.target.checked) }),
+              '我明确选择上述备用模型，并知悉宿主 selectModel 会更新对应会话（及全局默认）模型。'),
+            h('div', { className: 'atw-row', style: { marginTop: 12 } },
+              h('button', { type: 'submit', className: 'atw-primary', disabled: !canSubmit }, running ? `正在切换（${results.length}/${chosenTargets.length}）…` : `应用新模型（${chosenTargets.length} 个会话）`),
+              h('button', { type: 'button', disabled: running, onClick: onClose }, '关闭')),
+            results.length ? h('div', { className: 'atw-batch-model-results', role: 'status' },
+              h('p', { style: { fontWeight: 600, margin: '8px 0 4px' } }, `执行结果：成功 ${succeededCount} / ${results.length}`),
+              ...results.map(r => h('p', { key: r.key, className: r.ok ? 'atw-muted' : 'atw-error', style: { margin: '2px 0', fontSize: 12 } },
+                `${r.ok ? '✓' : '✗'} ${r.label}：${r.message}`)),
+              succeededCount > 0 && initialTarget?.resumeContext ? h('div', { className: 'atw-row', style: { marginTop: 8 } },
+                h('button', {
+                  type: 'button',
+                  className: 'atw-primary',
+                  onClick: () => { onClose?.(); onResumeAfterSwitch?.(initialTarget.resumeContext) },
+                }, '立即拉起该任务续跑')) : null) : null))))
+  }
+
+  return { QuickActionCenter, BatchModelSwitchModal, extractRecoveryItems, buildResumeInstruction }
+}
+
 /* Dependency-free desktop workbench client. React is supplied by the host. */
 const API = '/api/agent-team'
 // The model dispatch contract has its own exact route. It is never reached through
@@ -3384,6 +4003,26 @@ const MANAGER_CSS = `
 .atw-outcome-evidence{overflow-wrap:anywhere}
 .atw-agent-route{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .atw-agent-route code{font-size:12px;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+.atw-recovery-panel{margin:0 0 14px;padding:14px 16px;background:var(--atw-card);border:1px solid var(--atw-line);border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.atw-recovery-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.atw-recovery-head h2{font-size:14.5px;font-weight:700}
+.atw-recovery-tabs{display:flex;gap:4px;flex-wrap:wrap;padding:3px;border-radius:9px;background:color-mix(in srgb,var(--atw-line) 26%,var(--atw-bg));width:max-content;max-width:100%}
+.atw-recovery-empty{margin-top:10px;padding:14px;border:1px dashed var(--atw-line);border-radius:9px;color:var(--atw-muted);font-size:12.5px;text-align:center}
+.atw-recovery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-top:10px}
+.atw-recovery-card{border:1px solid var(--atw-line);border-left:3px solid var(--atw-accent);border-radius:9px;padding:11px 13px;background:color-mix(in srgb,var(--atw-card) 85%,var(--atw-bg));display:flex;flex-direction:column;gap:8px;min-width:0}
+.atw-recovery-card[data-tone=err]{border-left-color:#dc2626}
+.atw-recovery-card[data-tone=warn]{border-left-color:#d97706}
+.atw-recovery-card[data-tone=info]{border-left-color:#7c3aed}
+.atw-recovery-card[data-tone=ok]{border-left-color:#059669}
+.atw-recovery-title{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.atw-recovery-reason{margin:0;font-size:12.5px;color:var(--atw-muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.atw-recovery-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:auto}
+.atw-recovery-actions button{min-height:28px;padding:3px 9px;font-size:12px}
+.atw-recovery-inline-form{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.atw-recovery-inline-form input{flex:1;min-width:160px;min-height:28px;font-size:12px}
+.atw-batch-model-list{display:grid;gap:6px;max-height:240px;overflow:auto;margin-top:8px;padding:8px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-bg)}
+.atw-batch-model-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 8px;border-radius:6px;background:var(--atw-card);border:1px solid var(--atw-line);cursor:pointer}
+.atw-batch-model-results{margin-top:10px;padding:10px 12px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-bg)}
 `
   const CSS = `
 .atw-form-section{margin-bottom:24px;display:grid;gap:16px;min-width:0}.atw-form-section>h3{font-size:14px}.atw-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.atw-span-all{grid-column:1/-1}.atw-help{font-size:13px;line-height:1.6;color:var(--atw-muted);margin-top:6px}.atw-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.atw-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:16px 0}.atw-summary-grid>p{padding:12px;background:var(--atw-bg);border-radius:8px}.atw-technical{font:11.5px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:color-mix(in srgb,var(--atw-text) 4%,var(--atw-bg));border:1px solid color-mix(in srgb,var(--atw-line) 80%,transparent);border-radius:6px;padding:8px 12px}.atw-status-note{padding:12px 16px;background:var(--atw-bg);border:1px solid var(--atw-line);border-radius:8px;margin:12px 0}:is(.atw,.dsh-agt) input:is([type=checkbox],[type=radio]){width:16px;height:16px;min-height:0;padding:0;flex:none;accent-color:var(--atw-accent)}
@@ -3965,6 +4604,17 @@ function buildClient(React) {
     const truncated = cleaned.length > limit || original.length > limit || (Boolean(conclusion) && cleaned.length > conclusion.length + 20)
     return { summary, conclusion, blocker, evidence, cleaned, truncated }
   }
+  const { QuickActionCenter, BatchModelSwitchModal } = createRecoveryCenterPanel(React, {
+    collaborationApi,
+    array,
+    date,
+    requestId,
+    slotName,
+    sessionName,
+    activityLabel,
+    uiFailure,
+    decisionDigest,
+  })
   function ExecutionDetail({ row, onClose, onProject }) {
     if (!row) return null
     const execution = row.execution || {}, tool = execution.latestTool
@@ -4172,7 +4822,7 @@ function buildClient(React) {
         resetResult?h('section',{'aria-label':'重置结果'},h('p',null,'备份路径：'+(resetResult.backupPath||'（无可移动项）')),h('p',null,'已清项数量：'+resetResult.moved+' 个'),resetResult.replayed?h('p',{role:'status'},'同一 requestId 幂等回放，未重复移动。'):null):null)),
       pendingIssue?h('p',{role:'alert'},pendingIssue):null,error?h('p',{role:'alert'},error):null,notice?h('p',{role:'status'},notice):null)
   }
-  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onBindWorkspace, bindingOpen = false, onCollabRows, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onTopology, onBack, hostSyncWorkspace = null, onSyncHostWorkspace, onDismissHostSync, onOpenHostChat }) {
+  function Manager({ guideRequest=0, onDraft, active, enabled, writable, mismatch, workspaces, onProject, catalogError, retryCatalog, capabilities, catalogMeta, onBind, onOverallBind, onBindWorkspace, bindingOpen = false, onCollabRows, onCollaboration, missionSlug='',onMission,onMissions, page = 'cockpit', workspaceId, onWorkspace, onTasks, onDispatch, onDispatchOverseer, onTools, onArchive, onTopology, onBack, hostSyncWorkspace = null, onSyncHostWorkspace, onDismissHostSync, onOpenHostChat, onResumeTask, onQuickModelSwitch, onOpenBatchModelSwitch }) {
     const [data, setData] = useState(null)
     const [error, setError] = useState('')
     const [loading, setLoading] = useState(false)
@@ -4576,7 +5226,9 @@ function buildClient(React) {
     }
     const topModeSwitch = h('div', { className: 'atw-top-mode-switch', role: 'tablist', 'aria-label': '工作台主视图切换' },
       h('button', { type: 'button', role: 'tab', 'aria-selected': page === 'cockpit', onClick: onBack }, '首页'),
-      h('button', { type: 'button', role: 'tab', 'aria-selected': page === 'topology', onClick: () => { reloadCollab(); onTopology?.() } }, '成员拓扑'))
+      h('button', { type: 'button', role: 'tab', 'aria-selected': false, onClick: onTasks }, '任务看板'),
+      h('button', { type: 'button', role: 'tab', 'aria-selected': page === 'topology', onClick: () => { reloadCollab(); onTopology?.() } }, '成员拓扑'),
+      h('button', { type: 'button', role: 'tab', 'aria-selected': page === 'archive', onClick: onArchive }, '档案'))
     const missionBar = () => page === 'archive'
       ? h('div', { className: 'atw-mission' }, topModeSwitch, h('button', { type: 'button', className: 'atw-link', onClick: onBack }, '← 指挥舱'), h('span', { className: 'atw-muted' }, '复盘模式：只读追溯，不在此下达命令'),h('button',{type:'button',onClick:onDraft,disabled:!workspaceId},'AI草稿'), h('span', { className: 'atw-spacer' }), h('span', { className: 'atw-muted' }, `账本快照 · ${date(data?.observedAt)}`))
       : h('header', { className: 'atw-mission' },
@@ -4589,7 +5241,7 @@ function buildClient(React) {
           overallRow?h('button',{type:'button',className:'atw-primary',disabled:!workspaceId,title:'下发给指挥站的总指挥，由它分配到各工作区的项目指挥',onClick:()=>onDispatchOverseer?.()},'下发给总指挥'):null,
           h('button',{type:'button',className:'atw-primary',disabled:!dispatchEnabled,title:dispatchEnabled?'下发需再次确认目标和正文':dispatchWhy,onClick:onDispatch},'下发任务')),
         h('div',{className:'atw-mission-secondary'},
-          h('nav',{className:'atw-mission-nav','aria-label':'工作台导航'},h('button',{type:'button',className:'atw-link',onClick:onTasks},'任务看板'),h('button',{type:'button',className:'atw-link',onClick:onDraft,disabled:!workspaceId},'AI 草稿'),h('button',{type:'button',className:'atw-link',onClick:onArchive},'档案'),h('button',{type:'button',className:'atw-link',onClick:openCommanders},'指挥官'),h('button',{type:'button',className:'atw-link',onClick:onTools},'工具'),h('button',{type:'button',className:'atw-link',onClick:()=>setModal({type:'guide'})},'操作指南'),!dispatchEnabled&&workspaceId?h('button',{type:'button',className:'atw-link',onClick:onDispatch},'查询原下发请求'):null),
+          h('nav',{className:'atw-mission-nav','aria-label':'工作台导航'},h('button',{type:'button',className:'atw-link',onClick:onTasks},'任务看板'),h('button',{type:'button',className:'atw-link',onClick:onDraft,disabled:!workspaceId},'AI 草稿'),h('button',{type:'button',className:'atw-link',onClick:onArchive},'档案'),h('button',{type:'button',className:'atw-link',onClick:openCommanders},'指挥官'),h('button',{type:'button',className:'atw-link',onClick:onTools},'工具'),h('button',{type:'button',className:'atw-link',onClick:()=>onOpenBatchModelSwitch?.()},'批量换模型'),h('button',{type:'button',className:'atw-link',onClick:()=>setModal({type:'guide'})},'操作指南'),!dispatchEnabled&&workspaceId?h('button',{type:'button',className:'atw-link',onClick:onDispatch},'查询原下发请求'):null),
           h('div',{className:'atw-mission-read'},h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:auto,onChange:e=>setAuto(e.target.checked)}),'5 秒同步'),h('button',{type:'button',disabled:loading||!enabled||!active,onClick:()=>{setShellVersion(v=>v+1);refresh()}},loading?'刷新中…':'刷新'),h('span',{className:'atw-muted'},'快照 · '+date(data?.observedAt)))))
     const banners = h(React.Fragment, null,
       mismatch ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, '前后端版本不一致：后端未提供管理总览能力。请结束当前任务后重启 Harness，再打开指挥舱。') : null,
@@ -4709,6 +5361,8 @@ function buildClient(React) {
           onOpenCommanders: openCommanders,
           onOpenBatch: openBulk,
           onBind: () => onBind?.(),
+          onQuickModelSwitch: target => onQuickModelSwitch?.(target),
+          onBatchModelSwitch: () => onOpenBatchModelSwitch?.(),
         })),
         modals)
     }
@@ -4792,8 +5446,26 @@ function buildClient(React) {
             })) : h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12.5 } }, taskCounts.done === taskCounts.total ? '当前工作区所有已登记任务均已完成。' : `当前无进行中/待审核/阻塞任务，尚有 ${taskCounts.pending} 项待开始任务。`),
           activeTasks.length > 5 ? h('button', { type: 'button', className: 'atw-link', style: { alignSelf: 'flex-start' }, onClick: () => setProgressExpanded(v => !v) }, progressExpanded ? '收起为前 5 项' : `展开全部 ${activeTasks.length} 项推进中任务`) : null)
       : null
+    async function quickBlockTask({ workspaceId: targetWsId, slug: targetSlug, taskId, reason }) {
+      await api({ workspaceId: targetWsId, action: 'command', argv: ['block-task', targetSlug, taskId, '--reason', reason] })
+      refresh()
+    }
     return h('div', { className: 'atw-cockpit-root', 'aria-busy': loading }, h('style', null, MANAGER_CSS), missionBar(), hostSyncBar,
-      h('div', { className: 'atw-cockpit-wrap' }, h('div',{className:'atw-cockpit-notices'},banners), progressOverview,
+      h('div', { className: 'atw-cockpit-wrap' }, h('div',{className:'atw-cockpit-notices'},banners),
+        h(QuickActionCenter, {
+          workspaceId,
+          workspaces: options,
+          projects,
+          bindings: array(bindings),
+          busy: busy || loading,
+          onResumeTask: payload => onResumeTask?.(payload),
+          onBlockTask: quickBlockTask,
+          onOpenTask: (wsId, item) => onProject?.(wsId, item),
+          onQuickModelSwitch: target => onQuickModelSwitch?.(target),
+          onOpenBatchModelSwitch: () => onOpenBatchModelSwitch?.(),
+          onOpenChat: onOpenHostChat,
+        }),
+        progressOverview,
         h('div', { className: 'atw-cockpit'+(!teamRows.length?' has-empty-team':'')+(!commands.length?' has-empty-outcomes':'') },
           h('section', { className: 'atw-zone atw-zone-queue', 'aria-label': '待你决定' },
             h('div', { className: 'atw-zone-head' }, h('h2', null, '待你决定'), h('span', { className: 'atw-cb info' }, '全局 '+totalCount), h('span', { className: 'atw-muted', style: { fontSize: 12 } }, '按优先级与更新时间排序'), h('span', { className: 'atw-spacer' }), h('button', { type: 'button', onClick: () => setModal({ type: 'submit' }) }, '＋ 正式提交')),
@@ -5549,7 +6221,7 @@ function buildClient(React) {
     const [projects, setProjects] = useState([])
     const [snapshotErrors, setSnapshotErrors] = useState([])
     const [slug, setSlug] = useState('')
-    const [tab, setTab] = useState('observe')
+    const [tab, setTab] = useState('tasks')
     const [taskView, setTaskView] = useState('kanban')
     const [collapsedTreeIds, setCollapsedTreeIds] = useState({})
     const [agentTopoCollapsed, setAgentTopoCollapsed] = useState({})
@@ -5570,6 +6242,9 @@ function buildClient(React) {
     const [drawer, setDrawer] = useState(null)
     const [dispatchOpen,setDispatchOpen] = useState(false)
     const [dispatchPrefill,setDispatchPrefill] = useState({})
+    const [modelSwitchModal, setModelSwitchModal] = useState(null)
+    const [drawerBlockOpen, setDrawerBlockOpen] = useState(false)
+    const [drawerBlockReason, setDrawerBlockReason] = useState('原会话中断或停滞，标为阻塞以便重新派发续跑')
     const [ledgerTarget, setLedgerTarget] = useState(null)
     const [form, setForm] = useState({})
     const taskAdoption=useRef(null)
@@ -5779,13 +6454,13 @@ function buildClient(React) {
       return () => { clearInterval(interval); globalThis.document?.removeEventListener?.('visibilitychange', onVisibility) }
     }, [active, mode, projectAuto, refresh])
     useEffect(() => {
-      if (active === false || mode !== 'project' || !workspaceId) return
+      if (active === false || !workspaceId || (mode !== 'project' && !modelSwitchModal)) return
       const controller = new AbortController()
       collaborationApi({ action: 'session-root-inspect' }, controller.signal)
         .then(data => { if (!controller.signal.aborted) setRootBindings(array(data.bindings)) })
         .catch(() => { if (!controller.signal.aborted) setRootBindings(null) })
       return () => controller.abort()
-    }, [active, mode, workspaceId, rootId, lastRefresh])
+    }, [active, mode, workspaceId, rootId, lastRefresh, modelSwitchModal])
     function switchWorkspace(id) {
       generation.current++
       current.current = { ...current.current, workspaceId: id, rootId: '' }
@@ -5797,7 +6472,7 @@ function buildClient(React) {
       const group = projects.find(item => item.slug === ledgerTarget.slug)
       if (!group) return
       setSlug(group.slug); setTab('tasks')
-      if (array(group.tasks).some(task => task.id === ledgerTarget.taskId)) { setProjectModal(false);setMode('cockpit');setDrawer({ type: 'task', taskId: ledgerTarget.taskId }) }
+      if (array(group.tasks).some(task => task.id === ledgerTarget.taskId)) { setDrawerBlockOpen(false); setDrawer({ type: 'task', taskId: ledgerTarget.taskId }) }
       setLedgerTarget(null)
     }, [ledgerTarget, projects, workspaceId, mode])
     function enterProject(id, item) {
@@ -5805,11 +6480,10 @@ function buildClient(React) {
       if (item?.sessionId) setExpandedSession(item.sessionId)
       setProjectModal(true)
       setMode('project')
-      setTab(item?.source === 'ledger' ? 'tasks' : 'observe')
-      setLedgerTarget(item?.source === 'ledger' && item.slug ? { ...item, workspaceId: id } : null)
+      setTab(item?.source === 'ledger' || item?.slug ? 'tasks' : 'observe')
+      setLedgerTarget(item?.slug ? { ...item, workspaceId: id } : null)
     }
-    function leaveProjectDialog(){if(mode==='project'){setProjectModal(false);setMode('cockpit')}}
-    function open(type, details = {}) { leaveProjectDialog();let saved={};if(type==='task-form')try{saved=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.task-form.v1:'+JSON.stringify([workspaceId,slug,draftScope]))||'{}')}catch{}taskAdoption.current=null;setForm(saved); setFormError(''); setArtifact(null); setDrawer({ type, ...details }) }
+    function open(type, details = {}) { let saved={};if(type==='task-form')try{saved=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.task-form.v1:'+JSON.stringify([workspaceId,slug,draftScope]))||'{}')}catch{}taskAdoption.current=null;setForm(saved); setFormError(''); setArtifact(null); setDrawerBlockOpen(false); setDrawer({ type, ...details }) }
     async function run(operation, success) {
       if (mutation.current) return
       mutation.current = true; setBusy(true); setFormError(''); setNotice('')
@@ -5884,9 +6558,21 @@ function buildClient(React) {
       run(() => service.ensureSession({ folder: workspace.path, sessionId: rootId }), () => { setShowConversation(true); setFormError('') })
     }
     function prepareSend(task, extra) {
-      leaveProjectDialog()
       setDispatchPrefill({text:task||project?instruction(task):'',taskId:task?.id,missionSlug:project?.slug,...(extra||{})})
       setDispatchOpen(true)
+    }
+    function handleResumeTask(payload) {
+      if (!payload) return
+      if (payload.workspaceId && payload.workspaceId !== workspaceId) switchWorkspace(payload.workspaceId)
+      setDispatchPrefill({
+        text: payload.text || '',
+        taskId: payload.task?.id,
+        missionSlug: payload.slug,
+      })
+      setDispatchOpen(true)
+    }
+    function openModelSwitch(target = null) {
+      setModelSwitchModal({ initialTarget: target || null })
     }
     function memberAction(event) {
       event.preventDefault()
@@ -6307,7 +6993,18 @@ function buildClient(React) {
       } else if (drawer.type === 'task') {
         const task = tasks.find(item => item.id === drawer.taskId)
         title = task ? `${task.id} · 任务详情` : '任务已不可用'
-        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('任务目标', h('p', null, task.description || task.title || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('独立技术审核结论（账本记录）', h(React.Fragment,null,h('p',null,task.review ? `${task.review.approved ? '通过' : '要求修改'} · 审核者：${task.review.reviewer || '未提供'} · ${date(task.review.at)}` : '尚未审核'),h('p',{style:{whiteSpace:'pre-wrap'}},task.review?.feedback || '暂无审核意见'),h('details',null,h('summary',null,'审核原始记录与历史'),h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))))), section('交付物 / 可读原文', array(task.artifacts).length ? h('div', { className: 'atw-row' }, ...task.artifacts.map(path => button(`阅读原文：${path}`, () => viewArtifact(path), false, '', { key: path }))) : h('p', null, '暂无产物')), h('details',null,h('summary',null,'提交 / 审核原始账本'),button('读取任务账本原文',()=>viewArtifact('tasks.json'))), renderTaskAcceptance(task), button('将此任务发送给 Commander…', () => prepareSend(task), !workspace?.tracker, 'atw-primary')) : empty('任务已从当前快照移除，请刷新。')
+        const canBlockDrawerTask = Boolean(task && workspace?.tracker && ['in_progress', 'pending', 'review'].includes(task.status))
+        const switchSessionId = task?.assignee && array(rootBindings).some(b => b.sessionId === task.assignee) ? task.assignee : boundRootSessionId
+        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('任务目标', h('p', null, task.description || task.title || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('独立技术审核结论（账本记录）', h(React.Fragment,null,h('p',null,task.review ? `${task.review.approved ? '通过' : '要求修改'} · 审核者：${task.review.reviewer || '未提供'} · ${date(task.review.at)}` : '尚未审核'),h('p',{style:{whiteSpace:'pre-wrap'}},task.review?.feedback || '暂无审核意见'),h('details',null,h('summary',null,'审核原始记录与历史'),h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))))), section('交付物 / 可读原文', array(task.artifacts).length ? h('div', { className: 'atw-row' }, ...task.artifacts.map(path => button(`阅读原文：${path}`, () => viewArtifact(path), false, '', { key: path }))) : h('p', null, '暂无产物')), h('details',null,h('summary',null,'提交 / 审核原始账本'),button('读取任务账本原文',()=>viewArtifact('tasks.json'))), renderTaskAcceptance(task),
+          drawerBlockOpen && canBlockDrawerTask ? h('div', { className: 'atw-banner', style: { marginTop: 12 } },
+            h('label', { className: 'atw-field' }, h('span', null, '阻塞 / 转交原因'), h('input', { type: 'text', value: drawerBlockReason, disabled: busy, onChange: e => setDrawerBlockReason(e.target.value) })),
+            h('div', { className: 'atw-row' },
+              button('确认标记阻塞', () => run(() => command(['block-task', project.slug, task.id, '--reason', drawerBlockReason.trim() || '原会话中断或停滞，标为阻塞以便重新派发续跑']), () => setDrawerBlockOpen(false)), false, 'atw-danger'),
+              button('取消', () => setDrawerBlockOpen(false)))) : null,
+          h('div', { className: 'atw-row', style: { marginTop: 12 } },
+            button('将此任务发送给 Commander…', () => prepareSend(task), !workspace?.tracker, 'atw-primary'),
+            canBlockDrawerTask && !drawerBlockOpen ? button('标为阻塞（转交/重开）', () => setDrawerBlockOpen(true), false) : null,
+            switchSessionId ? button('快捷换模型', () => openModelSwitch({ workspaceId, sessionId: switchSessionId, label: `${task.id} · ${task.title}`, resumeContext: { workspaceId, slug: project.slug, task, text: instruction(task) } }), false) : null)) : empty('任务已从当前快照移除，请刷新。')
       } else if (drawer.type === 'artifact') {
         title = '文本产物'
         content = h(React.Fragment, null, h('div', { className: 'atw-id atw-muted' }, `${drawer.slug}/${drawer.path}`), artifact ? h('pre', null, artifact.content) : h('p', { className: 'atw-loading' }, busy ? '正在读取…' : '内容未载入；仅支持项目内 UTF-8 文本产物。'))
@@ -6490,14 +7187,33 @@ function buildClient(React) {
         h('div', { className: 'atw-tabs', role: 'tablist', 'aria-label': '内容视图' }, ...[[ 'observe', '项目概览' ], ['context', '项目背景'], ['tasks', '任务看板'], ['agents', 'Agent 团队'], ['batches', '批次看板'], ['events', `最近事件 · ${allEvents.length}`]].map(([key, label]) => h('button', { type: 'button', role: 'tab', id: `atw-tab-${key}`, 'aria-controls': `atw-panel-${key}`, 'aria-selected': tab === key, tabIndex: tab === key ? 0 : -1, key, className: 'atw-tab', onClick: () => setTab(key), onKeyDown: e => { const keys = ['observe', 'context', 'tasks', 'agents', 'batches', 'events']; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const next = keys[(keys.indexOf(key) + (e.key === 'ArrowRight' ? 1 : keys.length - 1)) % keys.length]; setTab(next); e.currentTarget.parentElement.querySelector(`#atw-tab-${next}`)?.focus() } } }, label))),
         h('div', { role: 'tabpanel', className:tab==='tasks'?'atw-task-panel':undefined, id: `atw-panel-${tab}`, 'aria-labelledby': `atw-tab-${tab}` }, tab === 'context' ? h(ProjectContext, { key: workspaceId, workspaceId, writable: !!workspace?.tracker, enabled: !!workspaceId && capabilities?.includes('project-context') }) : tab === 'observe' ? renderObserve() : tab === 'agents' ? renderAgents() : tab === 'batches' ? (workspaceId ? h(SafePane, { onRetry: () => setTab('tasks') }, h(BatchBoard, { workspaceId, active: active !== false, projects, onOpenTask: taskId => open('task', { taskId }), onOpenProject: targetSlug => { setSlug(targetSlug); setTab('tasks') }, onViewArtifact: path => viewArtifact(path) })) : empty('选择工作区后可查看批次看板。')) : !project ? empty(loading ? '正在加载任务分组快照…' : !workspace?.tracker ? '此项目未启用任务账本，可在项目概览中只读观察所有会话。' : workspaces.length ? '选择或创建一个任务分组开始。' : '未配置工作区，请刷新工作区列表。') : tab === 'events' ? renderEvents() : renderBoard())))
     const modalViewSwitch = () => h('div', { className: 'atw-top-mode-switch', role: 'group', 'aria-label': '工作台主视图切换' },
-      h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('cockpit') } }, '首页'),
-      h('button', { type: 'button', 'aria-selected': false, onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('topology') } }, '成员拓扑'))
+      h('button', { type: 'button', 'aria-selected': !toolsOpen && mode === 'cockpit', onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('cockpit') } }, '首页'),
+      h('button', { type: 'button', 'aria-selected': !toolsOpen && mode === 'project', onClick: () => { setToolsOpen(false); setProjectModal(true); setMode('project'); setTab('tasks') } }, '任务看板'),
+      h('button', { type: 'button', 'aria-selected': !toolsOpen && mode === 'topology', onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('topology') } }, '成员拓扑'),
+      h('button', { type: 'button', 'aria-selected': !toolsOpen && mode === 'archive', onClick: () => { setToolsOpen(false); setProjectModal(false); setMode('archive') } }, '档案'))
+    const inProjectDialog = mode === 'project' && projectModal
+    const dispatchModalNode = dispatchOpen
+      ? h(DispatchModal, { title: '下发任务', onClose: () => setDispatchOpen(false) }, h(TaskDispatch, { key: workspaceId, workspaceId, workspaces, active: active !== false, prefill: dispatchPrefill }))
+      : null
+    const batchModelModalNode = modelSwitchModal
+      ? h(BatchModelSwitchModal, {
+          open: true,
+          workspaceId,
+          workspaces,
+          bindings: array(rootBindings),
+          initialTarget: modelSwitchModal.initialTarget,
+          onClose: () => setModelSwitchModal(null),
+          onCompleted: () => { setCatalogVersion(v => v + 1); refresh() },
+          onResumeAfterSwitch: payload => handleResumeTask(payload),
+        })
+      : null
     return h('div', { className: 'atw dsh-agt', 'aria-label': '团队指挥台' }, h('style', null, CSS), h('style', null, SHELL_CSS), h('style', null, COCKPIT_CSS),
-      h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, hostSyncWorkspace, onSyncHostWorkspace: () => { if (hostSyncWorkspace) { switchWorkspace(hostSyncWorkspace.id); setDismissedHostWsId('') } }, onDismissHostSync: () => { if (hostSyncWorkspace) setDismissedHostWsId(hostSyncWorkspace.id) }, onOpenHostChat: canOpenHostSession ? openHostChatDirect : null, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : mode === 'topology' ? 'topology' : 'cockpit', onBack: () => setMode('cockpit'), onTopology: () => setMode('topology'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)} })),
-      dispatchOpen?h(DispatchModal,{title:'下发任务',onClose:()=>setDispatchOpen(false)},h(TaskDispatch,{key:workspaceId,workspaceId,workspaces,active:active!==false,prefill:dispatchPrefill})):null,
-      mode === 'project' && projectModal ? h('dialog', { className: 'atw-project-dialog dsh-agt', role:'dialog', 'aria-modal':true, 'aria-label': '任务看板与工作区钻取', tabIndex: -1, ref: projectModalRef, onKeyDown:projectModalFocus.onKeyDown }, h('section', { className: 'atw-modal w1440 atw-modal-workspace dsh-agt' },
-        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},button(sidebarOpen?'收起侧栏':'展开侧栏',()=>setSidebarOpen(v=>!v),false,'',{'aria-pressed':sidebarOpen,'aria-label':'切换任务看板侧栏'}),modalViewSwitch(),button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
-        h('div', { className: 'atw-modal-body atw-project-body' }, projectBody))) : null,
+      h('div',{style:{display:mode==='project'?'none':'contents'}},h(Manager, { ...managerProps, hostSyncWorkspace, onSyncHostWorkspace: () => { if (hostSyncWorkspace) { switchWorkspace(hostSyncWorkspace.id); setDismissedHostWsId('') } }, onDismissHostSync: () => { if (hostSyncWorkspace) setDismissedHostWsId(hostSyncWorkspace.id) }, onOpenHostChat: canOpenHostSession ? openHostChatDirect : null, onDraft:()=>open('ai-draft'), page: mode === 'archive' ? 'archive' : mode === 'topology' ? 'topology' : 'cockpit', onBack: () => setMode('cockpit'), onTopology: () => setMode('topology'), onArchive: () => setMode('archive'), onTasks: () => { setProjectModal(true); setMode('project'); setTab('tasks') }, onDispatch: () => prepareSend(), onDispatchOverseer: () => prepareSend(undefined, {preferOverseer:true}), onTools: () => {setToolsPurpose('tools');setToolsOpen(true)}, onResumeTask: handleResumeTask, onQuickModelSwitch: target => openModelSwitch(target), onOpenBatchModelSwitch: () => openModelSwitch(null) })),
+      !inProjectDialog ? dispatchModalNode : null,
+      !inProjectDialog ? batchModelModalNode : null,
+      inProjectDialog ? h('dialog', { className: 'atw-project-dialog dsh-agt', role:'dialog', 'aria-modal':true, 'aria-label': '任务看板与工作区钻取', tabIndex: -1, ref: projectModalRef, onKeyDown:projectModalFocus.onKeyDown }, h('section', { className: 'atw-modal w1440 atw-modal-workspace dsh-agt' },
+        h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,'任务看板'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),h('div',{className:'atw-modal-actions'},button(sidebarOpen?'收起侧栏':'展开侧栏',()=>setSidebarOpen(v=>!v),false,'',{'aria-pressed':sidebarOpen,'aria-label':'切换任务看板侧栏'}),modalViewSwitch(),button('⚡ 批量换模型',()=>openModelSwitch(null),!workspaceId),button('AI草稿',()=>open('ai-draft'),!workspaceId),button('下发任务',()=>prepareSend(),!workspaceId,'atw-primary'),h('label',{className:'atw-row atw-muted'},h('input',{type:'checkbox',checked:projectAuto,onChange:e=>setProjectAuto(e.target.checked)}),'自动刷新'),button(loading?'刷新中…':'刷新',()=>{if(workspaceId&&workspaces.length)refresh();else setCatalogVersion(x=>x+1)},loading)),closeControl(closeProject,busy)),
+        h('div', { className: 'atw-modal-body atw-project-body' }, projectBody)), renderDrawer(), dispatchModalNode, batchModelModalNode) : null,
       h('div', { className: 'atw-modal-overlay', ref:toolsOverlayRef, style: toolsOpen ? undefined : { display: 'none' } }, h('section', { className: 'atw-modal w1080 atw-modal-workspace dsh-agt', role: 'dialog', 'aria-modal': true, 'aria-label': toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作', tabIndex: -1, ...toolsModalFocus },
         h('div',{className:'atw-modal-head'},h('div',{className:'atw-modal-heading'},h('h3',null,toolsPurpose==='tools'?'工具':toolsPurpose==='binding'?'创建/绑定指挥':'会话协作'),h('p',null,'当前工作区 · '+(workspace?.title||workspace?.path||'未选择'))),modalViewSwitch(),button('操作指引',()=>{setToolsOpen(false);setProjectModal(false);setMode('cockpit');setGuideRequest(x=>x+1)}),closeControl(()=>setToolsOpen(false),busy)),
         h('div',{className:'atw-modal-tools-tabs'},h('div',{className:'atw-tabs'},...toolTabs.map(([key,label])=>h('button',{type:'button',key,className:'atw-tab','aria-selected':toolsTab===key,onClick:()=>setToolsTab(key)},label)))),
@@ -6505,7 +7221,7 @@ function buildClient(React) {
           h('div', { className: 'atw-body', style: toolsTab === 'p0' ? undefined : { display: 'none' } }, h(P0Workbench, { key: workspaceId, workspaceId, enabled: !!workspaceId && capabilities?.includes('p0-contract-v1'), active: active !== false && toolsOpen && toolsTab === 'p0' })),
           h('div', { className: 'atw-body', style: toolsTab === 'model' ? undefined : { display: 'none' } }, h(ModelDispatch, { workspaceId, rootSessionId: rootId, roots, boundRootSessionId, onPickRoot: pickRoot, ledgerTasks: tasks, enabled: !!workspaceId, active: active !== false && toolsOpen && toolsTab === 'model' })),
           h('div', { className: 'atw-body', style: toolsTab === 'collaboration' ? undefined : { display: 'none' } }, h(SessionCollaboration, { key: workspaceId, ctx, workspaceId, workspaces, workspaceOptions: commanderWorkspaceOptions, hiddenWorkspaceCount: hiddenUnenabledWorkspaceCount, workspaceDisabledNotice: selectedWorkspaceDisabledNotice, onSelectWorkspace: switchBindingWorkspace, roots, roleEntry, onBindingsChange:setRootBindings, missionScope:draftScope, active: active !== false && toolsOpen && toolsTab === 'collaboration', onOpenConversation:openToolConversation }))))),
-      h('p', { className: 'atw-foot' }, `${workspace?.path || '未选择工作区'} · 任务完成以账本及审核证据为准；此面板不是后台调度器。`), renderDrawer())
+      h('p', { className: 'atw-foot' }, `${workspace?.path || '未选择工作区'} · 任务完成以账本及审核证据为准；此面板不是后台调度器。`), !inProjectDialog ? renderDrawer() : null)
   }
   return {
     inject: ['desktopWorkbenches', 'sessions', 'workspaces', 'remote', 'remote.session', 'uiWorkspace'],
