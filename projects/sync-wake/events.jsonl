@@ -1,0 +1,8 @@
+{"at": "2026-11-30T10:12:00+08:00", "type": "project.created", "task_id": null, "detail": {"goal": "接通账本到看板自动同步及宿主持久唤醒"}}
+{"at": "2026-11-30T10:12:06+08:00", "type": "task.created", "task_id": "SW-001", "detail": {"team": "engineering", "role": "developer"}}
+{"at": "2026-11-30T10:16:04+08:00", "type": "task.started", "task_id": "SW-001", "detail": {"assignee": "wake-coder"}}
+{"at": "2026-11-30T10:19:05+08:00", "type": "task.submitted", "task_id": "SW-001", "detail": {"summary": "Source wiring and 4 targeted tests pass; real host enablement pending", "artifacts": ["artifacts/implementation.md"]}}
+{"at": "2026-11-30T10:21:26+08:00", "type": "task.created", "task_id": "SW-002", "detail": {"team": "engineering", "role": "developer"}}
+{"at": "2026-11-30T10:21:47+08:00", "type": "task.started", "task_id": "SW-002", "detail": {"assignee": "wake-coder"}}
+{"at": "2026-11-30T10:27:17+08:00", "type": "task.submitted", "task_id": "SW-002", "detail": {"summary": "Shared lock and controlled wake recovery implemented, 8 targeted tests pass", "artifacts": ["artifacts/recovery-implementation.md"]}}
+{"at": "2026-11-30T10:28:28+08:00", "type": "task.reviewed", "task_id": "SW-002", "detail": {"approved": true, "reviewer": "wake-review", "feedback": "Source review passed, 8 targeted tests and lint pass. Evidence artifacts/review.md. Real host enablement remains SW-001 pending.", "at": "2026-11-30T10:28:28+08:00"}}

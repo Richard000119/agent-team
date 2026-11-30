@@ -6456,7 +6456,9 @@ function buildClient(React) {
           })) : null)))
 
     const directorySessionIds = new Set(array(collaborationDirectory.find(row => row.id === workspaceId)?.sessions).map(session => session.sessionId))
-    const extraWorkspaceSessions = workspaceSessionRows ? workspaceSessionRows.filter(row => !directorySessionIds.has(row.sessionId)) : null
+    const extraWorkspaceSessions = workspaceSessionRows
+      ? workspaceSessionRows.filter(row => !directorySessionIds.has(row.sessionId) && !(row.binding?.bindingId && row.binding?.slot))
+      : null
     const projectBody = h(React.Fragment, null,
       sidebarOpen ? h('nav', { className: 'atw-sidebar atw-project-sidebar', 'aria-label': '项目与会话导航' },
         renderCollaborationDirectory(),
@@ -6470,15 +6472,15 @@ function buildClient(React) {
           !projects.length ? h('p', { className: 'atw-muted', style: { padding: '4px 2px', fontSize: 12 } }, workspace?.tracker ? loading ? '读取任务分组中…' : '暂无任务分组' : '此工作区未启用任务账本；可在项目概览中只读观察会话。') : null),
         h('section', { className: 'atw-sb-section' },
           h('details', { className: 'atw-sb-disclosure', open: Boolean(extraWorkspaceSessions && extraWorkspaceSessions.length > 0 && extraWorkspaceSessions.length <= 3) },
-            h('summary', null, `其他工作区会话 · ${extraWorkspaceSessions?.length ?? '…'}`),
+            h('summary', { title: '属于当前工作区、但尚未绑定到任何协作角色槽位的普通根会话' }, `本工作区未绑定会话 · ${extraWorkspaceSessions?.length ?? '…'}`),
             h('div', { className: 'atw-sb-disclosure-body' },
               h('div', { className: 'atw-row', style: { justifyContent: 'flex-end' } }, button('刷新', () => setCatalogVersion(value => value + 1), busy)),
               workspaceSessionError ? h('p', { role: 'alert', className: 'atw-muted' }, `会话列表不可用：${workspaceSessionError}`) : null,
               !canOpenHostSession ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '宿主未提供 openSession；会话可在工作台内查看，暂不能跳到对话窗口。') : null,
               extraWorkspaceSessions === null ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '正在读取宿主会话…') : extraWorkspaceSessions.map(row => h('div', { key: row.sessionId, className: 'atw-sb-sess-row' },
-                h('button', { type: 'button', className: 'atw-sb-mission-btn', style: { flex: 1 }, 'aria-current': expandedSession === row.sessionId || currentSession === row.sessionId, onClick: () => focusWorkbenchSession(workspaceId, row.sessionId, 'observe') }, h('strong', null, sessionIdentity(row)), h('span', { className: 'atw-sb-mission-meta' }, `${[currentSession === row.sessionId ? '当前会话' : null, sessionTitle(row)].filter(Boolean).join(' · ')}`)),
+                h('button', { type: 'button', className: 'atw-sb-mission-btn', style: { flex: 1 }, title: '属于当前工作区，但未绑定到任何协作角色槽位（若曾绑定过，可能已被替换或解绑）', 'aria-current': expandedSession === row.sessionId || currentSession === row.sessionId, onClick: () => focusWorkbenchSession(workspaceId, row.sessionId, 'observe') }, h('strong', null, sessionIdentity(row)), h('span', { className: 'atw-sb-mission-meta' }, `${[currentSession === row.sessionId ? '当前会话' : null, sessionTitle(row)].filter(Boolean).join(' · ')}`)),
                 canOpenHostSession ? h('button', { type: 'button', className: 'atw-sb-jump-btn', 'aria-label': `在宿主聊天窗口打开 ${sessionTitle(row)}`, title: '在 DSH 原生聊天窗口打开此对话', onClick: () => openHostSession(row.sessionId) }, '↗') : null)),
-              extraWorkspaceSessions?.length === 0 && !workspaceSessionError ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '此工作区暂无其他普通会话。') : null)))) : null,
+              extraWorkspaceSessions?.length === 0 && !workspaceSessionError ? h('p', { className: 'atw-muted', style: { fontSize: 12 } }, '当前工作区暂无未绑定的普通会话。') : null)))) : null,
       h('main', { className: 'atw-main', 'aria-busy': loading || busy }, !drawer && formError ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, formError) : null, error ? h('div', { role: 'alert', className: 'atw-banner atw-error' }, error) : null, notice ? h('div', { role: 'status', className: 'atw-banner' }, notice) : null, ...snapshotErrors.map((item, index) => h('div', { key: index, className: 'atw-banner atw-error' }, `${item.slug || '任务分组'}：${asText(item.error || item)}`)),
         h('div', { className: 'atw-project-hero' },
           h('div', { className: 'atw-project-hero-id' },

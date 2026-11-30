@@ -19,6 +19,8 @@ const INDEX_EXEMPT_ACTIONS = new Set([
   'collab-status',             // portfolio read iterating workspaces via lifecycle.request('workspace-status')
   'project-commanders-ensure', // batch commander provisioning via RootAuthority + per-workspace inspect/ensure/bind
   'workspaces-ensure',         // batch workspace enable via lifecycle.request('workspace-status'/'workspace-enable')
+  'workspaces-disable',        // batch workspace disable via lifecycle.request('workspace-status'/'workspace-disable')
+  'ledger-wake-recover',       // explicit wake recovery authorized via contexts.resolveContext(row.id, 'workspace-status')
 ])
 
 const SESSION_LINK_REMAPPED = new Set([
@@ -26,6 +28,7 @@ const SESSION_LINK_REMAPPED = new Set([
 ])
 
 const WORKSPACE_LIFECYCLE_REMAPPED = new Set([
+  'workspace-disable',            // calls contexts.resolveContext(workspaceId, 'workspace-status')
   'workspace-reset-plugin-state', // calls contexts.resolveContext(workspaceId, 'workspace-status')
 ])
 

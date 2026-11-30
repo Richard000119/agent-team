@@ -1,5 +1,12 @@
 # 变更记录 · dsh-agent-team
 
+## 0.7.12 — 2026-11-30
+
+- 修复 Windows 访问 WSL2 9P 路径（`\\wsl.localhost\...`）时项目锁误报「等待项目锁超时」：`agent_team.py`（及模板 `templates/tracker/agent_team.py`）区分锁竞争与文件系统不支持字节范围锁（`EINVAL`/`ENOSYS`/`EOPNOTSUPP`/`ENOTSUP`），自动降级为原子 `O_CREAT | O_EXCL` 锁文件（`.agent-team.lock.excl`，含死进程/孤儿锁恢复与 token 释放校验）；`src/bridge.py` 与 `src/p0-read.py` 为存量未升级工作区注入兼容锁。
+- 修复多工作区模式（`multiWorkspaceLedger`）下目录接口 `workspacesList()` 仅把主控根目录标为 `tracker: true`、导致其他已启用协作的工作区误显「此工作区未启用任务账本」且禁用新建/写入的问题。
+- 优化任务看板侧栏会话文案与过滤：将易歧义的「其他工作区会话」更名为「本工作区未绑定会话」并附带说明，同时过滤已有有效绑定的会话以消除加载期闪烁。
+- 新增并加固「账本自动同步与宿主唤醒」（`src/ledger-sync-wake.js`、配置 `ledgerSync.enabled`/`ledgerSync.wake`、恢复接口 `ledger-wake-recover`）及同步脚本（`tools/session-link-sync-board.mjs`、`tools/check-resume.ps1`）：解耦 `board.json.lock` 与异步宿主投递 RPC、先做路径越界校验再读文件、干净跳过无看板工作区、补齐基线后新增任务唤醒与结构化唤醒正文、修复恢复目标 JSON 键序误判 `BINDING_STALE` 及关闭状态下 `running` 状态位，并同步更新契约与样式回归守卫测试。
+
 ## 0.7.11 — 2026-11-29
 
 - 大幅精简身份与边界提示词（`src/identity-prompts.js` 压缩约 65%，仅保留核心角色边界、顶级角色派工流程与自动回传契约），降低上下文占用与 Token 消耗。

@@ -7,6 +7,7 @@ import { pollEvery } from './poll-scheduler.js'
 import { reportText } from './report-text.js'
 import { createSessionDelivery } from './session-delivery.js'
 import { createDurableInspectAdapter } from './session-inspect-durable.js'
+import { createLedgerSyncWake } from './ledger-sync-wake.js'
 import { createSessionRootStore } from './session-root-store.js'
 import { advanceCursor, appendResult, readCommands, resolveTaskRef } from './worker-queue.js'
 
@@ -32,6 +33,38 @@ export function createBackgroundSweeps({
   const durableInspect = createDurableInspectAdapter({ lookup: name => serviceOf(ctx, name) })
   const legacyReportPath = join(workspaceRoot, '.agent-team-model-dispatch', 'legacy-reports.jsonl')
   const legacyReported = new Set()
+  const ledgerSyncWake = createLedgerSyncWake({
+    enabled: config.ledgerSync?.enabled === true,
+    wake: config.ledgerSync?.wake === true,
+    scopes: async () => {
+      const scopes = []
+      for (const row of ctx.workspaceRegistry?.list?.() ?? []) {
+        try {
+          const context = await contexts.resolveContext(row.id, 'workspace-status')
+          if (context.initialized && context.writable && context.capabilities.ledgerWrite) {
+            scopes.push({ root: context.canonicalRoot, workspaceId: row.id })
+          }
+        } catch { /* isolate unavailable workspaces */ }
+      }
+      return scopes
+    },
+    binding: async workspaceId => {
+      let roots = null
+      try {
+        roots = createSessionRootStore({ root: workspaceRoot, readOnly: true })
+        const row = roots.listBindings().find(item => item.slot === 'project-commander' && item.scope === workspaceId)
+        return row ? { sessionId: row.sessionId, revision: row.revision } : null
+      } catch {
+        return null
+      } finally {
+        try { roots?.close() } catch { /* ignore */ }
+      }
+    },
+    delivery: {
+      available: () => typeof serviceOf(ctx, 'sessionController')?.prompt === 'function',
+      deliver: input => createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver(input),
+    },
+  })
 
   function rememberLegacyKey(key) {
     if (legacyReported.has(key)) legacyReported.delete(key)
@@ -194,10 +227,16 @@ export function createBackgroundSweeps({
   }
 
   function start() {
+    const ledgerEnabled = config.ledgerSync?.enabled === true
+    ledgerSyncWake.setRunning(ledgerEnabled)
+    const stopLedger = ledgerEnabled
+      ? pollEvery('ledger-sync-wake', 10000, ledgerSyncWake.sweep, { logger: ctx.logger }) : () => {}
     const stopModel = pollEvery('model-report-sweep', 15000, sweepModelReports, { logger: ctx.logger })
     const stopLegacy = pollEvery('legacy-report-sweep', 15000, sweepLegacyReports, { logger: ctx.logger })
     const stopQueue = pollEvery('dispatch-queue', 10000, processDispatchQueue, { logger: ctx.logger })
     return () => {
+      stopLedger()
+      ledgerSyncWake.setRunning(false)
       stopModel()
       stopLegacy()
       stopQueue()
@@ -208,5 +247,5 @@ export function createBackgroundSweeps({
     }
   }
 
-  return { sweepModelReports, sweepLegacyReports, processDispatchQueue, start }
+  return { sweepModelReports, sweepLegacyReports, processDispatchQueue, ledgerSyncWake, start }
 }

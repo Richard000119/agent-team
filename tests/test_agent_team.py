@@ -226,6 +226,34 @@ raise SystemExit(m.main())
         events = [json.loads(line) for line in (self.project / "events.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(sum(e["type"] == "task.started" for e in events), 1)
 
+    def test_project_lock_falls_back_to_excl_file_on_einval_and_recovers_dead_holder(self):
+        import errno as _errno
+        import os as _os
+        import time as _time
+
+        def fail_einval(*_args, **_kwargs):
+            raise OSError(_errno.EINVAL, "Invalid argument")
+
+        patch_target = "msvcrt.locking" if _os.name == "nt" else "fcntl.flock"
+        excl_path = self.project / ".agent-team.lock.excl"
+        with patch(patch_target, side_effect=fail_einval):
+            with team.project_lock(self.project, timeout=1.0):
+                self.assertTrue(excl_path.is_file())
+                with self.assertRaisesRegex(ValueError, "等待项目锁超时"):
+                    with team.project_lock(self.project, timeout=0.15):
+                        pass
+            self.assertFalse(excl_path.exists())
+
+            # Dead-PID stale lock should be safely broken and acquired.
+            excl_path.write_text(
+                json.dumps({"pid": 99999999, "platform": sys.platform, "at": _time.time() - 60, "token": "dead"}),
+                encoding="utf-8",
+            )
+            with patch.object(team, "_pid_is_dead", return_value=True):
+                with team.project_lock(self.project, timeout=1.0):
+                    self.assertTrue(excl_path.is_file())
+            self.assertFalse(excl_path.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,6 @@
+{
+  "slug": "role-flow-implementation",
+  "goal": "实现身份职责边界与事件驱动批次编排和逐级汇报，保留既有批次接口与独立审核",
+  "status": "active",
+  "created_at": "2026-11-28T18:02:40+08:00"
+}

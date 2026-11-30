@@ -1,0 +1,376 @@
+[
+  {
+    "id": "dsh-agent-team@0.7.0-rc.53",
+    "name": "dsh-agent-team",
+    "version": "0.7.0-rc.53",
+    "size": 602462,
+    "unpackedSize": 2082349,
+    "shasum": "4caa99ff8836ff37eb0aa8daea2290844fdf175d",
+    "integrity": "sha512-3XqN6OR3ENdCqewxC11L32ryZOtMNkz5kWWvZ+SqxoBzzfCXL3tLDg0Txybp2l1hGv1nfZg5VPvSjEE1cZPtGA==",
+    "filename": "dsh-agent-team-0.7.0-rc.53.tgz",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 1062,
+        "mode": 420
+      },
+      {
+        "path": "README.md",
+        "size": 12715,
+        "mode": 420
+      },
+      {
+        "path": "cordis.patch.yml",
+        "size": 234,
+        "mode": 420
+      },
+      {
+        "path": "docs/ai-drafts.md",
+        "size": 4980,
+        "mode": 420
+      },
+      {
+        "path": "docs/batch-traceability-contract.md",
+        "size": 18345,
+        "mode": 420
+      },
+      {
+        "path": "docs/host-acceptance.md",
+        "size": 5778,
+        "mode": 420
+      },
+      {
+        "path": "docs/session-collaboration.md",
+        "size": 6176,
+        "mode": 420
+      },
+      {
+        "path": "docs/upgrade-rollback.md",
+        "size": 8111,
+        "mode": 420
+      },
+      {
+        "path": "lib/client.js",
+        "size": 499677,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 1409,
+        "mode": 420
+      },
+      {
+        "path": "src/ai-draft-host.js",
+        "size": 4680,
+        "mode": 420
+      },
+      {
+        "path": "src/ai-draft-route.js",
+        "size": 1558,
+        "mode": 420
+      },
+      {
+        "path": "src/ai-draft-service.js",
+        "size": 32604,
+        "mode": 420
+      },
+      {
+        "path": "src/attention.js",
+        "size": 2187,
+        "mode": 420
+      },
+      {
+        "path": "src/batch-api.js",
+        "size": 5764,
+        "mode": 420
+      },
+      {
+        "path": "src/batch-service.js",
+        "size": 25348,
+        "mode": 420
+      },
+      {
+        "path": "src/batch-store.js",
+        "size": 14763,
+        "mode": 420
+      },
+      {
+        "path": "src/bridge.py",
+        "size": 10311,
+        "mode": 420
+      },
+      {
+        "path": "src/client.js",
+        "size": 351774,
+        "mode": 420
+      },
+      {
+        "path": "src/command-message-service.js",
+        "size": 11907,
+        "mode": 420
+      },
+      {
+        "path": "src/command-message-store.js",
+        "size": 23414,
+        "mode": 420
+      },
+      {
+        "path": "src/command-outcome.js",
+        "size": 31993,
+        "mode": 420
+      },
+      {
+        "path": "src/core.js",
+        "size": 8528,
+        "mode": 420
+      },
+      {
+        "path": "src/dispatch-form.js",
+        "size": 49197,
+        "mode": 420
+      },
+      {
+        "path": "src/draft-editor-state.js",
+        "size": 3964,
+        "mode": 420
+      },
+      {
+        "path": "src/draft-editor.js",
+        "size": 40893,
+        "mode": 420
+      },
+      {
+        "path": "src/evidence-index.js",
+        "size": 15480,
+        "mode": 420
+      },
+      {
+        "path": "src/host-readonly-store.js",
+        "size": 18423,
+        "mode": 420
+      },
+      {
+        "path": "src/identity-commit-lock.js",
+        "size": 5889,
+        "mode": 420
+      },
+      {
+        "path": "src/identity-prompts.js",
+        "size": 9364,
+        "mode": 420
+      },
+      {
+        "path": "src/index.js",
+        "size": 96109,
+        "mode": 420
+      },
+      {
+        "path": "src/legacy-adapters.js",
+        "size": 27372,
+        "mode": 420
+      },
+      {
+        "path": "src/loop-store.js",
+        "size": 41774,
+        "mode": 420
+      },
+      {
+        "path": "src/management.js",
+        "size": 10433,
+        "mode": 420
+      },
+      {
+        "path": "src/manager-store.js",
+        "size": 9479,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-adapter.js",
+        "size": 18329,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-api.js",
+        "size": 12957,
+        "mode": 420
+      },
+      {
+        "path": "src/model-dispatch-store.js",
+        "size": 6860,
+        "mode": 420
+      },
+      {
+        "path": "src/observe.js",
+        "size": 5993,
+        "mode": 420
+      },
+      {
+        "path": "src/org-binding-form.js",
+        "size": 27393,
+        "mode": 420
+      },
+      {
+        "path": "src/org-model.js",
+        "size": 57017,
+        "mode": 420
+      },
+      {
+        "path": "src/overview.js",
+        "size": 7054,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-adapter.js",
+        "size": 1437,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-api.js",
+        "size": 11199,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-contract.js",
+        "size": 11256,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-read.py",
+        "size": 8766,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.js",
+        "size": 2916,
+        "mode": 420
+      },
+      {
+        "path": "src/p0-store.py",
+        "size": 48497,
+        "mode": 420
+      },
+      {
+        "path": "src/project-identity.js",
+        "size": 70946,
+        "mode": 420
+      },
+      {
+        "path": "src/python-resolver.js",
+        "size": 3118,
+        "mode": 420
+      },
+      {
+        "path": "src/relation-store.js",
+        "size": 85345,
+        "mode": 420
+      },
+      {
+        "path": "src/report-text.js",
+        "size": 1482,
+        "mode": 420
+      },
+      {
+        "path": "src/role-binding-form.js",
+        "size": 17396,
+        "mode": 420
+      },
+      {
+        "path": "src/root-authority.js",
+        "size": 4485,
+        "mode": 420
+      },
+      {
+        "path": "src/session-delivery.js",
+        "size": 8338,
+        "mode": 420
+      },
+      {
+        "path": "src/session-inspect-compat.js",
+        "size": 8160,
+        "mode": 420
+      },
+      {
+        "path": "src/session-inspect-durable.js",
+        "size": 5107,
+        "mode": 420
+      },
+      {
+        "path": "src/session-link-runtime.js",
+        "size": 9160,
+        "mode": 420
+      },
+      {
+        "path": "src/session-link-tools.js",
+        "size": 8595,
+        "mode": 420
+      },
+      {
+        "path": "src/session-picker.js",
+        "size": 9706,
+        "mode": 420
+      },
+      {
+        "path": "src/session-root-adapter.js",
+        "size": 3091,
+        "mode": 420
+      },
+      {
+        "path": "src/session-root-service.js",
+        "size": 38325,
+        "mode": 420
+      },
+      {
+        "path": "src/session-root-store.js",
+        "size": 13357,
+        "mode": 420
+      },
+      {
+        "path": "src/store-file-lock.js",
+        "size": 1223,
+        "mode": 420
+      },
+      {
+        "path": "src/task-dispatch-auth.js",
+        "size": 12258,
+        "mode": 420
+      },
+      {
+        "path": "src/task-dispatch-service.js",
+        "size": 12011,
+        "mode": 420
+      },
+      {
+        "path": "src/worker-queue.js",
+        "size": 3895,
+        "mode": 420
+      },
+      {
+        "path": "src/workspace-context.js",
+        "size": 22478,
+        "mode": 420
+      },
+      {
+        "path": "src/workspace-lifecycle.js",
+        "size": 75096,
+        "mode": 420
+      },
+      {
+        "path": "templates/prompts/identity-descriptors.md",
+        "size": 3766,
+        "mode": 420
+      },
+      {
+        "path": "templates/tracker/agent_team.py",
+        "size": 33287,
+        "mode": 420
+      },
+      {
+        "path": "templates/tracker/teams/teams.yaml",
+        "size": 355,
+        "mode": 420
+      }
+    ],
+    "entryCount": 72,
+    "bundled": []
+  }
+]

@@ -1,0 +1,175 @@
+{
+  "updated_at": "2026-11-28T11:30:59.4389056+00:00",
+  "tasks": [
+    {
+      "id": "PLAN-001",
+      "title": "冻结后台增量接口和集成合同",
+      "team": "engineering",
+      "role": "architect",
+      "assignee": "batch-contract-architect",
+      "status": "review",
+      "depends_on": [],
+      "description": "冻结后台增量接口和集成合同",
+      "acceptance_criteria": [
+        "兼容现有批次接口和数据，明确权限和投递恢复，提供可执行验收"
+      ],
+      "artifacts": [
+        "artifacts/PLAN-001/backend-contract.md"
+      ],
+      "summary": "冻结P0-2/P0-3/P0-4依赖决策、增量API/schema、tracker事件与受限outbox/忙闲集成验收合同",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T18:02:40+08:00",
+      "updated_at": "2026-11-28T18:11:06+08:00"
+    },
+    {
+      "id": "IDENTITY-001",
+      "title": "落实身份规则与派工汇报协议",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": "identity-protocol-implementer",
+      "status": "completed",
+      "depends_on": [],
+      "description": "落实身份规则与派工汇报协议",
+      "acceptance_criteria": [
+        "指挥职责不越界，独立评审决策责任明确，并行授权与精简汇报，后台未启用时诚实降级"
+      ],
+      "artifacts": [
+        "artifacts/IDENTITY-001/implementation.md",
+        "artifacts/IDENTITY-001/audit-recheck.md"
+      ],
+      "summary": "身份协议返修已独立审核通过：Python 15项（1 skip）、Node 7/7；隔离候选72文件、无Python缓存。审查范围仅身份提交，不含后台事件唤醒或真实DSH宿主验收。",
+      "review": {
+        "approved": true,
+        "reviewer": "current-root-audit",
+        "feedback": "通过新submission复核。D源与C隔离checkout的9个身份文件SHA256逐一完全一致；CLI转义可执行，Python 15项（1 skip）与身份Node 7/7通过；模板并行授权、submissionKey与无事件自动唤醒降级齐全；C临时pack为72文件且无pyc/pyo/__pycache__，build bundle哈希匹配。审批范围仅身份修复提交；D共享根另有UI/member-topology dirty changes，未包含于C清单，整包必须使用C隔离checkout候选，不得从D共享根打包。真实DSH宿主加载未验收。报告：projects/batch-traceability/artifacts/BT-P0-3/IDENTITY-001-audit-recheck.md",
+        "at": "2026-11-28T19:22:53+08:00"
+      },
+      "review_history": [
+        {
+          "approved": false,
+          "reviewer": "current-root-audit",
+          "feedback": "退回旧提交：文件与任务提交时间不一致。当前任务 updated_at=18:36:11 且 summary 记录身份 Node 6/6；implementation.md、package.json 与身份模板在 18:44–18:50 仍有修改，当前修复版本实际应核验 Python 15（含1 skip）与身份 Node 7/7、73 文件 pack manifest。旧提交未绑定这些修复证据；请实现者刷新 artifact/log/manifest、更新 summary 并重新 complete-task 生成当前提交，再由独立审核复核。另包清单仍包含在途 UI-004 Coding、UI-002 Testing 及未绑定独立审查的 member-topology/UI dirty scope，需发布前由项目指挥明确接受并独审该范围，或从候选中隔离。",
+          "at": "2026-11-28T18:54:33+08:00"
+        },
+        {
+          "approved": true,
+          "reviewer": "current-root-audit",
+          "feedback": "通过新submission复核。D源与C隔离checkout的9个身份文件SHA256逐一完全一致；CLI转义可执行，Python 15项（1 skip）与身份Node 7/7通过；模板并行授权、submissionKey与无事件自动唤醒降级齐全；C临时pack为72文件且无pyc/pyo/__pycache__，build bundle哈希匹配。审批范围仅身份修复提交；D共享根另有UI/member-topology dirty changes，未包含于C清单，整包必须使用C隔离checkout候选，不得从D共享根打包。真实DSH宿主加载未验收。报告：projects/batch-traceability/artifacts/BT-P0-3/IDENTITY-001-audit-recheck.md",
+          "at": "2026-11-28T19:22:53+08:00"
+        }
+      ],
+      "created_at": "2026-11-28T18:02:41+08:00",
+      "updated_at": "2026-11-28T19:22:53+08:00"
+    },
+    {
+      "id": "BACKEND-001",
+      "title": "实现版本化批次聚合和持久事件账本",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "PLAN-001"
+      ],
+      "description": "实现版本化批次聚合和持久事件账本",
+      "acceptance_criteria": [
+        "真实业务路径完成依赖和审核聚合，schema迁移兼容，事件持久去重及恢复"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T18:02:41+08:00",
+      "updated_at": "2026-11-28T18:02:41+08:00"
+    },
+    {
+      "id": "RUNTIME-001",
+      "title": "接通后台事件通知与逐级汇报",
+      "team": "engineering",
+      "role": "developer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "PLAN-001"
+      ],
+      "description": "接通后台事件通知与逐级汇报",
+      "acceptance_criteria": [
+        "宿主生命周期接线，忙闲排队，unknown查证，不重复唤醒，项目到总指挥持久确认"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T18:02:41+08:00",
+      "updated_at": "2026-11-28T18:02:41+08:00"
+    },
+    {
+      "id": "QA-001",
+      "title": "独立验证身份和后台完整链路",
+      "team": "qa",
+      "role": "test_engineer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "IDENTITY-001",
+        "BACKEND-001",
+        "RUNTIME-001"
+      ],
+      "description": "独立验证身份和后台完整链路",
+      "acceptance_criteria": [
+        "实际生产路径故障注入，重启并发换绑恢复，保留日志和宿主能力边界"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T18:02:41+08:00",
+      "updated_at": "2026-11-28T18:02:41+08:00"
+    },
+    {
+      "id": "DOCS-001",
+      "title": "更新能力说明及运行操作指引",
+      "team": "product",
+      "role": "analyst",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "BACKEND-001",
+        "RUNTIME-001"
+      ],
+      "description": "更新能力说明及运行操作指引",
+      "acceptance_criteria": [
+        "区分新增源码能力与宿主验收，开关及故障恢复说明准确"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T18:02:42+08:00",
+      "updated_at": "2026-11-28T18:02:42+08:00"
+    },
+    {
+      "id": "REVIEW-001",
+      "title": "独立审查实现、兼容性与证据",
+      "team": "qa",
+      "role": "reviewer",
+      "assignee": null,
+      "status": "pending",
+      "depends_on": [
+        "QA-001",
+        "DOCS-001"
+      ],
+      "description": "审查源码改动、生产路径测试和迁移证据；不得修改被审实现。",
+      "acceptance_criteria": [
+        "实现与冻结合同一致，独立复核权限和回执语义，核对测试证据和未决宿主限制"
+      ],
+      "artifacts": [],
+      "summary": "",
+      "review": null,
+      "review_history": [],
+      "created_at": "2026-11-28T18:04:15+08:00",
+      "updated_at": "2026-11-28T18:04:15+08:00"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "fileCount": 73,
+  "pythonCacheFiles": [],
+  "templateFiles": [
+    "templates/prompts/identity-descriptors.md",
+    "templates/tracker/agent_team.py",
+    "templates/tracker/teams/teams.yaml"
+  ],
+  "allExpectedPresent": true
+}

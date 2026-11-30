@@ -69,11 +69,15 @@ function makeHost({ rows, controlRoot, features, python = PYTHON }) {
   }
   apply(ctx, { workspaceRoot: controlRoot, python, ...(features ? { features } : {}) })
   const route = routes.get('/api/agent-team')
+  const get = async () => {
+    const response = await route.fetch(new Request('http://test/api/agent-team', { method: 'GET' }))
+    return { status: response.status, body: await response.json() }
+  }
   const post = async body => {
     const response = await route.fetch(new Request('http://test/api/agent-team', { method: 'POST', body: JSON.stringify(body) }))
     return { status: response.status, body: await response.json() }
   }
-  return { ctx, routes, registry, post }
+  return { ctx, routes, registry, get, post }
 }
 
 const MULTI = { multiWorkspaceLedger: true }
@@ -298,5 +302,36 @@ test('runBridge reports PYTHON_UNAVAILABLE (503) when python is missing, not a r
     await assert.rejects(() => runBridge(undefined, join(REPO, 'plugin', 'dsh-agent-team', 'src', 'bridge.py'), root, { action: 'snapshot' }), e => e.code === 'PYTHON_UNAVAILABLE' && e.status === 503)
   } finally {
     await rm(root, { recursive: true, force: true })
+  }
+})
+
+test('GET catalog reports tracker:true for every initialized workspace in multiWorkspaceLedger mode', async () => {
+  const control = await trackerRoot('route-cat-ctrl-')
+  const enabled = await trackerRoot('route-cat-enabled-')
+  const uninitialized = await mkdtemp(join(tmpdir(), 'route-cat-empty-'))
+  const rows = [
+    { id: 'ws-ctrl', title: 'Ctrl', path: control, sessionIds: [] },
+    { id: 'ws-enabled', title: 'Enabled', path: enabled, sessionIds: [] },
+    { id: 'ws-empty', title: 'Empty', path: uninitialized, sessionIds: [] },
+  ]
+  const host = makeHost({ rows, controlRoot: control, features: MULTI })
+  const legacyHost = makeHost({ rows, controlRoot: control })
+  try {
+    const multiMeta = await host.get()
+    assert.equal(multiMeta.status, 200)
+    assert.equal(multiMeta.body.workspaces.find(w => w.id === 'ws-ctrl').tracker, true)
+    assert.equal(multiMeta.body.workspaces.find(w => w.id === 'ws-enabled').tracker, true)
+    assert.equal(multiMeta.body.workspaces.find(w => w.id === 'ws-enabled').initialized, true)
+    assert.equal(multiMeta.body.workspaces.find(w => w.id === 'ws-empty').tracker, false)
+    assert.equal(multiMeta.body.workspaces.find(w => w.id === 'ws-empty').initialized, false)
+
+    const legacyMeta = await legacyHost.get()
+    assert.equal(legacyMeta.status, 200)
+    assert.equal(legacyMeta.body.workspaces.find(w => w.id === 'ws-ctrl').tracker, true)
+    assert.equal(legacyMeta.body.workspaces.find(w => w.id === 'ws-enabled').tracker, false)
+  } finally {
+    await rm(control, { recursive: true, force: true })
+    await rm(enabled, { recursive: true, force: true })
+    await rm(uninitialized, { recursive: true, force: true })
   }
 })

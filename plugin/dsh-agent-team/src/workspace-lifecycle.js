@@ -159,8 +159,10 @@ function resetTargets(root) {
       .filter(dirent => dirent.isDirectory())
       .map(dirent => dirent.name)
     for (const name of names.sort()) {
-      const rel = `projects/${name}/.agent-team.lock`
-      if (existsSync(join(root, rel))) targets.push({ rel, kind: 'file' })
+      for (const lockName of ['.agent-team.lock', '.agent-team.lock.excl']) {
+        const rel = `projects/${name}/${lockName}`
+        if (existsSync(join(root, rel))) targets.push({ rel, kind: 'file' })
+      }
     }
   }
   return targets

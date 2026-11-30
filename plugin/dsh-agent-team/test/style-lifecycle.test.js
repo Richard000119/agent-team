@@ -4,9 +4,9 @@ import vm from 'node:vm'
 import {readFileSync} from 'node:fs'
 import {clientBundle,readClientSource} from '../scripts/client-bundle.mjs'
 
-test('apply injects all five exact styles with real newline boundaries and reuses its head node',()=>{
+test('apply injects all six exact styles with real newline boundaries and reuses its head node',()=>{
   const source=readClientSource()
-  const css=['CSS','SHELL_CSS','COCKPIT_CSS','MODEL_CSS','MANAGER_CSS'].map(name=>{
+  const css=['CSS','SHELL_CSS','COCKPIT_CSS','MODEL_CSS','MANAGER_CSS','CHAIN_CSS'].map(name=>{
     const literal=source.match(new RegExp('const '+name+' = (`[\\s\\S]*?`)\\r?\\n'))
     assert.ok(literal,name)
     return vm.runInNewContext(literal[1])

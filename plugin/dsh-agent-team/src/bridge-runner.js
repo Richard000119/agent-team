@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fail, runBridge } from './core.js'
 
 const SNAPSHOT_FILES = ['project.json', 'tasks.json', 'goal.md', 'events.jsonl']
-const SYMLINK_CHECK_FILES = ['.agent-team.lock', 'project.json', 'tasks.json', 'goal.md', 'events.jsonl', 'decisions.json', 'reports/final.md']
+const SYMLINK_CHECK_FILES = ['.agent-team.lock', '.agent-team.lock.excl', 'project.json', 'tasks.json', 'goal.md', 'events.jsonl', 'decisions.json', 'reports/final.md']
 const MAX_CACHED_ROOTS = 32
 const RACY_WINDOW_MS = 10
 

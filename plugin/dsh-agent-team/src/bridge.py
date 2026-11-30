@@ -10,12 +10,16 @@ trusted Python: --workspace must come from host configuration, never request dat
 from __future__ import annotations
 
 import argparse
+import ctypes
+import errno
 import hashlib
+import os
 import re
 import sqlite3
+import time
 import uuid
 from collections import deque
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import importlib.util
 import io
 import json
@@ -35,6 +39,193 @@ MAX_ARTIFACT_BYTES = 256 * 1024
 COMMANDS = frozenset({"create-project", "add-task", "block-task", "review-task", "finish-project"})
 
 
+_LOCK_UNSUPPORTED_ERRNOS = frozenset(
+    code
+    for code in (
+        getattr(errno, "EINVAL", None),
+        getattr(errno, "ENOSYS", None),
+        getattr(errno, "EOPNOTSUPP", None),
+        getattr(errno, "ENOTSUP", None),
+    )
+    if code is not None
+)
+_LOCK_EXCL_NAME = ".agent-team.lock.excl"
+
+
+def _pid_is_dead(pid: Any, platform_name: Any) -> bool:
+    if platform_name != sys.platform or not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            handle = kernel32.OpenProcess(0x1000, False, pid)
+            if not handle:
+                return ctypes.get_last_error() == 87
+            try:
+                exit_code = ctypes.c_ulong(0)
+                if kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                    return exit_code.value != 259
+                return False
+            finally:
+                kernel32.CloseHandle(handle)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return False
+    except ProcessLookupError:
+        return True
+    except PermissionError:
+        return False
+    except OSError:
+        return False
+
+
+def _observe_excl_lock(excl_path: Path):
+    try:
+        st = os.lstat(excl_path)
+        if not os.path.isfile(excl_path) or os.path.islink(excl_path):
+            return None
+        raw = excl_path.read_text(encoding="utf-8", errors="replace")
+        return (st.st_ino, st.st_mtime_ns, st.st_size, raw)
+    except OSError:
+        return None
+
+
+def _try_break_stale_excl_lock(excl_path: Path, now_ts: float) -> bool:
+    seen = _observe_excl_lock(excl_path)
+    if seen is None:
+        return not excl_path.exists()
+    _, mtime_ns, _, raw = seen
+    breakable = False
+    try:
+        holder = json.loads(raw)
+        if not isinstance(holder, dict):
+            holder = None
+    except Exception:
+        holder = None
+    if holder is None:
+        breakable = (now_ts - (mtime_ns / 1e9)) > 10.0
+    else:
+        try:
+            holder_at = float(holder.get("at", 0.0))
+        except (TypeError, ValueError):
+            holder_at = 0.0
+        if (now_ts - holder_at) > 2.0 and _pid_is_dead(holder.get("pid"), holder.get("platform")):
+            breakable = True
+    if not breakable:
+        return False
+    again = _observe_excl_lock(excl_path)
+    if again is None:
+        return True
+    if again != seen:
+        return False
+    try:
+        os.unlink(excl_path)
+        return True
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+
+
+@contextmanager
+def _compat_project_lock(project: Path, timeout: float = 15.0, create: bool = False):
+    lock_path = project / ".agent-team.lock"
+    if create:
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+    elif not project.is_dir():
+        raise ValueError(f"项目不存在: {project.name}")
+    deadline = time.monotonic() + timeout
+    use_excl_fallback = False
+    with lock_path.open("a+b") as lock:
+        acquired = False
+        while not acquired:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    lock.seek(0)
+                    if lock.read(1) == b"":
+                        lock.seek(0); lock.write(b"0"); lock.flush()
+                    lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                acquired = True
+            except (OSError, BlockingIOError) as exc:
+                if getattr(exc, "errno", None) in _LOCK_UNSUPPORTED_ERRNOS:
+                    use_excl_fallback = True
+                    break
+                if time.monotonic() >= deadline:
+                    raise ValueError("等待项目锁超时；请确认没有卡住的 DSH Agent 正在更新此项目")
+                time.sleep(0.05)
+        if acquired:
+            try:
+                yield
+            finally:
+                if os.name == "nt":
+                    import msvcrt
+                    lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+    if use_excl_fallback:
+        excl_path = project / _LOCK_EXCL_NAME
+        if excl_path.is_symlink():
+            raise ValueError("项目锁文件不允许符号链接")
+        token = uuid.uuid4().hex
+        payload = json.dumps(
+            {"pid": os.getpid(), "platform": sys.platform, "at": time.time(), "token": token},
+            ensure_ascii=True,
+        ).encode("utf-8")
+        while True:
+            try:
+                fd = os.open(str(excl_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except FileExistsError:
+                if _try_break_stale_excl_lock(excl_path, time.time()):
+                    continue
+                if time.monotonic() >= deadline:
+                    raise ValueError("等待项目锁超时；请确认没有卡住的 DSH Agent 正在更新此项目")
+                time.sleep(0.05)
+                continue
+            except PermissionError:
+                if time.monotonic() >= deadline:
+                    raise ValueError("等待项目锁超时；请确认没有卡住的 DSH Agent 正在更新此项目")
+                time.sleep(0.05)
+                continue
+            try:
+                os.write(fd, payload)
+            except Exception:
+                try:
+                    os.close(fd)
+                except OSError:
+                    pass
+                try:
+                    os.unlink(excl_path)
+                except OSError:
+                    pass
+                raise
+            os.close(fd)
+            break
+        try:
+            yield
+        finally:
+            try:
+                if not excl_path.is_symlink():
+                    current = json.loads(excl_path.read_text(encoding="utf-8", errors="replace"))
+                    if isinstance(current, dict) and current.get("token") == token:
+                        os.unlink(excl_path)
+            except Exception:
+                pass
+
+
+def install_compat_project_lock(module) -> None:
+    """Upgrade legacy workspace trackers lacking WSL/9P-safe project_lock fallback."""
+    if not getattr(module, "_PROJECT_LOCK_V2", False) and hasattr(module, "project_lock"):
+        module.project_lock = _compat_project_lock
+        module._PROJECT_LOCK_V2 = True
+
+
 def load_tracker(workspace: Path):
     root = workspace.resolve(strict=True)
     source = root / "agent_team.py"
@@ -47,6 +238,7 @@ def load_tracker(workspace: Path):
         raise ValueError("Cannot load workspace tracker")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    install_compat_project_lock(module)
     return module
 
 
@@ -98,7 +290,7 @@ def contained_file(project: Path, value: str) -> Path:
 
 def check_internal_paths(project: Path) -> None:
     # CLI opens these paths itself, including its lock. Check before acquiring it.
-    for name in (".agent-team.lock", "project.json", "tasks.json", "goal.md", "events.jsonl", "decisions.json", "reports/final.md"):
+    for name in (".agent-team.lock", ".agent-team.lock.excl", "project.json", "tasks.json", "goal.md", "events.jsonl", "decisions.json", "reports/final.md"):
         contained_file(project, name)
 
 

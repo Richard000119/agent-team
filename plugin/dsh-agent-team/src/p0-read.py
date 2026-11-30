@@ -47,6 +47,11 @@ def load_tracker(root):
     path=safe(root,'agent_team.py')
     spec=importlib.util.spec_from_file_location('_p0_tracker',path); module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     if module.ROOT.resolve()!=root: raise ValueError('PATH_FORBIDDEN')
+    try:
+        from bridge import install_compat_project_lock
+        install_compat_project_lock(module)
+    except Exception:
+        pass
     return module
 
 def sample(root, workspace_id):
@@ -82,7 +87,7 @@ def sample(root, workspace_id):
             # a registered mission, so it can carry no identity, and its
             # absence is not a defect of anything p0 owns.
             if not (project / 'project.json').is_file(): continue
-            for filename in ['.agent-team.lock','project.json','tasks.json','goal.md','events.jsonl','decisions.json']: safe(root,'projects/'+slug+'/'+filename)
+            for filename in ['.agent-team.lock','.agent-team.lock.excl','project.json','tasks.json','goal.md','events.jsonl','decisions.json']: safe(root,'projects/'+slug+'/'+filename)
             with tracker.project_lock(project):
                 sources={k:source(root,'projects/'+slug+'/'+filename) for k,filename in [('metadata','project.json'),('tasks','tasks.json'),('goal','goal.md'),('events','events.jsonl'),('decisions','decisions.json')]}
                 metadata=json.loads(sources['metadata']['text']);ledger=json.loads(sources['tasks']['text']);tasks=tracker.get_tasks(project)

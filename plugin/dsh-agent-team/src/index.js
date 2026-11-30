@@ -89,7 +89,8 @@ const principalProbeSchema=Schema.boolean&&Schema.array?{batchPrincipalProbe:Sch
     canSubmit:Schema.boolean().default(false),canReview:Schema.boolean().default(false),
   })).default([]),
 })}:{}
-export const Config = Schema.object({workspaceRoot:Schema.string(),python:Schema.string(),...featuresSchema,...modelDispatchSchema,...principalProbeSchema})
+const ledgerSyncSchema = Schema.boolean ? { ledgerSync: Schema.object({ enabled: Schema.boolean().default(false), wake: Schema.boolean().default(false) }).default({ enabled: false, wake: false }) } : {}
+export const Config = Schema.object({workspaceRoot:Schema.string(),python:Schema.string(),...featuresSchema,...modelDispatchSchema,...principalProbeSchema,...ledgerSyncSchema})
 const bridge = fileURLToPath(new URL('./bridge.py', import.meta.url))
 
 // Resolve a host service without tripping cordis' inject guard. A direct
@@ -581,8 +582,26 @@ export function apply(ctx, config) {
   }
   let overviewFlight
   async function workspacesList(){
-    const root=await realpath(workspaceRoot)
     const list=ctx.workspaceRegistry.list()
+    if(multi()){
+      return Promise.all(list.map(async w=>{
+        try{
+          const context=await contexts.resolveContext(w.id,'workspace-status')
+          return {
+            id:w.id,
+            title:w.title,
+            path:w.path,
+            tracker:Boolean(context.initialized && context.capabilities.ledgerRead),
+            initialized:context.initialized===true,
+            writable:context.writable===true,
+            ...(context.identity?{identity:context.identity}:{}),
+          }
+        }catch{
+          return {id:w.id,title:w.title,path:w.path,tracker:false,initialized:false,writable:false}
+        }
+      }))
+    }
+    const root=await realpath(workspaceRoot)
     const trackerFlags=await Promise.all(list.map(w=>sameRealPath(w.path,root)))
     return list.map((w,index)=>({id:w.id,title:w.title,path:w.path,tracker:trackerFlags[index]}))
   }
@@ -1030,13 +1049,45 @@ export function apply(ctx, config) {
         if (request.method==='GET') {
           const workspaces = await workspacesList()
           const aiDraftCapability=await aiDraft.probe()
-          return Response.json({ok:true,version,capabilities:[...capabilities,'task-dispatch-status','task-dispatch-reconcile',...(flags.unifiedDispatch?['task-dispatch']:[]),'batch-create','batch-dispatch-target','batch-get','batch-reconcile','batch-attach-dispatch'],features:{...flags},taskDispatch:{enabled:flags.unifiedDispatch===true,status:true,reconcile:true,reason:flags.unifiedDispatch?null:'DISPATCH_DISABLED'},batch:{actions:batchApi.capabilities.actions,objectLevelAuthorization:true,recoveryByOperationId:true},sessionLink:sessionLink.capabilities(),p0:p0.capabilities,aiDraft:aiDraftCapability,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
+          return Response.json({ok:true,version,capabilities:[...capabilities,'task-dispatch-status','task-dispatch-reconcile',...(flags.unifiedDispatch?['task-dispatch']:[]),'batch-create','batch-dispatch-target','batch-get','batch-reconcile','batch-attach-dispatch'],features:{...flags},taskDispatch:{enabled:flags.unifiedDispatch===true,status:true,reconcile:true,reason:flags.unifiedDispatch?null:'DISPATCH_DISABLED'},batch:{actions:batchApi.capabilities.actions,objectLevelAuthorization:true,recoveryByOperationId:true},ledgerSync:backgroundSweeps.ledgerSyncWake.capabilities(),sessionLink:sessionLink.capabilities(),p0:p0.capabilities,aiDraft:aiDraftCapability,workspaces,defaultWorkspaceId:workspaces.find(w=>w.tracker)?.id ?? workspaces[0]?.id ?? null}, {headers})
         }
         let body
         try { body = await readBody(request) } catch(error) {
           const response=await p0.handle(null)
           response.body.error.code=error.status===413?'BODY_TOO_LARGE':'INVALID_JSON'
           return Response.json(response.body,{status:error.status===413?413:400,headers})
+        }
+        if (body.action === 'ledger-wake-recover') {
+          const rejectWake = (code, status) => Response.json({ ok: false, error: { code } }, { status, headers })
+          const statusByCode = {
+            WORKSPACE_FORBIDDEN: 403,
+            PATH_FORBIDDEN: 403,
+            WAKE_DISABLED: 503,
+            SYNC_STATE_NOT_FOUND: 404,
+            SYNC_STATE_INVALID: 409,
+            WAKE_RECOVERY_FORBIDDEN: 409,
+            BINDING_STALE: 409,
+          }
+          try {
+            const { workspaceId, requestId, expectedTarget } = body
+            if (typeof workspaceId !== 'string' || !workspaceId.trim()
+              || typeof requestId !== 'string' || !requestId.trim()
+              || !expectedTarget || typeof expectedTarget !== 'object'
+              || typeof expectedTarget.sessionId !== 'string' || !expectedTarget.sessionId.trim()
+              || !Number.isInteger(expectedTarget.revision) || expectedTarget.revision < 0) {
+              return rejectWake('INVALID_FIELD', 400)
+            }
+            const data = await backgroundSweeps.ledgerSyncWake.recover({
+              workspaceId: workspaceId.trim(),
+              requestId: requestId.trim(),
+              expectedTarget: { sessionId: expectedTarget.sessionId.trim(), revision: expectedTarget.revision },
+            })
+            return Response.json({ ok: true, data }, { headers })
+          } catch (error) {
+            const knownCode = Object.hasOwn(statusByCode, error?.message) ? error.message : null
+            const code = knownCode ?? (error?.code === 'ENOENT' ? 'SYNC_STATE_NOT_FOUND' : 'WAKE_RECOVERY_FAILED')
+            return rejectWake(code, statusByCode[code] ?? 409)
+          }
         }
         if(['task-dispatch','task-dispatch-status','task-dispatch-reconcile'].includes(body.action)){
           const {action,...input}=body

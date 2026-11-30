@@ -183,6 +183,19 @@ test('explicit chat jump releases the native dialog and leaves host focus alone'
   assert.equal(ui.opener.focusCalls, 0)
 })
 
+test('unbound sessions disclosure uses clear current-workspace label and excludes already-bound sessions', async t => {
+  const unbound = {sessionId: 'session-unbound', title: '历史会话', binding: null}
+  const ui = harness(t, {list: id => id === 'a' ? [session, unbound] : []})
+  await ui.settle()
+  const summary = nodes(ui.tree).find(node => node.type === 'summary' && text(node).includes('本工作区未绑定会话'))
+  assert.ok(summary, 'expected clear current-workspace unbound sessions summary label')
+  assert.match(text(summary), /本工作区未绑定会话 · 1/)
+  const details = nodes(ui.tree).find(node => node.type === 'details' && text(node).includes('本工作区未绑定会话'))
+  assert.match(text(details), /未绑定会话/)
+  assert.match(text(details), /历史会话/)
+  assert.doesNotMatch(text(details), /项目指挥/)
+})
+
 async function openCollaboration(ui) {
   await ui.settle()
   const manager = nodes(ui.tree).find(node => node.type?.name === 'Manager')

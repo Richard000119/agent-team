@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import ctypes
+import errno
 import json
 import os
 import re
 import sys
 import tempfile
 import time
+import uuid
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -61,6 +64,157 @@ def atomic_json(path: Path, data: Any) -> None:
             os.unlink(temp_name)
 
 
+_PROJECT_LOCK_V2 = True
+_LOCK_EXCL_NAME = ".agent-team.lock.excl"
+_LOCK_UNSUPPORTED_ERRNOS = frozenset(
+    code
+    for code in (
+        getattr(errno, "EINVAL", None),
+        getattr(errno, "ENOSYS", None),
+        getattr(errno, "EOPNOTSUPP", None),
+        getattr(errno, "ENOTSUP", None),
+    )
+    if code is not None
+)
+_DEAD_HOLDER_GRACE_SEC = 2.0
+_ORPHAN_GRACE_SEC = 10.0
+
+
+def _pid_is_dead(pid: Any, platform_name: Any) -> bool:
+    if platform_name != sys.platform or not isinstance(pid, int) or isinstance(pid, bool) or pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            handle = kernel32.OpenProcess(0x1000, False, pid)
+            if not handle:
+                return ctypes.get_last_error() == 87  # ERROR_INVALID_PARAMETER
+            try:
+                exit_code = ctypes.c_ulong(0)
+                if kernel32.GetExitCodeProcess(handle, ctypes.byref(exit_code)):
+                    return exit_code.value != 259  # STILL_ACTIVE
+                return False
+            finally:
+                kernel32.CloseHandle(handle)
+        except Exception:
+            return False
+    try:
+        os.kill(pid, 0)
+        return False
+    except ProcessLookupError:
+        return True
+    except PermissionError:
+        return False
+    except OSError:
+        return False
+
+
+def _observe_excl_lock(excl_path: Path) -> tuple[int, int, int, str] | None:
+    try:
+        st = os.lstat(excl_path)
+        if not os.path.isfile(excl_path) or os.path.islink(excl_path):
+            return None
+        raw = excl_path.read_text(encoding="utf-8", errors="replace")
+        return (st.st_ino, st.st_mtime_ns, st.st_size, raw)
+    except FileNotFoundError:
+        return None
+    except OSError:
+        return None
+
+
+def _try_break_stale_excl_lock(excl_path: Path, now_ts: float) -> bool:
+    seen = _observe_excl_lock(excl_path)
+    if seen is None:
+        return not excl_path.exists()
+    _, mtime_ns, _, raw = seen
+    breakable = False
+    try:
+        holder = json.loads(raw)
+        if not isinstance(holder, dict):
+            holder = None
+    except Exception:
+        holder = None
+    if holder is None:
+        breakable = (now_ts - (mtime_ns / 1e9)) > _ORPHAN_GRACE_SEC
+    else:
+        try:
+            holder_at = float(holder.get("at", 0.0))
+        except (TypeError, ValueError):
+            holder_at = 0.0
+        if (now_ts - holder_at) > _DEAD_HOLDER_GRACE_SEC and _pid_is_dead(holder.get("pid"), holder.get("platform")):
+            breakable = True
+    if not breakable:
+        return False
+    again = _observe_excl_lock(excl_path)
+    if again is None:
+        return True
+    if again != seen:
+        return False
+    try:
+        os.unlink(excl_path)
+        return True
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+
+
+@contextmanager
+def _excl_file_lock(project: Path, deadline: float):
+    """Atomic O_CREAT|O_EXCL fallback lock for filesystems without byte-range locking
+    (notably Windows accessing WSL2 9P UNC paths such as ``\\\\wsl.localhost\\...`` where
+    ``msvcrt.locking`` raises ``OSError(errno.EINVAL)``)."""
+    excl_path = project / _LOCK_EXCL_NAME
+    if excl_path.is_symlink():
+        raise ValueError("项目锁文件不允许符号链接")
+    token = uuid.uuid4().hex
+    payload = json.dumps(
+        {"pid": os.getpid(), "platform": sys.platform, "at": time.time(), "token": token},
+        ensure_ascii=True,
+    ).encode("utf-8")
+    while True:
+        try:
+            fd = os.open(str(excl_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            if _try_break_stale_excl_lock(excl_path, time.time()):
+                continue
+            if time.monotonic() >= deadline:
+                raise ValueError("等待项目锁超时；请确认没有卡住的 DSH Agent 正在更新此项目")
+            time.sleep(0.05)
+            continue
+        except PermissionError:
+            if time.monotonic() >= deadline:
+                raise ValueError("等待项目锁超时；请确认没有卡住的 DSH Agent 正在更新此项目")
+            time.sleep(0.05)
+            continue
+        try:
+            os.write(fd, payload)
+        except Exception:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+            try:
+                os.unlink(excl_path)
+            except OSError:
+                pass
+            raise
+        os.close(fd)
+        break
+    try:
+        yield
+    finally:
+        try:
+            if not excl_path.is_symlink():
+                current = json.loads(excl_path.read_text(encoding="utf-8", errors="replace"))
+                if isinstance(current, dict) and current.get("token") == token:
+                    os.unlink(excl_path)
+        except OSError:
+            pass
+        except Exception:
+            pass
+
+
 @contextmanager
 def project_lock(project: Path, timeout: float = 15.0, create: bool = False):
     """Cross-process exclusive lock for project ledger read/modify/write operations.
@@ -84,8 +238,9 @@ def project_lock(project: Path, timeout: float = 15.0, create: bool = False):
         lock_path.parent.mkdir(parents=True, exist_ok=True)
     elif not project.is_dir():
         raise ValueError(f"项目不存在: {project.name}")
+    deadline = time.monotonic() + timeout
+    use_excl_fallback = False
     with lock_path.open("a+b") as lock:
-        deadline = time.monotonic() + timeout
         acquired = False
         while not acquired:
             try:
@@ -99,19 +254,26 @@ def project_lock(project: Path, timeout: float = 15.0, create: bool = False):
                     import fcntl
                     fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                 acquired = True
-            except (OSError, BlockingIOError):
+            except (OSError, BlockingIOError) as exc:
+                if getattr(exc, "errno", None) in _LOCK_UNSUPPORTED_ERRNOS:
+                    use_excl_fallback = True
+                    break
                 if time.monotonic() >= deadline:
                     raise ValueError("等待项目锁超时；请确认没有卡住的 DSH Agent 正在更新此项目")
                 time.sleep(0.05)
-        try:
+        if acquired:
+            try:
+                yield
+            finally:
+                if os.name == "nt":
+                    import msvcrt
+                    lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+    if use_excl_fallback:
+        with _excl_file_lock(project, deadline):
             yield
-        finally:
-            if os.name == "nt":
-                import msvcrt
-                lock.seek(0); msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
 
 
 def event(project: Path, kind: str, task_id: str | None, detail: dict[str, Any]) -> None:
