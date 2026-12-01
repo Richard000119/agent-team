@@ -275,6 +275,59 @@ raise SystemExit(m.main())
         self.assertEqual(metrics_json["waiting_review_deps"], [{"task_id": "B", "waiting_on": ["A"]}])
         self.assertEqual([row["path"] for row in metrics_json["oversized_artifacts"]], ["artifacts/big.md"])
 
+    def test_progress_task_and_shared_board_command(self):
+        self.add("A")
+        self.add("B", deps="A", role="qa", team_name="qa")
+        # Pending task cannot report progress before start-task.
+        self.cli("progress-task", "demo", "A", "--note", "提前汇报", code=2)
+
+        self.start("A", assignee="role:dev")
+        (self.project / "artifacts" / "wip.md").write_text("draft design", encoding="utf-8")
+
+        # Invalid percent & blank note rejected.
+        self.cli("progress-task", "demo", "A", "--note", " ", code=2)
+        self.cli("progress-task", "demo", "A", "--note", "越界", "--percent", "101", code=2)
+        self.cli("progress-task", "demo", "A", "--note", "越界产物", "--artifact", "../../escape.txt", code=2)
+
+        out = self.cli(
+            "progress-task", "demo", "A",
+            "--stage", "实现", "--percent", "45", "--by", "role:dev",
+            "--note", "已完成核心接口路由，正在补单测", "--artifact", "artifacts/wip.md",
+        )
+        self.assertIn("已更新 A [实现] 45% 进展", out)
+
+        # Follow-up update without --stage keeps previous stage and caps history at 20.
+        for idx in range(22):
+            self.cli("progress-task", "demo", "A", "--note", f"迭代更新 #{idx}", "--percent", str(min(99, 46 + idx)))
+        task = self.tasks()[0]
+        self.assertEqual(task["stage"], "实现")
+        self.assertEqual(task["progress_note"], "迭代更新 #21")
+        self.assertEqual(task["progress_by"], "role:dev")
+        self.assertEqual(len(task["progress_history"]), 20)
+        self.assertIn("artifacts/wip.md", task["artifacts"])
+
+        # status / list-tasks / board surface stage and progress_note.
+        self.assertIn("阶段:实现", self.cli("status", "demo"))
+        self.assertIn("阶段:实现", self.cli("list-tasks", "demo"))
+        board_text = self.cli("board", "demo")
+        self.assertIn("项目任务板：demo", board_text)
+        self.assertIn("阶段=实现", board_text)
+        self.assertIn("等待前置：A", board_text)
+
+        board_json = json.loads(self.cli("board", "demo", "--json"))
+        self.assertEqual(board_json["slug"], "demo")
+        self.assertEqual(board_json["ready_task_ids"], [])
+        row_a = next(r for r in board_json["tasks"] if r["id"] == "A")
+        row_b = next(r for r in board_json["tasks"] if r["id"] == "B")
+        self.assertEqual(row_a["stage"], "实现")
+        self.assertEqual(row_a["progress_note"], "迭代更新 #21")
+        self.assertEqual(row_b["blocked_by"], ["A"])
+
+        # Completed task cannot accept new progress updates.
+        self.submit("A")
+        self.review("A")
+        self.cli("progress-task", "demo", "A", "--note", "已完结后更新", code=2)
+
 
 if __name__ == "__main__":
     unittest.main()

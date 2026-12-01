@@ -21,6 +21,9 @@ export const SESSION_LINK_ACTIONS = Object.freeze({
   'command-message-review':{service:'messages',method:'review',tool:null,keys:['messageId','decision','note'],required:['messageId','decision']},
   'batch-accept-reconcile':{service:'batch',tool:'batch_accept_reconcile',keys:['batchId','targetId','requestId','takeover'],required:['batchId','targetId']},
   'batch-accept-target':{service:'batch',tool:'batch_accept_target',keys:['requestId','batchId','targetId','expectedRevision','taskRef','createTask'],required:['requestId','batchId','targetId','expectedRevision']},
+  // P1 只读共享批次看板：项目指挥与本工作区绑定角色（role:*）可读本工作区范围的批次与进展。
+  'batch-list':{service:'batch',tool:'batch_list_read',keys:['workspaceId'],required:[]},
+  'batch-board':{service:'batch',tool:'batch_board_read',keys:['batchId'],required:['batchId']},
   // P0-4：交付与独审必须从会话主体发起，否则登记授权在生产不可达（契约 §7.1）。
   'task-submit':{service:'batch',tool:'batch_task_submit',keys:['requestId','batchId','targetId','expectedRevision','summary','artifacts'],required:['requestId','batchId','targetId','expectedRevision','summary']},
   'task-review':{service:'batch',tool:'batch_task_review',keys:['requestId','batchId','targetId','expectedRevision','submissionId','decision','feedback'],required:['requestId','batchId','targetId','expectedRevision','submissionId','decision']},
@@ -29,7 +32,10 @@ export const SESSION_LINK_ACTIONS = Object.freeze({
   'principal-register':{service:'batch',tool:null,keys:['requestId','principalKey','label','workspaceId','roles','identitySource','sessionId','note'],required:['requestId','principalKey','label','workspaceId','roles']},
   'principal-revoke':{service:'batch',tool:null,keys:['requestId','principalKey','reason'],required:['requestId','principalKey']},
   'batch-summary':{service:'batch',tool:null,keys:['batchId','requestId'],required:['batchId','requestId']},
-  'task-dispatch':{service:'dispatch',tool:'task_dispatch',keys:['workspaceId','operationId','target','text','taskRef','confirmed','clientTimeZone'],required:['workspaceId','operationId','target','text','confirmed']},
+  // 共享项目任务板（只读）与阶段进展上报（写入）：项目指挥与本工作区所有角色均可使用。
+  'project-board':{service:'board',method:'read',tool:'project_board_read',keys:['workspaceId','slug','taskId','includeHistory'],required:[]},
+  'task-progress':{service:'board',method:'progress',tool:'task_progress_update',keys:['workspaceId','slug','taskId','stage','note','percent','artifactPaths'],required:['slug','taskId','note']},
+  'task-dispatch':{service:'dispatch',tool:'task_dispatch',keys:['workspaceId','operationId','target','text','taskRef','confirmed','clientTimeZone','expectedBoardRevision'],required:['workspaceId','operationId','target','text','confirmed']},
   'task-dispatch-status':{service:'dispatch',tool:'task_dispatch_status',keys:['workspaceId','operationId'],required:['workspaceId','operationId']},
   'task-dispatch-reconcile':{service:'dispatch',tool:'task_dispatch_reconcile',keys:['workspaceId','operationId'],required:['workspaceId','operationId']},
 })
@@ -38,6 +44,8 @@ const failure = (code,status = 400) => Object.assign(new Error(code),{code,statu
 const BATCH_DESCRIPTIONS = Object.freeze({
   'batch-accept-target': '由当前项目指挥接单，新建账本任务或关联已有稳定任务引用。',
   'batch-accept-reconcile': '对未确认的接单结果做查证或显式接管；只在下发结果未知时使用。',
+  'batch-list': '只读查询当前可见范围内的协作批次列表（项目指挥与本工作区绑定角色仅见本工作区目标）。',
+  'batch-board': '只读查询指定批次的共享看板（派发/接单/提交/审核/回报阶段与下一步指引）。',
   'task-submit': '提交交付：冻结证据清单并登记提交版本。提交后只能由另一主体审核，换会话不改变主体身份。',
   'task-review': '审核当前提交版本：approved 或 changes_requested。执行者本人（含同一会话切权）会被判自审拒绝。',
   'batch-report-target': '在审核通过后回报交付结果；同一提交版本内按修订号更正，跨版本不继承。',
@@ -45,9 +53,22 @@ const BATCH_DESCRIPTIONS = Object.freeze({
   'principal-revoke': '撤销受信主体；撤销后其提交与审核立即失效。',
   'batch-summary': '生成批次汇总并固定采纳版本，逐目标列出未回报原因。',
 })
+const BOARD_DESCRIPTIONS = Object.freeze({
+  'project-board': '只读查看本工作区共享项目任务板：任务列表、状态、当前阶段/进展说明、阻塞依赖、角色实时运行态与可见批次。省略 workspaceId 默认查当前工作区。',
+  'task-progress': '上报任务当前执行阶段与中间进展（stage/note/percent/artifactPaths），写入任务账本供工作台和同项目所有角色实时查看。不改变任务终态。',
+})
 export function sessionLinkError(error) {
   const status = Number.isInteger(error?.status) && error.status >= 400 && error.status <= 599 ? error.status : 500
-  return {ok:false,error:{code:error?.code ?? 'SESSION_LINK_FAILED',message:String(error?.message ?? '会话服务不可用').slice(0,500),...(Number.isSafeInteger(error?.currentRevision)?{currentRevision:error.currentRevision}:{})},status}
+  return {
+    ok: false,
+    error: {
+      code: error?.code ?? 'SESSION_LINK_FAILED',
+      message: String(error?.message ?? '会话服务不可用').slice(0, 500),
+      ...(Number.isSafeInteger(error?.currentRevision) ? { currentRevision: error.currentRevision } : {}),
+      ...(error?.details && typeof error.details === 'object' ? { details: error.details } : {}),
+    },
+    status,
+  }
 }
 export function validateSessionLinkInput(action,input) {
   const spec=SESSION_LINK_ACTIONS[action]
@@ -74,13 +95,13 @@ export async function sessionAuthFromExecution(exec,lookup,registry) {
     originalPath=await realpath(header.cwd);currentPath=await realpath(cwd)
     if (!(await stat(currentPath)).isDirectory()) throw Error('not a directory')
   } catch {throw failure('IDENTITY_REQUIRED',403)}
-  let member=false
+  let member=false, matchedWorkspaceId=null
   for (const workspace of registry.list?.()??[]) {
     if (!(workspace.sessionIds??[]).includes(agent.id)) continue
-    try {if (samePath(await realpath(workspace.path),originalPath)) {member=true;break}} catch { /* invalid registered path */ }
+    try {if (samePath(await realpath(workspace.path),originalPath)) {member=true;matchedWorkspaceId=workspace.id??null;break}} catch { /* invalid registered path */ }
   }
   if (!member) throw failure('WORKSPACE_FORBIDDEN',403)
-  return {kind:'session',sessionId:agent.id,cwd:currentPath,originalCwd:originalPath}
+  return {kind:'session',sessionId:agent.id,cwd:currentPath,originalCwd:originalPath,...(matchedWorkspaceId?{workspaceId:matchedWorkspaceId}:{})}
 }
 
 export function registerSessionLinkTools({tools,defineTool,lookup,registry,run}) {
@@ -97,17 +118,19 @@ export function registerSessionLinkTools({tools,defineTool,lookup,registry,run})
           : key==='taskRef' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceId','workspaceKey','projectId','missionId','missionGeneration','taskEntityId','taskGeneration','legacySlug','taskId'].map(name=>[name,{type:'string'}]))}
           : key==='createTask' ? {type:'object',additionalProperties:false,properties:Object.fromEntries(['workspaceKey','missionId','missionGeneration','taskId','title','team','role','acceptance','description','dependsOn'].map(name=>[name,{type:'string',...(!['description','dependsOn'].includes(name)?{required:true}:{})}]))}
           : key==='artifacts' ? {type:'array',items:{type:'object',additionalProperties:false,properties:{path:{type:'string',required:true},role:{type:'string'}}}}
+          : key==='artifactPaths' ? {type:'array',items:{type:'string'}}
           : key==='leftovers' ? {type:'array',items:{type:'string'}}
           : key==='roles' ? {type:'array',items:{type:'string'},required:true}
-          : ['confirmed','takeover','deliverIdentity'].includes(key) ? {type:'boolean'}
-          : {type:['expectedRevision','limit','reportRevision'].includes(key)?'number':'string'}
+          : ['confirmed','takeover','deliverIdentity','includeHistory'].includes(key) ? {type:'boolean'}
+          : {type:['expectedRevision','limit','reportRevision','percent'].includes(key)?'number':'string'}
         if (spec.required.includes(key)) parameters[key].required=true
       }
       const definition=defineTool({
         name:spec.tool,
         description:spec.service==='roots' ? '管理或查询已登记工作区的普通根会话。新建显式选模会保存宿主默认模型；绑定需要授权。'
-          : spec.service==='dispatch' ? '持久登记、下发或查证原任务指令。confirmed:true 才真实投递；unknown 只能按原 operationId 查证，禁止新 ID 重投。accepted 不代表验收。'
+          : spec.service==='dispatch' ? '持久登记、下发或查证原任务指令。confirmed:true 才真实投递；可传 project_board_read 返回的 expectedBoardRevision 防过时快照派发；若存在未读下游回执或目标任务已完成会自动 409 拦截并返回最新快照。unknown 只能按原 operationId 查证，禁止新 ID 重投。accepted 不代表验收。'
           : spec.service==='batch' ? BATCH_DESCRIPTIONS[action]
+          : spec.service==='board' ? BOARD_DESCRIPTIONS[action]
           : '向已绑定普通会话发送或查询持久消息。accepted仅表示接收；unknown不得自动重发。',
         parameters,
         output:{schema:{type:'string'},render:(_args,value)=>[{type:'text',text:value}]},

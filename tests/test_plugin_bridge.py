@@ -215,6 +215,28 @@ class PluginBridgeTests(unittest.TestCase):
         result = self.request({"action": "snapshot", "workspace": str(self.root / "absent"), "module": "evil.py"})
         self.assertEqual(result["projects"][0]["slug"], "demo")
 
+    def test_progress_task_command_allowed_and_visible_in_snapshot(self):
+        self.command("add-task", "demo", "P-1", "实现看板", "--team", "engineering", "--role", "dev", "--acceptance", "可查")
+        # start-task via direct tracker setup so we can test bridge progress-task
+        tasks_path = self.project / "tasks.json"
+        ledger = json.loads(tasks_path.read_text(encoding="utf-8"))
+        ledger["tasks"][0]["status"] = "in_progress"
+        ledger["tasks"][0]["assignee"] = "role:dev"
+        tasks_path.write_text(json.dumps(ledger, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        res = self.command(
+            "progress-task", "demo", "P-1",
+            "--stage", "自测", "--percent", "80", "--by", "role:dev",
+            "--note", "桥接单测已通过",
+        )
+        self.assertTrue(res["ok"])
+        snap = self.request({"action": "snapshot"})
+        task = snap["projects"][0]["tasks"][0]
+        self.assertEqual(task["stage"], "自测")
+        self.assertEqual(task["progress_percent"], 80)
+        self.assertEqual(task["progress_note"], "桥接单测已通过")
+        self.assertEqual(task["progress_by"], "role:dev")
+
 
 if __name__ == "__main__":
     unittest.main()

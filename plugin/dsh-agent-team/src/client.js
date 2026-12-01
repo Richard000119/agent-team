@@ -56,6 +56,10 @@ const MODEL_ERROR_TEXT = {
   DISPATCH_UNAVAILABLE: '模型分派服务不可用。',
   MODEL_SERVICES_UNAVAILABLE: '宿主模型服务不可用。',
   TASK_BINDING_UNAVAILABLE: '任务绑定不可用，无法构造任务引用。',
+  UNREAD_RELAYS_PENDING: '指挥会话有刚到达的下游回执尚未消化，已拦截过时派发并返回最新回执与任务板快照。',
+  BOARD_SNAPSHOT_STALE: '任务板快照已过期（其他角色已推进或修复），请刷新核对最新状态后再决定是否派发。',
+  TASK_ALREADY_COMPLETED: '该任务已完成（completed），已拦截重复派发。',
+  TASK_CANCELLED: '该任务已取消（cancelled），已拦截重复派发。',
 }
 MODEL_ERROR_CODES.push('BINDING_STALE','ROLE_NOT_BOUND','ROOT_REQUIRED','WORKSPACE_FORBIDDEN','MANAGEMENT_FORBIDDEN','SESSION_ARCHIVED','SESSION_NOT_FOUND',
   'MODEL_REQUIRED','MODEL_SELECTION_UNKNOWN','MODEL_STATE_UNKNOWN','PARENT_NOT_LIVE','DEPTH_UNAVAILABLE','TASK_NOT_FOUND','HOST_UNAVAILABLE')
@@ -498,9 +502,14 @@ const COCKPIT_CSS = `
 .atw-progress-proj{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-bg);font-size:12px;min-width:0}
 .atw-progress-rows{display:flex;flex-direction:column;gap:6px;max-height:210px;overflow:auto;overscroll-behavior:contain}
 .atw-progress-row{display:grid;grid-template-columns:auto minmax(0,1.2fr) minmax(0,.9fr) minmax(0,1.6fr) auto;gap:8px;align-items:center;padding:7px 10px;border:1px solid var(--atw-line);border-radius:8px;background:var(--atw-bg);font-size:12.5px;min-width:0}
-.atw-progress-row-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.atw-progress-row-title{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;display:inline-flex;align-items:center;gap:6px}
 .atw-progress-row-who{display:inline-flex;align-items:center;gap:5px;color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .atw-progress-row-sum{color:var(--atw-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.atw-stage-pill{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;color:#14506e;background:#e6f1f9;border:1px solid #b5d2e6;flex:0 0 auto;white-space:nowrap}
+.atw-progress-live{font-size:11px;color:var(--atw-accent-text);background:color-mix(in srgb,var(--atw-accent) 10%,transparent);padding:1px 6px;border-radius:6px;flex:0 0 auto}
+.atw-card-progress{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--atw-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.atw-progress-timeline{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.atw-progress-entry{border-left:2px solid var(--atw-accent);padding:4px 0 4px 10px;font-size:12.5px}
 .atw-board-progress{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;margin-bottom:8px;border:1px solid var(--atw-line);border-radius:9px;background:var(--atw-card);font-size:12.5px}
 .atw-batch-stepper{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0}
 .atw-batch-step{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;border:1px solid var(--atw-line);font-size:11.5px;color:var(--atw-muted);background:var(--atw-bg)}
@@ -1256,6 +1265,7 @@ export function buildClient(React) {
     const [topoAgents, setTopoAgents] = useState({})
     const [topoLoading, setTopoLoading] = useState(false)
     const [progressExpanded, setProgressExpanded] = useState(false)
+    const [progressShowAll, setProgressShowAll] = useState(false)
     const collabOpen = page === 'topology' || ['portfolio','commanders','batch'].includes(modal?.type) || (active && enabled && bindingOpen)
     const collabScope = JSON.stringify(options.map(row => row.id))
     const reloadCollab = () => { setCollab(null); setCollabError(''); setCollabVersion(v => v + 1) }
@@ -1700,19 +1710,36 @@ export function buildClient(React) {
     const statusTextMap = { in_progress: '进行中', review: '待审核', blocked: '阻塞', pending: '待开始', done: '已完成', completed: '已完成' }
     const activeTasks = allLedgerTasks
       .filter(t => ['in_progress', 'review', 'blocked'].includes(t.status))
-      .sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || String(b.updated_at || '').localeCompare(String(a.updated_at || '')))
-    const assigneeInfo = assignee => {
-      if (!assignee) return { label: '未指派', activity: 'inactive' }
-      const matchedSession = allSessions.find(s => s.id === assignee)
-      const matchedBinding = array(bindings).find(b => b.sessionId === assignee)
-      const label = matchedBinding ? `${slotName(matchedBinding.slot)}${matchedSession?.title && matchedSession.title !== assignee ? ' · ' + matchedSession.title : ''}`
-        : matchedSession ? sessionName(withSessionBinding(matchedSession)) : assignee
-      return { label, activity: matchedSession?.activity || 'unknown' }
+      .sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || String(b.progress_updated_at || b.updated_at || '').localeCompare(String(a.progress_updated_at || a.updated_at || '')))
+    const orderedAllTasks = [...allLedgerTasks]
+      .sort((a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9) || String(b.progress_updated_at || b.updated_at || '').localeCompare(String(a.progress_updated_at || a.updated_at || '')))
+    const visibleBoardTasks = progressShowAll ? orderedAllTasks : activeTasks
+    const assigneeInfo = task => {
+      const assignee = task?.assignee
+      let matchedSession = assignee ? allSessions.find(s => s.id === assignee) : null
+      let matchedBinding = assignee ? array(bindings).find(b => b.sessionId === assignee || b.slot === assignee) : null
+      if (!matchedBinding && task?.role) {
+        const roleSlot = String(task.role).startsWith('role:') ? task.role : `role:${task.role}`
+        matchedBinding = array(bindings).find(b => b.slot === roleSlot) || null
+      }
+      if (!matchedSession && matchedBinding?.sessionId) {
+        matchedSession = allSessions.find(s => s.id === matchedBinding.sessionId) || null
+      }
+      const label = matchedBinding
+        ? `${slotName(matchedBinding.slot)}${matchedSession?.title && matchedSession.title !== matchedBinding.sessionId ? ' · ' + matchedSession.title : ''}`
+        : matchedSession ? sessionName(withSessionBinding(matchedSession))
+        : (assignee || (task?.role ? `待认领 (${task.role})` : '未指派'))
+      const exec = matchedSession?.execution || {}
+      const latestToolName = typeof exec.latestTool === 'string' ? exec.latestTool : (exec.latestTool?.name || '')
+      const liveHint = (exec.phase === 'tool_calling' || exec.phase === 'tool') && latestToolName ? `工具:${latestToolName}`
+        : exec.phase === 'working' ? '工作中'
+        : matchedSession?.activity === 'running' ? '运行中' : ''
+      return { label, activity: matchedSession?.activity || (assignee ? 'unknown' : 'inactive'), liveHint, sessionId: matchedSession?.id || matchedBinding?.sessionId || null }
     }
     const progressOverview = taskCounts.total > 0
-      ? h('section', { className: 'atw-progress-panel', 'aria-label': '执行进度总览' },
+      ? h('section', { className: 'atw-progress-panel', 'aria-label': '项目任务板与实时进展' },
           h('div', { className: 'atw-progress-head' },
-            h('h2', null, '执行进度总览'),
+            h('h2', null, '项目任务板 · 实时进展'),
             h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': completionPct === 100 ? 'ready' : 'unknown' }, `${taskCounts.done}/${taskCounts.total}（${completionPct}%）`),
             h('div', { className: 'atw-progress-track', role: 'progressbar', 'aria-valuenow': completionPct, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-label': '总体任务完成进度' },
               h('div', { className: 'atw-progress-fill', style: { width: `${completionPct}%` } })),
@@ -1721,7 +1748,8 @@ export function buildClient(React) {
             taskCounts.blocked ? h('span', { className: 'atw-mini-badge atw-danger' }, `阻塞 ${taskCounts.blocked}`) : null,
             taskCounts.pending ? h('span', { className: 'atw-mini-badge' }, `待开始 ${taskCounts.pending}`) : null,
             h('span', { className: 'atw-spacer' }),
-            h('button', { type: 'button', className: 'atw-link', onClick: onTasks }, '打开任务看板')),
+            h('button', { type: 'button', className: 'atw-link', onClick: () => setProgressShowAll(v => !v) }, progressShowAll ? '只看推进中' : `显示全部 (${taskCounts.total})`),
+            h('button', { type: 'button', className: 'atw-link', onClick: onTasks }, '打开完整看板')),
           ledgerProjects.length > 1 ? h('div', { className: 'atw-progress-projects' },
             ...ledgerProjects.slice(0, 6).map(proj => {
               const list = array(proj.tasks)
@@ -1733,19 +1761,32 @@ export function buildClient(React) {
                 h('span', { className: 'atw-muted' }, `${done}/${list.length} (${pct}%)`),
                 activeCnt ? h('span', { className: 'atw-mini-badge' }, `推进中 ${activeCnt}`) : null)
             })) : null,
-          activeTasks.length ? h('div', { className: 'atw-progress-rows' },
-            ...(progressExpanded ? activeTasks : activeTasks.slice(0, 5)).map(task => {
-              const who = assigneeInfo(task.assignee)
-              const progressText = task.block_reason || task.summary || (task.status === 'review' ? '已提交，等待独立评审' : task.status === 'blocked' ? '任务阻塞，待处理' : '执行推进中，暂无摘要')
+          visibleBoardTasks.length ? h('div', { className: 'atw-progress-rows' },
+            ...(progressExpanded ? visibleBoardTasks : visibleBoardTasks.slice(0, 6)).map(task => {
+              const who = assigneeInfo(task)
+              const stageLabel = [task.stage, Number.isInteger(task.progress_percent) ? `${task.progress_percent}%` : ''].filter(Boolean).join(' · ')
+              const rawNote = task.progress_note || task.block_reason || task.summary || (task.status === 'review' ? '已提交，等待独立评审' : task.status === 'blocked' ? '任务阻塞，待处理' : task.status === 'pending' ? '待前置或认领开工' : '执行中（尚未上报阶段进展）')
+              const updatedHint = task.progress_updated_at ? ` · ${date(task.progress_updated_at)}` : ''
+              const progressText = `${rawNote}${updatedHint}`
               return h('div', { key: `${task._projectSlug}:${task.id}`, className: 'atw-progress-row' },
-                h('span', { className: `atw-cb ${task.status === 'blocked' ? 'err' : task.status === 'review' ? 'info' : 'ok'}` }, statusTextMap[task.status] || task.status),
-                h('span', { className: 'atw-progress-row-title', title: `${task._projectSlug} / ${task.id} · ${task.title}` }, `${task.id} · ${task.title}`),
-                h('span', { className: 'atw-progress-row-who', title: who.label }, h('i', { className: `atw-dot ${who.activity}` }), who.label),
+                h('span', { className: `atw-cb ${task.status === 'blocked' ? 'err' : task.status === 'review' ? 'info' : task.status === 'completed' || task.status === 'done' ? 'ok' : task.status === 'in_progress' ? 'ok' : ''}` }, statusTextMap[task.status] || task.status),
+                h('span', { className: 'atw-progress-row-title', title: `${task._projectSlug} / ${task.id} · ${task.title}` },
+                  h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, `${task.id} · ${task.title}`),
+                  stageLabel ? h('span', { className: 'atw-stage-pill' }, stageLabel) : null),
+                h('span', { className: 'atw-progress-row-who', title: `${who.label}${who.liveHint ? ' · ' + who.liveHint : ''}` },
+                  h('i', { className: `atw-dot ${who.activity}` }),
+                  h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis' } }, who.label),
+                  who.liveHint ? h('span', { className: 'atw-progress-live' }, who.liveHint) : null),
                 h('span', { className: 'atw-progress-row-sum', title: progressText }, progressText),
                 h('button', { type: 'button', className: 'atw-link', onClick: () => onProject?.(workspaceId, { slug: task._projectSlug, taskId: task.id }) }, '查看'))
-            })) : h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12.5 } }, taskCounts.done === taskCounts.total ? '当前工作区所有已登记任务均已完成。' : `当前无进行中/待审核/阻塞任务，尚有 ${taskCounts.pending} 项待开始任务。`),
-          activeTasks.length > 5 ? h('button', { type: 'button', className: 'atw-link', style: { alignSelf: 'flex-start' }, onClick: () => setProgressExpanded(v => !v) }, progressExpanded ? '收起为前 5 项' : `展开全部 ${activeTasks.length} 项推进中任务`) : null)
-      : null
+            })) : h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12.5 } }, taskCounts.done === taskCounts.total ? '当前工作区所有已登记任务均已完成。' : `当前无进行中/待审核/阻塞任务，尚有 ${taskCounts.pending} 项待开始任务；可点右上角「显示全部」查看。`),
+          visibleBoardTasks.length > 6 ? h('button', { type: 'button', className: 'atw-link', style: { alignSelf: 'flex-start' }, onClick: () => setProgressExpanded(v => !v) }, progressExpanded ? '收起为前 6 项' : `展开全部 ${visibleBoardTasks.length} 项任务`) : null)
+      : (allSessions.length > 0 ? h('section', { className: 'atw-progress-panel', 'aria-label': '项目任务板提示' },
+          h('div', { className: 'atw-progress-head' },
+            h('h2', null, '项目任务板 · 暂无已登记任务'),
+            h('span', { className: 'atw-spacer' }),
+            h('button', { type: 'button', className: 'atw-link', onClick: onTasks }, '打开任务看板')),
+          h('p', { className: 'atw-muted', style: { margin: 0, fontSize: 12.5 } }, `当前工作区有 ${allSessions.length} 个会话，但尚未登记任务账本（projects/<slug>/tasks.json）。各角色可使用共享任务板工具 project_board_read / task_progress_update 同步阶段进展。`)) : null)
     async function toggleAutoDecision(nextEnabled) {
       if (!workspaceId || autoDecisionBusy) return
       setAutoDecisionBusy(true); setMutationError('')
@@ -2594,6 +2635,8 @@ export function buildClient(React) {
     const [modelSwitchModal, setModelSwitchModal] = useState(null)
     const [drawerBlockOpen, setDrawerBlockOpen] = useState(false)
     const [drawerBlockReason, setDrawerBlockReason] = useState('原会话中断或停滞，标为阻塞以便重新派发续跑')
+    const [drawerProgressOpen, setDrawerProgressOpen] = useState(false)
+    const [drawerProgress, setDrawerProgress] = useState({ stage: '', percent: '', note: '' })
     const [drawerReview, setDrawerReview] = useState({ reviewer: 'owner', feedback: '', confirm: false })
     const [ledgerTarget, setLedgerTarget] = useState(null)
     const [form, setForm] = useState({})
@@ -2822,7 +2865,7 @@ export function buildClient(React) {
       const group = projects.find(item => item.slug === ledgerTarget.slug)
       if (!group) return
       setSlug(group.slug); setTab('tasks')
-      if (array(group.tasks).some(task => task.id === ledgerTarget.taskId)) { setDrawerBlockOpen(false); setDrawer({ type: 'task', taskId: ledgerTarget.taskId }) }
+      if (array(group.tasks).some(task => task.id === ledgerTarget.taskId)) { setDrawerBlockOpen(false); setDrawerProgressOpen(false); setDrawer({ type: 'task', taskId: ledgerTarget.taskId }) }
       setLedgerTarget(null)
     }, [ledgerTarget, projects, workspaceId, mode])
     function enterProject(id, item) {
@@ -2833,7 +2876,7 @@ export function buildClient(React) {
       setTab(item?.source === 'ledger' || item?.slug ? 'tasks' : 'observe')
       setLedgerTarget(item?.slug ? { ...item, workspaceId: id } : null)
     }
-    function open(type, details = {}) { let saved={};if(type==='task-form')try{saved=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.task-form.v1:'+JSON.stringify([workspaceId,slug,draftScope]))||'{}')}catch{}taskAdoption.current=null;setForm(saved); setFormError(''); setArtifact(null); setDrawerBlockOpen(false); setDrawer({ type, ...details }) }
+    function open(type, details = {}) { let saved={};if(type==='task-form')try{saved=JSON.parse(globalThis.localStorage?.getItem('dsh-agent-team.task-form.v1:'+JSON.stringify([workspaceId,slug,draftScope]))||'{}')}catch{}taskAdoption.current=null;setForm(saved); setFormError(''); setArtifact(null); setDrawerBlockOpen(false); setDrawerProgressOpen(false); setDrawer({ type, ...details }) }
     async function run(operation, success) {
       if (mutation.current) return
       mutation.current = true; setBusy(true); setFormError(''); setNotice('')
@@ -2972,7 +3015,7 @@ export function buildClient(React) {
           }))))
     }
     function renderBoard() {
-      const selectedTasks = tasks.filter(task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.summary}`.toLowerCase().includes(search.toLowerCase()))
+      const selectedTasks = tasks.filter(task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.stage || ''} ${task.progress_note || ''} ${task.summary}`.toLowerCase().includes(search.toLowerCase()))
       // A task whose acceptance state could not be projected has an UNKNOWN
       // state — it is not "approved but not yet accepted". Two signals say so:
       // the project-level failure, and the task itself carrying
@@ -3017,7 +3060,7 @@ export function buildClient(React) {
       // and a mutation to it survived the suite.
       const decisionLabel=task=>task.userAcceptance?.latest?.decision==='changes_requested'?'（修改后待复验）':task.userAcceptance?.stale?'（验收过时）':'（审核已通过）'
       const hasFilter = Boolean(team || search.trim())
-      const taskMatches = task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.summary}`.toLowerCase().includes(search.toLowerCase())
+      const taskMatches = task => (!team || task.team === team) && `${task.id} ${task.title} ${task.role} ${task.stage || ''} ${task.progress_note || ''} ${task.summary}`.toLowerCase().includes(search.toLowerCase())
       const stateLabel = status => STATES.find(item => item[0] === status)?.[1] || status || '未知'
       const renderWorkViewSwitcher = activeView => h('div', { className: 'atw-view-switch', role: 'group', 'aria-label': '任务与拓扑视图切换' },
         h('button', { type: 'button', 'aria-pressed': activeView === 'kanban', onClick: () => { setTaskView('kanban'); if (tab !== 'tasks') setTab('tasks') } }, '状态看板'),
@@ -3066,6 +3109,7 @@ export function buildClient(React) {
                   h('span', { className: 'atw-id atw-muted' }, node.id),
                   h('span', { className: 'atw-tree-title' }, node.task.title),
                   h('span', { className: 'atw-mini-badge' }, stateLabel(node.task.status)),
+                  (node.task.stage || Number.isInteger(node.task.progress_percent)) ? h('span', { className: 'atw-stage-pill' }, [node.task.stage, Number.isInteger(node.task.progress_percent) ? `${node.task.progress_percent}%` : ''].filter(Boolean).join(' · ')) : null,
                   node.ready ? h('span', { className: 'atw-mini-badge atw-status-chip', 'data-state': 'ready' }, '可开工') : null,
                   node.blockedByFailed ? h('span', { className: 'atw-mini-badge atw-danger' }, '上游阻塞') : null,
                   node.missingDeps.length ? h('span', { className: 'atw-mini-badge atw-danger' }, `缺失依赖 ${node.missingDeps.join(', ')}`) : null),
@@ -3074,7 +3118,8 @@ export function buildClient(React) {
                   h('span', null, node.task.role),
                   node.task.assignee ? h('span', null, `执行者 ${node.task.assignee}`) : null,
                   node.knownDeps.length > 1 ? h('span', null, `全部前置：${node.knownDeps.join(', ')}`) : null,
-                  node.downstreamCount ? h('span', null, `下游 ${node.downstreamCount}`) : null))),
+                  node.downstreamCount ? h('span', null, `下游 ${node.downstreamCount}`) : null),
+                (node.task.progress_note || node.task.block_reason) ? h('p', { className: 'atw-card-progress' }, node.task.progress_note || node.task.block_reason) : null)),
             visibleChildren.length && !collapsed ? h('ul', { className: 'atw-tree-list' }, ...visibleChildren.map(child => renderNode(child, key))) : null)
         }
         const rootElements = tree.roots.map(node => renderNode(node, 'root')).filter(Boolean)
@@ -3123,7 +3168,21 @@ export function buildClient(React) {
         !tasks.length ? empty('还没有任务。新增任务后，由你明确发送执行指令给 Commander。') : taskView === 'tree' ? renderTaskTree() :
         h('div', { className: 'atw-board' }, ...STATES.map(([status, label]) => {
           const rows = selectedTasks.filter(task => task.status === status)
-          return h('section', { key: status, className: 'atw-column', 'aria-label': label }, h('div', { className: 'atw-column-title' }, h('i', { className: `atw-dot ${status}` }), label, h('span', { className: 'atw-muted' }, rows.length)), ...rows.map(task => h('button', { key: task.id, className: 'atw-card', type: 'button', onClick: () => open('task', { taskId: task.id }) }, h('span', { className: 'atw-id atw-muted' }, task.id), h('h3', null, task.title), h('div', { className: 'atw-row' }, h('span', { className: 'atw-pill' }, task.team), h('span', { className: 'atw-muted' }, task.role)), array(task.depends_on).length ? h('p', { className: 'atw-muted', style: { marginTop: 8 } }, `依赖 ${task.depends_on.join(', ')}`) : null)), !rows.length ? h('p', { className: 'atw-muted', style: { textAlign: 'center', padding: 14 } }, '暂无任务') : null)
+          return h('section', { key: status, className: 'atw-column', 'aria-label': label }, h('div', { className: 'atw-column-title' }, h('i', { className: `atw-dot ${status}` }), label, h('span', { className: 'atw-muted' }, rows.length)), ...rows.map(task => {
+            const stageTag = [task.stage, Number.isInteger(task.progress_percent) ? `${task.progress_percent}%` : ''].filter(Boolean).join(' · ')
+            const cardNote = task.progress_note || task.block_reason || task.summary || ''
+            return h('button', { key: task.id, className: 'atw-card', type: 'button', onClick: () => open('task', { taskId: task.id }) },
+              h('div', { className: 'atw-row', style: { justifyContent: 'space-between', marginBottom: 4 } },
+                h('span', { className: 'atw-id atw-muted' }, task.id),
+                stageTag ? h('span', { className: 'atw-stage-pill' }, stageTag) : null),
+              h('h3', null, task.title),
+              h('div', { className: 'atw-row' },
+                h('span', { className: 'atw-pill' }, task.team),
+                h('span', { className: 'atw-muted' }, task.assignee ? `${task.role} · ${task.assignee}` : task.role),
+                array(task.artifacts).length ? h('span', { className: 'atw-mini-badge' }, `产物 ${task.artifacts.length}`) : null),
+              cardNote ? h('p', { className: 'atw-card-progress', title: cardNote }, cardNote) : null,
+              array(task.depends_on).length ? h('p', { className: 'atw-muted', style: { marginTop: 6, fontSize: 11.5 } }, `依赖 ${task.depends_on.join(', ')}`) : null)
+          }), !rows.length ? h('p', { className: 'atw-muted', style: { textAlign: 'center', padding: 14 } }, '暂无任务') : null)
         })))
     }
     // Only the member's OWN route, exactly as getAgents reports it
@@ -3344,9 +3403,30 @@ export function buildClient(React) {
         const task = tasks.find(item => item.id === drawer.taskId)
         title = task ? `${task.id} · 任务详情` : '任务已不可用'
         const canBlockDrawerTask = Boolean(task && workspace?.tracker && ['in_progress', 'pending', 'review'].includes(task.status))
+        const canProgressDrawerTask = Boolean(task && workspace?.tracker && ['in_progress', 'blocked', 'review'].includes(task.status))
         const canLedgerReview = Boolean(task && workspace?.tracker && task.status === 'review')
         const sameReviewerAsAssignee = Boolean(task?.assignee && (drawerReview.reviewer || '').trim() === task.assignee)
         const switchSessionId = task?.assignee && array(rootBindings).some(b => b.sessionId === task.assignee) ? task.assignee : boundRootSessionId
+        const progressHistory = array(task?.progress_history).slice().reverse()
+        const submitDrawerProgress = () => {
+          if (!canProgressDrawerTask) return
+          const note = (drawerProgress.note || '').trim()
+          if (!note) { setFormError('请填写当前阶段进展说明。'); return }
+          const argv = ['progress-task', project.slug, task.id, '--note', note, '--by', 'owner']
+          const stage = (drawerProgress.stage || '').trim()
+          if (stage) argv.push('--stage', stage)
+          const pctRaw = String(drawerProgress.percent ?? '').trim()
+          if (pctRaw !== '') {
+            const pct = Number(pctRaw)
+            if (!Number.isInteger(pct) || pct < 0 || pct > 100) { setFormError('进度百分比必须是 0 到 100 的整数。'); return }
+            argv.push('--percent', String(pct))
+          }
+          run(() => command(argv), () => {
+            setDrawerProgress({ stage: '', percent: '', note: '' })
+            setDrawerProgressOpen(false)
+            setNotice(`已记录 ${task.id} 阶段进展。`)
+          })
+        }
         const submitDrawerReview = approve => {
           if (!canLedgerReview) return
           const reviewer = (drawerReview.reviewer || '').trim() || 'owner'
@@ -3359,7 +3439,28 @@ export function buildClient(React) {
             setNotice(approve ? `已审核通过 ${task.id}，账本状态已更新为 completed。` : `已退回 ${task.id}，账本状态已更新为 blocked。`)
           })
         }
-        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('任务目标', h('p', null, task.description || task.title || '暂无')), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('独立技术审核结论（账本记录）', h(React.Fragment,null,h('p',null,task.review ? `${task.review.approved ? '通过' : '要求修改'} · 审核者：${task.review.reviewer || '未提供'} · ${date(task.review.at)}` : '尚未审核'),h('p',{style:{whiteSpace:'pre-wrap'}},task.review?.feedback || '暂无审核意见'),h('details',null,h('summary',null,'审核原始记录与历史'),h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))),
+        content = task ? h(React.Fragment, null, h('h2', null, task.title), h('p', { className: 'atw-muted atw-toolbar-note' }, `${STATES.find(item => item[0] === task.status)?.[1] || task.status} · ${task.team} / ${task.role} · 执行者：${task.assignee || '未分派'}`), section('任务目标', h('p', null, task.description || task.title || '暂无')), section('当前阶段与进展（共享任务板）', h(React.Fragment, null,
+          h('div', { className: 'atw-row', style: { marginBottom: 6 } },
+            h('span', { className: 'atw-stage-pill' }, `阶段：${task.stage || '未标记'}`),
+            Number.isInteger(task.progress_percent) ? h('span', { className: 'atw-mini-badge' }, `完成度 ${task.progress_percent}%`) : null,
+            task.progress_by ? h('span', { className: 'atw-muted', style: { fontSize: 12 } }, `上报人：${task.progress_by}`) : null,
+            task.progress_updated_at ? h('span', { className: 'atw-muted', style: { fontSize: 12 } }, `更新于 ${date(task.progress_updated_at)}`) : null),
+          h('p', { style: { whiteSpace: 'pre-wrap' } }, task.progress_note || '尚未上报中间阶段进展（角色可通过 task_progress_update 或 progress-task 实时更新）。'),
+          progressHistory.length ? h('details', null,
+            h('summary', null, `阶段进展时间线 · ${progressHistory.length}`),
+            h('div', { className: 'atw-progress-timeline' }, ...progressHistory.map((item, index) => h('div', { key: `${item.at || index}-${index}`, className: 'atw-progress-entry' },
+              h('div', { className: 'atw-muted', style: { fontSize: 11.5 } }, [date(item.at), item.stage ? `阶段:${item.stage}` : '', Number.isInteger(item.percent) ? `${item.percent}%` : '', item.by || ''].filter(Boolean).join(' · ')),
+              h('div', { style: { whiteSpace: 'pre-wrap' } }, item.note || ''),
+              array(item.artifacts).length ? h('div', { className: 'atw-muted', style: { fontSize: 11.5 } }, `附产物：${item.artifacts.join(', ')}`) : null)))) : null,
+          canProgressDrawerTask && !drawerProgressOpen ? h('div', { style: { marginTop: 8 } }, button('补充阶段进展', () => { setDrawerProgress({ stage: task.stage || '', percent: Number.isInteger(task.progress_percent) ? String(task.progress_percent) : '', note: '' }); setDrawerProgressOpen(true) }, false)) : null,
+          canProgressDrawerTask && drawerProgressOpen ? h('div', { className: 'atw-banner', style: { marginTop: 8 } },
+            h('div', { className: 'atw-row' },
+              h('label', { className: 'atw-field', style: { flex: 1 } }, h('span', null, '当前阶段（可选）'), h('input', { type: 'text', value: drawerProgress.stage, disabled: busy, maxLength: 40, placeholder: '如：调研 / 设计 / 实现 / 自测', onChange: e => setDrawerProgress(old => ({ ...old, stage: e.target.value })) })),
+              h('label', { className: 'atw-field', style: { width: 110 } }, h('span', null, '进度 %（0-100）'), h('input', { type: 'number', min: 0, max: 100, value: drawerProgress.percent, disabled: busy, placeholder: '0-100', onChange: e => setDrawerProgress(old => ({ ...old, percent: e.target.value })) }))),
+            h('label', { className: 'atw-field' }, h('span', null, '进展说明（必填）'), h('textarea', { value: drawerProgress.note, disabled: busy, maxLength: 500, placeholder: '一句话写明当前处理到哪一步、产出了什么、下一步做什么…', onChange: e => setDrawerProgress(old => ({ ...old, note: e.target.value })) })),
+            h('div', { className: 'atw-row' },
+              button('保存进展', submitDrawerProgress, !drawerProgress.note.trim(), 'atw-primary'),
+              button('取消', () => setDrawerProgressOpen(false)))) : null)), section('验收标准', h('ul', null, ...array(task.acceptance_criteria).map((text, i) => h('li', { key: i }, text)))), section('依赖', h('p', null, array(task.depends_on).join(', ') || '无依赖')), section('提交摘要', h('p', null, task.summary || '尚未提交')), task.block_reason ? section('阻塞原因', h('p', null, task.block_reason)) : null, section('独立技术审核结论（账本记录）', h(React.Fragment,null,h('p',null,task.review ? `${task.review.approved ? '通过' : '要求修改'} · 审核者：${task.review.reviewer || '未提供'} · ${date(task.review.at)}` : '尚未审核'),h('p',{style:{whiteSpace:'pre-wrap'}},task.review?.feedback || '暂无审核意见'),h('details',null,h('summary',null,'审核原始记录与历史'),h('pre', null, asText({ review: task.review || '尚未审核', history: task.review_history || [] }))),
           canLedgerReview ? h('div', { className: 'atw-chain-action', style: { marginTop: 10 } },
             h('h4', null, '写入账本审核结论（review-task）'),
             h('p', { className: 'atw-muted', style: { marginBottom: 8 } }, '审核通过会将账本状态置为 completed 并移出首页「待你决定」；退回返工会置为 blocked。'),

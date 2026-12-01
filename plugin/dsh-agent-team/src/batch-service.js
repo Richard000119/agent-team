@@ -89,6 +89,9 @@ export function createBatchService({
     if (auth?.slot === 'project-commander') {
       return { all: false, workspaceIds: new Set([auth.workspaceId]), canManage: false, canAttach: false, scope: 'project-commander' }
     }
+    if (typeof auth?.slot === 'string' && auth.slot.startsWith('role:') && auth.workspaceId) {
+      return { all: false, workspaceIds: new Set([auth.workspaceId]), canManage: false, canAttach: false, scope: 'workspace-role' }
+    }
     return { all: false, workspaceIds: new Set(), canManage: false, canAttach: false, scope: 'none' }
   }
 

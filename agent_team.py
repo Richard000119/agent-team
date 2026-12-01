@@ -482,7 +482,9 @@ def _task_record(args: argparse.Namespace, deps: list[str]) -> dict[str, Any]:
     return {"id": args.id, "title": args.title, "team": args.team, "role": args.role, "assignee": None,
             "status": "pending", "depends_on": deps, "description": args.description or args.title,
             "acceptance_criteria": [x.strip() for x in args.acceptance.split("|") if x.strip()],
-            "artifacts": [], "summary": "", "review": None, "review_history": [], "created_at": now(), "updated_at": now()}
+            "artifacts": [], "summary": "", "stage": "", "progress_note": "", "progress_percent": None,
+            "progress_updated_at": None, "progress_by": None, "progress_history": [],
+            "review": None, "review_history": [], "created_at": now(), "updated_at": now()}
 
 
 def _add_task(args: argparse.Namespace, creation_id: str | None = None) -> dict:
@@ -595,6 +597,20 @@ def cmd_seed_demo(args: argparse.Namespace) -> None:
     print(f"已载入 {len(rows)} 个串联演示任务到 {args.slug}")
 
 
+def _format_task_progress(t: dict[str, Any]) -> str:
+    parts: list[str] = []
+    stage = str(t.get("stage") or "").strip()
+    pct = t.get("progress_percent")
+    note = str(t.get("progress_note") or "").strip()
+    if stage:
+        parts.append(f"阶段:{stage}")
+    if isinstance(pct, int) and not isinstance(pct, bool):
+        parts.append(f"{pct}%")
+    if note:
+        parts.append(note)
+    return " | ".join(parts)
+
+
 def cmd_list_tasks(args: argparse.Namespace) -> None:
     project = project_dir(args.slug)
     tasks = get_tasks(project)
@@ -603,6 +619,8 @@ def cmd_list_tasks(args: argparse.Namespace) -> None:
     for t in tasks:
         print(f"{t['id']:<12} {t['status']:<13} {t['team']:<14} {t['role']:<13} {t['title']}")
         if t["depends_on"]: print(f"{'':12} depends on: {', '.join(t['depends_on'])}")
+        prog = _format_task_progress(t)
+        if prog: print(f"{'':12} progress: {prog}")
 
 
 def cmd_status(args: argparse.Namespace) -> None:
@@ -614,11 +632,139 @@ def cmd_status(args: argparse.Namespace) -> None:
     print(f"{meta['slug']} | {meta['status']} | {pct}% ({done}/{len(tasks)} tasks)\n{meta['goal']}")
     print(" | ".join(f"{s}: {n}" for s, n in counts.items() if n))
     for t in tasks:
-        if t["status"] in ("blocked", "review", "in_progress"): print(f"- {t['id']} [{t['status']}] {t['title']}")
+        if t["status"] in ("blocked", "review", "in_progress"):
+            prog = _format_task_progress(t)
+            suffix = f" ({prog})" if prog else ""
+            print(f"- {t['id']} [{t['status']}] {t['title']}{suffix}")
         elif t["status"] == "pending":
             review_deps = [d for d in t["depends_on"] if d in by_id and by_id[d]["status"] == "review"]
             if review_deps:
                 print(f"- {t['id']} [waiting-review-dep] {t['title']}（等待审核解锁: {', '.join(review_deps)}）")
+
+
+def cmd_progress(args: argparse.Namespace) -> None:
+    project = project_dir(args.slug)
+    require_active(project); tasks = get_tasks(project); task = find_task(tasks, args.task_id)
+    if task["status"] not in ("in_progress", "blocked", "review"):
+        raise ValueError(f"不能在 {task['status']} 状态上报进展；请先 start-task 或检查任务是否已完结")
+    note = (args.note or "").strip()
+    if not note:
+        raise ValueError("进展说明 --note 不能为空")
+    if len(note) > 500:
+        raise ValueError("进展说明 --note 不能超过 500 字符")
+    stage = task.get("stage") or ""
+    if args.stage is not None:
+        stage = args.stage.strip()
+        if len(stage) > 40:
+            raise ValueError("阶段名称 --stage 不能超过 40 字符")
+    percent = task.get("progress_percent")
+    if args.percent is not None:
+        if args.percent < 0 or args.percent > 100:
+            raise ValueError("进度百分比 --percent 必须在 0 到 100 之间")
+        percent = int(args.percent)
+    actor = (args.by or "").strip() or str(task.get("assignee") or "").strip() or str(task.get("role") or "").strip() or "unknown"
+    if len(actor) > 120:
+        raise ValueError("上报人 --by 不能超过 120 字符")
+    artifacts = args.artifact or []
+    for artifact in artifacts:
+        artifact_path(project, artifact)
+    if artifacts:
+        merged = list(task.get("artifacts") or [])
+        for a in artifacts:
+            if a not in merged:
+                merged.append(a)
+        task["artifacts"] = merged
+    stamp = now()
+    entry = {
+        "at": stamp,
+        "by": actor,
+        "stage": stage,
+        "note": note,
+        "percent": percent,
+        "artifacts": list(artifacts),
+    }
+    history = task.get("progress_history")
+    if not isinstance(history, list):
+        history = []
+    history.append(entry)
+    task["progress_history"] = history[-20:]
+    task["stage"] = stage
+    task["progress_note"] = note
+    task["progress_percent"] = percent
+    task["progress_updated_at"] = stamp
+    task["progress_by"] = actor
+    task["updated_at"] = stamp
+    save_tasks(project, tasks)
+    event(project, "task.progress", task["id"], entry)
+    detail = f" [{stage}]" if stage else ""
+    pct_str = f" {percent}%" if percent is not None else ""
+    print(f"已更新 {task['id']}{detail}{pct_str} 进展")
+
+
+def cmd_board(args: argparse.Namespace) -> None:
+    project = project_dir(args.slug)
+    meta = load_json(project / "project.json")
+    tasks = get_tasks(project)
+    by_id = {t["id"]: t for t in tasks}
+    counts = {s: sum(t["status"] == s for t in tasks) for s in sorted(VALID_STATUSES)}
+    done = counts["completed"]
+    pct = round(done * 100 / len(tasks)) if tasks else 0
+    ready_ids = sort_ready_by_topology(
+        tasks,
+        [t["id"] for t in tasks if t["status"] in ("pending", "blocked") and all(by_id[d]["status"] == "completed" for d in t["depends_on"] if d in by_id)],
+    )
+    rows = []
+    for t in tasks:
+        incomplete_deps = [d for d in t["depends_on"] if d in by_id and by_id[d]["status"] != "completed"]
+        rows.append({
+            "id": t["id"],
+            "title": t["title"],
+            "team": t["team"],
+            "role": t["role"],
+            "assignee": t.get("assignee"),
+            "status": t["status"],
+            "stage": t.get("stage") or "",
+            "progress_note": t.get("progress_note") or "",
+            "progress_percent": t.get("progress_percent"),
+            "progress_updated_at": t.get("progress_updated_at"),
+            "progress_by": t.get("progress_by"),
+            "progress_history": t.get("progress_history") or [],
+            "depends_on": t["depends_on"],
+            "blocked_by": incomplete_deps,
+            "ready": t["id"] in ready_ids,
+            "summary": t.get("summary") or "",
+            "block_reason": t.get("block_reason") or "",
+            "artifacts": t.get("artifacts") or [],
+            "review": t.get("review"),
+            "updated_at": t.get("updated_at"),
+        })
+    payload = {
+        "slug": meta["slug"],
+        "goal": meta["goal"],
+        "status": meta["status"],
+        "completion_percent": pct,
+        "counts": counts,
+        "ready_task_ids": ready_ids,
+        "tasks": rows,
+    }
+    if getattr(args, "json", False):
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return
+    print(f"项目任务板：{meta['slug']}（{meta['status']}） · 总进度 {done}/{len(tasks)} ({pct}%)")
+    print(f"目标：{meta['goal']}")
+    print("统计：" + (" | ".join(f"{s}={n}" for s, n in counts.items() if n) or "暂无任务"))
+    if ready_ids:
+        print(f"可开工：{', '.join(ready_ids)}")
+    for row in rows:
+        stage_part = f" 阶段={row['stage']}" if row["stage"] else ""
+        pct_part = f" {row['progress_percent']}%" if isinstance(row["progress_percent"], int) and not isinstance(row["progress_percent"], bool) else ""
+        who = row["assignee"] or f"未认领({row['role']})"
+        note = row["progress_note"] or row["block_reason"] or row["summary"] or "暂无进展说明"
+        print(f"- {row['id']} [{row['status']}{stage_part}{pct_part}] {row['title']} | 负责={who} | {note}")
+        if row["blocked_by"]:
+            print(f"  等待前置：{', '.join(row['blocked_by'])}")
+        if row["artifacts"]:
+            print(f"  产物：{', '.join(row['artifacts'])}")
 
 
 def _task_with_deps(tasks: list[dict[str, Any]], task_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
@@ -901,7 +1047,7 @@ def cmd_prompt(args: argparse.Namespace) -> None:
 
 {common}按需要分别指定执行者、独立 Reviewer 和决策责任人，优先复用固定岗位角色（analyst/dev/qa/reviewer）而非每轮临时建绑；小任务可简化，但执行者不能审批自己的提交。缺少执行或审核资源时记录阻塞，不得自己接手。每份派工正文精简（默认≤1200 字），明确验收、证据、文件所有权、依赖、评审者、决策升级条件及并行范围。无写冲突任务勿强绑 depends_on；并行须显式授权独立范围、文件边界、并发上限，并遵守当前宿主一层深度限制。Team Lead 负责协调和 delegation brief，不自动取得专业审批权。前置任务未完成（未通过独立审核变为 completed）不得派发依赖任务。
 
-只在收到新消息或真实账本事件时继续，不进行循环 status 轮询；检查账本和独立 Reviewer 证据，但不替代审核。核实派发回执后输出精简 DISPATCHED 摘要（登记/投递/等待数量、角色、账本入口），然后结束当前回合。派发成功不等于任务成功。当前 CLI/插件未提供批次事件自动唤醒；不得声称后台自动推进或提醒。只在收到新事件时可用 `.\\team.cmd status {args.slug}` 查证状态。项目完成须有必要任务、独立审核和 QA 证据，再执行 `.\\team.cmd finish-project {args.slug} --summary "最终摘要"`。
+只在收到新消息或真实账本事件时继续，不进行循环 status 轮询；检查账本和独立 Reviewer 证据，但不替代审核。核实派发回执后输出精简 DISPATCHED 摘要（登记/投递/等待数量、角色、账本入口），然后结束当前回合。派发成功不等于任务成功。当前 CLI/插件未提供批次事件自动唤醒；不得声称后台自动推进或提醒。只在收到新事件时可用 `.\\team.cmd status {args.slug}` 或 `.\\team.cmd board {args.slug}`（及 `project_board_read`）查证任务板状态。项目完成须有必要任务、独立审核和 QA 证据，再执行 `.\\team.cmd finish-project {args.slug} --summary "最终摘要"`。
 
 常规汇报默认不超过 6 行或 600 字，包含结论/状态、证据入口、阻塞或待决策、下一步；详尽日志留在项目文件。"""
     elif args.role == "team-lead":
@@ -939,7 +1085,7 @@ def cmd_prompt(args: argparse.Namespace) -> None:
 验收标准：
 {criteria}
 
-将产物写在 `{project / 'artifacts'}` 下（分析/核查类产物默认精简≤300 行，只写结论与必要证据指针，禁止生成冗余索引）。启动：`.\\team.cmd start-task {args.slug} {task['id']} --assignee <唯一稳定角色/会话标签>`；提交：`.\\team.cmd complete-task {args.slug} {task['id']} --summary "结果摘要" --artifact <产物相对路径> --needs-review`。
+将产物写在 `{project / 'artifacts'}` 下（分析/核查类产物默认精简≤300 行，只写结论与必要证据指针，禁止生成冗余索引）。开工前可用 `.\\team.cmd board {args.slug}` 或 `project_board_read` 查看项目共享任务板；启动：`.\\team.cmd start-task {args.slug} {task['id']} --assignee <唯一稳定角色/会话标签>`；阶段推进时用 `.\\team.cmd progress-task {args.slug} {task['id']} --stage "<阶段>" --percent <0-100> --note "<当前进展>"`（或 `task_progress_update`）更新进展；提交：`.\\team.cmd complete-task {args.slug} {task['id']} --summary "结果摘要" --artifact <产物相对路径> --needs-review`。
 
 默认不派生子会话。只有派工明确 parallel.allowed=true 时才并行列明的独立部分，遵守文件边界、并发上限和宿主深度；当前一层限制下不得创建孙 Agent。不可并行则串行完成或申请 Commander 拆成同级任务。合理重试须幂等或先查证并留证。完成后给项目指挥精简 REPORT（结论、证据、阻塞/决策、下一步；默认 6 行/600 字内），详尽日志留在产物。"""
     print(text)
@@ -953,9 +1099,11 @@ def build_parser() -> argparse.ArgumentParser:
     q = sub.add_parser("seed-demo"); q.add_argument("slug"); q.set_defaults(func=cmd_seed_demo)
     q = sub.add_parser("list-tasks"); q.add_argument("slug"); q.set_defaults(func=cmd_list_tasks)
     q = sub.add_parser("status"); q.add_argument("slug"); q.set_defaults(func=cmd_status)
+    q = sub.add_parser("board"); q.add_argument("slug"); q.add_argument("--json", action="store_true"); q.set_defaults(func=cmd_board)
     q = sub.add_parser("metrics"); q.add_argument("slug"); q.add_argument("--json", action="store_true"); q.set_defaults(func=cmd_metrics)
     q = sub.add_parser("ready"); q.add_argument("slug"); q.add_argument("--team"); q.set_defaults(func=cmd_ready)
     q = sub.add_parser("start-task"); q.add_argument("slug"); q.add_argument("task_id"); q.add_argument("--assignee", required=True); q.set_defaults(func=cmd_start)
+    q = sub.add_parser("progress-task"); q.add_argument("slug"); q.add_argument("task_id"); q.add_argument("--note", required=True); q.add_argument("--stage"); q.add_argument("--percent", type=int); q.add_argument("--by"); q.add_argument("--artifact", action="append"); q.set_defaults(func=cmd_progress)
     q = sub.add_parser("block-task"); q.add_argument("slug"); q.add_argument("task_id"); q.add_argument("--reason", required=True); q.set_defaults(func=cmd_block)
     q = sub.add_parser("complete-task"); q.add_argument("slug"); q.add_argument("task_id"); q.add_argument("--summary", required=True); q.add_argument("--artifact", action="append"); q.add_argument("--needs-review", action="store_true"); q.set_defaults(func=cmd_complete)
     q = sub.add_parser("review-task"); q.add_argument("slug"); q.add_argument("task_id"); g = q.add_mutually_exclusive_group(required=True); g.add_argument("--approve", action="store_true"); g.add_argument("--reject", dest="approve", action="store_false"); q.add_argument("--reviewer", required=True); q.add_argument("--feedback", required=True); q.set_defaults(func=cmd_review)

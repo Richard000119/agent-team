@@ -20,7 +20,7 @@ const targetKeys = {
 }
 export function validateDispatchInput(action, input) {
   if(action==='task-dispatch') {
-    shape(input,['workspaceId','operationId','target','text','taskRef','confirmed','clientTimeZone'])
+    shape(input,['workspaceId','operationId','target','text','taskRef','confirmed','clientTimeZone','expectedBoardRevision'])
     if(input.confirmed!==true)fail('CONFIRM_REQUIRED')
     const keys=targetKeys[input.target?.kind]
     if(!keys)fail('INVALID_FIELD')
@@ -31,6 +31,7 @@ export function validateDispatchInput(action, input) {
     }
     field(input.text,30000)
     if(input.clientTimeZone!==undefined)field(input.clientTimeZone,100)
+    if(input.expectedBoardRevision!==undefined)field(input.expectedBoardRevision,64)
     if(input.taskRef!==undefined) {
       shape(input.taskRef,['workspaceId','workspaceKey','projectId','missionId','missionGeneration','taskEntityId','taskGeneration','legacySlug','taskId'])
       for(const key of ['workspaceId','workspaceKey','missionId','missionGeneration','taskEntityId','taskGeneration','taskId'])field(input.taskRef[key])
@@ -46,7 +47,7 @@ export function validateDispatchInput(action, input) {
  * resolveContext owns workspace capability/initialization and per-root stores;
  * authorizeTarget/Read are trusted backend callbacks, never supplied by JSON.
  */
-export function createTaskDispatchService({resolveContext,authorizeTarget,authorizeRead,validateTaskRef,delivery,memberPrompt,timeoutMs=30000}) {
+export function createTaskDispatchService({resolveContext,authorizeTarget,authorizeRead,validateTaskRef,checkFreshness,delivery,memberPrompt,timeoutMs=30000}) {
   const active=new Set(),lifetime=new AbortController()
   let closed=false
   function response(context,command,replayed=false) {
@@ -89,6 +90,9 @@ export function createTaskDispatchService({resolveContext,authorizeTarget,author
     const taskIdentity=input.taskRef
       ?await validateTaskRef(context,input.taskRef,target,{signal})
       :{workspaceId:input.workspaceId,projectId:context.identity?.projectId??null,missionId:null,missionGeneration:null,taskEntityId:null,taskGeneration:null,legacySlug:'',taskId:'',unknownReason:'IDENTITY_UNKNOWN'}
+    if (typeof checkFreshness === 'function') {
+      await checkFreshness({ auth, context, input, target, taskIdentity, signal })
+    }
     const textHash=hash(input.text)
     const reserved=await manager.reserve({...call.intent,workspaceId:input.workspaceId,operationId:input.operationId,requestId:input.operationId,
       target:input.target,deliveryTarget:target,text:input.text,textHash,fingerprint,taskIdentity,

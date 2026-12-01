@@ -51,7 +51,7 @@ for _stream in (sys.stdin, sys.stdout, sys.stderr):
             pass
 
 MAX_ARTIFACT_BYTES = 256 * 1024
-COMMANDS = frozenset({"create-project", "add-task", "block-task", "review-task", "finish-project"})
+COMMANDS = frozenset({"create-project", "add-task", "progress-task", "block-task", "review-task", "finish-project"})
 
 
 _LOCK_UNSUPPORTED_ERRNOS = frozenset(

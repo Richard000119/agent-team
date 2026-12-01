@@ -45,7 +45,7 @@ export const CAPABILITIES = Object.freeze(['sessionCreate', 'roleBind', 'ledgerR
  */
 export const OPERATION_CAPABILITY = Object.freeze({
   // reads
-  'snapshot': 'ledgerRead', 'evidence': 'ledgerRead', 'artifact': 'ledgerRead', 'observe': null, 'agents': null,
+  'snapshot': 'ledgerRead', 'project-board': 'ledgerRead', 'evidence': 'ledgerRead', 'artifact': 'ledgerRead', 'observe': null, 'agents': null,
   'context': 'ledgerRead', 'relation-read': 'ledgerRead', 'loop-read': 'ledgerRead',
   'command-outcome': 'ledgerRead', 'workspace-status': null, 'overview': null,
   'session-root-list': 'roleBind', 'session-root-inspect': 'roleBind', 'model-catalog': null,
@@ -57,7 +57,7 @@ export const OPERATION_CAPABILITY = Object.freeze({
   'p0-reference-preview': 'ledgerRead', 'p0-plan-validate': 'ledgerRead', 'p0-export': 'ledgerRead',
   'auto-decision-status': 'ledgerRead',
   // writes
-  'batch-accept-target': 'ledgerWrite', 'command': 'ledgerWrite', 'task-acceptance': 'ledgerWrite', 'context-save': 'ledgerWrite',
+  'batch-accept-target': 'ledgerWrite', 'command': 'ledgerWrite', 'task-progress': 'ledgerWrite', 'task-acceptance': 'ledgerWrite', 'context-save': 'ledgerWrite',
   'auto-decision-config': 'ledgerWrite', 'auto-decision-run': 'ledgerWrite',
   // P0-4 交付面：冻结证据/写账本/读回报都需要工作区可写与真实账本能力。
   'batch-task-submit': 'ledgerWrite', 'batch-task-review': 'ledgerWrite', 'batch-report-target': 'ledgerWrite',

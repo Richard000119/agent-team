@@ -1,5 +1,16 @@
 # 变更记录 · dsh-agent-team
 
+## 0.7.20 — 2026-12-01
+
+- **共享项目任务板与阶段进展追踪**（`agent_team.py`、`templates/tracker/agent_team.py`、`src/bridge.py`、`src/project-board.js`、`src/session-link-tools.js`、`src/session-link-runtime.js`、`src/batch-service.js`、`src/index.js`、`src/client.js`）：
+  - 账本新增 `progress-task`（记录 `stage` / `progress_note` / `progress_percent` / `progress_updated_at` / `progress_by` / 最近 20 条 `progress_history` 与中间产物）及 `board [--json]` 命令，完全向后兼容旧 `tasks.json`；同步开放 `bridge.py` 与 `/api/agent-team` 的 `project-board` / `task-progress` 接口。
+  - 新增 4 个 Agent 工具（工具总数 `16 → 20`）：`project_board_read`（工作区内项目指挥与所有绑定角色只读共享项目任务板，跨区严拒 `403 WORKSPACE_FORBIDDEN`）、`task_progress_update`（角色实时上报阶段进展）、`batch_list_read` / `batch_board_read`（并向本工作区绑定角色 `role:*` 开放 `scope: 'workspace-role'` 只读可见）。
+  - 首页「项目任务板 · 实时进展」、任务看板卡片/依赖树与任务详情抽屉直接展示阶段徽标、完成度、最新进展、阶段时间线与关联会话实时工具调用（`latestTool`），支持在抽屉内直接补充阶段进展；无账本任务但有活跃会话时给出明确引导提示。
+- **忙碌指挥官回执合并与过时快照派发拦截，减少无效 Token 消耗**（`src/relay-coordinator.js`、`src/project-board.js`、`src/task-dispatch-service.js`、`src/index.js`）：
+  - 下游角色回合结束时若指挥官正在执行回合（`running`），回执先暂存为 `deferred` 而非直接将 `t0` 静态文本塞进 `next-turn` 队列；待指挥官 `turn/end` 时自动合并为 1 条回执并附带**投递时刻最新任务板快照（含 `boardRevision`）**。
+  - 指挥官回合中若存在未读暂存回执却尝试 `task_dispatch`，在落盘与唤醒下游前直接返回 `409 UNREAD_RELAYS_PENDING` 并将最新回执与快照内联交回（不再重复排队唤醒下一轮）。
+  - `project_board_read` 返回 16 位确定性 `boardRevision` 与 `pendingRelays`；`task_dispatch` 支持可选 `expectedBoardRevision` 乐观锁（过期返回 `409 BOARD_SNAPSHOT_STALE`）并在 Agent 会话侧自动拦截对已 `completed` / `cancelled` 任务的重复派发（`409 TASK_ALREADY_COMPLETED` / `TASK_CANCELLED`）。
+
 ## 0.7.19 — 2026-12-01
 
 - **禁止指挥层 `sleep` / `Start-Sleep` 轮询导致 `next-turn` 消息堵塞自锁**（`src/identity-prompts.js`、`templates/prompts/identity-descriptors.md`、`protocols/agent-rules.md`）：

@@ -79,11 +79,11 @@ async function fixture(t,{missingTools=false,missingController=false,missingWork
   return {root,registry,services,controller,agents,sessions,definitions,routes,listeners,calls,request,post,ready,tool,bind,close}
 }
 
-test('actual entry registers 16 real host-shaped tools, split capabilities, no probe writes or calls',async t=>{
+test('actual entry registers 20 real host-shaped tools, split capabilities, no probe writes or calls',async t=>{
   const h=await fixture(t),caps=await h.ready()
-  assert.equal(caps.tools.registered,16,JSON.stringify(caps.tools));assert.equal(caps.tools.available,true)
-  assert.equal(h.definitions.size,16);assert.equal(caps.roots.create,true);assert.equal(caps.messages.send,true)
-  for(const name of ['task_dispatch','task_dispatch_status','task_dispatch_reconcile','batch_accept_target','batch_accept_reconcile','batch_task_submit','batch_task_review','batch_report_target'])assert.ok(h.definitions.has(name))
+  assert.equal(caps.tools.registered,20,JSON.stringify(caps.tools));assert.equal(caps.tools.available,true)
+  assert.equal(h.definitions.size,20);assert.equal(caps.roots.create,true);assert.equal(caps.messages.send,true)
+  for(const name of ['task_dispatch','task_dispatch_status','task_dispatch_reconcile','batch_accept_target','batch_accept_reconcile','batch_list_read','batch_board_read','batch_task_submit','batch_task_review','batch_report_target','project_board_read','task_progress_update'])assert.ok(h.definitions.has(name))
   assert.equal(caps.delivery.atomicRevocation,false);assert.equal(caps.delivery.executionTracking,false)
   assert.deepEqual(h.calls,{create:[],select:[],prompt:[]})
   assert.equal(existsSync(join(h.root,'.agent-team-session-roots')),false)

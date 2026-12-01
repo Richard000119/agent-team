@@ -50,6 +50,8 @@ import { realpath } from 'node:fs/promises'
 import { mkdirSync, readFileSync, copyFileSync, writeFileSync, statSync, realpathSync } from 'node:fs'
 import { fail, text, readBody, sameRealPath, resolveWorkspace, resolveAnyWorkspace, sessionView, lastAssistantText } from './core.js'
 import { createBridgeRunner } from './bridge-runner.js'
+import { buildProjectBoard, buildProgressCommandArgv, formatBoardDigest } from './project-board.js'
+import { createResultRelayCoordinator } from './relay-coordinator.js'
 import { reportText } from './report-text.js'
 import { describePythonResolution } from './python-resolver.js'
 import { withSessionInspect } from './session-inspect-compat.js'
@@ -164,6 +166,7 @@ export function apply(ctx, config) {
       const result=await batchApi.handle({...input,action},{...call,caller:caller??fallback})
       return result.ok?{ok:true,data:result.body}:{...result.body,status:result.status}
     },
+    projectBoard:(...args)=>handleProjectBoard(...args),
     taskDispatch:(...args)=>runTaskDispatch(...args),dispatchEnabled:()=>flags.unifiedDispatch===true})
   ctx.effect?.(()=>()=>sessionLink.close())
   // Evidence class of the RESPONSE ITSELF, per the data model's T|C|D|U enum
@@ -199,14 +202,11 @@ export function apply(ctx, config) {
   // (e.g., role session -> project commander, project commander -> overall commander).
   // Uses session-delivery directly (never task_dispatch) and records idempotent
   // callback status per (workspaceId, requestId) so it can never loop or double-send.
-  const relayedOutcomes = new Set()
-  const OUTCOME_LABEL = {
-    succeeded: '回合正常结束',
-    failed: '回合失败',
-    interrupted: '回合中断',
-    truncated: '输出截断（max-tokens）',
-    unknown: '结局未知',
-  }
+  // Automatic upstream result relay with busy-commander coalescing & live board snapshot:
+  // when a worker settles while its caller (e.g. commander) is busy running its own turn,
+  // defer and coalesce receipts instead of stuffing stale t0 snapshots into next-turn;
+  // flush once on caller turn/end with the FRESH board snapshot, or inline on mid-turn dispatch.
+  let outcomeSubscriptionAvailable = false
   async function extractSessionReply(sessionId) {
     try {
       const live = ctx.sessions?.get?.(sessionId)
@@ -222,71 +222,22 @@ export function apply(ctx, config) {
     } catch { /* best effort */ }
     return ''
   }
-  async function relayCommandResult({ record, table }) {
-    if (!record?.callerSessionId || record.callerSessionId === record.childSessionId) return
-    if (record.callback?.status === 'delivered') return
-    const dedupeKey = `${record.workspaceId}\u0000${record.requestId}`
-    if (relayedOutcomes.has(dedupeKey)) return
-    relayedOutcomes.add(dedupeKey)
-    const callbackRequestId = `result-relay:${record.requestId}`
-    try {
-      const excerpt = await extractSessionReply(record.childSessionId)
-      const slotLabel = record.targetSlot || '执行会话'
-      const outcomeText = OUTCOME_LABEL[record.outcome] || record.outcome || '结局未知'
-      const errCode = record.reasonDetail?.error?.code ? String(record.reasonDetail.error.code) : null
-      const errMsg = record.reasonDetail?.error?.message ? String(record.reasonDetail.error.message).slice(0, 240) : null
-      const recoveryHint = record.outcome === 'truncated' || record.reasonKind === 'max-tokens'
-        ? '建议动作：目标会话触发 max-tokens 上下文截断，请勿继续在原长会话追问；请新建/换绑会话并附精简摘要后承接。'
-        : errCode === 'RATE_LIMIT' || /rate_limit|429/i.test(errMsg || '')
-          ? '建议动作：目标会话触发模型配额限流（429/RATE_LIMIT），请暂停盲目重试，待配额恢复或切换备用模型后再派工。'
-          : record.outcome === 'failed'
-            ? '建议动作：目标回合异常失败，请先核查账本与产物状态后再决定重试或换会话。'
-            : null
-      const lines = [
-        `[[DSH-AGENT-TEAM-RESULT]] requestId=${record.requestId}`,
-        '下游执行会话回合已结束，以下是自动回传的执行结果：',
-        `- 来源会话：${record.childSessionId}（身份：${slotLabel}）`,
-        `- 工作区：${record.workspaceId}`,
-        `- 原指令 ID：${record.requestId}${record.commandId ? `（commandId：${record.commandId}）` : ''}`,
-        `- 回合结局：${outcomeText}（reason=${record.reasonKind ?? 'unknown'}, turn=${record.turn ?? '未知'}）`,
-        ...(errCode || errMsg ? [`- 错误详情：${[errCode, errMsg].filter(Boolean).join(' — ')}`] : []),
-        ...(recoveryHint ? [`- ${recoveryHint}`] : []),
-        '- 下游最终回复摘要：',
-        excerpt || '（未捕获到助手文本回复，请检查账本与会话事件）',
-        '',
-        '注：以上为下游回合结束的自动结果回传；业务完成与验收仍以项目账本（tasks.json / events.jsonl）与独立审核证据为准。',
-      ]
-      const delivery = createSessionDelivery({ lookup: key => serviceOf(ctx, key) })
-      const delivered = await delivery.deliver({
-        requestId: callbackRequestId,
-        sessionId: record.callerSessionId,
-        text: lines.join('\n'),
-      })
-      const ok = delivered?.status === 'accepted'
-      table?.recordCallback?.({
-        workspaceId: record.workspaceId,
-        requestId: record.requestId,
-        status: ok ? 'delivered' : 'failed',
-        callbackRequestId,
-        failureCode: ok ? null : (delivered?.failureCode ?? delivered?.status ?? 'DELIVERY_FAILED'),
-        summaryExcerpt: excerpt ? excerpt.slice(0, 600) : null,
-      })
-      if (!ok) relayedOutcomes.delete(dedupeKey)
-    } catch (error) {
-      relayedOutcomes.delete(dedupeKey)
+  const relayCoordinator = createResultRelayCoordinator({
+    canDeferOnBusy: () => outcomeSubscriptionAvailable === true,
+    isCallerBusy: sessionId => {
+      try { return ctx.sessions?.status?.(sessionId) === 'running' } catch { return false }
+    },
+    extractReply: extractSessionReply,
+    readBoardSummary: async workspaceId => {
       try {
-        table?.recordCallback?.({
-          workspaceId: record.workspaceId,
-          requestId: record.requestId,
-          status: 'failed',
-          callbackRequestId,
-          failureCode: String(error?.code ?? 'RELAY_EXCEPTION'),
-          summaryExcerpt: null,
-        })
-      } catch { /* ignore */ }
-      ctx.logger?.warn?.('dsh-agent-team: result relay failed for %s: %s', record.requestId, String(error?.message ?? error))
-    }
-  }
+        const board = await handleProjectBoard('project-board', { kind: 'owner' }, { workspaceId })
+        return formatBoardDigest(board)
+      } catch { return null }
+    },
+    deliver: payload => createSessionDelivery({ lookup: key => serviceOf(ctx, key) }).deliver(payload),
+    logger: ctx.logger,
+  })
+  const relayCommandResult = payload => relayCoordinator.onSettled(payload)
   const outcomes=createCommandOutcomes({root:workspaceRoot,onSettled:relayCommandResult})
   ctx.effect?.(()=>()=>outcomes.close())
   try { outcomes.installSubscription(ctx) } catch(error){ ctx.logger?.warn?.('command outcome subscription unavailable: %s',error.message) }
@@ -309,14 +260,16 @@ export function apply(ctx, config) {
   // Listeners are kept PER CHANNEL (005 review S2) and the seam returns a
   // remover so close/invalidate detaches the table's listeners (005 review S1).
   const outcomeListeners=new Map([['session/event',new Set()],['agent/inbox/claimed',new Set()]])
-  let outcomeSubscriptionAvailable=false
   // Session dispatch routes by the selected workspace even when legacy ledger
   // views remain single-root. Its per-root outcome stores need subscriptions in
   // both regimes; pure subscription does not initialize a target workspace.
   {
     try{
       if(typeof ctx.on==='function'){
-        ctx.on('session/event',(session,event)=>{for(const listener of outcomeListeners.get('session/event'))listener(session,event)})
+        ctx.on('session/event',(session,event)=>{
+          for(const listener of outcomeListeners.get('session/event'))listener(session,event)
+          if(event?.type==='turn/end' && typeof session?.id==='string') void relayCoordinator.onCallerIdle(session.id)
+        })
         ctx.on('agent/inbox/claimed',payload=>{for(const listener of outcomeListeners.get('agent/inbox/claimed'))listener(payload)})
         outcomeSubscriptionAvailable=true
       }
@@ -414,6 +367,49 @@ export function apply(ctx, config) {
       if(ref.legacySlug!==undefined&&!Object.hasOwn(verified.sourceEvidence.sources,`projects/${ref.legacySlug}/tasks.json`))throw fail('任务分组身份未核实',409,'TASK_BINDING_UNAVAILABLE')
       return {workspaceId:context.workspaceId,projectId:identity?.projectId??null,missionId:ref.missionId,
         missionGeneration:ref.missionGeneration,taskEntityId:ref.taskEntityId,taskGeneration:ref.taskGeneration,legacySlug:ref.legacySlug??'',taskId:ref.taskId,unknownReason:identity?.projectId?null:'IDENTITY_UNKNOWN'}
+    },
+    checkFreshness:async({auth,context,input,taskIdentity})=>{
+      const readLiveBoard=async()=>{
+        try{
+          const snap=await bridgeRunner.run(context.canonicalRoot,{action:'snapshot'})
+          const board=buildProjectBoard({
+            workspaceId:context.workspaceId,
+            workspaceTitle:ctx.workspaceRegistry.get(context.workspaceId)?.title||context.workspaceId,
+            snapshot:{...snap,tracker:true},
+          })
+          return {snap,board,digest:formatBoardDigest(board)}
+        }catch{return null}
+      }
+      if(auth?.kind==='session'&&auth.sessionId&&relayCoordinator.peekPending(auth.sessionId).length>0){
+        const pendingRelays=relayCoordinator.consumePendingInline(auth.sessionId)
+        const live=await readLiveBoard()
+        throw Object.assign(
+          fail(`当前会话有 ${pendingRelays.length} 条新到达的下游回执尚未消化（已内联返回回执摘要与最新任务板快照），本次派发已拦截以避免按过时快照浪费 token；请核对后重新决定是否派发。`,409,'UNREAD_RELAYS_PENDING'),
+          {details:{pendingRelays,boardRevision:live?.board?.boardRevision??null,boardDigest:live?.digest??null}},
+        )
+      }
+      if(!input.expectedBoardRevision&&!(auth?.kind==='session'&&input.taskRef?.taskId))return
+      const live=await readLiveBoard()
+      if(!live)return
+      if(auth?.kind==='session'&&input.taskRef?.taskId){
+        const slug=taskIdentity?.legacySlug||input.taskRef.legacySlug||''
+        const projects=Array.isArray(live.snap?.projects)?live.snap.projects:[]
+        const matchedProj=slug?projects.find(p=>p.slug===slug):projects.find(p=>Array.isArray(p.tasks)&&p.tasks.some(t=>t.id===input.taskRef.taskId))
+        const matchedTask=matchedProj?.tasks?.find(t=>t.id===input.taskRef.taskId)
+        if(matchedTask&&(matchedTask.status==='completed'||matchedTask.status==='cancelled')){
+          const code=matchedTask.status==='completed'?'TASK_ALREADY_COMPLETED':'TASK_CANCELLED'
+          throw Object.assign(
+            fail(`任务 ${matchedTask.id} 当前状态已为 ${matchedTask.status}，已拦截按过时快照的重复派发。`,409,code),
+            {details:{boardRevision:live.board.boardRevision,task:{id:matchedTask.id,status:matchedTask.status,stage:matchedTask.stage||'',summary:matchedTask.summary||'',artifacts:matchedTask.artifacts||[],review:matchedTask.review||null},boardDigest:live.digest}},
+          )
+        }
+      }
+      if(input.expectedBoardRevision&&live.board.boardRevision!==input.expectedBoardRevision){
+        throw Object.assign(
+          fail(`任务板快照已过期（期望 ${input.expectedBoardRevision}，当前最新 ${live.board.boardRevision}），本次派发已拦截；请核对最新任务板状态后再决定是否派发。`,409,'BOARD_SNAPSHOT_STALE'),
+          {details:{expectedBoardRevision:input.expectedBoardRevision,currentBoardRevision:live.board.boardRevision,boardDigest:live.digest}},
+        )
+      }
     },
     delivery:createSessionDelivery({lookup:key=>serviceOf(ctx,key)}),
     memberPrompt:(request,signal)=>ctx.subagents.prompt(request,signal),
@@ -544,6 +540,114 @@ export function apply(ctx, config) {
   })
   // 无前缀的批次动作：交付与受信主体管理都必须能从控制台调用（契约 §7.1）。
   const BATCH_CONSOLE_ACTIONS=new Set(['principal-register','principal-revoke','task-submit','task-review','batch-report-target','batch-summary'])
+  async function handleProjectBoard(action, auth, input = {}, call = {}) {
+    const isSession = auth?.kind === 'session'
+    const caller = isSession && auth.sessionId ? await batchService.resolveCaller(auth.sessionId) : null
+    const callerWorkspaceId = caller?.workspaceId || auth?.workspaceId || null
+    const allowCrossWorkspace = !isSession || caller?.slot === 'overall-commander'
+    let targetWorkspaceId
+    if (input.workspaceId !== undefined && input.workspaceId !== null && String(input.workspaceId).trim() !== '') {
+      targetWorkspaceId = text(input.workspaceId, 'workspaceId', 200)
+      if (!allowCrossWorkspace && (!callerWorkspaceId || callerWorkspaceId !== targetWorkspaceId)) {
+        throw fail('当前角色会话只能访问所属工作区的项目任务板', 403, 'WORKSPACE_FORBIDDEN')
+      }
+    } else if (callerWorkspaceId) {
+      targetWorkspaceId = callerWorkspaceId
+    } else {
+      throw fail('缺少 workspaceId', 400, 'INVALID_FIELD')
+    }
+    if (action === 'task-progress') {
+      const ws = await routeStores({ workspaceId: targetWorkspaceId }, 'task-progress')
+      const actor = isSession
+        ? (caller?.slot || `session:${auth.sessionId || 'unknown'}`)
+        : (typeof input.by === 'string' && input.by.trim() ? input.by.trim() : 'owner')
+      const argv = buildProgressCommandArgv(input, actor)
+      const result = await bridgeRunner.run(ws.workspace.path, { action: 'command', argv })
+      if (!result?.ok) {
+        throw fail(result?.error || '更新任务进展失败', 400, 'PROGRESS_UPDATE_FAILED')
+      }
+      return {
+        workspaceId: ws.workspace.id,
+        slug: String(input.slug).trim(),
+        taskId: String(input.taskId).trim(),
+        updatedBy: actor,
+        output: result.output || '',
+      }
+    }
+    if (action !== 'project-board') throw fail('不支持的看板操作', 400, 'INVALID_ACTION')
+    let ws = null
+    let snap = { projects: [], errors: [], tracker: false }
+    try {
+      ws = await routeStores({ workspaceId: targetWorkspaceId }, 'project-board')
+      if (!multi()) {
+        const isTracker = await sameRealPath(ws.workspace.path, workspaceRoot)
+        if (isTracker) {
+          snap = await bridgeRunner.run(ws.workspace.path, { action: 'snapshot' })
+          snap.tracker = true
+        }
+      } else {
+        snap = await bridgeRunner.run(ws.workspace.path, { action: 'snapshot' })
+        snap.tracker = true
+      }
+    } catch (error) {
+      if (multi() && error?.code === 'CAPABILITY_UNAVAILABLE' && error?.reasons?.ledgerRead === 'TRACKER_ABSENT') {
+        const registeredRow = ctx.workspaceRegistry.get(targetWorkspaceId)
+        ws = { workspace: { id: targetWorkspaceId, title: registeredRow?.title || targetWorkspaceId, path: registeredRow?.path || '' } }
+        snap = { projects: [], errors: [], tracker: false }
+      } else {
+        throw error
+      }
+    }
+    const workspace = ws.workspace
+    let observation = null
+    try { observation = await observeWorkspace(ctx, workspace) } catch { observation = null }
+    let bindings = []
+    try {
+      const rootStore = createSessionRootStore({ root: workspaceRoot, readOnly: true })
+      try { bindings = rootStore.listBindings(workspace.id) } finally { rootStore.close() }
+    } catch { bindings = [] }
+    const batches = []
+    try {
+      const batchCaller = isSession ? (caller ?? { kind: 'session', sessionId: auth.sessionId ?? null }) : { kind: 'owner' }
+      const listed = await batchApi.handle({ action: 'batch-list', workspaceId: workspace.id }, { ...call, caller: batchCaller })
+      const rows = listed.ok && Array.isArray(listed.body?.batches) ? listed.body.batches : []
+      const sorted = [...rows].sort((a, b) => Number(a?.state === 'closed') - Number(b?.state === 'closed')).slice(0, 5)
+      for (const row of sorted) {
+        const detail = await batchApi.handle({ action: 'batch-board', batchId: row.batchId }, { ...call, caller: batchCaller })
+        if (!detail.ok) continue
+        const wsTargets = (detail.body?.targets ?? []).filter(t => t.workspaceId === workspace.id).map(t => ({
+          targetId: t.targetId,
+          taskId: t.taskId || t.association?.taskRef?.taskId || null,
+          dispatchStatus: t.dispatch?.status || 'pending',
+          deliveryState: t.delivery?.state || 'pending',
+          unreportedReason: t.unreportedReason || null,
+          nextRole: t.guide?.role || null,
+          nextStep: t.guide?.nextStep || null,
+        }))
+        if (wsTargets.length) {
+          batches.push({
+            batchId: row.batchId,
+            title: row.title,
+            state: row.state,
+            revision: row.revision,
+            targets: wsTargets,
+          })
+        }
+      }
+    } catch { /* batch projection is supplementary */ }
+    return buildProjectBoard({
+      workspaceId: workspace.id,
+      workspaceTitle: workspace.title,
+      snapshot: snap,
+      bindings,
+      observation,
+      batches,
+      pendingRelays: isSession && auth.sessionId ? relayCoordinator.peekPending(auth.sessionId) : [],
+      slug: input.slug ?? null,
+      taskId: input.taskId ?? null,
+      includeHistory: input.includeHistory === true,
+    })
+  }
   const acceptanceLifetime = new AbortController()
   const acceptanceRecovery = Promise.resolve().then(() => batchService.recoverAcceptances({ signal: acceptanceLifetime.signal }))
     .catch(error => ctx.logger?.warn?.('dsh-agent-team: batch acceptance recovery unavailable: %s', error.code ?? 'RECOVERY_FAILED'))
@@ -1105,7 +1209,12 @@ export function apply(ctx, config) {
         if(['task-dispatch','task-dispatch-status','task-dispatch-reconcile'].includes(body.action)){
           const {action,...input}=body
           try{return Response.json(await runTaskDispatch(action,{kind:'owner'},input,{signal:request.signal}),{headers})}
-          catch(error){return Response.json({ok:false,error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message,...(error.capability?{capability:error.capability}:{}),...(error.reasons?{reasons:error.reasons}:{})},status:error.status??503,...(error.command?{command:error.command}:{})},{status:error.status??503,headers})}
+          catch(error){return Response.json({ok:false,error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message,...(error.capability?{capability:error.capability}:{}),...(error.reasons?{reasons:error.reasons}:{}),...(error.details?{details:error.details}:{})},status:error.status??503,...(error.command?{command:error.command}:{})},{status:error.status??503,headers})}
+        }
+        if(['project-board','task-progress'].includes(body.action)){
+          const {action,...input}=body
+          try{return Response.json({ok:true,...await handleProjectBoard(action,{kind:'owner'},input,{signal:request.signal})},{headers})}
+          catch(error){return Response.json({ok:false,error:{code:error.code??'STORAGE_UNAVAILABLE',message:error.message}},{status:error.status??503,headers})}
         }
         // 批次动作走同一服务：既含 batch-* 前缀，也含交付/主体管理这些无前缀动作。
         // 会话侧另经 session-link 工具走同一条 handle，这里保留 owner 控制台入口。
