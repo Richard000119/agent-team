@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
 import { lstatSync, mkdirSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join, parse, resolve, relative, sep } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { isWslUncPath, toSqliteFileUri } from './sqlite-helper.js'
 
 export const IDENTITY_COMMIT_LOCK_DIRECTORY = '.agent-team-identity-commit.lock'
 const fault = (code, message, cause) => Object.assign(new Error(message, { cause }), { code, status: 409 })
@@ -72,10 +72,9 @@ export async function withIdentityCommitLock(root, callback) {
       if (before.nlink > 1) throw fault('IDENTITY_COMMIT_PATH_INVALID', 'p0 authority must not be hard-linked')
       for (const suffix of ['-wal', '-shm', '-journal']) inspectPath(`${p0DbPath}${suffix}`, { optional: true })
       // URI mode=rw is essential: DatabaseSync(path) would CREATE on a race.
-      const uri = pathToFileURL(p0DbPath)
-      uri.searchParams.set('mode', 'rw')
+      const uri = toSqliteFileUri(p0DbPath, isWslUncPath(p0DbPath) ? { mode: 'rw', nolock: '1' } : { mode: 'rw' })
       try {
-        db = new DatabaseSync(uri.href)
+        db = new DatabaseSync(uri)
         db.exec('PRAGMA busy_timeout=0; BEGIN IMMEDIATE;')
         transaction = true
         db.exec('PRAGMA query_only=ON;')

@@ -43,13 +43,21 @@ export function createModelDispatchAdapter({catalog=async()=>[],allowedRoutes=[]
 export function buildTaskSnapshot({workspaceId,workspaceKey,canonicalRoot,missionId,missionGeneration,taskEntityId,taskGeneration,taskId,bindingRevision,project,tasks,goalText}){return {schema:'cli-model-source-v1',binding:{workspaceId,workspaceKey,canonicalRoot,missionId,missionGeneration,taskEntityId,taskGeneration,taskId,bindingRevision},project,tasks,goalText}}
 // The Python bridge only reads mapped CLI sources; no fixture generator or persistent helper script.
 export function createCliPromptResolver({python,root,workspaceId}) {
- const program=String.raw`import sys,json,sqlite3,importlib.util,hashlib
+ const program=String.raw`import sys,json,sqlite3,importlib.util,hashlib,re
 from pathlib import Path
+from urllib.parse import quote
+def sqlite_uri(p,mode='ro'):
+ raw=str(p)
+ if raw.startswith(('\\\\','//')):
+  segs=[quote(s,safe='') for s in re.split(r'[\\/]+',re.sub(r'^[\\/]{2}','',raw)) if s]
+  nolock='&nolock=1' if re.match(r'^(?:\\\\|//)(?:wsl\.localhost|wsl\$)[\\/]',raw,re.I) else ''
+  return f"file://localhost//{'/'.join(segs)}?mode={mode}{nolock}"
+ return p.as_uri()+f'?mode={mode}'
 root=Path(sys.argv[1]).resolve(strict=True);q=json.loads(sys.stdin.read());t=q['taskRef']
 assert t['workspaceId']==q['workspaceId']
 db=root/'.agent-team-workbench-p0/p0.sqlite3'
 assert db.resolve()==db.absolute()
-c=sqlite3.connect(db.as_uri()+'?mode=ro',uri=True);c.row_factory=sqlite3.Row
+c=sqlite3.connect(sqlite_uri(db,'ro'),uri=True);c.row_factory=sqlite3.Row
 def state(conn):
  b=json.loads(conn.execute('select record_json from bindings order by rowid desc limit 1').fetchone()[0])
  m=conn.execute("select * from identities where workspace_key=? and entity_id=? and generation=? and kind='mission' and active=1",(t['workspaceKey'],t['missionId'],t['missionGeneration'])).fetchone()
@@ -73,7 +81,7 @@ with mod.project_lock(project):
  assert isinstance(p,dict) and isinstance(tasks,dict) and isinstance(tasks.get('tasks'),list) and isinstance(p.get('goal'),str) and isinstance(p.get('created_at'),str)
  assert p['slug']==project.name and len({x['id'] for x in tasks['tasks']})==len(tasks['tasks'])
  task=next(x for x in tasks['tasks'] if x['id']==t['taskId']);assert task.get('created_at')==json.loads(a['source_origin_json']).get('originCreatedAt')
- c2=sqlite3.connect(db.as_uri()+'?mode=ro',uri=True);c2.row_factory=sqlite3.Row
+ c2=sqlite3.connect(sqlite_uri(db,'ro'),uri=True);c2.row_factory=sqlite3.Row
  assert state(c2)==(b,m,a);c2.close()
  print(json.dumps({'bindingRevision':b['revision'],'project':p,'tasks':tasks,'goalText':sources['goal.md']['text'],'sources':{k:v['sha256'] for k,v in sources.items()}},ensure_ascii=True))
 c.close()

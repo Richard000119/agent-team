@@ -27,6 +27,21 @@ from pathlib import Path, PureWindowsPath
 import stat
 import sys
 from typing import Any
+from urllib.parse import quote
+
+
+def _is_wsl_unc(raw: str) -> bool:
+    return bool(re.match(r"^(?:\\\\|//)(?:wsl\.localhost|wsl\$)[\\/]", raw, re.IGNORECASE))
+
+
+def _sqlite_uri(database: Path, mode: str) -> str:
+    raw = str(database)
+    if raw.startswith(("\\\\", "//")):
+        stripped = re.sub(r"^[\\/]{2}", "", raw)
+        segments = [quote(seg, safe="") for seg in re.split(r"[\\/]+", stripped) if seg]
+        extra = "&nolock=1" if _is_wsl_unc(raw) else ""
+        return f"file://localhost//{'/'.join(segments)}?mode={mode}{extra}"
+    return f"{database.as_uri()}?mode={mode}"
 
 for _stream in (sys.stdin, sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -404,7 +419,7 @@ def batch_resolve_task(module, request: dict[str, Any]) -> dict[str, Any]:
         raise ValueError("Task identity store resolves outside its registered path")
     records_identity = creating or recovering
     mode = "rw" if records_identity else "ro"
-    connection = sqlite3.connect(database.as_uri() + "?mode=" + mode, uri=True)
+    connection = sqlite3.connect(_sqlite_uri(database, mode), uri=True)
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("BEGIN IMMEDIATE" if records_identity else "BEGIN")
@@ -502,7 +517,7 @@ def _batch_task_target(module, task_ref: Any):
     database = root / ".agent-team-workbench-p0" / "p0.sqlite3"
     if database.resolve(strict=True) != database:
         raise ValueError("Task identity store resolves outside its registered path")
-    connection = sqlite3.connect(database.as_uri() + "?mode=ro", uri=True)
+    connection = sqlite3.connect(_sqlite_uri(database, "ro"), uri=True)
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("BEGIN")

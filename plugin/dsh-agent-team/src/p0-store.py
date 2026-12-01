@@ -10,6 +10,7 @@ from pathlib import Path, PureWindowsPath
 import re
 import sqlite3
 import sys
+from urllib.parse import quote
 import uuid
 
 SCHEMA_VERSION=1
@@ -184,9 +185,20 @@ CREATE TABLE confirmation_events(event_id TEXT PRIMARY KEY,draft_id TEXT NOT NUL
 CREATE TABLE requests(workspace_key TEXT NOT NULL REFERENCES bindings(workspace_key),request_id TEXT NOT NULL,action TEXT NOT NULL,scope_id TEXT,fingerprint TEXT NOT NULL,response_json TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(workspace_key,request_id));
 '''
 
+def is_wsl_unc(raw):
+    return bool(re.match(r'^(?:\\\\|//)(?:wsl\.localhost|wsl\$)[\\/]', str(raw), re.IGNORECASE))
+
+def sqlite_uri(db, mode):
+    raw = str(db)
+    if raw.startswith(('\\\\', '//')):
+        segs = [quote(s, safe='') for s in re.split(r'[\\/]+', re.sub(r'^[\\/]{2}', '', raw)) if s]
+        extra = '&nolock=1' if is_wsl_unc(raw) else ''
+        return f"file://localhost//{'/'.join(segs)}?mode={mode}{extra}"
+    return f"{db.as_uri()}?mode={mode}"
+
 def safe_db(root,write=False):
     root=Path(root).resolve(strict=True)
-    if str(root).startswith(('\\\\','//')):raise Fault('PATH_FORBIDDEN',403,message='只支持本地文件系统')
+    if str(root).startswith(('\\\\','//')) and not is_wsl_unc(root):raise Fault('PATH_FORBIDDEN',403,message='只支持本地文件系统')
     directory=root/'.agent-team-workbench-p0';db=directory/'p0.sqlite3'
     for path in [directory,db,directory/'backups']:
         if path.resolve()!=path.absolute():raise Fault('PATH_FORBIDDEN',403,message='store禁止symlink/reparse')
@@ -195,7 +207,10 @@ def safe_db(root,write=False):
 
 def connect(db,write=False):
     if not db.exists() and not write:return None
-    con=sqlite3.connect(str(db) if write else db.as_uri()+'?mode=rw',uri=not write,timeout=5,isolation_level=None)
+    if is_wsl_unc(db):
+        con=sqlite3.connect(sqlite_uri(db,'rwc' if write else 'rw'),uri=True,timeout=5,isolation_level=None)
+    else:
+        con=sqlite3.connect(str(db) if write else sqlite_uri(db,'rw'),uri=not write,timeout=5,isolation_level=None)
     con.row_factory=sqlite3.Row;con.execute('PRAGMA foreign_keys=ON');con.execute('PRAGMA busy_timeout=5000');con.execute('PRAGMA synchronous=FULL')
     version=con.execute('PRAGMA user_version').fetchone()[0]
     if version not in [0,1]:con.close();raise Fault('SCHEMA_UNSUPPORTED',503)

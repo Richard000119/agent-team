@@ -410,6 +410,10 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     // Revocation must remain possible for archived/dead/model-required roots.
     return store.unbind(identity(auth),normalized.operationId,normalized,authority)
   }
+  const canInspectBinding = (caller, binding) => !caller
+    || caller.slot === 'overall-commander'
+    || caller.bindingId === binding.bindingId
+    || (caller.slot === 'project-commander' && binding.workspaceId === caller.workspaceId && String(binding.slot ?? '').startsWith('role:'))
   async function inspect(auth,input,call = {}) {
     shape(input,['operationId','bindingId','workspaceId'])
     identity(auth)
@@ -426,8 +430,7 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
         : revisions
     }
     if (input.operationId === undefined && input.bindingId === undefined) {
-      output.bindings = await Promise.all(store.listBindings().filter(binding => !caller
-        || caller.slot === 'overall-commander' || caller.bindingId === binding.bindingId)
+      output.bindings = await Promise.all(store.listBindings().filter(binding => canInspectBinding(caller, binding))
         .map(async binding => {
           await workspace(binding.workspaceId)
           let modelState = 'model-required'
@@ -445,7 +448,7 @@ export function createRootSessionService({lookup,registry,store,authorizeWorkspa
     if (input.bindingId !== undefined) {
       const binding = store.getBinding(field(input.bindingId,'BINDING_ID'))
       if (!binding) fail('BINDING_NOT_FOUND',404)
-      if (caller && caller.slot !== 'overall-commander' && caller.bindingId !== binding.bindingId) fail('READ_FORBIDDEN',403)
+      if (!canInspectBinding(caller, binding)) fail('READ_FORBIDDEN',403)
       await workspace(binding.workspaceId)
       // Inspect remains usable for explaining stale/archived bindings; it does not authorize delivery.
       let modelState = 'model-required'

@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   closeSqliteQuietly,
+  isWindowsUncPath,
+  isWslUncPath,
   openSqliteReadOnly,
   openSqliteWritable,
   toSqliteFileUri,
@@ -57,4 +59,19 @@ test('closeSqliteQuietly is idempotent and safe on null or already-closed handle
   closeSqliteQuietly(null)
   closeSqliteQuietly(db)
   closeSqliteQuietly(db)
+})
+
+test('toSqliteFileUri formats Windows/WSL UNC paths with localhost authority so SQLite never rejects wsl.localhost', () => {
+  const unc = '\\\\wsl.localhost\\Ubuntu\\home\\administrator\\projects\\Qwork #1\\dispatch.sqlite3'
+  assert.equal(isWindowsUncPath(unc), true)
+  assert.equal(isWslUncPath(unc), true)
+  assert.equal(isWindowsUncPath('\\\\fileserver\\share\\db.sqlite3'), true)
+  assert.equal(isWslUncPath('\\\\fileserver\\share\\db.sqlite3'), false)
+  assert.equal(isWindowsUncPath('C:\\Users\\demo\\db.sqlite3'), false)
+
+  const uri = toSqliteFileUri(unc, { mode: 'ro', immutable: '1' })
+  assert.equal(
+    uri,
+    'file://localhost//wsl.localhost/Ubuntu/home/administrator/projects/Qwork%20%231/dispatch.sqlite3?mode=ro&immutable=1',
+  )
 })

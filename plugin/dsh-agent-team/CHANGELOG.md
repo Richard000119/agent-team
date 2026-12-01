@@ -1,5 +1,13 @@
 # 变更记录 · dsh-agent-team
 
+## 0.7.18 — 2026-12-01
+
+- **修复 Windows 访问 WSL2 9P UNC 路径（`\\wsl.localhost\...` / `\\wsl$\...`）的 SQLite URI 与文件锁故障**（`src/sqlite-helper.js`、`src/identity-commit-lock.js`、`src/bridge.py`、`src/p0-store.py`、`src/model-dispatch-adapter.js`）：
+  - `toSqliteFileUri()` 对 Windows UNC 路径改输出 `file://localhost//<host>/<share>/...`，修复 SQLite 拒绝非 `localhost` authority（`ERR_SQLITE_ERROR: invalid uri authority: wsl.localhost`）的问题。
+  - `openSqliteWritable()` 与非 `immutable` 的 `openSqliteReadOnly()` 识别 WSL UNC 路径后自动附加 `nolock=1`，写库自动将 `WAL` 降级为 `DELETE`，避免 WSL 9P 不支持 Windows 字节区间锁导致 `database is locked` 并留下 0 字节 `dispatch.sqlite3`。
+  - `bridge.py`、`p0-store.py` 与 `model-dispatch-adapter.js` 同步改用兼容 WSL UNC 的 SQLite URI 构造（`p0-store.py` 放行本地 WSL UNC，继续拒绝普通远程 SMB 共享）。
+- **修复项目指挥官查询本工作区角色绑定报 `READ_FORBIDDEN (403)`**（`src/session-root-service.js`）：允许 `project-commander` 在 `session_root_inspect`（列表及按 `bindingId` 查询）中读取本工作区的 `role:*` 绑定，以便按协议复用固定岗位；跨工作区、`overall-commander` 与普通角色越权查询仍严格拒绝。
+
 ## 0.7.17 — 2026-11-30
 
 - **流程瘦身与角色边界收紧**（`src/identity-prompts.js`、`templates/prompts/identity-descriptors.md`、`templates/tracker/agent_team.py`）：

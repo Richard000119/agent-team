@@ -72,6 +72,13 @@ test('a project commander mints role identity in its own workspace only',async t
   assert.equal(bound.binding.slot,'role:backend')
   assert.equal(bound.binding.modelState,'ready')
 
+  // A project commander can inspect role:* bindings inside its own workspace (both list and by bindingId),
+  // while role sessions remain restricted to their own binding only.
+  const listed = await service.inspect(asCommander,{workspaceId:'project'})
+  assert.ok(listed.bindings.some(row => row.bindingId === bound.binding.bindingId && row.slot === 'role:backend'))
+  const inspectedRole = await service.inspect(asCommander,{bindingId:bound.binding.bindingId})
+  assert.equal(inspectedRole.binding.sessionId,role.sessionId)
+
   // Escalation and cross-workspace minting stay closed.
   await assert.rejects(
     () => service.bindRoot(asCommander,{operationId:'pc-again',workspaceId:'project',slot:'project-commander',sessionId:role.sessionId,expectedRevision:0}),
@@ -85,8 +92,12 @@ test('a project commander mints role identity in its own workspace only',async t
     () => service.bindRoot(asCommander,{operationId:'other-bind',workspaceId:'other',slot:'role:backend',sessionId:role.sessionId,expectedRevision:0}),
     error => ['MANAGEMENT_FORBIDDEN','WORKSPACE_FORBIDDEN'].includes(error.code),
   )
-  // A role session itself may not mint anything.
+  // A role session itself may not mint anything or inspect the commander binding.
   const asRole = {kind:'session',sessionId:role.sessionId,cwd:project.path,originalCwd:project.path}
+  await assert.rejects(
+    () => service.inspect(asRole,{bindingId:asCommander.sourceBindingId}),
+    error => error.code === 'READ_FORBIDDEN',
+  )
   await assert.rejects(
     () => service.bindRoot(asRole,{operationId:'role-again',workspaceId:'project',slot:'role:tester',sessionId:role.sessionId,expectedRevision:0}),
     error => error.code === 'MANAGEMENT_FORBIDDEN',

@@ -33,11 +33,33 @@ export function requireDatabaseSync(message = '存储不可用：当前运行时
   return DatabaseSync
 }
 
+export function isWindowsUncPath(absPath) {
+  return /^(?:\\\\|\/\/)[^\\/]+[\\/][^\\/]+/.test(String(absPath ?? ''))
+}
+
+export function isWslUncPath(absPath) {
+  return /^(?:\\\\|\/\/)(?:wsl\.localhost|wsl\$)[\\/]/i.test(String(absPath ?? ''))
+}
+
 export function toSqliteFileUri(absPath, params = {}) {
-  const url = pathToFileURL(absPath)
+  const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null) url.searchParams.set(key, String(value))
+    if (value !== undefined && value !== null) search.set(key, String(value))
   }
+  const query = search.toString()
+  if (isWindowsUncPath(absPath)) {
+    // SQLite URI parser rejects non-empty authorities other than `localhost`
+    // (e.g. `file://wsl.localhost/...` -> "invalid uri authority: wsl.localhost").
+    // Emit `file://localhost//<server>/<share>/<path>` with per-segment encoding.
+    const segments = String(absPath)
+      .replace(/^[\\/]{2}/, '')
+      .split(/[\\/]+/)
+      .filter(Boolean)
+      .map(encodeURIComponent)
+    return `file://localhost//${segments.join('/')}${query ? `?${query}` : ''}`
+  }
+  const url = pathToFileURL(absPath)
+  for (const [key, value] of search.entries()) url.searchParams.set(key, value)
   return url.href
 }
 
@@ -52,7 +74,12 @@ export function closeSqliteQuietly(db) {
  */
 export function openSqliteReadOnly(absPath, { immutable = true, unavailableMessage } = {}) {
   const DatabaseSync = requireDatabaseSync(unavailableMessage)
-  const uri = toSqliteFileUri(absPath, immutable ? { mode: 'ro', immutable: '1' } : { mode: 'ro' })
+  const params = immutable
+    ? { mode: 'ro', immutable: '1' }
+    : isWslUncPath(absPath)
+      ? { mode: 'ro', nolock: '1' }
+      : { mode: 'ro' }
+  const uri = toSqliteFileUri(absPath, params)
   const db = new DatabaseSync(uri)
   try {
     db.exec('PRAGMA query_only=ON;')
@@ -76,13 +103,22 @@ export function openSqliteWritable(absPath, {
   unavailableMessage,
 } = {}) {
   const DatabaseSync = requireDatabaseSync(unavailableMessage)
-  const db = new DatabaseSync(absPath)
+  const wslUnc = isWslUncPath(absPath)
+  // WSL2 9P UNC paths (`\\wsl.localhost\...` / `\\wsl$\...`) do not support Windows
+  // byte-range LockFileEx or WAL shared-memory mmap, which otherwise fail with
+  // SQLITE_BUSY ("database is locked") and leave 0-byte files. Open via URI with
+  // `nolock=1` and downgrade WAL to DELETE on WSL UNC.
+  const target = wslUnc ? toSqliteFileUri(absPath, { mode: 'rwc', nolock: '1' }) : absPath
+  const effectiveJournalMode = wslUnc && typeof journalMode === 'string' && journalMode.toUpperCase() === 'WAL'
+    ? 'DELETE'
+    : journalMode
+  const db = new DatabaseSync(target)
   try {
     const pragmas = [
       `PRAGMA busy_timeout=${Math.max(0, Math.trunc(busyTimeout))};`,
       `PRAGMA synchronous=${synchronous};`,
     ]
-    if (journalMode) pragmas.push(`PRAGMA journal_mode=${journalMode};`)
+    if (effectiveJournalMode) pragmas.push(`PRAGMA journal_mode=${effectiveJournalMode};`)
     if (foreignKeys) pragmas.push('PRAGMA foreign_keys=ON;')
     db.exec(pragmas.join(' '))
     return db
