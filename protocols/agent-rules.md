@@ -33,6 +33,6 @@ When creating a subagent, include its generated role prompt plus the specific as
 ## Dispatch, idle, and reporting
 
 - A dispatch receipt means only that the host accepted a message. It does not mean the task or batch completed.
-- After the dispatch has been durably recorded and its delivery receipt checked, Commander ends the current turn. Do not poll, wait in a loop, or create a session-side monitor. Continue when a new message or a real ledger event is delivered.
+- After the dispatch has been durably recorded and its delivery receipt checked, Commander ends the current turn immediately. **Never poll with `sleep` / `Start-Sleep`, wait in a loop, or create a session-side monitor** — holding a turn open blocks incoming `next-turn` inbox messages and automatic `[[DSH-AGENT-TEAM-RESULT]]` callbacks, causing self-deadlock. Overall Commander must not instruct subordinate commanders to keep a turn open waiting for callbacks when no immediate dispatchable work exists. Continue when a new message or a real ledger event is delivered.
 - Automatic batch wake-up is available only when the runtime reports that the durable event/outbox integration is enabled. Otherwise report that completion requires a later external/manual trigger; do not promise background monitoring or idle-to-wake behavior.
 - Keep user-facing and upward reports concise: status/result, evidence index, blocker or decision needed, and next action. Keep logs and detailed evidence in project artifacts; routine progress messages are not forwarded one-by-one.

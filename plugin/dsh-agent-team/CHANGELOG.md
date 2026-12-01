@@ -1,5 +1,11 @@
 # 变更记录 · dsh-agent-team
 
+## 0.7.19 — 2026-12-01
+
+- **禁止指挥层 `sleep` / `Start-Sleep` 轮询导致 `next-turn` 消息堵塞自锁**（`src/identity-prompts.js`、`templates/prompts/identity-descriptors.md`、`protocols/agent-rules.md`）：
+  - 在 `project-commander` 与 `overall-commander` 身份提示词、工作区模板及协作协议中明文禁止使用 `sleep` / `Start-Sleep` 空等轮询下游产物或会话状态，避免占住当前回合把 `[[DSH-AGENT-TEAM-RESULT]]` 自动回传与上级指令堵死在 `next-turn` 队列中；同时禁止总指挥要求下级指挥在无可立即派发工作时硬撑回合不结束。
+  - 补充 `test/identity-prompts.test.js` 回归断言，保持提示词长度预算合规。
+
 ## 0.7.18 — 2026-12-01
 
 - **修复 Windows 访问 WSL2 9P UNC 路径（`\\wsl.localhost\...` / `\\wsl$\...`）的 SQLite URI 与文件锁故障**（`src/sqlite-helper.js`、`src/identity-commit-lock.js`、`src/bridge.py`、`src/p0-store.py`、`src/model-dispatch-adapter.js`）：
